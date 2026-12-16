@@ -55,6 +55,12 @@ provider_id = "lmstudio"
 model_id = "qwen3.6-35b-a3b-abliterated-heretic"
 
 [[models]]
+id = "model.story.qwen4"
+task = "story"
+provider_id = "lmstudio"
+model_id = "qwen4-35b-a3b-abliterated"
+
+[[models]]
 id = "model.story.groq"
 task = "story"
 provider_id = "groq"
@@ -71,6 +77,12 @@ provider_id = "lmstudio"
 #model_id = "llama@f32"
 #model_id = "qwen3.8-27b-turbo-fable-cold-fusion-735-882-heretic-uncensored-neo-coder-max-mtp"
 model_id = "qwen3.6-35b-a3b-abliterated-heretic"
+
+[[models]]
+id = "model.extraction.qwen4"
+task = "extraction"
+provider_id = "lmstudio"
+model_id = "qwen4-35b-a3b-abliterated"
 
 [[models]]
 id = "model.extraction.groq"
@@ -97,6 +109,12 @@ provider_id = "lmstudio"
 model_id = "qwen3.6-35b-a3b-abliterated-heretic"
 
 [[models]]
+id = "model.summary.qwen4"
+task = "summary"
+provider_id = "lmstudio"
+model_id = "qwen4-35b-a3b-abliterated"
+
+[[models]]
 id = "model.summary.gemini"
 task = "summary"
 provider_id = "gemini"
@@ -114,6 +132,12 @@ task = "scene_image"
 provider_id = "lmstudio"
 #model_id = "qwen3.8-27b-turbo-fable-cold-fusion-735-882-heretic-uncensored-neo-coder-max-mtp"
 model_id = "qwen3.6-35b-a3b-abliterated-heretic"
+
+[[models]]
+id = "model.scene_image.qwen4"
+task = "scene_image"
+provider_id = "lmstudio"
+model_id = "qwen4-35b-a3b-abliterated"
 
 [[models]]
 id = "model.scene_image.gemini"

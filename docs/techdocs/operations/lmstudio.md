@@ -18,6 +18,13 @@ summary = "model.summary.default"
 scene_image = "model.scene_image.default"
 ```
 
+Neben den `*.default`-Einträgen gibt es pro Aufgabe einen weiteren
+LM-Studio-Eintrag `model.<task>.qwen4` (`model.story.qwen4`,
+`model.extraction.qwen4`, `model.summary.qwen4`, `model.scene_image.qwen4`)
+mit der Modell-ID `qwen4-35b-a3b-abliterated`. Er ist nicht voreingestellt,
+sondern in den Einstellungen wählbar (oder über `[task_models]`); das Modell
+muss in LM Studio geladen sein.
+
 Der Live-Test wird ausdrücklich über die Pytest-Option aktiviert:
 
 ```text

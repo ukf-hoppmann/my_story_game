@@ -157,7 +157,10 @@ def test_default_profile_never_logs_the_request_or_response() -> None:
 
     client.complete(request())
 
-    assert capture.entries == []
+    # Only the per-call summary line; never the prompt or the response text.
+    assert [entry["event"] for entry in capture.entries] == ["llm.call"]
+    assert "Hallo" not in repr(capture.entries)
+    assert "Antwort" not in repr(capture.entries)
     http_client.close()
 
 
@@ -300,4 +303,157 @@ def test_other_transport_errors_carry_no_limit() -> None:
         client.complete(request())
 
     assert raised.value.timeout_seconds is None
+    http_client.close()
+
+
+def _client_for(handler) -> tuple[OpenAiCompatibleClient, httpx.Client]:
+    http_client = httpx.Client(
+        transport=httpx.MockTransport(handler), base_url="http://provider.test/v1/"
+    )
+    client = OpenAiCompatibleClient(
+        OpenAiCompatibleSettings("http://provider.test/v1"), http_client=http_client
+    )
+    return client, http_client
+
+
+def _calls(capture: LogCapture) -> list[dict[str, object]]:
+    return [entry for entry in capture.entries if entry["event"] == "llm.call"]
+
+
+def test_successful_call_logs_one_info_line_with_metrics_but_no_text() -> None:
+    capture = _capture()
+    body = {
+        "choices": [
+            {
+                "message": {
+                    "role": "assistant",
+                    "content": "Geheime Antwort",
+                    "reasoning_content": "Geheimes Nachdenken",
+                },
+                "finish_reason": "stop",
+            }
+        ],
+        "usage": {
+            "prompt_tokens": 100,
+            "completion_tokens": 40,
+            "total_tokens": 140,
+            "completion_tokens_details": {"reasoning_tokens": 25},
+        },
+    }
+    client, http_client = _client_for(lambda incoming: httpx.Response(200, json=body))
+
+    client.complete(request())
+
+    (entry,) = _calls(capture)
+    assert entry["log_level"] == "info"
+    assert entry["call_type"] == "answer"
+    assert entry["model"] == "local/story-model"
+    assert entry["http_status"] == 200
+    assert entry["finish_reason"] == "stop"
+    assert entry["prompt_tokens"] == 100
+    assert entry["completion_tokens"] == 40
+    assert entry["total_tokens"] == 140
+    assert entry["reasoning_tokens"] == 25
+    assert entry["content_chars"] == len("Geheime Antwort")
+    assert entry["reasoning_chars"] == len("Geheimes Nachdenken")
+    assert entry["result"] == "ok"
+    assert isinstance(entry["duration_ms"], int)
+    assert "Geheim" not in repr(capture.entries)
+    http_client.close()
+
+
+def test_unstructured_call_type_and_alternative_reasoning_field() -> None:
+    capture = _capture()
+    body = {
+        "choices": [
+            {"message": {"content": "x", "reasoning": "abc"}, "finish_reason": "stop"}
+        ]
+    }
+    client, http_client = _client_for(lambda incoming: httpx.Response(200, json=body))
+    plain = ChatRequest(
+        model="m", messages=(ChatMessage("user", "u"),), temperature=None, max_tokens=None
+    )
+
+    client.complete(plain)
+
+    (entry,) = _calls(capture)
+    assert entry["call_type"] == "unstructured"
+    assert entry["reasoning_chars"] == 3
+    http_client.close()
+
+
+def test_truncated_while_thinking_is_incomplete_not_empty() -> None:
+    capture = _capture()
+    body = {
+        "choices": [
+            {
+                "message": {"content": "", "reasoning_content": "denke" * 60},
+                "finish_reason": "length",
+            }
+        ]
+    }
+    client, http_client = _client_for(lambda incoming: httpx.Response(200, json=body))
+
+    with pytest.raises(TransportError) as failure:
+        client.complete(request())
+
+    assert failure.value.kind == TransportErrorKind.INCOMPLETE
+    (entry,) = _calls(capture)
+    assert entry["log_level"] == "warning"
+    assert entry["result"] == "error"
+    assert entry["error_kind"] == "incomplete"
+    assert entry["finish_reason"] == "length"
+    assert entry["content_chars"] == 0
+    assert entry["reasoning_chars"] == 300
+    http_client.close()
+
+
+def test_empty_content_with_stop_is_still_an_invalid_response() -> None:
+    capture = _capture()
+    body = {"choices": [{"message": {"content": "  "}, "finish_reason": "stop"}]}
+    client, http_client = _client_for(lambda incoming: httpx.Response(200, json=body))
+
+    with pytest.raises(TransportError) as failure:
+        client.complete(request())
+
+    assert failure.value.kind == TransportErrorKind.INVALID_RESPONSE
+    (entry,) = _calls(capture)
+    assert entry["error_kind"] == "invalid_response"
+    assert entry["content_chars"] == 0
+    http_client.close()
+
+
+def test_http_error_logs_status_and_truncated_provider_text() -> None:
+    capture = _capture()
+    client, http_client = _client_for(
+        lambda incoming: httpx.Response(400, text="Kontext zu lang " + "x" * 1000)
+    )
+
+    with pytest.raises(TransportError):
+        client.complete(request())
+
+    (entry,) = _calls(capture)
+    assert entry["log_level"] == "warning"
+    assert entry["http_status"] == 400
+    assert entry["error_kind"] == "invalid_request"
+    assert str(entry["provider_error"]).startswith("Kontext zu lang")
+    assert len(str(entry["provider_error"])) == 500
+    http_client.close()
+
+
+def test_timeout_logs_a_failed_call_without_status() -> None:
+    capture = _capture()
+
+    def handler(incoming: httpx.Request) -> httpx.Response:
+        raise httpx.ReadTimeout("slow", request=incoming)
+
+    client, http_client = _client_for(handler)
+
+    with pytest.raises(TransportError):
+        client.complete(request())
+
+    (entry,) = _calls(capture)
+    assert entry["http_status"] is None
+    assert entry["error_kind"] == "timeout"
+    assert entry["result"] == "error"
     http_client.close()

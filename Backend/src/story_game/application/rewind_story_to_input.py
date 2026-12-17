@@ -13,9 +13,10 @@ from story_game.application.game_state.errors import (
     GameStateOperationError,
     RunAccessDenied,
 )
-from story_game.application.player_input import PlayerInputStatus
+from story_game.application.player_input import NewPlayerInput, PlayerInputStatus
 from story_game.application.ports import (
     GameRunReader,
+    GameStateConflictError,
     GameStateNotFoundError,
     GameStateStoreError,
     GameStateTurnInProgressError,
@@ -54,6 +55,14 @@ class RewindStoryToInputRequest:
     run_id: StableId
     initiator: RunInitiator
     input_id: StableId
+    reopen_input: bool = False
+    """Put the target input back to ``pending`` as part of the rewind."""
+    replacement: NewPlayerInput | None = None
+    """Store this input as ``pending`` in its place; the target stays ``archived``."""
+
+    def __post_init__(self) -> None:
+        if self.reopen_input and self.replacement is not None:
+            raise ValueError("Eine Eingabe wird entweder wieder geöffnet oder ersetzt")
 
 
 @dataclass(frozen=True, slots=True)
@@ -71,6 +80,12 @@ class RewindStoryToInput:
     exactly one member, no ``pending`` input, and a target input of the run
     that is not archived. The store re-checks the ``pending`` rule under its
     lock, so a lost race is reported the same way.
+
+    The request may also say what becomes of the input afterwards (reopen it or
+    store a replacement). That wish goes into the same store call as the rewind
+    (one transaction), so a crash never leaves a rewound run without an open
+    input. A ``failed`` input has no turn: it is reopened or replaced by one
+    transaction of the input store and nothing is rewound.
     """
 
     def __init__(
@@ -115,11 +130,21 @@ class RewindStoryToInput:
             if open_input is not None and open_input.status is PlayerInputStatus.PENDING:
                 return Failure(_in_progress())
             if target.status is PlayerInputStatus.FAILED:
+                try:
+                    self._set_failed_input(request)
+                except GameStateConflictError:
+                    return Failure(_in_progress())
+                except GameStateNotFoundError:
+                    return Failure(_input_not_found())
                 return Success(RewoundStory(rewound=False))
             try:
                 self._rewinder.rewind(
                     RewindPersistenceRequest(
-                        request.run_id, run.current_revision, request.input_id
+                        request.run_id,
+                        run.current_revision,
+                        request.input_id,
+                        reopen_input=request.reopen_input,
+                        replacement=request.replacement,
                     )
                 )
             except GameStateTurnInProgressError:
@@ -129,6 +154,14 @@ class RewindStoryToInput:
         except (GameStateStoreError, DomainError) as error:
             return Failure(map_game_state_error(error))
         return Success(RewoundStory(rewound=True))
+
+    def _set_failed_input(self, request: RewindStoryToInputRequest) -> None:
+        if request.reopen_input:
+            self._inputs.reopen_failed(request.run_id, request.input_id)
+        elif request.replacement is not None:
+            self._inputs.replace_failed(
+                request.run_id, request.input_id, request.replacement
+            )
 
 
 def _input_not_found() -> RewindError:

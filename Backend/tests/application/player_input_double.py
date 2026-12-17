@@ -82,6 +82,42 @@ class InMemoryPlayerInputStore:
             )
         return len(failed)
 
+    def reopen_failed(self, run_id, input_id) -> PlayerInput:
+        current = self.get(run_id, input_id)
+        if current.status is not PlayerInputStatus.FAILED or self._has_pending(run_id):
+            raise GameStateConflictError("Eingabe nicht wieder zu öffnen")
+        reopened = replace(
+            current,
+            status=PlayerInputStatus.PENDING,
+            failure=None,
+            updated_at=datetime.now(UTC),
+        )
+        self.inputs[input_id] = reopened
+        return reopened
+
+    def replace_failed(self, run_id, input_id, new_input: NewPlayerInput) -> PlayerInput:
+        current = self.get(run_id, input_id)
+        if (
+            current.status is not PlayerInputStatus.FAILED
+            or new_input.input_id in self.inputs
+            or self._has_pending(run_id)
+        ):
+            raise GameStateConflictError("Eingabe nicht zu ersetzen")
+        self.inputs[input_id] = replace(
+            current,
+            status=PlayerInputStatus.ARCHIVED,
+            failure=None,
+            archived_at=datetime.now(UTC),
+            updated_at=datetime.now(UTC),
+        )
+        return self.create_pending(new_input)
+
+    def _has_pending(self, run_id) -> bool:
+        return any(
+            item.run_id == run_id and item.status is PlayerInputStatus.PENDING
+            for item in self.inputs.values()
+        )
+
     def fail_all_pending(self, failure: PlayerInputFailure) -> int:
         pending = [
             item for item in self.inputs.values() if item.status is PlayerInputStatus.PENDING

@@ -29,6 +29,7 @@ from story_game.api.schemas.runs import (
     PlayerInputModel,
     PlayTurnRequestModel,
     ProposeRunRequestModel,
+    ReplayInputRequestModel,
     RunProposalModel,
     RunSummaryListModel,
     RunSummaryModel,
@@ -42,6 +43,7 @@ from story_game.application.load_player_input import (
     LoadPlayerInputRequest,
 )
 from story_game.application.player_input import PlayerInputStatus
+from story_game.application.replay_story_input import ReplayStoryInputRequest
 from story_game.application.submit_story_turn import SubmitStoryTurnRequest
 from story_game.application import (
     CharacterDecision,
@@ -302,6 +304,32 @@ def play_turn(
             SubmitStoryTurnRequest(StableId(run_id), initiator, payload.player_input)
         )
     )
+    turns.runner.submit(PlayStoryTurnRequest(StableId(run_id), initiator, stored.input_id))
+    return SubmittedTurnModel(input_id=stored.input_id.value)
+
+
+@runs_router.post(
+    "/{run_id}/inputs/{input_id}/replay",
+    response_model=SubmittedTurnModel,
+    status_code=status.HTTP_202_ACCEPTED,
+    summary="Rewind the run to before a stored input and re-narrate it in the background",
+)
+def replay_input(
+    run_id: Annotated[UUID, Path()],
+    input_id: Annotated[UUID, Path()],
+    payload: ReplayInputRequestModel,
+    dependencies: Annotated[ApiDependencies, Depends(get_api_dependencies)],
+    initiator: Annotated[RunInitiator, Depends(get_current_initiator)],
+) -> SubmittedTurnModel:
+    turns = dependencies.turns
+    stored = unwrap(
+        turns.replay.apply(
+            ReplayStoryInputRequest(
+                StableId(run_id), initiator, StableId(input_id), payload.player_input
+            )
+        )
+    )
+    # The rewind and the input are committed by now; only then the turn starts.
     turns.runner.submit(PlayStoryTurnRequest(StableId(run_id), initiator, stored.input_id))
     return SubmittedTurnModel(input_id=stored.input_id.value)
 

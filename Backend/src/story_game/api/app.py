@@ -35,6 +35,8 @@ from story_game.application.interrupt_pending_turns import (
     InterruptPendingTurnsRequest,
 )
 from story_game.application.load_player_input import LoadOpenPlayerInput, LoadPlayerInput
+from story_game.application.replay_story_input import ReplayStoryInput
+from story_game.application.rewind_story_to_input import RewindStoryToInput
 from story_game.application.submit_story_turn import SubmitStoryTurn
 from story_game.application.game_state import (
     CommitCompletedTurn,
@@ -600,6 +602,9 @@ def _compose_turn_operations(
     )
     return TurnOperations(
         submit=SubmitStoryTurn(store, inputs),
+        replay=ReplayStoryInput(
+            store, inputs, RewindStoryToInput(store, inputs, store)
+        ),
         runner=BackgroundTurnRunner(ExecuteStoryTurn(play, inputs, diagnostics)),
         load_input=LoadPlayerInput(store, inputs),
         load_open_input=LoadOpenPlayerInput(store, inputs),

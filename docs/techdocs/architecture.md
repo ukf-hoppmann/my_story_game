@@ -104,7 +104,14 @@ PostgreSQL ist der einzige persistente Speicher
   spätere Züge, Eingaben, Zusammenfassungs-Abschnitte und Szenenbilder
   (`archived_at`, nichts wird gelöscht; Migration `011_archiving.sql`). Erlaubt
   nur in Läufen mit einem Mitglied und ohne laufende Eingabe
-  (`RewindStoryToInput`). Ein Endpoint folgt mit `TASK-061`.
+  (`RewindStoryToInput`). `ReplayStoryInput` setzt darauf „Ab hier neu
+  erzählen“ auf: unveränderter Text öffnet dieselbe Eingabe wieder
+  (`pending`), geänderter Text archiviert die alte und legt eine neue an. Das
+  Zurückspulen und das Setzen der Eingabe passieren in **einer**
+  Datenbank-Transaktion (ein Absturz dazwischen hinterlässt keinen
+  zurückgespulten Lauf ohne offene Eingabe); der Hintergrund-Zug startet erst
+  nach dem Commit. Eine fehlgeschlagene Eingabe (ohne Zug) wird ohne
+  Zurückspulen wieder geöffnet oder ersetzt.
 - Szenenbilder (`scene_images`, außerhalb des Spielzustands).
 - Globaler Schalter für Welt-Tracking (`world_tracking_setting`, höchstens
   eine Zeile; ohne Zeile ist Tracking an).

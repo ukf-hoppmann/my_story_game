@@ -189,3 +189,71 @@ def test_store_failures_become_typed_failures(raised, check) -> None:
 def test_a_rewind_error_needs_a_message() -> None:
     with pytest.raises(ValueError):
         RewindError(RewindErrorKind.INPUT_NOT_FOUND, "  ")
+
+
+def test_the_input_wish_travels_in_the_same_store_call_as_the_rewind() -> None:
+    rewind, inputs, rewinder = operation()
+    answered(inputs)
+    replacement = NewPlayerInput(sid("n"), RUN_ID, INITIATOR.issuer, INITIATOR.subject, "Anders")
+
+    reopened = rewind.apply(replace(request(), reopen_input=True))
+    replaced = rewind.apply(replace(request(), replacement=replacement))
+
+    assert isinstance(reopened, Success) and isinstance(replaced, Success)
+    assert [(r.reopen_input, r.replacement) for r in rewinder.requests] == [
+        (True, None),
+        (False, replacement),
+    ]
+    # The leaf itself writes no input: the store does, inside the rewind.
+    assert inputs.inputs[sid("a")].status is PlayerInputStatus.DONE
+
+
+def _failed_input(inputs):
+    created = inputs.create_pending(
+        NewPlayerInput(sid("f"), RUN_ID, INITIATOR.issuer, INITIATOR.subject, "Ich falle.")
+    )
+    inputs.mark_failed(RUN_ID, created.input_id, PlayerInputFailure("model_failure", "x"))
+
+
+def test_a_failed_input_is_reopened_without_a_rewind() -> None:
+    rewind, inputs, rewinder = operation()
+    _failed_input(inputs)
+
+    result = rewind.apply(replace(request(sid("f")), reopen_input=True))
+
+    assert result == Success(RewoundStory(rewound=False))
+    assert inputs.inputs[sid("f")].status is PlayerInputStatus.PENDING
+    assert rewinder.requests == []
+
+
+def test_a_failed_input_is_replaced_without_a_rewind() -> None:
+    rewind, inputs, rewinder = operation()
+    _failed_input(inputs)
+    replacement = NewPlayerInput(sid("n"), RUN_ID, INITIATOR.issuer, INITIATOR.subject, "Anders")
+
+    result = rewind.apply(replace(request(sid("f")), replacement=replacement))
+
+    assert result == Success(RewoundStory(rewound=False))
+    assert inputs.inputs[sid("f")].status is PlayerInputStatus.ARCHIVED
+    assert inputs.inputs[sid("n")].status is PlayerInputStatus.PENDING
+    assert rewinder.requests == []
+
+
+def test_a_lost_race_for_a_failed_input_is_reported_as_a_turn_in_progress() -> None:
+    class Racing(InMemoryPlayerInputStore):
+        def reopen_failed(self, run_id, input_id):
+            raise GameStateConflictError("anderer Zug läuft")
+
+    rewind, inputs, _ = operation(inputs=Racing())
+    _failed_input(inputs)
+
+    result = rewind.apply(replace(request(sid("f")), reopen_input=True))
+
+    assert isinstance(result, Failure)
+    assert result.error.kind is RewindErrorKind.TURN_IN_PROGRESS
+
+
+def test_a_request_cannot_both_reopen_and_replace() -> None:
+    replacement = NewPlayerInput(sid("n"), RUN_ID, INITIATOR.issuer, INITIATOR.subject, "Anders")
+    with pytest.raises(ValueError):
+        replace(request(), reopen_input=True, replacement=replacement)

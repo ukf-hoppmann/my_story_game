@@ -27,6 +27,7 @@ REST/JSON API of the backend (FastAPI, prefix `/api/v1`). It covers the full run
 | POST | `/api/v1/runs/{run_id}/playthroughs` | member | 201 `GameDocument` | Fork a `draft` run into a new independent `active` run (new `run_id`, revision 1). |
 | PATCH | `/api/v1/runs/{run_id}/configuration` | member | 200 `GameStateModel` | Replace language and the editable prompt profile as a new configuration revision. |
 | POST | `/api/v1/runs/{run_id}/turns` | member | 202 `{input_id, status}` | Store the player input as `pending` and play its turn in the background. |
+| POST | `/api/v1/runs/{run_id}/inputs/{input_id}/replay` | member | 202 `{input_id, status}` | Rewind to before the input and re-narrate it (unchanged or edited) in the background. |
 | GET | `/api/v1/runs/{run_id}/inputs/{input_id}` | member | 200 `PlayerInputModel` | Status of a stored input; the turn result once it is `done`. |
 | GET | `/api/v1/scene-images/capabilities` | user | 200 | Scene-image feature flag, models and defaults. Always 200. |
 | POST | `/api/v1/runs/{run_id}/scene-images` | member | 202 `SceneImageModel` | Start an asynchronous scene image for the latest turn. |
@@ -48,6 +49,7 @@ POST /runs/proposals  ->  proposal (transient, 30 min)
 POST /runs            ->  draft run, revision 1
 POST /runs/{id}/playthroughs -> active run, revision 1
 POST /runs/{id}/turns ->  202 input_id; the turn runs in the background (revision +1 when done)
+POST /runs/{id}/inputs/{input_id}/replay -> 202 input_id (same id when unchanged, new id when edited); rewound, runs in the background
 GET /runs/{id}/inputs/{input_id} -> pending | done (with result) | failed (with error)
 PATCH /runs/{id}/configuration -> revision +1 without a turn
 ```
@@ -100,6 +102,10 @@ No body. Source must be `draft` (otherwise 409 `playthrough_source_not_draft`); 
 #### `POST /api/v1/runs/{run_id}/turns`
 
 Request: `{player_input}` (min length 1). Answers **202** `{input_id, status: "pending"}` as soon as the input is stored; the turn runs in a background thread ([persistence.md](./persistence.md#schema), table `player_inputs`). Checked synchronously: membership (403 `not_a_run_member`), run `active` (409 `run_not_active`), and no other input of the run `pending` (409 `turn_in_progress`). A `failed` input of the run is archived and replaced by the new one. A turn is never run inside the request, so proxy and browser timeouts do not affect it.
+
+#### `POST /api/v1/runs/{run_id}/inputs/{input_id}/replay`
+
+"Ab hier neu erzählen". Request: `{player_input: string | null}` (the field may also be missing). `null`, missing, blank or a text equal to the stored one (after trimming): the same input becomes `pending` again, no new row, the answer carries the **same** `input_id`. Another text: the old input stays `archived` and a new `pending` input takes its place, the answer carries the **new** `input_id`. Answers **202** `{input_id, status: "pending"}`; the client then polls `GET …/inputs/{input_id}` with that id and reloads the run (later turns are archived, the revision grew by one). For an answered input (`done`) the run is first rewound to the state before it; a `failed` input has no turn, so nothing is rewound. Rewind and input change are one database transaction; the background turn starts after the commit. Errors, all synchronous: 403 `not_a_run_member`, 404 `input_not_found` (unknown, foreign or `archived` input; unknown run is 404 `not_found`), 409 `run_not_active`, 409 `rewind_multiplayer` (the run has more than one member), 409 `turn_in_progress` (an input of the run is `pending`), 409 `revision_conflict` (the run changed meanwhile; reload and retry).
 
 #### `GET /api/v1/runs/{run_id}/inputs/{input_id}`
 
@@ -213,6 +219,8 @@ Every handled error has the form `{"error": <code>, "detail": <text>, ...}` (`ap
 | 409 | `revision_conflict` | Base revision is stale (also domain `RevisionConflictError`) |
 | 409 | `run_not_active` | Turn against a `draft` run |
 | 409 | `turn_in_progress` | The run already has a `pending` input |
+| 409 | `rewind_multiplayer` | Replay in a run with more than one member |
+| 404 | `input_not_found` | Replay of an unknown, foreign or archived input |
 | 409 | `playthrough_source_not_draft` | Fork from a run that is not `draft` |
 | 409 | `scene_image_disabled` | Scene images switched off |
 | 409 | `prompt_option_exists`, `prompt_option_not_removable`, `prompt_option_not_archived`, `prompt_option_in_use` | Prompt option lifecycle conflicts |

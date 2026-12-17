@@ -34,6 +34,7 @@ from story_game.application.start_playthrough_errors import (
     PlaythroughErrorKind,
 )
 from story_game.application.story_turn_context_errors import ContextSelectionError
+from story_game.application.rewind_story_to_input import RewindError, RewindErrorKind
 from story_game.application.story_turn_errors import StoryTurnError, StoryTurnErrorKind
 from story_game.domain.errors import DomainError, RevisionConflictError
 
@@ -72,6 +73,12 @@ _STORY_TURN_STATUS: dict[StoryTurnErrorKind, tuple[int, str]] = {
     StoryTurnErrorKind.UNKNOWN_MEMBER: (403, "not_a_run_member"),
     StoryTurnErrorKind.RUN_NOT_ACTIVE: (409, "run_not_active"),
     StoryTurnErrorKind.TURN_IN_PROGRESS: (409, "turn_in_progress"),
+}
+
+_REWIND_STATUS: dict[RewindErrorKind, tuple[int, str]] = {
+    RewindErrorKind.REWIND_MULTIPLAYER: (409, "rewind_multiplayer"),
+    RewindErrorKind.TURN_IN_PROGRESS: (409, "turn_in_progress"),
+    RewindErrorKind.INPUT_NOT_FOUND: (404, "input_not_found"),
 }
 
 _PLAYTHROUGH_STATUS: dict[PlaythroughErrorKind, tuple[int, str]] = {
@@ -155,6 +162,9 @@ async def _operation_failed(request: Request, exc: Exception) -> JSONResponse:
         return _error_response(status_code, code, error.message)
     if isinstance(error, StoryTurnError):
         status_code, code = _STORY_TURN_STATUS[error.kind]
+        return _error_response(status_code, code, error.message)
+    if isinstance(error, RewindError):
+        status_code, code = _REWIND_STATUS[error.kind]
         return _error_response(status_code, code, error.message)
     if isinstance(error, ContextSelectionError):
         return _error_response(500, "story_turn_inconsistent", error.message)

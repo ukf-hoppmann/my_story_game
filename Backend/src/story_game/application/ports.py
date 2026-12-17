@@ -75,6 +75,11 @@ class RunRewinder(Protocol):
         ``GameStateConflictError`` for a different current revision,
         ``GameStateTurnInProgressError`` while an input is ``pending``,
         ``GameStateNotFoundError`` when the run has no such ``done`` input.
+
+        ``request.reopen_input`` or ``request.replacement`` sets the input of
+        the re-run in the same transaction (a crash in between never leaves a
+        rewound run without an open input); a replacement id that exists is a
+        ``GameStateConflictError``.
         """
         ...
 
@@ -106,6 +111,22 @@ class PlayerInputStore(Protocol):
     def archive_failed(self, run_id: StableId) -> int:
         """``failed`` -> ``archived`` for every failed input of the run (its
         error is dropped); returns how many. ``pending`` and ``done`` stay."""
+        ...
+
+    def reopen_failed(self, run_id: StableId, input_id: StableId) -> PlayerInput:
+        """``failed`` -> ``pending`` in one step (error dropped). The input of a
+        turn that never ran has no rewind to join, so this is its own
+        transaction. ``GameStateNotFoundError`` for an unknown input,
+        ``GameStateConflictError`` when it is not ``failed`` or another input
+        is ``pending``."""
+        ...
+
+    def replace_failed(
+        self, run_id: StableId, input_id: StableId, new_input: NewPlayerInput
+    ) -> PlayerInput:
+        """Archive the ``failed`` input and store ``new_input`` as ``pending``
+        in one transaction; nothing changes when either step fails. Errors as
+        ``reopen_failed``, plus ``GameStateConflictError`` for an existing id."""
         ...
 
     def fail_all_pending(self, failure: PlayerInputFailure) -> int:

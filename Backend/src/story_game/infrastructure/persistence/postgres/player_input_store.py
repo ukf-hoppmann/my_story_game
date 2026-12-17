@@ -169,6 +169,86 @@ class PostgresPlayerInputStore:
                 f"Die fehlgeschlagene Eingabe konnte nicht archiviert werden: {run_id}"
             ) from error
 
+    def reopen_failed(self, run_id: StableId, input_id: StableId) -> PlayerInput:
+        try:
+            with self._connections.connect() as connection:
+                with connection.transaction():
+                    row = connection.execute(
+                        """
+                        UPDATE player_inputs
+                        SET status = 'pending', error_kind = NULL, error_message = NULL,
+                            timeout_seconds = NULL, updated_at = CURRENT_TIMESTAMP
+                        WHERE run_id = %s AND input_id = %s AND status = 'failed'
+                        RETURNING *
+                        """,
+                        (run_id.value, input_id.value),
+                    ).fetchone()
+                    if row is None:
+                        self._require_exists(connection, run_id, input_id)
+                        raise PersistenceConflictError(
+                            f"Die Eingabe ist nicht fehlgeschlagen: {input_id}"
+                        )
+            return _to_input(row)
+        except (PersistenceConflictError, PersistenceNotFoundError):
+            raise
+        except UniqueViolation as error:
+            raise PersistenceConflictError(
+                f"Der GameRun hat bereits eine laufende Eingabe: {run_id}"
+            ) from error
+        except psycopg.Error as error:
+            raise PersistenceError(
+                f"Die Eingabe konnte nicht wieder geöffnet werden: {input_id}"
+            ) from error
+
+    def replace_failed(
+        self, run_id: StableId, input_id: StableId, new_input: NewPlayerInput
+    ) -> PlayerInput:
+        try:
+            with self._connections.connect() as connection:
+                with connection.transaction():
+                    archived = connection.execute(
+                        """
+                        UPDATE player_inputs
+                        SET status = 'archived', error_kind = NULL, error_message = NULL,
+                            timeout_seconds = NULL, archived_at = CURRENT_TIMESTAMP,
+                            updated_at = CURRENT_TIMESTAMP
+                        WHERE run_id = %s AND input_id = %s AND status = 'failed'
+                        """,
+                        (run_id.value, input_id.value),
+                    )
+                    if archived.rowcount != 1:
+                        self._require_exists(connection, run_id, input_id)
+                        raise PersistenceConflictError(
+                            f"Die Eingabe ist nicht fehlgeschlagen: {input_id}"
+                        )
+                    row = connection.execute(
+                        """
+                        INSERT INTO player_inputs (
+                            input_id, run_id, issuer, subject, text, status
+                        ) VALUES (%s, %s, %s, %s, %s, 'pending')
+                        RETURNING *
+                        """,
+                        (
+                            new_input.input_id.value,
+                            run_id.value,
+                            new_input.issuer,
+                            new_input.subject,
+                            new_input.text,
+                        ),
+                    ).fetchone()
+            return _to_input(row)
+        except (PersistenceConflictError, PersistenceNotFoundError):
+            raise
+        except UniqueViolation as error:
+            raise PersistenceConflictError(
+                "Die Eingabe existiert bereits oder der GameRun hat eine laufende "
+                f"Eingabe: {new_input.input_id}"
+            ) from error
+        except psycopg.Error as error:
+            raise PersistenceError(
+                f"Die Eingabe konnte nicht ersetzt werden: {input_id}"
+            ) from error
+
     def fail_all_pending(self, failure: PlayerInputFailure) -> int:
         try:
             with self._connections.connect() as connection:

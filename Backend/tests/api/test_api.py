@@ -62,8 +62,14 @@ from story_game.application.llm import (
     SummaryPromptSelectionResolver,
     WorldInitializationCandidate,
 )
-from story_game.application.player_input import NewPlayerInput
-from story_game.application.ports import GameStateConflictError, GameStateNotFoundError
+from story_game.application.player_input import NewPlayerInput, PlayerInputStatus
+from story_game.application.ports import (
+    GameStateConflictError,
+    GameStateNotFoundError,
+    GameStateTurnInProgressError,
+)
+from story_game.application.replay_story_input import ReplayStoryInput
+from story_game.application.rewind_story_to_input import RewindStoryToInput
 from story_game.application.seed_world_state import BuildSeedWorldState
 from story_game.application.story_initialization import GenerateInitialStoryState
 from story_game.application.story_turn_context import build_story_turn_context_selection
@@ -151,6 +157,43 @@ class MemoryGameStore:
         )
         return updated
 
+    def rewind(self, request) -> GameState:
+        run = self.load_run(request.run_id)
+        if run.current_revision != request.base_revision:
+            raise GameStateConflictError("Revision")
+        if any(
+            item.run_id == run.id and item.status is PlayerInputStatus.PENDING
+            for item in self.inputs.inputs.values()
+        ):
+            raise GameStateTurnInProgressError("läuft")
+        current = self.states[run.id][run.current_revision]
+        target_turn = next(
+            (turn for turn in current.story.turns if turn.input_id == request.input_id),
+            None,
+        )
+        if target_turn is None:
+            raise GameStateNotFoundError("keine beantwortete Eingabe")
+        sequence = target_turn.sequence.value
+        later = {t.id for t in current.story.turns if t.sequence.value >= sequence}
+        rewound = current.rewound_to(self.states[run.id][target_turn.based_on_revision])
+        self.states[run.id][rewound.revision] = rewound
+        self.runs[run.id] = replace(run, current_revision=rewound.revision)
+        for item in list(self.inputs.inputs.values()):
+            if item.run_id == run.id and (
+                item.status is PlayerInputStatus.FAILED or item.turn_id in later
+            ):
+                self.inputs.inputs[item.input_id] = replace(
+                    item, status=PlayerInputStatus.ARCHIVED, failure=None
+                )
+        if request.reopen_input:
+            archived = self.inputs.inputs[request.input_id]
+            self.inputs.inputs[request.input_id] = replace(
+                archived, status=PlayerInputStatus.PENDING, turn_id=None
+            )
+        elif request.replacement is not None:
+            self.inputs.create_pending(request.replacement)
+        return rewound
+
     def list_for_member(self, issuer: str, subject: str) -> tuple[RunSummary, ...]:
         return tuple(
             RunSummary(
@@ -227,6 +270,9 @@ def build_dependencies(
     start_playthrough = StartPlaythrough(LoadGame(store, store), CreateGameRun(store, validator))
     turns = TurnOperations(
         submit=SubmitStoryTurn(store, store.inputs),
+        replay=ReplayStoryInput(
+            store, store.inputs, RewindStoryToInput(store, store.inputs, store)
+        ),
         runner=BackgroundTurnRunner(ExecuteStoryTurn(play_turn, store.inputs)),
         load_input=LoadPlayerInput(store, store.inputs),
         load_open_input=LoadOpenPlayerInput(store, store.inputs),
@@ -1049,3 +1095,173 @@ def test_api_rejects_a_configuration_update_against_a_stale_revision(
 
     assert response.status_code == 409
     assert response.json()["error"] == "revision_conflict"
+
+
+def replay(client: TestClient, run_id: str, input_id: str, body: dict | None = None):
+    return client.post(
+        f"/api/v1/runs/{run_id}/inputs/{input_id}/replay",
+        json={"player_input": None} if body is None else body,
+    )
+
+
+def test_api_replays_an_unchanged_input_in_the_background(client: TestClient, store) -> None:
+    run_id = active_run_id(client)
+    first = play_turn_and_wait(client, run_id, "Ich öffne die Tür.")
+    play_turn_and_wait(client, run_id, "Ich gehe hinein.")
+
+    response = replay(client, run_id, first["input_id"])
+
+    assert response.status_code == 202, response.text
+    assert response.json() == {"input_id": first["input_id"], "status": "pending"}
+    again = wait_for_input(client, run_id, first["input_id"])
+    assert again["status"] == "done"
+    state = again["result"]["state"]
+    assert len(state["story"]["turns"]) == 1
+    assert state["story"]["turns"][0]["input_id"] == first["input_id"]
+    assert len(store.inputs.inputs) == 2  # no new row for the unchanged text
+    assert state["revision"] == 5  # 1 -> 2 -> 3 turns, 4 rewind, 5 re-run
+
+
+def test_api_replays_a_changed_input_as_a_new_one_and_archives_the_old(
+    client: TestClient,
+) -> None:
+    run_id = active_run_id(client)
+    first = play_turn_and_wait(client, run_id, "Ich öffne die Tür.")
+
+    response = replay(client, run_id, first["input_id"], {"player_input": "  Ich klopfe.  "})
+
+    assert response.status_code == 202, response.text
+    new_id = response.json()["input_id"]
+    assert new_id != first["input_id"]
+    done = wait_for_input(client, run_id, new_id)
+    assert done["status"] == "done" and done["text"] == "Ich klopfe."
+    assert [t["player_input"] for t in done["result"]["state"]["story"]["turns"]] == ["Ich klopfe."]
+    old = client.get(f"/api/v1/runs/{run_id}/inputs/{first['input_id']}").json()
+    assert old["status"] == "archived"
+
+
+def test_api_replay_accepts_an_empty_body_as_unchanged(client: TestClient) -> None:
+    run_id = active_run_id(client)
+    first = play_turn_and_wait(client, run_id)
+
+    response = client.post(f"/api/v1/runs/{run_id}/inputs/{first['input_id']}/replay", json={})
+
+    assert response.status_code == 202
+    assert response.json()["input_id"] == first["input_id"]
+
+
+def test_api_replays_a_failed_input_without_a_rewind(store) -> None:
+    failing = FakeStoryGenerationPort(Failure(LLMError(LLMErrorKind.UNAVAILABLE, "weg")))
+    with TestClient(dev_identity_app(build_dependencies(store, story_port=failing))) as client:
+        run_id = active_run_id(client)
+        failed = play_turn_and_wait(client, run_id, "Erster Versuch.")
+
+        response = replay(client, run_id, failed["input_id"], {"player_input": "Zweiter."})
+
+        assert response.status_code == 202
+        assert response.json()["input_id"] != failed["input_id"]
+        assert client.get(f"/api/v1/runs/{run_id}/inputs/{failed['input_id']}").json()[
+            "status"
+        ] == "archived"
+        assert client.get(f"/api/v1/runs/{run_id}").json()["game_state"]["revision"] == 1
+
+
+def test_api_replay_is_rejected_while_a_turn_is_pending(client: TestClient, store) -> None:
+    run_id = active_run_id(client)
+    first = play_turn_and_wait(client, run_id)
+    run = store.load_run(StableId(UUID(run_id)))
+    store.inputs.create_pending(
+        NewPlayerInput(StableId.new(), run.id, DEV_ISSUER, DEV_SUBJECT, "Läuft noch.")
+    )
+
+    response = replay(client, run_id, first["input_id"])
+
+    assert response.status_code == 409
+    assert response.json()["error"] == "turn_in_progress"
+    assert client.get(f"/api/v1/runs/{run_id}").json()["game_state"]["revision"] == 2
+
+
+def test_api_replay_is_rejected_for_a_run_with_several_members(
+    client: TestClient, store
+) -> None:
+    run_id = active_run_id(client)
+    first = play_turn_and_wait(client, run_id)
+    run = store.runs[StableId(UUID(run_id))]
+    store.runs[run.id] = replace(
+        run, members=(*run.members, GameRunMember("https://x", "friend", GameRole.PLAYER))
+    )
+
+    response = replay(client, run_id, first["input_id"])
+
+    assert response.status_code == 409
+    assert response.json()["error"] == "rewind_multiplayer"
+
+
+def test_api_replay_is_rejected_for_an_inactive_run(client: TestClient, store) -> None:
+    run_id = active_run_id(client)
+    first = play_turn_and_wait(client, run_id)
+    run = store.runs[StableId(UUID(run_id))]
+    store.runs[run.id] = replace(run, status=GameRunStatus.DRAFT)
+
+    response = replay(client, run_id, first["input_id"])
+
+    assert response.status_code == 409
+    assert response.json()["error"] == "run_not_active"
+
+
+def test_api_replay_reports_unknown_and_archived_inputs_as_not_found(
+    client: TestClient,
+) -> None:
+    run_id = active_run_id(client)
+    first = play_turn_and_wait(client, run_id)
+    assert replay(client, run_id, first["input_id"], {"player_input": "Anders"}).status_code == 202
+    wait_for_input(client, run_id, first["input_id"])
+
+    for input_id in (str(uuid4()), first["input_id"]):
+        response = replay(client, run_id, input_id)
+        assert response.status_code == 404
+        assert response.json()["error"] == "input_not_found"
+
+
+def test_api_replay_is_rejected_for_a_non_member(client: TestClient, store) -> None:
+    run_id = active_run_id(client)
+    first = play_turn_and_wait(client, run_id)
+    run = store.runs[StableId(UUID(run_id))]
+    store.runs[run.id] = replace(
+        run, members=(GameRunMember("https://other", "other", GameRole.OWNER),)
+    )
+
+    response = replay(client, run_id, first["input_id"])
+
+    assert response.status_code == 403
+    assert response.json()["error"] == "not_a_run_member"
+
+
+def test_api_replay_reports_a_lost_revision_race(client: TestClient, store, monkeypatch) -> None:
+    run_id = active_run_id(client)
+    first = play_turn_and_wait(client, run_id)
+
+    def lost(request):
+        raise GameStateConflictError("Revision")
+
+    monkeypatch.setattr(store, "rewind", lost)
+    response = replay(client, run_id, first["input_id"])
+
+    assert response.status_code == 409
+    assert response.json()["error"] == "revision_conflict"
+
+
+def test_api_replay_starts_no_turn_when_the_rewind_fails(
+    client: TestClient, store, monkeypatch
+) -> None:
+    run_id = active_run_id(client)
+    first = play_turn_and_wait(client, run_id)
+
+    def lost(request):
+        raise GameStateConflictError("Revision")
+
+    monkeypatch.setattr(store, "rewind", lost)
+    replay(client, run_id, first["input_id"])
+
+    assert store.inputs.inputs[StableId(UUID(first["input_id"]))].status is PlayerInputStatus.DONE
+    assert client.get(f"/api/v1/runs/{run_id}").json()["open_input"] is None

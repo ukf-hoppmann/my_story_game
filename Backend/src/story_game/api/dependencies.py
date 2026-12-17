@@ -20,6 +20,7 @@ from story_game.application.llm import PromptPackageCatalog
 from story_game.application.model_settings import ModelSettingsOperations
 from story_game.application.prompt_management import PromptManagementOperations
 from story_game.application.scene_image import SceneImageOperations
+from story_game.application.replay_story_input import ReplayStoryInput
 from story_game.application.submit_story_turn import SubmitStoryTurn
 from story_game.application.world_tracking import WorldTrackingOperations
 
@@ -32,9 +33,10 @@ ADMIN_ROLE = "admin"
 
 @dataclass(frozen=True, slots=True)
 class TurnOperations:
-    """Submitting a turn, running it in the background and reading its input."""
+    """Submitting or replaying a turn, running it in the background and reading its input."""
 
     submit: SubmitStoryTurn
+    replay: ReplayStoryInput
     runner: BackgroundTurnRunner
     load_input: LoadPlayerInput
     load_open_input: LoadOpenPlayerInput

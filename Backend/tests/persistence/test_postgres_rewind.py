@@ -296,6 +296,187 @@ def test_a_failure_halfway_rolls_the_whole_rewind_back(played: Run) -> None:
     assert played.images.get(played.run_id, image_id, ISSUER, SUBJECT) is not None
 
 
+def test_rewinding_can_reopen_the_target_input_as_pending(played: Run) -> None:
+    request = replace(played.rewind_request(2), reopen_input=True)
+
+    state = played.store.rewind(request)
+
+    assert state.revision == StateRevision(5)
+    reopened = played.inputs.get(played.run_id, played.input_ids[2])
+    assert reopened.status is PlayerInputStatus.PENDING
+    assert reopened.turn_id is None and reopened.archived_at is None
+    assert reopened.failure is None
+    assert played.inputs.open_input(played.run_id) == reopened
+    # The later input stays archived; only the target is open again.
+    assert played.inputs.get(played.run_id, played.input_ids[3]).status is PlayerInputStatus.ARCHIVED
+    assert played.inputs.get(played.run_id, played.input_ids[1]).status is PlayerInputStatus.DONE
+
+
+def test_a_reopened_input_can_be_committed_again_with_the_freed_sequence(played: Run) -> None:
+    played.store.rewind(replace(played.rewind_request(2), reopen_input=True))
+    reopened = played.inputs.get(played.run_id, played.input_ids[2])
+    revision = played.store.load_run(played.run_id).current_revision
+    turn = StoryTurn(
+        sid(f"turn-{uuid4()}"),
+        StorySequence(2),
+        reopened.text,
+        "Neue Erzählung",
+        revision,
+        revision.next(),
+        datetime(2026, 8, 6, 11, tzinfo=UTC),
+        reopened.input_id,
+    )
+    changes = ApprovedChangeSet(sid(f"p-{uuid4()}"), revision, ())
+
+    played.store.commit_turn(
+        CompletedTurnPersistenceRequest(played.run_id, changes, turn, None, reopened.input_id)
+    )
+
+    assert played.inputs.get(played.run_id, reopened.input_id).status is PlayerInputStatus.DONE
+    assert [t.narration for t in played.store.load_state(played.run_id).story.turns] == [
+        "Erzählung 1",
+        "Neue Erzählung",
+    ]
+
+
+def test_rewinding_can_replace_the_target_input_by_a_new_pending_one(played: Run) -> None:
+    new_id = sid(f"input-{uuid4()}")
+    replacement = NewPlayerInput(new_id, played.run_id, ISSUER, SUBJECT, "Geänderte Eingabe")
+
+    state = played.store.rewind(replace(played.rewind_request(2), replacement=replacement))
+
+    assert state.revision == StateRevision(5)
+    old = played.inputs.get(played.run_id, played.input_ids[2])
+    assert old.status is PlayerInputStatus.ARCHIVED and old.turn_id == played.turn_ids[2]
+    created = played.inputs.get(played.run_id, new_id)
+    assert created.status is PlayerInputStatus.PENDING
+    assert created.text == "Geänderte Eingabe"
+    assert played.inputs.open_input(played.run_id) == created
+
+
+@pytest.mark.parametrize("how", ["reopen", "replace"])
+def test_a_failure_after_the_rewind_steps_commits_nothing(played: Run, how: str) -> None:
+    """The input is set after the rewind inside the same transaction: when that
+    last step fails, the revision, the archived rows and the input stay as before."""
+    new_id = sid(f"input-{uuid4()}")
+    request = played.rewind_request(2)
+    if how == "reopen":
+        request = replace(request, reopen_input=True)
+    else:
+        request = replace(
+            request,
+            replacement=NewPlayerInput(new_id, played.run_id, ISSUER, SUBJECT, "Neu"),
+        )
+    with played.connections.connect() as connection:
+        connection.execute(
+            "CREATE FUNCTION replay_test_fail() RETURNS trigger AS $$"
+            " BEGIN RAISE EXCEPTION 'replay test failure'; END $$ LANGUAGE plpgsql"
+        )
+        connection.execute(
+            "CREATE TRIGGER replay_test_trigger BEFORE INSERT OR UPDATE ON player_inputs"
+            " FOR EACH ROW WHEN (NEW.status = 'pending')"
+            " EXECUTE FUNCTION replay_test_fail()"
+        )
+        connection.commit()
+    try:
+        with pytest.raises(Exception):
+            played.store.rewind(request)
+    finally:
+        with played.connections.connect() as connection:
+            connection.execute("DROP TRIGGER replay_test_trigger ON player_inputs")
+            connection.execute("DROP FUNCTION replay_test_fail()")
+            connection.commit()
+
+    assert played.store.load_run(played.run_id).current_revision == StateRevision(4)
+    assert played.count("SELECT count(*) AS n FROM game_state_revisions WHERE run_id = %s") == 4
+    assert played.count(
+        "SELECT count(*) AS n FROM story_turns WHERE run_id = %s AND archived_at IS NOT NULL"
+    ) == 0
+    assert played.inputs.get(played.run_id, played.input_ids[2]).status is PlayerInputStatus.DONE
+    assert played.inputs.open_input(played.run_id) is None
+    assert played.count("SELECT count(*) AS n FROM player_inputs WHERE run_id = %s") == 3
+
+
+def test_a_replacement_input_that_already_exists_is_a_conflict_without_a_rewind(
+    played: Run,
+) -> None:
+    clash = NewPlayerInput(played.input_ids[1], played.run_id, ISSUER, SUBJECT, "Doppelt")
+
+    with pytest.raises(PersistenceConflictError):
+        played.store.rewind(replace(played.rewind_request(2), replacement=clash))
+
+    assert played.store.load_run(played.run_id).current_revision == StateRevision(4)
+    assert played.inputs.get(played.run_id, played.input_ids[2]).status is PlayerInputStatus.DONE
+
+
+def test_a_rewind_request_cannot_both_reopen_and_replace(played: Run) -> None:
+    replacement = NewPlayerInput(sid("x"), played.run_id, ISSUER, SUBJECT, "Neu")
+    with pytest.raises(ValueError):
+        replace(played.rewind_request(2), reopen_input=True, replacement=replacement)
+    with pytest.raises(ValueError):
+        replace(
+            played.rewind_request(2),
+            replacement=NewPlayerInput(sid("x"), sid("other-run"), ISSUER, SUBJECT, "Neu"),
+        )
+
+
+def _replay_with_real_stores(played: Run):
+    from story_game.application.replay_story_input import ReplayStoryInput
+    from story_game.application.rewind_story_to_input import RewindStoryToInput
+    from story_game.application.run_initiator import RunInitiator
+
+    with played.connections.connect() as connection:
+        connection.execute(
+            "UPDATE game_runs SET status = 'active' WHERE run_id = %s",
+            (played.run_id.value,),
+        )
+        connection.commit()
+    operation = ReplayStoryInput(
+        played.store,
+        played.inputs,
+        RewindStoryToInput(played.store, played.inputs, played.store),
+    )
+    return operation, RunInitiator(ISSUER, SUBJECT)
+
+
+def test_replaying_with_real_stores_rewinds_and_reopens_in_one_go(played: Run) -> None:
+    from story_game.application import Success
+    from story_game.application.replay_story_input import ReplayStoryInputRequest
+
+    replay, initiator = _replay_with_real_stores(played)
+
+    result = replay.apply(
+        ReplayStoryInputRequest(played.run_id, initiator, played.input_ids[2], None)
+    )
+
+    assert isinstance(result, Success), result
+    assert result.data.status is PlayerInputStatus.PENDING
+    assert result.data.input_id == played.input_ids[2]
+    state = played.store.load_state(played.run_id)
+    assert state.revision == StateRevision(5)
+    assert [turn.sequence.value for turn in state.story.turns] == [1]
+    assert played.inputs.open_input(played.run_id) == result.data
+
+
+def test_replaying_a_changed_text_with_real_stores_keeps_the_old_input_archived(
+    played: Run,
+) -> None:
+    from story_game.application import Success
+    from story_game.application.replay_story_input import ReplayStoryInputRequest
+
+    replay, initiator = _replay_with_real_stores(played)
+
+    result = replay.apply(
+        ReplayStoryInputRequest(played.run_id, initiator, played.input_ids[2], " Anders ")
+    )
+
+    assert isinstance(result, Success), result
+    assert result.data.input_id != played.input_ids[2]
+    assert result.data.text == "Anders"
+    assert played.inputs.get(played.run_id, played.input_ids[2]).status is PlayerInputStatus.ARCHIVED
+    assert played.store.load_run(played.run_id).current_revision == StateRevision(5)
+
+
 def test_archived_images_are_invisible_to_every_reader(played: Run) -> None:
     image_id = played.add_image(2)
     played.images.complete(

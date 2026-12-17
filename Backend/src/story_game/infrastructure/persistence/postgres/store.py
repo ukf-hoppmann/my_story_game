@@ -295,12 +295,18 @@ class PostgresGameStore:
                     rewound = current.rewound_to(target)
                     self._persist_advanced_state(connection, current, rewound)
                     self._archive_from(connection, request.run_id, sequence)
+                    self._set_input_after_rewind(connection, request)
                     return rewound
         except (
             PersistenceConflictError,
             PersistenceNotFoundError,
         ):
             raise
+        except psycopg.errors.UniqueViolation as error:
+            raise PersistenceConflictError(
+                "Die Eingabe nach dem Zurückspulen existiert bereits oder der GameRun "
+                f"hat eine laufende Eingabe: {request.run_id}"
+            ) from error
         except (DomainError, KeyError, ValueError, TypeError) as error:
             raise PersistenceConsistencyError(
                 f"Der GameRun kann nicht zurückgespult werden: {request.run_id}"
@@ -419,6 +425,42 @@ class PostgresGameStore:
             """,
             (run_id.value, sequence),
         )
+
+    @staticmethod
+    def _set_input_after_rewind(
+        connection: psycopg.Connection[Any], request: RewindPersistenceRequest
+    ) -> None:
+        """Reopen the target input or store its replacement, as part of the rewind."""
+        if request.reopen_input:
+            reopened = connection.execute(
+                """
+                UPDATE player_inputs
+                SET status = 'pending', turn_id = NULL, archived_at = NULL,
+                    error_kind = NULL, error_message = NULL, timeout_seconds = NULL,
+                    updated_at = CURRENT_TIMESTAMP
+                WHERE run_id = %s AND input_id = %s AND status = 'archived'
+                """,
+                (request.run_id.value, request.input_id.value),
+            )
+            if reopened.rowcount != 1:
+                raise PersistenceNotFoundError(
+                    f"Die Eingabe kann nicht wieder geöffnet werden: {request.input_id}"
+                )
+        elif request.replacement is not None:
+            new_input = request.replacement
+            connection.execute(
+                """
+                INSERT INTO player_inputs (input_id, run_id, issuer, subject, text, status)
+                VALUES (%s, %s, %s, %s, %s, 'pending')
+                """,
+                (
+                    new_input.input_id.value,
+                    new_input.run_id.value,
+                    new_input.issuer,
+                    new_input.subject,
+                    new_input.text,
+                ),
+            )
 
     @staticmethod
     def _complete_input(

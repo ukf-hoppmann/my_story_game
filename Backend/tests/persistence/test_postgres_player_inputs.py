@@ -357,3 +357,69 @@ def test_a_loaded_turn_knows_the_input_it_answers(stores, run_id) -> None:
     (turn,) = store.load_state(run_id).story.turns
     assert turn.id == turn_id
     assert turn.input_id == new.input_id
+
+
+def _failed(inputs, run_id, text="Fehlgeschlagen"):
+    input_id = sid(f"input-{uuid4()}")
+    inputs.create_pending(NewPlayerInput(input_id, run_id, ISSUER, "u", text))
+    inputs.mark_failed(run_id, input_id, PlayerInputFailure("model_timeout", "zu lang", 30.0))
+    return input_id
+
+
+def test_a_failed_input_can_be_reopened_as_pending(stores, run_id) -> None:
+    _, inputs, _ = stores
+    input_id = _failed(inputs, run_id)
+
+    reopened = inputs.reopen_failed(run_id, input_id)
+
+    assert reopened.input_id == input_id
+    assert reopened.status is PlayerInputStatus.PENDING
+    assert reopened.failure is None and reopened.archived_at is None
+    assert inputs.open_input(run_id) == reopened
+
+
+def test_only_a_failed_input_can_be_reopened(stores, run_id) -> None:
+    _, inputs, _ = stores
+    pending = sid(f"input-{uuid4()}")
+    inputs.create_pending(NewPlayerInput(pending, run_id, ISSUER, "u", "Läuft"))
+
+    with pytest.raises(PersistenceConflictError):
+        inputs.reopen_failed(run_id, pending)
+    with pytest.raises(PersistenceNotFoundError):
+        inputs.reopen_failed(run_id, sid("missing"))
+
+
+def test_reopening_a_failed_input_while_another_is_pending_is_a_conflict(stores, run_id) -> None:
+    _, inputs, _ = stores
+    failed = _failed(inputs, run_id)
+    inputs.create_pending(NewPlayerInput(sid(f"input-{uuid4()}"), run_id, ISSUER, "u", "Neu"))
+
+    with pytest.raises(PersistenceConflictError):
+        inputs.reopen_failed(run_id, failed)
+
+    assert inputs.get(run_id, failed).status is PlayerInputStatus.FAILED
+
+
+def test_a_failed_input_is_replaced_by_a_new_pending_one_in_one_step(stores, run_id) -> None:
+    _, inputs, _ = stores
+    failed = _failed(inputs, run_id)
+    new_id = sid(f"input-{uuid4()}")
+
+    created = inputs.replace_failed(
+        run_id, failed, NewPlayerInput(new_id, run_id, ISSUER, "u", "Anders")
+    )
+
+    assert created.input_id == new_id and created.status is PlayerInputStatus.PENDING
+    old = inputs.get(run_id, failed)
+    assert old.status is PlayerInputStatus.ARCHIVED and old.failure is None
+    assert inputs.open_input(run_id) == created
+
+
+def test_a_failing_replacement_leaves_the_failed_input_failed(stores, run_id) -> None:
+    _, inputs, _ = stores
+    failed = _failed(inputs, run_id)
+
+    with pytest.raises(PersistenceConflictError):  # the id of the new input exists already
+        inputs.replace_failed(run_id, failed, NewPlayerInput(failed, run_id, ISSUER, "u", "X"))
+
+    assert inputs.get(run_id, failed).status is PlayerInputStatus.FAILED

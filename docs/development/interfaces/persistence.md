@@ -138,7 +138,7 @@ Any conflict or error rolls everything back; a duplicate turn id (`UniqueViolati
 
 ### Rewinding
 
-`rewind(RewindPersistenceRequest(run_id, base_revision, input_id))` (`store.py`) runs in a single transaction and returns the new `GameState`:
+`rewind(RewindPersistenceRequest(run_id, base_revision, input_id, reopen_input=False, replacement=None))` (`store.py`) runs in a single transaction and returns the new `GameState`:
 
 1. Lock the run head and check `base_revision` (`PersistenceConflictError` otherwise).
 2. Any `pending` input of the run: `PersistenceTurnInProgressError`.
@@ -146,7 +146,9 @@ Any conflict or error rolls everything back; a duplicate turn id (`UniqueViolati
 4. `GameState.rewound_to(target)`: new revision `current + 1` with world and story metadata of the target revision and the **current** configuration; insert revision, snapshot and update the head.
 5. Set `archived_at` on turns with `sequence >= S`, segments with `through_sequence >= S` and scene images with `turn_sequence >= S`; set the inputs of those turns (the target input included) and every `failed` input of the run to `archived`.
 
-Nothing is deleted. After the rewind the next turn gets number `S` again. The rules (single member, no `pending` input, input of the run) are checked first by the Leaf `RewindStoryToInput`; an input without a turn (`failed`) is never handed to `rewind`.
+6. Set the input of the re-run, still in the same transaction: with `reopen_input` the target input goes back to `pending` (`turn_id`, `archived_at` and error fields cleared); with `replacement` (a `NewPlayerInput` of the same run) a new `pending` input is inserted and the target stays `archived`. Both are mutually exclusive (`ValueError`). An existing replacement id or a second `pending` input is a `PersistenceConflictError`. Any failure here rolls back the whole rewind, so a crash never leaves a rewound run without an open input.
+
+Nothing is deleted. After the rewind the next turn gets number `S` again. The rules (single member, no `pending` input, input of the run) are checked first by the Leaf `RewindStoryToInput`; an input without a turn (`failed`) is never handed to `rewind`: the Leaf calls the input store instead, whose `reopen_failed(run_id, input_id)` (`failed` → `pending`) and `replace_failed(run_id, input_id, new_input)` (archive + new `pending`) are one transaction each. The background turn starts only after the commit.
 
 ### Player inputs
 

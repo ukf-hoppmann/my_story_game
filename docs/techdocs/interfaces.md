@@ -25,7 +25,7 @@ wiederverwendbaren Bausteine: [Index](../development/interfaces.md).
 |---|---|---|
 | Erreichbarkeit | `GET /health` | öffentlich |
 | Promptprofil-Katalog | `GET /api/v1/prompt-profile` | öffentlich |
-| Spielläufe | `GET /api/v1/runs`, `GET /api/v1/runs/{run_id}`, `POST /api/v1/runs/proposals`, `POST /api/v1/runs`, `POST /api/v1/runs/{run_id}/playthroughs`, `PATCH /api/v1/runs/{run_id}/configuration`, `POST /api/v1/runs/{run_id}/turns`, `GET /api/v1/runs/{run_id}/inputs/{input_id}` | angemeldet, Mitglied des Laufs |
+| Spielläufe | `GET /api/v1/runs`, `GET /api/v1/runs/{run_id}`, `POST /api/v1/runs/proposals`, `POST /api/v1/runs`, `POST /api/v1/runs/{run_id}/playthroughs`, `PATCH /api/v1/runs/{run_id}/configuration`, `POST /api/v1/runs/{run_id}/turns`, `POST /api/v1/runs/{run_id}/inputs/{input_id}/replay`, `GET /api/v1/runs/{run_id}/inputs/{input_id}` | angemeldet, Mitglied des Laufs |
 | Szenenbilder | `GET /api/v1/scene-images/capabilities`, `POST` und `GET /api/v1/runs/{run_id}/scene-images`, `GET …/{image_id}`, `GET …/{image_id}/content` | angemeldet, Mitglied des Laufs; bei abgeschaltetem Feature 409 `scene_image_disabled` |
 | Prompts verwalten | `GET/PUT /api/v1/admin/prompts`, `GET …/history`, `POST …/reset`, `POST/DELETE …/options` | Rolle `admin` |
 | Modellwahl verwalten | `GET/PUT /api/v1/admin/models`, `GET …/history`, `POST …/reset` | Rolle `admin` |
@@ -42,6 +42,12 @@ Fehlercodes stehen in [http-api.md](../development/interfaces/http-api.md):
   bei `model_timeout` dem Zeitlimit). Eine zweite Eingabe, solange eine läuft,
   wird mit 409 `turn_in_progress` abgelehnt. Das Spieldokument enthält die
   offene Eingabe (`open_input`), damit sie ein Neuladen übersteht.
+- `POST …/inputs/{input_id}/replay` („Ab hier neu erzählen“, Body
+  `{"player_input": Text | null}`) antwortet mit 202 und `input_id`: dieselbe
+  Kennung bei unverändertem Text, eine neue bei geändertem Text. Fehler
+  (synchron): 403 `not_a_run_member`, 404 `input_not_found`, 409
+  `run_not_active`, `rewind_multiplayer`, `turn_in_progress`,
+  `revision_conflict`.
 - Ein Zug ist nur in einem `ACTIVE`-Lauf möglich; `DRAFT`-Vorlagen werden
   abgezweigt, nicht bespielt.
 - Szenenbilder entstehen asynchron: `POST` antwortet mit 202, der Client fragt

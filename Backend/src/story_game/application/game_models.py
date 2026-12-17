@@ -5,6 +5,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from datetime import datetime
 
+from story_game.application.player_input import NewPlayerInput
 from story_game.domain import (
     ApprovedChangeSet,
     GameConfiguration,
@@ -104,3 +105,15 @@ class RewindPersistenceRequest:
     """The revision the caller saw; a different current revision is a conflict."""
     input_id: StableId
     """The ``done`` input whose turn (and everything after it) is archived."""
+    reopen_input: bool = False
+    """Set that input back to ``pending`` (``turn_id`` and ``archived_at`` cleared)
+    in the same transaction as the rewind."""
+    replacement: NewPlayerInput | None = None
+    """Store this input as ``pending`` in the same transaction as the rewind; the
+    target input stays ``archived``. Mutually exclusive with ``reopen_input``."""
+
+    def __post_init__(self) -> None:
+        if self.reopen_input and self.replacement is not None:
+            raise ValueError("Eine Eingabe wird entweder wieder geöffnet oder ersetzt")
+        if self.replacement is not None and self.replacement.run_id != self.run_id:
+            raise ValueError("Die Ersatz-Eingabe gehört zu einem anderen GameRun")

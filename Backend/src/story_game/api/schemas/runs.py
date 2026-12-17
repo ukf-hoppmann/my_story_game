@@ -122,6 +122,13 @@ class PlayTurnRequestModel(APIModel):
     player_input: str = Field(min_length=1)
 
 
+class ReplayInputRequestModel(APIModel):
+    """Body of ``POST …/inputs/{input_id}/replay``; ``null`` or a missing text
+    (or one equal to the stored text after trimming) re-narrates it unchanged."""
+
+    player_input: str | None = None
+
+
 class SubmittedTurnModel(APIModel):
     """Answer of ``POST …/turns``: the stored input, now ``pending``."""
 

@@ -852,7 +852,7 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
   - Type: Task.
   - Parent: `STORY-017`.
   - Required for parent: Yes.
-  - Status: Open.
+  - Status: Awaiting confirmation.
   - Created: 2026-12-17.
   - Priority: Normal.
   - Dependencies: `STORY-016`.
@@ -867,6 +867,9 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
     4. Typisierte Ablehnung im Multiplayer und bei pending-Eingabe.
     5. Alles in einer Datenbank-Transaktion; Tests für Erfolg, Ablehnungen
     und Atomarität.
+  - Summary: Migration 011, `rewind` im Store und das Leaf
+    `RewindStoryToInput`: spult einen Singleplayer-Run atomar auf den Stand vor
+    einer Eingabe zurück und archiviert alles Spätere.
 
 - `TASK-061` **Neu erzählen mit gleicher oder geänderter Eingabe (Backend/API)**
   - Uid: 827cbacc-2001-4d63-b31b-5817edcdc13a.

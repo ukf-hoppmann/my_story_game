@@ -217,3 +217,55 @@ def test_game_state_accepts_membership_with_multiple_valid_controlled_entities()
     )
 
     state.validate_members((member,))
+
+
+def _state(run: str, revision: int, *, tone: str = "balanced", facts: tuple = ()) -> domain.GameState:
+    config = configuration()
+    if tone != "balanced":
+        config = domain.GameConfiguration(
+            language=config.language,
+            prompt_profile=domain.PromptProfile(
+                genre="dark_fantasy",
+                tone=tone,
+                prose_style="balanced",
+                perspective="third_person_limited",
+                pacing="balanced",
+                control_mode="player",
+                player_agency="strict",
+                consequence="balanced",
+                challenge="balanced",
+                content_profile="teen",
+            ),
+            narrative_boundaries=config.narrative_boundaries,
+            prompt_package_id=config.prompt_package_id,
+            prompt_package_version=config.prompt_package_version,
+        )
+    return domain.GameState(
+        run_id=sid(run),
+        revision=domain.StateRevision(revision),
+        configuration=config,
+        world=domain.WorldState(facts=facts),
+        story=domain.StoryState(),
+    )
+
+
+def test_rewound_to_copies_world_and_story_of_the_target_into_the_next_revision() -> None:
+    fact = domain.Fact(sid("later-fact"), "Später entstanden.")
+    current = _state("run-1", 5, tone="grim", facts=(fact,))
+    target = _state("run-1", 2)
+
+    rewound = current.rewound_to(target)
+
+    assert rewound.revision == domain.StateRevision(6)
+    assert rewound.world == target.world
+    assert rewound.story == target.story
+    assert rewound.configuration == current.configuration
+
+
+def test_rewound_to_rejects_a_target_that_is_not_older_or_of_another_run() -> None:
+    current = _state("run-1", 3)
+
+    with pytest.raises(domain.ChangeRejectedError):
+        current.rewound_to(_state("run-1", 3))
+    with pytest.raises(domain.ChangeRejectedError):
+        current.rewound_to(_state("run-2", 1))

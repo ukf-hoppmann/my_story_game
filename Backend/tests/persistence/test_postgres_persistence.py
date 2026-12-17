@@ -516,6 +516,7 @@ def test_new_baseline_uses_native_uuid_for_internal_id_columns(
         ("world_scene_locations", "run_id"),
         ("world_scene_locations", "location_id"),
         ("story_summary_segments", "run_id"),
+        ("story_summary_segments", "segment_id"),
         ("scene_images", "run_id"),
         ("scene_images", "image_id"),
         ("story_state_metadata", "run_id"),

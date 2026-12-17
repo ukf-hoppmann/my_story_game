@@ -42,6 +42,7 @@ class StorySnapshotReader:
             LEFT JOIN player_inputs i
               ON i.run_id = t.run_id AND i.turn_id = t.turn_id
             WHERE t.run_id = %s AND t.resulting_revision <= %s
+              AND t.archived_at IS NULL
             ORDER BY t.sequence
             """,
             (run_id, revision),
@@ -65,6 +66,7 @@ class StorySnapshotReader:
             """
             SELECT * FROM story_summary_segments
             WHERE run_id = %s AND based_on_revision <= %s
+              AND archived_at IS NULL
             ORDER BY through_sequence
             """,
             (run_id, revision),

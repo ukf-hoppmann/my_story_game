@@ -70,6 +70,23 @@ class GameState:
             configuration=configuration,
         )
 
+    def rewound_to(self, target: GameState) -> GameState:
+        """Create the next revision as a copy of an older revision of this run.
+
+        World and story come from ``target``; the configuration stays the
+        current one, so a rewind never undoes a settings change. No StoryTurn
+        is invented.
+        """
+        if target.run_id != self.run_id or target.revision.value >= self.revision.value:
+            raise ChangeRejectedError(
+                "Zurückgespult werden kann nur auf eine ältere Revision desselben Runs"
+            )
+        return replace(
+            target,
+            revision=self.revision.next(),
+            configuration=self.configuration,
+        )
+
     def complete_turn(
         self,
         changes: ApprovedChangeSet,

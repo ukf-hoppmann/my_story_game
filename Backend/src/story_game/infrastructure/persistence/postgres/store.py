@@ -10,6 +10,7 @@ from psycopg.errors import UniqueViolation
 from story_game.application.game_models import (
     CompletedTurnPersistenceRequest,
     ConfigurationPersistenceRequest,
+    RewindPersistenceRequest,
     RunSummary,
 )
 from story_game.domain import (
@@ -27,6 +28,7 @@ from story_game.infrastructure.persistence.errors import (
     PersistenceConsistencyError,
     PersistenceError,
     PersistenceNotFoundError,
+    PersistenceTurnInProgressError,
 )
 
 from .connection import PostgresConnectionFactory
@@ -267,6 +269,47 @@ class PostgresGameStore:
                 f"Der StoryTurn konnte nicht gespeichert werden: {request.run_id}"
             ) from error
 
+    def rewind(self, request: RewindPersistenceRequest) -> GameState:
+        """Copy the state before the input's turn into a new revision and
+        archive that turn and everything after it, in one transaction."""
+        try:
+            with self.connections.connect() as connection:
+                with connection.transaction():
+                    current_revision = self._locked_revision(
+                        connection, request.run_id
+                    )
+                    self._require_current(current_revision, request.base_revision)
+                    if self._has_pending_input(connection, request):
+                        raise PersistenceTurnInProgressError(
+                            "Im GameRun läuft bereits ein Zug"
+                        )
+                    sequence, target_revision = self._answered_turn(
+                        connection, request
+                    )
+                    current = self.snapshot_reader.read(
+                        connection, request.run_id, current_revision
+                    )
+                    target = self.snapshot_reader.read(
+                        connection, request.run_id, target_revision
+                    )
+                    rewound = current.rewound_to(target)
+                    self._persist_advanced_state(connection, current, rewound)
+                    self._archive_from(connection, request.run_id, sequence)
+                    return rewound
+        except (
+            PersistenceConflictError,
+            PersistenceNotFoundError,
+        ):
+            raise
+        except (DomainError, KeyError, ValueError, TypeError) as error:
+            raise PersistenceConsistencyError(
+                f"Der GameRun kann nicht zurückgespult werden: {request.run_id}"
+            ) from error
+        except psycopg.Error as error:
+            raise PersistenceError(
+                f"Der GameRun konnte nicht zurückgespult werden: {request.run_id}"
+            ) from error
+
     def list_for_member(self, issuer: str, subject: str) -> tuple[RunSummary, ...]:
         try:
             with self.connections.connect() as connection:
@@ -300,6 +343,82 @@ class PostgresGameStore:
             raise PersistenceError(
                 "Die Läufe konnten nicht geladen werden"
             ) from error
+
+    @staticmethod
+    def _has_pending_input(
+        connection: psycopg.Connection[Any], request: RewindPersistenceRequest
+    ) -> bool:
+        return (
+            connection.execute(
+                "SELECT 1 FROM player_inputs WHERE run_id = %s AND status = 'pending'",
+                (request.run_id.value,),
+            ).fetchone()
+            is not None
+        )
+
+    @staticmethod
+    def _answered_turn(
+        connection: psycopg.Connection[Any], request: RewindPersistenceRequest
+    ) -> tuple[int, StateRevision]:
+        """Sequence and base revision of the active turn a ``done`` input answered."""
+        row = connection.execute(
+            """
+            SELECT t.sequence, t.based_on_revision
+            FROM player_inputs i
+            JOIN story_turns t ON t.run_id = i.run_id AND t.turn_id = i.turn_id
+            WHERE i.run_id = %s AND i.input_id = %s
+              AND i.status = 'done' AND t.archived_at IS NULL
+            """,
+            (request.run_id.value, request.input_id.value),
+        ).fetchone()
+        if row is None:
+            raise PersistenceNotFoundError(
+                f"Die beantwortete Eingabe existiert nicht: {request.input_id}"
+            )
+        return int(row["sequence"]), StateRevision(int(row["based_on_revision"]))
+
+    @staticmethod
+    def _archive_from(
+        connection: psycopg.Connection[Any], run_id: StableId, sequence: int
+    ) -> None:
+        """Mark the turn with ``sequence`` and everything after it as archived."""
+        connection.execute(
+            """
+            UPDATE player_inputs
+            SET status = 'archived', error_kind = NULL, error_message = NULL,
+                timeout_seconds = NULL, archived_at = CURRENT_TIMESTAMP,
+                updated_at = CURRENT_TIMESTAMP
+            WHERE run_id = %(run)s AND (
+                status = 'failed'
+                OR (status = 'done' AND turn_id IN (
+                    SELECT turn_id FROM story_turns
+                    WHERE run_id = %(run)s AND sequence >= %(sequence)s
+                      AND archived_at IS NULL))
+            )
+            """,
+            {"run": run_id.value, "sequence": sequence},
+        )
+        connection.execute(
+            """
+            UPDATE story_turns SET archived_at = CURRENT_TIMESTAMP
+            WHERE run_id = %s AND sequence >= %s AND archived_at IS NULL
+            """,
+            (run_id.value, sequence),
+        )
+        connection.execute(
+            """
+            UPDATE story_summary_segments SET archived_at = CURRENT_TIMESTAMP
+            WHERE run_id = %s AND through_sequence >= %s AND archived_at IS NULL
+            """,
+            (run_id.value, sequence),
+        )
+        connection.execute(
+            """
+            UPDATE scene_images SET archived_at = CURRENT_TIMESTAMP
+            WHERE run_id = %s AND turn_sequence >= %s AND archived_at IS NULL
+            """,
+            (run_id.value, sequence),
+        )
 
     @staticmethod
     def _complete_input(

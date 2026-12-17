@@ -93,3 +93,14 @@ class CompletedTurnPersistenceRequest:
     new_summary_segment: StorySummarySegment | None
     input_id: StableId
     """The stored ``pending`` input this turn answers; set ``done`` in the commit."""
+
+
+@dataclass(frozen=True, slots=True)
+class RewindPersistenceRequest:
+    """Rewind a run to the state before one answered input."""
+
+    run_id: StableId
+    base_revision: StateRevision
+    """The revision the caller saw; a different current revision is a conflict."""
+    input_id: StableId
+    """The ``done`` input whose turn (and everything after it) is archived."""

@@ -98,6 +98,13 @@ PostgreSQL ist der einzige persistente Speicher
   LLM-Timeout) auf `failed` mit Fehlerart und Meldung. Beim Start des Backends
   werden noch laufende Eingaben auf `failed` (`interrupted`) gesetzt; ein
   halber Zug wird nie fortgesetzt.
+- Zurückspulen (Backend-Grundlage von „Ab hier neu erzählen“): `rewind` im
+  Store schreibt in einer Transaktion eine neue Revision als Kopie des Standes
+  vor der gewählten Eingabe (Konfiguration bleibt die aktuelle) und archiviert
+  spätere Züge, Eingaben, Zusammenfassungs-Abschnitte und Szenenbilder
+  (`archived_at`, nichts wird gelöscht; Migration `011_archiving.sql`). Erlaubt
+  nur in Läufen mit einem Mitglied und ohne laufende Eingabe
+  (`RewindStoryToInput`). Ein Endpoint folgt mit `TASK-061`.
 - Szenenbilder (`scene_images`, außerhalb des Spielzustands).
 - Globaler Schalter für Welt-Tracking (`world_tracking_setting`, höchstens
   eine Zeile; ohne Zeile ist Tracking an).

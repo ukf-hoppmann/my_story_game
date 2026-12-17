@@ -10,6 +10,7 @@ from .game_models import (
     CachedGameRunProposal,
     CompletedTurnPersistenceRequest,
     ConfigurationPersistenceRequest,
+    RewindPersistenceRequest,
     RunSummary,
 )
 from .player_input import (
@@ -29,6 +30,10 @@ class GameStateNotFoundError(GameStateStoreError):
 
 class GameStateConflictError(GameStateStoreError):
     """A write lost its revision or uniqueness race."""
+
+
+class GameStateTurnInProgressError(GameStateConflictError):
+    """The run has a ``pending`` input, so it cannot be rewound."""
 
 
 class GameStateConsistencyError(GameStateStoreError):
@@ -60,6 +65,18 @@ class ConfigurationRevisionWriter(Protocol):
 
 class CompletedTurnWriter(Protocol):
     def commit_turn(self, request: CompletedTurnPersistenceRequest) -> GameState: ...
+
+
+class RunRewinder(Protocol):
+    def rewind(self, request: RewindPersistenceRequest) -> GameState:
+        """Write a new revision that copies the state before the input's turn
+        and archive that turn and everything after it, atomically.
+
+        ``GameStateConflictError`` for a different current revision,
+        ``GameStateTurnInProgressError`` while an input is ``pending``,
+        ``GameStateNotFoundError`` when the run has no such ``done`` input.
+        """
+        ...
 
 
 class PlayerInputStore(Protocol):

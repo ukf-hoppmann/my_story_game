@@ -73,7 +73,7 @@ class PostgresSceneImageStore(SceneImageWriter, SceneImageReader):
             f"""
             SELECT {_RECORD_COLUMNS} FROM scene_images s
             WHERE s.run_id = %s AND s.turn_sequence = %s
-              AND s.status = 'pending' AND s.created_at > %s
+              AND s.archived_at IS NULL AND s.status = 'pending' AND s.created_at > %s
             ORDER BY s.created_at DESC LIMIT 1
             """,
             (run_id.value, turn_sequence, created_after),
@@ -121,7 +121,7 @@ class PostgresSceneImageStore(SceneImageWriter, SceneImageReader):
         row = self._one(
             f"""
             SELECT {_RECORD_COLUMNS} FROM scene_images s {_MEMBER_JOIN}
-            WHERE s.run_id = %s AND s.image_id = %s
+            WHERE s.run_id = %s AND s.image_id = %s AND s.archived_at IS NULL
             """,
             (issuer, subject, run_id.value, image_id.value),
             "Das Szenenbild konnte nicht geladen werden",
@@ -134,7 +134,7 @@ class PostgresSceneImageStore(SceneImageWriter, SceneImageReader):
         rows = self._all(
             f"""
             SELECT {_RECORD_COLUMNS} FROM scene_images s {_MEMBER_JOIN}
-            WHERE s.run_id = %s
+            WHERE s.run_id = %s AND s.archived_at IS NULL
             ORDER BY s.created_at DESC, s.image_id LIMIT %s
             """,
             (issuer, subject, run_id.value, limit),
@@ -149,6 +149,7 @@ class PostgresSceneImageStore(SceneImageWriter, SceneImageReader):
             f"""
             SELECT s.image, s.content_type FROM scene_images s {_MEMBER_JOIN}
             WHERE s.run_id = %s AND s.image_id = %s AND s.status = 'ready'
+              AND s.archived_at IS NULL
             """,
             (issuer, subject, run_id.value, image_id.value),
             "Das Bild konnte nicht geladen werden",

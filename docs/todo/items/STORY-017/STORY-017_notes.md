@@ -3,7 +3,7 @@
 ## State
 
 - Goal/Status: Zurückspulen auf den Stand vor einem Prompt und ab dort neu erzählen; Backlog angelegt, wartet auf `STORY-016`.
-- Next step: `TASK-060` nach Abschluss von `STORY-016`.
+- Next step: `TASK-060` umgesetzt (wartet auf Bestätigung); danach `TASK-061`.
 - Open:
   - Oberfläche zum Ansehen oder Wiederherstellen archivierter Züge ist nicht Teil dieser Story (2026-12-17)
 - Decided:

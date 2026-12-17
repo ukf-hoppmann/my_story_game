@@ -151,6 +151,7 @@ There is no operation to remove an entity or a goal, and none to add a rule.
 |---|---|---|
 | `apply(ApprovedChangeSet)` | Next revision without a story change | Argument must be an `ApprovedChangeSet` (else `ChangeRejectedError`); `changes.base_revision == revision` (else `RevisionConflictError`); each operation must satisfy the `WorldState` invariants (else `ValidationError`/`InvalidReferenceError`) |
 | `reconfigure(configuration, base_revision=)` | State-only revision with a new configuration | `base_revision == revision` |
+| `rewound_to(target)` | Next revision copying world and story of an older revision of the same run, keeping the current configuration | `target.run_id == run_id`, `target.revision < revision` (else `ChangeRejectedError`) |
 | `complete_turn(changes, turn, new_summary_segment)` | Next revision with world changes, the `StoryTurn` and an optional summary segment | `turn.based_on_revision == revision`, `turn.resulting_revision == revision.next()`, `changes.base_revision == revision` |
 | `validate_members(members)` | – | Every controlled entity id of every member is an existing entity with an actor of role `player`. |
 

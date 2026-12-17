@@ -5,5 +5,6 @@ Kind: project
 
 - NODE-001
 - NODE-002
+  - new-zugsicherung
 - NODE-003
 - NODE-004

@@ -692,3 +692,196 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
   - Summary: Perspektivische Option aus dem früheren LLM-Plan: die
     Extraktion auf mehrere kleine Aufrufe je Bereich aufteilen statt eines
     großen.
+
+- `NEW-regeln-zugsicherung` **Regeln für gesicherte Eingabe, Hintergrund-Zug und Zurückspulen anpassen**
+  - Type: Task.
+  - Parent: `EPIC-002`.
+  - Required for parent: No.
+  - Status: Open.
+  - Priority: Important.
+  - Dependencies: None.
+  - Goal: Die verbindlichen Architekturregeln erlauben, die Spielereingabe
+    vor dem Zug zu speichern, den Zug im Hintergrund auszuführen und einen
+    Run auf den Stand vor einem Prompt zurückzuspulen, ohne halbfertige
+    LLM-Ergebnisse zu speichern.
+  - Completion criteria: 1. `architecture/persistence.md` Regel 2 erlaubt
+    eine vorab gespeicherte Spielereingabe mit Status (pending, done, failed,
+    archived) außerhalb von GameState und GameRun; halbfertige
+    LLM-Ergebnisse werden weiterhin nie gespeichert.
+    2. `architecture/persistence.md` Regel 3 regelt das Zurückspulen:
+    spätere Züge, Eingaben, Zusammenfassungs-Abschnitte und Szenenbilder
+    werden archiviert statt gelöscht; der zurückgespulte Stand entsteht als
+    neue Revision (Kopie des alten Snapshots).
+    3. `architecture/story-turn.md` beschreibt die Eingabe als
+    vorgelagerten Schritt, die Ausführung im Hintergrund, Wiederholung nur
+    über die Eingabe-ID und höchstens eine Eingabe pending pro Run.
+    4. `docs/development/interfaces/persistence.md` ist passend
+    aktualisiert.
+    5. Der Projekteigentümer hat den Regeltext freigegeben.
+  - Summary: Erst die Regeln umbauen, damit Eingabe-Sicherung, Hintergrund-Zug
+    und „Ab hier neu erzählen“ regelkonform umgesetzt werden können.
+
+- `NEW-hintergrundzug` **Storyzug im Hintergrund, Eingabe geht nie verloren**
+  - Type: Story.
+  - Parent: `EPIC-002`.
+  - Required for parent: No.
+  - Status: Open.
+  - Priority: Important.
+  - Dependencies: `NEW-regeln-zugsicherung`.
+  - Goal: Eine abgeschickte Spielereingabe wird sofort gespeichert und
+    überlebt Fehler, Timeouts, Neuladen und Neustarts. Der Zug läuft im
+    Hintergrund; das Frontend zeigt den Fortschritt und bei einem Fehler
+    eine verständliche Meldung, bei einem Timeout eine Timeout-Warnung.
+  - Completion criteria: 1. Ein neuer Prompt ist gespeichert, bevor das
+    erste LLM aufgerufen wird; ein schon gespeicherter Prompt wird nie
+    doppelt gespeichert.
+    2. `POST /runs/{run_id}/turns` antwortet sofort mit 202 und der
+    Eingabe-ID; der Status ist über einen eigenen Endpoint abfragbar.
+    3. Ein fehlgeschlagener Zug hinterlässt die Eingabe mit Status failed,
+    Fehlerart und Meldung; ein LLM-Timeout wird als Timeout mit dem
+    Zeitlimit gemeldet.
+    4. Nach Neuladen der Seite sind laufende und fehlgeschlagene Eingaben
+    sichtbar.
+    5. Nach einem Backend-Neustart hängt keine Eingabe dauerhaft auf
+    pending.
+  - Summary: Prompt sofort sichern, Zug im Hintergrund rechnen, Frontend
+    fragt den Status ab und zeigt Fehler und Timeouts an.
+
+- `NEW-eingabe-speichern` **Spielereingabe sofort speichern**
+  - Type: Task.
+  - Parent: `NEW-hintergrundzug`.
+  - Required for parent: Yes.
+  - Status: Open.
+  - Priority: Important.
+  - Dependencies: `NEW-regeln-zugsicherung`.
+  - Goal: Spielereingaben haben eine eigene Persistenz mit Status (pending,
+    done, failed, archived), Fehlerart und Fehlermeldung; ein gespeicherter
+    Zug verweist auf seine Eingabe.
+  - Completion criteria: 1. Migration für die Eingabe-Tabelle und den
+    Verweis vom Zug auf die Eingabe; bestehende Züge werden migriert.
+    2. Application-Ports und Postgres-Adapter zum Anlegen, Statuswechsel
+    und Lesen der Eingaben eines Runs.
+    3. Der Commit eines Zugs setzt die Eingabe atomar auf done.
+    4. Tests für Anlegen, Statuswechsel, Commit und Migration.
+
+- `NEW-zug-hintergrund` **Storyzug im Hintergrund ausführen (Backend/API)**
+  - Type: Task.
+  - Parent: `NEW-hintergrundzug`.
+  - Required for parent: Yes.
+  - Status: Open.
+  - Priority: Important.
+  - Dependencies: `NEW-eingabe-speichern`.
+  - Goal: Ein Zug wird angenommen, seine Eingabe gespeichert und der
+    LLM-Ablauf in einem Hintergrund-Thread ausgeführt; Ergebnis und Fehler
+    sind über die Eingabe-ID abfragbar.
+  - Completion criteria: 1. `POST /runs/{run_id}/turns` speichert die
+    Eingabe und antwortet mit 202 und der Eingabe-ID.
+    2. Ein Status-Endpoint liefert pending, done (mit Zugergebnis und
+    Fortsetzungsoptionen) oder failed (mit Fehlerart und Meldung).
+    3. Eine zweite Eingabe, während eine pending ist, wird mit 409
+    abgelehnt.
+    4. Ein LLM-Timeout erscheint als eigene Fehlerart mit dem konfigurierten
+    Zeitlimit in Sekunden.
+    5. Beim Start des Backends werden verwaiste pending-Eingaben auf failed
+    („abgebrochen“) gesetzt.
+    6. Tests für Annahme, Erfolg, Fehler, Timeout, 409 und Aufräumen beim
+    Start.
+
+- `NEW-frontend-hintergrundzug` **Hintergrund-Zug im Frontend anzeigen**
+  - Type: Task.
+  - Parent: `NEW-hintergrundzug`.
+  - Required for parent: Yes.
+  - Status: Open.
+  - Priority: Important.
+  - Dependencies: `NEW-zug-hintergrund`.
+  - Goal: Das Frontend zeigt eine abgeschickte Eingabe sofort an, fragt
+    ihren Status ab und zeigt das Ergebnis oder den Fehler, auch nach
+    Neuladen der Seite.
+  - Completion criteria: 1. Nach dem Absenden erscheint der Prompt sofort
+    mit „wird erzählt…“; das Eingabefeld ist bis zum Ende gesperrt.
+    2. Der Status wird regelmäßig abgefragt; bei done erscheint der Zug mit
+    Fortsetzungsoptionen.
+    3. Bei failed bleibt der Prompt mit Fehlermeldung sichtbar; ein Timeout
+    wird als Timeout-Warnung mit Zeitlimit angezeigt.
+    4. Nach Neuladen sind pending- und failed-Eingaben wieder sichtbar und
+    eine laufende Abfrage wird fortgesetzt.
+    5. Frontend-Tests für Absenden, Abfrage, Erfolg, Fehler und Timeout.
+
+- `NEW-neu-erzaehlen` **Ab hier neu erzählen**
+  - Type: Story.
+  - Parent: `EPIC-002`.
+  - Required for parent: No.
+  - Status: Open.
+  - Priority: Normal.
+  - Dependencies: `NEW-hintergrundzug`.
+  - Goal: Im Singleplayer kann der Spieler an jedem Prompt „Ab hier neu
+    erzählen“ wählen, den Prompt unverändert oder geändert übernehmen und
+    die Geschichte ab dort neu erzählen lassen. Alles Spätere wird
+    archiviert, nicht gelöscht.
+  - Completion criteria: 1. Der Run wird auf den Stand vor dem gewählten
+    Prompt zurückgespult (neue Revision als Kopie des alten Snapshots);
+    spätere Züge, Eingaben, Zusammenfassungs-Abschnitte und Szenenbilder
+    sind archiviert.
+    2. Unveränderter Prompt: dieselbe Eingabe wird wieder pending und nicht
+    neu gespeichert. Geänderter Prompt: die alte Eingabe wird archiviert,
+    die neue tritt an ihre Stelle.
+    3. Danach läuft der Zug wie gewohnt im Hintergrund.
+    4. Funktioniert auch an einem fehlgeschlagenen Prompt.
+    5. Nur im Singleplayer erlaubt; im Multiplayer abgelehnt.
+  - Summary: Button an jedem Prompt, der die Geschichte bis dahin
+    zurückspult und ab dort neu erzählt, wahlweise mit geändertem Prompt.
+
+- `NEW-zurueckspulen` **Run auf den Stand vor einem Prompt zurückspulen (Backend)**
+  - Type: Task.
+  - Parent: `NEW-neu-erzaehlen`.
+  - Required for parent: Yes.
+  - Status: Open.
+  - Priority: Normal.
+  - Dependencies: `NEW-hintergrundzug`.
+  - Goal: Eine Application-Operation spult einen Singleplayer-Run atomar auf
+    den Stand vor einer gewählten Eingabe zurück und archiviert alles
+    Spätere.
+  - Completion criteria: 1. Neue Revision als Kopie des Snapshots vor der
+    gewählten Eingabe; Revisionen bleiben fortlaufend.
+    2. Spätere Züge, Eingaben, Zusammenfassungs-Abschnitte und Szenenbilder
+    sind archiviert und erscheinen nicht mehr im geladenen Zustand.
+    3. Die Eindeutigkeit der Zugnummer gilt nur noch für aktive Züge.
+    4. Typisierte Ablehnung im Multiplayer und bei pending-Eingabe.
+    5. Alles in einer Datenbank-Transaktion; Tests für Erfolg, Ablehnungen
+    und Atomarität.
+
+- `NEW-neu-erzaehlen-backend` **Neu erzählen mit gleicher oder geänderter Eingabe (Backend/API)**
+  - Type: Task.
+  - Parent: `NEW-neu-erzaehlen`.
+  - Required for parent: Yes.
+  - Status: Open.
+  - Priority: Normal.
+  - Dependencies: `NEW-zurueckspulen`.
+  - Goal: Ein Endpoint startet „Ab hier neu erzählen“ für eine gespeicherte
+    Eingabe, optional mit geändertem Text, und führt den Zug im Hintergrund
+    aus.
+  - Completion criteria: 1. Ohne neuen Text wird dieselbe Eingabe wieder
+    pending, ohne neue Speicherung.
+    2. Mit neuem Text wird die alte Eingabe archiviert und die neue an ihre
+    Stelle gespeichert.
+    3. Zurückspulen und Hintergrund-Zug laufen wie in den abhängigen Tasks;
+    die Antwort ist 202 mit Eingabe-ID.
+    4. Tests für beide Varianten, für fehlgeschlagene Eingaben und für
+    Ablehnungen.
+
+- `NEW-neu-erzaehlen-frontend` **Button „Ab hier neu erzählen“ im Frontend**
+  - Type: Task.
+  - Parent: `NEW-neu-erzaehlen`.
+  - Required for parent: Yes.
+  - Status: Open.
+  - Priority: Normal.
+  - Dependencies: `NEW-neu-erzaehlen-backend`, `NEW-frontend-hintergrundzug`.
+  - Goal: Jeder Prompt im Singleplayer hat einen Button „Ab hier neu
+    erzählen“, mit dem der Text vor dem Neu-Erzählen bearbeitet werden kann.
+  - Completion criteria: 1. Button an jedem Prompt, nur im Singleplayer
+    sichtbar.
+    2. Dialog mit vorausgefülltem, bearbeitbarem Prompt und Hinweis, wie
+    viele spätere Züge archiviert werden.
+    3. Nach Bestätigung verschwinden die späteren Züge und der Zug läuft wie
+    ein neuer Hintergrund-Zug.
+    4. Frontend-Tests für unveränderten und geänderten Prompt.

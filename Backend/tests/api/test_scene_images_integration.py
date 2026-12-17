@@ -102,6 +102,8 @@ def write_configuration(tmp_path: Path, base: str, *, enabled: bool) -> ApiSetti
 [scene_image]
 enabled = {str(enabled).lower()}
 turn_window = 2
+refine = true
+refine_strength = 0.5
 
 [scene_image.modal]
 url = "{base}"
@@ -167,17 +169,13 @@ def client_for(settings: ApiSettings) -> TestClient:
 def test_an_image_flows_from_the_button_to_stored_bytes(tmp_path, outside, run_id) -> None:
     with client_for(write_configuration(tmp_path, outside, enabled=True)) as client:
         capabilities = client.get("/api/v1/scene-images/capabilities").json()
-        created = client.post(
-            f"/api/v1/runs/{run_id}/scene-images", json={"refine": True, "refine_strength": 0.5}
-        )
+        created = client.post(f"/api/v1/runs/{run_id}/scene-images")
         base = f"/api/v1/runs/{run_id}/scene-images/{created.json()['image_id']}"
         loaded = client.get(base).json()
         content = client.get(f"{base}/content")
         listed = client.get(f"/api/v1/runs/{run_id}/scene-images").json()["images"]
 
-    assert capabilities["enabled"] is True
-    assert capabilities["models"] == [{"name": "z-image-turbo"}]
-    assert capabilities["refine_models"] == [{"name": "juggernaut-xl-ragnarok"}]
+    assert capabilities == {"enabled": True, "turn_window": 2}
     assert created.status_code == 202
     assert loaded["status"] == "ready", loaded
     assert loaded["prompt"] == "A warm tavern, fire."

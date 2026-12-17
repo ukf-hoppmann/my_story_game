@@ -10,6 +10,7 @@ from fastapi.testclient import TestClient
 from story_game.application import Failure, Success
 from story_game.application.llm import (
     CompactImagePromptResolver,
+    SceneImageGenreStyleResolver,
     SceneImagePromptResolver,
     SceneImagePromptText,
 )
@@ -20,7 +21,6 @@ from story_game.application.scene_image import (
     GenerateSceneImage,
     ImageGenError,
     ImageGenErrorKind,
-    ImageModelInfo,
     ListSceneImages,
     LoadSceneImage,
     LoadSceneImageContent,
@@ -28,6 +28,7 @@ from story_game.application.scene_image import (
     RenderImage,
     RenderedImage,
     RequestSceneImage,
+    ResolveImageGenerationPlan,
     SceneImageContent,
     SceneImageDefaults,
     WriteDetailedImagePrompt,
@@ -62,11 +63,14 @@ class MemoryImageStore:
         self.contents: dict = {}
 
     def create_pending(self, image):
-        o = image.options
+        plan = image.plan
+        refine = plan.refine
         record = SceneImageRecord(
             image.image_id, image.run_id, image.turn_sequence, SceneImageStatus.PENDING,
-            o.model, o.refine, o.refine_model, o.refine_strength, o.width, o.height, o.seed,
-            image.created_at,
+            plan.model, refine is not None, None if refine is None else refine.model,
+            0.35 if refine is None else refine.strength, plan.width, plan.height, plan.seed,
+            image.created_at, prompt_style=plan.prompt_style, loras=plan.loras,
+            negative_prompt=plan.negative_prompt,
         )
         self.records[image.image_id] = record
         return record
@@ -131,18 +135,29 @@ class Renderer:
             return Failure(ImageGenError(ImageGenErrorKind.UNAVAILABLE, "Modal ist nicht erreichbar."))
         return Success(RenderedImage(b"\x89PNG-bytes", "image/png"))
 
+
+class NoSetting:
+    def active(self):
+        return None
+
+
+class EmptyCatalog:
     def list_models(self):
-        return Success(((ImageModelInfo("z-image-turbo"),), (ImageModelInfo("juggernaut-xl-ragnarok"),)))
+        return ()
+
+    def list_loras(self):
+        return ()
 
 
-def scene_operations(game_store, image_store, renderer) -> SceneImageOperations:
+def scene_operations(game_store, image_store, renderer, defaults=DEFAULTS) -> SceneImageOperations:
     catalog = FilePromptPackageCatalog(PROMPT_ROOT)
     counter = iter(range(1, 100))
     return SceneImageOperations(
         request=RequestSceneImage(
             LoadGame(game_store, game_store),
             image_store,
-            DEFAULTS,
+            ResolveImageGenerationPlan(NoSetting(), EmptyCatalog(), defaults),
+            defaults,
             new_id=lambda: sid(f"api-image-{next(counter)}"),
             new_seed=lambda: 7,
             now=lambda: NOW,
@@ -152,9 +167,11 @@ def scene_operations(game_store, image_store, renderer) -> SceneImageOperations:
             ComposeImagePrompt(
                 SceneImagePromptResolver(catalog),
                 CompactImagePromptResolver(catalog),
+                SceneImageGenreStyleResolver(catalog),
                 FakeGenerationConfigurationResolver(),
                 WriteDetailedImagePrompt(PromptWriter()),
                 CompactImagePrompt(Compactor(), 60),
+                60,
             ),
             RenderImage(renderer),
             image_store,
@@ -163,7 +180,7 @@ def scene_operations(game_store, image_store, renderer) -> SceneImageOperations:
         list=ListSceneImages(image_store),
         load=LoadSceneImage(image_store),
         content=LoadSceneImageContent(image_store),
-        capabilities=ReadSceneImageCapabilities(DEFAULTS, renderer),
+        capabilities=ReadSceneImageCapabilities(defaults),
     )
 
 
@@ -201,15 +218,6 @@ def test_the_feature_reports_itself_disabled_and_rejects_every_call(
 
     assert disabled_client.get("/api/v1/scene-images/capabilities").json() == {
         "enabled": False,
-        "models": [],
-        "refine_models": [],
-        "model_listing_failed": False,
-        "default_model": None,
-        "default_refine": False,
-        "default_refine_model": None,
-        "default_refine_strength": None,
-        "min_refine_strength": None,
-        "max_refine_strength": None,
         "turn_window": None,
     }
     for response in (
@@ -222,15 +230,13 @@ def test_the_feature_reports_itself_disabled_and_rejects_every_call(
         assert response.json()["error"] == "scene_image_disabled"
 
 
-def test_capabilities_expose_models_and_defaults(enabled_client: TestClient) -> None:
-    body = enabled_client.get("/api/v1/scene-images/capabilities").json()
-
-    assert body["enabled"] is True
-    assert body["models"] == [{"name": "z-image-turbo"}]
-    assert body["refine_models"] == [{"name": "juggernaut-xl-ragnarok"}]
-    assert body["default_model"] == "z-image-turbo"
-    assert (body["min_refine_strength"], body["max_refine_strength"]) == (0.1, 0.8)
-    assert body["turn_window"] == 3
+def test_capabilities_only_say_that_images_are_on_and_the_turn_window(
+    enabled_client: TestClient,
+) -> None:
+    assert enabled_client.get("/api/v1/scene-images/capabilities").json() == {
+        "enabled": True,
+        "turn_window": 3,
+    }
 
 
 def test_an_image_is_generated_listed_and_downloaded(enabled_client: TestClient) -> None:
@@ -256,7 +262,9 @@ def test_an_image_is_generated_listed_and_downloaded(enabled_client: TestClient)
     assert content.content == b"\x89PNG-bytes"
 
 
-def test_the_choices_in_the_body_are_applied(enabled_client: TestClient) -> None:
+def test_a_body_cannot_change_the_plan_and_the_response_describes_it(
+    enabled_client: TestClient,
+) -> None:
     run_id = active_run(enabled_client)
 
     created = enabled_client.post(
@@ -264,24 +272,27 @@ def test_the_choices_in_the_body_are_applied(enabled_client: TestClient) -> None
         json={"model": "other-model", "refine": True, "refine_strength": 0.5},
     ).json()
 
-    assert (created["model"], created["refine"], created["refine_strength"]) == (
-        "other-model",
-        True,
-        0.5,
+    assert (created["model"], created["refine"]) == ("z-image-turbo", False)
+    assert created["prompt_style"] == "sentences"
+    assert created["loras"] == []
+
+
+def test_the_default_refine_adds_a_compact_prompt(store, image_store) -> None:  # noqa: F811
+    from dataclasses import replace as _replace
+
+    dependencies = replace(
+        build_dependencies(store),
+        scene_images=scene_operations(
+            store, image_store, Renderer(), _replace(DEFAULTS, refine=True, refine_strength=0.5)
+        ),
     )
-    loaded = enabled_client.get(f"/api/v1/runs/{run_id}/scene-images/{created['image_id']}").json()
+    with TestClient(dev_identity_app(dependencies)) as client:
+        run_id = active_run(client)
+        created = client.post(f"/api/v1/runs/{run_id}/scene-images").json()
+        loaded = client.get(f"/api/v1/runs/{run_id}/scene-images/{created['image_id']}").json()
+
+    assert (created["refine"], created["refine_strength"]) == (True, 0.5)
     assert loaded["compact_prompt"] == "tavern, night"
-
-
-def test_an_out_of_range_refine_strength_is_rejected(enabled_client: TestClient) -> None:
-    run_id = active_run(enabled_client)
-
-    response = enabled_client.post(
-        f"/api/v1/runs/{run_id}/scene-images", json={"refine": True, "refine_strength": 0.95}
-    )
-
-    assert response.status_code == 422
-    assert response.json()["error"] == "scene_image_invalid_options"
 
 
 def test_a_render_failure_is_readable_on_the_image(store, image_store) -> None:  # noqa: F811

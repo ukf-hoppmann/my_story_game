@@ -17,9 +17,10 @@ from story_game.application.player_input import (
     PlayerInputFailure,
     PlayerInputStatus,
 )
+from story_game.application.image_catalog import PromptStyle
 from story_game.application.scene_image import (
     NewSceneImage,
-    ResolvedSceneImageOptions,
+    ImageGenerationPlan,
     SceneImageContent,
 )
 from story_game.domain import (
@@ -106,9 +107,9 @@ class Run:
         self.turn_ids[sequence] = turn_id
 
     def add_image(self, turn_sequence: int):
-        options = ResolvedSceneImageOptions(
-            model="m", refine=False, refine_model=None, refine_strength=0.35,
-            width=64, height=64, seed=1,
+        options = ImageGenerationPlan(
+            model="m", prompt_style=PromptStyle.SENTENCES, loras=(), negative_prompt=None,
+            refine=None, width=64, height=64, seed=1,
         )
         image = NewSceneImage(
             sid(f"img-{uuid4()}"), self.run_id, turn_sequence, options,

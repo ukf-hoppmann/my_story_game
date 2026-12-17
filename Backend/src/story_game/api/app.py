@@ -52,6 +52,7 @@ from story_game.application.llm import (
     PromptPackageCatalog,
     CompactImagePromptResolver,
     ExtractionPromptSelectionResolver,
+    SceneImageGenreStyleResolver,
     SceneImagePromptResolver,
     InitialExtractionPromptSelectionResolver,
     StoryInitializationPromptResolver,
@@ -104,6 +105,7 @@ from story_game.application.scene_image import (
     ReadSceneImageCapabilities,
     RenderImage,
     RequestSceneImage,
+    ResolveImageGenerationPlan,
     SceneImageDefaults,
     SceneImageOperations,
     WriteDetailedImagePrompt,
@@ -248,6 +250,8 @@ def create_app(
                 scene_images = _compose_scene_images(
                     store,
                     PostgresSceneImageStore(connections),
+                    PostgresImageGenerationSettingStore(connections),
+                    PostgresImageCatalogStore(connections),
                     modal_renderer,
                     scene_image_settings,
                     resolved_settings,
@@ -662,6 +666,8 @@ def _build_modal_renderer(
 def _compose_scene_images(
     game_store: PostgresGameStore,
     image_store: PostgresSceneImageStore,
+    setting_store: PostgresImageGenerationSettingStore,
+    catalog_store: PostgresImageCatalogStore,
     renderer: ModalSceneImageRenderer,
     scene_settings: SceneImageSettings,
     settings: ApiSettings,
@@ -681,6 +687,8 @@ def _compose_scene_images(
         refine_model=scene_settings.refine_model,
         refine_strength=scene_settings.refine_strength,
         compact_prompt_max_words=scene_settings.compact_prompt_max_words,
+        negative_prompt=modal.negative_prompt,
+        refine_negative_prompt=modal.refine_negative_prompt,
     )
     providers = (
         ("lmstudio", "LM Studio", clients.lmstudio),
@@ -703,6 +711,7 @@ def _compose_scene_images(
         request=RequestSceneImage(
             LoadGame(game_store, game_store),
             image_store,
+            ResolveImageGenerationPlan(setting_store, catalog_store, defaults),
             defaults,
             new_id=lambda: StableId(uuid4()),
             now=lambda: datetime.now(UTC),
@@ -715,9 +724,11 @@ def _compose_scene_images(
             ComposeImagePrompt(
                 SceneImagePromptResolver(catalog),
                 CompactImagePromptResolver(catalog),
+                SceneImageGenreStyleResolver(catalog),
                 generation_config,
                 WriteDetailedImagePrompt(prompt_writer, diagnostics),
                 CompactImagePrompt(compactor, scene_settings.compact_prompt_max_words),
+                scene_settings.compact_prompt_max_words,
             ),
             RenderImage(renderer, diagnostics),
             image_store,
@@ -727,7 +738,7 @@ def _compose_scene_images(
         list=ListSceneImages(image_store),
         load=LoadSceneImage(image_store),
         content=LoadSceneImageContent(image_store),
-        capabilities=ReadSceneImageCapabilities(defaults, renderer),
+        capabilities=ReadSceneImageCapabilities(defaults),
     )
 
 

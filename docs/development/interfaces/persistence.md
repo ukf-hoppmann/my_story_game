@@ -63,7 +63,7 @@ There are no tables for workflow status, model calls, raw responses, extractions
 
 ### Scene images
 
-Table `scene_images`: `image_id` (PK), `run_id` (`ON DELETE CASCADE`), `turn_sequence` (≥ 0), `status` (`pending`/`ready`/`failed`), `model`, `refine`, `refine_model`, `refine_strength`, `width`, `height`, `seed`, `prompt`, `compact_prompt`, `error_message`, `image` (`bytea`), `content_type`, `created_at`, `completed_at`, `archived_at`. Indexes on `(run_id, created_at DESC)` and `(run_id, turn_sequence)`. Every reader (`get`, `list_for_run`, `load_content`, `find_active`) ignores archived images.
+Table `scene_images`: `image_id` (PK), `run_id` (`ON DELETE CASCADE`), `turn_sequence` (≥ 0), `status` (`pending`/`ready`/`failed`), `model`, `refine`, `refine_model`, `refine_strength`, `prompt_style`, `loras` (JSONB), `negative_prompt`, `refine_negative_prompt` (migration `015`), `width`, `height`, `seed`, `prompt`, `compact_prompt`, `error_message`, `image` (`bytea`), `content_type`, `created_at`, `completed_at`, `archived_at`. Indexes on `(run_id, created_at DESC)` and `(run_id, turn_sequence)`. Every reader (`get`, `list_for_run`, `load_content`, `find_active`) ignores archived images.
 
 - Not part of the canonical `GameState`: no revision reference, no state entry.
 - Check constraints: `ready` iff image data and content type are present; `failed` iff `error_message` is present; `pending` iff `completed_at` is null.

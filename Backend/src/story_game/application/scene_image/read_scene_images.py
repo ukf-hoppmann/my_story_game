@@ -15,7 +15,7 @@ from .models import (
     SceneImageDefaults,
     SceneImageRecord,
 )
-from .ports import SceneImageReader, SceneImageRenderer, SceneImageStoreError
+from .ports import SceneImageReader, SceneImageStoreError
 
 _LIST_LIMIT = 50
 
@@ -121,35 +121,22 @@ class LoadSceneImageContent:
 
 
 class ReadSceneImageCapabilities:
-    """Report the enabled feature, its defaults, and the provider's models.
+    """Report that the feature is enabled and how many turns feed one image.
 
-    An unreachable provider must not break the capability check: the feature
-    stays enabled, the model list is empty, and the failure is flagged.
+    Which model, LoRAs and refinement are used is the admin's setting; the
+    player's UI does not need it, and no provider is asked.
     """
 
-    def __init__(self, defaults: SceneImageDefaults, renderer: SceneImageRenderer) -> None:
+    def __init__(self, defaults: SceneImageDefaults) -> None:
         self._defaults = defaults
-        self._renderer = renderer
 
     def apply(
         self, request: ReadSceneImageCapabilitiesRequest
     ) -> OperationResult[SceneImageCapabilities, SceneImageError]:
-        listed = self._renderer.list_models()
-        if isinstance(listed, Failure):
-            return Success(
-                SceneImageCapabilities(
-                    enabled=True, defaults=self._defaults, model_listing_failed=True
-                )
-            )
-        models, refine_models = listed.data
         return Success(
-            SceneImageCapabilities(
-                enabled=True,
-                defaults=self._defaults,
-                models=models,
-                refine_models=refine_models,
-            )
+            SceneImageCapabilities(enabled=True, turn_window=self._defaults.turn_window)
         )
+
 
 
 __all__ = [

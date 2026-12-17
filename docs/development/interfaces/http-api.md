@@ -29,7 +29,7 @@ REST/JSON API of the backend (FastAPI, prefix `/api/v1`). It covers the full run
 | POST | `/api/v1/runs/{run_id}/turns` | member | 202 `{input_id, status}` | Store the player input as `pending` and play its turn in the background. |
 | POST | `/api/v1/runs/{run_id}/inputs/{input_id}/replay` | member | 202 `{input_id, status}` | Rewind to before the input and re-narrate it (unchanged or edited) in the background. |
 | GET | `/api/v1/runs/{run_id}/inputs/{input_id}` | member | 200 `PlayerInputModel` | Status of a stored input; the turn result once it is `done`. |
-| GET | `/api/v1/scene-images/capabilities` | user | 200 | Scene-image feature flag, models and defaults. Always 200. |
+| GET | `/api/v1/scene-images/capabilities` | user | 200 | Scene-image feature flag and turn window. Always 200. |
 | POST | `/api/v1/runs/{run_id}/scene-images` | member | 202 `SceneImageModel` | Start an asynchronous scene image for the latest turn. |
 | GET | `/api/v1/runs/{run_id}/scene-images` | member | 200 `{images: SceneImageModel[]}` | List images of the run, newest first. |
 | GET | `/api/v1/runs/{run_id}/scene-images/{image_id}` | member | 200 `SceneImageModel` | One image (status, prompts, options). |
@@ -139,9 +139,9 @@ Request: `{base_revision (≥1), language, prompt_profile}`; the profile is comp
 
 A switchable feature (`[scene_image]` in `Backend/configs/app.toml`).
 
-- `GET /api/v1/scene-images/capabilities` (always 200): `enabled`, `models[{name}]`, `refine_models[{name}]`, `model_listing_failed`, `default_model`, `default_refine`, `default_refine_model`, `default_refine_strength`, `min_refine_strength`, `max_refine_strength`, `turn_window`. When disabled: `enabled: false` and defaults/`null` for the rest. If the image provider is unreachable: `enabled: true`, empty model lists, `model_listing_failed: true`. When disabled, all other scene-image endpoints answer 409 `scene_image_disabled`.
-- `POST /api/v1/runs/{run_id}/scene-images`: optional body `{model?, refine?, refine_strength?}` (missing fields use the configured defaults). Responds immediately with 202 and a `pending` image; rendering runs as a background task. Poll `GET …/{image_id}` or the list until `status` is `ready` or `failed` (`error_message` is set on failure). No automatic retry; a new POST starts a new generation.
-- `SceneImageModel`: `image_id`, `run_id`, `turn_sequence`, `status` (`pending`|`ready`|`failed`), `model`, `refine`, `refine_model`, `refine_strength`, `width`, `height`, `seed`, `prompt`, `compact_prompt`, `error_message`, `created_at`, `completed_at`.
+- `GET /api/v1/scene-images/capabilities` (always 200): `enabled`, `turn_window`. When disabled: `enabled: false`, `turn_window: null`. Players do not choose model, LoRAs or refinement; the admin setting decides (see "Admin: image"). When disabled, all other scene-image endpoints answer 409 `scene_image_disabled`.
+- `POST /api/v1/runs/{run_id}/scene-images`: no body. The generation plan (model, LoRAs, refinement, negative prompts) is resolved from the active admin setting and the catalog and stored on the image. Responds immediately with 202 and a `pending` image; rendering runs as a background task. Poll `GET …/{image_id}` or the list until `status` is `ready` or `failed` (`error_message` is set on failure). No automatic retry; a new POST starts a new generation.
+- `SceneImageModel`: `image_id`, `run_id`, `turn_sequence`, `status` (`pending`|`ready`|`failed`), `model`, `prompt_style` (`tags`|`sentences`), `loras[{file, weight}]`, `refine`, `refine_model`, `refine_strength`, `width`, `height`, `seed`, `prompt`, `compact_prompt`, `error_message`, `created_at`, `completed_at`.
 - An image belongs to the latest turn at request time (`turn_sequence`; `0` = opening only). A run without opening and turn gives 422 `scene_image_no_story`.
 - If a `pending` image for the same turn exists and is younger than the configured active window, the POST returns it instead of starting a second paid generation; older pending images count as orphaned and do not block.
 - Images are not part of `GameState`; there is no revision check.

@@ -14,9 +14,8 @@ from story_game.api.dependencies import (
 )
 from story_game.api.results import OperationFailed, unwrap
 from story_game.api.schemas.scene_images import (
-    CreateSceneImageRequestModel,
-    ImageModelModel,
     SceneImageCapabilitiesModel,
+    SceneImageLoraModel,
     SceneImageListModel,
     SceneImageModel,
 )
@@ -30,7 +29,6 @@ from story_game.application.scene_image import (
     SceneImageError,
     SceneImageErrorKind,
     SceneImageOperations,
-    SceneImageOptions,
     SceneImageRecord,
 )
 from story_game.domain import StableId
@@ -59,6 +57,13 @@ def _to_model(record: SceneImageRecord) -> SceneImageModel:
         refine=record.refine,
         refine_model=record.refine_model,
         refine_strength=record.refine_strength,
+        prompt_style=record.prompt_style.value,
+        loras=[
+            SceneImageLoraModel(
+                file=lora.file, weight=lora.weight, trigger_words=list(lora.trigger_words)
+            )
+            for lora in record.loras
+        ],
         width=record.width,
         height=record.height,
         seed=record.seed,
@@ -73,7 +78,7 @@ def _to_model(record: SceneImageRecord) -> SceneImageModel:
 @router.get(
     "/api/v1/scene-images/capabilities",
     response_model=SceneImageCapabilitiesModel,
-    summary="Report whether scene images are enabled and which models exist",
+    summary="Report whether scene images are enabled",
 )
 def scene_image_capabilities(
     dependencies: Annotated[ApiDependencies, Depends(get_api_dependencies)],
@@ -84,19 +89,8 @@ def scene_image_capabilities(
     capabilities = unwrap(
         dependencies.scene_images.capabilities.apply(ReadSceneImageCapabilitiesRequest())
     )
-    defaults = capabilities.defaults
     return SceneImageCapabilitiesModel(
-        enabled=capabilities.enabled,
-        models=[ImageModelModel(name=model.name) for model in capabilities.models],
-        refine_models=[ImageModelModel(name=model.name) for model in capabilities.refine_models],
-        model_listing_failed=capabilities.model_listing_failed,
-        default_model=None if defaults is None else defaults.model,
-        default_refine=False if defaults is None else defaults.refine,
-        default_refine_model=None if defaults is None else defaults.refine_model,
-        default_refine_strength=None if defaults is None else defaults.refine_strength,
-        min_refine_strength=None if defaults is None else defaults.min_refine_strength,
-        max_refine_strength=None if defaults is None else defaults.max_refine_strength,
-        turn_window=None if defaults is None else defaults.turn_window,
+        enabled=capabilities.enabled, turn_window=capabilities.turn_window
     )
 
 
@@ -111,18 +105,10 @@ def create_scene_image(
     background_tasks: BackgroundTasks,
     dependencies: Annotated[ApiDependencies, Depends(get_api_dependencies)],
     initiator: Annotated[RunInitiator, Depends(get_current_initiator)],
-    payload: CreateSceneImageRequestModel | None = None,
 ) -> SceneImageModel:
     operations = _operations(dependencies)
-    chosen = payload or CreateSceneImageRequestModel()
     requested = unwrap(
-        operations.request.apply(
-            RequestSceneImageRequest(
-                StableId(run_id),
-                initiator,
-                SceneImageOptions(chosen.model, chosen.refine, chosen.refine_strength),
-            )
-        )
+        operations.request.apply(RequestSceneImageRequest(StableId(run_id), initiator))
     )
     if requested.job is not None:
         background_tasks.add_task(operations.generate.apply, requested.job)

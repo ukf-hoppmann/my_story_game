@@ -6,6 +6,7 @@ from dataclasses import dataclass
 
 from story_game.application.contracts import Failure, OperationResult, Success
 from story_game.application.diagnostics import DiagnosticsLog, NullDiagnosticsLog
+from story_game.application.image_catalog import PromptStyle
 from story_game.application.llm import (
     CompactImagePromptPort,
     CompactImagePromptRequest,
@@ -14,6 +15,7 @@ from story_game.application.llm import (
     GenerationTask,
     LLMGenerationCall,
     SceneImagePromptPort,
+    SceneImageGenreStyleResolver,
     SceneImagePromptRequest,
     SceneImagePromptResolver,
 )
@@ -21,7 +23,7 @@ from story_game.application.llm.contracts import GenerationConfiguration
 
 from .errors import SceneImageError, SceneImageErrorKind
 from .models import SceneImageJob
-from .prompt_sections import compose_system_prompts
+from .prompt_sections import apply_trigger_words, compose_system_prompts, limit_words
 
 
 @dataclass(frozen=True, slots=True)
@@ -114,37 +116,45 @@ class CompactImagePrompt:
 class ComposeImagePrompt:
     """Composite Level 1: resolve configuration, then delegate to the prompt leaves.
 
-    The compact prompt is only written when the record asks for refinement.
-    All configuration is resolved before the first model call, so a missing
-    prompt task fails without spending a call.
+    The prompt style of the record picks the writer's task. Tag prompts are cut
+    to the word limit and double as the refine prompt (no second model call);
+    sentence prompts get a compact prompt only when refining. All configuration
+    is resolved before the first model call, so a missing prompt task fails
+    without spending a call. Trigger words are added to the main prompt last.
     """
 
     def __init__(
         self,
         prompt_resolver: SceneImagePromptResolver,
         compact_resolver: CompactImagePromptResolver,
+        genre_style_resolver: SceneImageGenreStyleResolver,
         generation_configuration_resolver: GenerationConfigurationResolver,
         write_prompt: WriteDetailedImagePrompt,
         compact_prompt: CompactImagePrompt,
+        max_words: int,
     ) -> None:
         self._prompt_resolver = prompt_resolver
         self._compact_resolver = compact_resolver
+        self._genre_style_resolver = genre_style_resolver
         self._configuration_resolver = generation_configuration_resolver
         self._write_prompt = write_prompt
         self._compact_prompt = compact_prompt
+        self._max_words = max_words
 
     def apply(
         self, request: ComposeImagePromptRequest
     ) -> OperationResult[ComposedImagePrompts, SceneImageError]:
         job = request.job
-        package = (
-            job.configuration.prompt_package_id,
-            job.configuration.prompt_package_version,
-        )
+        record = job.record
+        style = record.prompt_style
+        configuration = job.configuration
+        package = (configuration.prompt_package_id, configuration.prompt_package_version)
+        needs_compact = record.refine and style is PromptStyle.SENTENCES
         try:
-            task = self._prompt_resolver.resolve(*package)
-            compact_task = (
-                self._compact_resolver.resolve(*package) if job.record.refine else None
+            task = self._prompt_resolver.resolve(*package, style)
+            compact_task = self._compact_resolver.resolve(*package) if needs_compact else None
+            genre_style = self._genre_style_resolver.resolve(
+                *package, configuration.prompt_profile.genre
             )
         except (KeyError, ValueError) as error:
             return Failure(SceneImageError(SceneImageErrorKind.CONFIGURATION, str(error)))
@@ -154,21 +164,37 @@ class ComposeImagePrompt:
                 SceneImageError(SceneImageErrorKind.CONFIGURATION, generation.error.message)
             )
 
+        tags = style is PromptStyle.TAGS
         written = self._write_prompt.apply(
-            WriteDetailedImagePromptRequest(job, compose_system_prompts(task, None), generation.data)
+            WriteDetailedImagePromptRequest(
+                job,
+                compose_system_prompts(
+                    task, genre_style, max_words=self._max_words if tags else None
+                ),
+                generation.data,
+            )
         )
         if isinstance(written, Failure):
             return written
-        if compact_task is None:
-            return Success(ComposedImagePrompts(written.data, None))
-        compact = self._compact_prompt.apply(
-            CompactDetailedPromptRequest(
-                written.data, compose_system_prompts(compact_task, None), generation.data
+        detailed = limit_words(written.data, self._max_words) if tags else written.data
+        compact: str | None = None
+        if tags and record.refine:
+            compact = detailed
+        elif compact_task is not None:
+            result = self._compact_prompt.apply(
+                CompactDetailedPromptRequest(
+                    detailed,
+                    compose_system_prompts(compact_task, genre_style, max_words=self._max_words),
+                    generation.data,
+                )
             )
+            if isinstance(result, Failure):
+                return result
+            compact = result.data
+        trigger_words = (word for lora in record.loras for word in lora.trigger_words)
+        return Success(
+            ComposedImagePrompts(apply_trigger_words(detailed, style, trigger_words), compact)
         )
-        if isinstance(compact, Failure):
-            return compact
-        return Success(ComposedImagePrompts(written.data, compact.data))
 
 
 def _call(generation: GenerationConfiguration, request):

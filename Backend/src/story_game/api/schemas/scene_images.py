@@ -12,12 +12,10 @@ from story_game.application.scene_image import SceneImageStatus
 from .common import APIModel
 
 
-class CreateSceneImageRequestModel(APIModel):
-    """Optional per-image choices; omitted fields use the server defaults."""
-
-    model: str | None = Field(default=None, min_length=1)
-    refine: bool | None = None
-    refine_strength: float | None = None
+class SceneImageLoraModel(APIModel):
+    file: str
+    weight: float
+    trigger_words: list[str] = Field(default_factory=list)
 
 
 class SceneImageModel(APIModel):
@@ -29,6 +27,8 @@ class SceneImageModel(APIModel):
     refine: bool
     refine_model: str | None
     refine_strength: float
+    prompt_style: str | None = None
+    loras: list[SceneImageLoraModel] = Field(default_factory=list)
     width: int
     height: int
     seed: int
@@ -43,30 +43,16 @@ class SceneImageListModel(APIModel):
     images: list[SceneImageModel]
 
 
-class ImageModelModel(APIModel):
-    name: str
-
-
 class SceneImageCapabilitiesModel(APIModel):
-    """What the UI needs to decide whether and how to offer the button."""
+    """What the UI needs to decide whether to offer the button."""
 
     enabled: bool
-    models: list[ImageModelModel] = Field(default_factory=list)
-    refine_models: list[ImageModelModel] = Field(default_factory=list)
-    model_listing_failed: bool = False
-    default_model: str | None = None
-    default_refine: bool = False
-    default_refine_model: str | None = None
-    default_refine_strength: float | None = None
-    min_refine_strength: float | None = None
-    max_refine_strength: float | None = None
     turn_window: int | None = None
 
 
 __all__ = [
-    "CreateSceneImageRequestModel",
-    "ImageModelModel",
     "SceneImageCapabilitiesModel",
+    "SceneImageLoraModel",
     "SceneImageListModel",
     "SceneImageModel",
 ]

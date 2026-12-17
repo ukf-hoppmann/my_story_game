@@ -48,12 +48,12 @@ Gesetzt in `compose.yaml`; Standardwerte gelten ohne Docker.
 | `[scene_image] provider` | Text | `modal` | nein | Bildanbieter |
 | `[scene_image] turn_window` | Zahl | `3` | nein | Aus wie vielen letzten Zügen der Bildprompt entsteht |
 | `[scene_image] width`, `height` | Zahl | `1024` | nein | Bildgröße |
-| `[scene_image] refine` | Boolesch | im Code `false`, im Repo `true` | nein | Verfeinerung standardmäßig an; pro Bild abwählbar |
-| `[scene_image] refine_model` | Text | `juggernaut-xl-ragnarok` | nein | SDXL-Modell der Verfeinerung |
-| `[scene_image] refine_strength` | Zahl 0,1–0,8 | `0.35` | nein | Wie stark die Verfeinerung ändern darf |
+| `[scene_image] refine` | Boolesch | im Code `false`, im Repo `true` | nein | Nur Rückfall: gilt, solange der Admin keine Bild-Einstellung gespeichert hat |
+| `[scene_image] refine_model` | Text | `juggernaut-xl-ragnarok` | nein | Rückfall (siehe oben): SDXL-Modell der Verfeinerung |
+| `[scene_image] refine_strength` | Zahl 0,1–0,8 | `0.35` | nein | Rückfall (siehe oben): wie stark die Verfeinerung ändern darf |
 | `[scene_image] compact_prompt_max_words` | Zahl | `60` | nein | Maximale Länge des Prompts der Verfeinerung |
-| `[scene_image.modal] url`, `control_url` | URL | – | ja bei `enabled = true` | Modal-Endpunkte für Rendern und Modellliste |
-| `[scene_image.modal] model` | Text | `z-image-turbo` | ja bei `enabled = true` | Standard-Bildmodell |
+| `[scene_image.modal] url`, `control_url` | URL | – | ja bei `enabled = true` | Modal-Endpunkte (`control_url` wird nicht mehr genutzt, bleibt aber Pflicht) |
+| `[scene_image.modal] model` | Text | `z-image-turbo` | ja bei `enabled = true` | Rückfall-Bildmodell, solange keine Admin-Einstellung existiert |
 | `[scene_image.modal] timeout_seconds` | Zahl | `900` | nein | Zeitlimit je Erzeugung |
 | `[scene_image.modal] negative_prompt`, `refine_negative_prompt` | Text | leer | nein | Negativprompts |
 

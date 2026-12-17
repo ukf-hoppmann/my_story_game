@@ -6,8 +6,18 @@ from pathlib import Path
 
 from story_game.application import Failure, RunInitiator, Success
 from story_game.application.game_state import LoadGame
+from story_game.application.image_catalog import (
+    ImageGenerationSetting,
+    ImageGenerationSettingVersion,
+    ImageLoraEntry,
+    ImageModelEntry,
+    ImageSettingStoreError,
+    PromptStyle,
+    SelectedLora,
+)
 from story_game.application.llm import (
     CompactImagePromptResolver,
+    SceneImageGenreStyleResolver,
     GenerationConfiguration,
     GenerationOptions,
     GenerationTask,
@@ -27,7 +37,6 @@ from story_game.application.scene_image import (
     GenerateSceneImage,
     ImageGenError,
     ImageGenErrorKind,
-    ImageModelInfo,
     ListSceneImages,
     ListSceneImagesRequest,
     LoadSceneImage,
@@ -40,10 +49,10 @@ from story_game.application.scene_image import (
     RenderedImage,
     RequestSceneImage,
     RequestSceneImageRequest,
+    ResolveImageGenerationPlan,
     SceneImageContent,
     SceneImageDefaults,
     SceneImageErrorKind,
-    SceneImageOptions,
     WriteDetailedImagePrompt,
     SceneImageRecord,
     SceneImageStatus,
@@ -105,19 +114,25 @@ class FakeImageStore:
 
     def create_pending(self, image):
         self._check()
+        plan = image.plan
+        refine = plan.refine
         record = SceneImageRecord(
             image.image_id,
             image.run_id,
             image.turn_sequence,
             SceneImageStatus.PENDING,
-            image.options.model,
-            image.options.refine,
-            image.options.refine_model,
-            image.options.refine_strength,
-            image.options.width,
-            image.options.height,
-            image.options.seed,
+            plan.model,
+            refine is not None,
+            None if refine is None else refine.model,
+            0.35 if refine is None else refine.strength,
+            plan.width,
+            plan.height,
+            plan.seed,
             image.created_at,
+            prompt_style=plan.prompt_style,
+            loras=plan.loras,
+            negative_prompt=plan.negative_prompt,
+            refine_negative_prompt=None if refine is None else refine.negative_prompt,
         )
         self.records[image.image_id] = record
         return record
@@ -212,11 +227,8 @@ class FakeCompactor:
 
 
 class FakeRenderer:
-    def __init__(self, result=None, models=None) -> None:
+    def __init__(self, result=None) -> None:
         self.result = result or Success(RenderedImage(b"png-bytes", "image/png"))
-        self.models = models or Success(
-            ((ImageModelInfo("z-image-turbo"),), (ImageModelInfo("juggernaut-xl-ragnarok"),))
-        )
         self.request = None
         self.calls = 0
 
@@ -225,8 +237,30 @@ class FakeRenderer:
         self.request = request
         return self.result
 
+
+class FakeSettingReader:
+    def __init__(self, setting=None) -> None:
+        self.setting = setting
+        self.broken = False
+
+    def active(self):
+        if self.broken:
+            raise ImageSettingStoreError("down")
+        if self.setting is None:
+            return None
+        return ImageGenerationSettingVersion(sid("setting-1"), self.setting, NOW, "admin", True)
+
+
+class FakeCatalogReader:
+    def __init__(self, models=(), loras=()) -> None:
+        self.models = tuple(models)
+        self.loras = tuple(loras)
+
     def list_models(self):
         return self.models
+
+    def list_loras(self):
+        return self.loras
 
 
 DEFAULTS = SceneImageDefaults(
@@ -238,7 +272,7 @@ DEFAULTS = SceneImageDefaults(
 )
 
 
-def request_operation(state=None, store=None, defaults=DEFAULTS):
+def request_operation(state=None, store=None, defaults=DEFAULTS, setting=None, catalog=None):
     game = FakeGameStore(state or w.game_state((w.TAVERN,), "eins", "zwei", "drei", "vier"))
     images = store or FakeImageStore()
     ids = iter(sid(f"image-{n}") for n in range(1, 50))
@@ -246,6 +280,9 @@ def request_operation(state=None, store=None, defaults=DEFAULTS):
         RequestSceneImage(
             LoadGame(game, game),
             images,
+            ResolveImageGenerationPlan(
+                FakeSettingReader(setting), catalog or FakeCatalogReader(), defaults
+            ),
             defaults,
             new_id=lambda: next(ids),
             new_seed=lambda: 1234,
@@ -256,8 +293,8 @@ def request_operation(state=None, store=None, defaults=DEFAULTS):
     )
 
 
-def request(options=SceneImageOptions(), initiator=INITIATOR):
-    return RequestSceneImageRequest(RUN_ID, initiator, options)
+def request(initiator=INITIATOR):
+    return RequestSceneImageRequest(RUN_ID, initiator)
 
 
 def accepted(operation, **kwargs):
@@ -271,9 +308,11 @@ def build_generate(catalog, store, resolver, writer, compactor, renderer, now):
         ComposeImagePrompt(
             SceneImagePromptResolver(catalog),
             CompactImagePromptResolver(catalog),
+            SceneImageGenreStyleResolver(catalog),
             resolver,
             WriteDetailedImagePrompt(writer),
             CompactImagePrompt(compactor, 5),
+            5,
         ),
         RenderImage(renderer),
         store,
@@ -354,8 +393,10 @@ def test_a_run_without_any_story_cannot_get_an_image() -> None:
     assert store.records == {}
 
 
-def test_defaults_resolve_model_and_refine_choices() -> None:
-    operation, _ = request_operation(defaults=replace(DEFAULTS, refine=True))
+def test_without_a_setting_the_defaults_make_the_plan() -> None:
+    operation, _ = request_operation(
+        defaults=replace(DEFAULTS, refine=True, negative_prompt="bad", refine_negative_prompt="worse")
+    )
 
     record = accepted(operation).record
 
@@ -365,37 +406,95 @@ def test_defaults_resolve_model_and_refine_choices() -> None:
         "juggernaut-xl-ragnarok",
         0.35,
     )
+    assert record.prompt_style is PromptStyle.SENTENCES
+    assert record.loras == ()
+    assert (record.negative_prompt, record.refine_negative_prompt) == ("bad", "worse")
 
 
-def test_caller_options_override_the_defaults() -> None:
-    operation, _ = request_operation()
+SDXL = ImageModelEntry(
+    "sdxl.modal", "SDXL", "sdxl-adapter", PromptStyle.TAGS, lora_kind="sdxl", steps=30, guidance=5.0
+)
+FLAT = ImageModelEntry("flat.modal", "Flat", "flat-adapter", PromptStyle.SENTENCES, guidance=0.0)
+UNKNOWN_GUIDANCE = ImageModelEntry("unk.modal", "Unk", "unk-adapter", PromptStyle.SENTENCES)
+REFINER = ImageModelEntry(
+    "refiner.modal", "Ref", "refiner-adapter", PromptStyle.TAGS, guidance=4.0, capabilities=("sdxl_refine",)
+)
+HAT = ImageLoraEntry("hat.safetensors", "Hat", "sdxl", 0.8, ("sdxl.modal",), trigger_words=("fancyhat",))
+CAT = ImageLoraEntry("cat.safetensors", "Cat", "sdxl", 1.0, ("sdxl.modal",), trigger_words=("fancyhat", "cat"))
+CATALOG = FakeCatalogReader((SDXL, FLAT, UNKNOWN_GUIDANCE, REFINER), (HAT, CAT))
 
-    record = accepted(
-        operation, options=SceneImageOptions(model="other", refine=True, refine_strength=0.6)
-    ).record
 
-    assert (record.model, record.refine, record.refine_strength) == ("other", True, 0.6)
+def plan_for(setting, defaults=DEFAULTS):
+    operation, _ = request_operation(setting=setting, catalog=CATALOG, defaults=defaults)
+    return accepted(operation).record
 
 
-def test_a_refine_strength_outside_the_allowed_range_is_rejected() -> None:
-    operation, store = request_operation()
+def test_a_setting_makes_the_plan_with_loras_style_and_refine() -> None:
+    setting = ImageGenerationSetting(
+        "sdxl.modal",
+        loras=(SelectedLora("cat.safetensors", 1.5), SelectedLora("hat.safetensors", 0.9)),
+        refine_enabled=True,
+        refine_model_key="refiner.modal",
+        refine_strength=0.5,
+        negative_prompt="blurry",
+        refine_negative_prompt="ugly",
+    )
 
-    for strength in (0.05, 0.9):
-        result = operation.apply(
-            request(SceneImageOptions(refine=True, refine_strength=strength))
+    record = plan_for(setting)
+
+    assert (record.model, record.prompt_style) == ("sdxl-adapter", PromptStyle.TAGS)
+    assert [(l.file, l.weight, l.trigger_words) for l in record.loras] == [
+        ("cat.safetensors", 1.5, ("fancyhat", "cat")),
+        ("hat.safetensors", 0.9, ("fancyhat",)),
+    ]
+    assert (record.refine, record.refine_model, record.refine_strength) == (True, "refiner-adapter", 0.5)
+    assert (record.negative_prompt, record.refine_negative_prompt) == ("blurry", "ugly")
+
+
+def test_refine_is_off_unless_the_setting_enables_it() -> None:
+    record = plan_for(ImageGenerationSetting("sdxl.modal", refine_model_key="refiner.modal"))
+
+    assert (record.refine, record.refine_model) == (False, None)
+
+
+def test_negative_prompts_are_planned_only_for_models_with_guidance_above_zero() -> None:
+    flat = plan_for(ImageGenerationSetting("flat.modal", negative_prompt="blurry"))
+    unknown = plan_for(ImageGenerationSetting("unk.modal", negative_prompt="blurry"))
+    guided = plan_for(ImageGenerationSetting("sdxl.modal", negative_prompt="blurry"))
+    flat_refined = plan_for(
+        ImageGenerationSetting(
+            "sdxl.modal", refine_enabled=True, refine_model_key="refiner.modal", refine_negative_prompt="ugly"
         )
-        assert isinstance(result, Failure)
-        assert result.error.kind is SceneImageErrorKind.INVALID_OPTIONS
+    )
+
+    assert flat.negative_prompt is None
+    assert unknown.negative_prompt is None
+    assert guided.negative_prompt == "blurry"
+    assert flat_refined.refine_negative_prompt == "ugly"
+    assert flat_refined.negative_prompt is None
+
+
+def test_a_setting_that_no_longer_fits_the_catalog_is_a_configuration_failure() -> None:
+    operation, store = request_operation(
+        setting=ImageGenerationSetting("gone.modal"), catalog=CATALOG
+    )
+
+    result = operation.apply(request())
+
+    assert isinstance(result, Failure)
+    assert result.error.kind is SceneImageErrorKind.CONFIGURATION
+    assert "passt nicht mehr zum Katalog" in result.error.message
     assert store.records == {}
 
 
-def test_a_blank_model_choice_is_rejected() -> None:
-    operation, _ = request_operation()
+def test_an_unreadable_setting_is_a_store_failure() -> None:
+    operation, store = request_operation()
+    operation._resolve_plan._settings.broken = True
 
-    result = operation.apply(request(SceneImageOptions(model="  ")))
+    result = operation.apply(request())
 
-    assert isinstance(result, Failure)
-    assert result.error.kind is SceneImageErrorKind.INVALID_OPTIONS
+    assert result.error.kind is SceneImageErrorKind.STORE_UNAVAILABLE
+    assert store.records == {}
 
 
 def test_a_non_member_is_denied_before_anything_is_stored() -> None:
@@ -453,11 +552,11 @@ def test_a_store_failure_becomes_a_typed_failure() -> None:
 # --- GenerateSceneImage ----------------------------------------------------
 
 
-def job_for(**option_overrides):
-    operation, store = request_operation()
-    options = SceneImageOptions(**option_overrides)
-    requested = accepted(operation, options=options)
-    return requested.job, store
+def job_for(setting=None, catalog=None, **default_overrides):
+    operation, store = request_operation(
+        defaults=replace(DEFAULTS, **default_overrides), setting=setting, catalog=catalog
+    )
+    return accepted(operation).job, store
 
 
 def test_a_job_writes_the_prompt_renders_and_stores_the_image() -> None:
@@ -708,28 +807,8 @@ def test_content_of_a_pending_image_is_not_found() -> None:
     assert result.error.kind is SceneImageErrorKind.NOT_FOUND
 
 
-def test_capabilities_list_the_provider_models_and_defaults() -> None:
-    result = ReadSceneImageCapabilities(DEFAULTS, FakeRenderer()).apply(
-        ReadSceneImageCapabilitiesRequest()
-    )
+def test_capabilities_report_only_that_images_are_on_and_the_turn_window() -> None:
+    result = ReadSceneImageCapabilities(DEFAULTS).apply(ReadSceneImageCapabilitiesRequest())
 
-    capabilities = result.data
-    assert capabilities.enabled is True
-    assert capabilities.defaults == DEFAULTS
-    assert [model.name for model in capabilities.models] == ["z-image-turbo"]
-    assert [model.name for model in capabilities.refine_models] == ["juggernaut-xl-ragnarok"]
-    assert capabilities.model_listing_failed is False
-
-
-def test_capabilities_survive_an_unreachable_provider() -> None:
-    renderer = FakeRenderer(
-        models=Failure(ImageGenError(ImageGenErrorKind.UNAVAILABLE, "offline"))
-    )
-
-    capabilities = ReadSceneImageCapabilities(DEFAULTS, renderer).apply(
-        ReadSceneImageCapabilitiesRequest()
-    ).data
-
-    assert capabilities.enabled is True
-    assert capabilities.models == ()
-    assert capabilities.model_listing_failed is True
+    assert isinstance(result, Success)
+    assert (result.data.enabled, result.data.turn_window) == (True, 3)

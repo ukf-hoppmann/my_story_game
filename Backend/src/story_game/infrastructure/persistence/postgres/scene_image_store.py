@@ -6,12 +6,15 @@ empty result as for a missing image.
 
 from __future__ import annotations
 
+import json
 from datetime import datetime
 from typing import Any
 
 import psycopg
 
+from story_game.application.image_catalog import DEFAULT_REFINE_STRENGTH, PromptStyle
 from story_game.application.scene_image import (
+    PlannedLora,
     NewSceneImage,
     SceneImageContent,
     SceneImageReader,
@@ -27,7 +30,8 @@ from .connection import PostgresConnectionFactory
 _RECORD_COLUMNS = """
     s.image_id, s.run_id, s.turn_sequence, s.status, s.model, s.refine,
     s.refine_model, s.refine_strength, s.width, s.height, s.seed, s.prompt,
-    s.compact_prompt, s.error_message, s.created_at, s.completed_at
+    s.compact_prompt, s.error_message, s.created_at, s.completed_at,
+    s.prompt_style, s.loras, s.negative_prompt, s.refine_negative_prompt
 """
 _MEMBER_JOIN = """
     JOIN game_run_members m
@@ -40,27 +44,38 @@ class PostgresSceneImageStore(SceneImageWriter, SceneImageReader):
         self._connections = connections
 
     def create_pending(self, image: NewSceneImage) -> SceneImageRecord:
-        options = image.options
+        plan = image.plan
+        refine = plan.refine
         row = self._one(
             f"""
             INSERT INTO scene_images AS s (
                 image_id, run_id, turn_sequence, status, model, refine,
-                refine_model, refine_strength, width, height, seed, created_at
-            ) VALUES (%s, %s, %s, 'pending', %s, %s, %s, %s, %s, %s, %s, %s)
+                refine_model, refine_strength, width, height, seed, created_at,
+                prompt_style, loras, negative_prompt, refine_negative_prompt
+            ) VALUES (%s, %s, %s, 'pending', %s, %s, %s, %s, %s, %s, %s, %s, %s, %s::jsonb, %s, %s)
             RETURNING {_RECORD_COLUMNS}
             """,
             (
                 image.image_id.value,
                 image.run_id.value,
                 image.turn_sequence,
-                options.model,
-                options.refine,
-                options.refine_model,
-                options.refine_strength,
-                options.width,
-                options.height,
-                options.seed,
+                plan.model,
+                refine is not None,
+                None if refine is None else refine.model,
+                DEFAULT_REFINE_STRENGTH if refine is None else refine.strength,
+                plan.width,
+                plan.height,
+                plan.seed,
                 image.created_at,
+                plan.prompt_style.value,
+                json.dumps(
+                    [
+                        {"file": l.file, "weight": l.weight, "trigger_words": list(l.trigger_words)}
+                        for l in plan.loras
+                    ]
+                ),
+                plan.negative_prompt,
+                None if refine is None else refine.negative_prompt,
             ),
             "Das Szenenbild konnte nicht angelegt werden",
         )
@@ -197,6 +212,15 @@ def _record(row: dict[str, Any]) -> SceneImageRecord:
         height=int(row["height"]),
         seed=int(row["seed"]),
         created_at=row["created_at"],
+        prompt_style=PromptStyle(row["prompt_style"] or PromptStyle.SENTENCES.value),
+        loras=tuple(
+            PlannedLora(
+                item["file"], float(item["weight"]), tuple(item.get("trigger_words", ()))
+            )
+            for item in row["loras"]
+        ),
+        negative_prompt=row["negative_prompt"],
+        refine_negative_prompt=row["refine_negative_prompt"],
         prompt=row["prompt"],
         compact_prompt=row["compact_prompt"],
         error_message=row["error_message"],

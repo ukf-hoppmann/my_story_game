@@ -3,12 +3,12 @@
 Wire format (Modal web endpoints behind a proxy auth token):
 
 * ``POST {url}/generate`` with ``{prompt, seed, width, height, model?,
-  negative_prompt?}`` returns the image bytes.
+  loras?, negative_prompt?}`` returns the image bytes. ``loras`` is a list of
+  ``{file, weight}`` and is sent only when the plan has some; Modal applies a
+  LoRA only to a model of the same kind.
 * The optional refine stage is the same endpoint with ``image`` (base64 of
   the first stage), ``image_strength`` (closeness to the input — the inverse
   of how much the refine may change), ``refine_model`` and the short prompt.
-* ``GET {control_url}/models`` lists ``{name, kind?, downloaded?}``; models
-  of ``kind == "sdxl"`` are the refine models.
 
 Settings and credentials are resolved per call so edited configuration takes
 effect without a restart. Provider objects and status codes stay in here.
@@ -26,7 +26,6 @@ from story_game.application.contracts import Failure, OperationResult, Success
 from story_game.application.scene_image import (
     ImageGenError,
     ImageGenErrorKind,
-    ImageModelInfo,
     ImageRenderRequest,
     RenderedImage,
     SceneImageRenderer,
@@ -63,8 +62,10 @@ class ModalSceneImageRenderer(SceneImageRenderer):
         }
         if request.model:
             body["model"] = request.model
-        if settings.negative_prompt:
-            body["negative_prompt"] = settings.negative_prompt
+        if request.loras:
+            body["loras"] = [{"file": lora.file, "weight": lora.weight} for lora in request.loras]
+        if request.negative_prompt:
+            body["negative_prompt"] = request.negative_prompt
         first = self._generate(settings, headers, body)
         if isinstance(first, Failure) or request.refinement is None:
             return first
@@ -78,49 +79,9 @@ class ModalSceneImageRenderer(SceneImageRenderer):
         }
         if refinement.model:
             refine_body["refine_model"] = refinement.model
-        if settings.refine_negative_prompt:
-            refine_body["negative_prompt"] = settings.refine_negative_prompt
+        if refinement.negative_prompt:
+            refine_body["negative_prompt"] = refinement.negative_prompt
         return self._generate(settings, headers, refine_body)
-
-    def list_models(
-        self,
-    ) -> OperationResult[
-        tuple[tuple[ImageModelInfo, ...], tuple[ImageModelInfo, ...]], ImageGenError
-    ]:
-        prepared = self._prepare()
-        if isinstance(prepared, Failure):
-            return prepared
-        settings, headers = prepared.data
-        response = self._send(
-            lambda: self._http.get(
-                f"{settings.control_url}/models",
-                headers=headers,
-                timeout=min(settings.timeout_seconds, 30.0),
-            )
-        )
-        if isinstance(response, Failure):
-            return response
-        try:
-            listing = response.data.json()
-        except ValueError:
-            return _failure(ImageGenErrorKind.INVALID_RESPONSE, "Die Modellliste ist kein JSON.")
-        if not isinstance(listing, list):
-            return _failure(
-                ImageGenErrorKind.INVALID_RESPONSE, "Die Modellliste hat ein unerwartetes Format."
-            )
-        main: list[ImageModelInfo] = []
-        refine: list[ImageModelInfo] = []
-        for entry in listing:
-            if not isinstance(entry, dict) or not isinstance(entry.get("name"), str):
-                return _failure(
-                    ImageGenErrorKind.INVALID_RESPONSE,
-                    "Ein Eintrag der Modellliste hat ein unerwartetes Format.",
-                )
-            if entry.get("downloaded") is False:
-                continue
-            info = ImageModelInfo(entry["name"])
-            (refine if entry.get("kind") == "sdxl" else main).append(info)
-        return Success((tuple(main), tuple(refine)))
 
     def _prepare(
         self,

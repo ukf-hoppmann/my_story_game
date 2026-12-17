@@ -9,7 +9,13 @@ from story_game.application.diagnostics import DiagnosticsLog, NullDiagnosticsLo
 
 from .compose_image_prompt import ComposedImagePrompts
 from .errors import SceneImageError, SceneImageErrorKind
-from .models import ImageRefinement, ImageRenderRequest, RenderedImage, SceneImageRecord
+from .models import (
+    ImageRefinement,
+    ImageRenderRequest,
+    RenderedImage,
+    RenderLora,
+    SceneImageRecord,
+)
 from .ports import SceneImageRenderer
 
 
@@ -43,8 +49,15 @@ class RenderImage:
                 width=record.width,
                 height=record.height,
                 model=record.model,
+                loras=tuple(RenderLora(lora.file, lora.weight) for lora in record.loras),
+                negative_prompt=record.negative_prompt,
                 refinement=(
-                    ImageRefinement(compact_prompt, record.refine_model, record.refine_strength)
+                    ImageRefinement(
+                        compact_prompt,
+                        record.refine_model,
+                        record.refine_strength,
+                        record.refine_negative_prompt,
+                    )
                     if compact_prompt is not None
                     else None
                 ),

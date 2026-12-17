@@ -16,13 +16,12 @@ from .errors import SceneImageError, SceneImageErrorKind
 from .models import (
     NewSceneImage,
     RequestSceneImageRequest,
-    ResolvedSceneImageOptions,
     SceneImageDefaults,
     SceneImageJob,
-    SceneImageOptions,
     SceneImageRequested,
 )
 from .ports import SceneImageStoreError, SceneImageWriter
+from .resolve_image_plan import ResolveImageGenerationPlan, ResolveImageGenerationPlanRequest
 
 _MAX_SEED = 2**31 - 1
 
@@ -40,6 +39,7 @@ class RequestSceneImage:
         self,
         load_game: LoadGame,
         writer: SceneImageWriter,
+        resolve_plan: ResolveImageGenerationPlan,
         defaults: SceneImageDefaults,
         new_id: Callable[[], StableId],
         now: Callable[[], datetime],
@@ -48,6 +48,7 @@ class RequestSceneImage:
     ) -> None:
         self._load_game = load_game
         self._writer = writer
+        self._resolve_plan = resolve_plan
         self._defaults = defaults
         self._new_id = new_id
         self._now = now
@@ -57,9 +58,6 @@ class RequestSceneImage:
     def apply(
         self, request: RequestSceneImageRequest
     ) -> OperationResult[SceneImageRequested, GameStateOperationError | SceneImageError]:
-        options = self._resolve_options(request.options)
-        if isinstance(options, Failure):
-            return options
         loaded = self._load_game.apply(
             LoadGameRequest(
                 request.run_id, request.initiator.issuer, request.initiator.subject
@@ -76,6 +74,9 @@ class RequestSceneImage:
                 )
             )
         sequence, turns = window
+        plan = self._resolve_plan.apply(ResolveImageGenerationPlanRequest(self._new_seed()))
+        if isinstance(plan, Failure):
+            return plan
         now = self._now()
         try:
             active = self._writer.find_active(
@@ -85,7 +86,7 @@ class RequestSceneImage:
                 return Success(SceneImageRequested(active, None))
             record = self._writer.create_pending(
                 NewSceneImage(
-                    self._new_id(), request.run_id, sequence, options.data, now
+                    self._new_id(), request.run_id, sequence, plan.data, now
                 )
             )
         except SceneImageStoreError:
@@ -101,40 +102,6 @@ class RequestSceneImage:
                 SceneImageJob(record, turns, loaded.data.state.configuration),
             )
         )
-
-    def _resolve_options(
-        self, options: SceneImageOptions
-    ) -> OperationResult[ResolvedSceneImageOptions, SceneImageError]:
-        defaults = self._defaults
-        model = defaults.model if options.model is None else options.model.strip()
-        if options.model is not None and not model:
-            return _invalid("Das Bildmodell darf nicht leer sein.")
-        refine = defaults.refine if options.refine is None else options.refine
-        strength = (
-            defaults.refine_strength
-            if options.refine_strength is None
-            else options.refine_strength
-        )
-        if not defaults.min_refine_strength <= strength <= defaults.max_refine_strength:
-            return _invalid(
-                "Die Refine-Stärke muss zwischen "
-                f"{defaults.min_refine_strength} und {defaults.max_refine_strength} liegen."
-            )
-        return Success(
-            ResolvedSceneImageOptions(
-                model=model,
-                refine=refine,
-                refine_model=defaults.refine_model,
-                refine_strength=strength,
-                width=defaults.width,
-                height=defaults.height,
-                seed=self._new_seed(),
-            )
-        )
-
-
-def _invalid(message: str) -> Failure[SceneImageError]:
-    return Failure(SceneImageError(SceneImageErrorKind.INVALID_OPTIONS, message))
 
 
 def _turn_window(

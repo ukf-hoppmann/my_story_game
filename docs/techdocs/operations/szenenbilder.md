@@ -16,7 +16,7 @@ enabled = true
 turn_window = 3          # aus wie vielen letzten Zügen der Prompt entsteht
 width = 1024
 height = 1024
-refine = false           # Standard für die optionale Verfeinerung
+refine = false           # nur Rückfall, solange der Admin keine Bild-Einstellung gespeichert hat
 refine_model = "juggernaut-xl-ragnarok"
 refine_strength = 0.35   # 0.1 – 0.8, wie stark die Verfeinerung ändern darf
 compact_prompt_max_words = 60
@@ -30,12 +30,20 @@ timeout_seconds = 900
 # refine_negative_prompt = ""
 ```
 
+Modell, LoRAs, Verfeinerung und Negativprompts legt der Admin fest (Bildkatalog importieren,
+Einstellung speichern: [HTTP-API](../../development/interfaces/http-api.md), Abschnitt "Admin: image").
+Spieler wählen nichts. Die Angaben oben gelten nur, solange keine Einstellung gespeichert ist.
+Der Plan wird bei jeder Anfrage aufgelöst und am Bild gespeichert. Der Prompt-Stil des Modells
+(`tags` für SDXL, `sentences` für Qwen u. a.) wählt die Prompt-Aufgabe; Trigger-Wörter der LoRAs
+werden am Ende angehängt. Admin-Vorgaben `image_restrictions` und `image_additions` sowie der
+Genre-Stil `image_style` gehen als Systemprompt an das LLM.
+
 Bei `enabled = true` ist `[scene_image.modal]` Pflicht (`url`, `control_url`,
 `model`); unbekannte Felder und ungültige Werte lassen den Start scheitern.
 Die Konfiguration wird beim Start gelesen: Änderungen brauchen einen Neustart.
 
 Der Bildprompt wird mit dem Modell der Aufgabe `scene_image` aus
-`configs/llm.toml` geschrieben (Vorgabe `[task_models] scene_image` und
+`configs/llm.toml` geschrieben (Vorgabe `[task_models] scene_image` und `scene_image_prompt_tags` für Tag-Modelle und
 `[generation_options.scene_image]`, danach in den Einstellungen wählbar;
 Katalogeinträge mit `task = "scene_image"`).
 Derselbe Aufruf schreibt bei aktiver Verfeinerung auch den Kurzprompt.

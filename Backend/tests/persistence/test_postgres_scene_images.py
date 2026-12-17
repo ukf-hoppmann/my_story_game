@@ -6,9 +6,12 @@ import pytest
 
 pytest.importorskip("psycopg")
 
+from story_game.application.image_catalog import PromptStyle  # noqa: E402
 from story_game.application.scene_image import (  # noqa: E402
     NewSceneImage,
-    ResolvedSceneImageOptions,
+    ImageGenerationPlan,
+    PlannedLora,
+    PlannedRefine,
     SceneImageContent,
     SceneImageStatus,
 )
@@ -22,18 +25,19 @@ ISSUER = "https://identity.example/realms/story"
 CREATED = datetime(2026, 10, 4, 12, tzinfo=UTC)
 
 
-def options(**changes) -> ResolvedSceneImageOptions:
+def options(**changes) -> ImageGenerationPlan:
     values = dict(
         model="z-image-turbo",
-        refine=True,
-        refine_model="juggernaut-xl-ragnarok",
-        refine_strength=0.35,
+        prompt_style=PromptStyle.TAGS,
+        loras=(PlannedLora("hat.safetensors", 0.9, ("fancyhat", "hat")),),
+        negative_prompt="blurry",
+        refine=PlannedRefine("juggernaut-xl-ragnarok", 0.35, "ugly"),
         width=1024,
         height=768,
         seed=42,
     )
     values.update(changes)
-    return ResolvedSceneImageOptions(**values)
+    return ImageGenerationPlan(**values)
 
 
 @pytest.fixture
@@ -74,6 +78,9 @@ def test_a_pending_image_roundtrips_without_pixels(stores) -> None:
         768,
         42,
     )
+    assert record.prompt_style is PromptStyle.TAGS
+    assert record.loras == (PlannedLora("hat.safetensors", 0.9, ("fancyhat", "hat")),)
+    assert (record.negative_prompt, record.refine_negative_prompt) == ("blurry", "ugly")
     assert record.created_at == CREATED and record.completed_at is None
     assert store.get(run_id, image.image_id, ISSUER, "user-1") == record
     assert store.load_content(run_id, image.image_id, ISSUER, "user-1") is None
@@ -146,3 +153,15 @@ def test_images_are_listed_newest_first_and_limited(stores) -> None:
     listed = store.list_for_run(run_id, ISSUER, "user-1", 2)
 
     assert [record.turn_sequence for record in listed] == [3, 2]
+
+
+def test_an_image_without_refine_stores_no_refine_model_and_empty_loras(stores) -> None:
+    store, run_id = stores
+    image = NewSceneImage(
+        sid(f"plain-{run_id}"), run_id, 1, options(loras=(), refine=None, negative_prompt=None), CREATED
+    )
+
+    record = store.create_pending(image)
+
+    assert (record.refine, record.refine_model, record.loras) == (False, None, ())
+    assert (record.negative_prompt, record.refine_negative_prompt) == (None, None)

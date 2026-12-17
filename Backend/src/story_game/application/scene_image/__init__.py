@@ -12,18 +12,19 @@ from .compose_image_prompt import (
 from .errors import ImageGenError, ImageGenErrorKind, SceneImageError, SceneImageErrorKind
 from .generate_scene_image import GenerateSceneImage
 from .models import (
-    ImageModelInfo,
+    ImageGenerationPlan,
+    PlannedLora,
+    PlannedRefine,
+    RenderLora,
     ImageRefinement,
     ImageRenderRequest,
     NewSceneImage,
     RenderedImage,
     RequestSceneImageRequest,
-    ResolvedSceneImageOptions,
     SceneImageCapabilities,
     SceneImageContent,
     SceneImageDefaults,
     SceneImageJob,
-    SceneImageOptions,
     SceneImageRecord,
     SceneImageRequested,
     SceneImageStatus,
@@ -47,8 +48,15 @@ from .read_scene_images import (
 )
 from .render_image import RenderImage, RenderImageRequest
 from .request_scene_image import RequestSceneImage
+from .resolve_image_plan import ResolveImageGenerationPlan, ResolveImageGenerationPlanRequest
 
 __all__ = [
+    "ImageGenerationPlan",
+    "PlannedLora",
+    "PlannedRefine",
+    "RenderLora",
+    "ResolveImageGenerationPlan",
+    "ResolveImageGenerationPlanRequest",
     "CompactDetailedPromptRequest",
     "CompactImagePrompt",
     "ComposeImagePrompt",
@@ -61,7 +69,6 @@ __all__ = [
     "GenerateSceneImage",
     "ImageGenError",
     "ImageGenErrorKind",
-    "ImageModelInfo",
     "ImageRefinement",
     "ImageRenderRequest",
     "ListSceneImages",
@@ -76,7 +83,6 @@ __all__ = [
     "RenderedImage",
     "RequestSceneImage",
     "RequestSceneImageRequest",
-    "ResolvedSceneImageOptions",
     "SceneImageCapabilities",
     "SceneImageContent",
     "SceneImageDefaults",
@@ -84,7 +90,6 @@ __all__ = [
     "SceneImageErrorKind",
     "SceneImageJob",
     "SceneImageOperations",
-    "SceneImageOptions",
     "SceneImageReader",
     "SceneImageRecord",
     "SceneImageRenderer",

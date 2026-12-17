@@ -10,7 +10,6 @@ from story_game.domain import StableId
 
 from .errors import ImageGenError
 from .models import (
-    ImageModelInfo,
     ImageRenderRequest,
     NewSceneImage,
     RenderedImage,
@@ -68,11 +67,6 @@ class SceneImageRenderer(Protocol):
         self, request: ImageRenderRequest
     ) -> OperationResult[RenderedImage, ImageGenError]: ...
 
-    def list_models(
-        self,
-    ) -> OperationResult[tuple[tuple[ImageModelInfo, ...], tuple[ImageModelInfo, ...]], ImageGenError]:
-        """Return ``(main models, refine models)`` the provider offers."""
-        ...
 
 
 __all__ = [

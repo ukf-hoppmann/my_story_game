@@ -37,7 +37,9 @@ def renderer(handler, *, credentials=CREDENTIALS, settings=SETTINGS) -> ModalSce
 
 
 def request(refinement=None, model="z-image-turbo") -> ImageRenderRequest:
-    return ImageRenderRequest("a tavern", 42, 1024, 768, model, refinement)
+    return ImageRenderRequest(
+        "a tavern", 42, 1024, 768, model, negative_prompt="blurry", refinement=refinement
+    )
 
 
 def test_a_plain_render_posts_the_prompt_and_returns_the_bytes() -> None:
@@ -86,7 +88,7 @@ def test_a_refinement_sends_the_first_image_to_the_refine_stage() -> None:
         return httpx.Response(200, content=content, headers={"content-type": "image/png"})
 
     result = renderer(handler).render(
-        request(ImageRefinement("tavern, fire", "juggernaut-xl-ragnarok", 0.35))
+        request(ImageRefinement("tavern, fire", "juggernaut-xl-ragnarok", 0.35, "ugly"))
     )
 
     assert isinstance(result, Success)
@@ -171,29 +173,33 @@ def test_a_failed_refine_stage_fails_the_whole_render() -> None:
     assert result.error.kind is ImageGenErrorKind.UNAVAILABLE
 
 
-def test_models_are_listed_and_split_into_main_and_refine() -> None:
-    listing = [
-        {"name": "z-image-turbo", "steps": 8, "guidance": 0.0, "downloaded": True},
-        {"name": "juggernaut-xl-ragnarok", "kind": "sdxl", "downloaded": True},
-        {"name": "not-downloaded", "downloaded": False},
-    ]
-    seen = []
+def test_loras_and_the_planned_negative_prompt_are_sent() -> None:
+    from story_game.application.scene_image import RenderLora
+
+    bodies = []
 
     def handler(http_request: httpx.Request) -> httpx.Response:
-        seen.append(http_request)
-        return httpx.Response(200, json=listing)
+        bodies.append(json.loads(http_request.content))
+        return httpx.Response(200, content=PNG, headers={"content-type": "image/png"})
 
-    result = renderer(handler).list_models()
+    renderer(handler).render(
+        ImageRenderRequest(
+            "a tavern", 42, 1024, 768, "z-image-turbo",
+            loras=(RenderLora("hat.safetensors", 0.8),), negative_prompt="no hats",
+        )
+    )
 
-    assert isinstance(result, Success)
-    main, refine = result.data
-    assert [model.name for model in main] == ["z-image-turbo"]
-    assert [model.name for model in refine] == ["juggernaut-xl-ragnarok"]
-    assert str(seen[0].url) == "https://control.example/models"
-    assert seen[0].headers["authorization"] == "Bearer wk-1.ws-2"
+    assert bodies[0]["loras"] == [{"file": "hat.safetensors", "weight": 0.8}]
+    assert bodies[0]["negative_prompt"] == "no hats"
 
 
-def test_a_malformed_model_listing_is_invalid() -> None:
-    result = renderer(lambda r: httpx.Response(200, json={"models": []})).list_models()
+def test_without_loras_the_field_is_omitted() -> None:
+    bodies = []
 
-    assert result.error.kind is ImageGenErrorKind.INVALID_RESPONSE
+    def handler(http_request: httpx.Request) -> httpx.Response:
+        bodies.append(json.loads(http_request.content))
+        return httpx.Response(200, content=PNG, headers={"content-type": "image/png"})
+
+    renderer(handler).render(request())
+
+    assert "loras" not in bodies[0]

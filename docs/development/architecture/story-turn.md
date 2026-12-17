@@ -12,6 +12,7 @@ addition to architecture.md and architecture/llm-integration.md. -->
 | Turn proposal approval | `ApproveStoryTurnChanges` | Pass every extraction variant through it | Approve or write state anywhere else | [llm-integration](../interfaces/llm-integration.md) |
 | Turn order and summary | `PlayStoryTurn` | Call it as the one workflow of a turn | Reorder or split a turn across callers | [llm-integration](../interfaces/llm-integration.md) |
 | Atomic turn commit | Persistence adapter behind the application port | Hand over one completed turn | Commit parts of a turn separately | [persistence](../interfaces/persistence.md) |
+| Turn submission and background run | Application operations for submitting and re-running a turn | Submit an input, poll its status | Run a turn inside an HTTP request, store an input twice | [persistence](../interfaces/persistence.md) |
 
 ## Rules
 
@@ -37,3 +38,13 @@ addition to architecture.md and architecture/llm-integration.md. -->
 6. All model calls of a turn (story, extraction, summary) MUST complete before
    the commit. The commit is one call to the persistence port (see scope
    `persistence`).
+7. A turn is submitted by storing its player input and runs in the
+   background. The caller gets the input id at once and reads the input's
+   status (`pending`, `done`, `failed`) by that id; a model timeout is
+   reported as its own error kind with the configured limit.
+8. A turn is re-run only from a stored input ("Ab hier neu erzählen"). An
+   unchanged input is set back to `pending` and never stored a second time; a
+   changed text archives the old input and stores the new one in its place.
+   Before the re-run the run is rewound to the revision before that input
+   (scope `persistence`, rule 3). Rewinding is allowed only in runs with
+   exactly one member and while no input of the run is `pending`.

@@ -697,7 +697,7 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
   - Type: Task.
   - Parent: `EPIC-002`.
   - Required for parent: No.
-  - Status: Open.
+  - Status: In progress.
   - Priority: Important.
   - Dependencies: None.
   - Goal: Die verbindlichen Architekturregeln erlauben, die Spielereingabe

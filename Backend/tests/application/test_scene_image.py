@@ -18,6 +18,12 @@ from story_game.application.llm import (
     SceneImagePromptText,
 )
 from story_game.application.scene_image import (
+    CompactDetailedPromptRequest,
+    ComposedImagePrompts,
+    RenderImageRequest,
+    WriteDetailedImagePromptRequest,
+    CompactImagePrompt,
+    ComposeImagePrompt,
     GenerateSceneImage,
     ImageGenError,
     ImageGenErrorKind,
@@ -30,6 +36,7 @@ from story_game.application.scene_image import (
     LoadSceneImageRequest,
     ReadSceneImageCapabilities,
     ReadSceneImageCapabilitiesRequest,
+    RenderImage,
     RenderedImage,
     RequestSceneImage,
     RequestSceneImageRequest,
@@ -37,6 +44,7 @@ from story_game.application.scene_image import (
     SceneImageDefaults,
     SceneImageErrorKind,
     SceneImageOptions,
+    WriteDetailedImagePrompt,
     SceneImageRecord,
     SceneImageStatus,
     SceneImageStoreError,
@@ -89,9 +97,10 @@ class FakeImageStore:
         self.contents: dict = {}
         self.saved_prompts: dict = {}
         self.unavailable = False
+        self.fail_on: str | None = None
 
-    def _check(self) -> None:
-        if self.unavailable:
+    def _check(self, operation: str = "") -> None:
+        if self.unavailable or (operation and self.fail_on == operation):
             raise SceneImageStoreError("down")
 
     def create_pending(self, image):
@@ -126,14 +135,14 @@ class FakeImageStore:
         return None
 
     def save_prompts(self, image_id, prompt, compact_prompt):
-        self._check()
+        self._check("save_prompts")
         self.saved_prompts[image_id] = (prompt, compact_prompt)
         self.records[image_id] = replace(
             self.records[image_id], prompt=prompt, compact_prompt=compact_prompt
         )
 
     def complete(self, image_id, content, completed_at):
-        self._check()
+        self._check("complete")
         self.contents[image_id] = content
         self.records[image_id] = replace(
             self.records[image_id], status=SceneImageStatus.READY, completed_at=completed_at
@@ -257,20 +266,33 @@ def accepted(operation, **kwargs):
     return result.data
 
 
+def build_generate(catalog, store, resolver, writer, compactor, renderer, now):
+    return GenerateSceneImage(
+        ComposeImagePrompt(
+            SceneImagePromptResolver(catalog),
+            CompactImagePromptResolver(catalog),
+            resolver,
+            WriteDetailedImagePrompt(writer),
+            CompactImagePrompt(compactor, 5),
+        ),
+        RenderImage(renderer),
+        store,
+        now=lambda: now,
+    )
+
+
 def generate_operation(
     store, writer=None, compactor=None, renderer=None, resolver=None
 ) -> GenerateSceneImage:
     catalog = FilePromptPackageCatalog(PROMPT_ROOT)
-    return GenerateSceneImage(
-        SceneImagePromptResolver(catalog),
-        CompactImagePromptResolver(catalog),
+    return build_generate(
+        catalog,
+        store,
         resolver or FixedConfigurationResolver(),
         writer or FakePromptWriter(),
         compactor or FakeCompactor(),
         renderer or FakeRenderer(),
-        store,
-        compact_prompt_max_words=5,
-        now=lambda: NOW + timedelta(seconds=30),
+        NOW + timedelta(seconds=30),
     )
 
 
@@ -554,16 +576,14 @@ def test_a_render_failure_keeps_the_prompt_and_records_the_failure() -> None:
 def test_a_missing_prompt_task_is_a_recorded_configuration_failure(tmp_path) -> None:
     job, store = job_for()
     catalog = FilePromptPackageCatalog(tmp_path)
-    operation = GenerateSceneImage(
-        SceneImagePromptResolver(catalog),
-        CompactImagePromptResolver(catalog),
+    operation = build_generate(
+        catalog,
+        store,
         FixedConfigurationResolver(),
         FakePromptWriter(),
         FakeCompactor(),
         FakeRenderer(),
-        store,
-        compact_prompt_max_words=5,
-        now=lambda: NOW,
+        NOW,
     )
 
     result = operation.apply(job)
@@ -571,6 +591,70 @@ def test_a_missing_prompt_task_is_a_recorded_configuration_failure(tmp_path) -> 
     assert isinstance(result, Failure)
     assert result.error.kind is SceneImageErrorKind.CONFIGURATION
     assert store.records[job.record.image_id].status is SceneImageStatus.FAILED
+
+
+def test_a_store_failure_while_saving_the_prompt_stops_before_rendering() -> None:
+    job, store = job_for()
+    renderer = FakeRenderer()
+    store.fail_on = "save_prompts"
+
+    result = generate_operation(store, renderer=renderer).apply(job)
+
+    assert isinstance(result, Failure)
+    assert result.error.kind is SceneImageErrorKind.STORE_UNAVAILABLE
+    assert renderer.calls == 0
+
+
+def test_a_store_failure_while_completing_is_reported_without_a_failure_record() -> None:
+    job, store = job_for()
+    store.fail_on = "complete"
+
+    result = generate_operation(store).apply(job)
+
+    assert isinstance(result, Failure)
+    assert result.error.kind is SceneImageErrorKind.STORE_UNAVAILABLE
+    assert store.records[job.record.image_id].status is SceneImageStatus.PENDING
+
+
+# --- leaves of the image generation ---------------------------------------
+
+
+def test_the_write_leaf_returns_the_prompt_text_or_a_prompt_failure() -> None:
+    job, _ = job_for()
+    generation = FixedConfigurationResolver().resolve(GenerationTask.SCENE_IMAGE).data
+
+    ok = WriteDetailedImagePrompt(FakePromptWriter()).apply(
+        WriteDetailedImagePromptRequest(job, "anweisung", generation)
+    )
+    failed = WriteDetailedImagePrompt(
+        FakePromptWriter(Failure(LLMError(LLMErrorKind.TIMEOUT, "zu langsam")))
+    ).apply(WriteDetailedImagePromptRequest(job, "anweisung", generation))
+
+    assert ok == Success("A tavern at night, warm fire.")
+    assert failed.error.kind is SceneImageErrorKind.PROMPT_FAILED
+
+
+def test_the_compact_leaf_cuts_the_text_to_the_maximum_words() -> None:
+    generation = FixedConfigurationResolver().resolve(GenerationTask.SCENE_IMAGE).data
+    compactor = FakeCompactor(Success(SceneImagePromptText("a b c d e f g")))
+
+    result = CompactImagePrompt(compactor, 3).apply(
+        CompactDetailedPromptRequest("langer prompt", "kürzen", generation)
+    )
+
+    assert result == Success("a b c")
+    assert compactor.call.request.max_words == 3
+
+
+def test_the_render_leaf_adds_a_refinement_only_with_a_compact_prompt() -> None:
+    job, _ = job_for(refine=True)
+    renderer = FakeRenderer()
+    leaf = RenderImage(renderer)
+
+    leaf.apply(RenderImageRequest(job.record, ComposedImagePrompts("haupt", None)))
+    assert renderer.request.refinement is None
+    leaf.apply(RenderImageRequest(job.record, ComposedImagePrompts("haupt", "kurz")))
+    assert renderer.request.refinement.prompt == "kurz"
 
 
 # --- reads -----------------------------------------------------------------

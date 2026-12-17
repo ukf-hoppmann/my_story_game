@@ -7,32 +7,16 @@ from datetime import datetime
 
 from story_game.application.contracts import Failure, OperationResult, Success
 from story_game.application.diagnostics import DiagnosticsLog, NullDiagnosticsLog
-from story_game.application.llm import (
-    CompactImagePromptPort,
-    CompactImagePromptRequest,
-    CompactImagePromptResolver,
-    GenerationConfigurationResolver,
-    GenerationTask,
-    LLMGenerationCall,
-    SceneImagePromptPort,
-    SceneImagePromptRequest,
-    SceneImagePromptResolver,
-)
-from story_game.application.llm.contracts import GenerationConfiguration
 
+from .compose_image_prompt import ComposeImagePrompt, ComposeImagePromptRequest
 from .errors import SceneImageError, SceneImageErrorKind
-from .models import (
-    ImageRefinement,
-    ImageRenderRequest,
-    SceneImageContent,
-    SceneImageJob,
-    SceneImageRecord,
-)
-from .ports import SceneImageRenderer, SceneImageStoreError, SceneImageWriter
+from .models import SceneImageContent, SceneImageJob, SceneImageRecord
+from .ports import SceneImageStoreError, SceneImageWriter
+from .render_image import RenderImage, RenderImageRequest
 
 
 class GenerateSceneImage:
-    """Run one accepted job: prompt, optional compact prompt, render, store.
+    """Top-Level Composite for one accepted job: prompts, render, store.
 
     The sequence is explicit, nothing is retried automatically, and there is
     deliberately no transaction around it (it contains model and provider
@@ -42,25 +26,15 @@ class GenerateSceneImage:
 
     def __init__(
         self,
-        prompt_resolver: SceneImagePromptResolver,
-        compact_resolver: CompactImagePromptResolver,
-        generation_configuration_resolver: GenerationConfigurationResolver,
-        prompt_writer: SceneImagePromptPort,
-        compactor: CompactImagePromptPort,
-        renderer: SceneImageRenderer,
+        compose_prompt: ComposeImagePrompt,
+        render: RenderImage,
         writer: SceneImageWriter,
-        compact_prompt_max_words: int,
         now: Callable[[], datetime],
         diagnostics: DiagnosticsLog = NullDiagnosticsLog(),
     ) -> None:
-        self._prompt_resolver = prompt_resolver
-        self._compact_resolver = compact_resolver
-        self._configuration_resolver = generation_configuration_resolver
-        self._prompt_writer = prompt_writer
-        self._compactor = compactor
-        self._renderer = renderer
+        self._compose_prompt = compose_prompt
+        self._render = render
         self._writer = writer
-        self._max_words = compact_prompt_max_words
         self._now = now
         self._diagnostics = diagnostics
 
@@ -72,85 +46,23 @@ class GenerateSceneImage:
 
     def _run(self, job: SceneImageJob) -> OperationResult[SceneImageRecord, SceneImageError]:
         record = job.record
-        package = (
-            job.configuration.prompt_package_id,
-            job.configuration.prompt_package_version,
-        )
-        try:
-            task = self._prompt_resolver.resolve(*package)
-            compact_task = self._compact_resolver.resolve(*package) if record.refine else None
-        except (KeyError, ValueError) as error:
-            return _failure(SceneImageErrorKind.CONFIGURATION, str(error))
-        generation = self._configuration_resolver.resolve(GenerationTask.SCENE_IMAGE)
-        if isinstance(generation, Failure):
-            return _failure(SceneImageErrorKind.CONFIGURATION, generation.error.message)
-
-        self._diagnostics.trace("generate_scene_image.prompt", turn_count=len(job.turns))
-        written = self._prompt_writer.write(
-            self._call(
-                generation.data,
-                SceneImagePromptRequest(
-                    system_prompts=(task.text,),
-                    turns=job.turns,
-                    language=job.configuration.language,
-                ),
-            )
-        )
-        if isinstance(written, Failure):
-            return _failure(
-                SceneImageErrorKind.PROMPT_FAILED,
-                f"Der Bildprompt konnte nicht geschrieben werden: {written.error.message}",
-            )
-        prompt = written.data.text
-
-        compact_prompt: str | None = None
-        if compact_task is not None:
-            compacted = self._compactor.compact(
-                self._call(
-                    generation.data,
-                    CompactImagePromptRequest(
-                        system_prompts=(compact_task.text,),
-                        prompt=prompt,
-                        max_words=self._max_words,
-                    ),
-                )
-            )
-            if isinstance(compacted, Failure):
-                return _failure(
-                    SceneImageErrorKind.PROMPT_FAILED,
-                    "Der Kurzprompt konnte nicht geschrieben werden: "
-                    f"{compacted.error.message}",
-                )
-            compact_prompt = " ".join(compacted.data.text.split()[: self._max_words])
+        prompts = self._compose_prompt.apply(ComposeImagePromptRequest(job))
+        if isinstance(prompts, Failure):
+            return prompts
 
         try:
-            self._writer.save_prompts(record.image_id, prompt, compact_prompt)
+            self._writer.save_prompts(
+                record.image_id, prompts.data.prompt, prompts.data.compact_prompt
+            )
         except SceneImageStoreError:
             return _failure(
                 SceneImageErrorKind.STORE_UNAVAILABLE,
                 "Der Bildprompt konnte nicht gespeichert werden.",
             )
 
-        self._diagnostics.trace("generate_scene_image.render", refine=record.refine)
-        rendered = self._renderer.render(
-            ImageRenderRequest(
-                prompt=prompt,
-                seed=record.seed,
-                width=record.width,
-                height=record.height,
-                model=record.model,
-                refinement=(
-                    ImageRefinement(compact_prompt, record.refine_model, record.refine_strength)
-                    if compact_prompt is not None
-                    else None
-                ),
-            )
-        )
+        rendered = self._render.apply(RenderImageRequest(record, prompts.data))
         if isinstance(rendered, Failure):
-            return _failure(
-                SceneImageErrorKind.RENDER_FAILED,
-                f"Das Bild konnte nicht erzeugt werden: {rendered.error.message}",
-            )
+            return rendered
         try:
             self._writer.complete(
                 record.image_id,
@@ -163,14 +75,6 @@ class GenerateSceneImage:
                 "Das Bild konnte nicht gespeichert werden.",
             )
         return Success(record)
-
-    @staticmethod
-    def _call(generation: GenerationConfiguration, request):
-        return LLMGenerationCall(
-            model_selection=generation.model_selection,
-            generation_options=generation.generation_options,
-            request=request,
-        )
 
     def _record_failure(self, job: SceneImageJob, error: SceneImageError) -> None:
         if error.kind is SceneImageErrorKind.STORE_UNAVAILABLE:

@@ -87,14 +87,18 @@ from story_game.application.prompt_management import (
     UpdatePromptText,
 )
 from story_game.application.scene_image import (
+    CompactImagePrompt,
+    ComposeImagePrompt,
     GenerateSceneImage,
     ListSceneImages,
     LoadSceneImage,
     LoadSceneImageContent,
     ReadSceneImageCapabilities,
+    RenderImage,
     RequestSceneImage,
     SceneImageDefaults,
     SceneImageOperations,
+    WriteDetailedImagePrompt,
 )
 from story_game.application.world_tracking import (
     GetWorldTracking,
@@ -678,14 +682,15 @@ def _compose_scene_images(
             active_window=timedelta(seconds=2 * modal.timeout_seconds + 120),
         ),
         generate=GenerateSceneImage(
-            SceneImagePromptResolver(catalog),
-            CompactImagePromptResolver(catalog),
-            generation_config,
-            prompt_writer,
-            compactor,
-            renderer,
+            ComposeImagePrompt(
+                SceneImagePromptResolver(catalog),
+                CompactImagePromptResolver(catalog),
+                generation_config,
+                WriteDetailedImagePrompt(prompt_writer, diagnostics),
+                CompactImagePrompt(compactor, scene_settings.compact_prompt_max_words),
+            ),
+            RenderImage(renderer, diagnostics),
             image_store,
-            compact_prompt_max_words=scene_settings.compact_prompt_max_words,
             now=lambda: datetime.now(UTC),
             diagnostics=diagnostics,
         ),

@@ -1,5 +1,14 @@
 """Scene images: a picture of the current scene, generated on request."""
 
+from .compose_image_prompt import (
+    CompactDetailedPromptRequest,
+    CompactImagePrompt,
+    ComposeImagePrompt,
+    ComposeImagePromptRequest,
+    ComposedImagePrompts,
+    WriteDetailedImagePrompt,
+    WriteDetailedImagePromptRequest,
+)
 from .errors import ImageGenError, ImageGenErrorKind, SceneImageError, SceneImageErrorKind
 from .generate_scene_image import GenerateSceneImage
 from .models import (
@@ -36,9 +45,19 @@ from .read_scene_images import (
     ReadSceneImageCapabilities,
     ReadSceneImageCapabilitiesRequest,
 )
+from .render_image import RenderImage, RenderImageRequest
 from .request_scene_image import RequestSceneImage
 
 __all__ = [
+    "CompactDetailedPromptRequest",
+    "CompactImagePrompt",
+    "ComposeImagePrompt",
+    "ComposeImagePromptRequest",
+    "ComposedImagePrompts",
+    "RenderImage",
+    "RenderImageRequest",
+    "WriteDetailedImagePrompt",
+    "WriteDetailedImagePromptRequest",
     "GenerateSceneImage",
     "ImageGenError",
     "ImageGenErrorKind",

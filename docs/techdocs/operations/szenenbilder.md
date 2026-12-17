@@ -40,6 +40,10 @@ Der Bildprompt wird mit dem Modell der Aufgabe `scene_image` aus
 Katalogeinträge mit `task = "scene_image"`).
 Derselbe Aufruf schreibt bei aktiver Verfeinerung auch den Kurzprompt.
 
+Intern ist die Erzeugung ein Composite: `GenerateSceneImage` ruft `ComposeImagePrompt`
+(schreibt den Bildprompt, bei Verfeinerung zusätzlich den Kurzprompt), speichert die
+Prompts, ruft `RenderImage` und speichert das Ergebnis. Fehler landen am Bild.
+
 ## Versionen und Anzeige
 
 Jede Erzeugung legt ein neues Bild an, auch mehrere zum selben Zug; nichts wird

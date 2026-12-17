@@ -34,3 +34,38 @@ def parked_model_settings(connections: PostgresConnectionFactory) -> Iterator[No
                     list(row.values()),
                 )
             connection.commit()
+
+
+_IMAGE_TABLES_CHILD_FIRST = (
+    "image_generation_settings",
+    "image_lora_models",
+    "image_loras",
+    "image_models",
+    "system_prompts",
+)
+
+
+@contextmanager
+def parked_image_control(connections: PostgresConnectionFactory) -> Iterator[None]:
+    """Run with empty catalog, setting and prompt tables, then put the real rows back.
+
+    Tests that import a catalog or save an admin setting or directive through the
+    app must neither see nor leave behind the developer's own image control data.
+    The rows wait in temporary tables of one held-open connection, so every column
+    type comes back unchanged.
+    """
+    with connections.connect() as parking:
+        for table in _IMAGE_TABLES_CHILD_FIRST:
+            parking.execute(f"CREATE TEMP TABLE parked_{table} AS SELECT * FROM {table}")
+        with connections.connect() as connection:
+            for table in _IMAGE_TABLES_CHILD_FIRST:
+                connection.execute(f"DELETE FROM {table}")
+            connection.commit()
+        try:
+            yield
+        finally:
+            for table in _IMAGE_TABLES_CHILD_FIRST:
+                parking.execute(f"DELETE FROM {table}")
+            for table in reversed(_IMAGE_TABLES_CHILD_FIRST):
+                parking.execute(f"INSERT INTO {table} SELECT * FROM parked_{table}")
+            parking.commit()

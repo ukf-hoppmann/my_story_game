@@ -24,13 +24,17 @@ from fastapi.testclient import TestClient  # noqa: E402
 
 from story_game.api import create_app  # noqa: E402
 from story_game.api.config import ApiSettings  # noqa: E402
-from story_game.api.dependencies import get_current_initiator  # noqa: E402
+from story_game.api.auth import VerifiedCaller  # noqa: E402
+from story_game.api.dependencies import get_current_initiator, require_admin  # noqa: E402
 from story_game.application import RunInitiator  # noqa: E402
 from story_game.domain import StoryInitialization, StoryState  # noqa: E402
 from story_game.infrastructure.logging_config import LoggingSettings  # noqa: E402
 from story_game.infrastructure.persistence.postgres import PostgresGameStore  # noqa: E402
 from tests.ids import sid  # noqa: E402
-from tests.persistence.model_settings_isolation import parked_model_settings  # noqa: E402
+from tests.persistence.model_settings_isolation import (  # noqa: E402
+    parked_image_control,
+    parked_model_settings,
+)
 from tests.persistence.test_postgres_persistence import (  # noqa: E402,F401
     POSTGRES_DSN,
     initial,
@@ -44,6 +48,7 @@ ISSUER = "https://identity.example/realms/story"
 
 class FakeOutside(BaseHTTPRequestHandler):
     requests: list[tuple[str, str, dict, dict]] = []
+    generate_status = 200
 
     def log_message(self, *args) -> None:
         pass
@@ -69,6 +74,8 @@ class FakeOutside(BaseHTTPRequestHandler):
                 ]
             }
             self._send(200, json.dumps(reply).encode(), "application/json")
+        elif self.path == "/generate" and FakeOutside.generate_status != 200:
+            self._send(FakeOutside.generate_status, b"boom", "text/plain")
         elif self.path == "/generate":
             self._send(200, PNG, "image/png")
         else:
@@ -89,6 +96,7 @@ class FakeOutside(BaseHTTPRequestHandler):
 @pytest.fixture
 def outside():
     FakeOutside.requests = []
+    FakeOutside.generate_status = 200
     server = ThreadingHTTPServer(("127.0.0.1", 0), FakeOutside)
     thread = threading.Thread(target=server.serve_forever, daemon=True)
     thread.start()
@@ -142,7 +150,7 @@ timeout_seconds = 10
 @pytest.fixture(autouse=True)
 def isolated_model_settings(postgres_store):  # noqa: F811
     """The app seeds ``llm_task_settings`` from this test's own ``llm.toml``."""
-    with parked_model_settings(postgres_store[1]):
+    with parked_model_settings(postgres_store[1]), parked_image_control(postgres_store[1]):
         yield
 
 
@@ -202,3 +210,195 @@ def test_a_disabled_feature_never_contacts_the_outside_world(tmp_path, outside, 
     assert created.status_code == 409
     assert created.json()["error"] == "scene_image_disabled"
     assert FakeOutside.requests == []
+
+
+# --- Steuerung durch den Admin: Katalog, Einstellung, Direktiven, Plan -------------------
+
+CATALOG_TOML = """
+[template."tag.modal"]
+name = "Tag Model"
+kind = "t2i"
+adapter = "modal"
+adapter_name = "tag-model"
+prompt_style = "style.sdxl"
+defaults = { steps = 30, guidance = 5.0 }
+capabilities = { sdxl_refine = "" }
+lora_kind = "sdxl"
+
+[template."sentence.modal"]
+name = "Sentence Model"
+kind = "t2i"
+adapter = "modal"
+adapter_name = "sentence-model"
+prompt_style = "style.qwen-image"
+defaults = { steps = 8, guidance = 0.0 }
+lora_kind = "flow"
+
+[lora."light.safetensors"]
+label = "Light"
+kind = "flow"
+strength = 0.9
+min_strength = 0.2
+max_strength = 1.5
+trigger_words = ["warm light"]
+models = ["sentence.modal"]
+
+[lora."paper.safetensors"]
+label = "Paper"
+kind = "flow"
+strength = 1.0
+trigger_words = ["paper cut"]
+models = ["sentence.modal"]
+
+[lora."ink.safetensors"]
+label = "Ink"
+kind = "sdxl"
+strength = 0.7
+trigger_words = ["ink"]
+models = ["tag.modal"]
+"""
+
+ADMIN_CALLER = VerifiedCaller(RunInitiator(ISSUER, "admin-1"), frozenset({"admin"}), "testadmin")
+
+
+def admin_client(settings: ApiSettings) -> TestClient:
+    client = client_for(settings)
+    client.app.dependency_overrides[require_admin] = lambda: ADMIN_CALLER
+    return client
+
+
+def import_catalog(client: TestClient, toml: str = CATALOG_TOML) -> None:
+    response = client.post("/api/v1/admin/image/catalog/import", json={"toml": toml})
+    assert response.status_code == 200, response.text
+
+
+def put_setting(client: TestClient, **fields) -> None:
+    body = {"model_key": "sentence.modal", "loras": [], "refine_enabled": False} | fields
+    response = client.put("/api/v1/admin/image/setting", json=body)
+    assert response.status_code == 200, response.text
+
+
+def put_directive(client: TestClient, key: str, text: str) -> None:
+    response = client.put(
+        "/api/v1/admin/prompts", json={"kind": "directive", "key": key, "text": text}
+    )
+    assert response.status_code == 200, response.text
+
+
+def generate_image(client: TestClient, run_id) -> dict:
+    created = client.post(f"/api/v1/runs/{run_id}/scene-images")
+    assert created.status_code == 202, created.text
+    return client.get(f"/api/v1/runs/{run_id}/scene-images/{created.json()['image_id']}").json()
+
+
+def chat_calls() -> list[dict]:
+    return [r[3] for r in FakeOutside.requests if r[1].endswith("/chat/completions")]
+
+
+def generate_calls() -> list[dict]:
+    return [r[3] for r in FakeOutside.requests if r[1] == "/generate"]
+
+
+def test_a_sentence_model_with_loras_carries_the_admin_choices_through(
+    tmp_path, outside, run_id
+) -> None:
+    with admin_client(write_configuration(tmp_path, outside, enabled=True)) as client:
+        import_catalog(client)
+        put_setting(
+            client,
+            loras=[
+                {"file": "light.safetensors", "weight": 0.9},
+                {"file": "paper.safetensors", "weight": 1.0},
+            ],
+            negative_prompt="ugly",
+        )
+        put_directive(client, "image_restrictions", "Nur Personen ab 30.")
+        put_directive(client, "image_additions", "Ein Labrador ist im Bild.")
+        loaded = generate_image(client, run_id)
+
+    assert loaded["status"] == "ready", loaded
+    assert loaded["model"] == "sentence-model"
+    assert loaded["prompt_style"] == "sentences"
+    assert [(lora["file"], lora["weight"]) for lora in loaded["loras"]] == [
+        ("light.safetensors", 0.9),
+        ("paper.safetensors", 1.0),
+    ]
+    assert loaded["refine"] is False
+    assert loaded["prompt"] == "warm light, paper cut. A warm tavern, fire."
+    (chat,) = chat_calls()
+    system = " ".join(m["content"] for m in chat["messages"] if m["role"] == "system")
+    assert "Nur Personen ab 30." in system
+    assert "Ein Labrador ist im Bild." in system
+    assert "Düster und entsättigt" in system  # the genre style of the run's genre
+    (render,) = generate_calls()
+    assert render["prompt"] == loaded["prompt"]
+    assert render["loras"] == [
+        {"file": "light.safetensors", "weight": 0.9},
+        {"file": "paper.safetensors", "weight": 1.0},
+    ]
+    assert "negative_prompt" not in render  # guidance 0: the model ignores it
+
+
+def test_a_tag_model_with_refine_uses_one_prompt_call_and_the_catalog_refine_model(
+    tmp_path, outside, run_id
+) -> None:
+    with admin_client(write_configuration(tmp_path, outside, enabled=True)) as client:
+        import_catalog(client)
+        put_setting(
+            client,
+            model_key="tag.modal",
+            loras=[{"file": "ink.safetensors", "weight": 0.7}],
+            refine_enabled=True,
+            refine_model_key="tag.modal",
+            refine_strength=0.4,
+            negative_prompt="blurry",
+            refine_negative_prompt="smudged",
+        )
+        loaded = generate_image(client, run_id)
+
+    assert loaded["status"] == "ready", loaded
+    assert loaded["prompt_style"] == "tags"
+    assert loaded["refine"] is True and loaded["refine_strength"] == 0.4
+    assert len(chat_calls()) == 1  # the tags prompt doubles as the refine prompt
+    first, second = generate_calls()
+    assert first["prompt"] == "ink, A warm tavern, fire."  # trigger words only on the first stage
+    assert first["negative_prompt"] == "blurry"
+    assert second["prompt"] == "A warm tavern, fire."
+    assert second["refine_model"] == "tag-model"
+    assert second["negative_prompt"] == "smudged"
+
+
+def test_without_a_saved_setting_the_configured_defaults_apply(tmp_path, outside, run_id) -> None:
+    with admin_client(write_configuration(tmp_path, outside, enabled=True)) as client:
+        loaded = generate_image(client, run_id)
+
+    assert loaded["status"] == "ready", loaded
+    assert loaded["model"] == "z-image-turbo"
+    assert loaded["loras"] == []
+    assert loaded["prompt_style"] == "sentences"
+    assert len(generate_calls()) == 2  # app.toml of this test turns refine on
+
+
+def test_a_setting_that_no_longer_fits_the_catalog_is_refused_without_rendering(
+    tmp_path, outside, run_id
+) -> None:
+    with admin_client(write_configuration(tmp_path, outside, enabled=True)) as client:
+        import_catalog(client)
+        put_setting(client, loras=[{"file": "light.safetensors", "weight": 0.9}])
+        # the catalog is re-imported and the LoRA now belongs to another model
+        import_catalog(client, CATALOG_TOML.replace('models = ["sentence.modal"]', 'models = ["tag.modal"]', 1))
+        response = client.post(f"/api/v1/runs/{run_id}/scene-images")
+
+    assert response.status_code >= 400
+    assert FakeOutside.requests == []
+
+
+def test_a_render_error_is_kept_on_the_image(tmp_path, outside, run_id) -> None:
+    with admin_client(write_configuration(tmp_path, outside, enabled=True)) as client:
+        import_catalog(client)
+        put_setting(client)
+        FakeOutside.generate_status = 500
+        loaded = generate_image(client, run_id)
+
+    assert loaded["status"] == "failed"
+    assert loaded["error_message"]

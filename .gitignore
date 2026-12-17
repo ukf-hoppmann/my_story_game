@@ -11,3 +11,6 @@ Frontend-Web/dist/
 .env.local
 Backend/configs/llm.secrets.toml
 Backend/configs/scene_image.secrets.toml
+
+# Lokale Kataloge und Einstellungen mit echten Daten (nicht einchecken)
+*.local.toml

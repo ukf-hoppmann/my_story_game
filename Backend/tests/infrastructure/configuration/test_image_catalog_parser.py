@@ -174,3 +174,25 @@ def test_invalid_values_name_the_entry(old: str, new: str) -> None:
     assert isinstance(result, Failure)
     assert result.error.kind is ImageCatalogErrorKind.INVALID_DOCUMENT
     assert result.error.message
+
+
+def test_the_shipped_example_catalog_is_read_by_the_parser() -> None:
+    from pathlib import Path
+
+    example = Path(__file__).resolve().parents[3] / "configs" / "image-catalog.example.toml"
+
+    result = parse(example.read_text(encoding="utf-8"))
+
+    assert isinstance(result, Success)
+    data = result.data
+    styles = {model.key: model.prompt_style for model in data.models}
+    assert styles == {
+        "example-sdxl.modal": PromptStyle.TAGS,
+        "example-sentences.modal": PromptStyle.SENTENCES,
+    }
+    assert [model.key for model in data.models if model.is_refine_model] == ["example-sdxl.modal"]
+    assert {lora.file for lora in data.loras} == {
+        "example_lighting.safetensors",
+        "example_paper.safetensors",
+    }
+    assert data.skipped == ()

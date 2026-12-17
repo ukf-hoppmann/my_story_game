@@ -1,0 +1,61 @@
+# Beispiel für den Bildkatalog. Alle Einträge sind ERFUNDEN und nur zum Ausprobieren des Formats.
+#
+# Die echte Datei heißt `image-catalog.local.toml`, liegt NICHT im Repository (`*.local.toml` steht in
+# .gitignore) und wird im Admin-Bereich "Bilder" hochgeladen (Import). Sie wird mit dem Tool
+# `image_refiner` geteilt; Felder, die diese App nicht kennt, dürfen darin stehen und werden ignoriert.
+
+[settings]
+max_loras = 6                      # Standard-Höchstzahl LoRAs je Bild (im Admin änderbar, 1 bis 10)
+
+# --- Modelle -----------------------------------------------------------------
+# Importiert werden nur Einträge mit kind = "t2i" und adapter = "modal".
+# prompt_style: "style.sdxl" = Stichwortliste, "style.qwen-image" = ausführliche Sätze.
+# lora_kind: Art der LoRAs, die zum Modell passen ("none" = keine LoRAs).
+# capabilities.sdxl_refine: das Modell kann als Verfeinerungsmodell dienen.
+# defaults.guidance > 0: das Modell wertet einen Negativ-Prompt aus.
+
+[template."example-sdxl.modal"]
+name = "Beispiel SDXL"
+kind = "t2i"
+adapter = "modal"
+adapter_name = "example-sdxl"
+prompt_style = "style.sdxl"
+defaults = { steps = 30, guidance = 5.0 }
+capabilities = { img2img = "", sdxl_refine = "" }
+lora_kind = "sdxl"
+
+[template."example-sentences.modal"]
+name = "Beispiel Sätze"
+kind = "t2i"
+adapter = "modal"
+adapter_name = "example-sentences"
+prompt_style = "style.qwen-image"
+defaults = { steps = 8, guidance = 0.0 }
+lora_kind = "example-flow"
+
+# --- LoRAs -------------------------------------------------------------------
+# strength: Startgewicht; min_strength / max_strength: Grenzen für das Gewicht (sonst 0 bis 2).
+# models: für welche Modelle (Schlüssel oben) das LoRA gedacht ist.
+# trigger_words: werden dem Bildprompt angehängt. sensitive: im Admin als "Sensibel" markiert.
+
+[lora."example_lighting.safetensors"]
+label = "Beispiel Licht"
+group = "Licht"
+kind = "sdxl"
+strength = 0.8
+min_strength = 0.3
+max_strength = 1.2
+trigger_words = ["warm light"]
+models = ["example-sdxl.modal"]
+description = "Erfundenes LoRA: warmes, weiches Licht."
+
+[lora."example_paper.safetensors"]
+label = "Beispiel Papier"
+group = "Stil"
+kind = "example-flow"
+strength = 1.0
+min_strength = 0.5
+max_strength = 1.5
+trigger_words = ["paper cut style"]
+models = ["example-sentences.modal"]
+description = "Erfundenes LoRA: Scherenschnitt-Optik."

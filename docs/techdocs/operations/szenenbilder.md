@@ -52,6 +52,30 @@ Intern ist die Erzeugung ein Composite: `GenerateSceneImage` ruft `ComposeImageP
 (schreibt den Bildprompt, bei Verfeinerung zusätzlich den Kurzprompt), speichert die
 Prompts, ruft `RenderImage` und speichert das Ergebnis. Fehler landen am Bild.
 
+## Katalog, Einstellung und Anweisungen
+
+1. **Katalog importieren:** Die echte Katalogdatei (`image-catalog.local.toml`, nicht im Repository,
+   `*.local.toml` ist gitignoriert) im Admin-Bereich „Einstellungen → Bilder“ hochladen. Ein
+   Beispiel mit erfundenen Einträgen steht in `Backend/configs/image-catalog.example.toml`; Format
+   siehe [Konfiguration](../configuration.md). Ein wiederholter Import ist sicher.
+2. **Einstellung speichern:** Bildmodell, LoRAs (bis zur Höchstzahl, Standard 6; mit Gewicht und
+   Reihenfolge), optionale Verfeinerung (Modell, Stärke 0,1 bis 0,8) und Negativ-Prompts. Negativ-Prompts
+   werden nur an Modelle mit Guidance über 0 gesendet. Jedes Speichern ist eine neue Version mit Verlauf.
+3. **Anweisungen:** Im Tab „Direktiven“ gibt es „Zusatz-Prompt für Bilder“ (`image_additions`, was im
+   Bild vorkommen soll) und „Einschränkungen für Bilder“ (`image_restrictions`, was nicht). Beide sind
+   zu Beginn leer. Im Tab „Bildstil“ steht der Stil je Genre (`image_style`). Alles geht als Systemprompt
+   an das LLM, das den Bildprompt schreibt.
+4. **Prompt-Stil:** Modelle mit Stil `tags` (SDXL) bekommen eine Stichwortliste mit Wortgrenze, Modelle
+   mit `sentences` (Qwen u. a.) ausführliche Sätze. Mit Verfeinerung entsteht bei `tags` kein zweiter
+   LLM-Aufruf; bei `sentences` kürzt ein zweiter Aufruf. Trigger-Wörter der LoRAs stehen nur im Prompt der
+   ersten Stufe.
+5. **Rückfall:** Ohne gespeicherte Einstellung gelten die Werte aus `[scene_image]` in `app.toml`. Passt eine
+   gespeicherte Einstellung nach einem neuen Import nicht mehr zum Katalog, wird die Anfrage abgelehnt;
+   der Admin korrigiert die Einstellung.
+
+Spieler wählen nichts; der Plan wird bei der Anfrage aufgelöst und am Bild gespeichert (Modell,
+Stil, LoRAs, Verfeinerung, Negativ-Prompts).
+
 ## Versionen und Anzeige
 
 Jede Erzeugung legt ein neues Bild an, auch mehrere zum selben Zug; nichts wird

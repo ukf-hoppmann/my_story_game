@@ -83,7 +83,11 @@ verwerfen den Zug. Alle Modellaufrufe laufen über Ports; Modell, Temperatur und
 Ausgabelänge je Task löst ein Resolver bei jedem Aufruf aus der Datenbank
 und dem Katalog in `llm.toml` auf. Szenenbilder laufen asynchron: die API
 antwortet mit 202, ein Hintergrundschritt erzeugt über das Modell den Bildprompt,
-Modal rendert das Bild, der Client fragt den Status ab.
+Modal rendert das Bild, der Client fragt den Status ab. Das Bildmodul ist ein Composite:
+`ResolveImageGenerationPlan` löst beim Anfordern aus Admin-Einstellung und Bildkatalog den Plan auf
+(Modell, LoRAs, Verfeinerung, Negativ-Prompts) und speichert ihn am Bild; `GenerateSceneImage`
+ruft dann `ComposeImagePrompt` (je nach Prompt-Stil des Modells Stichworte oder Sätze, mit
+Admin-Direktiven und Genre-Stil) und `RenderImage`. Einzelne Teile lassen sich austauschen.
 
 ## Zustand und Speicherung
 

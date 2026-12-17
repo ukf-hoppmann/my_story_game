@@ -240,4 +240,37 @@ describe("SceneArt", () => {
     expect(screen.getByText("Version 1 von 2")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Ältere Version" })).toBeDisabled();
   });
+
+  it("moves the picture to the trash with the trash icon and shows the placeholder again", async () => {
+    vi.spyOn(client, "fetchSceneImageCapabilities").mockResolvedValue(ENABLED);
+    const list = vi
+      .spyOn(client, "listSceneImages")
+      .mockResolvedValueOnce({ images: [image()] })
+      .mockResolvedValue({ images: [] });
+    vi.spyOn(client, "fetchSceneImageBlob").mockResolvedValue(new Blob(["png"]));
+    const archive = vi.spyOn(client, "archiveSceneImage").mockResolvedValue(undefined);
+    renderArt();
+
+    await userEvent.click(await screen.findByRole("button", { name: "Szenenbild entfernen" }));
+
+    expect(archive).toHaveBeenCalledWith(RUN_ID, "22222222-2222-2222-2222-222222222222");
+    expect(await screen.findByText("Platzhalter · Szenenbild folgt")).toBeInTheDocument();
+    expect(list.mock.calls.length).toBeGreaterThanOrEqual(2);
+    expect(screen.queryByRole("button", { name: "Szenenbild entfernen" })).not.toBeInTheDocument();
+  });
+
+  it("keeps the picture and shows the reason when removing it fails", async () => {
+    vi.spyOn(client, "fetchSceneImageCapabilities").mockResolvedValue(ENABLED);
+    vi.spyOn(client, "listSceneImages").mockResolvedValue({ images: [image()] });
+    vi.spyOn(client, "fetchSceneImageBlob").mockResolvedValue(new Blob(["png"]));
+    vi.spyOn(client, "archiveSceneImage").mockRejectedValue(
+      new ApiError(409, { error: "scene_image_in_progress", detail: "Wird noch erzeugt." }),
+    );
+    renderArt();
+
+    await userEvent.click(await screen.findByRole("button", { name: "Szenenbild entfernen" }));
+
+    expect(await screen.findByText(/Wird noch erzeugt\./)).toBeInTheDocument();
+    expect(screen.getByRole("img", { name: "Szenenbild zu Zug 2" })).toBeInTheDocument();
+  });
 });

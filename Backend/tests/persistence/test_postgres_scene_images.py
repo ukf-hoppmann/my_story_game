@@ -146,3 +146,23 @@ def test_images_are_listed_newest_first_and_limited(stores) -> None:
     listed = store.list_for_run(run_id, ISSUER, "user-1", 2)
 
     assert [record.turn_sequence for record in listed] == [3, 2]
+
+
+def test_an_archived_image_is_hidden_from_every_read_but_kept(stores) -> None:
+    store, run_id = stores
+    image = new_image(run_id)
+    store.create_pending(image)
+    store.complete(image.image_id, SceneImageContent(b"x", "image/png"), CREATED)
+
+    store.archive(image.image_id, CREATED + timedelta(minutes=1))
+
+    assert store.get(run_id, image.image_id, ISSUER, "user-1") is None
+    assert store.list_for_run(run_id, ISSUER, "user-1", 10) == ()
+    assert store.load_content(run_id, image.image_id, ISSUER, "user-1") is None
+    with store._connections.connect() as connection:
+        row = connection.execute(
+            "SELECT image, archived_at FROM scene_images WHERE image_id = %s",
+            (image.image_id.value,),
+        ).fetchone()
+    assert bytes(row["image"]) == b"x"
+    assert row["archived_at"] == CREATED + timedelta(minutes=1)

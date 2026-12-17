@@ -87,6 +87,7 @@ from story_game.application.prompt_management import (
     UpdatePromptText,
 )
 from story_game.application.scene_image import (
+    ArchiveSceneImage,
     GenerateSceneImage,
     ListSceneImages,
     LoadSceneImage,
@@ -665,6 +666,10 @@ def _compose_scene_images(
             for provider_id, label, client in providers
         }
     )
+    # A pending image older than the longest possible generation
+    # (prompt calls plus two Modal stages) is treated as abandoned,
+    # e.g. after a server restart, so it cannot block its turn forever.
+    active_window = timedelta(seconds=2 * modal.timeout_seconds + 120)
     return SceneImageOperations(
         request=RequestSceneImage(
             LoadGame(game_store, game_store),
@@ -672,10 +677,7 @@ def _compose_scene_images(
             defaults,
             new_id=lambda: StableId(uuid4()),
             now=lambda: datetime.now(UTC),
-            # A pending image older than the longest possible generation
-            # (prompt calls plus two Modal stages) is treated as abandoned,
-            # e.g. after a server restart, so it cannot block its turn forever.
-            active_window=timedelta(seconds=2 * modal.timeout_seconds + 120),
+            active_window=active_window,
         ),
         generate=GenerateSceneImage(
             SceneImagePromptResolver(catalog),
@@ -693,6 +695,12 @@ def _compose_scene_images(
         load=LoadSceneImage(image_store),
         content=LoadSceneImageContent(image_store),
         capabilities=ReadSceneImageCapabilities(defaults, renderer),
+        archive=ArchiveSceneImage(
+            image_store,
+            image_store,
+            now=lambda: datetime.now(UTC),
+            active_window=active_window,
+        ),
     )
 
 

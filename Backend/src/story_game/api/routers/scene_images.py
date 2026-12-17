@@ -22,6 +22,7 @@ from story_game.api.schemas.scene_images import (
 )
 from story_game.application import RunInitiator
 from story_game.application.scene_image import (
+    ArchiveSceneImageRequest,
     ListSceneImagesRequest,
     LoadSceneImageContentRequest,
     LoadSceneImageRequest,
@@ -162,6 +163,26 @@ def load_scene_image(
         )
     )
     return _to_model(record)
+
+
+@router.delete(
+    "/api/v1/runs/{run_id}/scene-images/{image_id}",
+    status_code=status.HTTP_204_NO_CONTENT,
+    response_class=Response,
+    summary="Move a scene image to the trash (archive it)",
+)
+def archive_scene_image(
+    run_id: Annotated[UUID, Path()],
+    image_id: Annotated[UUID, Path()],
+    dependencies: Annotated[ApiDependencies, Depends(get_api_dependencies)],
+    initiator: Annotated[RunInitiator, Depends(get_current_initiator)],
+) -> Response:
+    unwrap(
+        _operations(dependencies).archive.apply(
+            ArchiveSceneImageRequest(StableId(run_id), StableId(image_id), initiator)
+        )
+    )
+    return Response(status_code=status.HTTP_204_NO_CONTENT)
 
 
 @router.get(

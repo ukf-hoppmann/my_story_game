@@ -202,6 +202,11 @@ export async function createSceneImage(
   });
 }
 
+/** Moves one image to the trash (archives it); answers 204. */
+export async function archiveSceneImage(runId: string, imageId: string): Promise<void> {
+  return request(`/api/v1/runs/${runId}/scene-images/${imageId}`, { method: "DELETE" });
+}
+
 /** The image bytes need the auth header, so an `<img src>` cannot load them
  *  directly: fetch them here and let the caller make an object URL. */
 export async function fetchSceneImageBlob(runId: string, imageId: string): Promise<Blob> {

@@ -1,5 +1,6 @@
 """Scene images: a picture of the current scene, generated on request."""
 
+from .archive_scene_image import ArchiveSceneImage, ArchiveSceneImageRequest
 from .errors import ImageGenError, ImageGenErrorKind, SceneImageError, SceneImageErrorKind
 from .generate_scene_image import GenerateSceneImage
 from .models import (
@@ -21,6 +22,7 @@ from .models import (
 )
 from .operations import SceneImageOperations
 from .ports import (
+    SceneImageArchiver,
     SceneImageReader,
     SceneImageRenderer,
     SceneImageStoreError,
@@ -39,6 +41,8 @@ from .read_scene_images import (
 from .request_scene_image import RequestSceneImage
 
 __all__ = [
+    "ArchiveSceneImage",
+    "ArchiveSceneImageRequest",
     "GenerateSceneImage",
     "ImageGenError",
     "ImageGenErrorKind",
@@ -59,6 +63,7 @@ __all__ = [
     "RequestSceneImageRequest",
     "ResolvedSceneImageOptions",
     "SceneImageCapabilities",
+    "SceneImageArchiver",
     "SceneImageContent",
     "SceneImageDefaults",
     "SceneImageError",

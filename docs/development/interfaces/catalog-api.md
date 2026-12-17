@@ -6,7 +6,7 @@ The reusable routers, schemas, mappers, authentication, dependencies, and error 
 |---|---|---|---|
 | `router` (`Backend/src/story_game/api/routers/__init__.py`) | The aggregate `APIRouter` that includes every router module below. | a new router module must be exposed; include it here. | [http-api.md](./http-api.md) |
 | `router` in `runs.py` (`Backend/src/story_game/api/routers/runs.py`) | Health check and the run endpoints: list, load, propose, confirm, start playthrough, update configuration, accept a turn (202) and read a stored input. | an endpoint concerns runs or turns. | [http-api.md](./http-api.md) |
-| `router` in `scene_images.py` (`Backend/src/story_game/api/routers/scene_images.py`) | Scene-image capabilities, listing, creation, and content. | an endpoint concerns scene images. | [http-api.md](./http-api.md) |
+| `router` in `scene_images.py` (`Backend/src/story_game/api/routers/scene_images.py`) | Scene-image capabilities, listing, creation, content, and archiving (`DELETE`). | an endpoint concerns scene images. | [http-api.md](./http-api.md) |
 | `router` in `prompt_profile.py` (`Backend/src/story_game/api/routers/prompt_profile.py`) | Read-only prompt-profile catalog for the wizard. | the UI needs the selectable style options. | [http-api.md](./http-api.md) |
 | `router` in `diagnostics.py` (`Backend/src/story_game/api/routers/diagnostics.py`) | Receives frontend tooling-error reports. | the frontend reports an error to the backend log. | [http-api.md](./http-api.md) |
 | `router` in `settings.py` (`Backend/src/story_game/api/routers/settings.py`) | Read access to the world-tracking status for signed-in users. | the UI shows whether world tracking is on. | [http-api.md](./http-api.md) |

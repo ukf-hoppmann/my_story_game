@@ -48,6 +48,19 @@ die Fließtext-Ansicht beim Scrollen das Bild des gerade sichtbaren Zuges (oder
 das letzte davor), die Chat-Ansicht hängt es an die Antwort seines Zuges. Gibt
 es mehrere Versionen zu einem Zug, blättert man mit den Pfeilen am Bild.
 
+## Bild entfernen (Papierkorb)
+
+Am angezeigten Bild sitzt ein kleines Papierkorb-Icon. Es legt genau diese
+Version in den Papierkorb: Das Bild verschwindet aus Liste, Anzeige und
+Download (`DELETE /api/v1/runs/{run_id}/scene-images/{image_id}`), bleibt aber
+mit Pixeln und Prompts in der Datenbank (`scene_images.archived_at`). Ein Bild,
+das noch erzeugt wird, lässt sich nicht entfernen (409
+`scene_image_in_progress`); ein Bild, dessen Erzeugung als verwaist gilt (siehe
+Ablauf), schon. Eine Ansicht des Papierkorbs, Wiederherstellen und endgültiges
+Löschen gibt es noch nicht; ein archiviertes Bild lässt sich derzeit nur in
+der Datenbank zurückholen. Auch das Zurückspulen („Ab hier neu erzählen“)
+archiviert Bilder der verworfenen Züge auf demselben Weg.
+
 ## Zugangsdaten
 
 Das Modal-Proxy-Token gehört **nicht** in `app.toml`. Lege

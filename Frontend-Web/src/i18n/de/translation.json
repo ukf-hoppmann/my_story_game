@@ -155,6 +155,8 @@
       "refineStrength": "Stärke der Verfeinerung: {{value}}",
       "modelListingFailed": "Die Modellliste ist gerade nicht erreichbar; es gelten die Standardwerte.",
       "enlarge": "Szenenbild vergrößern",
+      "remove": "Szenenbild entfernen",
+      "removeError": "Das Szenenbild konnte nicht entfernt werden.",
       "close": "Schließen",
       "debug": {
         "summary": "Prompt (Debug)",

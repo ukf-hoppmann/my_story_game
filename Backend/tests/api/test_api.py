@@ -1049,3 +1049,36 @@ def test_api_rejects_a_configuration_update_against_a_stale_revision(
 
     assert response.status_code == 409
     assert response.json()["error"] == "revision_conflict"
+
+
+def test_api_reports_a_proposal_without_continuation_options() -> None:
+    from story_game.application.llm import InitialStoryText
+
+    class NoOptionsInitializationPort:
+        def generate(self, call):
+            return Success(InitialStoryText("[Test] Eröffnung.", ()))
+
+    store = MemoryGameStore()
+    dependencies = build_dependencies(store, story_init_port=NoOptionsInitializationPort())
+    with TestClient(dev_identity_app(dependencies)) as client:
+        response = client.post(
+            "/api/v1/runs/proposals",
+            json={"initial_prompt": "Ein Licht brennt.", "control_mode": "director"},
+        )
+
+        assert response.status_code == 201
+        assert response.json()["continuation"]["options"] == []
+
+
+def test_api_reports_a_finished_turn_without_continuation_options() -> None:
+    from story_game.application.llm import StoryGenerationData
+
+    store = MemoryGameStore()
+    story = FakeStoryGenerationPort(Success(StoryGenerationData("[Test] Das Ende.", ())))
+    with TestClient(dev_identity_app(build_dependencies(store, story_port=story))) as client:
+        run_id = active_run_id(client)
+
+        body = play_turn_and_wait(client, run_id)
+
+        assert body["status"] == "done"
+        assert body["result"]["continuation"]["options"] == []

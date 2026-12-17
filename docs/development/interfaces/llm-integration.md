@@ -12,8 +12,8 @@ All ports are `Protocol`s in `Backend/src/story_game/application/llm/ports.py`. 
 
 | Port (method) | Request | Success type | Defined in |
 |---|---|---|---|
-| `StoryGenerationPort.generate` | `StoryGenerationRequest` (`system_prompts`, `configuration`, `world_state`, `story_state`, `user_prompt`) | `StoryGenerationData` (`text`, `continuation_options`, at least one option) | `Backend/src/story_game/application/llm/contracts.py` |
-| `StoryInitializationPort.generate` | `StoryInitializationRequest` (`system_prompts`, `configuration`, `initial_prompt`, `controllable_characters`) | `InitialStoryText` (`text`, `continuation_options`) | `Backend/src/story_game/application/llm/contracts.py` |
+| `StoryGenerationPort.generate` | `StoryGenerationRequest` (`system_prompts`, `configuration`, `world_state`, `story_state`, `user_prompt`) | `StoryGenerationData` (`text`, `continuation_options`, MAY be empty) | `Backend/src/story_game/application/llm/contracts.py` |
+| `StoryInitializationPort.generate` | `StoryInitializationRequest` (`system_prompts`, `configuration`, `initial_prompt`, `controllable_characters`) | `InitialStoryText` (`text`, `continuation_options`, MAY be empty) | `Backend/src/story_game/application/llm/contracts.py` |
 | `InitialWorldExtractionPort.extract` | `InitialWorldExtractionRequest` (`system_prompts`, `opening_narration`, `language`, `perspective`, `control_mode`) | `WorldInitializationCandidate` | `Backend/src/story_game/application/llm/initial_extraction.py` |
 | `TurnExtractionPort.extract` | `TurnExtractionRequest` (`system_prompts`, `narration`, `world_state`, `language`, `with_evidence`) | `TurnChangeCandidate` | `Backend/src/story_game/application/llm/turn_extraction.py` |
 | `StorySummaryPort.summarize` | `StorySummaryRequest` (`system_prompts`, `turns` as `SummarizedTurn`, `language`) | `StorySummaryText` | `Backend/src/story_game/application/llm/summary.py` |

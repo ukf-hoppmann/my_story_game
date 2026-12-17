@@ -2,6 +2,7 @@
 
 from .connection import PostgresConnectionFactory
 from .migrations import PostgresSchemaMigrator
+from .image_catalog_store import PostgresImageCatalogStore
 from .model_settings_store import PostgresModelSettingsStore
 from .prompt_store import DbPromptPackageCatalog, PostgresPromptOptionUsage, PostgresPromptStore
 from .player_input_store import PostgresPlayerInputStore
@@ -13,6 +14,7 @@ __all__ = [
     "DbPromptPackageCatalog",
     "PostgresConnectionFactory",
     "PostgresGameStore",
+    "PostgresImageCatalogStore",
     "PostgresModelSettingsStore",
     "PostgresPlayerInputStore",
     "PostgresPromptOptionUsage",

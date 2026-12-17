@@ -76,6 +76,24 @@ ersten Start in der Datenbank.
 Anleitungen je Anbieter: [LM Studio](operations/lmstudio.md),
 [Groq](operations/groq.md), [Gemini](operations/gemini.md).
 
+## Bildkatalog (nicht versioniert)
+
+Bildmodelle und Bild-LoRAs stehen in einer lokalen TOML-Datei, die nicht ins Repository
+gehört und von `image_refiner` mitgenutzt wird. Der Admin lädt sie hoch (Import), der Katalog
+liegt danach in der Datenbank (Tabellen `image_models`, `image_loras`, `image_lora_models`).
+Importiert werden nur Modelle mit `kind = "t2i"` und `adapter = "modal"` und LoRAs, die zu
+mindestens einem importierten Modell gehören; alles andere wird mit Grund übersprungen.
+
+- `[template."<schlüssel>"]`: `name`, `adapter_name`, `prompt_style` (`style.sdxl` = Begriffslisten,
+  `style.qwen-image`/`style.z-image-turbo` = Sätze), `defaults` (`steps`, `guidance`),
+  `capabilities`, `lora_kind` (fehlt oder `none`: keine LoRAs).
+- `[lora."<datei>.safetensors"]`: `label`, `kind`, `strength`, optional `min_strength`/`max_strength`
+  (−2 bis 2), `trigger_words`, `sensitive`, `models`, `description`, `assistant_notes`, `group`.
+- Unbekannte Felder und Tabellen sind erlaubt; ein wiederholter Import ist sicher, Einträge,
+  die in der Datei fehlen, bleiben bestehen.
+
+Die API zum Import folgt mit der Admin-Einstellung der Bilderzeugung.
+
 ## Geheimnisse (nicht versioniert)
 
 | Datei | Inhalt | Pflicht | Wirkung |

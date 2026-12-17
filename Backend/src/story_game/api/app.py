@@ -86,6 +86,11 @@ from story_game.application.prompt_management import (
     SeedPromptPackagesRequest,
     UpdatePromptText,
 )
+from story_game.application.image_catalog import (
+    ImageCatalogOperations,
+    ImportImageCatalog,
+    ListImageCatalog,
+)
 from story_game.application.scene_image import (
     CompactImagePrompt,
     ComposeImagePrompt,
@@ -145,6 +150,7 @@ from story_game.infrastructure.llm.lmstudio import (
     LmStudioTurnExtractionAdapter,
     lmstudio_settings,
 )
+from story_game.infrastructure.configuration.image_catalog import TomlImageCatalogParser
 from story_game.infrastructure.image import ModalSceneImageRenderer
 from story_game.infrastructure.llm.openai_compatible import (
     OpenAiCompatibleClient,
@@ -171,6 +177,7 @@ from story_game.infrastructure.persistence.postgres import (
     DbPromptPackageCatalog,
     PostgresConnectionFactory,
     PostgresGameStore,
+    PostgresImageCatalogStore,
     PostgresModelSettingsStore,
     PostgresPlayerInputStore,
     PostgresPromptOptionUsage,
@@ -245,6 +252,7 @@ def create_app(
                     llm_clients,
                     diagnostics,
                 )
+            image_catalog_store = PostgresImageCatalogStore(connections)
             input_store = PostgresPlayerInputStore(connections)
             turn_operations = _compose_turn_operations(
                 store,
@@ -284,6 +292,14 @@ def create_app(
                     resolved_settings, prompt_store, PostgresPromptOptionUsage(connections)
                 ),
                 model_settings=_compose_model_settings(model_source, model_store),
+                image_catalog=ImageCatalogOperations(
+                    import_catalog=ImportImageCatalog(
+                        TomlImageCatalogParser(),
+                        image_catalog_store,
+                        now=lambda: datetime.now(UTC),
+                    ),
+                    list=ListImageCatalog(image_catalog_store),
+                ),
                 world_tracking=WorldTrackingOperations(
                     get=GetWorldTracking(world_tracking_store),
                     set=SetWorldTracking(world_tracking_store),

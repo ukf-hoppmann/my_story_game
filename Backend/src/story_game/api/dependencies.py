@@ -19,6 +19,7 @@ from story_game.application.load_player_input import LoadOpenPlayerInput, LoadPl
 from story_game.application.llm import PromptPackageCatalog
 from story_game.application.model_settings import ModelSettingsOperations
 from story_game.application.prompt_management import PromptManagementOperations
+from story_game.application.image_catalog import ImageCatalogOperations
 from story_game.application.scene_image import SceneImageOperations
 from story_game.application.replay_story_input import ReplayStoryInput
 from story_game.application.submit_story_turn import SubmitStoryTurn
@@ -64,6 +65,8 @@ class ApiDependencies:
     """Set by the composition root; ``None`` only in tests that never reach the admin routes."""
     world_tracking: WorldTrackingOperations | None = None
     """Set by the composition root; ``None`` in tests that never read the switch."""
+    image_catalog: ImageCatalogOperations | None = None
+    """Set by the composition root; ``None`` in tests that never reach the admin routes."""
 
 
 def get_api_dependencies(request: Request) -> ApiDependencies:

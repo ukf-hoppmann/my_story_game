@@ -360,6 +360,9 @@ format is the section "Mindmap-Dateien (Format Version 1)", including
 "Bearbeiten in den Dateien (Cloud-Sitzung)", in `docs/techdocs/interfaces.md`
 of the ToDo-Viewer repository. Only files mode uses this section; with `api`
 the viewer's `mindmap_*` tools apply ([api.md](api.md)).
+When and how to place items and to regroup the tree (grouping, authority,
+"Mindmap ordnen") is in [SKILL.md](SKILL.md#topic-tree-mindmap); this section
+only says how the files are edited.
 
 | File | Content |
 |---|---|

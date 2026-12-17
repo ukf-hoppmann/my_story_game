@@ -7,7 +7,8 @@ Usage: cloud_export.py <project folder> [--status | --remove] [--write]
   Only plugin/ is ever copied. The manifest .claude-harness/runtime/manifest.json records what was written.
   (no option)  preview: what a write would change
   --write      write the changes
-  --status     only report the state of the copy: missing, current, or outdated
+  --status     only report the state of the copy: missing, current, outdated, or newer (the copy is from a
+               newer plugin than this one: an export is refused, never a downgrade; --remove still works)
   --remove     take the copy out again: delete what the manifest lists, restore .claude/settings.json (the
                original text while it is untouched, otherwise only the copy's hooks are removed), delete the
                manifest last. Files edited by hand stay and are listed as "kept".
@@ -232,10 +233,36 @@ def read_manifest(project: Path) -> dict[str, Any] | None:
     return data
 
 
+def _version_tuple(text: object) -> tuple[int, ...] | None:
+    try:
+        return tuple(int(part) for part in str(text).split("."))
+    except ValueError:
+        return None
+
+
+def copy_is_newer(plugin_root: Path, manifest: dict[str, Any] | None) -> bool:
+    """True when the project's copy comes from a newer plugin than this one; an export would downgrade it.
+
+    A version that cannot be read as MAJOR.MINOR.PATCH is never "newer".
+    """
+    if manifest is None:
+        return False
+    copy, plugin = _version_tuple(manifest.get("plugin_version")), _version_tuple(plugin_version(plugin_root))
+    return copy is not None and plugin is not None and copy > plugin
+
+
 def plan_export(plugin_root: Path, project: Path) -> list[Change]:
-    """What an export would change in the project; writes nothing. Raises ExportError on unusable settings."""
+    """What an export would change in the project; writes nothing.
+
+    Raises ExportError on unusable settings, and when the copy is newer than this plugin (never a downgrade).
+    """
     desired = {**skill_files(plugin_root), **runtime_files(plugin_root)}
     previous = read_manifest(project)
+    if copy_is_newer(plugin_root, previous):
+        raise ExportError(
+            f"the copy is version {previous['plugin_version']}, newer than this plugin ({plugin_version(plugin_root)}); "
+            "an export would downgrade it. Update the plugin and run again. Nothing was written."
+        )
     recorded: dict[str, str] = previous["files"] if previous else {}
     changes: list[Change] = []
     for path, content in sorted(desired.items()):
@@ -339,9 +366,13 @@ def _prune_empty(project: Path, deleted: Path) -> None:
 
 
 def export_status(plugin_root: Path, project: Path) -> str:
-    """"missing" (no copy), "current", or "outdated" (the copy differs from what the plugin would write)."""
-    if read_manifest(project) is None:
+    """"missing" (no copy), "current", "outdated" (the copy differs from what the plugin would write), or "newer"
+    (the copy comes from a newer plugin than this one; it is left alone)."""
+    manifest = read_manifest(project)
+    if manifest is None:
         return "missing"
+    if copy_is_newer(plugin_root, manifest):
+        return "newer"
     return "outdated" if plan_export(plugin_root, project) else "current"
 
 
@@ -360,8 +391,14 @@ def copy_problem(project: Path, wanted: bool, plugin_root: Path) -> str | None:
             return "Cloud copy: present although cloud.export is off. Run /claude-harness:update to remove it, or set cloud.export = true."
         if manifest is None:
             return "Cloud copy: cloud.export is on but the project has no copy. Run /claude-harness:update to create it, then commit it."
-        if export_status(plugin_root, project) == "current":
+        status = export_status(plugin_root, project)
+        if status == "current":
             return None
+        if status == "newer":
+            return (
+                f"Cloud copy: newer than this plugin (copy {manifest.get('plugin_version')}, plugin "
+                f"{plugin_version(plugin_root)}). Update the plugin; /claude-harness:update will not downgrade the copy."
+            )
         return (
             f"Cloud copy: outdated (copy {manifest.get('plugin_version')}, plugin {plugin_version(plugin_root)}). "
             "Run /claude-harness:update, then commit it."

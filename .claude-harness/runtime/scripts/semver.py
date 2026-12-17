@@ -2,9 +2,12 @@
 
 Usage: semver.py status [--project <name>]
 
-`status` prints the version file and version, the last release tag, the
-allowed next versions, findings, and the commits under semver.paths since the
-last release. With subprojects, --project selects the project (default: root).
+`status` prints the version file and version, the last release, the allowed
+next versions, findings, and the commits under semver.paths since the last
+release. The last release is the tag with the highest version (unless
+semver.tags is false) or the last commit that changed the version file,
+whichever has the higher version. With subprojects, --project selects the
+project (default: root).
 """
 
 from __future__ import annotations
@@ -37,10 +40,11 @@ class Status:
     version_text: str | None
     version: Version | None
     tag_prefix: str
-    last_tag: str | None
+    # What the last release is called ("v1.2.0" or "a1b2c3d (release commit)"); None when there is none.
+    last_release: str | None
     last_version: Version | None
     findings: list[str]
-    # None when there is no release tag or no Git repository.
+    # None when there is no release or no Git repository.
     unreleased: list[Commit] | None
 
 
@@ -80,7 +84,14 @@ def is_git_repo(root: Path) -> bool:
     return _git(root, "rev-parse", "--is-inside-work-tree") == "true"
 
 
-def last_release(root: Path, prefix: str) -> tuple[str, Version] | None:
+@dataclass(frozen=True)
+class Release:
+    ref: str  # Git revision the unreleased commits start from: the tag or the commit hash
+    label: str  # what is shown to the reader
+    version: Version
+
+
+def last_tag_release(root: Path, prefix: str) -> Release | None:
     """The tag with the highest version among tags '<prefix><MAJOR.MINOR.PATCH>'."""
     listing = _git(root, "tag", "--list", f"{prefix}*")
     releases = []
@@ -91,7 +102,31 @@ def last_release(root: Path, prefix: str) -> tuple[str, Version] | None:
     if not releases:
         return None
     version, tag = max(releases)
-    return tag, version
+    return Release(tag, tag, version)
+
+
+def last_commit_release(root: Path, version_file: PurePosixPath) -> Release | None:
+    """The last commit that changed the version file, with the version it set (works without tags)."""
+    commit = _git(root, "log", "-1", "--format=%H", "--", str(version_file))
+    if not commit:
+        return None
+    version = parse_version(_git(root, "show", f"{commit}:./{version_file}") or "")
+    if version is None:
+        return None
+    return Release(commit, f"{commit[:7]} (release commit)", version)
+
+
+def last_release(root: Path, prefix: str, version_file: PurePosixPath, use_tags: bool) -> Release | None:
+    """The release with the higher version of tag and release commit; the tag on a tie."""
+    found = [
+        release
+        for release in (
+            last_tag_release(root, prefix) if use_tags else None,
+            last_commit_release(root, version_file),
+        )
+        if release is not None
+    ]
+    return max(found, key=lambda release: release.version) if found else None
 
 
 def _pathspecs(projects: ProjectSet, project: Project) -> list[str]:
@@ -124,13 +159,13 @@ def status(projects: ProjectSet, project: Project) -> Status:
         findings.append(f"{version_file} does not hold a version MAJOR.MINOR.PATCH (found {version_text!r})")
 
     prefix = tag_prefix(project)
-    release = last_release(root, prefix) if is_git_repo(root) else None
-    last_tag, last_version = release if release else (None, None)
+    release = last_release(root, prefix, version_file, config.semver_tags) if is_git_repo(root) else None
+    last_version = release.version if release else None
     if version is not None and last_version is not None and version not in allowed_next(last_version):
         relation = "lower than" if version < last_version else "more than one step above"
         allowed = ", ".join(format_version(v) for v in allowed_next(last_version))
         findings.append(
-            f"version {format_version(version)} is {relation} the last release {last_tag}; allowed: {allowed}"
+            f"version {format_version(version)} is {relation} the last release {release.label}; allowed: {allowed}"
         )
 
     if version is not None:
@@ -144,24 +179,28 @@ def status(projects: ProjectSet, project: Project) -> Status:
             if wanted not in text:
                 findings.append(f"sync file {path} does not contain {wanted}")
 
-    unreleased = unreleased_commits(projects, project, last_tag) if last_tag else None
-    return Status(version_file, version_text, version, prefix, last_tag, last_version, findings, unreleased)
+    unreleased = unreleased_commits(projects, project, release.ref) if release else None
+    label = release.label if release else None
+    return Status(version_file, version_text, version, prefix, label, last_version, findings, unreleased)
 
 
 def render(project: Project, result: Status) -> str:
     shown = project.path / result.version_file
     lines = [f"Project: {project.name} ({project.path})"]
     lines.append(f"Version file: {shown} ({result.version_text if result.version_text is not None else 'missing'})")
-    if result.last_tag:
-        lines.append(f"Last release: {result.last_tag}")
+    if result.last_release:
+        lines.append(f"Last release: {result.last_release}")
         base = result.last_version
     else:
-        lines.append("Last release: none (no release tag yet; any valid version is allowed)")
+        lines.append("Last release: none (no release tag or release commit yet; any valid version is allowed)")
         base = result.version
     if base is not None:
         options = ", ".join(f"{format_version(v)} ({step})" for v, step in zip(allowed_next(base), STEPS))
         lines.append(f"Allowed versions: {options}")
-    lines.append(f"Tag format: {result.tag_prefix}<version>")
+    if project.config.semver_tags:
+        lines.append(f"Tag format: {result.tag_prefix}<version>")
+    else:
+        lines.append("Tags: off (semver.tags = false); releases are the commits that change the version file")
     if project.config.semver_sync:
         lines.append(f"Sync files: {', '.join(str(p) for p in project.config.semver_sync)}")
     lines.append("Findings: none" if not result.findings else "Findings:")

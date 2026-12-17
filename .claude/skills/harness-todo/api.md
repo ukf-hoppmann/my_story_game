@@ -82,16 +82,24 @@ field any more: a call with `area` in `fields` fails with `not_editable`, and
 
 Only the viewer's MCP server `todo-viewer` offers these (names as `tools/list`
 prints them; HTTP paths below `/api/mindmap/…`); `backlog_api.py` has no
-commands for them. The rule for using them is in [SKILL.md](SKILL.md)
-(creating an item).
+commands for them. The rules for using them are in [SKILL.md](SKILL.md#topic-tree-mindmap)
+(grouping, authority, creating an item, "Mindmap ordnen"). Column "When":
+*free* = without asking, *yes* = after the owner's yes (or within an approved
+"Mindmap ordnen" proposal), *asked* = only when the owner explicitly asks.
 
-| Tool | Purpose | Main inputs |
-|---|---|---|
-| `mindmap_get_tree` | Read the topic tree: nodes (uid, title, parent, position, counts, state) and the items without a node (`unassigned`) | `project` |
-| `mindmap_create_item_at_node` | Create an item and hang it on the node | `node`, `type` (Epic, Story, Task), `fields` (`completion_criteria` required; `title`, `goal` otherwise from the node) |
-| `mindmap_assign_item` | Hang an existing item on a node | `node`, `item`, `replace` (only to replace another node) |
-| `mindmap_create_node` | Create a node, only after the owner's yes | `project`, `title`, `text`, `parent` |
-| `backlog_create_item` | Create an item without a node, when none fits or the owner declines | `project`, `type`, `fields` |
+| Tool | Purpose | Main inputs | When |
+|---|---|---|---|
+| `mindmap_get_tree` | Read the topic tree: nodes (uid, title, parent, position, counts, state) and the items without a node (`unassigned`) | `project` | free |
+| `mindmap_get_item_node` | Show the node an item hangs on | see `tools/list` | free |
+| `mindmap_create_item_at_node` | Create an item and hang it on the node | `node`, `type` (Epic, Story, Task), `fields` (`completion_criteria` required; `title`, `goal` otherwise from the node) | as creating an item |
+| `mindmap_assign_item` | Hang an existing item on a node | `node`, `item`, `replace` (only to replace another node) | free |
+| `mindmap_create_node` | Create a node | `project`, `title`, `text`, `parent` | free below an existing node; yes at the top level |
+| `mindmap_update_node` | Rename a node, change its text or mark (`later`, `discarded`) | see `tools/list` | yes (title, text); asked (mark) |
+| `mindmap_move_node` | Hang a branch under another parent or reorder it | see `tools/list` | yes |
+| `mindmap_unassign_item` | Remove an item's node without a new one | see `tools/list` | asked |
+| `mindmap_move_node_to_map`, `mindmap_transfer_node_to_map` | Move a branch to another map, or hang it there too | see `tools/list` | asked |
+| `mindmap_remove_node_from_map`, `mindmap_delete_node`, `mindmap_restore_and_move_node` | Remove from a map, delete, restore | see `tools/list` | asked |
+| `backlog_create_item` | Create an item without a node, when none fits or the owner declines | `project`, `type`, `fields` | as creating an item |
 
 ## Errors
 

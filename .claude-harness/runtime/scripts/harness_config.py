@@ -47,7 +47,7 @@ TABLE_KEYS = {
     "techdocs": {"path", "documents"},
     "development": {"path", "tests", "public_api", *DEVELOPMENT_PARTS},
     "harness": {"repo"},
-    "semver": {"file", "sync", "paths"},
+    "semver": {"file", "sync", "paths", "tags"},
     "cloud": {"export", "sync"},
     "branch_cleanup": {"remote", "base", "coding_patterns", "protected"},
 }
@@ -145,6 +145,8 @@ class HarnessConfig:
     semver_file: PurePosixPath = DEFAULT_DOCS_ROOT / DEFAULT_VERSION_FILE
     semver_sync: tuple[PurePosixPath, ...] = ()
     semver_paths: tuple[PurePosixPath, ...] = (PurePosixPath("."),)
+    # Whether release tags are read as releases (the release commit of the version file always counts).
+    semver_tags: bool = True
     todo_backend: str = DEFAULT_TODO_BACKEND
     todo_api_url: str = DEFAULT_TODO_API_URL
     # Why todo_backend differs from the config file ("cloud session; config.toml says api"); empty when it does not.
@@ -359,6 +361,10 @@ def parse_config(data: dict[str, Any], *, subproject: bool = False) -> HarnessCo
     semver_paths = _path_list(raw_semver, "paths", "semver", (PurePosixPath("."),), errors)
     if not semver_paths:
         errors.append("semver.paths must not be empty")
+    semver_tags = raw_semver.get("tags", True)
+    if not isinstance(semver_tags, bool):
+        errors.append("semver.tags must be true or false")
+        semver_tags = True
 
     if errors:
         raise ConfigError(
@@ -380,6 +386,7 @@ def parse_config(data: dict[str, Any], *, subproject: bool = False) -> HarnessCo
         semver_file=docs_root / semver_file,
         semver_sync=semver_sync,
         semver_paths=semver_paths,
+        semver_tags=semver_tags,
         todo_backend=todo_backend,
         todo_api_url=_api_base(todo_api_url),
         cloud_export=cloud_export,

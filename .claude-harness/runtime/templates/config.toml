@@ -62,10 +62,14 @@ public_api = []
 # only MAJOR.MINOR.PATCH. sync: files relative to the project root that must
 # contain the same version (e.g. "package.json", "Cargo.toml"). paths: what
 # belongs to the released product; only commits there count as unreleased.
+# tags: true = a release also gets a Git tag (read as a release when it has a
+# higher version than the last release commit); false = no tags, the last
+# commit that changed the version file is the release (Release commit).
 [semver]
 file = "VERSION"
 sync = []
 paths = ["."]
+tags = true
 
 # Cloud sessions (claude.ai/code) load the repository but not the plugin. With
 # export = true the project holds a copy of the plugin (skills, scripts, hooks)

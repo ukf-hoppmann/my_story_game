@@ -293,10 +293,10 @@ def _semver_summary(projects: ProjectSet, project: Project, show: Show) -> str:
         state = "missing"
     elif result.version is None:
         state = "invalid"
-    elif result.last_tag is None:
-        state = f"{result.version_text}; no release tag yet"
+    elif result.last_release is None:
+        state = f"{result.version_text}; no release yet"
     else:
-        state = f"{result.version_text}; {len(result.unreleased or [])} unreleased commit(s) since {result.last_tag}"
+        state = f"{result.version_text}; {len(result.unreleased or [])} unreleased commit(s) since {result.last_release}"
     return f"{show(result.version_file)} ({state})"
 
 

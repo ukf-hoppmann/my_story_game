@@ -133,9 +133,9 @@ class StoryGenerationData:
         if not text:
             raise ValueError("Story-Ergebnisse dürfen nicht leer sein")
         object.__setattr__(self, "text", text)
+        # An empty set is valid (architecture §5/§5a: "MAY also contain"): an
+        # ending or a scene without real alternatives must not fail the turn.
         options = tuple(option.strip() for option in self.continuation_options if option.strip())
-        if not options:
-            raise ValueError("Mindestens eine Fortsetzungsoption ist erforderlich")
         object.__setattr__(self, "continuation_options", options)
 
 
@@ -177,9 +177,9 @@ class InitialStoryText:
         if not text:
             raise ValueError("Eröffnungsprosa darf nicht leer sein")
         object.__setattr__(self, "text", text)
+        # An empty set is valid (architecture §5/§5a: "MAY also contain"): an
+        # ending or a scene without real alternatives must not fail the turn.
         options = tuple(option.strip() for option in self.continuation_options if option.strip())
-        if not options:
-            raise ValueError("Mindestens eine Fortsetzungsoption ist erforderlich")
         object.__setattr__(self, "continuation_options", options)
 
 

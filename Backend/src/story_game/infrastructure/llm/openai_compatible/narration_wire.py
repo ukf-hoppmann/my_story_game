@@ -17,7 +17,8 @@ class WireNarrationWithOptions(BaseModel):
     continuation_options: list[str] = Field(
         description=(
             "3-4 short, mutually distinct suggestions for how the player "
-            "could continue, phrased as actions the player could take."
+            "could continue, phrased as actions the player could take. "
+            "Empty if the scene offers no meaningful alternatives, e.g. an ending."
         ),
     )
 

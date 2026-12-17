@@ -397,6 +397,17 @@ describe("Play", () => {
       }
     });
 
+    it("renders no chips and keeps the text field usable when a turn has no continuation options", async () => {
+      vi.spyOn(client, "fetchPlayerInput").mockResolvedValue(doneInput([]));
+      vi.mocked(client.loadRun).mockResolvedValueOnce(buildDocument()).mockResolvedValue(buildDocumentWithTurn());
+      renderPlay();
+      const field = await submitSpeech();
+
+      expect(await screen.findByText("Bran nickt langsam.")).toBeInTheDocument();
+      expect(document.querySelector(".play-continuation-chips")).toBeNull();
+      expect(field).toBeEnabled();
+    });
+
     it("submits an option on the second click and replaces the active one on another", async () => {
       vi.spyOn(client, "fetchPlayerInput").mockResolvedValue(doneInput(["Option A", "Option B"]));
       vi.mocked(client.loadRun).mockResolvedValueOnce(buildDocument()).mockResolvedValue(buildDocumentWithTurn());

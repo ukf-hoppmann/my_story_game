@@ -359,7 +359,7 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
   - Uid: 7c5552d0-7b5e-4e2e-8a42-3737f9c6239f.
   - Type: Task.
   - Parent: None.
-  - Status: Open.
+  - Status: Awaiting confirmation.
   - Created: 2026-09-21.
   - Area: Story-Workflow und LLM-Integration.
   - Priority: Important.
@@ -389,6 +389,9 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
     übertragen eine leere Liste; die Play-UI rendert in diesem Fall schlicht
     keine Chips und bleibt über das Freitextfeld voll bedienbar. Tests
     belegen den leeren Fall auf Contract-, Wire-, API- und Frontend-Ebene.
+  - Summary: Ein Zug soll nicht scheitern, nur weil das Modell keine
+    Fortsetzungsvorschläge liefert. Ob das die Ursache der abbrechenden Züge
+    ist, ist noch offen; die Notizen sammeln Diagnose und Vorschläge.
 
 - `EPIC-001` **Storygame-Datenmodell neu implementieren**
   - Uid: 90dc3881-f82f-4c37-bf75-b463bee1a88a.

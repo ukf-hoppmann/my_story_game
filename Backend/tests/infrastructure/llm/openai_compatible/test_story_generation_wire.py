@@ -79,3 +79,12 @@ def test_parse_response_rejects_non_json_text() -> None:
 
     with pytest.raises(ValidationError):
         parse_response(response)
+
+
+def test_parse_response_accepts_an_empty_option_list() -> None:
+    response = ChatResponse(
+        json.dumps({"narration": "Das Ende.", "continuation_options": []}),
+        "stop",
+    )
+
+    assert parse_response(response) == StoryGenerationData("Das Ende.", ())

@@ -18,6 +18,7 @@ import {
   BookIcon,
   CompassIcon,
   GlobeIcon,
+  RewindIcon,
   ScrollIcon,
   TargetIcon,
 } from "../../icons";
@@ -25,7 +26,6 @@ import { ErrorBanner } from "../../components/ErrorBanner/ErrorBanner";
 import type { StoryTurn } from "../../api/types";
 import { ChatFeed } from "./ChatFeed";
 import { PromptEntry, type OpenPrompt } from "./PromptEntry";
-import { ReplayDialog } from "./ReplayDialog";
 import { SceneArt, SceneImageControls } from "./SceneArt";
 import { CharactersPanel, FactsPanel, GoalsPanel } from "./SidebarPanels";
 import { WorldView } from "./World/WorldView";
@@ -54,6 +54,16 @@ function saveViewMode(mode: ViewMode) {
  *  handled — a stale run or a concurrent-edit conflict both need a reload,
  *  not just "something went wrong". Consumed by `ErrorBanner`'s
  *  `knownCodes` prop. */
+/** Recovery copy for the refusals of "Ab hier neu erzählen" (`ErrorBanner`'s `knownCodes`). */
+const REPLAY_ERROR_KEYS: Record<string, string> = {
+  not_a_run_member: "play.replay.errors.notAMember",
+  input_not_found: "play.replay.errors.inputNotFound",
+  run_not_active: "play.errors.runNotActive",
+  rewind_multiplayer: "play.replay.errors.multiplayer",
+  turn_in_progress: "play.errors.turnInProgress",
+  revision_conflict: "play.errors.revisionConflict",
+};
+
 const TURN_ERROR_KEYS: Record<string, string> = {
   run_not_active: "play.errors.runNotActive",
   turn_in_progress: "play.errors.turnInProgress",
@@ -88,7 +98,7 @@ export function Play() {
   const [submitTurn, submitState] = useSubmitTurnMutation();
   const [startPlaythrough, startState] = useStartPlaythroughMutation();
   const [replayInput, replayState] = useReplayInputMutation();
-  // The prompt "Ab hier neu erzählen" is open for; `laterTurns` is 0 for a failed input.
+  // The input "Ab hier neu erzählen" refills the prompt field for; `laterTurns` is 0 for a failed input.
   const [replayTarget, setReplayTarget] = useState<{ inputId: string; text: string; laterTurns: number } | null>(null);
 
   // The input whose turn runs in the background: the one just submitted, or
@@ -145,15 +155,21 @@ export function Play() {
       return null;
     }
     return (
-      <Button
-        variant="ghost"
+      <button
+        type="button"
+        className="play-replay-icon"
+        title={t("play.replay.button")}
+        aria-label={t("play.replay.button")}
         onClick={() => {
           replayState.reset();
           setReplayTarget({ inputId, text, laterTurns });
+          setInput(text);
+          setActiveOption(null);
+          inputRef.current?.focus();
         }}
       >
-        {t("play.replay.button")}
-      </Button>
+        <RewindIcon aria-hidden="true" />
+      </button>
     );
   }
 
@@ -162,13 +178,16 @@ export function Play() {
     return replayButton(turn.input_id ?? turn.id, turn.player_input, later);
   }
 
-  async function handleConfirmReplay(text: string) {
-    if (!replayTarget) {
-      return;
-    }
+  function handleCancelReplay() {
+    replayState.reset();
+    setReplayTarget(null);
+    setInput("");
+  }
+
+  async function handleConfirmReplay(target: { inputId: string }, text: string) {
     const result = await replayInput({
       runId,
-      inputId: replayTarget.inputId,
+      inputId: target.inputId,
       payload: { player_input: text },
     });
     if ("error" in result) {
@@ -182,6 +201,7 @@ export function Play() {
     setSettledId(null);
     finishedInputId.current = null;
     setContinuationOptions([]);
+    setInput("");
     setReplayTarget(null);
   }
 
@@ -241,7 +261,11 @@ export function Play() {
 
   async function handleSubmitTurn() {
     const text = input;
-    if (text.trim().length === 0 || turnRunning) {
+    if (text.trim().length === 0 || turnRunning || replayState.isLoading) {
+      return;
+    }
+    if (replayTarget) {
+      await handleConfirmReplay(replayTarget, text);
       return;
     }
     // The prompt moves into the story at once; a refused submission gives it back.
@@ -472,6 +496,29 @@ export function Play() {
               </div>
             )}
 
+            {replayTarget && (
+              <div className="play-replay-note" role="note">
+                <span>
+                  {t("play.replay.title")}
+                  {replayTarget.laterTurns > 0 && ` – ${t("play.replay.laterTurns", { count: replayTarget.laterTurns })}`}
+                </span>
+                <Button variant="ghost" onClick={handleCancelReplay}>
+                  {t("common.cancel")}
+                </Button>
+              </div>
+            )}
+
+            {Boolean(replayState.error) && replayTarget && (
+              <p className="play-error-banner" role="alert">
+                <ErrorBanner
+                  error={replayState.error}
+                  knownCodes={REPLAY_ERROR_KEYS}
+                  fallbackKey="play.replay.errors.generic"
+                  bare
+                />
+              </p>
+            )}
+
             <div className="play-action-row">
               <label className="play-action-input">
                 <textarea
@@ -491,26 +538,19 @@ export function Play() {
               </label>
               <Button
                 icon={<ArrowRightIcon />}
-                disabled={turnRunning || input.trim().length === 0}
+                disabled={turnRunning || replayState.isLoading || input.trim().length === 0}
                 onClick={handleSubmitTurn}
               >
-                {turnRunning ? t("play.submitting") : t("play.submitTurn")}
+                {turnRunning || replayState.isLoading
+                  ? t("play.submitting")
+                  : replayTarget
+                    ? t("play.replay.confirm")
+                    : t("play.submitTurn")}
               </Button>
             </div>
           </>
         )}
       </main>
-
-      {replayTarget && (
-        <ReplayDialog
-          initialText={replayTarget.text}
-          laterTurns={replayTarget.laterTurns}
-          busy={replayState.isLoading}
-          error={replayState.error}
-          onConfirm={handleConfirmReplay}
-          onCancel={() => setReplayTarget(null)}
-        />
-      )}
 
       {!showWorld && (
         <aside className="play-sidebar">

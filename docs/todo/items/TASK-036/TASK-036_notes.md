@@ -3,18 +3,18 @@
 ## State
 
 - Goal/Status: Offen; zuerst das Diagnose-Logging (Vorschlag A), danach B (leere Optionen zulassen).
-- Next step: Eigentümer gibt den Logging-Plan frei und entscheidet, ob bei ungültigen Antworten ein kurzer Auszug der Modellantwort geloggt wird.
+- Next step: Eigentümer gibt den Logging-Plan mit Struktur-Fingerabdruck frei.
 - Open:
-  - Auszug der Modellantwort (Anfang/Ende) im Fehlerfall loggen oder nicht (2026-12-17)
   - Vorschlag C: Expliziter, begrenzter Wiederholungsversuch; braucht Regeländerung in `llm-integration.md` (2026-12-17)
-  - Vorschlag D: Messskript, das automatisch N Züge über die HTTP-API spielt (2026-12-17)
+  - Vorschlag D: Messskript, das automatisch N Züge spielt; vorerst ersetzt durch eine Log-Auswertung (2026-12-17)
   - In welchem Item das Logging geführt wird (TASK-036 erweitern oder eigener Task) (2026-12-17)
 - Decided:
   - Alles Nötige wird geloggt, aber nie Prompts; der debug-Modus bleibt dafür unverändert (2026-12-17)
   - B wird umgesetzt, sobald das Logging steht (2026-12-17)
+  - Kein Auszug der Modellantwort; stattdessen ein Struktur-Fingerabdruck ohne Inhalt (2026-12-17)
 - References: `TASK-033` (Herkunft); `TASK-042`, `TASK-055` (Extraktion); `TASK-057`/`TASK-059` (Hintergrund-Zug)
 
-State confirmed after entry 2026-12-17 — Fehler „leere Antwort“ und Logging-Umfang (cbf9c70957dd)
+State confirmed after entry 2026-12-17 — Fingerabdruck statt Antwort-Auszug, Messung (cea2ed20d157)
 
 ## 2026-12-17 — Abbrechende Züge trotz qwen4
 
@@ -55,3 +55,19 @@ State confirmed after entry 2026-12-17 — Fehler „leere Antwort“ und Loggin
 
 - Auszug der Modellantwort im Fehlerfall ja/nein.
 - Item für das Logging (TASK-036 erweitern oder eigener Task).
+
+## 2026-12-17 — Fingerabdruck statt Antwort-Auszug, Messung
+
+### Discussed
+
+- Der Eigentümer will aussagekräftige Logs, aber weder Prompts noch Storytext, auch keinen Auszug.
+- Möglich ist ein Struktur-Fingerabdruck der Antwort: Längen, erstes/letztes Zeichen als Klasse, Vorkommen von `<think>`-Tags und Codeblöcken, JSON-Fehlerart und Position im Verhältnis zur Länge, vorhandene/fehlende/zusätzliche Schlüsselnamen, Anzahl und Länge der Felder bzw. Listeneinträge, Pydantic-Fehler nur mit Feldpfad und Fehlerart (ohne Eingabewerte).
+- Messskript: Ein Zug dauert lokal 1-2 min, 50 Züge also 1-2 h. Günstiger ist eine Log-Auswertung, die aus dem normalen Spielen Fehlerquoten, Dauer und Token je Aufruf-Typ und Modell zusammenfasst. Das automatische Spielskript bleibt eine Option für gezielte Modellvergleiche (z. B. über Nacht).
+
+### Decided
+
+- Open vom 2026-12-17 (Antwort-Auszug) erledigt: kein Auszug, stattdessen Fingerabdruck.
+
+### Open
+
+- Log-Auswertung als Teil des Logging-Tasks oder getrennt.

@@ -1,9 +1,10 @@
-import { useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import {
   useLoadRunQuery,
-  usePlayTurnMutation,
+  usePlayerInputQuery,
+  useSubmitTurnMutation,
   useStartPlaythroughMutation,
   useWorldTrackingStatusQuery,
 } from "../../api/apiSlice";
@@ -21,6 +22,7 @@ import {
 } from "../../icons";
 import { ErrorBanner } from "../../components/ErrorBanner/ErrorBanner";
 import { ChatFeed } from "./ChatFeed";
+import { PromptEntry, type OpenPrompt } from "./PromptEntry";
 import { SceneArt, SceneImageControls } from "./SceneArt";
 import { CharactersPanel, FactsPanel, GoalsPanel } from "./SidebarPanels";
 import { WorldView } from "./World/WorldView";
@@ -51,8 +53,12 @@ function saveViewMode(mode: ViewMode) {
  *  `knownCodes` prop. */
 const TURN_ERROR_KEYS: Record<string, string> = {
   run_not_active: "play.errors.runNotActive",
+  turn_in_progress: "play.errors.turnInProgress",
   revision_conflict: "play.errors.revisionConflict",
 };
+
+/** How often a running turn is asked for its status. */
+const TURN_POLL_INTERVAL_MS = 2000;
 
 type PlayTab = "story" | "world" | "chronicle";
 
@@ -68,7 +74,7 @@ export function Play() {
   // The story turn at the top of the flowing-text feed; undefined while the
   // feed sits at its end, where the newest picture belongs.
   const [visibleTurn, setVisibleTurn] = useState<number | undefined>(undefined);
-  // Suggested next moves from the most recent `playTurn` response. Transient
+  // Suggested next moves from the most recently finished turn. Transient
   // presentation data (TASK-034) — never part of `GameDocument`, so it is
   // held locally here rather than read back from the reloaded state.
   const [continuationOptions, setContinuationOptions] = useState<string[]>([]);
@@ -76,8 +82,55 @@ export function Play() {
 
   const { data: doc, isLoading, error, refetch } = useLoadRunQuery(runId, { skip: runId === "" });
   const { data: worldTracking } = useWorldTrackingStatusQuery();
-  const [playTurn, playTurnState] = usePlayTurnMutation();
+  const [submitTurn, submitState] = useSubmitTurnMutation();
   const [startPlaythrough, startState] = useStartPlaythroughMutation();
+
+  // The input whose turn runs in the background: the one just submitted, or
+  // after a reload the run's pending `open_input`. It is polled until it is
+  // done or failed; a failed `open_input` needs no polling.
+  const [submittedId, setSubmittedId] = useState<string | null>(null);
+  const [submittedText, setSubmittedText] = useState("");
+  const [settledId, setSettledId] = useState<string | null>(null);
+  const finishedInputId = useRef<string | null>(null);
+  const openInput = doc?.open_input ?? null;
+  const polledId = submittedId ?? (openInput?.status === "pending" ? openInput.input_id : null);
+  const { currentData: polled } = usePlayerInputQuery(
+    { runId, inputId: polledId ?? "" },
+    {
+      skip: polledId === null,
+      pollingInterval: settledId === polledId ? 0 : TURN_POLL_INTERVAL_MS,
+    },
+  );
+
+  useEffect(() => {
+    if (!polled || polled.status === "pending") {
+      return;
+    }
+    setSettledId(polled.input_id);
+    if (polled.status === "done" && finishedInputId.current !== polled.input_id) {
+      // Take over the options once, then load the finished turn into the story.
+      finishedInputId.current = polled.input_id;
+      setContinuationOptions(polled.result?.continuation.options ?? []);
+      refetch();
+    }
+  }, [polled, refetch]);
+
+  // What the story shows after its last turn: the prompt being narrated, or
+  // the failed one. A done input counts as running until the reloaded run
+  // contains its turn.
+  const turns = doc?.game_state.story.turns ?? [];
+  const known = polled ?? (submittedId ? { text: submittedText, status: "pending" as const, error: null, input_id: submittedId } : openInput);
+  let openPrompt: OpenPrompt | null = null;
+  if (submitState.isLoading) {
+    openPrompt = { text: submittedText, status: "pending", error: null };
+  } else if (known && known.status !== "archived" && !turns.some((turn) => turn.input_id === known.input_id)) {
+    openPrompt = {
+      text: known.text,
+      status: known.status === "failed" ? "failed" : "pending",
+      error: known.status === "failed" ? known.error : null,
+    };
+  }
+  const turnRunning = openPrompt?.status === "pending";
 
   // Grow the field with its content; the CSS max-height caps it and lets the
   // rest scroll. Reset first so the field also shrinks again.
@@ -99,7 +152,7 @@ export function Play() {
       feed.scrollTop = feed.scrollHeight;
     }
     setVisibleTurn(undefined);
-  }, [turnCount, hasFeed, viewMode, activeTab]);
+  }, [turnCount, hasFeed, viewMode, activeTab, openPrompt?.status]);
 
   function handleFeedScroll() {
     const feed = feedRef.current;
@@ -128,15 +181,21 @@ export function Play() {
   }
 
   async function handleSubmitTurn() {
-    if (input.trim().length === 0) {
+    const text = input;
+    if (text.trim().length === 0 || turnRunning) {
       return;
     }
-    const result = await playTurn({ runId, payload: { player_input: input } });
-    if (!("error" in result)) {
-      setInput("");
-      setActiveOption(null);
-      setContinuationOptions(result.data.continuation.options);
+    // The prompt moves into the story at once; a refused submission gives it back.
+    setSubmittedText(text);
+    setInput("");
+    setActiveOption(null);
+    const result = await submitTurn({ runId, payload: { player_input: text } });
+    if ("error" in result) {
+      setInput(text);
+      return;
     }
+    setContinuationOptions([]);
+    setSubmittedId(result.data.input_id);
   }
 
   function handleInputChange(value: string) {
@@ -299,13 +358,19 @@ export function Play() {
                     <Paragraphs text={turn.narration} />
                   </div>
                 ))}
+                {openPrompt && <PromptEntry prompt={openPrompt} variant="text" />}
               </div>
             )}
 
             {activeTab === "story" && viewMode === "chat" && (
               <>
                 <div className="play-story-feed play-chat" ref={feedRef}>
-                  <ChatFeed runId={runId} story={doc.game_state.story} name={doc.game_run.name} />
+                  <ChatFeed
+                    runId={runId}
+                    story={doc.game_state.story}
+                    name={doc.game_run.name}
+                    tail={openPrompt && <PromptEntry prompt={openPrompt} variant="chat" />}
+                  />
                 </div>
                 <SceneImageControls runId={runId} />
               </>
@@ -325,23 +390,18 @@ export function Play() {
               </div>
             )}
 
-            {playTurnState.error && (
-              <div className="play-error-banner">
-                <span>
-                  <ErrorBanner
-                    error={playTurnState.error}
-                    knownCodes={TURN_ERROR_KEYS}
-                    fallbackKey="play.errors.generic"
-                    bare
-                  />
-                </span>
-                <Button variant="ghost" onClick={() => refetch()}>
-                  {t("play.reload")}
-                </Button>
-              </div>
+            {submitState.error && (
+              <p className="play-error-banner">
+                <ErrorBanner
+                  error={submitState.error}
+                  knownCodes={TURN_ERROR_KEYS}
+                  fallbackKey="play.errors.generic"
+                  bare
+                />
+              </p>
             )}
 
-            {continuationOptions.length > 0 && (
+            {continuationOptions.length > 0 && !turnRunning && (
               <div className="play-continuation-chips">
                 {continuationOptions.map((option) => (
                   <Chip key={option} selected={option === activeOption} onClick={() => handleOptionClick(option)}>
@@ -358,6 +418,7 @@ export function Play() {
                   rows={1}
                   placeholder={t("play.actionPlaceholder")}
                   value={input}
+                  disabled={turnRunning}
                   onChange={(event) => handleInputChange(event.target.value)}
                   onKeyDown={(event) => {
                     if (event.key === "Enter" && !event.shiftKey) {
@@ -369,10 +430,10 @@ export function Play() {
               </label>
               <Button
                 icon={<ArrowRightIcon />}
-                disabled={playTurnState.isLoading || input.trim().length === 0}
+                disabled={turnRunning || input.trim().length === 0}
                 onClick={handleSubmitTurn}
               >
-                {playTurnState.isLoading ? t("play.submitting") : t("play.submitTurn")}
+                {turnRunning ? t("play.submitting") : t("play.submitTurn")}
               </Button>
             </div>
           </>

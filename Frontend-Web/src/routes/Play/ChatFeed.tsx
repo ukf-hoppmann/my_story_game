@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import type { StoryState } from "../../api/types";
 import { Paragraphs } from "../../components/Paragraphs";
 import { SceneImageView } from "./SceneImageView";
@@ -7,7 +8,18 @@ import "./ChatFeed.css";
 /** The story as a chat: the narrator's text as bubbles on the left, the
  *  player's inputs on the right. A turn's scene pictures hang on the
  *  narrator's bubble they were generated for. */
-export function ChatFeed({ runId, story, name }: { runId: string; story: StoryState; name: string }) {
+export function ChatFeed({
+  runId,
+  story,
+  name,
+  tail,
+}: {
+  runId: string;
+  story: StoryState;
+  name: string;
+  /** Rendered after the last turn, e.g. the prompt of a running turn. */
+  tail?: ReactNode;
+}) {
   const { images } = useSceneImages(runId);
   return (
     <>
@@ -34,6 +46,7 @@ export function ChatFeed({ runId, story, name }: { runId: string; story: StorySt
           />
         </div>
       ))}
+      {tail}
     </>
   );
 }

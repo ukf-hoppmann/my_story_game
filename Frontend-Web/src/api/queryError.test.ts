@@ -25,7 +25,7 @@ describe("toQueryError", () => {
 
     const result = toQueryError(
       new ApiError(409, { error: "revision_conflict", detail: "Konflikt." }),
-      "apiSlice.playTurn",
+      "apiSlice.submitTurn",
     );
 
     expect(result).toEqual({ status: 409, code: "revision_conflict", message: "Konflikt." });

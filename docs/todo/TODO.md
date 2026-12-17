@@ -726,7 +726,7 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
   - Type: Story.
   - Parent: `EPIC-002`.
   - Required for parent: No.
-  - Status: Open.
+  - Status: Awaiting confirmation.
   - Created: 2026-12-17.
   - Priority: Important.
   - Dependencies: `TASK-056`.
@@ -802,7 +802,7 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
   - Type: Task.
   - Parent: `STORY-016`.
   - Required for parent: Yes.
-  - Status: Open.
+  - Status: Awaiting confirmation.
   - Created: 2026-12-17.
   - Priority: Important.
   - Dependencies: `TASK-058`.
@@ -818,6 +818,8 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
     4. Nach Neuladen sind pending- und failed-Eingaben wieder sichtbar und
     eine laufende Abfrage wird fortgesetzt.
     5. Frontend-Tests für Absenden, Abfrage, Erfolg, Fehler und Timeout.
+  - Summary: Das Frontend zeigt den Prompt sofort an, fragt den Status ab
+    und zeigt Ergebnis, Fehler oder Timeout, auch nach Neuladen.
 
 - `STORY-017` **Ab hier neu erzählen**
   - Uid: 8efa8a53-37ab-4aa6-83cd-f3c58dc2f200.

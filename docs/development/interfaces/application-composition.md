@@ -79,7 +79,7 @@ ProposeGameRun.apply(...)
 
 `ConfirmGameRunProposal` is a separate Top-Level Composite: it loads a valid proposal, applies the caller's decisions and only then delegates to `CreateGameRun`. No canonical game state exists between proposal and confirmation. `StartPlaythrough` delegates to `LoadGame` and `CreateGameRun`.
 
-`PlayStoryTurn` is the Top-Level Composite of a turn. Its visible order: `LoadGame` (membership) → status must be `active` → select context → generate story → (when extraction is enabled) extract and approve changes, otherwise an empty change set → optional summary → `CommitCompletedTurn`. The decision whether extraction runs belongs to the `WorldTrackingPolicy`, not to the Composition Builder.
+`PlayStoryTurn` is the Top-Level Composite of a turn. Its visible order: `LoadGame` (membership) → status must be `active` → read the stored `pending` input (`PlayerInputStore`) → select context → generate story → (when extraction is enabled) extract and approve changes, otherwise an empty change set → optional summary → `CommitCompletedTurn`. The decision whether extraction runs belongs to the `WorldTrackingPolicy`, not to the Composition Builder. The turn is split around it: `SubmitStoryTurn` (Leaf: membership, `active`, archive a `failed` input, store the new one `pending`, `turn_in_progress` otherwise) runs in the HTTP request; `ExecuteStoryTurn` (runs `PlayStoryTurn` and records `failed`) runs in a worker of `BackgroundTurnRunner`.
 
 ### Where things live
 

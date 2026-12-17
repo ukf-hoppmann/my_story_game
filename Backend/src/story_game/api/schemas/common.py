@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from datetime import datetime
+from typing import Literal
 from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict, Field
@@ -94,6 +95,27 @@ class StoryTurnModel(APIModel):
     based_on_revision: int = Field(ge=1)
     resulting_revision: int = Field(ge=2)
     completed_at: datetime
+    input_id: UUID | None = None
+    """The stored player input this turn answers."""
+
+
+class PlayerInputErrorModel(APIModel):
+    """Why an input failed; ``kind`` is a ``StoryTurnErrorKind`` value or one of
+    ``model_timeout``, ``interrupted``, ``internal_error``."""
+
+    kind: str = Field(min_length=1)
+    message: str = Field(min_length=1)
+    timeout_seconds: float | None = Field(default=None, gt=0)
+
+
+class PlayerInputSummaryModel(APIModel):
+    """A stored player input without its turn result."""
+
+    input_id: UUID
+    text: str = Field(min_length=1)
+    status: Literal["pending", "done", "failed", "archived"]
+    error: PlayerInputErrorModel | None = None
+    created_at: datetime
 
 
 class StorySummarySegmentModel(APIModel):

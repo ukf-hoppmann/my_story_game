@@ -26,7 +26,8 @@ REST/JSON API of the backend (FastAPI, prefix `/api/v1`). It covers the full run
 | POST | `/api/v1/runs` | user | 201 `GameDocument` | Confirm a proposal as a `draft` run (revision 1). |
 | POST | `/api/v1/runs/{run_id}/playthroughs` | member | 201 `GameDocument` | Fork a `draft` run into a new independent `active` run (new `run_id`, revision 1). |
 | PATCH | `/api/v1/runs/{run_id}/configuration` | member | 200 `GameStateModel` | Replace language and the editable prompt profile as a new configuration revision. |
-| POST | `/api/v1/runs/{run_id}/turns` | member | 201 `TurnResultModel` | Play one turn in an `active` run. |
+| POST | `/api/v1/runs/{run_id}/turns` | member | 202 `{input_id, status}` | Store the player input as `pending` and play its turn in the background. |
+| GET | `/api/v1/runs/{run_id}/inputs/{input_id}` | member | 200 `PlayerInputModel` | Status of a stored input; the turn result once it is `done`. |
 | GET | `/api/v1/scene-images/capabilities` | user | 200 | Scene-image feature flag, models and defaults. Always 200. |
 | POST | `/api/v1/runs/{run_id}/scene-images` | member | 202 `SceneImageModel` | Start an asynchronous scene image for the latest turn. |
 | GET | `/api/v1/runs/{run_id}/scene-images` | member | 200 `{images: SceneImageModel[]}` | List images of the run, newest first. |
@@ -46,7 +47,8 @@ REST/JSON API of the backend (FastAPI, prefix `/api/v1`). It covers the full run
 POST /runs/proposals  ->  proposal (transient, 30 min)
 POST /runs            ->  draft run, revision 1
 POST /runs/{id}/playthroughs -> active run, revision 1
-POST /runs/{id}/turns ->  revision +1 per turn
+POST /runs/{id}/turns ->  202 input_id; the turn runs in the background (revision +1 when done)
+GET /runs/{id}/inputs/{input_id} -> pending | done (with result) | failed (with error)
 PATCH /runs/{id}/configuration -> revision +1 without a turn
 ```
 
@@ -97,7 +99,15 @@ No body. Source must be `draft` (otherwise 409 `playthrough_source_not_draft`); 
 
 #### `POST /api/v1/runs/{run_id}/turns`
 
-Request: `{player_input}` (min length 1). The run must be `active` (otherwise 409 `run_not_active`). Response `TurnResultModel`: `state` (`GameStateModel`), `continuation {narration, options[]}` (transient), `proposed_change_count`, `summary_failed`, `summary_failure_message`. A failed summary does not fail the turn (`summary_failed: true`).
+Request: `{player_input}` (min length 1). Answers **202** `{input_id, status: "pending"}` as soon as the input is stored; the turn runs in a background thread ([persistence.md](./persistence.md#player-inputs)). Checked synchronously: membership (403 `not_a_run_member`), run `active` (409 `run_not_active`), and no other input of the run `pending` (409 `turn_in_progress`). A `failed` input of the run is archived and replaced by the new one. A turn is never run inside the request, so proxy and browser timeouts do not affect it.
+
+#### `GET /api/v1/runs/{run_id}/inputs/{input_id}`
+
+Response `PlayerInputModel`: `input_id`, `text`, `status` (`pending` | `done` | `failed` | `archived`), `error` (`{kind, message, timeout_seconds}` | `null`), `created_at`, `result` (`TurnResultModel` | `null`). Unknown input or run: 404 `not_found`; not a member: 403 `not_a_run_member`. Clients poll until `status` is `done` or `failed`.
+
+- `done`: `result` has `state` (`GameStateModel`, current), `continuation {narration, options[]}`, `proposed_change_count`, `summary_failed`, `summary_failure_message`. `continuation.options`, `proposed_change_count` and the summary failure are transient and held in the memory of the backend process; after a restart they are empty/zero/`null` while the turn is still `done`.
+- `failed`: `error.kind` is a `StoryTurnErrorKind` value (`invalid_configuration`, `model_failure`, `model_timeout`, `invalid_model_response`, `invalid_candidate_reference`, `domain_rejection`, `unknown_member`, `run_not_active`) or `interrupted` (backend restarted while pending) or `internal_error`. `timeout_seconds` is set only for `model_timeout` (the configured limit of the provider call). A failed turn leaves world, story and revision unchanged.
+- `archived`: a `failed` input replaced by a newer submission; its error is dropped.
 
 #### `PATCH /api/v1/runs/{run_id}/configuration`
 
@@ -105,10 +115,10 @@ Request: `{base_revision (≥1), language, prompt_profile}`; the profile is comp
 
 ### Transport documents
 
-`GameDocument = {schema_version: 1, game_run, game_state}`.
+`GameDocument = {schema_version: 1, game_run, game_state, open_input}`. `open_input` (`PlayerInputModel` without `result`, or `null`) is the run's latest `pending` or `failed` input; a client shows it after a reload and keeps polling when it is `pending`.
 
 - `game_run` (`GameRunModel`): `id`, `name`, `status`, `current_revision`, `members[{issuer, subject, game_role, controlled_entity_ids[]}]`, `created_at`, `updated_at`.
-- `game_state` (`GameStateModel`): `run_id`, `revision`, `configuration` (language, full prompt profile, `narrative_boundaries`, `prompt_package_id`, `prompt_package_version`), `world` (`entities`, `links`, `facts`, `knowledge`, `rules`, `goals`, `scene_location_ids`), `story` (`turns`, `summaries`, `current_turn_sequence`, optional `initialization`).
+- `game_state` (`GameStateModel`): `run_id`, `revision`, `configuration` (language, full prompt profile, `narrative_boundaries`, `prompt_package_id`, `prompt_package_version`), `world` (`entities`, `links`, `facts`, `knowledge`, `rules`, `goals`, `scene_location_ids`), `story` (`turns`, `summaries`, `current_turn_sequence`, optional `initialization`). Each turn in `story.turns` has `id`, `sequence`, `player_input`, `narration`, `based_on_revision`, `resulting_revision`, `completed_at` and `input_id` (the stored input it answers).
 - `schema_version` increases only on breaking changes (removed or renamed field, changed type or meaning). Adding a field with a default is additive.
 - Semantics of the contained fields: [domain-model.md](./domain-model.md).
 
@@ -202,6 +212,7 @@ Every handled error has the form `{"error": <code>, "detail": <text>, ...}` (`ap
 | 404 | `not_found` | Unknown run, revision, proposal (also expired or foreign), image, prompt entry, model setting |
 | 409 | `revision_conflict` | Base revision is stale (also domain `RevisionConflictError`) |
 | 409 | `run_not_active` | Turn against a `draft` run |
+| 409 | `turn_in_progress` | The run already has a `pending` input |
 | 409 | `playthrough_source_not_draft` | Fork from a run that is not `draft` |
 | 409 | `scene_image_disabled` | Scene images switched off |
 | 409 | `prompt_option_exists`, `prompt_option_not_removable`, `prompt_option_not_archived`, `prompt_option_in_use` | Prompt option lifecycle conflicts |
@@ -235,10 +246,12 @@ The application returns an initialization error with a `kind` and a `stage` (`st
 
 ### Turn failures
 
+The turn runs in the background, so these failures reach the client as `error.kind` of the polled input, not as an HTTP status. The table gives the status each error maps to; only `run_not_active`, `unknown_member` (`not_a_run_member`) and `turn_in_progress` are answered synchronously by `POST …/turns`.
+
 | Kind / error | HTTP | `error` |
 |---|---|---|
 | `invalid_configuration` | 500 | `story_configuration_invalid` |
-| `model_failure`, `invalid_model_response` | 502 | `story_model_unavailable` |
+| `model_failure`, `model_timeout`, `invalid_model_response` | 502 | `story_model_unavailable` |
 | `invalid_candidate_reference` | 500 | `story_turn_inconsistent` |
 | `domain_rejection` | 422 | `domain_validation_failed` |
 | `unknown_member` | 403 | `not_a_run_member` |
@@ -262,7 +275,8 @@ The application returns an initialization error with a `kind` and a `stage` (`st
 
 - Proposals are held in memory (`InMemoryProposalStore`, 30-minute TTL, `infrastructure/persistence/in_memory_proposal_store.py`) and owner-bound. They are lost on restart and not shared between backend instances. Nothing is persisted before `POST /api/v1/runs`.
 - With world tracking switched off, a proposal contains only the seed characters as neutral entities (no model-extracted world) and turns skip world extraction; the story text is still generated. The switch is global (`GET`/`PUT …/settings/world-tracking`) and is read per decision.
-- A turn runs all model calls first and writes once at the end; a failed turn leaves no trace ([persistence.md](./persistence.md)). Every successful turn creates exactly one new revision.
+- A turn runs all model calls first and writes once at the end ([persistence.md](./persistence.md)); a failed turn changes no world, story or revision, only its input becomes `failed`. Every successful turn creates exactly one new revision.
+- Turns run in one thread pool per backend process (one Uvicorn process). At start the API sets every input still `pending` to `failed` with kind `interrupted` (message "Durch Neustart des Backends abgebrochen"); a half-finished turn is never resumed.
 - `PATCH …/configuration` and turns use optimistic concurrency through the current revision; a stale revision gives 409 `revision_conflict`.
 - Authorization is enforced in the application (`LoadGame` membership check), not only by the router dependencies.
 

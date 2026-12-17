@@ -14,22 +14,35 @@ from story_game.api.dependencies import (
     get_api_dependencies,
     get_current_initiator,
 )
-from story_game.api.mappers import game_state_to_api, game_to_api, proposal_to_api
+from story_game.api.mappers import (
+    game_state_to_api,
+    game_to_api,
+    player_input_to_api,
+    proposal_to_api,
+)
 from story_game.api.results import OperationFailed, unwrap
 from story_game.api.schemas.runs import (
     CharacterDecisionModel,
     ConfirmRunProposalRequestModel,
     ContinuationModel,
     ItemDecisionModel,
+    PlayerInputModel,
     PlayTurnRequestModel,
     ProposeRunRequestModel,
     RunProposalModel,
     RunSummaryListModel,
     RunSummaryModel,
+    SubmittedTurnModel,
     TurnResultModel,
     UpdateConfigurationRequestModel,
 )
 from story_game.api.schemas.state import GameDocument, GameStateModel
+from story_game.application.load_player_input import (
+    LoadOpenPlayerInputRequest,
+    LoadPlayerInputRequest,
+)
+from story_game.application.player_input import PlayerInputStatus
+from story_game.application.submit_story_turn import SubmitStoryTurnRequest
 from story_game.application import (
     CharacterDecision,
     ConfirmGameRunProposalRequest,
@@ -43,6 +56,7 @@ from story_game.application import (
 from story_game.application.game_state import (
     LoadGameRequest,
     ListPlayableRunsRequest,
+    StoredStateInvalid,
     UpdateGameConfigurationRequest,
 )
 from story_game.domain import GameConfiguration, PromptProfile, StableId, StateRevision
@@ -107,7 +121,12 @@ def load_run(
             )
         )
     )
-    return game_to_api(loaded)
+    open_input = unwrap(
+        dependencies.turns.load_open_input.apply(
+            LoadOpenPlayerInputRequest(StableId(run_id), initiator.issuer, initiator.subject)
+        )
+    )
+    return game_to_api(loaded, open_input)
 
 
 @runs_router.post(
@@ -267,35 +286,75 @@ def update_configuration(
 
 @runs_router.post(
     "/{run_id}/turns",
-    response_model=TurnResultModel,
-    status_code=status.HTTP_201_CREATED,
-    summary="Play one turn in an ACTIVE run",
+    response_model=SubmittedTurnModel,
+    status_code=status.HTTP_202_ACCEPTED,
+    summary="Accept a player input and play its turn in the background",
 )
 def play_turn(
     run_id: Annotated[UUID, Path()],
     payload: PlayTurnRequestModel,
     dependencies: Annotated[ApiDependencies, Depends(get_api_dependencies)],
     initiator: Annotated[RunInitiator, Depends(get_current_initiator)],
-) -> TurnResultModel:
-    played = unwrap(
-        dependencies.play_turn.apply(
-            PlayStoryTurnRequest(StableId(run_id), initiator, payload.player_input)
+) -> SubmittedTurnModel:
+    turns = dependencies.turns
+    stored = unwrap(
+        turns.submit.apply(
+            SubmitStoryTurnRequest(StableId(run_id), initiator, payload.player_input)
         )
     )
-    return TurnResultModel(
-        state=game_state_to_api(played.state),
-        continuation=ContinuationModel(
-            narration=played.state.story.turns[-1].narration,
-            options=list(played.continuation_options),
-        ),
-        proposed_change_count=(
-            0 if played.proposed_changes is None else len(played.proposed_changes.changes)
-        ),
-        summary_failed=played.summary_failure is not None,
-        summary_failure_message=(
-            None if played.summary_failure is None else played.summary_failure.message
-        ),
+    turns.runner.submit(PlayStoryTurnRequest(StableId(run_id), initiator, stored.input_id))
+    return SubmittedTurnModel(input_id=stored.input_id.value)
+
+
+@runs_router.get(
+    "/{run_id}/inputs/{input_id}",
+    response_model=PlayerInputModel,
+    summary="Read the status of a stored player input and, once done, its turn",
+)
+def load_input(
+    run_id: Annotated[UUID, Path()],
+    input_id: Annotated[UUID, Path()],
+    dependencies: Annotated[ApiDependencies, Depends(get_api_dependencies)],
+    initiator: Annotated[RunInitiator, Depends(get_current_initiator)],
+) -> PlayerInputModel:
+    turns = dependencies.turns
+    stored = unwrap(
+        turns.load_input.apply(
+            LoadPlayerInputRequest(
+                StableId(run_id), initiator.issuer, initiator.subject, StableId(input_id)
+            )
+        )
     )
+    summary = player_input_to_api(stored)
+    result: TurnResultModel | None = None
+    if stored.status is PlayerInputStatus.DONE:
+        loaded = unwrap(
+            dependencies.operations.load.apply(
+                LoadGameRequest(StableId(run_id), initiator.issuer, initiator.subject)
+            )
+        )
+        turn = next(
+            (item for item in loaded.state.story.turns if item.id == stored.turn_id), None
+        )
+        if turn is None:
+            raise OperationFailed(
+                StoredStateInvalid("Der Zug der erledigten Eingabe fehlt im Spielstand.")
+            )
+        transient = turns.runner.result(stored.input_id)
+        result = TurnResultModel(
+            state=game_state_to_api(loaded.state),
+            continuation=ContinuationModel(
+                narration=turn.narration,
+                options=[] if transient is None else list(transient.continuation_options),
+            ),
+            proposed_change_count=0 if transient is None else transient.proposed_change_count,
+            summary_failed=transient is not None
+            and transient.summary_failure_message is not None,
+            summary_failure_message=(
+                None if transient is None else transient.summary_failure_message
+            ),
+        )
+    return PlayerInputModel(**summary.model_dump(), result=result)
 
 
 router.include_router(runs_router)

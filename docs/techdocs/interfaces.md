@@ -25,7 +25,7 @@ wiederverwendbaren Bausteine: [Index](../development/interfaces.md).
 |---|---|---|
 | Erreichbarkeit | `GET /health` | öffentlich |
 | Promptprofil-Katalog | `GET /api/v1/prompt-profile` | öffentlich |
-| Spielläufe | `GET /api/v1/runs`, `GET /api/v1/runs/{run_id}`, `POST /api/v1/runs/proposals`, `POST /api/v1/runs`, `POST /api/v1/runs/{run_id}/playthroughs`, `PATCH /api/v1/runs/{run_id}/configuration`, `POST /api/v1/runs/{run_id}/turns` | angemeldet, Mitglied des Laufs |
+| Spielläufe | `GET /api/v1/runs`, `GET /api/v1/runs/{run_id}`, `POST /api/v1/runs/proposals`, `POST /api/v1/runs`, `POST /api/v1/runs/{run_id}/playthroughs`, `PATCH /api/v1/runs/{run_id}/configuration`, `POST /api/v1/runs/{run_id}/turns`, `GET /api/v1/runs/{run_id}/inputs/{input_id}` | angemeldet, Mitglied des Laufs |
 | Szenenbilder | `GET /api/v1/scene-images/capabilities`, `POST` und `GET /api/v1/runs/{run_id}/scene-images`, `GET …/{image_id}`, `GET …/{image_id}/content` | angemeldet, Mitglied des Laufs; bei abgeschaltetem Feature 409 `scene_image_disabled` |
 | Prompts verwalten | `GET/PUT /api/v1/admin/prompts`, `GET …/history`, `POST …/reset`, `POST/DELETE …/options` | Rolle `admin` |
 | Modellwahl verwalten | `GET/PUT /api/v1/admin/models`, `GET …/history`, `POST …/reset` | Rolle `admin` |
@@ -36,6 +36,12 @@ wiederverwendbaren Bausteine: [Index](../development/interfaces.md).
 Besonderheiten im Überblick; Einzelheiten, Anfrage- und Antwortformen und
 Fehlercodes stehen in [http-api.md](../development/interfaces/http-api.md):
 
+- `POST …/turns` speichert die Eingabe und antwortet mit 202 und der
+  `input_id`; der Zug läuft im Hintergrund. `GET …/inputs/{input_id}` liefert
+  `pending`, `done` (mit Zugergebnis) oder `failed` (mit Fehlerart, Meldung und
+  bei `model_timeout` dem Zeitlimit). Eine zweite Eingabe, solange eine läuft,
+  wird mit 409 `turn_in_progress` abgelehnt. Das Spieldokument enthält die
+  offene Eingabe (`open_input`), damit sie ein Neuladen übersteht.
 - Ein Zug ist nur in einem `ACTIVE`-Lauf möglich; `DRAFT`-Vorlagen werden
   abgezweigt, nicht bespielt.
 - Szenenbilder entstehen asynchron: `POST` antwortet mit 202, der Client fragt

@@ -248,3 +248,56 @@ def test_client_rejects_invalid_wire_response() -> None:
 
     assert failure.value.kind == TransportErrorKind.INVALID_RESPONSE
     http_client.close()
+
+
+def test_transport_timeout_carries_the_configured_limit() -> None:
+    def handler(incoming: httpx.Request) -> httpx.Response:
+        raise httpx.ReadTimeout("slow", request=incoming)
+
+    http_client = httpx.Client(
+        transport=httpx.MockTransport(handler), base_url="http://provider.test/v1/"
+    )
+    client = OpenAiCompatibleClient(
+        OpenAiCompatibleSettings("http://provider.test/v1", timeout_seconds=42.5),
+        http_client=http_client,
+    )
+
+    with pytest.raises(TransportError) as raised:
+        client.complete(request())
+
+    assert raised.value.kind is TransportErrorKind.TIMEOUT
+    assert raised.value.timeout_seconds == 42.5
+    http_client.close()
+
+
+def test_gateway_timeout_status_carries_the_configured_limit() -> None:
+    http_client = httpx.Client(
+        transport=httpx.MockTransport(lambda incoming: httpx.Response(504)),
+        base_url="http://provider.test/v1/",
+    )
+    client = OpenAiCompatibleClient(
+        OpenAiCompatibleSettings("http://provider.test/v1", timeout_seconds=30.0),
+        http_client=http_client,
+    )
+
+    with pytest.raises(TransportError) as raised:
+        client.complete(request())
+
+    assert raised.value.timeout_seconds == 30.0
+    http_client.close()
+
+
+def test_other_transport_errors_carry_no_limit() -> None:
+    http_client = httpx.Client(
+        transport=httpx.MockTransport(lambda incoming: httpx.Response(429)),
+        base_url="http://provider.test/v1/",
+    )
+    client = OpenAiCompatibleClient(
+        OpenAiCompatibleSettings("http://provider.test/v1"), http_client=http_client
+    )
+
+    with pytest.raises(TransportError) as raised:
+        client.complete(request())
+
+    assert raised.value.timeout_seconds is None
+    http_client.close()

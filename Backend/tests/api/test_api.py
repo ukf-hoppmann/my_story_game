@@ -1,16 +1,23 @@
 from __future__ import annotations
 
+import time
 from collections.abc import Iterator
 from dataclasses import replace
 from datetime import UTC, datetime
 from pathlib import Path
+from uuid import UUID, uuid4
 
 import pytest
 from fastapi.testclient import TestClient
 
 from story_game.api import create_app
 from story_game.api.config import ApiSettings
-from story_game.api.dependencies import ApiDependencies, get_current_initiator
+from story_game.api.background_turns import BackgroundTurnRunner
+from story_game.api.dependencies import (
+    ApiDependencies,
+    TurnOperations,
+    get_current_initiator,
+)
 from story_game.api.mappers import game_from_api
 from story_game.api.schemas.state import GameDocument
 from story_game.application import (
@@ -24,10 +31,15 @@ from story_game.application import (
     RunInitiator,
     StartPlaythrough,
     SummarizeStory,
+    Failure,
     Success,
 )
 from story_game.application.approve_story_turn_changes import ApproveStoryTurnChanges
 from story_game.application.diagnostics import NullDiagnosticsLog
+from story_game.application.execute_story_turn import ExecuteStoryTurn
+from story_game.application.interrupt_pending_turns import InterruptPendingTurns
+from story_game.application.load_player_input import LoadOpenPlayerInput, LoadPlayerInput
+from story_game.application.submit_story_turn import SubmitStoryTurn
 from story_game.application.diagnostics_reporting import ReportFrontendError
 from story_game.application.game_models import RunSummary
 from story_game.application.game_state import (
@@ -43,11 +55,14 @@ from story_game.application.llm import (
     CandidateEntity,
     ExtractionPromptSelectionResolver,
     InitialExtractionPromptSelectionResolver,
+    LLMError,
+    LLMErrorKind,
     StoryInitializationPromptResolver,
     StoryPromptSelectionResolver,
     SummaryPromptSelectionResolver,
     WorldInitializationCandidate,
 )
+from story_game.application.player_input import NewPlayerInput
 from story_game.application.ports import GameStateConflictError, GameStateNotFoundError
 from story_game.application.seed_world_state import BuildSeedWorldState
 from story_game.application.story_initialization import GenerateInitialStoryState
@@ -66,6 +81,7 @@ from story_game.infrastructure.llm import FilePromptPackageCatalog
 from story_game.infrastructure.persistence.in_memory_proposal_store import (
     InMemoryProposalStore,
 )
+from tests.application.player_input_double import InMemoryPlayerInputStore
 from tests.application.world_tracking_double import FixedWorldTrackingPolicy
 from tests.ids import uuid_text
 
@@ -90,6 +106,7 @@ class MemoryGameStore:
     def __init__(self) -> None:
         self.runs: dict[StableId, GameRun] = {}
         self.states: dict[StableId, dict[StateRevision, GameState]] = {}
+        self.inputs = InMemoryPlayerInputStore()
 
     def create(self, run: GameRun, state: GameState) -> None:
         if run.id in self.runs:
@@ -122,6 +139,7 @@ class MemoryGameStore:
         return updated
 
     def commit_turn(self, request) -> GameState:
+        self.inputs.complete(request)
         run = self.runs[request.run_id]
         current = self.states[request.run_id][run.current_revision]
         updated = current.complete_turn(
@@ -150,7 +168,7 @@ class MemoryGameStore:
 
 
 def build_dependencies(
-    store: MemoryGameStore, *, extraction_port=None, story_init_port=None
+    store: MemoryGameStore, *, extraction_port=None, story_init_port=None, story_port=None
 ) -> ApiDependencies:
     catalog = FilePromptPackageCatalog(PROMPT_ROOT)
     validator = PromptProfileValidator(catalog)
@@ -189,7 +207,7 @@ def build_dependencies(
         GenerateStory(
             StoryPromptSelectionResolver(catalog),
             generation_config,
-            FakeStoryGenerationPort(),
+            story_port or FakeStoryGenerationPort(),
         ),
         ExtractStoryTurnChanges(
             ExtractionPromptSelectionResolver(catalog),
@@ -203,14 +221,22 @@ def build_dependencies(
             FakeStorySummaryPort(),
         ),
         CommitCompletedTurn(store, store),
+        inputs=store.inputs,
         world_tracking=FixedWorldTrackingPolicy(True),
     )
     start_playthrough = StartPlaythrough(LoadGame(store, store), CreateGameRun(store, validator))
+    turns = TurnOperations(
+        submit=SubmitStoryTurn(store, store.inputs),
+        runner=BackgroundTurnRunner(ExecuteStoryTurn(play_turn, store.inputs)),
+        load_input=LoadPlayerInput(store, store.inputs),
+        load_open_input=LoadOpenPlayerInput(store, store.inputs),
+        interrupt_pending=InterruptPendingTurns(store.inputs),
+    )
     return ApiDependencies(
         operations,
         propose_run,
         confirm_proposal,
-        play_turn,
+        turns,
         start_playthrough,
         prompt_catalog=catalog,
         prompt_profile_validator=validator,
@@ -396,7 +422,7 @@ def test_api_loads_a_seeded_complete_state_document(
     loaded = client.get(f"/api/v1/runs/{uuid_text('run-1')}")
 
     assert loaded.status_code == 200
-    assert loaded.json() == document
+    assert loaded.json() == {**document, "open_input": None}
 
 
 def test_api_rejects_a_non_uuid_run_path(client: TestClient) -> None:
@@ -600,23 +626,170 @@ def test_api_rejects_a_playthrough_from_a_non_draft_source(client: TestClient) -
     assert response.json()["error"] == "playthrough_source_not_draft"
 
 
-def test_api_plays_a_turn_in_an_active_run(client: TestClient) -> None:
+def active_run_id(client: TestClient) -> str:
     draft = start_draft_run(client)
-    active = client.post(
-        f"/api/v1/runs/{draft['game_run']['id']}/playthroughs"
-    ).json()
+    return client.post(f"/api/v1/runs/{draft['game_run']['id']}/playthroughs").json()[
+        "game_run"
+    ]["id"]
+
+
+def wait_for_input(client: TestClient, run_id: str, input_id: str) -> dict:
+    """Poll the input like the frontend does, until it left ``pending``."""
+    for _ in range(200):
+        body = client.get(f"/api/v1/runs/{run_id}/inputs/{input_id}").json()
+        if body["status"] != "pending":
+            return body
+        time.sleep(0.02)
+    raise AssertionError("Der Zug ist nicht fertig geworden")
+
+
+def play_turn_and_wait(client: TestClient, run_id: str, text: str = "Ich öffne die Tür.") -> dict:
+    accepted = client.post(f"/api/v1/runs/{run_id}/turns", json={"player_input": text})
+    assert accepted.status_code == 202, accepted.text
+    return wait_for_input(client, run_id, accepted.json()["input_id"])
+
+
+def test_api_accepts_a_turn_with_202_and_the_input_id(client: TestClient) -> None:
+    run_id = active_run_id(client)
 
     response = client.post(
-        f"/api/v1/runs/{active['game_run']['id']}/turns",
-        json={"player_input": "Ich öffne die Tür."},
+        f"/api/v1/runs/{run_id}/turns", json={"player_input": "Ich öffne die Tür."}
     )
 
-    assert response.status_code == 201
+    assert response.status_code == 202
     body = response.json()
-    assert body["state"]["revision"] == 2
-    assert body["summary_failed"] is False
-    assert body["continuation"]["narration"] == body["state"]["story"]["turns"][-1]["narration"]
-    assert body["continuation"]["options"]
+    assert set(body) == {"input_id", "status"}
+    assert body["status"] == "pending"
+    UUID(body["input_id"])
+
+
+def test_api_reports_the_finished_turn_through_the_input(client: TestClient) -> None:
+    run_id = active_run_id(client)
+
+    body = play_turn_and_wait(client, run_id, "  Ich öffne die Tür.  ")
+
+    assert body["status"] == "done"
+    assert body["text"] == "Ich öffne die Tür."
+    assert body["error"] is None
+    result = body["result"]
+    assert result["state"]["revision"] == 2
+    assert result["summary_failed"] is False
+    assert result["continuation"]["narration"] == result["state"]["story"]["turns"][-1]["narration"]
+    assert result["continuation"]["options"]
+    turn = result["state"]["story"]["turns"][-1]
+    assert turn["input_id"] == body["input_id"]
+
+
+def test_api_rejects_a_second_turn_while_one_is_pending(client: TestClient, store) -> None:
+    run_id = active_run_id(client)
+    run = store.load_run(StableId(UUID(run_id)))
+    store.inputs.create_pending(
+        NewPlayerInput(StableId.new(), run.id, DEV_ISSUER, DEV_SUBJECT, "Läuft noch.")
+    )
+
+    response = client.post(
+        f"/api/v1/runs/{run_id}/turns", json={"player_input": "Noch einer."}
+    )
+
+    assert response.status_code == 409
+    assert response.json()["error"] == "turn_in_progress"
+    assert len(store.inputs.inputs) == 1
+
+
+def test_api_shows_a_failed_turn_with_kind_message_and_timeout(store) -> None:
+    dependencies = build_dependencies(store, story_port=FakeStoryGenerationPort(
+        Failure(LLMError(LLMErrorKind.TIMEOUT, "Zeitlimit erreicht.", True, 600.0))
+    ))
+    with TestClient(dev_identity_app(dependencies)) as client:
+        run_id = active_run_id(client)
+
+        body = play_turn_and_wait(client, run_id)
+
+        assert body["status"] == "failed"
+        assert body["result"] is None
+        assert body["error"] == {
+            "kind": "model_timeout",
+            "message": "Zeitlimit erreicht.",
+            "timeout_seconds": 600.0,
+        }
+        assert client.get(f"/api/v1/runs/{run_id}").json()["game_state"]["revision"] == 1
+
+
+def test_api_exposes_the_open_input_of_a_run_and_lets_a_new_turn_replace_a_failed_one(
+    store,
+) -> None:
+    failing = FakeStoryGenerationPort(Failure(LLMError(LLMErrorKind.UNAVAILABLE, "weg")))
+    with TestClient(dev_identity_app(build_dependencies(store, story_port=failing))) as client:
+        run_id = active_run_id(client)
+        assert client.get(f"/api/v1/runs/{run_id}").json()["open_input"] is None
+
+        failed = play_turn_and_wait(client, run_id, "Erster Versuch.")
+
+        open_input = client.get(f"/api/v1/runs/{run_id}").json()["open_input"]
+        assert open_input["input_id"] == failed["input_id"]
+        assert open_input["status"] == "failed"
+        assert open_input["error"]["kind"] == "model_failure"
+        assert "result" not in open_input
+
+        second = client.post(f"/api/v1/runs/{run_id}/turns", json={"player_input": "Zweiter."})
+        assert second.status_code == 202
+        archived = client.get(f"/api/v1/runs/{run_id}/inputs/{failed['input_id']}").json()
+        assert archived["status"] == "archived"
+        assert archived["error"] is None
+
+
+def test_api_run_has_no_open_input_once_the_turn_is_done(client: TestClient) -> None:
+    run_id = active_run_id(client)
+
+    play_turn_and_wait(client, run_id)
+
+    assert client.get(f"/api/v1/runs/{run_id}").json()["open_input"] is None
+
+
+def test_api_hides_inputs_from_non_members_and_unknown_ids(
+    client: TestClient, store
+) -> None:
+    run_id = active_run_id(client)
+    body = play_turn_and_wait(client, run_id)
+
+    unknown = client.get(f"/api/v1/runs/{run_id}/inputs/{uuid4()}")
+    foreign_run = client.get(f"/api/v1/runs/{uuid4()}/inputs/{body['input_id']}")
+
+    assert unknown.status_code == 404 and unknown.json()["error"] == "not_found"
+    assert foreign_run.status_code == 404
+
+
+def test_api_rejects_input_reads_for_a_non_member(client: TestClient, store) -> None:
+    run_id = active_run_id(client)
+    body = play_turn_and_wait(client, run_id)
+    run = store.runs[StableId(UUID(run_id))]
+    store.runs[run.id] = replace(
+        run, members=(GameRunMember("https://other", "other", GameRole.OWNER),)
+    )
+
+    response = client.get(f"/api/v1/runs/{run_id}/inputs/{body['input_id']}")
+
+    assert response.status_code == 403
+    assert response.json()["error"] == "not_a_run_member"
+
+
+def test_api_start_fails_inputs_left_pending_by_the_previous_process(store) -> None:
+    with TestClient(dev_identity_app(build_dependencies(store))) as first:
+        run_id = active_run_id(first)
+        run = store.load_run(StableId(UUID(run_id)))
+        pending = store.inputs.create_pending(
+            NewPlayerInput(StableId.new(), run.id, DEV_ISSUER, DEV_SUBJECT, "Verwaist.")
+        )
+
+    with TestClient(dev_identity_app(build_dependencies(store))) as second:
+        body = second.get(f"/api/v1/runs/{run_id}/inputs/{pending.input_id.value}").json()
+
+    assert body["status"] == "failed"
+    assert body["error"] == {
+        "kind": "interrupted",
+        "message": "Durch Neustart des Backends abgebrochen",
+        "timeout_seconds": None,
+    }
 
 
 def test_api_rejects_a_turn_against_a_draft_run(client: TestClient) -> None:

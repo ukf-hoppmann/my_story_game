@@ -133,6 +133,8 @@ export interface StoryTurn {
   based_on_revision: number;
   resulting_revision: number;
   completed_at: string;
+  /** The stored player input this turn answers. */
+  input_id?: string | null;
 }
 
 /** One immutable segment of the summary chain (TASK-032): appended, never replaced. */
@@ -171,6 +173,8 @@ export interface GameDocument {
   schema_version: 1;
   game_run: GameRun;
   game_state: GameState;
+  /** The run's latest pending or failed input, if any. */
+  open_input?: PlayerInputSummary | null;
 }
 
 /** The story-creation config fields a user can choose (genre, tone, ...).
@@ -259,6 +263,35 @@ export interface UpdateConfigurationRequest {
 
 export interface PlayTurnRequest {
   player_input: string;
+}
+
+/** Error kinds are StoryTurnErrorKind values plus `model_timeout`,
+ *  `interrupted` and `internal_error`. */
+export interface PlayerInputError {
+  kind: string;
+  message: string;
+  timeout_seconds: number | null;
+}
+
+export type PlayerInputStatus = "pending" | "done" | "failed" | "archived";
+
+export interface PlayerInputSummary {
+  input_id: string;
+  text: string;
+  status: PlayerInputStatus;
+  error: PlayerInputError | null;
+  created_at: string;
+}
+
+/** `GET /runs/{id}/inputs/{input_id}`; `result` is set only when done. */
+export interface PlayerInput extends PlayerInputSummary {
+  result: TurnResult | null;
+}
+
+/** Answer of `POST /runs/{id}/turns` (202). */
+export interface SubmittedTurn {
+  input_id: string;
+  status: "pending";
 }
 
 export interface TurnResult {

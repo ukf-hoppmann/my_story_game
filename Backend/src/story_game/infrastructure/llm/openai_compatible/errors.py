@@ -25,8 +25,16 @@ class TransportErrorKind(StrEnum):
 class TransportError(Exception):
     """An internal transport or wire-format failure."""
 
-    def __init__(self, kind: TransportErrorKind, message: str, *, retryable: bool = False) -> None:
+    def __init__(
+        self,
+        kind: TransportErrorKind,
+        message: str,
+        *,
+        retryable: bool = False,
+        timeout_seconds: float | None = None,
+    ) -> None:
         super().__init__(message)
+        self.timeout_seconds = timeout_seconds
         self.kind = kind
         self.message = message
         self.retryable = retryable

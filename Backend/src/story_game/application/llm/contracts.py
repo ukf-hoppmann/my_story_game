@@ -35,11 +35,16 @@ class LLMError:
     kind: LLMErrorKind
     message: str
     retryable: bool = False
+    timeout_seconds: float | None = None
+    """The time limit that was exceeded; set only for ``LLMErrorKind.TIMEOUT``
+    and only when the adapter knows its configured limit."""
 
     def __post_init__(self) -> None:
         message = self.message.strip()
         if not message:
             raise ValueError("LLM-Fehlermeldungen dürfen nicht leer sein")
+        if self.timeout_seconds is not None and self.timeout_seconds <= 0:
+            raise ValueError("Das Zeitlimit muss positiv sein")
         object.__setattr__(self, "message", message)
 
 

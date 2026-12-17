@@ -66,7 +66,10 @@ Der Browser meldet sich per Keycloak an (`keycloak-js`, stiller
 die API mit dem Bearer-Token auf. Ein Zug läuft in der Application als sichtbar
 zusammengesetzte Kette: Kontext auswählen → Erzählung erzeugen → Änderungen
 extrahieren → fachlich prüfen und freigeben → speichern → bei Bedarf
-Zusammenfassungssegment erzeugen. Der Kontext enthält Fakten, Wissen und Ziele
+Zusammenfassungssegment erzeugen. Die Eingabe wird vorher gespeichert
+(`SubmitStoryTurn`); der Zug selbst läuft danach in einem Hintergrund-Thread
+(`BackgroundTurnRunner`, ein Thread-Pool je Backend-Prozess), nicht im
+HTTP-Request. Das Frontend fragt den Status der Eingabe ab. Der Kontext enthält Fakten, Wissen und Ziele
 ohne Filter nach Sichtbarkeit; verdeckte Fakten gehen derzeit unmarkiert in den
 Prompt (Kennzeichnung offen, TASK-018). Die vorgeschlagenen
 Fortsetzungsoptionen eines Zugs gehen nur an den Client und werden nicht
@@ -89,6 +92,12 @@ PostgreSQL ist der einzige persistente Speicher
 
 - Spielzustand als unveränderliche Revisionen je Lauf (`game_runs`,
   `game_state_revisions`, `world_*`, `story_turns`, `story_summary_segments`).
+- Spielereingaben (`player_inputs`, außerhalb des Spielzustands): jede Eingabe
+  wird vor dem ersten LLM-Aufruf mit Status `pending` gespeichert; der
+  Zug-Commit setzt sie atomar auf `done`, ein fehlgeschlagener Zug (auch ein
+  LLM-Timeout) auf `failed` mit Fehlerart und Meldung. Beim Start des Backends
+  werden noch laufende Eingaben auf `failed` (`interrupted`) gesetzt; ein
+  halber Zug wird nie fortgesetzt.
 - Szenenbilder (`scene_images`, außerhalb des Spielzustands).
 - Globaler Schalter für Welt-Tracking (`world_tracking_setting`, höchstens
   eine Zeile; ohne Zeile ist Tracking an).

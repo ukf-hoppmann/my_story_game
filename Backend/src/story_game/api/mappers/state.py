@@ -12,6 +12,8 @@ from story_game.api.schemas.common import (
     GameRunModel,
     GoalModel,
     KnowledgeEntryModel,
+    PlayerInputErrorModel,
+    PlayerInputSummaryModel,
     StoryInitializationModel,
     StorySummarySegmentModel,
     StoryTurnModel,
@@ -27,6 +29,7 @@ from story_game.api.schemas.state import (
     WorldStateModel,
 )
 from story_game.application.game_models import GameRunProposal, LoadedGame
+from story_game.application.player_input import PlayerInput
 from story_game.domain import (
     ActorProfile,
     Condition,
@@ -83,7 +86,9 @@ def game_from_api(document: GameDocument) -> LoadedGame:
     return LoadedGame(run, state)
 
 
-def game_to_api(game: LoadedGame) -> GameDocument:
+def game_to_api(
+    game: LoadedGame, open_input: PlayerInput | None = None
+) -> GameDocument:
     run = game.run
     return GameDocument(
         game_run=GameRunModel(
@@ -106,6 +111,25 @@ def game_to_api(game: LoadedGame) -> GameDocument:
             updated_at=run.updated_at,
         ),
         game_state=game_state_to_api(game.state),
+        open_input=None if open_input is None else player_input_to_api(open_input),
+    )
+
+
+def player_input_to_api(item: PlayerInput) -> PlayerInputSummaryModel:
+    return PlayerInputSummaryModel(
+        input_id=item.input_id.value,
+        text=item.text,
+        status=item.status.value,
+        error=(
+            None
+            if item.failure is None
+            else PlayerInputErrorModel(
+                kind=item.failure.kind,
+                message=item.failure.message,
+                timeout_seconds=item.failure.timeout_seconds,
+            )
+        ),
+        created_at=item.created_at,
     )
 
 
@@ -357,6 +381,7 @@ def _story_from_api(model: StoryStateModel) -> StoryState:
                 StateRevision(item.based_on_revision),
                 StateRevision(item.resulting_revision),
                 item.completed_at,
+                None if item.input_id is None else StableId(item.input_id),
             )
             for item in model.turns
         ),
@@ -393,6 +418,7 @@ def _story_to_api(story: StoryState) -> StoryStateModel:
                 based_on_revision=item.based_on_revision.value,
                 resulting_revision=item.resulting_revision.value,
                 completed_at=item.completed_at,
+                input_id=None if item.input_id is None else item.input_id.value,
             )
             for item in story.turns
         ],

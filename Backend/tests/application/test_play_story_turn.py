@@ -3,6 +3,7 @@ from __future__ import annotations
 from datetime import UTC, datetime
 from pathlib import Path
 
+
 from story_game.application import Failure, Success
 from story_game.application.approve_story_turn_changes import ApproveStoryTurnChanges
 from story_game.application.extract_story_turn_changes import ExtractStoryTurnChanges
@@ -10,9 +11,12 @@ from story_game.application.game_state import (
     CommitCompletedTurn,
     LoadGame,
     RunAccessDenied,
+    RunConflict,
+    RunNotFound,
 )
 from story_game.application.generate_story import GenerateStory
 from story_game.application.summarize_story import SummarizeStory
+from story_game.application.player_input import NewPlayerInput, PlayerInputFailure
 from story_game.application.run_initiator import RunInitiator
 from story_game.application.llm import (
     CandidateEntity,
@@ -51,6 +55,7 @@ from story_game.domain import (
 )
 from story_game.infrastructure.llm import FilePromptPackageCatalog
 from tests.application import turn_context_world as w
+from tests.application.player_input_double import InMemoryPlayerInputStore
 from tests.application.world_tracking_double import FixedWorldTrackingPolicy
 from tests.ids import sid
 
@@ -58,6 +63,7 @@ from tests.ids import sid
 PROMPT_ROOT = Path(__file__).parents[2] / "prompts"
 
 RUN_ID = sid("run")
+INPUT_ID = sid("input")
 INITIATOR = RunInitiator("https://identity.example/realms/story", "user-1")
 NARRATION = "Maren erhebt sich und tritt hinaus in den Regen."
 
@@ -67,6 +73,7 @@ class FakeStore:
         self.state = state
         self.run = run
         self.committed: object | None = None
+        self.inputs = InMemoryPlayerInputStore()
 
     def load_run(self, run_id):
         return self.run
@@ -75,6 +82,7 @@ class FakeStore:
         return self.state
 
     def commit_turn(self, request):
+        self.inputs.complete(request)
         self.committed = request
         return self.state.complete_turn(
             request.changes, request.turn, request.new_summary_segment
@@ -152,9 +160,15 @@ def workflow(
     run=None,
     summary_interval=1,
     world_tracking=None,
+    player_input="Ich gehe hinaus.",
 ) -> tuple[PlayStoryTurn, FakeStore]:
     state = w.game_state((w.TAVERN,), "Maren sitzt am Feuer.")
     resolved_store = store or FakeStore(state, run or run_with())
+    resolved_store.inputs.create_pending(
+        NewPlayerInput(
+            INPUT_ID, RUN_ID, INITIATOR.issuer, INITIATOR.subject, player_input
+        )
+    )
     catalog = FilePromptPackageCatalog(PROMPT_ROOT)
     ids = iter(f"generated-{number}" for number in range(1, 50))
     operation = PlayStoryTurn(
@@ -177,6 +191,7 @@ def workflow(
             summary_port or FakeSummaryPort(),
         ),
         CommitCompletedTurn(resolved_store, resolved_store),
+        inputs=resolved_store.inputs,
         summary_interval=summary_interval,
         world_tracking=world_tracking or FixedWorldTrackingPolicy(True),
         new_id=lambda: sid(next(ids)),
@@ -185,8 +200,8 @@ def workflow(
     return operation, resolved_store
 
 
-def request(player_input: str = "Ich gehe hinaus.") -> PlayStoryTurnRequest:
-    return PlayStoryTurnRequest(RUN_ID, INITIATOR, player_input)
+def request() -> PlayStoryTurnRequest:
+    return PlayStoryTurnRequest(RUN_ID, INITIATOR, INPUT_ID)
 
 
 def test_a_complete_turn_persists_narration_and_the_next_revision() -> None:
@@ -425,4 +440,60 @@ def test_a_failed_summary_still_persists_the_turn_and_stays_visible() -> None:
     assert store.committed is not None
     assert store.committed.new_summary_segment is None
     assert result.data.summary_failure is not None
-    assert result.data.summary_failure.kind is StoryTurnErrorKind.MODEL_FAILURE
+    assert result.data.summary_failure.kind is StoryTurnErrorKind.MODEL_TIMEOUT
+
+
+def test_the_turn_is_narrated_from_the_text_of_the_stored_input() -> None:
+    story_port = FakeStoryPort()
+    operation, store = workflow(story_port=story_port, player_input="Ich öffne die Truhe.")
+
+    result = operation.apply(request())
+
+    assert isinstance(result, Success), result
+    assert story_port.call is not None
+    assert "Ich öffne die Truhe." in repr(story_port.call)
+    assert store.committed.turn.player_input == "Ich öffne die Truhe."
+
+
+def test_a_committed_turn_answers_its_stored_input_and_marks_it_done() -> None:
+    operation, store = workflow()
+
+    result = operation.apply(request())
+
+    assert isinstance(result, Success), result
+    stored = store.inputs.get(RUN_ID, INPUT_ID)
+    assert stored.status.value == "done"
+    assert stored.turn_id == store.committed.turn.id
+    assert store.committed.input_id == INPUT_ID
+    assert store.committed.turn.input_id == INPUT_ID
+
+
+def test_playing_does_not_store_a_second_input() -> None:
+    operation, store = workflow()
+
+    operation.apply(request())
+
+    assert list(store.inputs.inputs) == [INPUT_ID]
+
+
+def test_an_input_that_is_not_pending_is_a_conflict_and_calls_no_model() -> None:
+    story_port = FakeStoryPort()
+    operation, store = workflow(story_port=story_port)
+    store.inputs.mark_failed(RUN_ID, INPUT_ID, PlayerInputFailure("model_failure", "x"))
+
+    result = operation.apply(request())
+
+    assert isinstance(result, Failure)
+    assert isinstance(result.error, RunConflict)
+    assert story_port.call is None
+    assert store.committed is None
+
+
+def test_an_unknown_input_is_not_found() -> None:
+    operation, store = workflow()
+
+    result = operation.apply(PlayStoryTurnRequest(RUN_ID, INITIATOR, sid("missing")))
+
+    assert isinstance(result, Failure)
+    assert isinstance(result.error, RunNotFound)
+    assert store.committed is None

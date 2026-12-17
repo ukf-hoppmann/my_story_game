@@ -11,11 +11,13 @@ from story_game.application.llm.contracts import LLMError, LLMErrorKind
 class StoryTurnErrorKind(StrEnum):
     INVALID_CONFIGURATION = "invalid_configuration"
     MODEL_FAILURE = "model_failure"
+    MODEL_TIMEOUT = "model_timeout"
     INVALID_MODEL_RESPONSE = "invalid_model_response"
     INVALID_CANDIDATE_REFERENCE = "invalid_candidate_reference"
     DOMAIN_REJECTION = "domain_rejection"
     UNKNOWN_MEMBER = "unknown_member"
     RUN_NOT_ACTIVE = "run_not_active"
+    TURN_IN_PROGRESS = "turn_in_progress"
 
 
 @dataclass(frozen=True, slots=True)
@@ -39,12 +41,13 @@ class StoryTurnError:
 
 
 def story_model_failure(cause: LLMError) -> StoryTurnError:
-    """Keep unusable model output distinct from transport and model failures."""
-    kind = (
-        StoryTurnErrorKind.INVALID_MODEL_RESPONSE
-        if cause.kind is LLMErrorKind.INVALID_RESPONSE
-        else StoryTurnErrorKind.MODEL_FAILURE
-    )
+    """Keep unusable output and timeouts distinct from other model failures."""
+    if cause.kind is LLMErrorKind.INVALID_RESPONSE:
+        kind = StoryTurnErrorKind.INVALID_MODEL_RESPONSE
+    elif cause.kind is LLMErrorKind.TIMEOUT:
+        kind = StoryTurnErrorKind.MODEL_TIMEOUT
+    else:
+        kind = StoryTurnErrorKind.MODEL_FAILURE
     return StoryTurnError(kind, cause.message, cause)
 
 

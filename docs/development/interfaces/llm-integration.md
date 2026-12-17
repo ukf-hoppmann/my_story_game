@@ -89,7 +89,7 @@ Secrets are never part of tracked files and are never logged:
 
 ### Error family
 
-Every expected model failure is an `LLMError` (`Backend/src/story_game/application/llm/contracts.py`) with a `kind: LLMErrorKind`, a non-empty `message`, and `retryable` (default `False`). It carries no provider objects, exceptions, or raw responses.
+Every expected model failure is an `LLMError` (`Backend/src/story_game/application/llm/contracts.py`) with a `kind: LLMErrorKind`, a non-empty `message`, `retryable` (default `False`) and `timeout_seconds` (optional, positive; the exceeded time limit, set only for `TIMEOUT` by the OpenAI-compatible adapter from its provider settings). It carries no provider objects, exceptions, or raw responses.
 
 | `LLMErrorKind` | Meaning | `retryable` |
 |---|---|---|
@@ -104,18 +104,18 @@ Every expected model failure is an `LLMError` (`Backend/src/story_game/applicati
 | `INVALID_RESPONSE` | The provider response is not valid JSON, lacks the expected structure or text content, is empty, or the structured output fails validation in the provider adapter | `False` |
 | `CONFIGURATION` | Unknown provider or unusable generation configuration; raised by routers, adapters, and the resolver, never by the transport | `False` |
 
-`Backend/src/story_game/infrastructure/llm/openai_compatible/error_mapping.py` maps the transport error to the `LLMError` of the same kind and copies `retryable`. The flag is informational: `StructlogDiagnosticsLog` logs retryable errors as warnings and others as errors, and nothing retries automatically.
+`Backend/src/story_game/infrastructure/llm/openai_compatible/error_mapping.py` maps the transport error to the `LLMError` of the same kind and copies `retryable` and `timeout_seconds`. `OpenAiCompatibleClient` sets `timeout_seconds` on the `TransportError` for a transport timeout and for HTTP 408/504 from the `timeout_seconds` of the provider settings it resolved for that call. The flag is informational: `StructlogDiagnosticsLog` logs retryable errors as warnings and others as errors, and nothing retries automatically.
 
 ### Story-turn pipeline
 
-`PlayStoryTurn.apply` (`Backend/src/story_game/application/play_story_turn.py`) runs these steps in order:
+`PlayStoryTurn.apply` (`Backend/src/story_game/application/play_story_turn.py`) runs these steps in order, for an input that `SubmitStoryTurn` already stored as `pending` (the request carries its `input_id`; the text is read from the stored input):
 
 1. Load the game and check membership, then require the run to be active (otherwise `RUN_NOT_ACTIVE`). The controlled entity ids may be empty for director control.
 2. `SelectStoryTurnContext` (`Backend/src/story_game/application/story_turn_context.py`) selects the context deterministically, without a model call. The defaults of `SelectionBudget` (`Backend/src/story_game/application/story_turn_context_models.py`) are 15 entities, 20 facts, 10 goals, 2 recent turns, and 3 summary segments; the composition root overrides only the summary segment count from `context_segment_count` in `app.toml`.
 3. `GenerateStory` (`Backend/src/story_game/application/generate_story.py`) calls `StoryGenerationPort`.
 4. If world tracking is enabled, `ExtractStoryTurnChanges` (`Backend/src/story_game/application/extract_story_turn_changes.py`) calls `TurnExtractionPort` with the new narration and the projected world state only; the player's input is not sent to extraction. `ApproveStoryTurnChanges` (`Backend/src/story_game/application/approve_story_turn_changes.py`) validates the candidate and builds the approved change set. With world tracking disabled the change set is empty and no extraction call is made.
 5. When `(current_turn_sequence + 1) % summary_interval == 0`, `StorySummaryPort` condenses the last `summary_interval` turns including the new one. `summary_interval` defaults to 4 in `PlayStoryTurn` and to 4 in `StorySummarySettings` (`Backend/src/story_game/infrastructure/configuration/app_config.py`); the shipped `app.toml` sets 1. A summary failure does not abort the turn: it is reported as `summary_failure` on `PlayedStoryTurn` and the turn is committed without a segment.
-6. `CommitCompletedTurn` (`Backend/src/story_game/application/game_state/commit_completed_turn.py`) writes turn, approved changes, and summary segment in one revision-checked atomic transaction. Both model calls happen outside that transaction.
+6. `CommitCompletedTurn` (`Backend/src/story_game/application/game_state/commit_completed_turn.py`) writes turn, approved changes, and summary segment, and sets the turn's stored player input to `done`, in one revision-checked atomic transaction. The input was stored before the first model call; `ExecuteStoryTurn` marks it `failed` when the turn fails (`LLMErrorKind.TIMEOUT` becomes `StoryTurnErrorKind.MODEL_TIMEOUT` carrying `timeout_seconds`). All model calls happen outside that transaction.
 
 Approval is item-wise for unknown references: an item whose handle is unknown is dropped and reported (`ProposalItemDropped`). An unknown or duplicate `local_ref` fails the whole turn as `INVALID_CANDIDATE_REFERENCE`; a `DomainError` while applying fails it as `DOMAIN_REJECTION`. Changes are applied in the order new entities, updates, removed links, added links, removed facts, added facts, scene locations. The proposal itself is never persisted.
 

@@ -50,6 +50,7 @@ from story_game.application import (
     Success,
 )
 from story_game.application.game_models import LoadedGame
+from story_game.application.player_input import NewPlayerInput
 from story_game.infrastructure.persistence.in_memory_proposal_store import (
     InMemoryProposalStore,
 )
@@ -121,6 +122,7 @@ from story_game.infrastructure.llm.openai_compatible.models import (
 )
 
 from tests.application import turn_context_world as w
+from tests.application.player_input_double import InMemoryPlayerInputStore
 from tests.application.world_tracking_double import FixedWorldTrackingPolicy
 
 from .live_settings import live_base_url
@@ -501,6 +503,7 @@ class InMemoryTurnStore:
     def __init__(self, run: GameRun, state: GameState) -> None:
         self.run = run
         self.state = state
+        self.inputs = InMemoryPlayerInputStore()
 
     def load_run(self, run_id: StableId) -> GameRun:
         return self.run
@@ -509,10 +512,20 @@ class InMemoryTurnStore:
         return self.state
 
     def commit_turn(self, request):
+        self.inputs.complete(request)
         self.state = self.state.complete_turn(
             request.changes, request.turn, request.new_summary_segment
         )
         return self.state
+
+
+def _store_pending_input(inputs, run_id, initiator, text):
+    """Store the input first, as ``SubmitStoryTurn`` does in production."""
+    input_id = StableId.new()
+    inputs.create_pending(
+        NewPlayerInput(input_id, run_id, initiator.issuer, initiator.subject, text)
+    )
+    return input_id
 
 
 class HumanStoryTurnSupport:
@@ -662,11 +675,16 @@ class HumanStoryTurnSupport:
                     diagnostics,
                 ),
                 CommitCompletedTurn(store, store, diagnostics),
+                inputs=store.inputs,
                 world_tracking=FixedWorldTrackingPolicy(True),
                 diagnostics=diagnostics,
             )
             result = operation.apply(
-                PlayStoryTurnRequest(run.id, self.initiator, self.player_input)
+                PlayStoryTurnRequest(
+                    run.id,
+                    self.initiator,
+                    _store_pending_input(store.inputs, run.id, self.initiator, self.player_input),
+                )
             )
             assert isinstance(result, Success), result
             print(
@@ -743,12 +761,14 @@ class HumanFullPlaythroughSupport:
         from story_game.infrastructure.persistence.postgres import (
             PostgresConnectionFactory,
             PostgresGameStore,
+            PostgresPlayerInputStore,
             PostgresSchemaMigrator,
         )
 
         connections = PostgresConnectionFactory(os.environ["STORY_GAME_POSTGRES_DSN"])
         PostgresSchemaMigrator(connections).migrate()
         store = PostgresGameStore(connections)
+        inputs = PostgresPlayerInputStore(connections)
         client = _live_client()
         diagnostics = _debug_diagnostics()
         draft_run_id: StableId | None = None
@@ -884,11 +904,16 @@ class HumanFullPlaythroughSupport:
                     diagnostics,
                 ),
                 CommitCompletedTurn(store, store, diagnostics),
+                inputs=inputs,
                 world_tracking=FixedWorldTrackingPolicy(True),
                 diagnostics=diagnostics,
             )
             played = turn_operation.apply(
-                PlayStoryTurnRequest(run_id, self.initiator, turn_input)
+                PlayStoryTurnRequest(
+                    run_id,
+                    self.initiator,
+                    _store_pending_input(inputs, run_id, self.initiator, turn_input),
+                )
             )
             assert isinstance(played, Success), played
             print(

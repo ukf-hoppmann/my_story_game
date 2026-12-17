@@ -146,7 +146,7 @@ def test_model_failures_stay_visible_without_a_retry() -> None:
     result = operation(extractor).apply(request())
 
     assert isinstance(result, Failure)
-    assert result.error.kind is StoryTurnErrorKind.MODEL_FAILURE
+    assert result.error.kind is StoryTurnErrorKind.MODEL_TIMEOUT
 
 
 def test_unusable_output_is_reported_separately() -> None:

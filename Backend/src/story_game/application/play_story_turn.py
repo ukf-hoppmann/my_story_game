@@ -24,8 +24,12 @@ from story_game.application.game_state import (
     LoadGame,
     LoadGameRequest,
 )
+from story_game.application.game_state.error_mapping import map_game_state_error
 from story_game.application.game_state.errors import GameStateOperationError
 from story_game.application.generate_story import GenerateStory, GenerateStoryRequest
+from story_game.application.game_state.errors import RunConflict
+from story_game.application.player_input import PlayerInputStatus
+from story_game.application.ports import GameStateStoreError, PlayerInputStore
 from story_game.application.run_initiator import RunInitiator
 from story_game.application.proposals import ProposedChangeSet
 from story_game.application.story_turn_context import (
@@ -85,17 +89,14 @@ class PlayedStoryTurn:
 
 @dataclass(frozen=True, slots=True)
 class PlayStoryTurnRequest:
-    """What the player just did, in which run, as whom."""
+    """Which stored, ``pending`` input to narrate, in which run, as whom.
+
+    The text is read from the stored input; the caller does not repeat it.
+    """
 
     run_id: StableId
     initiator: RunInitiator
-    player_input: str
-
-    def __post_init__(self) -> None:
-        player_input = self.player_input.strip()
-        if not player_input:
-            raise ValueError("Die Spielereingabe darf nicht leer sein")
-        object.__setattr__(self, "player_input", player_input)
+    input_id: StableId
 
 
 class PlayStoryTurn:
@@ -116,6 +117,7 @@ class PlayStoryTurn:
         summarize_story: SummarizeStory,
         commit_turn: CommitCompletedTurn,
         *,
+        inputs: PlayerInputStore,
         summary_interval: int = 4,
         world_tracking: WorldTrackingPolicy,
         new_id: Callable[[], StableId] = StableId.new,
@@ -131,6 +133,7 @@ class PlayStoryTurn:
         self._approve_changes = approve_changes
         self._summarize_story = summarize_story
         self._commit_turn = commit_turn
+        self._inputs = inputs
         self._summary_interval = summary_interval
         self._world_tracking = world_tracking
         self._new_id = new_id
@@ -143,7 +146,7 @@ class PlayStoryTurn:
         self._diagnostics.trace(
             "play_story_turn.start",
             run_id=str(request.run_id),
-            player_input=request.player_input,
+            input_id=str(request.input_id),
         )
         loaded = self._load_game.apply(
             LoadGameRequest(
@@ -167,15 +170,31 @@ class PlayStoryTurn:
         if isinstance(controlled, Failure):
             return controlled
 
+        try:
+            stored = self._inputs.get(request.run_id, request.input_id)
+        except GameStateStoreError as error:
+            return Failure(map_game_state_error(error))
+        if stored.status is not PlayerInputStatus.PENDING:
+            return Failure(RunConflict("Die Eingabe läuft nicht mehr."))
+
+        return self._play(request, stored.text, state, controlled.data)
+
+    def _play(
+        self,
+        request: PlayStoryTurnRequest,
+        player_input: str,
+        state: GameState,
+        controlled: tuple[StableId, ...],
+    ) -> OperationResult[PlayedStoryTurn, StoryTurnWorkflowError]:
         context = self._select_context.apply(
-            SelectStoryTurnContextRequest(state, controlled.data, request.player_input)
+            SelectStoryTurnContextRequest(state, controlled, player_input)
         )
         if isinstance(context, Failure):
             return context
 
         narrated = self._generate_story.apply(
             GenerateStoryRequest(
-                context.data, state.configuration, request.player_input
+                context.data, state.configuration, player_input
             )
         )
         if isinstance(narrated, Failure):
@@ -213,7 +232,7 @@ class PlayStoryTurn:
             window_turns = tuple(
                 SummarizedTurn(turn.player_input, turn.narration)
                 for turn in already_committed
-            ) + (SummarizedTurn(request.player_input, narrated.data.text),)
+            ) + (SummarizedTurn(player_input, narrated.data.text),)
             summarized = self._summarize_story.apply(
                 SummarizeStoryRequest(window_turns, state.configuration)
             )
@@ -232,7 +251,8 @@ class PlayStoryTurn:
                 run_id=request.run_id,
                 changes=changes,
                 turn_id=self._new_id(),
-                player_input=request.player_input,
+                input_id=request.input_id,
+                player_input=player_input,
                 narration=narrated.data.text,
                 new_summary_segment=new_summary_segment,
                 completed_at=self._now(),

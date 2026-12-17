@@ -253,6 +253,7 @@ class PostgresGameStore:
                         self.story_writer.append_summary_segment(
                             connection, request.run_id, request.new_summary_segment
                         )
+                    self._complete_input(connection, request)
                     self._update_head(connection, request.run_id, updated.revision)
                     return updated
         except (PersistenceConflictError, PersistenceNotFoundError):
@@ -299,6 +300,25 @@ class PostgresGameStore:
             raise PersistenceError(
                 "Die Läufe konnten nicht geladen werden"
             ) from error
+
+    @staticmethod
+    def _complete_input(
+        connection: psycopg.Connection[Any],
+        request: CompletedTurnPersistenceRequest,
+    ) -> None:
+        """Set the turn's pending input to ``done``; no pending input aborts the commit."""
+        completed = connection.execute(
+            """
+            UPDATE player_inputs
+            SET status = 'done', turn_id = %s, updated_at = CURRENT_TIMESTAMP
+            WHERE run_id = %s AND input_id = %s AND status = 'pending'
+            """,
+            (request.turn.id.value, request.run_id.value, request.input_id.value),
+        )
+        if completed.rowcount != 1:
+            raise PersistenceConflictError(
+                f"Die Eingabe läuft nicht oder existiert nicht: {request.input_id}"
+            )
 
     def _persist_advanced_state(
         self,

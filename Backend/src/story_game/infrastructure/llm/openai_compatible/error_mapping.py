@@ -25,7 +25,12 @@ _KIND_MAP: dict[TransportErrorKind, LLMErrorKind] = {
 
 
 def to_llm_error(error: TransportError) -> LLMError:
-    return LLMError(_KIND_MAP[error.kind], error.message, retryable=error.retryable)
+    return LLMError(
+        _KIND_MAP[error.kind],
+        error.message,
+        retryable=error.retryable,
+        timeout_seconds=error.timeout_seconds,
+    )
 
 
 __all__ = ["to_llm_error"]

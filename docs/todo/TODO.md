@@ -698,7 +698,7 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
   - Type: Task.
   - Parent: `EPIC-002`.
   - Required for parent: No.
-  - Status: Open.
+  - Status: Awaiting confirmation.
   - Created: 2026-12-17.
   - Priority: Important.
   - Dependencies: None.
@@ -707,19 +707,17 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
     Run auf den Stand vor einem Prompt zurückzuspulen, ohne halbfertige
     LLM-Ergebnisse zu speichern.
   - Completion criteria: 1. `architecture/persistence.md` Regel 2 erlaubt
-    eine vorab gespeicherte Spielereingabe mit Status (pending, done, failed,
-    archived) außerhalb von GameState und GameRun; halbfertige
+    eine vorab gespeicherte Spielereingabe mit Status (pending, done,
+    failed, archived) außerhalb von GameState und GameRun; halbfertige
     LLM-Ergebnisse werden weiterhin nie gespeichert.
     2. `architecture/persistence.md` Regel 3 regelt das Zurückspulen:
     spätere Züge, Eingaben, Zusammenfassungs-Abschnitte und Szenenbilder
     werden archiviert statt gelöscht; der zurückgespulte Stand entsteht als
     neue Revision (Kopie des alten Snapshots).
-    3. `architecture/story-turn.md` beschreibt die Eingabe als
-    vorgelagerten Schritt, die Ausführung im Hintergrund, Wiederholung nur
-    über die Eingabe-ID und höchstens eine Eingabe pending pro Run.
-    4. `docs/development/interfaces/persistence.md` ist passend
-    aktualisiert.
-    5. Der Projekteigentümer hat den Regeltext freigegeben.
+    3. `architecture/story-turn.md` beschreibt die Eingabe als vorgelagerten
+    Schritt, die Ausführung im Hintergrund, Wiederholung nur über die
+    Eingabe-ID und höchstens eine Eingabe pending pro Run.
+    4. Der Projekteigentümer hat den Regeltext freigegeben.
   - Summary: Erst die Regeln umbauen, damit Eingabe-Sicherung, Hintergrund-Zug
     und „Ab hier neu erzählen“ regelkonform umgesetzt werden können.
 
@@ -756,7 +754,7 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
   - Type: Task.
   - Parent: `STORY-016`.
   - Required for parent: Yes.
-  - Status: Open.
+  - Status: Awaiting confirmation.
   - Created: 2026-12-17.
   - Priority: Important.
   - Dependencies: `TASK-056`.
@@ -769,13 +767,15 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
     und Lesen der Eingaben eines Runs.
     3. Der Commit eines Zugs setzt die Eingabe atomar auf done.
     4. Tests für Anlegen, Statuswechsel, Commit und Migration.
+  - Summary: Spielereingaben werden vor dem ersten LLM-Aufruf mit Status
+    gespeichert; ein gespeicherter Zug verweist auf seine Eingabe.
 
 - `TASK-058` **Storyzug im Hintergrund ausführen (Backend/API)**
   - Uid: 742abe46-293a-4760-92e3-e436a3656aad.
   - Type: Task.
   - Parent: `STORY-016`.
   - Required for parent: Yes.
-  - Status: Open.
+  - Status: Awaiting confirmation.
   - Created: 2026-12-17.
   - Priority: Important.
   - Dependencies: `TASK-057`.
@@ -794,6 +794,8 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
     („abgebrochen“) gesetzt.
     6. Tests für Annahme, Erfolg, Fehler, Timeout, 409 und Aufräumen beim
     Start.
+  - Summary: Eine Eingabe wird gespeichert, der Zug läuft im Hintergrund,
+    das Ergebnis oder der Fehler ist über die Eingabe-ID abfragbar.
 
 - `TASK-059` **Hintergrund-Zug im Frontend anzeigen**
   - Uid: ce0c8632-eae7-404e-bc8b-60d07cde2bf3.

@@ -14,7 +14,8 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from story_game.api.auth import KeycloakTokenVerifier
-from story_game.api.dependencies import ApiDependencies
+from story_game.api.background_turns import BackgroundTurnRunner
+from story_game.api.dependencies import ApiDependencies, TurnOperations
 from story_game.application import (
     ConfirmGameRunProposal,
     ExtractInitialWorldState,
@@ -28,6 +29,13 @@ from story_game.application import (
     SummarizeStory,
 )
 from story_game.application.approve_story_turn_changes import ApproveStoryTurnChanges
+from story_game.application.execute_story_turn import ExecuteStoryTurn
+from story_game.application.interrupt_pending_turns import (
+    InterruptPendingTurns,
+    InterruptPendingTurnsRequest,
+)
+from story_game.application.load_player_input import LoadOpenPlayerInput, LoadPlayerInput
+from story_game.application.submit_story_turn import SubmitStoryTurn
 from story_game.application.game_state import (
     CommitCompletedTurn,
     CreateGameRun,
@@ -158,6 +166,7 @@ from story_game.infrastructure.persistence.postgres import (
     PostgresConnectionFactory,
     PostgresGameStore,
     PostgresModelSettingsStore,
+    PostgresPlayerInputStore,
     PostgresPromptOptionUsage,
     PostgresPromptStore,
     PostgresSceneImageStore,
@@ -190,6 +199,7 @@ def create_app(
     @asynccontextmanager
     async def lifespan(application: FastAPI) -> AsyncIterator[None]:
         resolved = dependencies
+        owns_dependencies = resolved is None
         llm_clients: _LlmClients | None = None
         modal_renderer: ModalSceneImageRenderer | None = None
         if resolved is None:
@@ -229,6 +239,17 @@ def create_app(
                     llm_clients,
                     diagnostics,
                 )
+            input_store = PostgresPlayerInputStore(connections)
+            turn_operations = _compose_turn_operations(
+                store,
+                input_store,
+                resolved_settings,
+                prompt_catalog,
+                generation_config,
+                llm_clients,
+                world_tracking_policy,
+                diagnostics,
+            )
             resolved = ApiDependencies(
                 operations=_compose_game_state_operations(
                     store, prompt_catalog, diagnostics
@@ -245,15 +266,7 @@ def create_app(
                 confirm_proposal=_compose_confirm_game_run_proposal(
                     store, proposal_store, prompt_catalog, diagnostics
                 ),
-                play_turn=_compose_play_story_turn(
-                    store,
-                    resolved_settings,
-                    prompt_catalog,
-                    generation_config,
-                    llm_clients,
-                    world_tracking_policy,
-                    diagnostics,
-                ),
+                turns=turn_operations,
                 start_playthrough=_compose_start_playthrough(
                     store, prompt_catalog, diagnostics
                 ),
@@ -270,6 +283,17 @@ def create_app(
                     set=SetWorldTracking(world_tracking_store),
                 ),
             )
+        interrupted = (
+            None
+            if resolved.turns.interrupt_pending is None
+            else resolved.turns.interrupt_pending.apply(InterruptPendingTurnsRequest())
+        )
+        if isinstance(interrupted, Failure):
+            # Fatal like the prompt seeding: a run stuck on a pending input
+            # that no thread is working on could never play again.
+            raise RuntimeError(
+                f"Laufende Eingaben konnten nicht abgebrochen werden: {interrupted.error}"
+            )
         application.state.api_dependencies = resolved
         application.state.api_settings = resolved_settings
         application.state.token_verifier = KeycloakTokenVerifier(
@@ -280,6 +304,8 @@ def create_app(
         try:
             yield
         finally:
+            if owns_dependencies:
+                resolved.turns.runner.shutdown(wait=False)
             if llm_clients is not None:
                 llm_clients.lmstudio.close()
                 llm_clients.groq.close()
@@ -508,19 +534,20 @@ def _compose_confirm_game_run_proposal(
     )
 
 
-def _compose_play_story_turn(
+def _compose_turn_operations(
     store: PostgresGameStore,
+    inputs: PostgresPlayerInputStore,
     settings: ApiSettings,
     catalog: PromptPackageCatalog,
     generation_config: GenerationConfigurationResolver,
     clients: _LlmClients,
     world_tracking: WorldTrackingPolicy,
     diagnostics: StructlogDiagnosticsLog,
-) -> PlayStoryTurn:
+) -> TurnOperations:
     summary_settings = TomlAppConfigurationLoader().load_story_summary(
         settings.config_path
     )
-    return PlayStoryTurn(
+    play = PlayStoryTurn(
         LoadGame(store, store),
         build_story_turn_context_selection(
             budget=SelectionBudget(
@@ -566,9 +593,17 @@ def _compose_play_story_turn(
             diagnostics,
         ),
         CommitCompletedTurn(store, store, diagnostics),
+        inputs=inputs,
         summary_interval=summary_settings.interval,
         world_tracking=world_tracking,
         diagnostics=diagnostics,
+    )
+    return TurnOperations(
+        submit=SubmitStoryTurn(store, inputs),
+        runner=BackgroundTurnRunner(ExecuteStoryTurn(play, inputs, diagnostics)),
+        load_input=LoadPlayerInput(store, inputs),
+        load_open_input=LoadOpenPlayerInput(store, inputs),
+        interrupt_pending=InterruptPendingTurns(inputs),
     )
 
 

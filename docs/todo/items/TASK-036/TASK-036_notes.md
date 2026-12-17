@@ -2,19 +2,20 @@
 
 ## State
 
-- Goal/Status: Offen; zuerst das Diagnose-Logging (Vorschlag A), danach B (leere Optionen zulassen).
-- Next step: Eigentümer gibt den Logging-Plan mit Struktur-Fingerabdruck frei.
+- Goal/Status: Diagnose-Logging (A), Log-Auswertung und leere `continuation_options` (B) sind umgesetzt; wartet auf Bestätigung des Eigentümers.
+- Next step: Eigentümer prüft die Logs mit lokalem qwen4 (`python -m tools.llm_log_report`) und bestätigt oder entscheidet über C/D.
 - Open:
   - Vorschlag C: Expliziter, begrenzter Wiederholungsversuch; braucht Regeländerung in `llm-integration.md` (2026-12-17)
-  - Vorschlag D: Messskript, das automatisch N Züge spielt; vorerst ersetzt durch eine Log-Auswertung (2026-12-17)
-  - In welchem Item das Logging geführt wird (TASK-036 erweitern oder eigener Task) (2026-12-17)
+  - Vorschlag D: Messskript, das automatisch N Züge spielt; vorerst ersetzt durch die Log-Auswertung (2026-12-17)
+  - Ob der Bildadapter (`scene_image_adapters.py`) ebenfalls einen Fingerabdruck bekommt; bewusst nicht Teil dieser Umsetzung (2026-12-17)
 - Decided:
-  - Alles Nötige wird geloggt, aber nie Prompts; der debug-Modus bleibt dafür unverändert (2026-12-17)
-  - B wird umgesetzt, sobald das Logging steht (2026-12-17)
+  - Alles Nötige wird geloggt, aber nie Prompts oder Modelltext; der debug-Modus bleibt unverändert (2026-12-17)
   - Kein Auszug der Modellantwort; stattdessen ein Struktur-Fingerabdruck ohne Inhalt (2026-12-17)
-- References: `TASK-033` (Herkunft); `TASK-042`, `TASK-055` (Extraktion); `TASK-057`/`TASK-059` (Hintergrund-Zug)
+  - Logging im Provider-Client und in den Adaptern verletzt keine Architekturregel (llm-integration §4: Client besitzt die technische Kommunikation) (2026-12-17)
+  - Leere `continuation_options` sind auf Contract-Ebene zulässig; Architekturregel §5/§5a („MAY“) stimmt damit überein, keine Regeländerung nötig (2026-12-17)
+- References: `TASK-033` (Herkunft); `TASK-042`, `TASK-055` (Extraktion); `TASK-057`/`TASK-059` (Hintergrund-Zug); `docs/techdocs/operations/logging.md`
 
-State confirmed after entry 2026-12-17 — Fingerabdruck statt Antwort-Auszug, Messung (cea2ed20d157)
+State confirmed after entry 2026-12-17 — Umsetzung Logging und leere Optionen (dd3363b26636)
 
 ## 2026-12-17 — Abbrechende Züge trotz qwen4
 
@@ -71,3 +72,22 @@ State confirmed after entry 2026-12-17 — Fingerabdruck statt Antwort-Auszug, M
 ### Open
 
 - Log-Auswertung als Teil des Logging-Tasks oder getrennt.
+
+## 2026-12-17 — Umsetzung Logging und leere Optionen
+
+### Discussed
+
+- Umgesetzt in Abschnitten, je mit eigenem Test: (1) `llm.call` je Aufruf im `OpenAiCompatibleClient`, (2) `llm.response_invalid` als gemeinsame Hilfsfunktion `response_fingerprint.py`, von allen 15 Adaptern (LM Studio, Groq, Gemini) genutzt, (3) `run_id`/`input_id` per `bound_contextvars` in `BackgroundTurnRunner`, (4) Auswertung `tools/llm_log_report.py`, (5) Techdocs `operations/logging.md`, (6) leere `continuation_options` (Contracts, Wire-Beschreibung, Interface-Doc; API-Schema und Play-UI akzeptierten die leere Liste bereits, dazu Tests).
+- Bugfix: `finish_reason == "length"` wird jetzt vor der Leer-Prüfung ausgewertet; ein beim Nachdenken abgeschnittener Aufruf wird als `incomplete` statt „leere Antwort“ gemeldet.
+- Datenschutz im prod-Modus: Die Zeilen enthalten nur Längen, Zähler, Zeichenklassen, JSON-Fehlerart und -position, Schlüsselnamen, Feldpfade mit Fehlertyp. Ausnahme ist der Fehlertext des Providers bei HTTP ≥ 400 (auf 500 Zeichen gekürzt), wie vom Eigentümer gewünscht. Tests prüfen, dass kein Prompt-/Modelltext in den Einträgen steht.
+- Nicht-Pydantic-`ValueError` aus Contracts wird nur mit Klassenname geloggt, nicht mit Meldung (Meldungen könnten Werte enthalten).
+- Der Bildadapter nutzt eine andere Antwortform und wurde nicht angefasst.
+- Architekturregel: kein Konflikt gefunden (Logging im Provider-Client ist „technische Kommunikation“, Fingerabdruck liegt in Infrastruktur).
+
+### Decided
+
+- Siehe Kopf; Status auf `Awaiting confirmation`.
+
+### Open
+
+- Wirkung am echten LM-Studio-Lauf prüfen (Eigentümer).

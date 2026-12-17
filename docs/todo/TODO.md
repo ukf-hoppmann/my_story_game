@@ -359,7 +359,7 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
   - Uid: 7c5552d0-7b5e-4e2e-8a42-3737f9c6239f.
   - Type: Task.
   - Parent: None.
-  - Status: In progress.
+  - Status: Awaiting confirmation.
   - Created: 2026-09-21.
   - Area: Story-Workflow und LLM-Integration.
   - Priority: Important.

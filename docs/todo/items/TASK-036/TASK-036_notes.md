@@ -2,19 +2,19 @@
 
 ## State
 
-- Goal/Status: Offen; Ursache der abbrechenden Züge ist nicht belegt, TASK-036 deckt nur eine mögliche Ursache ab.
-- Next step: Eigentümer prüft das vorhandene Log (`logs/story-game.log`) auf `model_call_failed`/`proposal_rejected` und entscheidet über die Vorschläge.
+- Goal/Status: Offen; zuerst das Diagnose-Logging (Vorschlag A), danach B (leere Optionen zulassen).
+- Next step: Eigentümer gibt den Logging-Plan frei und entscheidet, ob bei ungültigen Antworten ein kurzer Auszug der Modellantwort geloggt wird.
 - Open:
-  - Welcher Schritt eines Zugs tatsächlich scheitert: Erzählung, Extraktion, Freigabe oder Commit (2026-12-17)
-  - Vorschlag A: Bei ungültiger Modellantwort den Grund (Validierungsfehler, finish_reason, Auszug der Rohantwort) auch im prod-Modus loggen (2026-12-17)
-  - Vorschlag B: TASK-036 umsetzen, leere Optionen machen keinen Zug mehr kaputt (2026-12-17)
-  - Vorschlag C: Expliziter, begrenzter Wiederholungsversuch bei ungültiger oder abgeschnittener Antwort, ggf. mit Fehlermeldung an das Modell; braucht Regeländerung in `llm-integration.md` (2026-12-17)
-  - Vorschlag D: Messskript, das N Züge gegen LM Studio spielt und Fehlschläge je Schritt zählt (2026-12-17)
+  - Auszug der Modellantwort (Anfang/Ende) im Fehlerfall loggen oder nicht (2026-12-17)
+  - Vorschlag C: Expliziter, begrenzter Wiederholungsversuch; braucht Regeländerung in `llm-integration.md` (2026-12-17)
+  - Vorschlag D: Messskript, das automatisch N Züge über die HTTP-API spielt (2026-12-17)
+  - In welchem Item das Logging geführt wird (TASK-036 erweitern oder eigener Task) (2026-12-17)
 - Decided:
-  - Keine Entscheidung bisher (2026-12-17)
+  - Alles Nötige wird geloggt, aber nie Prompts; der debug-Modus bleibt dafür unverändert (2026-12-17)
+  - B wird umgesetzt, sobald das Logging steht (2026-12-17)
 - References: `TASK-033` (Herkunft); `TASK-042`, `TASK-055` (Extraktion); `TASK-057`/`TASK-059` (Hintergrund-Zug)
 
-State confirmed after entry 2026-12-17 — Abbrechende Züge trotz qwen4 (5e47aeeb9a19)
+State confirmed after entry 2026-12-17 — Fehler „leere Antwort“ und Logging-Umfang (cbf9c70957dd)
 
 ## 2026-12-17 — Abbrechende Züge trotz qwen4
 
@@ -35,3 +35,23 @@ State confirmed after entry 2026-12-17 — Abbrechende Züge trotz qwen4 (5e47ae
 
 - Welcher Schritt scheitert (Log-Auswertung durch den Eigentümer).
 - Ob die Vorschläge A–D umgesetzt werden und in welchen Items (TASK-036 erweitern oder neue Tasks).
+
+## 2026-12-17 — Fehler „leere Antwort“ und Logging-Umfang
+
+### Discussed
+
+- Beobachtet: Ein Zug endet mit „Fehler: Der Provider hat eine leere Antwort geliefert.“ Die Meldung kommt aus `OpenAiCompatibleClient._parse_response`, also aus der Transportschicht, für jeden Aufruf-Typ (Erzählung, Extraktion, ...). Welcher Schritt es war, steht im vorhandenen Log in `model_call_failed` (Feld `task`).
+- Vermutung: Qwen-Denkmodelle schreiben ihr Nachdenken in `reasoning_content`; endet die Antwort während des Denkens am Token- oder Kontextlimit, ist `content` leer. Der Client prüft „leer“ vor `finish_reason == "length"`, meldet ein Abschneiden also als „leere Antwort“. Nicht belegt; das Logging soll es zeigen.
+- Weitere verschluckte Gründe: Bei HTTP-Fehlern verwirft `_error_for_status` den Fehlertext des Providers; bei ungültigem JSON verwerfen die Adapter den Validierungsfehler.
+- Logging-Umfang ohne Prompts: je Aufruf eine Zeile mit Aufruf-Typ, Modell, Dauer, HTTP-Status, `finish_reason`, Token-Zahlen, Länge von Antwort und Denkteil, Ergebnis; im Fehlerfall zusätzlich Fehlertext des Providers bzw. Validierungsfehler (Feld und Fehlerart, ohne Werte); `run_id`/`input_id` über structlog-Kontext.
+- Messskript: Es würde automatisch über die HTTP-API spielen (Eingabe absenden, Status abfragen, z. B. ersten Vorschlag als nächste Eingabe nehmen) und eine Zusammenfassung ausgeben; die Details stehen dann ohnehin im Server-Log. Ohne Skript liefert normales Spielen dieselben Logzeilen, nur langsamer.
+
+### Decided
+
+- Alles Nötige wird geloggt, aber nie Prompts.
+- B wird umgesetzt, sobald das Logging steht (billig, löst einen Teil, stört nicht).
+
+### Open
+
+- Auszug der Modellantwort im Fehlerfall ja/nein.
+- Item für das Logging (TASK-036 erweitern oder eigener Task).

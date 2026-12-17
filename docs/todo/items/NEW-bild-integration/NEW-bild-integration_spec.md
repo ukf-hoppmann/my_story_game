@@ -15,6 +15,7 @@ Integrationstests): Admin importiert einen erfundenen Katalog, speichert eine Ei
 Plan, Systemprompts (Einschränkungen, Zusatz-Prompt, Genre-Stil), Trigger-Wörter im Prompt und der
 Renderer-Aufruf mit `loras`. Zweiter Lauf mit `TAGS` und Refine: ein Prompt-Aufruf, Refine-Prompt ohne
 Trigger-Wörter, Refine-Modell des Katalogs. Dritter Lauf ohne Einstellung: Fallback.
+Negativ-Prompt: nur bei Modell mit Guidance über 0 im Renderer-Aufruf.
 Fehlerpfade: Katalog fehlt/unpassend nach Änderung (`CONFIGURATION`), Renderer-Fehler wird am Bild
 gespeichert, Nicht-Admin bekommt 403 auf den Admin-Endpunkten.
 
@@ -32,9 +33,9 @@ gespeichert, Nicht-Admin bekommt 403 auf den Admin-Endpunkten.
   `harness-interfaces`.
 - Tagesbericht nach Skill `harness-daily`; Versionierung nach Skill `harness-semver` beim Zusammenführen
   (Funktion mit API-Änderung).
-- `TASK-041` (Livetest gegen Modal): Kriterium „Capabilities mit echter Modellliste“ ersetzen durch „Import des
-  Katalogs, Einstellung mit LoRA und Refine, Bild mit LoRA gegen Modal“; ändert die Bedeutung des Kriteriums und
-  braucht die Freigabe des Owners vor der Änderung.
+- `TASK-041` (Livetest gegen Modal) ist bereits an die neue Steuerung angepasst (Freigabe des Owners 2026-12-17).
+  Nach der Umsetzung dieser Story wird er ausgeführt; das kostet Geld und braucht die ausdrückliche Freigabe
+  des Owners.
 
 ## Nicht anfassen
 

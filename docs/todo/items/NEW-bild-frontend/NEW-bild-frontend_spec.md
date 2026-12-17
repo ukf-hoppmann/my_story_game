@@ -34,8 +34,9 @@ Typen in `api/types.ts` spiegeln die Schemas.
    je ausgewählter LoRA ein Gewichtsfeld mit Startwert `strength` und Grenzen `min_strength`/`max_strength`
    (sonst 0 bis 2). Reihenfolge änderbar (nach oben/unten). Feld `max_loras` (1 bis 10).
 4. **Refine**: Schalter, Modell aus Modellen mit Fähigkeit `sdxl_refine`, Stärke 0.1 bis 0.8.
-5. **Negativ-Prompts**: zwei Textfelder (Haupt, Refine) mit Hinweis, dass Modelle mit Guidance 0 sie
-   kaum auswerten.
+5. **Negativ-Prompts**: zwei Textfelder (Haupt, Refine). Das Feld ist nur aktiv, wenn das gewählte Modell
+   (bzw. Refine-Modell) eine Standard-Guidance über 0 hat; sonst deaktiviert mit Hinweis „Dieses Modell wertet
+   keinen Negativ-Prompt aus.“ (Der Text bleibt gespeichert.)
 6. **Speichern** (`PUT`), Anzeige der aktiven Version (Autor, Zeit), Verlauf (Liste mit Zeit, Autor,
    Modell, LoRA-Anzahl). 422-Fehler zeigen die Backend-Meldung. Ohne gespeicherte Version zeigt die Seite
    den Hinweis, dass der Fallback aus der Konfiguration gilt.

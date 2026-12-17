@@ -2,13 +2,9 @@
 
 ## State
 
-- Goal/Status: Story angelegt mit 7 Pflicht-Tasks und 2 optionalen; Specs sind geschrieben und folgen einem gemeinsamen Vertrag; Umsetzung wartet auf das Go des Owners.
+- Goal/Status: Story angelegt, Specs geschrieben; die offenen Punkte vom 2026-12-17 sind entschieden und in Specs und Tasks eingearbeitet; Umsetzung wartet auf das Go des Owners.
 - Next step: Owner prüft Zuschnitt, Specs und die offenen Punkte; danach Umsetzung in der Reihenfolge der Story-Spec (A, B, D, C, E, F, G).
-- Open:
-  - `TASK-040` (Bildprompt-Stil je Modellprofil) wird inhaltlich von dieser Story abgedeckt: ablehnen oder als Teil aufgehen lassen? (2026-12-17)
-  - Negativ-Prompts liegen mit in der Admin-Einstellung (Vorschlag, weil Sicherheit gewünscht war); Modelle mit Guidance 0 werten sie kaum aus (2026-12-17)
-  - Startwerte der Direktiven: Einschränkung „nur eindeutig Erwachsene, keine realen Personen“, Zusatz-Prompt „keine zusätzlichen Wünsche“ (2026-12-17)
-  - `TASK-041` (Livetest) braucht angepasste Kriterien, sobald die Steuerung steht; Änderung braucht die Freigabe des Owners (2026-12-17)
+- Open: Keine.
 - Decided:
   - Nur der Admin legt Bildmodell und LoRAs fest; Spieler wählen nichts (2026-12-17)
   - Katalog liegt in der Datenbank, Quelle ist eine lokale, nie eingecheckte TOML-Datei, die der Admin hochlädt; Modal wird nicht abgefragt (2026-12-17)
@@ -18,13 +14,16 @@
   - Zusatz-Prompt und Einschränkungen als Admin-Direktiven, Bildstil je Genre als neuer Eintragstyp `image_style`; alles geht an die LLM, die den Bildprompt schreibt (2026-12-17)
   - Refine ist Admin-Entscheidung (an/aus, Modell, Stärke), Standard aus; kein Schalter für Spieler (2026-12-17)
   - Bis zu 6 LoRAs je Bild, im Admin änderbar (1 bis 10); Trigger-Wörter stehen im Hauptprompt (2026-12-17)
-  - Gewichtsgrenzen nur dort, wo die Beschreibungen sie nennen; sonst 0 bis 2 (2026-12-17)
   - Kein Löschen in dieser Story (Regel 10); eigener Task `NEW-bild-lebenszyklus` (2026-12-17)
   - LLM-Auswahl der LoRAs später (`NEW-bild-lora-llm`), Rahmen ist vorbereitet (2026-12-17)
   - Reihenfolge: Umbau zuerst, dann Katalog, Prompt-Paket, Einstellung, Erzeugung, Frontend, Integration (2026-12-17)
+  - Gewichtsgrenzen nur dort, wo die Beschreibungen sie nennen; sonst 0 bis 2 (2026-12-17)
+  - `TASK-040` geprüft und abgelehnt (abgedeckt); `TASK-041` an die neue Steuerung angepasst (2026-12-17)
+  - Direktiven `image_additions` und `image_restrictions` starten leer; Direktiven dürfen leer sein (nur Aufgaben, Optionen und Bildstil nicht) (2026-12-17)
+  - Negativ-Prompts liegen in der Admin-Einstellung und wirken nur bei Modellen mit Standard-Guidance über 0 (2026-12-17)
 - References: Spec NEW-bild-steuerung_spec.md; Tasks NEW-bild-umbau, NEW-bild-katalog, NEW-bild-einstellung, NEW-bild-promptpaket, NEW-bild-erzeugung, NEW-bild-frontend, NEW-bild-integration, NEW-bild-lebenszyklus, NEW-bild-lora-llm; verwandt: STORY-012, TASK-040, TASK-041, STORY-013; Code image_refiner (cloud/lora.py, generator/server.py, src/refiner/modules/models/loras.py)
 
-State confirmed after entry 2026-12-17 — Zuschnitt und Folgearbeit (d632c2837e50)
+State confirmed after entry 2026-12-17 — Entscheidungen des Owners zu den offenen Punkten (37a42e7ee255)
 
 ## 2026-12-17 — Themenplan
 
@@ -151,3 +150,22 @@ State confirmed after entry 2026-12-17 — Zuschnitt und Folgearbeit (d632c2837e
 ### Open
 
 - `TASK-040` ablehnen oder aufgehen lassen, `TASK-041` anpassen: nur mit Owner-Entscheidung.
+
+## 2026-12-17 — Entscheidungen des Owners zu den offenen Punkten
+
+### Discussed
+
+- `TASK-040` verlangte konfigurierbare Modellprofile (Stil, Wortzahl, Negativ-Prompt). Geprüft: Stil je Modell ist `prompt_style` im Katalog; Negativ-Prompt gehört zur Admin-Einstellung des gewählten Modells; die Wortzahl bleibt eine globale Konfiguration (`compact_prompt_max_words`), die nur der kurze Stil (TAGS, Kürzung) braucht. Einzige Lücke: kein Wortlimit je Modell; ein zweites kurzes Modell mit anderem Limit würde ein optionales Katalogfeld rechtfertigen, ist aber nicht nötig.
+- Warum der Direktiventext heute nicht leer sein darf: `PromptEntry` verlangt Text, `system_prompts` hat die Prüfung `btrim(entry_text) <> ''`, das Admin-Schema `min_length=1`, damit keine leeren Aufgaben oder Optionen entstehen. Optionen: (a) Platzhaltertext als Startwert, (b) leeren Text nur für Direktiven erlauben. (b) hält den Startzustand ehrlich („keine Wirkung“), ändert aber die Regeln des Prompt-Pakets.
+- Negativ-Prompts: Modelle mit Guidance 0 werten sie nicht aus; der Katalog liefert `defaults.guidance` je Modell.
+
+### Decided
+
+- `TASK-040` ablehnen, weil nichts Wesentliches fehlt (Owner: „wenn nichts fehlt, ablehnen“); Begründung in der Auflösung des Items.
+- `TASK-041` anpassen (Owner): Kriterien auf Katalogimport, Einstellung, LoRA, Stile, Anweisungen und Fehlerfall; Abhängigkeiten bleiben unverändert, er läuft nach der Umsetzung der Story.
+- Option (b): Direktiven dürfen leer sein, beide neuen Direktiven starten mit leerem Text (Owner). Folge: ohne Eintrag des Admins gibt es keine Einschränkung für Bilder; die Story-Direktiven lassen sich im UI ebenfalls leeren (abschalten).
+- Negativ-Prompts nur für Modelle mit Standard-Guidance über 0 senden (Owner); Speichern bleibt unabhängig davon; UI deaktiviert das Feld bei Guidance 0.
+
+### Open
+
+- Keine.

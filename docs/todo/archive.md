@@ -1297,3 +1297,27 @@ Format: Claude_Harness backlog format version 2. The rules are defined in
     Backlogs zu prüfen.
   - Completion criteria: 1. Der Task erscheint nach dem Sync unter der Teststory.
   - Deleted: 2026-10-22.
+
+- `TASK-040` **Bildprompt-Stil pro Bildmodell-Profil steuern**
+  - Uid: b2e024c2-24ad-45a4-ace9-15cd0171db34.
+  - Type: Task.
+  - Parent: `STORY-012`.
+  - Required for parent: No.
+  - Status: Rejected.
+  - Created: 2026-10-04.
+  - Area: LLM-Integration.
+  - Priority: Normal.
+  - Dependencies: None.
+  - Goal: Wie lang und wie der Bildprompt geschrieben wird (lang für
+    Z-Image, kurz für SDXL-Derivate), hängt an einem Modellprofil statt an
+    einer festen Konfiguration. Die erste Version kennt nur den Schalter
+    Refine an/aus mit Kurzprompt.
+  - Completion criteria: Modellprofile (Stil, maximale Wortzahl,
+    Negativ-Prompt) sind konfigurierbar und werden je gewähltem Modell
+    angewendet; Tests; Doku aktualisiert.
+  - Summary: Modellabhängiger Bildprompt-Stil statt fester
+    Refine-Kurzprompt-Regel.
+  - Resolution: Abgelehnt vom Projekt-Owner am 2026-12-17, weil die Story
+    `NEW-bild-steuerung` den Inhalt abdeckt (Prompt-Stil je Modell im
+    Katalog, Negativ-Prompt in der Admin-Einstellung nur für Modelle mit
+    Guidance über 0, Wortlimit über die bestehende Konfiguration).

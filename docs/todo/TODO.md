@@ -118,9 +118,16 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
     echtem Prompt-LLM Ende-zu-Ende geprüft, inklusive Refine, Kaltstart und
     Fehlerfall. Das kostet Geld und läuft nur nach ausdrücklicher Freigabe
     des Owners.
-  - Completion criteria: Ein dokumentierter Livelauf zeigt: Capabilities mit
-    echter Modellliste, Bild ohne und mit Refine, abgelehntes Token als
-    gespeicherter Fehler; Ergebnis im Tagesbericht.
+  - Completion criteria: 1. Der Katalog wird mit einer echten, lokalen
+    Katalogdatei in der Admin-Oberfläche importiert; die Admin-Einstellung
+    (Modell, LoRAs, Refine) wird gespeichert.
+    2. Ein Bild entsteht ohne und mit Refine; ein Bild mit einer LoRA zeigt
+    ihre Wirkung, die Trigger-Wörter stehen im gespeicherten Prompt.
+    3. Je ein Bild mit Prompt-Stil TAGS und SENTENCES zeigt den passenden
+    Prompt; Zusatz-Prompt, Einschränkungen und Genre-Stil sind im
+    Prompt erkennbar.
+    4. Ein abgelehntes Token wird als gespeicherter Fehler am Bild sichtbar.
+    5. Das Ergebnis steht im Tagesbericht.
   - Summary: Manueller Livetest gegen Modal, nur mit Freigabe, weil
     kostenpflichtig.
 
@@ -478,26 +485,6 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
   - Summary: Nachträglich erfasste Arbeit vom 5.10.2026: Prompts und
     Modellwahl wandern aus Dateien in die Datenbank und werden über eine
     Admin-Einstellungsseite bearbeitbar.
-
-- `TASK-040` **Bildprompt-Stil pro Bildmodell-Profil steuern**
-  - Uid: b2e024c2-24ad-45a4-ace9-15cd0171db34.
-  - Type: Task.
-  - Parent: `STORY-012`.
-  - Required for parent: No.
-  - Status: Open.
-  - Created: 2026-10-04.
-  - Area: LLM-Integration.
-  - Priority: Normal.
-  - Dependencies: None.
-  - Goal: Wie lang und wie der Bildprompt geschrieben wird (lang für
-    Z-Image, kurz für SDXL-Derivate), hängt an einem Modellprofil statt an
-    einer festen Konfiguration. Die erste Version kennt nur den Schalter
-    Refine an/aus mit Kurzprompt.
-  - Completion criteria: Modellprofile (Stil, maximale Wortzahl,
-    Negativ-Prompt) sind konfigurierbar und werden je gewähltem Modell
-    angewendet; Tests; Doku aktualisiert.
-  - Summary: Modellabhängiger Bildprompt-Stil statt fester
-    Refine-Kurzprompt-Regel.
 
 - `TASK-044` **Versionierte Modellwahl je Task mit Admin-API**
   - Uid: b7a9a9e0-2ded-4aea-ba9a-6176c48262e6.
@@ -1122,8 +1109,6 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
     dokumentiert das Format.
     3. Techdocs (Konfiguration, Szenenbilder, HTTP-API, Architektur) und die
     Interface-Kataloge sind aktualisiert; Tagesbericht geschrieben.
-    4. Der Livetest `TASK-041` ist an die neue Steuerung angepasst
-    (Owner-Freigabe nötig).
   - Summary: Abschluss der Bildsteuerung: Ende-zu-Ende-Test, Doku,
     `.gitignore` und Beispieldatei.
 

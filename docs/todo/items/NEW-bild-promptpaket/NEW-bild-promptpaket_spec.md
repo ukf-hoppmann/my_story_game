@@ -20,21 +20,30 @@ Anweisungen. Sie sind ein Teil des Prompt-Pakets, damit sie die vorhandene Verwa
    Sichtbarkeitsregeln wie `scene_image_prompt` (nur der jüngste Zug, frühere nur zur Konsistenz, keine
    Schrift/Namen im Bild). Das Wortlimit hängt die Application als letzten Systemprompt an.
 2. **Direktive `image_restrictions`** (`selectable = false`, `tasks = ["scene_image_prompt",
-   "scene_image_prompt_tags", "scene_image_prompt_compact"]`): verbindliche Einschränkungen. Startwert:
-   „Zeige ausschließlich eindeutig erwachsene Personen. Stelle keine Minderjährigen und keine
-   realen Personen dar.“ Der Admin ändert das im UI (z. B. „nur Personen über 30“).
-3. **Direktive `image_additions`** (gleiche Aufgaben): Zusatz-Prompt für jedes Bild. Startwert: „Es gibt
-   keine zusätzlichen Bildwünsche.“ (Der Text darf nicht leer sein; der Admin ersetzt ihn, z. B.
-   „Integriere einen Labrador.“)
+   "scene_image_prompt_tags", "scene_image_prompt_compact"]`): verbindliche Einschränkungen. Startwert
+   ist der **leere Text** (`text = ""`): ohne Eintrag des Admins gibt es keine Einschränkung. Der Admin
+   füllt sie im UI (z. B. „Zeige nur Personen über 30.“).
+3. **Direktive `image_additions`** (gleiche Aufgaben): Zusatz-Prompt für jedes Bild. Startwert ebenfalls
+   der **leere Text**; der Admin füllt ihn im UI (z. B. „Integriere einen Labrador.“).
 4. **Eintragstyp `image_style`** an Optionen: im TOML als optionales Feld `image_style = "…"` einer
    `[[categories.options]]`; Schlüssel des Eintrags `<category>/<option>`. Gelesen wird nur
-   `genre/<option>`. Startwerte (kurz, deutsch, ein bis zwei Sätze) für `dark_fantasy`
+   `genre/<option>`. Startwerte der Bildstile (kurz, deutsch, ein bis zwei Sätze) für `dark_fantasy`
    (düster, entsättigt, Nebel, Verfall, schwere Schatten), `fantasy` (leuchtend, märchenhaft,
    weiches Licht, reiche Farben), `science_fiction` (kühles Licht, technische Oberflächen,
    Neon und Chrom), `steam_punk` (Messing, Dampf, warmes Gaslicht, Zahnräder).
 
 ## Persistenz und Verwaltung
 
+- **Leere Direktiven.** Heute lehnen `PromptEntry` (`application/prompt_management/models.py`, Text darf
+  nicht leer sein), die Prüfung `entry_text <> ''` in `system_prompts` (Migration `007`), das Schema
+  `UpdatePromptTextRequestModel`/`PromptVersionModel` (`min_length=1`) und der Loader leere Texte ab. Neu
+  darf der Text einer **Direktive** leer sein („keine Wirkung“); Aufgaben, Optionen und `image_style`
+  bleiben nicht leer. Umsetzung: `PromptEntry` prüft nur für Nicht-Direktiven; Migration ersetzt die Prüfung
+  durch `entry_kind = 'directive' OR btrim(entry_text) <> ''` (Namen der bestehenden Prüfung im Schema
+  nachsehen); Schemas erlauben leeren Text bei `kind = directive`; der Loader akzeptiert `text = ""` bei
+  `[[directives]]`; `directives_for` und die Resolver lassen leere Direktiven aus. Folge: auch die
+  bestehenden Story-Direktiven lassen sich im UI leeren (und so abschalten); das ist gewollt und im Test und
+  in der Doku festgehalten.
 - `PromptEntryKind` bekommt `IMAGE_STYLE = "image_style"`. Migration (nächste freie Nummer) erweitert die
   Prüfung `entry_kind IN ('task','option','directive')` in `system_prompts` um `'image_style'`; die Prüfung
   `entry_text <> ''` bleibt, ein fehlender Stil ist ein **fehlender Eintrag**, kein leerer.
@@ -90,8 +99,9 @@ Story-Aufgaben, Optionstexte, Katalog, Frontend, Szenenbild-Ablauf (außer der A
 
 ## Tests (Test zuerst)
 
-Loader: neue Aufgabe/Direktiven/`image_style` ladbar; unbekanntes Option-Feld und leerer `image_style`
-abgelehnt. Seed und Reset für `image_style`. Admin-API: Liste enthält `image_style`, PUT legt für eine
+Loader: neue Aufgabe/Direktiven/`image_style` ladbar; leerer Direktiventext erlaubt, leerer Aufgaben-,
+Options- und Bildstiltext sowie unbekanntes Option-Feld abgelehnt. Leere Direktive: Seed, Edit auf leer und
+Reset funktionieren; Resolver liefert `None`, `compose_system_prompts` lässt sie aus. Seed und Reset für `image_style`. Admin-API: Liste enthält `image_style`, PUT legt für eine
 vorhandene Option an, Fehler für unbekannte Option, Verlauf. Lebenszyklus: Archivieren behält, Löschen
 entfernt den Stil. Resolver: Aufgabe je Stil, Direktiven, Genre-Stil vorhanden/fehlend.
 `compose_system_prompts`: Reihenfolge, Auslassen, Limit. Persistenztest für die erweiterte Prüfung.

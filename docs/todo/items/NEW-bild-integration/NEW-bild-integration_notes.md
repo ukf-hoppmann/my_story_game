@@ -4,14 +4,14 @@
 
 - Goal/Status: Spec geschrieben; wartet auf das Go des Owners.
 - Next step: Umsetzen in der Reihenfolge der Story-Spec.
-- Open:
-  - `TASK-040` und `TASK-041` Entscheidungen des Owners (2026-12-17)
+- Open: Keine.
 - Decided:
   - `*.local.toml` in `.gitignore`, Beispieldatei mit erfundenen Einträgen. (2026-12-17)
   - `TASK-041` anpassen nur nach Freigabe des Owners. (2026-12-17)
+  - `TASK-041` ist angepasst; Kriterium 4 dieses Tasks entfällt. (2026-12-17)
 - References: Story NEW-bild-steuerung (Notes und Spec), Spec dieses Tasks
 
-State confirmed after entry 2026-12-17 — Zuschnitt (c7432df540fd)
+State confirmed after entry 2026-12-17 — Rückmeldungen des Owners (70e7b7b980e1)
 
 ## 2026-12-17 — Zuschnitt
 
@@ -27,3 +27,17 @@ State confirmed after entry 2026-12-17 — Zuschnitt (c7432df540fd)
 ### Open
 
 - `TASK-040` und `TASK-041` Entscheidungen des Owners (2026-12-17)
+
+## 2026-12-17 — Rückmeldungen des Owners
+
+### Discussed
+
+- `TASK-041` angepasst und `TASK-040` abgelehnt.
+
+### Decided
+
+- `TASK-041` ist angepasst; Kriterium 4 dieses Tasks entfällt.
+
+### Open
+
+- Keine.

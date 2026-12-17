@@ -18,7 +18,7 @@ Code-Pfaden; der Ablauf ist für alle Modelle derselbe Composite.
 Nicht Teil: LLM-Auswahl der LoRAs (Task `NEW-bild-lora-llm`), Löschen von
 Katalogeinträgen (Task `NEW-bild-lebenszyklus`), Video- und LLM-Modelle, Auto-Erzeugung
 (`TASK-039`), WorldState im Bildprompt (`TASK-038`). `TASK-040` (Bildprompt-Stil je
-Modellprofil) wird von dieser Story inhaltlich abgedeckt.
+Modellprofil) wurde abgelehnt, weil diese Story ihn abdeckt.
 
 ## Reihenfolge
 

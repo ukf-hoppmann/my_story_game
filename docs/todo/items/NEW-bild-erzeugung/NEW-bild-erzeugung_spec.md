@@ -19,8 +19,11 @@ Bild gespeichert; der Hintergrundlauf ist damit selbsttragend und das Bild repro
   und den Plan bauen: `model = model.adapter_name`; `prompt_style = model.prompt_style`; je gewählter
   LoRA `PlannedLora(file, weight, trigger_words)` in Einstellungsreihenfolge; `refine` nur wenn
   `refine_enabled`, mit `PlannedRefine(model = refine_model.adapter_name, strength,
-  negative_prompt = refine_negative_prompt oder SceneImageDefaults.refine_negative_prompt)`;
-  `negative_prompt = Einstellung oder SceneImageDefaults.negative_prompt`. Schlägt eine Referenz
+  negative_prompt = refine_negative_prompt der Einstellung, falls das Refine-Modell Guidance > 0 hat)`;
+  `negative_prompt = Einstellung`, **nur wenn das Modell Negativ-Prompts annimmt**, d. h. `model.guidance`
+  ist gesetzt und größer als 0 (Modelle mit Guidance 0 ignorieren sie); sonst `None`. Dasselbe gilt für den
+  Refine-Prompt mit der Guidance des Refine-Modells. Nur im Fallback (kein Katalogeintrag) gelten die Werte
+  aus `SceneImageDefaults`. Schlägt eine Referenz
   fehl (Modell oder LoRA nicht mehr im Katalog, Art/Zuordnung ungültig): `SceneImageError(CONFIGURATION,
   "Die Bild-Einstellung passt nicht mehr zum Katalog.")` (kein Bild, kein Modal-Aufruf).
 - Seed, Breite, Höhe wie bisher. `SceneImageDefaults` verliert `min_refine_strength`/`max_refine_strength`
@@ -88,7 +91,7 @@ Katalog-Parser, Admin-API, Prompt-Paket (außer den vom Resolver gelieferten Typ
 
 ## Tests (Test zuerst)
 
-Planauflösung: Fallback; Einstellung mit LoRAs und Refine; Referenzfehler; Negativ-Prompt-Vorrang.
+Planauflösung: Fallback; Einstellung mit LoRAs und Refine; Referenzfehler; Negativ-Prompt nur bei Guidance über 0 (Modell mit Guidance 0 und mit unbekannter Guidance: `None`; Refine-Modell getrennt).
 Sequenz je Stil mit Doubles: SENTENCES ohne Refine (ein Prompt-Aufruf), SENTENCES mit Refine (Prompt, Kurzprompt),
 TAGS ohne/mit Refine (ein Prompt-Aufruf, kein Kurzprompt); Systemprompts enthalten Einschränkungen,
 Zusatz-Prompt, Genre-Stil in fester Reihenfolge; Trigger-Wörter (Reihenfolge, Doppelte, schon enthalten,

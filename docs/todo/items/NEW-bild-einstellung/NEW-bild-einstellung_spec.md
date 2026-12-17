@@ -23,7 +23,9 @@ aktive Version), wie `llm_task_settings`. Ohne Version gilt der Fallback (siehe 
 5. Refine: ist `refine_model_key` gesetzt, muss das Modell existieren und `"sdxl_refine"` in den
    `capabilities` haben. Ist `refine_enabled`, muss `refine_model_key` gesetzt sein.
    `refine_strength` in `MIN_REFINE_STRENGTH..MAX_REFINE_STRENGTH`.
-6. Negativ-Prompts: getrimmt, leer wird `None`, höchstens 2000 Zeichen.
+6. Negativ-Prompts: getrimmt, leer wird `None`, höchstens 2000 Zeichen. Sie werden auch dann gespeichert,
+   wenn das Modell sie nicht auswertet (Standard-Guidance nicht über 0), damit ein Modellwechsel sie nicht
+   verliert; ob sie wirken, entscheidet erst die Planauflösung (`NEW-bild-erzeugung`).
 Sensible LoRAs sind für den Admin zulässig; der Marker wird nur angezeigt.
 
 ## Operationen (`application/image_catalog/`, `apply` laut Operation Contract)

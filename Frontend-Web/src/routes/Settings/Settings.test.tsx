@@ -100,6 +100,68 @@ describe("Settings", () => {
     expect(screen.queryByRole("article", { name: "story_generation" })).not.toBeInTheDocument();
   });
 
+  it("shows the image directives with readable titles", async () => {
+    vi.spyOn(client, "listAdminPrompts").mockResolvedValue({
+      ...list,
+      entries: [
+        ...list.entries,
+        version({
+          version_id: "00000000-0000-0000-0000-000000000040",
+          kind: "directive",
+          key: "image_additions",
+          text: "",
+        }),
+      ],
+    });
+    renderSettings();
+
+    await userEvent.click(await screen.findByRole("tab", { name: "Direktiven" }));
+
+    const article = await screen.findByRole("article", { name: "image_additions" });
+    expect(within(article).getByText("Zusatz-Prompt für Bilder")).toBeInTheDocument();
+  });
+
+  it("edits an image style and creates one for a genre option that has none", async () => {
+    vi.spyOn(client, "listAdminPrompts").mockResolvedValue({
+      ...list,
+      entries: [
+        ...list.entries,
+        version({
+          version_id: "00000000-0000-0000-0000-000000000050",
+          kind: "option",
+          key: "genre/fantasy",
+          text: "Fantasy",
+        }),
+        version({
+          version_id: "00000000-0000-0000-0000-000000000051",
+          kind: "option",
+          key: "genre/noir",
+          text: "Noir",
+          is_custom: true,
+        }),
+        version({
+          version_id: "00000000-0000-0000-0000-000000000052",
+          kind: "image_style",
+          key: "genre/fantasy",
+          text: "Warmes Licht",
+        }),
+      ],
+    });
+    const save = vi
+      .spyOn(client, "savePromptText")
+      .mockResolvedValue(version({ kind: "image_style", key: "genre/noir", text: "Düster" }));
+    renderSettings();
+    await userEvent.click(await screen.findByRole("tab", { name: "Bildstil" }));
+
+    await screen.findByRole("article", { name: "genre/fantasy" });
+    await openEntry("Bildstil", "genre/noir");
+    expect(screen.getByRole("textbox")).toHaveValue("");
+    await userEvent.type(screen.getByRole("textbox"), "Düster");
+    await userEvent.click(entry("genre/noir").getByRole("button", { name: "Speichern" }));
+
+    expect(save).toHaveBeenCalledWith({ kind: "image_style", key: "genre/noir", text: "Düster" });
+  });
+
   it("lists the entries of a kind collapsed and marks edited ones", async () => {
     vi.spyOn(client, "listAdminPrompts").mockResolvedValue(list);
     renderSettings();
@@ -141,7 +203,9 @@ describe("Settings", () => {
       "Modelle",
       "Aufgaben",
       "Optionen",
+      "Bildstil",
       "Direktiven",
+      "Bilder",
       "Spiel",
       "Genre",
       "Ton & Stil",

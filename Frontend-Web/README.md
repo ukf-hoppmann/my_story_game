@@ -45,6 +45,15 @@ nginx unter `storygame.localhost`.
 
 Zusätzliche gemeinsam genutzte Bausteine sind `AppHeader` und `ErrorBanner`.
 
+## Einstellungen (nur Admins)
+
+Die Seite `/settings` hat Tabs für Modelle, Aufgaben, Optionen, Bildstil (je Genre), Direktiven,
+Bilder und Spiel. Der Tab „Bilder“ importiert den Bildkatalog (lokale TOML-Datei, nicht im
+Repository) und legt Bildmodell, LoRAs (bis zur Höchstzahl, mit Gewicht und Reihenfolge),
+Verfeinerung und Negativ-Prompts fest. Jedes Speichern ist eine neue Version mit Verlauf. Spieler
+lösen die Bilderzeugung nur aus und wählen nichts. Die Direktiven „Zusatz-Prompt für Bilder“ und
+„Einschränkungen für Bilder“ stehen im Tab „Direktiven“, der Bildstil je Genre im Tab „Bildstil“.
+
 ## Auth
 
 `/` (Landing) ist ohne Login erreichbar. Alle anderen Routen sind über die

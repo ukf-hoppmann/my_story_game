@@ -9,6 +9,8 @@ function image(id: string, turn: number, status: SceneImage["status"] = "ready")
     turn_sequence: turn,
     status,
     model: null,
+    prompt_style: "sentences",
+    loras: [],
     refine: false,
     refine_model: null,
     refine_strength: 0.35,

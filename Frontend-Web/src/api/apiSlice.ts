@@ -2,6 +2,11 @@ import { createApi, fakeBaseQuery } from "@reduxjs/toolkit/query/react";
 import {
   confirmRun,
   createSceneImage,
+  fetchImageCatalog,
+  fetchImageSetting,
+  fetchImageSettingHistory,
+  importImageCatalog,
+  saveImageSetting,
   fetchModelHistory,
   createPromptOption,
   fetchPromptHistory,
@@ -33,6 +38,12 @@ import {
 import { toQueryError, type QueryError } from "./queryError";
 import type {
   AdminModelOverview,
+  ImageCatalog,
+  ImageCatalogImportResult,
+  ImageSettingFields,
+  ImageSettingHistory,
+  ImageSettingResponse,
+  ImageSettingVersion,
   AdminModelSetting,
   AdminModelSettingList,
   AdminModelTask,
@@ -42,7 +53,6 @@ import type {
   AdminPromptVersionList,
   CreatePromptOptionRequest,
   ConfirmRunProposalRequest,
-  CreateSceneImageRequest,
   GameDocument,
   PlayTurnRequest,
   ProposeRunRequest,
@@ -75,7 +85,7 @@ import type {
 export const apiSlice = createApi({
   reducerPath: "api",
   baseQuery: fakeBaseQuery<QueryError>(),
-  tagTypes: ["Run", "SceneImage", "AdminPrompt", "AdminModel", "WorldTracking"],
+  tagTypes: ["Run", "SceneImage", "AdminPrompt", "AdminModel", "AdminImage", "WorldTracking"],
   endpoints: (builder) => ({
     listAdminPrompts: builder.query<AdminPromptList, void>({
       queryFn: async () => {
@@ -364,6 +374,56 @@ export const apiSlice = createApi({
         }
       },
     }),
+    imageCatalog: builder.query<ImageCatalog, void>({
+      queryFn: async () => {
+        try {
+          return { data: await fetchImageCatalog() };
+        } catch (error) {
+          return { error: toQueryError(error, "apiSlice.imageCatalog") };
+        }
+      },
+      providesTags: ["AdminImage"],
+    }),
+    importImageCatalog: builder.mutation<ImageCatalogImportResult, string>({
+      queryFn: async (toml) => {
+        try {
+          return { data: await importImageCatalog(toml) };
+        } catch (error) {
+          return { error: toQueryError(error, "apiSlice.importImageCatalog") };
+        }
+      },
+      invalidatesTags: ["AdminImage"],
+    }),
+    imageSetting: builder.query<ImageSettingResponse, void>({
+      queryFn: async () => {
+        try {
+          return { data: await fetchImageSetting() };
+        } catch (error) {
+          return { error: toQueryError(error, "apiSlice.imageSetting") };
+        }
+      },
+      providesTags: ["AdminImage"],
+    }),
+    saveImageSetting: builder.mutation<ImageSettingVersion, ImageSettingFields>({
+      queryFn: async (payload) => {
+        try {
+          return { data: await saveImageSetting(payload) };
+        } catch (error) {
+          return { error: toQueryError(error, "apiSlice.saveImageSetting") };
+        }
+      },
+      invalidatesTags: ["AdminImage"],
+    }),
+    imageSettingHistory: builder.query<ImageSettingHistory, void>({
+      queryFn: async () => {
+        try {
+          return { data: await fetchImageSettingHistory() };
+        } catch (error) {
+          return { error: toQueryError(error, "apiSlice.imageSettingHistory") };
+        }
+      },
+      providesTags: ["AdminImage"],
+    }),
     sceneImageCapabilities: builder.query<SceneImageCapabilities, void>({
       queryFn: async () => {
         try {
@@ -384,13 +444,10 @@ export const apiSlice = createApi({
       },
       providesTags: (_result, _error, runId) => [{ type: "SceneImage", id: runId }],
     }),
-    createSceneImage: builder.mutation<
-      SceneImage,
-      { runId: string; payload: CreateSceneImageRequest }
-    >({
-      queryFn: async ({ runId, payload }) => {
+    createSceneImage: builder.mutation<SceneImage, { runId: string }>({
+      queryFn: async ({ runId }) => {
         try {
-          return { data: await createSceneImage(runId, payload) };
+          return { data: await createSceneImage(runId) };
         } catch (error) {
           return { error: toQueryError(error, "apiSlice.createSceneImage") };
         }
@@ -410,6 +467,11 @@ export const {
   useSubmitTurnMutation,
   useReplayInputMutation,
   usePlayerInputQuery,
+  useImageCatalogQuery,
+  useImportImageCatalogMutation,
+  useImageSettingQuery,
+  useSaveImageSettingMutation,
+  useImageSettingHistoryQuery,
   useSceneImageCapabilitiesQuery,
   useListSceneImagesQuery,
   useCreateSceneImageMutation,

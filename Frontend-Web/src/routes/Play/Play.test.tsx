@@ -36,15 +36,6 @@ const RUN_ID = "11111111-1111-1111-1111-111111111111";
 
 const CAPABILITIES_DISABLED: SceneImageCapabilities = {
   enabled: false,
-  models: [],
-  refine_models: [],
-  model_listing_failed: false,
-  default_model: null,
-  default_refine: false,
-  default_refine_model: null,
-  default_refine_strength: null,
-  min_refine_strength: null,
-  max_refine_strength: null,
   turn_window: null,
 };
 

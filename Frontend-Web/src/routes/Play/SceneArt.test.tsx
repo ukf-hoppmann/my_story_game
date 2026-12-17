@@ -11,19 +11,7 @@ import { SceneArt } from "./SceneArt";
 
 const RUN_ID = "11111111-1111-1111-1111-111111111111";
 
-const ENABLED: SceneImageCapabilities = {
-  enabled: true,
-  models: [{ name: "z-image-turbo" }],
-  refine_models: [{ name: "juggernaut-xl-ragnarok" }],
-  model_listing_failed: false,
-  default_model: "z-image-turbo",
-  default_refine: false,
-  default_refine_model: "juggernaut-xl-ragnarok",
-  default_refine_strength: 0.35,
-  min_refine_strength: 0.1,
-  max_refine_strength: 0.8,
-  turn_window: 3,
-};
+const ENABLED: SceneImageCapabilities = { enabled: true, turn_window: 3 };
 
 function image(overrides: Partial<SceneImage> = {}): SceneImage {
   return {
@@ -32,6 +20,8 @@ function image(overrides: Partial<SceneImage> = {}): SceneImage {
     turn_sequence: 2,
     status: "ready",
     model: "z-image-turbo",
+    prompt_style: "sentences",
+    loras: [],
     refine: false,
     refine_model: null,
     refine_strength: 0.35,
@@ -94,7 +84,7 @@ describe("SceneArt", () => {
     expect(screen.queryByRole("button", { name: /Szenenbild erzeugen/ })).not.toBeInTheDocument();
   });
 
-  it("starts a generation with the server defaults when nothing was changed", async () => {
+  it("starts a generation without any choice from the player", async () => {
     vi.spyOn(client, "fetchSceneImageCapabilities").mockResolvedValue(ENABLED);
     vi.spyOn(client, "listSceneImages").mockResolvedValue({ images: [] });
     const create = vi
@@ -104,23 +94,10 @@ describe("SceneArt", () => {
 
     await userEvent.click(await screen.findByRole("button", { name: /Szenenbild erzeugen/ }));
 
-    expect(create).toHaveBeenCalledWith(RUN_ID, {});
-  });
-
-  it("sends the refine choice and strength when the player sets them", async () => {
-    vi.spyOn(client, "fetchSceneImageCapabilities").mockResolvedValue(ENABLED);
-    vi.spyOn(client, "listSceneImages").mockResolvedValue({ images: [] });
-    const create = vi
-      .spyOn(client, "createSceneImage")
-      .mockResolvedValue(image({ status: "pending" }));
-    renderArt();
-    await screen.findByRole("button", { name: /Szenenbild erzeugen/ });
-
-    await userEvent.click(screen.getByText("Bildoptionen"));
-    await userEvent.click(screen.getByLabelText("Mit Verfeinerung"));
-    await userEvent.click(screen.getByRole("button", { name: /Szenenbild erzeugen/ }));
-
-    expect(create).toHaveBeenCalledWith(RUN_ID, { refine: true });
+    expect(create).toHaveBeenCalledWith(RUN_ID);
+    expect(screen.queryByText("Bildoptionen")).not.toBeInTheDocument();
+    expect(screen.queryByLabelText("Mit Verfeinerung")).not.toBeInTheDocument();
+    expect(screen.queryByLabelText("Bildmodell")).not.toBeInTheDocument();
   });
 
   it("disables the button and says so while an image is pending", async () => {
@@ -179,13 +156,13 @@ describe("SceneArt", () => {
     vi.spyOn(client, "fetchSceneImageCapabilities").mockResolvedValue(ENABLED);
     vi.spyOn(client, "listSceneImages").mockResolvedValue({ images: [] });
     vi.spyOn(client, "createSceneImage").mockRejectedValue(
-      new ApiError(422, { error: "scene_image_invalid_options", detail: "Stärke ungültig." }),
+      new ApiError(422, { error: "scene_image_configuration", detail: "Bild-Einstellung ungültig." }),
     );
     renderArt();
 
     await userEvent.click(await screen.findByRole("button", { name: /Szenenbild erzeugen/ }));
 
-    expect(await screen.findByText(/Stärke ungültig\./)).toBeInTheDocument();
+    expect(await screen.findByText(/Bild-Einstellung ungültig\./)).toBeInTheDocument();
   });
   it("opens the image enlarged on click, with the collapsed prompt details, and closes it again", async () => {
     vi.spyOn(client, "fetchSceneImageCapabilities").mockResolvedValue(ENABLED);

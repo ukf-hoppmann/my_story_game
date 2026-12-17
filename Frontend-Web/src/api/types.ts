@@ -308,6 +308,13 @@ export interface TurnResult {
   summary_failure_message: string | null;
 }
 
+export type ImagePromptStyle = "tags" | "sentences";
+
+export interface SceneImageLora {
+  file: string;
+  weight: number;
+}
+
 export type SceneImageStatus = "pending" | "ready" | "failed";
 
 export interface SceneImage {
@@ -316,6 +323,8 @@ export interface SceneImage {
   turn_sequence: number;
   status: SceneImageStatus;
   model: string | null;
+  prompt_style: ImagePromptStyle;
+  loras: SceneImageLora[];
   refine: boolean;
   refine_model: string | null;
   refine_strength: number;
@@ -333,29 +342,9 @@ export interface SceneImageList {
   images: SceneImage[];
 }
 
-export interface ImageModel {
-  name: string;
-}
-
 export interface SceneImageCapabilities {
   enabled: boolean;
-  models: ImageModel[];
-  refine_models: ImageModel[];
-  model_listing_failed: boolean;
-  default_model: string | null;
-  default_refine: boolean;
-  default_refine_model: string | null;
-  default_refine_strength: number | null;
-  min_refine_strength: number | null;
-  max_refine_strength: number | null;
   turn_window: number | null;
-}
-
-/** Every field is optional: an omitted one uses the server default. */
-export interface CreateSceneImageRequest {
-  model?: string;
-  refine?: boolean;
-  refine_strength?: number;
 }
 
 export interface ApiErrorBody {
@@ -364,7 +353,7 @@ export interface ApiErrorBody {
   [key: string]: unknown;
 }
 
-export type AdminPromptKind = "task" | "option" | "directive";
+export type AdminPromptKind = "task" | "option" | "directive" | "image_style";
 export type AdminPromptSource = "toml_seed" | "ui" | "toml_reset";
 
 /** One stored version of a system-prompt entry (admin settings). */
@@ -498,4 +487,78 @@ export interface WorldTrackingSetting {
 /** What every player may see of the switch. */
 export interface WorldTrackingStatus {
   enabled: boolean;
+}
+
+/** Admin image catalog and setting (`/api/v1/admin/image/...`). */
+export interface ImageCatalogModel {
+  key: string;
+  name: string;
+  adapter_name: string;
+  prompt_style: ImagePromptStyle;
+  lora_kind: string | null;
+  steps: number | null;
+  guidance: number | null;
+  capabilities: string[];
+}
+
+export interface ImageCatalogLora {
+  file: string;
+  label: string;
+  group: string;
+  kind: string;
+  strength: number;
+  min_strength: number | null;
+  max_strength: number | null;
+  trigger_words: string[];
+  sensitive: boolean;
+  model_keys: string[];
+  description: string;
+  assistant_notes: string;
+  source_name: string | null;
+}
+
+export interface ImageCatalog {
+  models: ImageCatalogModel[];
+  loras: ImageCatalogLora[];
+}
+
+export interface ImageCatalogSkippedEntry {
+  kind: "model" | "lora";
+  key: string;
+  reason: string;
+}
+
+export interface ImageCatalogImportResult {
+  models_added: number;
+  models_updated: number;
+  loras_added: number;
+  loras_updated: number;
+  skipped: ImageCatalogSkippedEntry[];
+}
+
+export interface ImageSettingFields {
+  model_key: string;
+  loras: SceneImageLora[];
+  max_loras: number;
+  refine_enabled: boolean;
+  refine_model_key: string | null;
+  refine_strength: number;
+  negative_prompt: string | null;
+  refine_negative_prompt: string | null;
+}
+
+export interface ImageSettingVersion extends ImageSettingFields {
+  version_id: string;
+  created_at: string;
+  created_by: string | null;
+  is_active: boolean;
+}
+
+/** `setting` is null until an admin saved one; the configured defaults apply then. */
+export interface ImageSettingResponse {
+  setting: ImageSettingVersion | null;
+}
+
+export interface ImageSettingHistory {
+  versions: ImageSettingVersion[];
 }

@@ -19,6 +19,7 @@ import { Tabs } from "../../components/Tabs/Tabs";
 import { CloseIcon, PlusIcon } from "../../icons";
 import { formatOptionLabel } from "../../utils/formatOptionLabel";
 import { GameSettings } from "./GameSettings";
+import { ImageSettings } from "./ImageSettings";
 import { ModelSettings } from "./ModelSettings";
 import { NewOptionForm } from "./NewOptionForm";
 import "./Settings.css";
@@ -146,7 +147,7 @@ function PromptEntry({ version }: { version: AdminPromptVersion }) {
 
   return (
     <Accordion
-      title={optionId ?? version.key}
+      title={optionId ?? t(`settings.entry.${version.key}`, { defaultValue: version.key })}
       ariaLabel={version.key}
       actions={isOption ? optionAction : undefined}
       badges={
@@ -404,12 +405,36 @@ function Trash() {
   );
 }
 
+/** The entries of one kind. For `image_style` every genre option gets a row,
+ *  also one an admin added in the UI that has no style yet (empty text, saved
+ *  with the first edit). */
+function entriesOfKind(all: AdminPromptVersion[], kind: AdminPromptKind): AdminPromptVersion[] {
+  const own = all.filter((entry) => entry.kind === kind);
+  if (kind !== "image_style") {
+    return own;
+  }
+  const styled = new Set(own.map((entry) => entry.key));
+  const missing = all
+    .filter((entry) => entry.kind === "option" && categoryOf(entry) === "genre" && !styled.has(entry.key))
+    .map<AdminPromptVersion>((option) => ({
+      ...option,
+      version_id: `new:${option.key}`,
+      kind: "image_style",
+      text: "",
+      is_default: false,
+      is_modified: false,
+      is_custom: false,
+      task_ids: [],
+    }));
+  return [...own, ...missing];
+}
+
 /** The prompts of one kind, each collapsed into an accordion. */
 function PromptTab({ kind }: { kind: AdminPromptKind }) {
   const { t } = useTranslation();
   const { data, isLoading, error } = useListAdminPromptsQuery();
   const [reset, resetState] = useResetPromptsMutation();
-  const entries = data?.entries.filter((entry) => entry.kind === kind) ?? [];
+  const entries = entriesOfKind(data?.entries ?? [], kind);
   const customCount = entries.filter((entry) => entry.is_custom).length;
 
   return (
@@ -438,9 +463,9 @@ function PromptTab({ kind }: { kind: AdminPromptKind }) {
   );
 }
 
-type SettingsTab = "game" | "models" | AdminPromptKind;
+type SettingsTab = "game" | "models" | "images" | AdminPromptKind;
 
-const TAB_ORDER: SettingsTab[] = ["models", "task", "option", "directive", "game"];
+const TAB_ORDER: SettingsTab[] = ["models", "task", "option", "image_style", "directive", "images", "game"];
 
 /**
  * Admin-only settings (reached through `RequireAdmin`), split into tabs:
@@ -468,6 +493,8 @@ export function Settings() {
           <GameSettings />
         ) : tab === "models" ? (
           <ModelSettings />
+        ) : tab === "images" ? (
+          <ImageSettings />
         ) : (
           <PromptTab kind={tab} />
         )}

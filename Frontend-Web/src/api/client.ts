@@ -10,9 +10,14 @@ import type {
   CreatePromptOptionRequest,
   ApiErrorBody,
   ConfirmRunProposalRequest,
-  CreateSceneImageRequest,
   GameDocument,
   GameState,
+  ImageCatalog,
+  ImageCatalogImportResult,
+  ImageSettingFields,
+  ImageSettingHistory,
+  ImageSettingResponse,
+  ImageSettingVersion,
   PlayerInput,
   ReplayInputRequest,
   PlayTurnRequest,
@@ -192,14 +197,8 @@ export async function listSceneImages(runId: string): Promise<SceneImageList> {
 }
 
 /** Starts a generation; answers 202 at once with the still-pending image. */
-export async function createSceneImage(
-  runId: string,
-  payload: CreateSceneImageRequest,
-): Promise<SceneImage> {
-  return request(`/api/v1/runs/${runId}/scene-images`, {
-    method: "POST",
-    body: JSON.stringify(payload),
-  });
+export async function createSceneImage(runId: string): Promise<SceneImage> {
+  return request(`/api/v1/runs/${runId}/scene-images`, { method: "POST" });
 }
 
 /** The image bytes need the auth header, so an `<img src>` cannot load them
@@ -327,6 +326,35 @@ export async function resetPrompts(
  *  selectable for each. */
 export async function listAdminModels(): Promise<AdminModelOverview> {
   return request("/api/v1/admin/models");
+}
+
+/** Admin only: the imported image models and LoRAs. */
+export async function fetchImageCatalog(): Promise<ImageCatalog> {
+  return request("/api/v1/admin/image/catalog");
+}
+
+/** Admin only: imports the text of a catalog TOML file (repeatable, missing entries stay). */
+export async function importImageCatalog(toml: string): Promise<ImageCatalogImportResult> {
+  return request("/api/v1/admin/image/catalog/import", {
+    method: "POST",
+    body: JSON.stringify({ toml }),
+  });
+}
+
+export async function fetchImageSetting(): Promise<ImageSettingResponse> {
+  return request("/api/v1/admin/image/setting");
+}
+
+/** Saves a new active version of the image setting. */
+export async function saveImageSetting(payload: ImageSettingFields): Promise<ImageSettingVersion> {
+  return request("/api/v1/admin/image/setting", {
+    method: "PUT",
+    body: JSON.stringify(payload),
+  });
+}
+
+export async function fetchImageSettingHistory(): Promise<ImageSettingHistory> {
+  return request("/api/v1/admin/image/setting/history");
 }
 
 /** Whether world extraction runs, with who last changed it (admin only). */

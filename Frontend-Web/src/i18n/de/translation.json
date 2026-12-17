@@ -149,11 +149,6 @@
       "failedFallback": "Das Szenenbild konnte nicht erzeugt werden.",
       "createError": "Das Erzeugen des Szenenbilds konnte nicht gestartet werden.",
       "loadError": "Das Bild konnte nicht geladen werden.",
-      "options": "Bildoptionen",
-      "model": "Bildmodell",
-      "refine": "Mit Verfeinerung",
-      "refineStrength": "Stärke der Verfeinerung: {{value}}",
-      "modelListingFailed": "Die Modellliste ist gerade nicht erreichbar; es gelten die Standardwerte.",
       "enlarge": "Szenenbild vergrößern",
       "close": "Schließen",
       "debug": {
@@ -398,7 +393,8 @@
     "kind": {
       "task": "Aufgaben",
       "option": "Optionen",
-      "directive": "Direktiven"
+      "directive": "Direktiven",
+      "image_style": "Bildstil je Genre"
     },
     "modified": "Geändert",
     "defaultOption": "Standard",
@@ -411,7 +407,9 @@
       "task": "Aufgaben",
       "option": "Optionen",
       "directive": "Direktiven",
-      "game": "Spiel"
+      "game": "Spiel",
+      "image_style": "Bildstil",
+      "images": "Bilder"
     },
     "newOption": {
       "add": "Neue Option",
@@ -496,6 +494,68 @@
       "changed": "Zuletzt geändert am {{at}} von {{by}}",
       "loading": "Lade die Spiel-Einstellungen …",
       "loadError": "Die Spiel-Einstellungen konnten nicht geladen werden."
+    },
+    "entry": {
+      "image_additions": "Zusatz-Prompt für Bilder",
+      "image_restrictions": "Einschränkungen für Bilder",
+      "scene_image_prompt_tags": "Bildprompt als Stichwortliste (SDXL)"
+    },
+    "images": {
+      "heading": "Bilder",
+      "intro": "Hier legst du fest, mit welchem Modell, welchen LoRAs und welcher Verfeinerung Szenenbilder entstehen. Spieler wählen nichts.",
+      "loading": "Bild-Einstellungen werden geladen …",
+      "loadError": "Die Bild-Einstellungen konnten nicht geladen werden.",
+      "emptyCatalog": "Der Katalog ist leer. Lade zuerst eine Katalogdatei hoch.",
+      "historyLine": "{{model}}, {{count}} LoRA(s)",
+      "promptStyle": {
+        "tags": "Stichworte",
+        "sentences": "Sätze"
+      },
+      "catalog": {
+        "title": "Katalog",
+        "summary": "{{models}} Modelle und {{loras}} LoRAs im Katalog.",
+        "file": "Katalogdatei (.toml) hochladen",
+        "importError": "Der Katalog konnte nicht importiert werden.",
+        "result": "Import: Modelle {{modelsAdded}} neu, {{modelsUpdated}} aktualisiert; LoRAs {{lorasAdded}} neu, {{lorasUpdated}} aktualisiert.",
+        "skipped": "Übersprungen ({{kind}} {{key}}): {{reason}}",
+        "kind": {
+          "model": "Modell",
+          "lora": "LoRA"
+        }
+      },
+      "setting": {
+        "title": "Einstellung",
+        "active": "Aktive Version vom {{time}} ({{author}}).",
+        "fallback": "Noch nichts gespeichert: Es gelten die Werte aus der Konfiguration."
+      },
+      "model": {
+        "label": "Bildmodell",
+        "dropLoras": "Nicht kompatible LoRAs werden entfernt. Fortfahren?"
+      },
+      "loras": {
+        "title": "LoRAs",
+        "count": "{{count}} von {{max}}",
+        "max": "Höchstzahl LoRAs",
+        "none": "Für dieses Modell gibt es keine passenden LoRAs.",
+        "noGroup": "Ohne Gruppe",
+        "sensitive": "Sensibel",
+        "triggers": "Trigger-Wörter: {{words}}",
+        "selected": "Ausgewählte LoRAs",
+        "weight": "Gewicht {{label}}",
+        "up": "{{label}} nach oben",
+        "down": "{{label}} nach unten"
+      },
+      "refine": {
+        "title": "Verfeinerung",
+        "enabled": "Bild verfeinern",
+        "model": "Verfeinerungsmodell",
+        "strength": "Stärke (0,1 bis 0,8)"
+      },
+      "negative": {
+        "main": "Negativ-Prompt",
+        "refine": "Negativ-Prompt der Verfeinerung",
+        "unsupported": "Dieses Modell wertet keinen Negativ-Prompt aus."
+      }
     }
   }
 }

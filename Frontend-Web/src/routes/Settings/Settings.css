@@ -272,3 +272,33 @@
   font-weight: 600;
   cursor: pointer;
 }
+
+.settings-lora {
+  margin: 4px 0 8px;
+}
+
+.settings-lora p {
+  margin: 2px 0 0 24px;
+}
+
+.settings-lora-selection {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 8px 0 0;
+  padding-left: 20px;
+}
+
+.settings-lora-selection li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.settings-lora-selection li span {
+  flex: 1;
+}
+
+.settings-lora-selection input {
+  width: 80px;
+}

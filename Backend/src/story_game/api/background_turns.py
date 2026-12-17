@@ -14,6 +14,8 @@ from concurrent.futures import Future, ThreadPoolExecutor
 from dataclasses import dataclass
 from threading import Lock
 
+import structlog
+
 from story_game.application.contracts import Success
 from story_game.application.execute_story_turn import ExecuteStoryTurn
 from story_game.application.play_story_turn import PlayStoryTurnRequest
@@ -59,6 +61,14 @@ class BackgroundTurnRunner:
         self._pool.shutdown(wait=wait)
 
     def _run(self, request: PlayStoryTurnRequest) -> None:
+        # Every log line of this worker thread (LLM calls, rejected proposals,
+        # ...) carries the ids, so one turn can be followed through the log.
+        with structlog.contextvars.bound_contextvars(
+            run_id=str(request.run_id), input_id=str(request.input_id)
+        ):
+            self._run_bound(request)
+
+    def _run_bound(self, request: PlayStoryTurnRequest) -> None:
         try:
             outcome = self._execute.apply(request)
         except Exception:

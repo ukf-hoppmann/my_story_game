@@ -178,6 +178,26 @@ Gib ausschließlich den Prompt aus, ohne Einleitung, Überschrift oder Anführun
 """
 
 [[tasks]]
+id = "scene_image_prompt_tags"
+text = """
+Schreibe einen Prompt für ein Bildgenerierungsmodell, der die zuletzt erzählte
+Szene als einzelnes Standbild zeigt. Du bekommst die letzten Züge der Geschichte
+(Spielereingabe und Erzählung) und die Sprache der Geschichte.
+
+Beschreibe ausschließlich, was im jüngsten Zug sichtbar ist. Frühere Züge dienen
+nur dazu, Figuren und Ort konsistent zu beschreiben. Erfinde keine Details, die
+der Text widerspricht, zeige keine Handlung als Ablauf, sondern den einen
+eingefrorenen Moment, und verwende keine Schrift im Bild und keine Namen als
+Beschriftung; beschreibe Figuren über ihr Aussehen.
+
+Schreibe den Prompt immer auf Englisch, unabhängig von der Sprache der
+Geschichte, als kurze, durch Kommas getrennte Bildbegriffe, keine ganzen Sätze:
+zuerst Hauptmotiv und Figuren mit prägnantem Aussehen, dann Ort, Licht und
+Stimmung, zuletzt Kamerasicht und Stil. Gib ausschließlich den Prompt aus, ohne
+Einleitung, Überschrift oder Anführungszeichen.
+"""
+
+[[tasks]]
 id = "scene_image_prompt_compact"
 text = """
 Kürze einen ausführlichen Bildprompt für ein Bildmodell mit sehr kurzem
@@ -201,6 +221,7 @@ Der Ton ist von Bedrohung, Verfall und moralischer Ambivalenz geprägt; jede
 Handlung soll spürbare Konsequenzen haben. Konflikte kreisen um Überleben,
 Verderbnis, Schuld und Entscheidungen ohne eindeutig richtige Lösung.
 """
+image_style = "Düster und entsättigt: Nebel, Verfall, schwere Schatten, gedämpfte Farben und ein Gefühl von Bedrohung."
 
 [[categories.options]]
 id = "fantasy"
@@ -211,6 +232,7 @@ unerwartete Formen von Magie oder den verantwortungsvollen Umgang mit Wundern
 und Macht. Vermeide austauschbare High-Fantasy-Motive wie Brunnen, Runen oder
 verborgene Bibliotheken oder versieh sie mit einem klar eigenständigen Dreh.
 """
+image_style = "Leuchtend und märchenhaft: weiches Licht, reiche Farben und eine staunenswerte, lebendige Welt."
 
 [[categories.options]]
 id = "science_fiction"
@@ -221,6 +243,7 @@ technische Probleme, widersprüchliche Daten, Systemfehler oder die Grenzen
 menschlicher Kontrolle vorangetrieben und verlangen nachvollziehbare
 Problemlösungen.
 """
+image_style = "Kühles Licht und technische Oberflächen: Neon, Chrom, Hologramme und saubere, futuristische Formen."
 
 [[categories.options]]
 id = "steam_punk"
@@ -231,6 +254,7 @@ Machtgefällen zwischen Fabrikbesitzern, Arbeitern und Aufständischen; im
 Zentrum stehen Kontrolle über Ressourcen, Technik und gesellschaftliche
 Ordnung.
 """
+image_style = "Messing, Dampf und warmes Gaslicht: Zahnräder, Nieten, Rauch und viktorianische Industriearchitektur."
 
 [[categories]]
 id = "tone"
@@ -449,3 +473,15 @@ unterschiedliche Konflikte und Auflösungen ab, etwa Verhandlung, Verfolgung,
 Konfrontation, moralisches Dilemma, Ressourcenentscheidung, technische
 Reparatur oder gesellschaftliche Eskalation.
 """
+
+[[directives]]
+id = "image_restrictions"
+selectable = false
+tasks = ["scene_image_prompt", "scene_image_prompt_tags", "scene_image_prompt_compact"]
+text = ""
+
+[[directives]]
+id = "image_additions"
+selectable = false
+tasks = ["scene_image_prompt", "scene_image_prompt_tags", "scene_image_prompt_compact"]
+text = ""

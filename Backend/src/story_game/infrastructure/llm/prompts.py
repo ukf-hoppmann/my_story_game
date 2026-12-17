@@ -24,6 +24,7 @@ _TASK_IDS = {
     "story_generation",
     "story_summary",
     "scene_image_prompt",
+    "scene_image_prompt_tags",
     "scene_image_prompt_compact",
     "worldstate_initialization",
     "worldstate_extraction",
@@ -126,7 +127,7 @@ def _tasks(raw: Any, path: Path) -> list[PromptTask]:
         raise _invalid(
             path,
             "tasks müssen genau story_initialization, story_generation, story_summary, "
-            "scene_image_prompt, scene_image_prompt_compact, "
+            "scene_image_prompt, scene_image_prompt_tags, scene_image_prompt_compact, "
             "worldstate_initialization und worldstate_extraction enthalten",
         )
     return values
@@ -156,9 +157,15 @@ def _options(raw: Any, parent_label: str, path: Path) -> list[PromptOption]:
     seen: set[str] = set()
     for index, entry in enumerate(entries):
         label = f"{parent_label}.options[{index}]"
-        _keys(entry, {"id", "description"}, label, path)
+        _keys(entry, {"id", "description", "image_style"}, label, path, optional={"image_style"})
         option_id = _unique_id(_text(entry, "id", label, path), seen, label, path)
-        values.append(PromptOption(option_id, _text(entry, "description", label, path)))
+        values.append(
+            PromptOption(
+                option_id,
+                _text(entry, "description", label, path),
+                _text(entry, "image_style", label, path) if "image_style" in entry else None,
+            )
+        )
     if not values:
         raise _invalid(path, f"{parent_label}.options darf nicht leer sein")
     return values
@@ -178,7 +185,10 @@ def _directives(raw: Any, known_task_ids: set[str], path: Path) -> list[PromptDi
         directive_tasks = _task_id_array(entry["tasks"], known_task_ids, label, path)
         values.append(
             PromptDirective(
-                directive_id, _text(entry, "text", label, path), selectable, directive_tasks
+                directive_id,
+                _text(entry, "text", label, path, allow_empty=True),
+                selectable,
+                directive_tasks,
             )
         )
     return values
@@ -222,18 +232,26 @@ def _table(raw: Any, label: str, path: Path) -> dict[str, Any]:
     return raw
 
 
-def _keys(document: dict[str, Any], expected: set[str], label: str, path: Path) -> None:
+def _keys(
+    document: dict[str, Any],
+    expected: set[str],
+    label: str,
+    path: Path,
+    optional: set[str] = frozenset(),
+) -> None:
     unknown = set(document) - expected
-    missing = expected - set(document)
+    missing = expected - set(document) - optional
     if unknown:
         raise _invalid(path, f"{label} enthält unbekannte Felder: {sorted(unknown)}")
     if missing:
         raise _invalid(path, f"{label} fehlen Felder: {sorted(missing)}")
 
 
-def _text(document: dict[str, Any], key: str, label: str, path: Path) -> str:
+def _text(
+    document: dict[str, Any], key: str, label: str, path: Path, *, allow_empty: bool = False
+) -> str:
     value = document.get(key)
-    if not isinstance(value, str) or not value.strip():
+    if not isinstance(value, str) or not (allow_empty or value.strip()):
         raise _invalid(path, f"{label}.{key} muss nichtleerer Text sein")
     return value.strip()
 

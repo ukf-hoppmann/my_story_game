@@ -15,6 +15,8 @@ class PromptEntryKind(StrEnum):
     TASK = "task"
     OPTION = "option"
     DIRECTIVE = "directive"
+    IMAGE_STYLE = "image_style"
+    """Scene-image style of an option, keyed like the option (``genre/<option>``)."""
 
 
 class PromptVersionSource(StrEnum):
@@ -38,7 +40,7 @@ class PromptEntryRef:
     """Addresses one entry inside a package.
 
     ``key`` is the TOML id for a task or directive and ``<category>/<option>``
-    for an option.
+    for an option or its image style.
     """
 
     kind: PromptEntryKind
@@ -64,7 +66,7 @@ class PromptEntry:
     def __post_init__(self) -> None:
         if not self.key.strip():
             raise ValueError("Der Schlüssel eines Prompt-Eintrags darf nicht leer sein")
-        if not self.text.strip():
+        if self.kind is not PromptEntryKind.DIRECTIVE and not self.text.strip():
             raise ValueError("Der Text eines Prompt-Eintrags darf nicht leer sein")
         if self.position < 0:
             raise ValueError("Die Position eines Prompt-Eintrags darf nicht negativ sein")

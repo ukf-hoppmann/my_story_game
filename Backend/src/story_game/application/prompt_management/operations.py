@@ -63,8 +63,8 @@ def _source_unavailable(error: PromptPackageError) -> Failure[PromptManagementEr
     )
 
 
-def _valid_text(text: str) -> bool:
-    return bool(text) and len(text) <= MAX_PROMPT_TEXT_LENGTH
+def _valid_text(text: str, *, allow_empty: bool = False) -> bool:
+    return (bool(text) or allow_empty) and len(text) <= MAX_PROMPT_TEXT_LENGTH
 
 
 def _invalid_text() -> Failure[PromptManagementError]:
@@ -113,8 +113,11 @@ class SeedPromptPackagesResult:
 class SeedPromptPackages:
     """Import every shipped package that the store does not know yet.
 
-    Only a package without any stored version is imported, so a restart never
-    overwrites edits; getting the original back again is an explicit reset.
+    A package without any stored version is imported completely. For a known
+    package only the shipped entries the store lacks are added (for example
+    tasks introduced by a later release); stored entries are never touched, so
+    a restart never overwrites edits. Getting the original back again is an
+    explicit reset.
     """
 
     def __init__(
@@ -137,13 +140,23 @@ class SeedPromptPackages:
         seeded: list[PromptPackageReference] = []
         try:
             for reference in self._source.references():
-                if self._reader.list_active(reference.package_id, reference.package_version):
-                    continue
                 package = self._source.load(reference.package_id, reference.package_version)
+                shipped = flatten_package(package)
+                active = self._reader.list_active(reference.package_id, reference.package_version)
+                if active:
+                    known = {version.entry.ref for version in active} | {
+                        version.entry.ref
+                        for version in self._reader.list_archived(
+                            reference.package_id, reference.package_version
+                        )
+                    }
+                    shipped = tuple(entry for entry in shipped if entry.ref not in known)
+                    if not shipped:
+                        continue
                 self._writer.append_versions(
                     _new_versions(
                         reference,
-                        flatten_package(package),
+                        shipped,
                         PromptVersionSource.TOML_SEED,
                         None,
                         self._new_id,
@@ -240,20 +253,15 @@ class UpdatePromptText:
         self, request: UpdatePromptTextRequest
     ) -> OperationResult[PromptVersion, PromptManagementError]:
         text = request.text.strip()
-        if not _valid_text(text):
+        if not _valid_text(text, allow_empty=request.kind is PromptEntryKind.DIRECTIVE):
             return _invalid_text()
         reference = PromptPackageReference(request.package_id, request.package_version)
         try:
-            current = next(
-                (
-                    version
-                    for version in self._reader.list_active(
-                        request.package_id, request.package_version
-                    )
-                    if version.entry.ref == PromptEntryRef(request.kind, request.key)
-                ),
-                None,
-            )
+            active = self._reader.list_active(request.package_id, request.package_version)
+            target = PromptEntryRef(request.kind, request.key)
+            current = next((version for version in active if version.entry.ref == target), None)
+            if current is None and request.kind is PromptEntryKind.IMAGE_STYLE:
+                return self._create_image_style(reference, request, text, active)
             if current is None:
                 return _not_found("Der Prompt-Eintrag")
             if current.entry.text == text:
@@ -270,6 +278,34 @@ class UpdatePromptText:
             )
         except PromptStoreError:
             return _store_unavailable()
+        return Success(created[0])
+
+
+    def _create_image_style(
+        self,
+        reference: PromptPackageReference,
+        request: UpdatePromptTextRequest,
+        text: str,
+        active: tuple[PromptVersion, ...],
+    ) -> OperationResult[PromptVersion, PromptManagementError]:
+        """An option without a shipped style gets its first one from the editor."""
+        option = PromptEntryRef(PromptEntryKind.OPTION, request.key)
+        if not any(version.entry.ref == option for version in active):
+            return _not_found("Die Option des Bildstils")
+        position = 1 + max(
+            (v.entry.position for v in active if v.entry.kind is PromptEntryKind.IMAGE_STYLE),
+            default=-1,
+        )
+        created = self._writer.append_versions(
+            _new_versions(
+                reference,
+                (PromptEntry(PromptEntryKind.IMAGE_STYLE, request.key, text, position),),
+                PromptVersionSource.UI,
+                request.editor,
+                self._new_id,
+                self._clock(),
+            )
+        )
         return Success(created[0])
 
 
@@ -671,6 +707,19 @@ class PurgePromptOption:
                 return _not_found("Die Option im Papierkorb")
             self._writer.purge_entry(
                 request.package_id, request.package_version, reference.kind, reference.key
+            )
+            # The style belongs to the option: it goes away with it.
+            self._writer.deactivate_entry(
+                request.package_id,
+                request.package_version,
+                PromptEntryKind.IMAGE_STYLE,
+                reference.key,
+            )
+            self._writer.purge_entry(
+                request.package_id,
+                request.package_version,
+                PromptEntryKind.IMAGE_STYLE,
+                reference.key,
             )
         except PromptStoreError:
             return _store_unavailable()

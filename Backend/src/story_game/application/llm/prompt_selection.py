@@ -4,10 +4,11 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
+from story_game.application.image_catalog import PromptStyle
 from story_game.domain import GameConfiguration
 
 from .ports import PromptPackageCatalog
-from .prompts import PromptDirective, PromptOption, PromptTask
+from .prompts import PromptDirective, PromptOption, PromptPackageError, PromptTask
 
 
 @dataclass(frozen=True, slots=True)
@@ -110,14 +111,52 @@ class SummaryPromptSelectionResolver:
         return self.catalog.load(package_id, package_version).task("story_summary")
 
 
+STYLE_TASK_IDS = {
+    PromptStyle.SENTENCES: "scene_image_prompt",
+    PromptStyle.TAGS: "scene_image_prompt_tags",
+}
+_RESTRICTIONS_DIRECTIVE = "image_restrictions"
+_ADDITIONS_DIRECTIVE = "image_additions"
+_GENRE_CATEGORY = "genre"
+
+
+@dataclass(frozen=True, slots=True)
+class SceneImagePromptSelection:
+    """The task of an image-prompt writer plus the admin's directives.
+
+    ``None`` means the directive is empty (no effect) or not present.
+    """
+
+    task: PromptTask
+    restrictions: str | None
+    additions: str | None
+
+
+def _image_selection(package, task_id: str) -> SceneImagePromptSelection:
+    task = package.task(task_id)
+    texts = {directive.id: directive.text.strip() for directive in package.directives_for(task_id)}
+    return SceneImagePromptSelection(
+        task=task,
+        restrictions=texts.get(_RESTRICTIONS_DIRECTIVE) or None,
+        additions=texts.get(_ADDITIONS_DIRECTIVE) or None,
+    )
+
+
 class SceneImagePromptResolver:
-    """Resolve the instructions for the detailed scene-image prompt."""
+    """Resolve the instructions for the detailed scene-image prompt of a prompt style."""
 
     def __init__(self, catalog: PromptPackageCatalog) -> None:
         self.catalog = catalog
 
-    def resolve(self, package_id: str, package_version: str) -> PromptTask:
-        return self.catalog.load(package_id, package_version).task("scene_image_prompt")
+    def resolve(
+        self,
+        package_id: str,
+        package_version: str,
+        style: PromptStyle = PromptStyle.SENTENCES,
+    ) -> SceneImagePromptSelection:
+        return _image_selection(
+            self.catalog.load(package_id, package_version), STYLE_TASK_IDS[style]
+        )
 
 
 class CompactImagePromptResolver:
@@ -126,10 +165,25 @@ class CompactImagePromptResolver:
     def __init__(self, catalog: PromptPackageCatalog) -> None:
         self.catalog = catalog
 
-    def resolve(self, package_id: str, package_version: str) -> PromptTask:
-        return self.catalog.load(package_id, package_version).task(
-            "scene_image_prompt_compact"
+    def resolve(self, package_id: str, package_version: str) -> SceneImagePromptSelection:
+        return _image_selection(
+            self.catalog.load(package_id, package_version), "scene_image_prompt_compact"
         )
+
+
+class SceneImageGenreStyleResolver:
+    """Resolve the image style the package defines for a genre option, if any."""
+
+    def __init__(self, catalog: PromptPackageCatalog) -> None:
+        self.catalog = catalog
+
+    def resolve(self, package_id: str, package_version: str, genre_option_id: str) -> str | None:
+        package = self.catalog.load(package_id, package_version)
+        try:
+            option = package.category(_GENRE_CATEGORY).option(genre_option_id)
+        except PromptPackageError:
+            return None
+        return (option.image_style or "").strip() or None
 
 
 class InitialExtractionPromptSelectionResolver:
@@ -174,7 +228,10 @@ def _resolved_story_options(
 
 __all__ = [
     "CompactImagePromptResolver",
+    "STYLE_TASK_IDS",
+    "SceneImageGenreStyleResolver",
     "SceneImagePromptResolver",
+    "SceneImagePromptSelection",
     "ExtractionPromptSelection",
     "ExtractionPromptSelectionResolver",
     "InitialExtractionPromptSelectionResolver",

@@ -624,11 +624,11 @@ def test_the_write_leaf_returns_the_prompt_text_or_a_prompt_failure() -> None:
     generation = FixedConfigurationResolver().resolve(GenerationTask.SCENE_IMAGE).data
 
     ok = WriteDetailedImagePrompt(FakePromptWriter()).apply(
-        WriteDetailedImagePromptRequest(job, "anweisung", generation)
+        WriteDetailedImagePromptRequest(job, ("anweisung",), generation)
     )
     failed = WriteDetailedImagePrompt(
         FakePromptWriter(Failure(LLMError(LLMErrorKind.TIMEOUT, "zu langsam")))
-    ).apply(WriteDetailedImagePromptRequest(job, "anweisung", generation))
+    ).apply(WriteDetailedImagePromptRequest(job, ("anweisung",), generation))
 
     assert ok == Success("A tavern at night, warm fire.")
     assert failed.error.kind is SceneImageErrorKind.PROMPT_FAILED
@@ -639,7 +639,7 @@ def test_the_compact_leaf_cuts_the_text_to_the_maximum_words() -> None:
     compactor = FakeCompactor(Success(SceneImagePromptText("a b c d e f g")))
 
     result = CompactImagePrompt(compactor, 3).apply(
-        CompactDetailedPromptRequest("langer prompt", "kürzen", generation)
+        CompactDetailedPromptRequest("langer prompt", ("kürzen",), generation)
     )
 
     assert result == Success("a b c")

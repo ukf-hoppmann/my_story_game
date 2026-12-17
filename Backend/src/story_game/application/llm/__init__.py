@@ -56,6 +56,9 @@ from .prompt_selection import (
     StoryPromptSelectionResolver,
     SummaryPromptSelectionResolver,
     SceneImagePromptResolver,
+    SceneImagePromptSelection,
+    SceneImageGenreStyleResolver,
+    STYLE_TASK_IDS,
     CompactImagePromptResolver,
 )
 from .prompts import (
@@ -80,6 +83,9 @@ __all__ = [
     "SceneImagePromptPort",
     "SceneImagePromptRequest",
     "SceneImagePromptResolver",
+    "SceneImagePromptSelection",
+    "SceneImageGenreStyleResolver",
+    "STYLE_TASK_IDS",
     "SceneImagePromptText",
     "GenerationOptions",
     "GenerationConfiguration",

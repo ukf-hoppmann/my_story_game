@@ -47,6 +47,8 @@ class PromptOption:
 
     id: str
     description: str
+    image_style: str | None = None
+    """Visual style hint for scene images; only read for the ``genre`` category."""
 
 
 @dataclass(frozen=True, slots=True)
@@ -111,7 +113,12 @@ class PromptPackage:
         )
 
     def directives_for(self, task_id: str) -> tuple[PromptDirective, ...]:
-        return tuple(directive for directive in self.directives if task_id in directive.tasks)
+        """Directives of a task; an empty text means "no effect" and is left out."""
+        return tuple(
+            directive
+            for directive in self.directives
+            if task_id in directive.tasks and directive.text.strip()
+        )
 
 
 __all__ = [

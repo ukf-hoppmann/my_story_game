@@ -21,19 +21,20 @@ from story_game.application.llm.contracts import GenerationConfiguration
 
 from .errors import SceneImageError, SceneImageErrorKind
 from .models import SceneImageJob
+from .prompt_sections import compose_system_prompts
 
 
 @dataclass(frozen=True, slots=True)
 class WriteDetailedImagePromptRequest:
     job: SceneImageJob
-    instructions: str
+    instructions: tuple[str, ...]
     generation: GenerationConfiguration
 
 
 @dataclass(frozen=True, slots=True)
 class CompactDetailedPromptRequest:
     prompt: str
-    instructions: str
+    instructions: tuple[str, ...]
     generation: GenerationConfiguration
 
 
@@ -70,7 +71,7 @@ class WriteDetailedImagePrompt:
             _call(
                 request.generation,
                 SceneImagePromptRequest(
-                    system_prompts=(request.instructions,),
+                    system_prompts=request.instructions,
                     turns=job.turns,
                     language=job.configuration.language,
                 ),
@@ -97,7 +98,7 @@ class CompactImagePrompt:
             _call(
                 request.generation,
                 CompactImagePromptRequest(
-                    system_prompts=(request.instructions,),
+                    system_prompts=request.instructions,
                     prompt=request.prompt,
                     max_words=self._max_words,
                 ),
@@ -154,14 +155,16 @@ class ComposeImagePrompt:
             )
 
         written = self._write_prompt.apply(
-            WriteDetailedImagePromptRequest(job, task.text, generation.data)
+            WriteDetailedImagePromptRequest(job, compose_system_prompts(task, None), generation.data)
         )
         if isinstance(written, Failure):
             return written
         if compact_task is None:
             return Success(ComposedImagePrompts(written.data, None))
         compact = self._compact_prompt.apply(
-            CompactDetailedPromptRequest(written.data, compact_task.text, generation.data)
+            CompactDetailedPromptRequest(
+                written.data, compose_system_prompts(compact_task, None), generation.data
+            )
         )
         if isinstance(compact, Failure):
             return compact

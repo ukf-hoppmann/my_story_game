@@ -131,3 +131,32 @@ def test_a_failing_import_changes_nothing(catalog) -> None:
         catalog.upsert(broken, NOW)
 
     assert catalog.list_models() == ()
+
+
+def test_the_prompt_table_takes_image_styles_and_empty_directives_only(postgres_store) -> None:  # noqa: F811
+    import psycopg
+
+    _, connections = postgres_store
+
+    def insert(kind: str, text: str, key: str) -> None:
+        with connections.connect() as connection:
+            connection.execute(
+                """
+                INSERT INTO system_prompts (
+                    version_id, package_id, package_version, entry_kind, entry_key,
+                    entry_text, sort_position, source, created_at, is_active
+                ) VALUES (gen_random_uuid(), 'check.pkg', '1', %s, %s, %s, 0, 'ui', now(), FALSE)
+                """,
+                (kind, key, text),
+            )
+
+    try:
+        insert("image_style", "Ein Stil.", "genre/a")
+        insert("directive", "", "image_additions")
+        with pytest.raises(psycopg.errors.CheckViolation):
+            insert("task", "", "t")
+        with pytest.raises(psycopg.errors.CheckViolation):
+            insert("image_style", " ", "genre/b")
+    finally:
+        with connections.connect() as connection:
+            connection.execute("DELETE FROM system_prompts WHERE package_id = 'check.pkg'")

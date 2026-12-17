@@ -34,7 +34,7 @@ _COLUMNS = """
     sort_position, is_default, task_ids, source, created_at, created_by, is_active
 """
 _KIND_ORDER = """
-    CASE entry_kind WHEN 'task' THEN 0 WHEN 'option' THEN 1 ELSE 2 END
+    CASE entry_kind WHEN 'task' THEN 0 WHEN 'option' THEN 1 WHEN 'image_style' THEN 2 ELSE 3 END
 """
 
 

@@ -431,3 +431,30 @@ def test_the_endpoints_require_the_admin_role(
     assert player.status_code == 403
     assert other_role.status_code == 403
     assert admin_call.status_code not in (401, 403)  # past the role gate; the outcome varies
+
+
+def test_the_list_contains_image_styles_after_the_options(admin: TestClient) -> None:
+    entries = admin.get(URL).json()["entries"]
+    kinds = [entry["kind"] for entry in entries]
+
+    style = _entry({"entries": entries}, "image_style", "genre/dark_fantasy")
+    assert style["text"]
+    assert kinds.index("image_style") > max(i for i, k in enumerate(kinds) if k == "option")
+
+
+def test_a_directive_can_be_emptied_but_a_task_cannot(admin: TestClient) -> None:
+    filled = admin.put(
+        URL, json={"kind": "directive", "key": "image_additions", "text": "Ein Labrador."}
+    )
+    emptied = admin.put(URL, json={"kind": "directive", "key": "image_additions", "text": ""})
+    refused = admin.put(URL, json={"kind": "task", "key": "scene_image_prompt", "text": ""})
+
+    assert filled.status_code == 200
+    assert emptied.status_code == 200 and emptied.json()["text"] == ""
+    assert refused.status_code == 422
+
+
+def test_an_unknown_image_style_option_is_not_found(admin: TestClient) -> None:
+    response = admin.put(URL, json={"kind": "image_style", "key": "genre/nope", "text": "Stil"})
+
+    assert response.status_code == 404

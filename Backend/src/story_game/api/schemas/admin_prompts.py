@@ -18,7 +18,8 @@ class PromptVersionModel(APIModel):
     version_id: UUID
     kind: PromptEntryKind
     key: str = Field(min_length=1)
-    text: str = Field(min_length=1)
+    text: str
+    """Never empty, except for a directive: an empty directive has no effect."""
     is_default: bool
     task_ids: list[str] = Field(default_factory=list)
     source: str = Field(min_length=1)
@@ -29,6 +30,12 @@ class PromptVersionModel(APIModel):
     """``True`` while the active version is an edit made in the UI."""
     is_custom: bool = False
     """``True`` for an option added in the UI; it has no shipped original and can be removed."""
+
+    @model_validator(mode="after")
+    def _text_needed(self) -> PromptVersionModel:
+        if self.kind is not PromptEntryKind.DIRECTIVE and not self.text.strip():
+            raise ValueError("text darf nur bei einer Direktive leer sein")
+        return self
 
 
 class PromptListModel(APIModel):
@@ -44,7 +51,13 @@ class PromptVersionListModel(APIModel):
 class UpdatePromptTextRequestModel(APIModel):
     kind: PromptEntryKind
     key: str = Field(min_length=1)
-    text: str = Field(min_length=1)
+    text: str
+
+    @model_validator(mode="after")
+    def _text_needed(self) -> UpdatePromptTextRequestModel:
+        if self.kind is not PromptEntryKind.DIRECTIVE and not self.text.strip():
+            raise ValueError("text darf nur bei einer Direktive leer sein")
+        return self
 
 
 class ResetPromptsRequestModel(APIModel):

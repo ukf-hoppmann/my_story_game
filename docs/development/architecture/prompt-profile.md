@@ -32,3 +32,8 @@ architecture/llm-integration.md. -->
    directives for unknown tasks MUST be rejected, and a missing package MUST be
    distinguishable from an invalid one. The catalog port is owned by the
    Application; the file adapter lives in Infrastructure.
+6. A directive text MAY be empty and then has no effect; the text of every
+   other prompt entry (task, option, `image_style`) MUST NOT be empty. The
+   optional `image_style` of an option is read only for the `genre` category;
+   it is stored as its own entry kind keyed like the option, and a missing
+   style is a missing entry, not an empty one.

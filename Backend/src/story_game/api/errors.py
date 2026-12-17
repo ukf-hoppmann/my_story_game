@@ -22,6 +22,12 @@ from story_game.application.initialization_errors import (
     StoryInitializationError,
     StoryInitializationErrorKind,
 )
+from story_game.application.image_catalog import (
+    ImageCatalogError,
+    ImageCatalogErrorKind,
+    ImageSettingError,
+    ImageSettingErrorKind,
+)
 from story_game.application.model_settings import ModelSettingsError, ModelSettingsErrorKind
 from story_game.application.prompt_management import (
     PromptManagementError,
@@ -118,6 +124,11 @@ _MODEL_SETTINGS_STATUS: dict[ModelSettingsErrorKind, tuple[int, str]] = {
     ModelSettingsErrorKind.STORE_UNAVAILABLE: (503, "persistence_unavailable"),
 }
 
+_IMAGE_CATALOG_STATUS: dict[ImageCatalogErrorKind, tuple[int, str]] = {
+    ImageCatalogErrorKind.INVALID_DOCUMENT: (422, "invalid_image_catalog"),
+    ImageCatalogErrorKind.STORE_UNAVAILABLE: (503, "persistence_unavailable"),
+}
+
 _WORLD_TRACKING_STATUS: dict[WorldTrackingErrorKind, tuple[int, str]] = {
     WorldTrackingErrorKind.STORE_UNAVAILABLE: (503, "persistence_unavailable"),
 }
@@ -177,6 +188,13 @@ async def _operation_failed(request: Request, exc: Exception) -> JSONResponse:
     if isinstance(error, ModelSettingsError):
         status_code, code = _MODEL_SETTINGS_STATUS[error.kind]
         return _error_response(status_code, code, error.message)
+    if isinstance(error, ImageCatalogError):
+        status_code, code = _IMAGE_CATALOG_STATUS[error.kind]
+        return _error_response(status_code, code, error.message)
+    if isinstance(error, ImageSettingError):
+        if error.kind is ImageSettingErrorKind.STORE_UNAVAILABLE:
+            return _error_response(503, "persistence_unavailable", error.message)
+        return _error_response(422, f"image_setting_{error.kind.value}", error.message)
     if isinstance(error, WorldTrackingError):
         status_code, code = _WORLD_TRACKING_STATUS[error.kind]
         return _error_response(status_code, code, error.message)

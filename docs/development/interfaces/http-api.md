@@ -38,6 +38,7 @@ REST/JSON API of the backend (FastAPI, prefix `/api/v1`). It covers the full run
 | GET / PUT | `/api/v1/admin/settings/world-tracking` | admin | 200 `{enabled, updated_at, updated_by}` | Read / switch world tracking for all games. PUT body `{enabled: bool}`. |
 | GET / PUT / POST | `/api/v1/admin/prompts`, `…/history`, `…/reset`, `…/options`, `…/options/**` | admin | see [Admin: prompts](#admin-prompts) | Manage system prompts and prompt options. |
 | GET / PUT / POST | `/api/v1/admin/models`, `…/history`, `…/reset` | admin | see [Admin: models](#admin-models) | Manage the model choice per task. |
+| GET / POST / PUT | `/api/v1/admin/image/catalog`, `…/catalog/import`, `…/setting`, `…/setting/history` | admin | see [Admin: image](#admin-image) | Image catalog and the image-generation setting. |
 | POST | `/api/v1/diagnostics/frontend-errors` | user | 204 | Report a frontend tooling error. |
 
 "member" means: valid token and the caller `(issuer, subject)` is a member of the run (checked by the application operation `LoadGame`; otherwise 403 `not_a_run_member`). `GET /api/v1/runs` filters by `(issuer, subject)` directly.
@@ -181,6 +182,18 @@ Tasks: `story`, `extraction`, `summary`, `scene_image`. A change applies from th
 | `POST /api/v1/admin/models/reset` | `{task?}` | Re-applies the `llm.toml` defaults for one or all deviating tasks as `toml_reset` versions. |
 
 Setting fields: `version_id`, `task`, `model_ref`, `temperature`, `max_output_tokens`, `source`, `created_at`, `created_by`, `is_active`, `is_modified`. Providers, URLs, secrets and the model catalog stay in `configs/llm.toml` / `configs/llm.secrets.toml` and are not editable through the API.
+
+#### Admin: image
+
+The image catalog (models and LoRAs) comes from a local file the admin uploads; the setting says which model, LoRAs and refinement every scene image uses. Without a saved setting the defaults of `app.toml` apply. Without the operations (not configured) every call answers 503.
+
+| Call | Body / query | Result |
+|---|---|---|
+| `GET /api/v1/admin/image/catalog` | – | `{models[], loras[]}` (all stored fields; models by `key`, LoRAs by `kind`, `group`, `label`) |
+| `POST /api/v1/admin/image/catalog/import` | `{toml}` (1 to 1,048,576 characters) | `{models_added, models_updated, loras_added, loras_updated, skipped[{kind, key, reason}]}`; invalid file: 422 `invalid_image_catalog`. Repeating it is safe; entries missing from the file stay. |
+| `GET /api/v1/admin/image/setting` | – | `{setting}`: the active version or `null` |
+| `PUT /api/v1/admin/image/setting` | `{model_key, loras[{file, weight}], max_loras, refine_enabled, refine_model_key?, refine_strength, negative_prompt?, refine_negative_prompt?}` | New active version. A rule violation is a 422 with the error `image_setting_<kind>` (`unknown_model`, `unknown_lora`, `lora_not_compatible`, `weight_out_of_range`, `duplicate_lora`, `too_many_loras`, `invalid_max_loras`, `invalid_refine`, `invalid_value`); the first violation is reported. |
+| `GET /api/v1/admin/image/setting/history` | – | `{versions[]}`, newest first |
 
 ### Frontend diagnostics
 

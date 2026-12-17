@@ -1,6 +1,15 @@
 """Image catalog: stored image models and LoRAs, imported from a local file."""
 
 from .errors import ImageCatalogError, ImageCatalogErrorKind
+from .errors import ImageSettingError
+from .image_setting_operations import (
+    GetImageGenerationSetting,
+    GetImageGenerationSettingRequest,
+    ListImageGenerationSettingHistory,
+    ListImageGenerationSettingHistoryRequest,
+    UpdateImageGenerationSetting,
+    UpdateImageGenerationSettingRequest,
+)
 from .import_image_catalog import ImportImageCatalog
 from .list_image_catalog import ListImageCatalog
 from .models import (
@@ -27,8 +36,19 @@ from .models import (
     SkippedCatalogEntry,
     SkippedEntryKind,
 )
+from .setting_rules import (
+    MAX_NEGATIVE_PROMPT_LENGTH,
+    ImageSettingErrorKind,
+    ImageSettingProblem,
+    normalize_image_generation_setting,
+    validate_image_generation_setting,
+)
 from .operations import ImageCatalogOperations
 from .ports import (
+    ImageGenerationSettingReader,
+    ImageGenerationSettingWriter,
+    ImageSettingStoreError,
+    NewImageGenerationSettingVersion,
     ImageCatalogParser,
     ImageCatalogReader,
     ImageCatalogStoreError,
@@ -36,6 +56,22 @@ from .ports import (
 )
 
 __all__ = [
+    "GetImageGenerationSetting",
+    "GetImageGenerationSettingRequest",
+    "ImageGenerationSettingReader",
+    "ImageGenerationSettingWriter",
+    "ImageSettingError",
+    "ImageSettingStoreError",
+    "ListImageGenerationSettingHistory",
+    "ListImageGenerationSettingHistoryRequest",
+    "NewImageGenerationSettingVersion",
+    "UpdateImageGenerationSetting",
+    "UpdateImageGenerationSettingRequest",
+    "ImageSettingErrorKind",
+    "ImageSettingProblem",
+    "MAX_NEGATIVE_PROMPT_LENGTH",
+    "normalize_image_generation_setting",
+    "validate_image_generation_setting",
     "CatalogUpsertCounts",
     "DEFAULT_MAX_LORAS",
     "DEFAULT_MAX_WEIGHT",

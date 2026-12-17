@@ -87,9 +87,12 @@ from story_game.application.prompt_management import (
     UpdatePromptText,
 )
 from story_game.application.image_catalog import (
+    GetImageGenerationSetting,
     ImageCatalogOperations,
     ImportImageCatalog,
     ListImageCatalog,
+    ListImageGenerationSettingHistory,
+    UpdateImageGenerationSetting,
 )
 from story_game.application.scene_image import (
     CompactImagePrompt,
@@ -178,6 +181,7 @@ from story_game.infrastructure.persistence.postgres import (
     PostgresConnectionFactory,
     PostgresGameStore,
     PostgresImageCatalogStore,
+    PostgresImageGenerationSettingStore,
     PostgresModelSettingsStore,
     PostgresPlayerInputStore,
     PostgresPromptOptionUsage,
@@ -253,6 +257,7 @@ def create_app(
                     diagnostics,
                 )
             image_catalog_store = PostgresImageCatalogStore(connections)
+            image_setting_store = PostgresImageGenerationSettingStore(connections)
             input_store = PostgresPlayerInputStore(connections)
             turn_operations = _compose_turn_operations(
                 store,
@@ -299,6 +304,15 @@ def create_app(
                         now=lambda: datetime.now(UTC),
                     ),
                     list=ListImageCatalog(image_catalog_store),
+                    get_setting=GetImageGenerationSetting(image_setting_store),
+                    update_setting=UpdateImageGenerationSetting(
+                        image_catalog_store,
+                        image_setting_store,
+                        image_setting_store,
+                        StableId.new,
+                        lambda: datetime.now(UTC),
+                    ),
+                    setting_history=ListImageGenerationSettingHistory(image_setting_store),
                 ),
                 world_tracking=WorldTrackingOperations(
                     get=GetWorldTracking(world_tracking_store),

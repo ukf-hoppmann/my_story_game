@@ -92,7 +92,7 @@ mindestens einem importierten Modell gehören; alles andere wird mit Grund über
 - Unbekannte Felder und Tabellen sind erlaubt; ein wiederholter Import ist sicher, Einträge,
   die in der Datei fehlen, bleiben bestehen.
 
-Die API zum Import folgt mit der Admin-Einstellung der Bilderzeugung.
+Der Import läuft über `POST /api/v1/admin/image/catalog/import`; welches Modell, welche LoRAs und welche Verfeinerung gelten, legt der Admin über `PUT /api/v1/admin/image/setting` fest (versioniert, mit Verlauf). Ohne gespeicherte Einstellung gelten die Werte aus `app.toml`.
 
 ## Geheimnisse (nicht versioniert)
 

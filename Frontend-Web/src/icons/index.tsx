@@ -230,3 +230,12 @@ export function BannerIcon(props: SVGProps<SVGSVGElement>) {
     </svg>
   );
 }
+
+export function RewindIcon(props: SVGProps<SVGSVGElement>) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} {...props}>
+      <path d="M3.5 12a8.5 8.5 0 1 0 2.6-6.1" />
+      <path d="M3.5 4v4.5H8" />
+    </svg>
+  );
+}

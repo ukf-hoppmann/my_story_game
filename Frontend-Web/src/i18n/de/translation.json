@@ -94,9 +94,13 @@
     "errors": {
       "runNotActive": "Diese Geschichte läuft nicht mehr. Lade sie neu, um den aktuellen Stand zu sehen.",
       "revisionConflict": "Es gab zwischenzeitlich eine neue Aktualisierung. Lade die Geschichte neu.",
+      "turnInProgress": "Es läuft bereits ein Zug. Warte, bis er fertig ist.",
       "generic": "Deine Handlung konnte nicht verarbeitet werden."
     },
-    "reload": "Neu laden",
+    "turn": {
+      "narrating": "wird erzählt…",
+      "timeout": "Zeitlimit von {{seconds}} s erreicht"
+    },
     "actionPlaceholder": "Was tust du?",
     "submitting": "Wird ausgeführt …",
     "submitTurn": "Handlung ausführen",

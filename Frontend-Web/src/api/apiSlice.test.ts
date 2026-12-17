@@ -198,7 +198,7 @@ describe("apiSlice submit-flow mutations", () => {
   });
 });
 
-describe("apiSlice.loadRun / playTurn", () => {
+describe("apiSlice.loadRun / submitTurn / playerInput", () => {
   afterEach(() => {
     vi.restoreAllMocks();
   });
@@ -223,44 +223,57 @@ describe("apiSlice.loadRun / playTurn", () => {
     expect(result.error).toEqual({ status: 404, code: "not_found", message: "Geschichte nicht gefunden." });
   });
 
-  it("playTurn returns the resulting turn state", async () => {
-    const turnResult = {
-      state: sampleDocument.game_state,
-      continuation: { narration: "Ein silberner Faden glitzert.", options: [] },
-      proposed_change_count: 2,
-      summary_failed: false,
-      summary_failure_message: null,
-    };
-    vi.spyOn(client, "playTurn").mockResolvedValue(turnResult);
+  it("submitTurn answers with the stored input's id", async () => {
+    vi.spyOn(client, "submitTurn").mockResolvedValue({ input_id: "in-1", status: "pending" });
     const store = buildStore();
 
     const result = await store.dispatch(
-      apiSlice.endpoints.playTurn.initiate({
+      apiSlice.endpoints.submitTurn.initiate({
         runId: sampleDocument.game_run.id,
         payload: { player_input: "Ich untersuche die Laterne." },
       }),
     );
 
-    expect(result.data).toEqual(turnResult);
+    expect(result.data).toEqual({ input_id: "in-1", status: "pending" });
   });
 
-  it("playTurn maps a run_not_active error into the normalized QueryError shape", async () => {
-    vi.spyOn(client, "playTurn").mockRejectedValue(
-      new ApiError(409, { error: "run_not_active", detail: "Diese Geschichte läuft nicht mehr." }),
+  it("submitTurn maps a turn_in_progress error into the normalized QueryError shape", async () => {
+    vi.spyOn(client, "submitTurn").mockRejectedValue(
+      new ApiError(409, { error: "turn_in_progress", detail: "Es läuft bereits ein Zug." }),
     );
     const store = buildStore();
 
     const result = await store.dispatch(
-      apiSlice.endpoints.playTurn.initiate({
+      apiSlice.endpoints.submitTurn.initiate({
         runId: sampleDocument.game_run.id,
-        payload: { player_input: "Ich untersuche die Laterne." },
+        payload: { player_input: "x" },
       }),
     );
 
     expect(result.error).toEqual({
       status: 409,
-      code: "run_not_active",
-      message: "Diese Geschichte läuft nicht mehr.",
+      code: "turn_in_progress",
+      message: "Es läuft bereits ein Zug.",
     });
+  });
+
+  it("playerInput returns the input with its error kind and timeout", async () => {
+    const input = {
+      input_id: "in-1",
+      text: "Ich gehe.",
+      status: "failed" as const,
+      error: { kind: "model_timeout", message: "Zeitlimit.", timeout_seconds: 600 },
+      created_at: "2026-09-10T00:00:00Z",
+      result: null,
+    };
+    vi.spyOn(client, "fetchPlayerInput").mockResolvedValue(input);
+    const store = buildStore();
+
+    const result = await store.dispatch(
+      apiSlice.endpoints.playerInput.initiate({ runId: sampleDocument.game_run.id, inputId: "in-1" }),
+    );
+
+    expect(result.data).toEqual(input);
+    expect(client.fetchPlayerInput).toHaveBeenCalledWith(sampleDocument.game_run.id, "in-1");
   });
 });

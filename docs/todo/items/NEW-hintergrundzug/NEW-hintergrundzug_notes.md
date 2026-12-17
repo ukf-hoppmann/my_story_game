@@ -2,8 +2,8 @@
 
 ## State
 
-- Goal/Status: Eingabe sofort speichern, Zug im Hintergrund, Frontend fragt Status ab; Backlog angelegt, noch nicht begonnen.
-- Next step: Regeln anpassen (`NEW-regeln-zugsicherung`), dann `NEW-eingabe-speichern`.
+- Goal/Status: Alle drei Pflicht-Tasks umgesetzt und verifiziert; wartet auf Bestätigung (Kinder stehen auf Awaiting confirmation).
+- Next step: Eigentümer bestätigt die Tasks und die Story; danach `NEW-neu-erzaehlen`.
 - Open:
   - Keine (2026-12-17)
 - Decided:
@@ -14,7 +14,7 @@
   - Kein eigener Retry-Button; Wiederholen läuft über „Ab hier neu erzählen“ (2026-12-17)
 - References: `NEW-regeln-zugsicherung`, `NEW-eingabe-speichern`, `NEW-zug-hintergrund`, `NEW-frontend-hintergrundzug`, `NEW-neu-erzaehlen`
 
-State confirmed after entry 2026-12-17 — Eingabe sichern und Hintergrund-Zug (cdb2797fb463)
+State confirmed after entry 2026-12-17 — Abschluss der Tasks (055f156cf12a)
 
 ## 2026-12-17 — Eingabe sichern und Hintergrund-Zug
 
@@ -35,3 +35,18 @@ State confirmed after entry 2026-12-17 — Eingabe sichern und Hintergrund-Zug (
 ### Open
 
 - Keine.
+
+## 2026-12-17 — Abschluss der Tasks
+
+### Discussed
+
+- Mit `NEW-frontend-hintergrundzug` sind alle Pflicht-Kinder umgesetzt und verifiziert (zwei Tasks im Backend, eines im Frontend). Die Abschlusskriterien der Story sind durch die Tasks abgedeckt: Eingabe vor dem ersten LLM-Aufruf gespeichert, 202 mit Status-Endpoint, `failed` mit Fehlerart und Timeout-Zeitlimit, Anzeige nach Neuladen, keine hängende `pending`-Eingabe nach Neustart.
+- Die Kinder stehen auf Awaiting confirmation, nicht Completed; die Story geht trotzdem auf Awaiting confirmation, weil der Auftrag des Eigentümers das so vorsieht.
+
+### Decided
+
+- Story auf Awaiting confirmation gesetzt.
+
+### Open
+
+- Ein Browser-Check gegen laufendes Backend steht aus (Tests laufen gegen gemockte API).

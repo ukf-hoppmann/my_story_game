@@ -1,5 +1,5 @@
 import { configureStore } from "@reduxjs/toolkit";
-import { render, screen } from "@testing-library/react";
+import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { Provider } from "react-redux";
 import { createMemoryRouter, RouterProvider } from "react-router-dom";
@@ -100,6 +100,58 @@ function buildDocument(
       },
     },
   };
+}
+
+const INPUT_ID = "in-1";
+const TIMESTAMP = "2026-09-10T00:00:00Z";
+
+function openInput(
+  status: "pending" | "failed",
+  error: { kind: string; message: string; timeout_seconds: number | null } | null = null,
+  text = "Ich spreche mit Bran.",
+) {
+  return { input_id: INPUT_ID, text, status, error, created_at: TIMESTAMP };
+}
+
+function doneInput(options: string[] = [], text = "Ich spreche mit Bran.") {
+  return {
+    input_id: INPUT_ID,
+    text,
+    status: "done" as const,
+    error: null,
+    created_at: TIMESTAMP,
+    result: {
+      state: buildDocument().game_state,
+      continuation: { narration: "Bran nickt.", options },
+      proposed_change_count: 1,
+      summary_failed: false,
+      summary_failure_message: null,
+    },
+  };
+}
+
+function buildDocumentWithTurn(): GameDocument {
+  const document = buildDocument();
+  document.game_state.story.turns.push({
+    id: "turn-2",
+    sequence: 2,
+    player_input: "Ich spreche mit Bran.",
+    narration: "Bran nickt langsam.",
+    based_on_revision: 3,
+    resulting_revision: 4,
+    completed_at: TIMESTAMP,
+    input_id: INPUT_ID,
+  });
+  document.game_state.story.current_turn_sequence = 2;
+  return document;
+}
+
+/** Submits "Ich spreche mit Bran." the way a player does. */
+async function submitSpeech(user: ReturnType<typeof userEvent.setup> = userEvent.setup()) {
+  const field = await screen.findByPlaceholderText("Was tust du?");
+  await user.type(field, "Ich spreche mit Bran.");
+  await user.click(screen.getByRole("button", { name: /Handlung ausführen/ }));
+  return field;
 }
 
 describe("Play", () => {
@@ -269,25 +321,6 @@ describe("Play", () => {
     expect(await screen.findByText("Die Schatten von Auenfall")).toBeInTheDocument();
   });
 
-  it("submits a turn and clears the input on success", async () => {
-    vi.spyOn(client, "loadRun").mockResolvedValue(buildDocument());
-    vi.spyOn(client, "playTurn").mockResolvedValue({
-      state: buildDocument().game_state,
-      continuation: { narration: "Bran nickt.", options: [] },
-      proposed_change_count: 1,
-      summary_failed: false,
-      summary_failure_message: null,
-    });
-    renderPlay();
-
-    const input = await screen.findByPlaceholderText("Was tust du?");
-    await userEvent.type(input, "Ich spreche mit Bran.");
-    await userEvent.click(screen.getByRole("button", { name: /Handlung ausführen/ }));
-
-    expect(client.playTurn).toHaveBeenCalledWith(RUN_ID, { player_input: "Ich spreche mit Bran." });
-    expect(await screen.findByDisplayValue("")).toBeInTheDocument();
-  });
-
   it("grows the action field with its content", async () => {
     vi.spyOn(client, "loadRun").mockResolvedValue(buildDocument());
     renderPlay();
@@ -300,28 +333,6 @@ describe("Play", () => {
     expect((input as HTMLTextAreaElement).style.height).toBe("120px");
   });
 
-  it("submits on Enter but inserts a line break on Shift+Enter", async () => {
-    vi.spyOn(client, "loadRun").mockResolvedValue(buildDocument());
-    vi.spyOn(client, "playTurn").mockResolvedValue({
-      state: buildDocument().game_state,
-      continuation: { narration: "Bran nickt.", options: [] },
-      proposed_change_count: 1,
-      summary_failed: false,
-      summary_failure_message: null,
-    });
-    renderPlay();
-    const input = await screen.findByPlaceholderText("Was tust du?");
-
-    await userEvent.type(input, "Zeile eins{Shift>}{Enter}{/Shift}Zeile zwei");
-    expect(client.playTurn).not.toHaveBeenCalled();
-    expect(input).toHaveValue("Zeile eins\nZeile zwei");
-
-    await userEvent.type(input, "{Enter}");
-    expect(client.playTurn).toHaveBeenCalledWith(RUN_ID, {
-      player_input: "Zeile eins\nZeile zwei",
-    });
-  });
-
   it("hides continuation chips until a turn has been played (TASK-034)", async () => {
     vi.spyOn(client, "loadRun").mockResolvedValue(buildDocument());
     renderPlay();
@@ -330,124 +341,166 @@ describe("Play", () => {
     expect(document.querySelector(".play-continuation-chips")).toBeNull();
   });
 
-  it("shows continuation chips from the playTurn response and submits on the second click", async () => {
-    vi.spyOn(client, "loadRun").mockResolvedValue(buildDocument());
-    vi.spyOn(client, "playTurn")
-      .mockResolvedValueOnce({
-        state: buildDocument().game_state,
-        continuation: {
-          narration: "Die Spur führt weiter.",
-          options: ["Ich folge der Spur.", "Ich rede mit dem Wirt."],
-        },
-        proposed_change_count: 1,
-        summary_failed: false,
-        summary_failure_message: null,
-      })
-      .mockResolvedValueOnce({
-        state: buildDocument().game_state,
-        continuation: { narration: "Die Spur endet abrupt.", options: [] },
-        proposed_change_count: 1,
-        summary_failed: false,
-        summary_failure_message: null,
+  describe("background turn", () => {
+    beforeEach(() => {
+      vi.spyOn(client, "loadRun").mockResolvedValue(buildDocument());
+      vi.spyOn(client, "submitTurn").mockResolvedValue({ input_id: INPUT_ID, status: "pending" });
+    });
+
+    it("shows the prompt at once as being narrated and locks and empties the input", async () => {
+      vi.spyOn(client, "fetchPlayerInput").mockResolvedValue({ ...openInput("pending"), result: null });
+      renderPlay();
+
+      const field = await submitSpeech();
+
+      expect(client.submitTurn).toHaveBeenCalledWith(RUN_ID, { player_input: "Ich spreche mit Bran." });
+      expect(await screen.findByText("Du: Ich spreche mit Bran.")).toBeInTheDocument();
+      expect(screen.getByText("wird erzählt…")).toBeInTheDocument();
+      expect(field).toHaveValue("");
+      expect(field).toBeDisabled();
+      expect(screen.getByRole("button", { name: /Wird ausgeführt/ })).toBeDisabled();
+    });
+
+    it("submits on Enter but inserts a line break on Shift+Enter", async () => {
+      vi.spyOn(client, "fetchPlayerInput").mockResolvedValue({ ...openInput("pending"), result: null });
+      renderPlay();
+      const input = await screen.findByPlaceholderText("Was tust du?");
+
+      await userEvent.type(input, "Zeile eins{Shift>}{Enter}{/Shift}Zeile zwei");
+      expect(client.submitTurn).not.toHaveBeenCalled();
+      expect(input).toHaveValue("Zeile eins\nZeile zwei");
+
+      await userEvent.type(input, "{Enter}");
+      expect(client.submitTurn).toHaveBeenCalledWith(RUN_ID, { player_input: "Zeile eins\nZeile zwei" });
+    });
+
+    it("polls every 2 s, then reloads the run and offers the continuation options", async () => {
+      vi.useFakeTimers({ shouldAdvanceTime: true });
+      try {
+        const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
+        vi.spyOn(client, "fetchPlayerInput")
+          .mockResolvedValueOnce({ ...openInput("pending"), result: null })
+          .mockResolvedValue(doneInput(["Ich folge der Spur."]));
+        renderPlay();
+        await submitSpeech(user);
+        expect(await screen.findByText("wird erzählt…")).toBeInTheDocument();
+        vi.mocked(client.loadRun).mockResolvedValue(buildDocumentWithTurn());
+
+        await vi.advanceTimersByTimeAsync(2100);
+
+        expect(await screen.findByText("Bran nickt langsam.")).toBeInTheDocument();
+        expect(screen.queryByText("wird erzählt…")).not.toBeInTheDocument();
+        expect(screen.getByRole("button", { name: "Ich folge der Spur." })).toBeInTheDocument();
+        expect(screen.getByPlaceholderText("Was tust du?")).toBeEnabled();
+      } finally {
+        vi.useRealTimers();
+      }
+    });
+
+    it("submits an option on the second click and replaces the active one on another", async () => {
+      vi.spyOn(client, "fetchPlayerInput").mockResolvedValue(doneInput(["Option A", "Option B"]));
+      vi.mocked(client.loadRun).mockResolvedValueOnce(buildDocument()).mockResolvedValue(buildDocumentWithTurn());
+      renderPlay();
+      const field = await submitSpeech();
+
+      const optionA = await screen.findByRole("button", { name: "Option A" });
+      const optionB = screen.getByRole("button", { name: "Option B" });
+      await userEvent.click(optionA);
+      expect(field).toHaveValue("Option A");
+      expect(optionA).toHaveAttribute("aria-pressed", "true");
+      await userEvent.click(optionB);
+      expect(field).toHaveValue("Option B");
+      expect(optionA).toHaveAttribute("aria-pressed", "false");
+
+      await userEvent.type(field, "!");
+      expect(optionB).toHaveAttribute("aria-pressed", "false");
+      expect(client.submitTurn).toHaveBeenCalledTimes(1);
+
+      await userEvent.click(optionB);
+      await userEvent.click(optionB);
+      expect(client.submitTurn).toHaveBeenLastCalledWith(RUN_ID, { player_input: "Option B" });
+    });
+
+    it("keeps a failed prompt with the error message and unlocks the input, without a reload button", async () => {
+      vi.spyOn(client, "fetchPlayerInput").mockResolvedValue({
+        ...openInput("failed", { kind: "model_failure", message: "Das Modell antwortete nicht.", timeout_seconds: null }),
+        result: null,
       });
-    renderPlay();
+      renderPlay();
 
-    const input = await screen.findByPlaceholderText("Was tust du?");
-    await userEvent.type(input, "Ich schaue mich um.");
-    await userEvent.click(screen.getByRole("button", { name: /Handlung ausführen/ }));
+      const field = await submitSpeech();
 
-    const chip = await screen.findByRole("button", { name: "Ich folge der Spur." });
-    expect(chip).toHaveAttribute("aria-pressed", "false");
-
-    await userEvent.click(chip);
-    expect(input).toHaveValue("Ich folge der Spur.");
-    expect(chip).toHaveAttribute("aria-pressed", "true");
-
-    await userEvent.click(chip);
-    expect(client.playTurn).toHaveBeenLastCalledWith(RUN_ID, { player_input: "Ich folge der Spur." });
-  });
-
-  it("replaces the active chip instead of submitting when a different chip is clicked", async () => {
-    vi.spyOn(client, "loadRun").mockResolvedValue(buildDocument());
-    vi.spyOn(client, "playTurn").mockResolvedValueOnce({
-      state: buildDocument().game_state,
-      continuation: { narration: "...", options: ["Option A", "Option B"] },
-      proposed_change_count: 1,
-      summary_failed: false,
-      summary_failure_message: null,
+      expect(await screen.findByText("Fehler: Das Modell antwortete nicht.")).toBeInTheDocument();
+      expect(screen.getByText("Du: Ich spreche mit Bran.")).toBeInTheDocument();
+      expect(screen.queryByText("wird erzählt…")).not.toBeInTheDocument();
+      expect(field).toBeEnabled();
+      expect(screen.queryByRole("button", { name: "Neu laden" })).not.toBeInTheDocument();
     });
-    renderPlay();
 
-    const input = await screen.findByPlaceholderText("Was tust du?");
-    await userEvent.type(input, "Ich schaue mich um.");
-    await userEvent.click(screen.getByRole("button", { name: /Handlung ausführen/ }));
+    it("names the time limit when the model timed out", async () => {
+      vi.spyOn(client, "fetchPlayerInput").mockResolvedValue({
+        ...openInput("failed", { kind: "model_timeout", message: "Zeitüberschreitung.", timeout_seconds: 600 }),
+        result: null,
+      });
+      renderPlay();
 
-    const optionA = await screen.findByRole("button", { name: "Option A" });
-    const optionB = screen.getByRole("button", { name: "Option B" });
+      await submitSpeech();
 
-    await userEvent.click(optionA);
-    expect(optionA).toHaveAttribute("aria-pressed", "true");
-
-    await userEvent.click(optionB);
-    expect(input).toHaveValue("Option B");
-    expect(optionB).toHaveAttribute("aria-pressed", "true");
-    expect(optionA).toHaveAttribute("aria-pressed", "false");
-    expect(client.playTurn).toHaveBeenCalledTimes(1);
-  });
-
-  it("deactivates the active chip once the input is edited manually", async () => {
-    vi.spyOn(client, "loadRun").mockResolvedValue(buildDocument());
-    vi.spyOn(client, "playTurn").mockResolvedValueOnce({
-      state: buildDocument().game_state,
-      continuation: { narration: "...", options: ["Option A"] },
-      proposed_change_count: 1,
-      summary_failed: false,
-      summary_failure_message: null,
+      expect(await screen.findByText("Zeitlimit von 600 s erreicht")).toBeInTheDocument();
     });
-    renderPlay();
 
-    const input = await screen.findByPlaceholderText("Was tust du?");
-    await userEvent.type(input, "Ich schaue mich um.");
-    await userEvent.click(screen.getByRole("button", { name: /Handlung ausführen/ }));
+    it.each([
+      ["run_not_active", "Diese Geschichte läuft nicht mehr. Lade sie neu, um den aktuellen Stand zu sehen."],
+      ["turn_in_progress", "Es läuft bereits ein Zug. Warte, bis er fertig ist."],
+    ])("shows the %s message and keeps the typed text when the submission is refused", async (code, message) => {
+      vi.mocked(client.submitTurn).mockRejectedValue(new ApiError(409, { error: code, detail: "x" }));
+      renderPlay();
 
-    const optionA = await screen.findByRole("button", { name: "Option A" });
-    await userEvent.click(optionA);
-    expect(optionA).toHaveAttribute("aria-pressed", "true");
+      const field = await submitSpeech();
 
-    await userEvent.type(input, "!");
-    expect(optionA).toHaveAttribute("aria-pressed", "false");
+      expect(await screen.findByText(message)).toBeInTheDocument();
+      expect(field).toHaveValue("Ich spreche mit Bran.");
+      expect(screen.queryByText("wird erzählt…")).not.toBeInTheDocument();
+    });
+
+    it("shows the prompt as a player bubble in the chat view", async () => {
+      localStorage.setItem("play.viewMode", "chat");
+      vi.spyOn(client, "fetchPlayerInput").mockResolvedValue({ ...openInput("pending"), result: null });
+      renderPlay();
+
+      await submitSpeech();
+
+      const bubble = (await screen.findByText("Ich spreche mit Bran.")).closest(".chat-bubble");
+      expect(bubble).toHaveClass("chat-bubble--player");
+      expect(screen.getByText("wird erzählt…")).toBeInTheDocument();
+    });
   });
 
-  it("shows the run_not_active recovery message with a reload action", async () => {
-    vi.spyOn(client, "loadRun").mockResolvedValue(buildDocument());
-    vi.spyOn(client, "playTurn").mockRejectedValue(
-      new ApiError(409, { error: "run_not_active", detail: "Nicht aktiv." }),
-    );
-    renderPlay();
+  describe("after a reload", () => {
+    it("shows a pending open input, locks the input and resumes polling", async () => {
+      vi.spyOn(client, "loadRun").mockResolvedValue({ ...buildDocument(), open_input: openInput("pending") });
+      vi.spyOn(client, "fetchPlayerInput").mockResolvedValue({ ...openInput("pending"), result: null });
+      renderPlay();
 
-    const input = await screen.findByPlaceholderText("Was tust du?");
-    await userEvent.type(input, "Ich warte.");
-    await userEvent.click(screen.getByRole("button", { name: /Handlung ausführen/ }));
+      expect(await screen.findByText("Du: Ich spreche mit Bran.")).toBeInTheDocument();
+      expect(screen.getByText("wird erzählt…")).toBeInTheDocument();
+      expect(screen.getByPlaceholderText("Was tust du?")).toBeDisabled();
+      await waitFor(() => expect(client.fetchPlayerInput).toHaveBeenCalledWith(RUN_ID, INPUT_ID));
+    });
 
-    expect(
-      await screen.findByText("Diese Geschichte läuft nicht mehr. Lade sie neu, um den aktuellen Stand zu sehen."),
-    ).toBeInTheDocument();
-  });
+    it("shows a failed open input with its error and does not poll", async () => {
+      vi.spyOn(client, "loadRun").mockResolvedValue({
+        ...buildDocument(),
+        open_input: openInput("failed", { kind: "model_timeout", message: "x", timeout_seconds: 90 }),
+      });
+      vi.spyOn(client, "fetchPlayerInput").mockResolvedValue({ ...openInput("pending"), result: null });
+      renderPlay();
 
-  it("shows the revision_conflict recovery message", async () => {
-    vi.spyOn(client, "loadRun").mockResolvedValue(buildDocument());
-    vi.spyOn(client, "playTurn").mockRejectedValue(
-      new ApiError(409, { error: "revision_conflict", detail: "Konflikt." }),
-    );
-    renderPlay();
-
-    const input = await screen.findByPlaceholderText("Was tust du?");
-    await userEvent.type(input, "Ich warte.");
-    await userEvent.click(screen.getByRole("button", { name: /Handlung ausführen/ }));
-
-    expect(
-      await screen.findByText("Es gab zwischenzeitlich eine neue Aktualisierung. Lade die Geschichte neu."),
-    ).toBeInTheDocument();
+      expect(await screen.findByText("Zeitlimit von 90 s erreicht")).toBeInTheDocument();
+      expect(screen.getByText("Du: Ich spreche mit Bran.")).toBeInTheDocument();
+      expect(screen.getByPlaceholderText("Was tust du?")).toBeEnabled();
+      expect(client.fetchPlayerInput).not.toHaveBeenCalled();
+    });
   });
 
   describe("view mode", () => {

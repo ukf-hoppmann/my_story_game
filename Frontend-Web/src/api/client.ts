@@ -30,7 +30,6 @@ import type {
   SceneImageCapabilities,
   SceneImageList,
   SubmittedTurn,
-  TurnResult,
   UpdateConfigurationRequest,
   WorldTrackingSetting,
   WorldTrackingStatus,
@@ -144,13 +143,9 @@ export async function updateConfiguration(
   });
 }
 
-let turnPollIntervalMs = 2000;
-
-/** Test seam: how long `playTurn` waits between two status requests. */
-export function setTurnPollInterval(milliseconds: number): void {
-  turnPollIntervalMs = milliseconds;
-}
-
+/** Stores the player's input; the backend narrates in the background and
+ *  answers 202 at once with the input's id. Read its progress with
+ *  `fetchPlayerInput`. */
 export async function submitTurn(
   runId: string,
   payload: PlayTurnRequest,
@@ -161,35 +156,13 @@ export async function submitTurn(
   });
 }
 
+/** One stored input: `pending`, `done` (with its turn result) or `failed`
+ *  (with `error.kind`, `error.message` and, for a timeout, `timeout_seconds`). */
 export async function fetchPlayerInput(
   runId: string,
   inputId: string,
 ): Promise<PlayerInput> {
   return request(`/api/v1/runs/${runId}/inputs/${inputId}`);
-}
-
-/** Plays one turn: the backend stores the input and narrates in the
- *  background (202), so this polls the input until it is done and resolves
- *  with its result. A failed input rejects with an `ApiError` whose `code` is
- *  the input's error kind (e.g. `model_timeout`). */
-export async function playTurn(
-  runId: string,
-  payload: PlayTurnRequest,
-): Promise<TurnResult> {
-  const submitted = await submitTurn(runId, payload);
-  for (;;) {
-    await new Promise((resolve) => setTimeout(resolve, turnPollIntervalMs));
-    const input = await fetchPlayerInput(runId, submitted.input_id);
-    if (input.status === "done" && input.result) {
-      return input.result;
-    }
-    if (input.status !== "pending") {
-      throw new ApiError(502, {
-        error: input.error?.kind ?? "turn_failed",
-        detail: input.error?.message ?? "Der Zug ist fehlgeschlagen.",
-      });
-    }
-  }
 }
 
 /** Whether scene images are enabled on this installation, and which models

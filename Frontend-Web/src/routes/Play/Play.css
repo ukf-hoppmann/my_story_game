@@ -298,3 +298,19 @@
     grid-template-columns: 1fr;
   }
 }
+
+.play-turn-status {
+  color: var(--ink-soft, inherit);
+  font-style: italic;
+  opacity: 0.8;
+}
+
+.play-turn-failure {
+  color: var(--wine);
+}
+
+.play-turn-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 8px;
+}

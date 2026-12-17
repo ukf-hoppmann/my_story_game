@@ -12,7 +12,7 @@ import {
   listRuns,
   listSceneImages,
   loadRun,
-  playTurn,
+  fetchPlayerInput,
   proposeRun,
   resetModelSettings,
   archivePromptOption,
@@ -24,6 +24,7 @@ import {
   saveModelSetting,
   savePromptText,
   startPlaythrough,
+  submitTurn,
   fetchWorldTracking,
   fetchWorldTrackingStatus,
   saveWorldTracking,
@@ -56,7 +57,8 @@ import type {
   SavePromptTextRequest,
   SceneImage,
   SceneImageCapabilities,
-  TurnResult,
+  PlayerInput,
+  SubmittedTurn,
   WorldTrackingSetting,
   WorldTrackingStatus,
 } from "./types";
@@ -307,16 +309,25 @@ export const apiSlice = createApi({
       },
       invalidatesTags: ["Run"],
     }),
-    playTurn: builder.mutation<TurnResult, { runId: string; payload: PlayTurnRequest }>({
+    submitTurn: builder.mutation<SubmittedTurn, { runId: string; payload: PlayTurnRequest }>({
       queryFn: async ({ runId, payload }) => {
         try {
-          const result = await playTurn(runId, payload);
-          return { data: result };
+          return { data: await submitTurn(runId, payload) };
         } catch (error) {
-          return { error: toQueryError(error, "apiSlice.playTurn") };
+          return { error: toQueryError(error, "apiSlice.submitTurn") };
         }
       },
-      invalidatesTags: (_result, _error, { runId }) => [{ type: "Run", id: runId }],
+    }),
+    // The screen polls this with `pollingInterval` until the input is done or
+    // failed; a failed input is data here, not an error.
+    playerInput: builder.query<PlayerInput, { runId: string; inputId: string }>({
+      queryFn: async ({ runId, inputId }) => {
+        try {
+          return { data: await fetchPlayerInput(runId, inputId) };
+        } catch (error) {
+          return { error: toQueryError(error, "apiSlice.playerInput") };
+        }
+      },
     }),
     sceneImageCapabilities: builder.query<SceneImageCapabilities, void>({
       queryFn: async () => {
@@ -361,7 +372,8 @@ export const {
   useProposeRunMutation,
   useConfirmRunMutation,
   useStartPlaythroughMutation,
-  usePlayTurnMutation,
+  useSubmitTurnMutation,
+  usePlayerInputQuery,
   useSceneImageCapabilitiesQuery,
   useListSceneImagesQuery,
   useCreateSceneImageMutation,

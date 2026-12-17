@@ -723,7 +723,7 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
   - Type: Story.
   - Parent: `EPIC-002`.
   - Required for parent: No.
-  - Status: Open.
+  - Status: Awaiting confirmation.
   - Priority: Important.
   - Dependencies: `NEW-regeln-zugsicherung`.
   - Goal: Eine abgeschickte Spielereingabe wird sofort gespeichert und
@@ -791,9 +791,11 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
   - Type: Task.
   - Parent: `NEW-hintergrundzug`.
   - Required for parent: Yes.
-  - Status: Open.
+  - Status: Awaiting confirmation.
   - Priority: Important.
   - Dependencies: `NEW-zug-hintergrund`.
+  - Summary: Das Frontend zeigt den Prompt sofort an, fragt den Status ab
+    und zeigt Ergebnis, Fehler oder Timeout, auch nach Neuladen.
   - Goal: Das Frontend zeigt eine abgeschickte Eingabe sofort an, fragt
     ihren Status ab und zeigt das Ergebnis oder den Fehler, auch nach
     Neuladen der Seite.

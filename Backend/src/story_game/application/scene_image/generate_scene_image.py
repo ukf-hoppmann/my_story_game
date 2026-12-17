@@ -93,6 +93,7 @@ class GenerateSceneImage:
                     system_prompts=(task.text,),
                     turns=job.turns,
                     language=job.configuration.language,
+                    world=job.world,
                 ),
             )
         )

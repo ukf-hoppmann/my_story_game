@@ -96,6 +96,7 @@ from story_game.application.scene_image import (
     RequestSceneImage,
     SceneImageDefaults,
     SceneImageOperations,
+    SelectSceneImageWorld,
 )
 from story_game.application.world_tracking import (
     GetWorldTracking,
@@ -678,6 +679,7 @@ def _compose_scene_images(
             new_id=lambda: StableId(uuid4()),
             now=lambda: datetime.now(UTC),
             active_window=active_window,
+            world_selection=SelectSceneImageWorld(),
         ),
         generate=GenerateSceneImage(
             SceneImagePromptResolver(catalog),

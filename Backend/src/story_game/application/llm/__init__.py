@@ -35,8 +35,13 @@ from .ports import (
 )
 from .scene_image_prompt import (
     CompactImagePromptRequest,
+    SceneImageCharacterContext,
+    SceneImageConditionContext,
+    SceneImageItemContext,
+    SceneImageLocationContext,
     SceneImagePromptRequest,
     SceneImagePromptText,
+    SceneImageWorldContext,
 )
 from .summary import StorySummaryRequest, StorySummaryText, SummarizedTurn
 from .turn_extraction import (
@@ -77,8 +82,13 @@ __all__ = [
     "CompactImagePromptPort",
     "CompactImagePromptRequest",
     "CompactImagePromptResolver",
+    "SceneImageCharacterContext",
+    "SceneImageConditionContext",
+    "SceneImageItemContext",
+    "SceneImageLocationContext",
     "SceneImagePromptPort",
     "SceneImagePromptRequest",
+    "SceneImageWorldContext",
     "SceneImagePromptResolver",
     "SceneImagePromptText",
     "GenerationOptions",

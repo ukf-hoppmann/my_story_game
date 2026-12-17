@@ -2,18 +2,20 @@
 
 ## State
 
-- Goal/Status: Konzept abgestimmt, Spec aktuell, noch nicht geplant oder umgesetzt.
-- Next step: Implementierungsplan vorlegen und freigeben lassen.
+- Goal/Status: Umgesetzt (Backend) und getestet, wartet auf Bestätigung; kein Lauf mit echtem LLM.
+- Next step: Mit einer echten Geschichte prüfen, ob die Figurenbeschreibungen Aussehen und Alter enthalten; bei Bedarf Extraktion anpassen.
 - Open:
-  - Obergrenze der Figuren und Umgang mit fehlendem Aussehen (2026-12-17)
-  - Ob zusätzlich Tageszeit, Genre/Ton oder Nebenfiguren aufgenommen werden (2026-12-17)
+  - Gesteuerte Figur ohne Namensnennung (Ich-/Du-Perspektive) wird noch nicht automatisch aufgenommen (2026-12-17)
+  - Ob Tageszeit, Genre/Ton oder Nebenfiguren ohne Entität zusätzlich ins Bild sollen (2026-12-17)
+  - Obergrenze 6 Figuren ist fest im Code, nicht konfigurierbar (2026-12-17)
 - Decided:
   - Der Bildprompt bekommt zusätzlich die aktuell wichtigen Figuren aus dem WorldState (2026-12-17)
-  - Die Geschichte hat Vorrang: bei Widerspruch gewinnt der Zugtext (2026-12-17)
-  - Auswahl nur anwesender Figuren, vorhandene Auflösung aus der Kontextauswahl wiederverwenden (2026-12-17)
+  - Die Geschichte hat Vorrang: bei Widerspruch gewinnt der Zugtext, im Abschnitt `[world]` selbst und im Systemprompt verankert (2026-12-17)
+  - Auswahl über Namen und Aliase in den Zügen, jüngster Zug zuerst, höchstens 6; Auflösung aus der Kontextauswahl wiederverwendet (2026-12-17)
+  - Kein Wissen, keine Ziele, keine Regeln, keine versteckten Fakten im Bildprompt (2026-12-17)
 - References: Spec TASK-038_spec.md; STORY-012; TASK-025; TASK-040
 
-State confirmed after entry 2026-12-17 — Figuren und Vorrang der Geschichte (cc199d107a24)
+State confirmed after entry 2026-12-17 — Umsetzung (b8ac7d374e3b)
 
 ## 2026-12-17 — Figuren und Vorrang der Geschichte
 
@@ -42,3 +44,25 @@ State confirmed after entry 2026-12-17 — Figuren und Vorrang der Geschichte (c
 
 - Obergrenze der Figuren; Umgang mit fehlendem Aussehen.
 - Weitere Informationen (Tageszeit, Genre/Ton, Nebenfiguren).
+
+## 2026-12-17 — Umsetzung
+
+### Discussed
+
+- Der gespeicherte Systemprompt einer bestehenden Datenbank wird beim Start nicht
+  überschrieben; die Anpassung der ausgelieferten TOML wirkt dort erst nach
+  einem Zurücksetzen. Deshalb steht die Vorrang-Regel zusätzlich im Abschnitt
+  `[world]` des Aufrufs (Code, nicht editierbar).
+- `WorldState.inventory` verlangt einen Akteur; Kreaturen ohne Akteursprofil
+  haben daher keine Gegenstände.
+
+### Decided
+
+- Umgesetzt als Leaf `SelectSceneImageWorld`, Vertragstypen im LLM-Scope,
+  `SceneImageJob.world`, Abschnitt `[world]` im Wire; Status
+  `Awaiting confirmation`.
+
+### Open
+
+- Gesteuerte Figur ohne Namensnennung, weitere Informationen und die Obergrenze
+  bleiben offen (siehe Kopf).

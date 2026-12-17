@@ -36,6 +36,10 @@ Ortsbestimmung `PopulateSceneLocations` aus der Story-Turn-Kontextauswahl
 sollen wiederverwendet werden; bewusst keine Ein-Hop-Erweiterung, kein Wissen,
 keine Ziele. Mit Obergrenze der Figurenzahl.
 
+## Umsetzung (Stand)
+
+Leaf `SelectSceneImageWorld` (Obergrenze 6, fest), Typen `SceneImageWorldContext` & Co. in `application/llm/scene_image_prompt.py`, `SceneImageJob.world`, Abschnitt `[world]` in `scene_image_wire.py` mit dem Vorrang-Hinweis. Verifiziert nur mit Tests, nicht mit einem echten LLM.
+
 ## Offen
 
 - Obergrenze der Figuren im Bildprompt und Umgang, wenn ein Aussehen nicht

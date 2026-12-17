@@ -6,7 +6,7 @@ from dataclasses import dataclass
 from datetime import datetime
 from enum import StrEnum
 
-from story_game.application.llm import SummarizedTurn
+from story_game.application.llm import SceneImageWorldContext, SummarizedTurn
 from story_game.application.run_initiator import RunInitiator
 from story_game.domain import GameConfiguration, StableId
 
@@ -111,6 +111,8 @@ class SceneImageJob:
     record: SceneImageRecord
     turns: tuple[SummarizedTurn, ...]
     configuration: GameConfiguration
+    world: SceneImageWorldContext = SceneImageWorldContext()
+    """World-state facts of the scene, selected when the request was accepted."""
 
 
 @dataclass(frozen=True, slots=True)

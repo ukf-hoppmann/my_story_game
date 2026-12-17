@@ -9,7 +9,12 @@ from story_game.application.llm import (
     LLMErrorKind,
     LLMGenerationCall,
     ModelSelection,
+    SceneImageCharacterContext,
+    SceneImageConditionContext,
+    SceneImageItemContext,
+    SceneImageLocationContext,
     SceneImagePromptRequest,
+    SceneImageWorldContext,
     SummarizedTurn,
 )
 from story_game.infrastructure.llm.openai_compatible import (
@@ -48,6 +53,33 @@ def prompt_call(provider="gemini") -> LLMGenerationCall[SceneImagePromptRequest]
             ("Write an image prompt.",),
             (SummarizedTurn("Ich trete ein.", "Maren betritt die Taverne."),),
             "de",
+        ),
+    )
+
+
+WORLD = SceneImageWorldContext(
+    location=SceneImageLocationContext("Wirtshaus", "Niedrige Stube mit Kaminfeuer."),
+    characters=(
+        SceneImageCharacterContext(
+            "Maren",
+            "28 Jahre alt, dunkle Locken.",
+            (SceneImageConditionContext("verletzt", "Schnitt am Arm"),),
+            (SceneImageItemContext("Silberschwert", "Schlanke Klinge"), SceneImageItemContext("Hemd")),
+        ),
+        SceneImageCharacterContext("Alma"),
+    ),
+)
+
+
+def world_call() -> LLMGenerationCall[SceneImagePromptRequest]:
+    return LLMGenerationCall(
+        ModelSelection("gemini", "image-model"),
+        GenerationOptions(),
+        SceneImagePromptRequest(
+            ("Write an image prompt.",),
+            (SummarizedTurn("Ich trete ein.", "Maren betritt die Taverne."),),
+            "de",
+            WORLD,
         ),
     )
 
@@ -151,3 +183,28 @@ def test_the_routers_pick_the_adapter_by_provider_and_reject_unknown_ones(which:
     assert isinstance(use(call), Success)
     assert groq_client.request is not None and gemini_client.request is None
     assert use(other).error.kind is LLMErrorKind.CONFIGURATION
+
+
+def test_the_world_section_follows_the_turns_and_says_the_texts_win() -> None:
+    client = FakeClient()
+
+    OpenAiCompatibleSceneImagePromptAdapter(client, "gemini", "Gemini").write(world_call())
+
+    user = client.request.messages[1].content
+    assert user.index("[turns]") < user.index("[world]")
+    world = user.split("[world]\n", 1)[1]
+    assert "Die Züge unter [turns] sind maßgeblich" in world
+    assert "widerspricht" in world.lower()
+    assert "Ort: Wirtshaus – Niedrige Stube mit Kaminfeuer." in world
+    assert "Figur: Maren – 28 Jahre alt, dunkle Locken." in world
+    assert "Zustände: verletzt (Schnitt am Arm)" in world
+    assert "Besitz: Silberschwert (Schlanke Klinge), Hemd" in world
+    assert "Figur: Alma" in world
+
+
+def test_without_world_data_the_request_has_no_world_section() -> None:
+    client = FakeClient()
+
+    OpenAiCompatibleSceneImagePromptAdapter(client, "gemini", "Gemini").write(prompt_call())
+
+    assert "[world]" not in client.request.messages[1].content

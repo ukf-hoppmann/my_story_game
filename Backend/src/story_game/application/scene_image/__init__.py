@@ -39,8 +39,14 @@ from .read_scene_images import (
     ReadSceneImageCapabilitiesRequest,
 )
 from .request_scene_image import RequestSceneImage
+from .select_scene_image_world import (
+    DEFAULT_MAX_CHARACTERS,
+    SelectSceneImageWorld,
+    SelectSceneImageWorldRequest,
+)
 
 __all__ = [
+    "DEFAULT_MAX_CHARACTERS",
     "ArchiveSceneImage",
     "ArchiveSceneImageRequest",
     "GenerateSceneImage",
@@ -78,4 +84,6 @@ __all__ = [
     "SceneImageStatus",
     "SceneImageStoreError",
     "SceneImageWriter",
+    "SelectSceneImageWorld",
+    "SelectSceneImageWorldRequest",
 ]

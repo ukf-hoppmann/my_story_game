@@ -168,7 +168,16 @@ Licht, Stimmung, die anwesenden Figuren mit Aussehen, Kleidung, Haltung und
 Blickrichtung sowie wichtige Gegenstände. Frühere Züge dienen nur dazu, Figuren
 und Ort konsistent zu beschreiben. Erfinde keine Details, die der Text
 widerspricht, und beschreibe keine Handlung als Ablauf, sondern den einen
-eingefrorenen Moment. Schreibe keine Dialoge, keine Schrift im Bild und keine
+eingefrorenen Moment.
+
+Zusätzlich kann ein Abschnitt [world] folgen, mit Aussehen, Alter, Zuständen und
+Besitz der Figuren sowie dem Schauplatz aus dem Weltzustand. Er ergänzt nur,
+was die Züge nicht sagen, damit dieselbe Figur in jedem Bild gleich aussieht. Die
+Geschichte hat immer Vorrang: Widerspricht der Weltzustand den Zügen (zum
+Beispiel besitzt eine Figur laut Weltzustand ein Hemd, legt es im Text aber ab),
+gilt der Text der Züge, und die Angabe aus dem Weltzustand wird ignoriert.
+Beschreibe nur Figuren und Gegenstände, die im jüngsten Zug sichtbar sind, auch
+wenn [world] mehr nennt. Schreibe keine Dialoge, keine Schrift im Bild und keine
 Namen als Beschriftung; beschreibe Figuren über ihr Aussehen.
 
 Schreibe den Prompt immer auf Englisch, unabhängig von der Sprache der

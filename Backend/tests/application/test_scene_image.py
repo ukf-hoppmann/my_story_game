@@ -309,6 +309,15 @@ def test_the_job_carries_only_the_last_configured_turns() -> None:
     assert job.configuration == w.configuration()
 
 
+def test_the_job_carries_the_cast_and_the_location_from_the_world_state() -> None:
+    operation, _ = request_operation(w.game_state((w.TAVERN,), "eins", "Maren sieht Alma an."))
+
+    world = accepted(operation).job.world
+
+    assert world.location.label == "Wirtshaus"
+    assert sorted(character.label for character in world.characters) == ["Alma", "Maren"]
+
+
 def test_fewer_turns_than_the_window_use_what_exists() -> None:
     operation, _ = request_operation(w.game_state((w.TAVERN,), "eins"))
 
@@ -473,6 +482,17 @@ def test_a_job_writes_the_prompt_renders_and_stores_the_image() -> None:
     )
     assert renderer.request.model == "z-image-turbo"
     assert renderer.request.refinement is None
+
+
+def test_the_prompt_writer_receives_the_world_context_of_the_job() -> None:
+    operation, store = request_operation(w.game_state((w.TAVERN,), "eins", "Maren tritt ein."))
+    job = accepted(operation).job
+    writer = FakePromptWriter()
+
+    generate_operation(store, writer=writer).apply(job)
+
+    assert job.world.characters
+    assert writer.call.request.world == job.world
 
 
 def test_the_prompt_writer_receives_the_scene_image_instructions() -> None:

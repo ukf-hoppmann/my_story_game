@@ -894,6 +894,11 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
     die Antwort ist 202 mit Eingabe-ID.
     4. Tests für beide Varianten, für fehlgeschlagene Eingaben und für
     Ablehnungen.
+  - Summary: Der Endpoint „Ab hier neu erzählen“ spult einen Singleplayer-Run
+    auf eine gespeicherte Eingabe zurück und erzählt den Zug im Hintergrund
+    neu, mit gleichem oder geändertem Text. Zurückspulen und Eingabe passieren
+    in einer Transaktion, damit nach einem Absturz kein Run ohne offene
+    Eingabe bleibt.
 
 - `TASK-062` **Button „Ab hier neu erzählen“ im Frontend**
   - Uid: e442d163-04fe-4707-b373-2773def3de97.

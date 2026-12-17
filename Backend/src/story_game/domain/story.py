@@ -27,6 +27,9 @@ class StoryTurn:
     based_on_revision: StateRevision
     resulting_revision: StateRevision
     completed_at: datetime
+    input_id: StableId | None = None
+    """The stored player input this turn answers; ``None`` only for values
+    built outside persistence (the reader always sets it)."""
 
     def __post_init__(self) -> None:
         object.__setattr__(

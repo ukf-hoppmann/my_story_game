@@ -86,6 +86,11 @@ class PlayerInputStore(Protocol):
         """The latest non-archived input that is ``pending`` or ``failed``."""
         ...
 
+    def archive_failed(self, run_id: StableId) -> int:
+        """``failed`` -> ``archived`` for every failed input of the run (its
+        error is dropped); returns how many. ``pending`` and ``done`` stay."""
+        ...
+
     def fail_all_pending(self, failure: PlayerInputFailure) -> int:
         """Set every ``pending`` input of every run to ``failed``; returns how many."""
         ...

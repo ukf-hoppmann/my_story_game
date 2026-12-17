@@ -209,6 +209,7 @@ def completed_request(run_id: StableId, input_id: StableId, turn_id: StableId):
         StateRevision(1),
         StateRevision(2),
         datetime(2026, 8, 6, 10, tzinfo=UTC),
+        input_id,
     )
     changes = ApprovedChangeSet(sid(f"p-{uuid4()}"), StateRevision(1))
     return CompletedTurnPersistenceRequest(run_id, changes, turn, None, input_id)
@@ -298,3 +299,61 @@ def test_migration_010_turns_existing_turns_into_done_inputs(
             connection.execute(f"DROP SCHEMA {schema} CASCADE")
             connection.commit()
 
+
+
+def test_archive_failed_archives_only_the_failed_inputs_of_that_run(
+    stores, run_id
+) -> None:
+    store, inputs, _ = stores
+    failed = new_input(run_id, "Fehlgeschlagen.")
+    inputs.create_pending(failed)
+    inputs.mark_failed(
+        run_id, failed.input_id, PlayerInputFailure("model_timeout", "Zeit", 60.0)
+    )
+    other_id = sid(f"inputs-{uuid4()}")
+    other_run, other_state = initial(other_id)
+    store.create(other_run, other_state)
+    try:
+        other = new_input(other_id, "Andere.")
+        inputs.create_pending(other)
+        inputs.mark_failed(other_id, other.input_id, PlayerInputFailure("x", "y"))
+
+        archived = inputs.archive_failed(run_id)
+
+        assert archived == 1
+        after = inputs.get(run_id, failed.input_id)
+        assert after.status is PlayerInputStatus.ARCHIVED
+        assert after.failure is None
+        assert after.archived_at is not None
+        assert inputs.open_input(run_id) is None
+        assert inputs.get(other_id, other.input_id).status is PlayerInputStatus.FAILED
+        assert inputs.archive_failed(run_id) == 0
+    finally:
+        _delete_run(stores[2], other_id)
+
+
+def test_archive_failed_leaves_pending_and_done_inputs_alone(stores, run_id) -> None:
+    store, inputs, _ = stores
+    done = new_input(run_id, "Fertig.")
+    inputs.create_pending(done)
+    store.commit_turn(completed_request(run_id, done.input_id, sid(f"turn-{uuid4()}")))
+    pending = new_input(run_id, "Läuft.")
+    inputs.create_pending(pending)
+
+    assert inputs.archive_failed(run_id) == 0
+
+    assert inputs.get(run_id, done.input_id).status is PlayerInputStatus.DONE
+    assert inputs.get(run_id, pending.input_id).status is PlayerInputStatus.PENDING
+
+
+def test_a_loaded_turn_knows_the_input_it_answers(stores, run_id) -> None:
+    store, inputs, _ = stores
+    new = new_input(run_id)
+    inputs.create_pending(new)
+    turn_id = sid(f"turn-{uuid4()}")
+
+    store.commit_turn(completed_request(run_id, new.input_id, turn_id))
+
+    (turn,) = store.load_state(run_id).story.turns
+    assert turn.id == turn_id
+    assert turn.input_id == new.input_id

@@ -66,6 +66,22 @@ class InMemoryPlayerInputStore:
         ]
         return max(open_ones, key=lambda item: item.created_at, default=None)
 
+    def archive_failed(self, run_id) -> int:
+        failed = [
+            item
+            for item in self.inputs.values()
+            if item.run_id == run_id and item.status is PlayerInputStatus.FAILED
+        ]
+        for item in failed:
+            self.inputs[item.input_id] = replace(
+                item,
+                status=PlayerInputStatus.ARCHIVED,
+                failure=None,
+                archived_at=datetime.now(UTC),
+                updated_at=datetime.now(UTC),
+            )
+        return len(failed)
+
     def fail_all_pending(self, failure: PlayerInputFailure) -> int:
         pending = [
             item for item in self.inputs.values() if item.status is PlayerInputStatus.PENDING

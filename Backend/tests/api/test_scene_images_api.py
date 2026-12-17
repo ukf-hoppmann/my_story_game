@@ -38,6 +38,7 @@ from tests.api.test_api import (  # noqa: F401 - reused helpers and fixtures
     DEV_SUBJECT,
     MemoryGameStore,
     build_dependencies,
+    play_turn_and_wait,
     dev_identity_app,
     start_draft_run,
     store,
@@ -229,7 +230,7 @@ def test_capabilities_expose_models_and_defaults(enabled_client: TestClient) -> 
 
 def test_an_image_is_generated_listed_and_downloaded(enabled_client: TestClient) -> None:
     run_id = active_run(enabled_client)
-    enabled_client.post(f"/api/v1/runs/{run_id}/turns", json={"player_input": "Ich öffne die Tür."})
+    play_turn_and_wait(enabled_client, run_id)
 
     created = enabled_client.post(f"/api/v1/runs/{run_id}/scene-images")
 

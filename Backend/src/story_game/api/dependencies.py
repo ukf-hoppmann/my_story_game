@@ -8,23 +8,38 @@ from fastapi import HTTPException, Request, status
 
 from story_game.application import (
     ConfirmGameRunProposal,
-    PlayStoryTurn,
     ProposeGameRun,
     RunInitiator,
     StartPlaythrough,
 )
 from story_game.application.diagnostics_reporting import ReportFrontendError
 from story_game.application.game_state import GameStateOperations, PromptProfileValidator
+from story_game.application.interrupt_pending_turns import InterruptPendingTurns
+from story_game.application.load_player_input import LoadOpenPlayerInput, LoadPlayerInput
 from story_game.application.llm import PromptPackageCatalog
 from story_game.application.model_settings import ModelSettingsOperations
 from story_game.application.prompt_management import PromptManagementOperations
 from story_game.application.scene_image import SceneImageOperations
+from story_game.application.submit_story_turn import SubmitStoryTurn
 from story_game.application.world_tracking import WorldTrackingOperations
 
+from .background_turns import BackgroundTurnRunner
 from .auth import KeycloakTokenVerifier, TokenVerificationError, VerifiedCaller
 
 ADMIN_ROLE = "admin"
 """Keycloak realm role that unlocks the settings endpoints."""
+
+
+@dataclass(frozen=True, slots=True)
+class TurnOperations:
+    """Submitting a turn, running it in the background and reading its input."""
+
+    submit: SubmitStoryTurn
+    runner: BackgroundTurnRunner
+    load_input: LoadPlayerInput
+    load_open_input: LoadOpenPlayerInput
+    interrupt_pending: InterruptPendingTurns | None = None
+    """Run once at API start; ``None`` in tests that do not exercise it."""
 
 
 @dataclass(frozen=True, slots=True)
@@ -34,7 +49,7 @@ class ApiDependencies:
     operations: GameStateOperations
     propose_run: ProposeGameRun
     confirm_proposal: ConfirmGameRunProposal
-    play_turn: PlayStoryTurn
+    turns: TurnOperations
     start_playthrough: StartPlaythrough
     prompt_catalog: PromptPackageCatalog
     prompt_profile_validator: PromptProfileValidator

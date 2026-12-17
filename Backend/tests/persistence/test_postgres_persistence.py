@@ -381,6 +381,7 @@ def test_completed_turn_and_resulting_state_are_committed_atomically(
     try:
         store.create(run, state)
         input_id = _store_pending_input(connections, run_id)
+        turn = replace(turn, input_id=input_id)
         updated = store.commit_turn(
             CompletedTurnPersistenceRequest(
                 run_id,

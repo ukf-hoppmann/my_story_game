@@ -169,7 +169,12 @@ def test_model_failures_stay_visible_without_a_retry(kind: LLMErrorKind) -> None
     result = operation(generator).apply(request())
 
     assert isinstance(result, Failure)
-    assert result.error.kind is StoryTurnErrorKind.MODEL_FAILURE
+    expected = (
+        StoryTurnErrorKind.MODEL_TIMEOUT
+        if kind is LLMErrorKind.TIMEOUT
+        else StoryTurnErrorKind.MODEL_FAILURE
+    )
+    assert result.error.kind is expected
     assert result.error.cause is not None
     assert result.error.cause.kind is kind
 

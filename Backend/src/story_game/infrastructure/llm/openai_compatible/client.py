@@ -136,6 +136,7 @@ class OpenAiCompatibleClient:
                 TransportErrorKind.TIMEOUT,
                 "Die Verbindung zum Provider hat das Zeitlimit überschritten.",
                 retryable=True,
+                timeout_seconds=settings.timeout_seconds,
             ) from error
         except httpx.HTTPError as error:
             if self._debug_enabled:
@@ -154,7 +155,7 @@ class OpenAiCompatibleClient:
             )
 
         if response.status_code >= 400:
-            raise _error_for_status(response.status_code, response.text)
+            raise _error_for_status(response.status_code, response.text, settings.timeout_seconds)
 
         try:
             document = response.json()
@@ -167,7 +168,9 @@ class OpenAiCompatibleClient:
         return _parse_response(document)
 
 
-def _error_for_status(status_code: int, response_text: str) -> TransportError:
+def _error_for_status(
+    status_code: int, response_text: str, timeout_seconds: float
+) -> TransportError:
     del response_text
     if status_code in {401, 403}:
         return TransportError(
@@ -190,6 +193,7 @@ def _error_for_status(status_code: int, response_text: str) -> TransportError:
             TransportErrorKind.TIMEOUT,
             "Der Provider hat die Anfrage nicht rechtzeitig verarbeitet.",
             retryable=True,
+            timeout_seconds=timeout_seconds,
         )
     if status_code >= 500:
         return TransportError(

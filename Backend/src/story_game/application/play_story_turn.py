@@ -27,10 +27,8 @@ from story_game.application.game_state import (
 from story_game.application.game_state.error_mapping import map_game_state_error
 from story_game.application.game_state.errors import GameStateOperationError
 from story_game.application.generate_story import GenerateStory, GenerateStoryRequest
-from story_game.application.player_input import (
-    NewPlayerInput,
-    PlayerInputFailure,
-)
+from story_game.application.game_state.errors import RunConflict
+from story_game.application.player_input import PlayerInputStatus
 from story_game.application.ports import GameStateStoreError, PlayerInputStore
 from story_game.application.run_initiator import RunInitiator
 from story_game.application.proposals import ProposedChangeSet
@@ -91,17 +89,14 @@ class PlayedStoryTurn:
 
 @dataclass(frozen=True, slots=True)
 class PlayStoryTurnRequest:
-    """What the player just did, in which run, as whom."""
+    """Which stored, ``pending`` input to narrate, in which run, as whom.
+
+    The text is read from the stored input; the caller does not repeat it.
+    """
 
     run_id: StableId
     initiator: RunInitiator
-    player_input: str
-
-    def __post_init__(self) -> None:
-        player_input = self.player_input.strip()
-        if not player_input:
-            raise ValueError("Die Spielereingabe darf nicht leer sein")
-        object.__setattr__(self, "player_input", player_input)
+    input_id: StableId
 
 
 class PlayStoryTurn:
@@ -151,7 +146,7 @@ class PlayStoryTurn:
         self._diagnostics.trace(
             "play_story_turn.start",
             run_id=str(request.run_id),
-            player_input=request.player_input,
+            input_id=str(request.input_id),
         )
         loaded = self._load_game.apply(
             LoadGameRequest(
@@ -175,63 +170,31 @@ class PlayStoryTurn:
         if isinstance(controlled, Failure):
             return controlled
 
-        # Stored before the first model call (persistence rule 2). Transitional:
-        # the background submission will own this step.
-        input_id = self._new_id()
         try:
-            self._inputs.create_pending(
-                NewPlayerInput(
-                    input_id,
-                    request.run_id,
-                    request.initiator.issuer,
-                    request.initiator.subject,
-                    request.player_input,
-                )
-            )
+            stored = self._inputs.get(request.run_id, request.input_id)
         except GameStateStoreError as error:
             return Failure(map_game_state_error(error))
+        if stored.status is not PlayerInputStatus.PENDING:
+            return Failure(RunConflict("Die Eingabe läuft nicht mehr."))
 
-        try:
-            result = self._play(request, state, controlled.data, input_id)
-        except Exception:
-            self._fail_input(request, input_id, "internal_error", "Interner Fehler")
-            raise
-        if isinstance(result, Failure):
-            kind, message = _failure_kind_and_message(result.error)
-            self._fail_input(request, input_id, kind, message)
-        return result
-
-    def _fail_input(
-        self, request: PlayStoryTurnRequest, input_id: StableId, kind: str, message: str
-    ) -> None:
-        """Free the run's pending slot; a store failure here must not mask the cause."""
-        try:
-            self._inputs.mark_failed(
-                request.run_id, input_id, PlayerInputFailure(kind, message)
-            )
-        except GameStateStoreError:
-            self._diagnostics.trace(
-                "play_story_turn.input_not_marked_failed",
-                run_id=str(request.run_id),
-                input_id=str(input_id),
-            )
+        return self._play(request, stored.text, state, controlled.data)
 
     def _play(
         self,
         request: PlayStoryTurnRequest,
+        player_input: str,
         state: GameState,
         controlled: tuple[StableId, ...],
-        input_id: StableId,
     ) -> OperationResult[PlayedStoryTurn, StoryTurnWorkflowError]:
         context = self._select_context.apply(
-            SelectStoryTurnContextRequest(state, controlled, request.player_input)
+            SelectStoryTurnContextRequest(state, controlled, player_input)
         )
         if isinstance(context, Failure):
             return context
 
         narrated = self._generate_story.apply(
             GenerateStoryRequest(
-                context.data, state.configuration, request.player_input
+                context.data, state.configuration, player_input
             )
         )
         if isinstance(narrated, Failure):
@@ -269,7 +232,7 @@ class PlayStoryTurn:
             window_turns = tuple(
                 SummarizedTurn(turn.player_input, turn.narration)
                 for turn in already_committed
-            ) + (SummarizedTurn(request.player_input, narrated.data.text),)
+            ) + (SummarizedTurn(player_input, narrated.data.text),)
             summarized = self._summarize_story.apply(
                 SummarizeStoryRequest(window_turns, state.configuration)
             )
@@ -288,8 +251,8 @@ class PlayStoryTurn:
                 run_id=request.run_id,
                 changes=changes,
                 turn_id=self._new_id(),
-                input_id=input_id,
-                player_input=request.player_input,
+                input_id=request.input_id,
+                player_input=player_input,
                 narration=narrated.data.text,
                 new_summary_segment=new_summary_segment,
                 completed_at=self._now(),
@@ -310,12 +273,6 @@ class PlayStoryTurn:
                 narrated.data.continuation_options,
             )
         )
-
-
-def _failure_kind_and_message(error: StoryTurnWorkflowError) -> tuple[str, str]:
-    if isinstance(error, (StoryTurnError, ContextSelectionError)):
-        return error.kind.value, error.message
-    return "internal_error", error.detail
 
 
 def _controlled_entity_ids(

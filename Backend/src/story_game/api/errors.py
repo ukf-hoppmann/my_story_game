@@ -65,11 +65,13 @@ _STORY_INIT_STATUS: dict[StoryInitializationErrorKind, tuple[int, str]] = {
 _STORY_TURN_STATUS: dict[StoryTurnErrorKind, tuple[int, str]] = {
     StoryTurnErrorKind.INVALID_CONFIGURATION: (500, "story_configuration_invalid"),
     StoryTurnErrorKind.MODEL_FAILURE: (502, "story_model_unavailable"),
+    StoryTurnErrorKind.MODEL_TIMEOUT: (502, "story_model_unavailable"),
     StoryTurnErrorKind.INVALID_MODEL_RESPONSE: (502, "story_model_unavailable"),
     StoryTurnErrorKind.INVALID_CANDIDATE_REFERENCE: (500, "story_turn_inconsistent"),
     StoryTurnErrorKind.DOMAIN_REJECTION: (422, "domain_validation_failed"),
     StoryTurnErrorKind.UNKNOWN_MEMBER: (403, "not_a_run_member"),
     StoryTurnErrorKind.RUN_NOT_ACTIVE: (409, "run_not_active"),
+    StoryTurnErrorKind.TURN_IN_PROGRESS: (409, "turn_in_progress"),
 }
 
 _PLAYTHROUGH_STATUS: dict[PlaythroughErrorKind, tuple[int, str]] = {

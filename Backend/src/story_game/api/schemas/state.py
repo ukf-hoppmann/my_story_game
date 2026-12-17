@@ -15,6 +15,7 @@ from .common import (
     GameRunModel,
     GoalModel,
     KnowledgeEntryModel,
+    PlayerInputSummaryModel,
     StoryInitializationModel,
     StorySummarySegmentModel,
     StoryTurnModel,
@@ -54,3 +55,5 @@ class GameDocument(APIModel):
     schema_version: Literal[1] = 1
     game_run: GameRunModel
     game_state: GameStateModel
+    open_input: PlayerInputSummaryModel | None = None
+    """The run's latest ``pending`` or ``failed`` input, if any."""

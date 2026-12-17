@@ -69,6 +69,7 @@ class CommitCompletedTurn:
                 request.changes.base_revision,
                 resulting_revision,
                 request.completed_at,
+                request.input_id,
             )
             state = self.writer.commit_turn(
                 CompletedTurnPersistenceRequest(

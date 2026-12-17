@@ -148,6 +148,27 @@ class PostgresPlayerInputStore:
                 f"Die offene Eingabe konnte nicht geladen werden: {run_id}"
             ) from error
 
+    def archive_failed(self, run_id: StableId) -> int:
+        try:
+            with self._connections.connect() as connection:
+                with connection.transaction():
+                    cursor = connection.execute(
+                        """
+                        UPDATE player_inputs
+                        SET status = 'archived', error_kind = NULL,
+                            error_message = NULL, timeout_seconds = NULL,
+                            archived_at = CURRENT_TIMESTAMP,
+                            updated_at = CURRENT_TIMESTAMP
+                        WHERE run_id = %s AND status = 'failed'
+                        """,
+                        (run_id.value,),
+                    )
+                    return cursor.rowcount
+        except psycopg.Error as error:
+            raise PersistenceError(
+                f"Die fehlgeschlagene Eingabe konnte nicht archiviert werden: {run_id}"
+            ) from error
+
     def fail_all_pending(self, failure: PlayerInputFailure) -> int:
         try:
             with self._connections.connect() as connection:

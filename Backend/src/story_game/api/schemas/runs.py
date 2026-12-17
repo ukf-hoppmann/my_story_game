@@ -12,7 +12,12 @@ from story_game.domain import GameRole, GameRunStatus
 
 from story_game.api.default_configuration import DEFAULT_GAME_CONFIGURATION
 
-from .common import APIModel, ControllableCharacterSeedModel, EditablePromptProfileModel
+from .common import (
+    APIModel,
+    ControllableCharacterSeedModel,
+    EditablePromptProfileModel,
+    PlayerInputSummaryModel,
+)
 from .state import GameStateModel, WorldStateModel
 
 
@@ -117,6 +122,13 @@ class PlayTurnRequestModel(APIModel):
     player_input: str = Field(min_length=1)
 
 
+class SubmittedTurnModel(APIModel):
+    """Answer of ``POST …/turns``: the stored input, now ``pending``."""
+
+    input_id: UUID
+    status: Literal["pending"] = "pending"
+
+
 class UpdateConfigurationRequestModel(APIModel):
     """Replace a run's editable story-profile categories as a new revision.
 
@@ -162,3 +174,9 @@ class TurnResultModel(APIModel):
     proposed_change_count: int = Field(ge=0)
     summary_failed: bool
     summary_failure_message: str | None = None
+
+
+class PlayerInputModel(PlayerInputSummaryModel):
+    """One stored input; ``result`` is set only when ``status`` is ``done``."""
+
+    result: TurnResultModel | None = None

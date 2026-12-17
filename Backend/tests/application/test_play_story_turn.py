@@ -3,7 +3,6 @@ from __future__ import annotations
 from datetime import UTC, datetime
 from pathlib import Path
 
-import pytest
 
 from story_game.application import Failure, Success
 from story_game.application.approve_story_turn_changes import ApproveStoryTurnChanges
@@ -12,10 +11,12 @@ from story_game.application.game_state import (
     CommitCompletedTurn,
     LoadGame,
     RunAccessDenied,
+    RunConflict,
+    RunNotFound,
 )
 from story_game.application.generate_story import GenerateStory
 from story_game.application.summarize_story import SummarizeStory
-from story_game.application.player_input import NewPlayerInput
+from story_game.application.player_input import NewPlayerInput, PlayerInputFailure
 from story_game.application.run_initiator import RunInitiator
 from story_game.application.llm import (
     CandidateEntity,
@@ -62,6 +63,7 @@ from tests.ids import sid
 PROMPT_ROOT = Path(__file__).parents[2] / "prompts"
 
 RUN_ID = sid("run")
+INPUT_ID = sid("input")
 INITIATOR = RunInitiator("https://identity.example/realms/story", "user-1")
 NARRATION = "Maren erhebt sich und tritt hinaus in den Regen."
 
@@ -158,9 +160,15 @@ def workflow(
     run=None,
     summary_interval=1,
     world_tracking=None,
+    player_input="Ich gehe hinaus.",
 ) -> tuple[PlayStoryTurn, FakeStore]:
     state = w.game_state((w.TAVERN,), "Maren sitzt am Feuer.")
     resolved_store = store or FakeStore(state, run or run_with())
+    resolved_store.inputs.create_pending(
+        NewPlayerInput(
+            INPUT_ID, RUN_ID, INITIATOR.issuer, INITIATOR.subject, player_input
+        )
+    )
     catalog = FilePromptPackageCatalog(PROMPT_ROOT)
     ids = iter(f"generated-{number}" for number in range(1, 50))
     operation = PlayStoryTurn(
@@ -192,8 +200,8 @@ def workflow(
     return operation, resolved_store
 
 
-def request(player_input: str = "Ich gehe hinaus.") -> PlayStoryTurnRequest:
-    return PlayStoryTurnRequest(RUN_ID, INITIATOR, player_input)
+def request() -> PlayStoryTurnRequest:
+    return PlayStoryTurnRequest(RUN_ID, INITIATOR, INPUT_ID)
 
 
 def test_a_complete_turn_persists_narration_and_the_next_revision() -> None:
@@ -432,24 +440,19 @@ def test_a_failed_summary_still_persists_the_turn_and_stays_visible() -> None:
     assert store.committed is not None
     assert store.committed.new_summary_segment is None
     assert result.data.summary_failure is not None
-    assert result.data.summary_failure.kind is StoryTurnErrorKind.MODEL_FAILURE
+    assert result.data.summary_failure.kind is StoryTurnErrorKind.MODEL_TIMEOUT
 
 
-def test_the_input_is_stored_pending_before_the_first_model_call() -> None:
-    seen: list[object] = []
+def test_the_turn_is_narrated_from_the_text_of_the_stored_input() -> None:
+    story_port = FakeStoryPort()
+    operation, store = workflow(story_port=story_port, player_input="Ich öffne die Truhe.")
 
-    class SpyStoryPort(FakeStoryPort):
-        def generate(self, call):
-            seen.extend(store.inputs.inputs.values())
-            return super().generate(call)
+    result = operation.apply(request())
 
-    operation, store = workflow(story_port=SpyStoryPort())
-
-    operation.apply(request("Ich gehe hinaus."))
-
-    assert [(item.text, item.status.value) for item in seen] == [
-        ("Ich gehe hinaus.", "pending")
-    ]
+    assert isinstance(result, Success), result
+    assert story_port.call is not None
+    assert "Ich öffne die Truhe." in repr(story_port.call)
+    assert store.committed.turn.player_input == "Ich öffne die Truhe."
 
 
 def test_a_committed_turn_answers_its_stored_input_and_marks_it_done() -> None:
@@ -458,62 +461,39 @@ def test_a_committed_turn_answers_its_stored_input_and_marks_it_done() -> None:
     result = operation.apply(request())
 
     assert isinstance(result, Success), result
-    (stored,) = store.inputs.inputs.values()
+    stored = store.inputs.get(RUN_ID, INPUT_ID)
     assert stored.status.value == "done"
     assert stored.turn_id == store.committed.turn.id
-    assert store.committed.input_id == stored.input_id
+    assert store.committed.input_id == INPUT_ID
+    assert store.committed.turn.input_id == INPUT_ID
 
 
-def test_a_failed_turn_leaves_its_input_failed_with_the_error_kind() -> None:
-    failing = FakeStoryPort(Failure(LLMError(LLMErrorKind.UNAVAILABLE, "Server nicht erreichbar")))
-    operation, store = workflow(story_port=failing)
-
-    result = operation.apply(request())
-
-    assert isinstance(result, Failure)
-    (stored,) = store.inputs.inputs.values()
-    assert stored.status.value == "failed"
-    assert stored.failure.kind == result.error.kind.value
-    assert stored.failure.message == result.error.message
-    # a failed input no longer blocks the next one
-    store.inputs.create_pending(
-        NewPlayerInput(sid("next"), RUN_ID, INITIATOR.issuer, INITIATOR.subject, "Nochmal.")
-    )
-
-
-def test_an_unexpected_exception_marks_the_input_failed_and_stays_observable() -> None:
-    class CrashingStoryPort(FakeStoryPort):
-        def generate(self, call):
-            raise RuntimeError("Programmierfehler")
-
-    operation, store = workflow(story_port=CrashingStoryPort())
-
-    with pytest.raises(RuntimeError):
-        operation.apply(request())
-
-    (stored,) = store.inputs.inputs.values()
-    assert stored.failure.kind == "internal_error"
-
-
-def test_a_rejected_turn_stores_no_input() -> None:
-    operation, store = workflow(run=run_with().__class__(
-        RUN_ID, "x", GameRunStatus.PAUSED, StateRevision(1), run_with().members,
-        run_with().created_at, run_with().updated_at,
-    ))
-
-    result = operation.apply(request())
-
-    assert isinstance(result, Failure)
-    assert store.inputs.inputs == {}
-
-
-def test_a_second_turn_while_one_is_pending_is_a_conflict() -> None:
+def test_playing_does_not_store_a_second_input() -> None:
     operation, store = workflow()
-    store.inputs.create_pending(
-        NewPlayerInput(sid("running"), RUN_ID, INITIATOR.issuer, INITIATOR.subject, "Läuft.")
-    )
+
+    operation.apply(request())
+
+    assert list(store.inputs.inputs) == [INPUT_ID]
+
+
+def test_an_input_that_is_not_pending_is_a_conflict_and_calls_no_model() -> None:
+    story_port = FakeStoryPort()
+    operation, store = workflow(story_port=story_port)
+    store.inputs.mark_failed(RUN_ID, INPUT_ID, PlayerInputFailure("model_failure", "x"))
 
     result = operation.apply(request())
 
     assert isinstance(result, Failure)
+    assert isinstance(result.error, RunConflict)
+    assert story_port.call is None
+    assert store.committed is None
+
+
+def test_an_unknown_input_is_not_found() -> None:
+    operation, store = workflow()
+
+    result = operation.apply(PlayStoryTurnRequest(RUN_ID, INITIATOR, sid("missing")))
+
+    assert isinstance(result, Failure)
+    assert isinstance(result.error, RunNotFound)
     assert store.committed is None

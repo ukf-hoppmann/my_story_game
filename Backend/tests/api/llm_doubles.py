@@ -62,7 +62,12 @@ class FakeInitialWorldExtractionPort:
 
 
 class FakeStoryGenerationPort:
+    def __init__(self, result=None) -> None:
+        self.result = result
+
     def generate(self, call):
+        if self.result is not None:
+            return self.result
         return Success(
             StoryGenerationData(
                 "[Test] Zugprosa.", ("[Test] Option A", "[Test] Option B")

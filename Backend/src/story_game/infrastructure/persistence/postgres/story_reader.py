@@ -37,9 +37,12 @@ class StorySnapshotReader:
             raise KeyError("story_state_metadata")
         rows = connection.execute(
             """
-            SELECT * FROM story_turns
-            WHERE run_id = %s AND resulting_revision <= %s
-            ORDER BY sequence
+            SELECT t.*, i.input_id AS answered_input_id
+            FROM story_turns t
+            LEFT JOIN player_inputs i
+              ON i.run_id = t.run_id AND i.turn_id = t.turn_id
+            WHERE t.run_id = %s AND t.resulting_revision <= %s
+            ORDER BY t.sequence
             """,
             (run_id, revision),
         ).fetchall()
@@ -52,6 +55,9 @@ class StorySnapshotReader:
                 StateRevision(int(row["based_on_revision"])),
                 StateRevision(int(row["resulting_revision"])),
                 row["completed_at"],
+                None
+                if row["answered_input_id"] is None
+                else stable_id_from_row(row, "answered_input_id"),
             )
             for row in rows
         )

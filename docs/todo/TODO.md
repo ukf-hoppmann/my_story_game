@@ -766,9 +766,11 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
   - Type: Task.
   - Parent: `NEW-hintergrundzug`.
   - Required for parent: Yes.
-  - Status: Open.
+  - Status: Awaiting confirmation.
   - Priority: Important.
   - Dependencies: `NEW-eingabe-speichern`.
+  - Summary: Eine Eingabe wird gespeichert, der Zug läuft im Hintergrund,
+    das Ergebnis oder der Fehler ist über die Eingabe-ID abfragbar.
   - Goal: Ein Zug wird angenommen, seine Eingabe gespeichert und der
     LLM-Ablauf in einem Hintergrund-Thread ausgeführt; Ergebnis und Fehler
     sind über die Eingabe-ID abfragbar.

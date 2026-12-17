@@ -116,3 +116,25 @@ def test_adapter_rejects_malformed_structured_output() -> None:
 
     assert isinstance(result, Failure)
     assert result.error.kind.value == "invalid_response"
+
+
+def test_invalid_answer_logs_a_fingerprint_without_any_model_text() -> None:
+    import logging
+
+    import structlog
+    from structlog.testing import LogCapture
+
+    capture = LogCapture()
+    structlog.configure(
+        processors=[capture],
+        wrapper_class=structlog.make_filtering_bound_logger(logging.DEBUG),
+    )
+    client = RecordingClient(ChatResponse('{"narration": "Geheimtext", "continuation_options": 5}', "stop"))
+
+    result = LmStudioStoryGenerationAdapter(client).generate(story_call())
+
+    assert isinstance(result, Failure)
+    (entry,) = [e for e in capture.entries if e["event"] == "llm.response_invalid"]
+    assert entry["call_type"] == "story_generation"
+    assert entry["validation_errors"] == [{"path": "continuation_options", "type": "list_type"}]
+    assert "Geheimtext" not in repr(entry)

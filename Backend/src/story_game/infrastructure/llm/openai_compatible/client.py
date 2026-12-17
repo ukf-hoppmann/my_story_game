@@ -9,6 +9,7 @@ such as "Groq requires an api_token") and construct this one client with it.
 
 from __future__ import annotations
 
+import time
 from collections.abc import Callable
 from dataclasses import dataclass, field
 from typing import Any
@@ -21,6 +22,8 @@ from .errors import TransportError, TransportErrorKind
 from .models import ChatRequest, ChatResponse
 
 _logger = structlog.get_logger("story_game.openai_compatible")
+
+_PROVIDER_ERROR_LIMIT = 500
 
 
 @dataclass(frozen=True, slots=True)
@@ -127,25 +130,48 @@ class OpenAiCompatibleClient:
         if self._debug_enabled:
             _logger.debug("openai_compatible.request", payload=payload)
 
+        call_type = (
+            request.response_format.name if request.response_format is not None else "unstructured"
+        )
+        started = time.perf_counter()
+
+        def log_call(error: TransportError | None, **fields: Any) -> None:
+            # One summary line per call. Never carries prompt, story or model
+            # text: only sizes, counters and the provider's own error text.
+            log = _logger.info if error is None else _logger.warning
+            log(
+                "llm.call",
+                call_type=call_type,
+                model=request.model,
+                duration_ms=round((time.perf_counter() - started) * 1000),
+                result="ok" if error is None else "error",
+                error_kind=None if error is None else error.kind.value,
+                **fields,
+            )
+
         try:
             response = self._http_client.post("chat/completions", json=payload, headers=headers)
         except httpx.TimeoutException as error:
             if self._debug_enabled:
                 _logger.debug("openai_compatible.transport_error", kind="timeout")
-            raise TransportError(
+            failure = TransportError(
                 TransportErrorKind.TIMEOUT,
                 "Die Verbindung zum Provider hat das Zeitlimit überschritten.",
                 retryable=True,
                 timeout_seconds=settings.timeout_seconds,
-            ) from error
+            )
+            log_call(failure, http_status=None)
+            raise failure from error
         except httpx.HTTPError as error:
             if self._debug_enabled:
                 _logger.debug("openai_compatible.transport_error", kind="unavailable")
-            raise TransportError(
+            failure = TransportError(
                 TransportErrorKind.UNAVAILABLE,
                 "Der Provider ist nicht erreichbar.",
                 retryable=True,
-            ) from error
+            )
+            log_call(failure, http_status=None)
+            raise failure from error
 
         if self._debug_enabled:
             _logger.debug(
@@ -155,17 +181,32 @@ class OpenAiCompatibleClient:
             )
 
         if response.status_code >= 400:
-            raise _error_for_status(response.status_code, response.text, settings.timeout_seconds)
+            failure = _error_for_status(response.status_code, response.text, settings.timeout_seconds)
+            log_call(
+                failure,
+                http_status=response.status_code,
+                provider_error=response.text.strip()[:_PROVIDER_ERROR_LIMIT],
+            )
+            raise failure
 
         try:
             document = response.json()
         except ValueError as error:
-            raise TransportError(
+            failure = TransportError(
                 TransportErrorKind.INVALID_RESPONSE,
                 "Der Provider hat kein gültiges JSON geliefert.",
-            ) from error
+            )
+            log_call(failure, http_status=response.status_code)
+            raise failure from error
 
-        return _parse_response(document)
+        metrics = _response_metrics(document)
+        try:
+            parsed = _parse_response(document)
+        except TransportError as failure:
+            log_call(failure, http_status=response.status_code, **metrics)
+            raise
+        log_call(None, http_status=response.status_code, **metrics)
+        return parsed
 
 
 def _error_for_status(
@@ -212,21 +253,68 @@ def _error_for_status(
     )
 
 
+def _first_message(document: object) -> tuple[dict[str, Any] | None, dict[str, Any] | None]:
+    """Return the first choice and its message when the shape allows it."""
+
+    if not isinstance(document, dict):
+        return None, None
+    choices = document.get("choices")
+    if not isinstance(choices, list) or not choices or not isinstance(choices[0], dict):
+        return None, None
+    choice = choices[0]
+    message = choice.get("message")
+    return choice, message if isinstance(message, dict) else None
+
+
+def _text_length(value: object) -> int | None:
+    return len(value.strip()) if isinstance(value, str) else None
+
+
+def _response_metrics(document: object) -> dict[str, Any]:
+    """Sizes and counters of a response — never any of its text."""
+
+    choice, message = _first_message(document)
+    usage = document.get("usage") if isinstance(document, dict) else None
+    usage = usage if isinstance(usage, dict) else {}
+    details = usage.get("completion_tokens_details")
+    details = details if isinstance(details, dict) else {}
+    reasoning = None
+    if message is not None:
+        reasoning = _text_length(message.get("reasoning_content"))
+        if reasoning is None:
+            reasoning = _text_length(message.get("reasoning"))
+    return {
+        "finish_reason": None if choice is None else choice.get("finish_reason"),
+        "prompt_tokens": usage.get("prompt_tokens"),
+        "completion_tokens": usage.get("completion_tokens"),
+        "total_tokens": usage.get("total_tokens"),
+        "reasoning_tokens": details.get("reasoning_tokens"),
+        "content_chars": None if message is None else _text_length(message.get("content")),
+        "reasoning_chars": reasoning,
+    }
+
+
 def _parse_response(document: object) -> ChatResponse:
     if not isinstance(document, dict):
         raise TransportError(
             TransportErrorKind.INVALID_RESPONSE,
             "Die Provider-Antwort hat keine Objektstruktur.",
         )
-    choices = document.get("choices")
-    if not isinstance(choices, list) or not choices or not isinstance(choices[0], dict):
+    choice, message = _first_message(document)
+    if choice is None:
         raise TransportError(
             TransportErrorKind.INVALID_RESPONSE,
             "Die Provider-Antwort enthält keine Auswahl.",
         )
-    choice = choices[0]
-    message = choice.get("message")
-    if not isinstance(message, dict) or not isinstance(message.get("content"), str):
+    finish_reason = choice.get("finish_reason")
+    # Checked before the emptiness test: a model cut off while still thinking
+    # has no content, but the reason is the limit, not an empty answer.
+    if finish_reason == "length":
+        raise TransportError(
+            TransportErrorKind.INCOMPLETE,
+            "Der Provider hat die Antwort am Ausgabelimit abgeschnitten.",
+        )
+    if message is None or not isinstance(message.get("content"), str):
         raise TransportError(
             TransportErrorKind.INVALID_RESPONSE,
             "Die Provider-Antwort enthält keinen Textinhalt.",
@@ -236,12 +324,6 @@ def _parse_response(document: object) -> ChatResponse:
         raise TransportError(
             TransportErrorKind.INVALID_RESPONSE,
             "Der Provider hat eine leere Antwort geliefert.",
-        )
-    finish_reason = choice.get("finish_reason")
-    if finish_reason == "length":
-        raise TransportError(
-            TransportErrorKind.INCOMPLETE,
-            "Der Provider hat die Antwort am Ausgabelimit abgeschnitten.",
         )
     return ChatResponse(text=text, finish_reason=finish_reason)
 

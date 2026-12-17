@@ -101,7 +101,6 @@
     "replay": {
       "button": "Ab hier neu erzählen",
       "title": "Ab hier neu erzählen",
-      "promptLabel": "Deine Handlung",
       "laterTurns_one": "{{count}} späterer Zug wird archiviert",
       "laterTurns_other": "{{count}} spätere Züge werden archiviert",
       "confirm": "Neu erzählen",

@@ -14,6 +14,7 @@ from story_game.application.llm import (
 )
 
 from ..openai_compatible import ChatRequest, ChatResponse, TransportError, to_llm_error
+from ..openai_compatible.response_fingerprint import log_invalid_response
 from ..openai_compatible.story_generation_wire import build_request, parse_response
 
 
@@ -39,13 +40,15 @@ class LmStudioStoryGenerationAdapter(StoryGenerationPort):
             )
 
         try:
-            response = self._client.complete(build_request(call))
+            request = build_request(call)
+            response = self._client.complete(request)
         except TransportError as error:
             return Failure(to_llm_error(error))
 
         try:
             return Success(parse_response(response))
-        except ValueError:
+        except ValueError as error:
+            log_invalid_response(request, response.text, error)
             return Failure(
                 LLMError(
                     LLMErrorKind.INVALID_RESPONSE,

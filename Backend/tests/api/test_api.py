@@ -1265,3 +1265,36 @@ def test_api_replay_starts_no_turn_when_the_rewind_fails(
 
     assert store.inputs.inputs[StableId(UUID(first["input_id"]))].status is PlayerInputStatus.DONE
     assert client.get(f"/api/v1/runs/{run_id}").json()["open_input"] is None
+
+
+def test_api_reports_a_proposal_without_continuation_options() -> None:
+    from story_game.application.llm import InitialStoryText
+
+    class NoOptionsInitializationPort:
+        def generate(self, call):
+            return Success(InitialStoryText("[Test] Eröffnung.", ()))
+
+    store = MemoryGameStore()
+    dependencies = build_dependencies(store, story_init_port=NoOptionsInitializationPort())
+    with TestClient(dev_identity_app(dependencies)) as client:
+        response = client.post(
+            "/api/v1/runs/proposals",
+            json={"initial_prompt": "Ein Licht brennt.", "control_mode": "director"},
+        )
+
+        assert response.status_code == 201
+        assert response.json()["continuation"]["options"] == []
+
+
+def test_api_reports_a_finished_turn_without_continuation_options() -> None:
+    from story_game.application.llm import StoryGenerationData
+
+    store = MemoryGameStore()
+    story = FakeStoryGenerationPort(Success(StoryGenerationData("[Test] Das Ende.", ())))
+    with TestClient(dev_identity_app(build_dependencies(store, story_port=story))) as client:
+        run_id = active_run_id(client)
+
+        body = play_turn_and_wait(client, run_id)
+
+        assert body["status"] == "done"
+        assert body["result"]["continuation"]["options"] == []

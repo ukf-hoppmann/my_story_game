@@ -16,7 +16,7 @@
   - Nur deutsche Texte (2026-12-17)
 - References: Spec STORY-017_spec.md; `TASK-059`; `TASK-061`; `STORY-017`
 
-State confirmed after entry 2026-12-17 — Umsetzung (6e0feee8a9a0)
+State confirmed after entry 2026-12-17 — Abschluss (826b35f6ae1b)
 
 ## 2026-12-17 — Umsetzung
 
@@ -29,3 +29,13 @@ State confirmed after entry 2026-12-17 — Umsetzung (6e0feee8a9a0)
 ### Decided
 
 - Siehe Kopf. Der erste Abruf nach dem Neu-Erzählen kommt erst nach 2 s (Polling-Intervall), weil der Cache vorbelegt ist.
+
+## 2026-12-17 — Abschluss
+
+### Discussed
+
+- Nach der Umsetzung wurde der Dialog durch einen Icon-Button ersetzt, der den Prompt in das Eingabefeld übernimmt (Commit eb65f70). Kriterium 2 und 3 nennen noch den Dialog; der Eigentümer hat den Abschluss in Kenntnis dieser Änderung beauftragt.
+
+### Decided
+
+- `TASK-062` ist abgeschlossen; Wortlaut der Kriterien bleibt unverändert, der Browser-Check mit echtem Backend steht weiter aus.

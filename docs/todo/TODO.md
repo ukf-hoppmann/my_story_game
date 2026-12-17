@@ -697,7 +697,7 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
   - Type: Task.
   - Parent: `EPIC-002`.
   - Required for parent: No.
-  - Status: In progress.
+  - Status: Awaiting confirmation.
   - Priority: Important.
   - Dependencies: None.
   - Goal: Die verbindlichen Architekturregeln erlauben, die Spielereingabe
@@ -715,9 +715,7 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
     3. `architecture/story-turn.md` beschreibt die Eingabe als
     vorgelagerten Schritt, die Ausführung im Hintergrund, Wiederholung nur
     über die Eingabe-ID und höchstens eine Eingabe pending pro Run.
-    4. `docs/development/interfaces/persistence.md` ist passend
-    aktualisiert.
-    5. Der Projekteigentümer hat den Regeltext freigegeben.
+    4. Der Projekteigentümer hat den Regeltext freigegeben.
   - Summary: Erst die Regeln umbauen, damit Eingabe-Sicherung, Hintergrund-Zug
     und „Ab hier neu erzählen“ regelkonform umgesetzt werden können.
 

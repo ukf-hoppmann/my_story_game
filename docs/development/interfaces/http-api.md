@@ -99,7 +99,7 @@ No body. Source must be `draft` (otherwise 409 `playthrough_source_not_draft`); 
 
 #### `POST /api/v1/runs/{run_id}/turns`
 
-Request: `{player_input}` (min length 1). Answers **202** `{input_id, status: "pending"}` as soon as the input is stored; the turn runs in a background thread ([persistence.md](./persistence.md#player-inputs)). Checked synchronously: membership (403 `not_a_run_member`), run `active` (409 `run_not_active`), and no other input of the run `pending` (409 `turn_in_progress`). A `failed` input of the run is archived and replaced by the new one. A turn is never run inside the request, so proxy and browser timeouts do not affect it.
+Request: `{player_input}` (min length 1). Answers **202** `{input_id, status: "pending"}` as soon as the input is stored; the turn runs in a background thread ([persistence.md](./persistence.md#schema), table `player_inputs`). Checked synchronously: membership (403 `not_a_run_member`), run `active` (409 `run_not_active`), and no other input of the run `pending` (409 `turn_in_progress`). A `failed` input of the run is archived and replaced by the new one. A turn is never run inside the request, so proxy and browser timeouts do not affect it.
 
 #### `GET /api/v1/runs/{run_id}/inputs/{input_id}`
 

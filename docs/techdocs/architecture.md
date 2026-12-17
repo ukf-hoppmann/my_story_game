@@ -89,6 +89,9 @@ PostgreSQL ist der einzige persistente Speicher
 
 - Spielzustand als unveränderliche Revisionen je Lauf (`game_runs`,
   `game_state_revisions`, `world_*`, `story_turns`, `story_summary_segments`).
+- Spielereingaben (`player_inputs`, außerhalb des Spielzustands): jede Eingabe
+  wird vor dem ersten LLM-Aufruf mit Status `pending` gespeichert; der
+  Zug-Commit setzt sie atomar auf `done`, ein fehlgeschlagener Zug auf `failed`.
 - Szenenbilder (`scene_images`, außerhalb des Spielzustands).
 - Globaler Schalter für Welt-Tracking (`world_tracking_setting`, höchstens
   eine Zeile; ohne Zeile ist Tracking an).

@@ -3,6 +3,8 @@ from __future__ import annotations
 from datetime import UTC, datetime
 from pathlib import Path
 
+import pytest
+
 from story_game.application import Failure, Success
 from story_game.application.approve_story_turn_changes import ApproveStoryTurnChanges
 from story_game.application.extract_story_turn_changes import ExtractStoryTurnChanges
@@ -13,6 +15,7 @@ from story_game.application.game_state import (
 )
 from story_game.application.generate_story import GenerateStory
 from story_game.application.summarize_story import SummarizeStory
+from story_game.application.player_input import NewPlayerInput
 from story_game.application.run_initiator import RunInitiator
 from story_game.application.llm import (
     CandidateEntity,
@@ -51,6 +54,7 @@ from story_game.domain import (
 )
 from story_game.infrastructure.llm import FilePromptPackageCatalog
 from tests.application import turn_context_world as w
+from tests.application.player_input_double import InMemoryPlayerInputStore
 from tests.application.world_tracking_double import FixedWorldTrackingPolicy
 from tests.ids import sid
 
@@ -67,6 +71,7 @@ class FakeStore:
         self.state = state
         self.run = run
         self.committed: object | None = None
+        self.inputs = InMemoryPlayerInputStore()
 
     def load_run(self, run_id):
         return self.run
@@ -75,6 +80,7 @@ class FakeStore:
         return self.state
 
     def commit_turn(self, request):
+        self.inputs.complete(request)
         self.committed = request
         return self.state.complete_turn(
             request.changes, request.turn, request.new_summary_segment
@@ -177,6 +183,7 @@ def workflow(
             summary_port or FakeSummaryPort(),
         ),
         CommitCompletedTurn(resolved_store, resolved_store),
+        inputs=resolved_store.inputs,
         summary_interval=summary_interval,
         world_tracking=world_tracking or FixedWorldTrackingPolicy(True),
         new_id=lambda: sid(next(ids)),
@@ -426,3 +433,87 @@ def test_a_failed_summary_still_persists_the_turn_and_stays_visible() -> None:
     assert store.committed.new_summary_segment is None
     assert result.data.summary_failure is not None
     assert result.data.summary_failure.kind is StoryTurnErrorKind.MODEL_FAILURE
+
+
+def test_the_input_is_stored_pending_before_the_first_model_call() -> None:
+    seen: list[object] = []
+
+    class SpyStoryPort(FakeStoryPort):
+        def generate(self, call):
+            seen.extend(store.inputs.inputs.values())
+            return super().generate(call)
+
+    operation, store = workflow(story_port=SpyStoryPort())
+
+    operation.apply(request("Ich gehe hinaus."))
+
+    assert [(item.text, item.status.value) for item in seen] == [
+        ("Ich gehe hinaus.", "pending")
+    ]
+
+
+def test_a_committed_turn_answers_its_stored_input_and_marks_it_done() -> None:
+    operation, store = workflow()
+
+    result = operation.apply(request())
+
+    assert isinstance(result, Success), result
+    (stored,) = store.inputs.inputs.values()
+    assert stored.status.value == "done"
+    assert stored.turn_id == store.committed.turn.id
+    assert store.committed.input_id == stored.input_id
+
+
+def test_a_failed_turn_leaves_its_input_failed_with_the_error_kind() -> None:
+    failing = FakeStoryPort(Failure(LLMError(LLMErrorKind.UNAVAILABLE, "Server nicht erreichbar")))
+    operation, store = workflow(story_port=failing)
+
+    result = operation.apply(request())
+
+    assert isinstance(result, Failure)
+    (stored,) = store.inputs.inputs.values()
+    assert stored.status.value == "failed"
+    assert stored.failure.kind == result.error.kind.value
+    assert stored.failure.message == result.error.message
+    # a failed input no longer blocks the next one
+    store.inputs.create_pending(
+        NewPlayerInput(sid("next"), RUN_ID, INITIATOR.issuer, INITIATOR.subject, "Nochmal.")
+    )
+
+
+def test_an_unexpected_exception_marks_the_input_failed_and_stays_observable() -> None:
+    class CrashingStoryPort(FakeStoryPort):
+        def generate(self, call):
+            raise RuntimeError("Programmierfehler")
+
+    operation, store = workflow(story_port=CrashingStoryPort())
+
+    with pytest.raises(RuntimeError):
+        operation.apply(request())
+
+    (stored,) = store.inputs.inputs.values()
+    assert stored.failure.kind == "internal_error"
+
+
+def test_a_rejected_turn_stores_no_input() -> None:
+    operation, store = workflow(run=run_with().__class__(
+        RUN_ID, "x", GameRunStatus.PAUSED, StateRevision(1), run_with().members,
+        run_with().created_at, run_with().updated_at,
+    ))
+
+    result = operation.apply(request())
+
+    assert isinstance(result, Failure)
+    assert store.inputs.inputs == {}
+
+
+def test_a_second_turn_while_one_is_pending_is_a_conflict() -> None:
+    operation, store = workflow()
+    store.inputs.create_pending(
+        NewPlayerInput(sid("running"), RUN_ID, INITIATOR.issuer, INITIATOR.subject, "Läuft.")
+    )
+
+    result = operation.apply(request())
+
+    assert isinstance(result, Failure)
+    assert store.committed is None

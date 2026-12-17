@@ -10,6 +10,7 @@ import pytest
 
 psycopg = pytest.importorskip("psycopg")
 
+from story_game.application.player_input import NewPlayerInput  # noqa: E402
 from story_game.application.game_models import (  # noqa: E402
     CachedGameRunProposal,
     CompletedTurnPersistenceRequest,
@@ -379,6 +380,7 @@ def test_completed_turn_and_resulting_state_are_committed_atomically(
 
     try:
         store.create(run, state)
+        input_id = _store_pending_input(connections, run_id)
         updated = store.commit_turn(
             CompletedTurnPersistenceRequest(
                 run_id,
@@ -387,6 +389,7 @@ def test_completed_turn_and_resulting_state_are_committed_atomically(
                 ),
                 turn,
                 summary_segment,
+                input_id,
             )
         )
 
@@ -427,6 +430,7 @@ def test_stale_turn_leaves_no_partial_revision_or_turn(
                     ApprovedChangeSet(sid("stale"), StateRevision(1)),
                     turn,
                     None,
+                    _store_pending_input(connections, run_id),
                 )
             )
 
@@ -516,6 +520,9 @@ def test_new_baseline_uses_native_uuid_for_internal_id_columns(
         ("story_state_metadata", "run_id"),
         ("story_turns", "run_id"),
         ("story_turns", "turn_id"),
+        ("player_inputs", "input_id"),
+        ("player_inputs", "run_id"),
+        ("player_inputs", "turn_id"),
         ("llm_task_settings", "version_id"),
         ("system_prompts", "version_id"),
     }
@@ -593,6 +600,20 @@ def test_scene_locations_are_ordered_and_bound_to_their_revision(
         ]
     finally:
         _delete_run(connections, run_id)
+
+
+def _store_pending_input(
+    connections: PostgresConnectionFactory, run_id: StableId
+) -> StableId:
+    from story_game.infrastructure.persistence.postgres import PostgresPlayerInputStore
+
+    input_id = sid(f"input-{uuid4()}")
+    PostgresPlayerInputStore(connections).create_pending(
+        NewPlayerInput(
+            input_id, run_id, "https://identity.example/realms/story", "user-1", "Ich gehe."
+        )
+    )
+    return input_id
 
 
 def _delete_run(connections: PostgresConnectionFactory, run_id: StableId) -> None:

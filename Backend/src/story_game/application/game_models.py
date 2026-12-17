@@ -91,3 +91,5 @@ class CompletedTurnPersistenceRequest:
     changes: ApprovedChangeSet
     turn: StoryTurn
     new_summary_segment: StorySummarySegment | None
+    input_id: StableId
+    """The stored ``pending`` input this turn answers; set ``done`` in the commit."""

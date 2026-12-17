@@ -158,6 +158,7 @@ from story_game.infrastructure.persistence.postgres import (
     PostgresConnectionFactory,
     PostgresGameStore,
     PostgresModelSettingsStore,
+    PostgresPlayerInputStore,
     PostgresPromptOptionUsage,
     PostgresPromptStore,
     PostgresSceneImageStore,
@@ -247,6 +248,7 @@ def create_app(
                 ),
                 play_turn=_compose_play_story_turn(
                     store,
+                    PostgresPlayerInputStore(connections),
                     resolved_settings,
                     prompt_catalog,
                     generation_config,
@@ -510,6 +512,7 @@ def _compose_confirm_game_run_proposal(
 
 def _compose_play_story_turn(
     store: PostgresGameStore,
+    inputs: PostgresPlayerInputStore,
     settings: ApiSettings,
     catalog: PromptPackageCatalog,
     generation_config: GenerationConfigurationResolver,
@@ -566,6 +569,7 @@ def _compose_play_story_turn(
             diagnostics,
         ),
         CommitCompletedTurn(store, store, diagnostics),
+        inputs=inputs,
         summary_interval=summary_settings.interval,
         world_tracking=world_tracking,
         diagnostics=diagnostics,

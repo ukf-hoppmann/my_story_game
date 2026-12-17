@@ -24,8 +24,14 @@ from story_game.application.game_state import (
     LoadGame,
     LoadGameRequest,
 )
+from story_game.application.game_state.error_mapping import map_game_state_error
 from story_game.application.game_state.errors import GameStateOperationError
 from story_game.application.generate_story import GenerateStory, GenerateStoryRequest
+from story_game.application.player_input import (
+    NewPlayerInput,
+    PlayerInputFailure,
+)
+from story_game.application.ports import GameStateStoreError, PlayerInputStore
 from story_game.application.run_initiator import RunInitiator
 from story_game.application.proposals import ProposedChangeSet
 from story_game.application.story_turn_context import (
@@ -116,6 +122,7 @@ class PlayStoryTurn:
         summarize_story: SummarizeStory,
         commit_turn: CommitCompletedTurn,
         *,
+        inputs: PlayerInputStore,
         summary_interval: int = 4,
         world_tracking: WorldTrackingPolicy,
         new_id: Callable[[], StableId] = StableId.new,
@@ -131,6 +138,7 @@ class PlayStoryTurn:
         self._approve_changes = approve_changes
         self._summarize_story = summarize_story
         self._commit_turn = commit_turn
+        self._inputs = inputs
         self._summary_interval = summary_interval
         self._world_tracking = world_tracking
         self._new_id = new_id
@@ -167,8 +175,56 @@ class PlayStoryTurn:
         if isinstance(controlled, Failure):
             return controlled
 
+        # Stored before the first model call (persistence rule 2). Transitional:
+        # the background submission will own this step.
+        input_id = self._new_id()
+        try:
+            self._inputs.create_pending(
+                NewPlayerInput(
+                    input_id,
+                    request.run_id,
+                    request.initiator.issuer,
+                    request.initiator.subject,
+                    request.player_input,
+                )
+            )
+        except GameStateStoreError as error:
+            return Failure(map_game_state_error(error))
+
+        try:
+            result = self._play(request, state, controlled.data, input_id)
+        except Exception:
+            self._fail_input(request, input_id, "internal_error", "Interner Fehler")
+            raise
+        if isinstance(result, Failure):
+            kind, message = _failure_kind_and_message(result.error)
+            self._fail_input(request, input_id, kind, message)
+        return result
+
+    def _fail_input(
+        self, request: PlayStoryTurnRequest, input_id: StableId, kind: str, message: str
+    ) -> None:
+        """Free the run's pending slot; a store failure here must not mask the cause."""
+        try:
+            self._inputs.mark_failed(
+                request.run_id, input_id, PlayerInputFailure(kind, message)
+            )
+        except GameStateStoreError:
+            self._diagnostics.trace(
+                "play_story_turn.input_not_marked_failed",
+                run_id=str(request.run_id),
+                input_id=str(input_id),
+            )
+
+    def _play(
+        self,
+        request: PlayStoryTurnRequest,
+        state: GameState,
+        controlled: tuple[StableId, ...],
+        input_id: StableId,
+    ) -> OperationResult[PlayedStoryTurn, StoryTurnWorkflowError]:
         context = self._select_context.apply(
-            SelectStoryTurnContextRequest(state, controlled.data, request.player_input)
+            SelectStoryTurnContextRequest(state, controlled, request.player_input)
         )
         if isinstance(context, Failure):
             return context
@@ -232,6 +288,7 @@ class PlayStoryTurn:
                 run_id=request.run_id,
                 changes=changes,
                 turn_id=self._new_id(),
+                input_id=input_id,
                 player_input=request.player_input,
                 narration=narrated.data.text,
                 new_summary_segment=new_summary_segment,
@@ -253,6 +310,12 @@ class PlayStoryTurn:
                 narrated.data.continuation_options,
             )
         )
+
+
+def _failure_kind_and_message(error: StoryTurnWorkflowError) -> tuple[str, str]:
+    if isinstance(error, (StoryTurnError, ContextSelectionError)):
+        return error.kind.value, error.message
+    return "internal_error", error.detail
 
 
 def _controlled_entity_ids(

@@ -749,7 +749,7 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
   - Type: Task.
   - Parent: `NEW-hintergrundzug`.
   - Required for parent: Yes.
-  - Status: Open.
+  - Status: Awaiting confirmation.
   - Priority: Important.
   - Dependencies: `NEW-regeln-zugsicherung`.
   - Goal: Spielereingaben haben eine eigene Persistenz mit Status (pending,

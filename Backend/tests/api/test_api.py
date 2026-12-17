@@ -66,6 +66,7 @@ from story_game.infrastructure.llm import FilePromptPackageCatalog
 from story_game.infrastructure.persistence.in_memory_proposal_store import (
     InMemoryProposalStore,
 )
+from tests.application.player_input_double import InMemoryPlayerInputStore
 from tests.application.world_tracking_double import FixedWorldTrackingPolicy
 from tests.ids import uuid_text
 
@@ -90,6 +91,7 @@ class MemoryGameStore:
     def __init__(self) -> None:
         self.runs: dict[StableId, GameRun] = {}
         self.states: dict[StableId, dict[StateRevision, GameState]] = {}
+        self.inputs = InMemoryPlayerInputStore()
 
     def create(self, run: GameRun, state: GameState) -> None:
         if run.id in self.runs:
@@ -122,6 +124,7 @@ class MemoryGameStore:
         return updated
 
     def commit_turn(self, request) -> GameState:
+        self.inputs.complete(request)
         run = self.runs[request.run_id]
         current = self.states[request.run_id][run.current_revision]
         updated = current.complete_turn(
@@ -203,6 +206,7 @@ def build_dependencies(
             FakeStorySummaryPort(),
         ),
         CommitCompletedTurn(store, store),
+        inputs=store.inputs,
         world_tracking=FixedWorldTrackingPolicy(True),
     )
     start_playthrough = StartPlaythrough(LoadGame(store, store), CreateGameRun(store, validator))

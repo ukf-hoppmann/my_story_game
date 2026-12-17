@@ -121,6 +121,7 @@ from story_game.infrastructure.llm.openai_compatible.models import (
 )
 
 from tests.application import turn_context_world as w
+from tests.application.player_input_double import InMemoryPlayerInputStore
 from tests.application.world_tracking_double import FixedWorldTrackingPolicy
 
 from .live_settings import live_base_url
@@ -501,6 +502,7 @@ class InMemoryTurnStore:
     def __init__(self, run: GameRun, state: GameState) -> None:
         self.run = run
         self.state = state
+        self.inputs = InMemoryPlayerInputStore()
 
     def load_run(self, run_id: StableId) -> GameRun:
         return self.run
@@ -509,6 +511,7 @@ class InMemoryTurnStore:
         return self.state
 
     def commit_turn(self, request):
+        self.inputs.complete(request)
         self.state = self.state.complete_turn(
             request.changes, request.turn, request.new_summary_segment
         )
@@ -662,6 +665,7 @@ class HumanStoryTurnSupport:
                     diagnostics,
                 ),
                 CommitCompletedTurn(store, store, diagnostics),
+                inputs=store.inputs,
                 world_tracking=FixedWorldTrackingPolicy(True),
                 diagnostics=diagnostics,
             )
@@ -884,6 +888,7 @@ class HumanFullPlaythroughSupport:
                     diagnostics,
                 ),
                 CommitCompletedTurn(store, store, diagnostics),
+                inputs=store.inputs,
                 world_tracking=FixedWorldTrackingPolicy(True),
                 diagnostics=diagnostics,
             )

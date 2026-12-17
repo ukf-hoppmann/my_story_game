@@ -10,6 +10,7 @@ PostgreSQL stores completed `GameRun` / `GameState` data, scene images, versione
 
 | Port (application) | Adapter | Operations |
 |---|---|---|
+| `PlayerInputStore` | `PostgresPlayerInputStore` (`player_input_store.py`) | `create_pending(NewPlayerInput)`, `mark_failed(run_id, input_id, PlayerInputFailure)`, `get(run_id, input_id)`, `open_input(run_id)`, `fail_all_pending(failure) -> int` |
 | `GameRunCreator`, `GameRunReader`, `GameStateReader`, `ConfigurationRevisionWriter`, `CompletedTurnWriter`, `PlayableRunLister` | `PostgresGameStore` (`store.py`) | `create(run, state)`, `load_run`, `load_state(run_id, revision=None)`, `update_configuration`, `commit_turn`, `list_for_member(issuer, subject)` |
 | scene-image reader/writer | `PostgresSceneImageStore` (`scene_image_store.py`) | pending/complete/fail images, list, load content |
 | `PromptVersionReader`/`Writer`, `PromptOptionUsage`, `PromptPackageCatalog` | `PostgresPromptStore`, `PostgresPromptOptionUsage`, `DbPromptPackageCatalog` (`prompt_store.py`) | versioned prompts, archive/restore/purge |
@@ -22,7 +23,7 @@ Application operations that write: `CreateGameRun`, `UpdateGameConfiguration`, `
 
 ### Schema
 
-Migrations are `001_initial.sql` … `009_world_tracking_setting.sql`. Identity and reference columns use the native `UUID` type. Keycloak `issuer`/`subject`, prompt package id/version and prompt-profile option ids are `TEXT`.
+Migrations are `001_initial.sql` … `010_player_inputs.sql`. Identity and reference columns use the native `UUID` type. Keycloak `issuer`/`subject`, prompt package id/version and prompt-profile option ids are `TEXT`.
 
 | Table | Content |
 |---|---|
@@ -34,6 +35,7 @@ Migrations are `001_initial.sql` … `009_world_tracking_setting.sql`. Identity 
 | `world_entities`, `world_links`, `world_facts`, `world_knowledge`, `world_rules`, `world_goals`, `world_goal_related_entities`, `world_scene_locations` | Relational snapshot of the `WorldState` per `(run_id, revision)`; order kept in `position` columns |
 | `story_state_metadata` | Per revision: `current_turn_sequence`, and the opening (`initialization_prompt`, `initialization_narration`, `initialization_completed_at`; all three set or all three null) |
 | `story_turns` | Each completed turn exactly once: `turn_id`, `sequence`, `player_input`, `narration`, `based_on_revision`, `resulting_revision`, `completed_at`. Unique `(run_id, sequence)` and `(run_id, resulting_revision)`; check `resulting_revision = based_on_revision + 1`. |
+| `player_inputs` | One row per player input, stored before the first model call: `input_id` (PK, created by the application), `run_id` (FK `game_runs`, cascade), `issuer`/`subject`, `text` (non-empty, trimmed), `status` (`pending`/`done`/`failed`/`archived`), `error_kind` + `error_message` (set exactly when `failed`), `timeout_seconds` (only with `error_kind = model_timeout`), `turn_id` (set exactly when `done`; FK `(run_id, turn_id)` to `story_turns`), `created_at`, `updated_at`, `archived_at` (set exactly when `archived`). Partial unique index: at most one `pending` row per run. Migration 010 turns every existing turn into a `done` input with `input_id = turn_id`, owned by the run owner. |
 | `story_summary_segments` | Immutable chain: `(run_id, through_sequence)` PK, `from_sequence`, `text`, `based_on_revision` |
 | `scene_images` | See [Scene images](#scene-images) |
 | `system_prompts` | See [System prompts](#system-prompts) |
@@ -126,9 +128,14 @@ The Compose `backend` service sets `STORY_GAME_AUTO_MIGRATE: "true"`. `./story-s
 3. Load the current snapshot and `GameState.complete_turn(...)`.
 4. Insert the new revision, write the world snapshot and configuration.
 5. `append_turn` (the `StoryTurn`), and `append_summary_segment` when a segment was produced.
-6. Update the head (`current_revision`, `updated_at`).
+6. Set the turn's input (`CompletedTurnPersistenceRequest.input_id`) from `pending` to `done` and store its `turn_id`; if that input is not `pending`, the commit fails with `PersistenceConflictError` and rolls back.
+7. Update the head (`current_revision`, `updated_at`).
 
-Any conflict or error rolls everything back; a duplicate turn id (`UniqueViolation`) is reported as a conflict. All LLM calls happen before the commit and outside this transaction, so a failed or crashed turn leaves no trace and play resumes from the previous revision. Revision 1 and configuration-only revisions have no `StoryTurn`. A summary segment exists only at a configured summary boundary, is inserted once and is never updated.
+Any conflict or error rolls everything back; a duplicate turn id (`UniqueViolation`) is reported as a conflict. ### Player inputs
+
+`create_pending` is the only way to store an input; it raises `PersistenceConflictError` when the run already has a `pending` input or the id exists, and `PersistenceNotFoundError` for an unknown run. `mark_failed` changes only `pending` → `failed` (conflict otherwise, not found for an unknown input). `done` is set only by `commit_turn`. `open_input` returns the latest non-archived input that is `pending` or `failed`. `fail_all_pending` is meant for backend start and returns the number of inputs it failed. `PlayStoryTurn` currently stores the input itself before its first model call and marks it `failed` (error kind of the failure, or `internal_error`) when the turn fails; the background submission will take this over.
+
+All LLM calls happen before the commit and outside this transaction, so a failed or crashed turn leaves no trace and play resumes from the previous revision. Revision 1 and configuration-only revisions have no `StoryTurn`. A summary segment exists only at a configured summary boundary, is inserted once and is never updated.
 
 ### Other behavior
 

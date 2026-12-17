@@ -12,6 +12,11 @@ from .game_models import (
     ConfigurationPersistenceRequest,
     RunSummary,
 )
+from .player_input import (
+    NewPlayerInput,
+    PlayerInput,
+    PlayerInputFailure,
+)
 
 
 class GameStateStoreError(Exception):
@@ -55,6 +60,35 @@ class ConfigurationRevisionWriter(Protocol):
 
 class CompletedTurnWriter(Protocol):
     def commit_turn(self, request: CompletedTurnPersistenceRequest) -> GameState: ...
+
+
+class PlayerInputStore(Protocol):
+    """Stores player inputs before any model call; ``done`` is set only by
+    ``CompletedTurnWriter.commit_turn``, in the turn's own transaction."""
+
+    def create_pending(self, new_input: NewPlayerInput) -> PlayerInput:
+        """Raises ``GameStateConflictError`` when the run has a pending input
+        or the input id exists, ``GameStateNotFoundError`` for an unknown run."""
+        ...
+
+    def mark_failed(
+        self, run_id: StableId, input_id: StableId, failure: PlayerInputFailure
+    ) -> PlayerInput:
+        """``pending`` -> ``failed``. ``GameStateNotFoundError`` for an unknown
+        input, ``GameStateConflictError`` when it is not ``pending``."""
+        ...
+
+    def get(self, run_id: StableId, input_id: StableId) -> PlayerInput:
+        """``GameStateNotFoundError`` when the run has no such input."""
+        ...
+
+    def open_input(self, run_id: StableId) -> PlayerInput | None:
+        """The latest non-archived input that is ``pending`` or ``failed``."""
+        ...
+
+    def fail_all_pending(self, failure: PlayerInputFailure) -> int:
+        """Set every ``pending`` input of every run to ``failed``; returns how many."""
+        ...
 
 
 class PlayableRunLister(Protocol):

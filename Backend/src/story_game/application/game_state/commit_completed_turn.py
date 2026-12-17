@@ -36,6 +36,7 @@ class CommitCompletedTurnRequest:
     run_id: StableId
     changes: ApprovedChangeSet
     turn_id: StableId
+    input_id: StableId
     player_input: str
     narration: str
     new_summary_segment: StorySummarySegment | None
@@ -71,7 +72,11 @@ class CommitCompletedTurn:
             )
             state = self.writer.commit_turn(
                 CompletedTurnPersistenceRequest(
-                    request.run_id, request.changes, turn, request.new_summary_segment
+                    request.run_id,
+                    request.changes,
+                    turn,
+                    request.new_summary_segment,
+                    request.input_id,
                 )
             )
         except (GameStateStoreError, DomainError) as error:

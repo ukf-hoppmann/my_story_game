@@ -267,6 +267,7 @@ def test_completed_turn_is_sent_as_one_atomic_persistence_request() -> None:
         run_id=sid("run-1"),
         changes=ApprovedChangeSet(sid("proposal-1"), StateRevision(1)),
         turn_id=sid("turn-1"),
+        input_id=sid("input-1"),
         player_input="Ich öffne die Tür.",
         narration="Die Tür schwingt auf.",
         new_summary_segment=StorySummarySegment(
@@ -283,6 +284,7 @@ def test_completed_turn_is_sent_as_one_atomic_persistence_request() -> None:
     assert isinstance(result, Success)
     assert store.turn_request is not None
     assert store.turn_request.turn.sequence.value == 1  # type: ignore[attr-defined]
+    assert store.turn_request.input_id == sid("input-1")  # type: ignore[attr-defined]
 
 
 def test_completed_turn_maps_a_stale_revision_to_conflict() -> None:
@@ -296,6 +298,7 @@ def test_completed_turn_maps_a_stale_revision_to_conflict() -> None:
         run_id=sid("run-1"),
         changes=ApprovedChangeSet(sid("proposal-1"), StateRevision(1)),
         turn_id=sid("turn-1"),
+        input_id=sid("input-1"),
         player_input="Weiter.",
         narration="Die Geschichte geht weiter.",
         new_summary_segment=None,

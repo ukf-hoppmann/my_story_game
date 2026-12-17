@@ -1,0 +1,300 @@
+from __future__ import annotations
+
+import shutil
+from datetime import UTC, datetime
+from pathlib import Path
+from uuid import uuid4
+
+import pytest
+
+pytest.importorskip("psycopg")
+
+from story_game.application.game_models import CompletedTurnPersistenceRequest  # noqa: E402
+from story_game.application.player_input import (  # noqa: E402
+    NewPlayerInput,
+    PlayerInputFailure,
+    PlayerInputStatus,
+)
+from story_game.domain import (  # noqa: E402
+    ApprovedChangeSet,
+    StableId,
+    StateRevision,
+    StorySequence,
+    StoryTurn,
+)
+from story_game.infrastructure.persistence.errors import (  # noqa: E402
+    PersistenceConflictError,
+    PersistenceNotFoundError,
+)
+from story_game.infrastructure.persistence.postgres import (  # noqa: E402
+    PostgresConnectionFactory,
+    PostgresGameStore,
+    PostgresPlayerInputStore,
+    PostgresSchemaMigrator,
+)
+from tests.ids import sid  # noqa: E402
+from tests.persistence.test_postgres_persistence import (  # noqa: E402,F401
+    POSTGRES_DSN,
+    _delete_run,
+    initial,
+    postgres_store,
+)
+
+ISSUER = "https://identity.example/realms/story"
+
+
+@pytest.fixture
+def stores(postgres_store):  # noqa: F811
+    store, connections = postgres_store
+    return store, PostgresPlayerInputStore(connections), connections
+
+
+@pytest.fixture
+def run_id(stores):
+    store, _, connections = stores
+    run_id = sid(f"inputs-{uuid4()}")
+    run, state = initial(run_id)
+    store.create(run, state)
+    yield run_id
+    _delete_run(connections, run_id)
+
+
+def new_input(run_id: StableId, text: str = "Ich gehe.") -> NewPlayerInput:
+    return NewPlayerInput(sid(f"input-{uuid4()}"), run_id, ISSUER, "user-1", text)
+
+
+def test_a_created_input_is_pending_and_can_be_read_back(stores, run_id) -> None:
+    _, inputs, _ = stores
+    new = new_input(run_id, "  Ich gehe in den Dungeon.  ")
+
+    created = inputs.create_pending(new)
+
+    assert created.status is PlayerInputStatus.PENDING
+    assert created.text == "Ich gehe in den Dungeon."
+    assert (created.issuer, created.subject) == (ISSUER, "user-1")
+    assert created.failure is None and created.turn_id is None
+    assert created.archived_at is None
+    assert inputs.get(run_id, new.input_id) == created
+
+
+def test_a_run_has_at_most_one_pending_input(stores, run_id) -> None:
+    store, inputs, connections = stores
+    inputs.create_pending(new_input(run_id))
+    other_id = sid(f"inputs-{uuid4()}")
+    other_run, other_state = initial(other_id)
+
+    with pytest.raises(PersistenceConflictError):
+        inputs.create_pending(new_input(run_id, "Noch eine."))
+
+    try:
+        store.create(other_run, other_state)
+        inputs.create_pending(new_input(other_id))
+    finally:
+        _delete_run(connections, other_id)
+
+
+def test_the_same_input_id_is_never_stored_twice(stores, run_id) -> None:
+    _, inputs, _ = stores
+    new = new_input(run_id)
+    inputs.create_pending(new)
+    inputs.mark_failed(run_id, new.input_id, PlayerInputFailure("model_failure", "x"))
+
+    with pytest.raises(PersistenceConflictError):
+        inputs.create_pending(new)
+
+
+def test_an_input_for_an_unknown_run_is_not_found(stores) -> None:
+    _, inputs, _ = stores
+
+    with pytest.raises(PersistenceNotFoundError):
+        inputs.create_pending(new_input(sid(f"missing-{uuid4()}")))
+
+
+def test_marking_failed_stores_kind_message_and_timeout(stores, run_id) -> None:
+    _, inputs, _ = stores
+    new = new_input(run_id)
+    inputs.create_pending(new)
+
+    failed = inputs.mark_failed(
+        run_id,
+        new.input_id,
+        PlayerInputFailure("model_timeout", "Zeitlimit erreicht", 600.0),
+    )
+
+    assert failed.status is PlayerInputStatus.FAILED
+    assert failed.failure == PlayerInputFailure(
+        "model_timeout", "Zeitlimit erreicht", 600.0
+    )
+    assert inputs.get(run_id, new.input_id) == failed
+    assert failed.updated_at >= failed.created_at
+
+
+def test_only_a_pending_input_can_be_marked_failed(stores, run_id) -> None:
+    _, inputs, _ = stores
+    new = new_input(run_id)
+    inputs.create_pending(new)
+    failure = PlayerInputFailure("model_failure", "kaputt")
+    inputs.mark_failed(run_id, new.input_id, failure)
+
+    with pytest.raises(PersistenceConflictError):
+        inputs.mark_failed(run_id, new.input_id, failure)
+    with pytest.raises(PersistenceNotFoundError):
+        inputs.mark_failed(run_id, sid(f"nope-{uuid4()}"), failure)
+
+
+def test_a_failed_input_frees_the_pending_slot(stores, run_id) -> None:
+    _, inputs, _ = stores
+    first = new_input(run_id)
+    inputs.create_pending(first)
+    inputs.mark_failed(run_id, first.input_id, PlayerInputFailure("model_failure", "x"))
+
+    inputs.create_pending(new_input(run_id, "Zweiter Versuch."))
+
+
+def test_getting_an_input_of_another_run_is_not_found(stores, run_id) -> None:
+    _, inputs, _ = stores
+    new = new_input(run_id)
+    inputs.create_pending(new)
+
+    with pytest.raises(PersistenceNotFoundError):
+        inputs.get(sid(f"other-{uuid4()}"), new.input_id)
+
+
+def test_open_input_is_the_latest_pending_or_failed_one(stores, run_id) -> None:
+    _, inputs, connections = stores
+    assert inputs.open_input(run_id) is None
+
+    failed = new_input(run_id, "Erste.")
+    inputs.create_pending(failed)
+    inputs.mark_failed(run_id, failed.input_id, PlayerInputFailure("model_failure", "x"))
+    assert inputs.open_input(run_id).input_id == failed.input_id
+
+    pending = new_input(run_id, "Zweite.")
+    inputs.create_pending(pending)
+    assert inputs.open_input(run_id).input_id == pending.input_id
+
+    with connections.connect() as connection:
+        connection.execute(
+            "UPDATE player_inputs SET status = 'archived', error_kind = NULL,"
+            " error_message = NULL, archived_at = CURRENT_TIMESTAMP"
+            " WHERE input_id = %s",
+            (pending.input_id.value,),
+        )
+        connection.commit()
+    assert inputs.open_input(run_id).input_id == failed.input_id
+
+
+def test_fail_all_pending_fails_every_pending_input(stores, run_id) -> None:
+    _, inputs, _ = stores
+    new = new_input(run_id)
+    inputs.create_pending(new)
+
+    count = inputs.fail_all_pending(
+        PlayerInputFailure("interrupted", "Durch Neustart des Backends abgebrochen")
+    )
+
+    assert count >= 1
+    failed = inputs.get(run_id, new.input_id)
+    assert failed.status is PlayerInputStatus.FAILED
+    assert failed.failure.kind == "interrupted"
+    assert inputs.fail_all_pending(PlayerInputFailure("interrupted", "x")) == 0
+
+
+def completed_request(run_id: StableId, input_id: StableId, turn_id: StableId):
+    turn = StoryTurn(
+        turn_id,
+        StorySequence(1),
+        "Ich gehe.",
+        "Du gehst.",
+        StateRevision(1),
+        StateRevision(2),
+        datetime(2026, 8, 6, 10, tzinfo=UTC),
+    )
+    changes = ApprovedChangeSet(sid(f"p-{uuid4()}"), StateRevision(1))
+    return CompletedTurnPersistenceRequest(run_id, changes, turn, None, input_id)
+
+
+def test_committing_a_turn_sets_its_input_done_with_the_turn_id(stores, run_id) -> None:
+    store, inputs, _ = stores
+    new = new_input(run_id)
+    inputs.create_pending(new)
+    turn_id = sid(f"turn-{uuid4()}")
+
+    store.commit_turn(completed_request(run_id, new.input_id, turn_id))
+
+    done = inputs.get(run_id, new.input_id)
+    assert done.status is PlayerInputStatus.DONE
+    assert done.turn_id == turn_id
+    assert done.failure is None
+    assert inputs.open_input(run_id) is None
+
+
+@pytest.mark.parametrize("state", ["missing", "failed"])
+def test_a_commit_without_a_pending_input_changes_nothing(stores, run_id, state) -> None:
+    store, inputs, _ = stores
+    input_id = sid(f"input-{uuid4()}")
+    if state == "failed":
+        new = new_input(run_id)
+        input_id = new.input_id
+        inputs.create_pending(new)
+        inputs.mark_failed(run_id, input_id, PlayerInputFailure("model_failure", "x"))
+
+    with pytest.raises(PersistenceConflictError):
+        store.commit_turn(completed_request(run_id, input_id, sid(f"turn-{uuid4()}")))
+
+    assert store.load_run(run_id).current_revision == StateRevision(1)
+    assert store.load_state(run_id).story.turns == ()
+
+
+def test_migration_010_turns_existing_turns_into_done_inputs(
+    postgres_store, tmp_path: Path
+) -> None:
+    _, connections = postgres_store
+    schema = f"migration_test_{uuid4().hex[:8]}"
+    with connections.connect() as connection:
+        connection.execute(f"CREATE SCHEMA {schema}")
+        connection.commit()
+    scoped = PostgresConnectionFactory(
+        f"{POSTGRES_DSN}{'&' if '?' in POSTGRES_DSN else '?'}options=-csearch_path%3D{schema}"
+    )
+    old = tmp_path / "old"
+    old.mkdir()
+    source = Path(PostgresSchemaMigrator(scoped).migration_directory)
+    try:
+        for path in source.glob("*.sql"):
+            if int(path.name.split("_", 1)[0]) < 10:
+                shutil.copy(path, old / path.name)
+        PostgresSchemaMigrator(scoped, old).migrate()
+
+        run_id = sid(f"legacy-{uuid4()}")
+        run, state = initial(run_id)
+        PostgresGameStore(scoped).create(run, state)
+        turn_id = sid(f"turn-{uuid4()}")
+        with scoped.connect() as connection:
+            connection.execute(
+                "INSERT INTO game_state_revisions (run_id, revision, previous_revision)"
+                " VALUES (%s, 2, 1)",
+                (run_id.value,),
+            )
+            connection.execute(
+                "INSERT INTO story_turns (run_id, turn_id, sequence, player_input,"
+                " narration, based_on_revision, resulting_revision, completed_at)"
+                " VALUES (%s, %s, 1, 'Ich gehe.', 'Du gehst.', 1, 2, %s)",
+                (run_id.value, turn_id.value, datetime(2026, 8, 6, 10, tzinfo=UTC)),
+            )
+            connection.commit()
+
+        PostgresSchemaMigrator(scoped).migrate()
+
+        migrated = PostgresPlayerInputStore(scoped).get(run_id, turn_id)
+        assert migrated.status is PlayerInputStatus.DONE
+        assert migrated.turn_id == turn_id
+        assert migrated.text == "Ich gehe."
+        assert (migrated.issuer, migrated.subject) == (ISSUER, "user-1")
+        assert migrated.created_at == datetime(2026, 8, 6, 10, tzinfo=UTC)
+        assert PostgresPlayerInputStore(scoped).open_input(run_id) is None
+    finally:
+        with connections.connect() as connection:
+            connection.execute(f"DROP SCHEMA {schema} CASCADE")
+            connection.commit()
+

@@ -69,7 +69,7 @@ extrahieren → fachlich prüfen und freigeben → speichern → bei Bedarf
 Zusammenfassungssegment erzeugen. Die Eingabe wird vorher gespeichert
 (`SubmitStoryTurn`); der Zug selbst läuft danach in einem Hintergrund-Thread
 (`BackgroundTurnRunner`, ein Thread-Pool je Backend-Prozess), nicht im
-HTTP-Request. Das Frontend fragt den Status der Eingabe ab. Der Kontext enthält Fakten, Wissen und Ziele
+HTTP-Request. Das Frontend fragt den Status der Eingabe ab. An jedem Prompt eines Laufs mit genau einem Mitglied (außer solange eine Eingabe läuft) bietet es „Ab hier neu erzählen“ an: ein Dialog mit dem bearbeitbaren Prompt und dem Hinweis, wie viele spätere Züge archiviert werden; danach lädt es den Lauf neu und fragt die zurückgegebene Eingabe wie bei einem neuen Zug ab. Der Kontext enthält Fakten, Wissen und Ziele
 ohne Filter nach Sichtbarkeit; verdeckte Fakten gehen derzeit unmarkiert in den
 Prompt (Kennzeichnung offen, TASK-018). Die vorgeschlagenen
 Fortsetzungsoptionen eines Zugs gehen nur an den Client und werden nicht

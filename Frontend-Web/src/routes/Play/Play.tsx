@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 import {
   useLoadRunQuery,
   usePlayerInputQuery,
+  useReplayInputMutation,
   useSubmitTurnMutation,
   useStartPlaythroughMutation,
   useWorldTrackingStatusQuery,
@@ -21,8 +22,10 @@ import {
   TargetIcon,
 } from "../../icons";
 import { ErrorBanner } from "../../components/ErrorBanner/ErrorBanner";
+import type { StoryTurn } from "../../api/types";
 import { ChatFeed } from "./ChatFeed";
 import { PromptEntry, type OpenPrompt } from "./PromptEntry";
+import { ReplayDialog } from "./ReplayDialog";
 import { SceneArt, SceneImageControls } from "./SceneArt";
 import { CharactersPanel, FactsPanel, GoalsPanel } from "./SidebarPanels";
 import { WorldView } from "./World/WorldView";
@@ -84,6 +87,9 @@ export function Play() {
   const { data: worldTracking } = useWorldTrackingStatusQuery();
   const [submitTurn, submitState] = useSubmitTurnMutation();
   const [startPlaythrough, startState] = useStartPlaythroughMutation();
+  const [replayInput, replayState] = useReplayInputMutation();
+  // The prompt "Ab hier neu erzählen" is open for; `laterTurns` is 0 for a failed input.
+  const [replayTarget, setReplayTarget] = useState<{ inputId: string; text: string; laterTurns: number } | null>(null);
 
   // The input whose turn runs in the background: the one just submitted, or
   // after a reload the run's pending `open_input`. It is polled until it is
@@ -131,6 +137,59 @@ export function Play() {
     };
   }
   const turnRunning = openPrompt?.status === "pending";
+  // Replaying rewinds the run, which only a single player may do (the backend refuses otherwise).
+  const canReplay = doc?.game_run.members.length === 1 && !turnRunning;
+
+  function replayButton(inputId: string, text: string, laterTurns: number) {
+    if (!canReplay) {
+      return null;
+    }
+    return (
+      <Button
+        variant="ghost"
+        onClick={() => {
+          replayState.reset();
+          setReplayTarget({ inputId, text, laterTurns });
+        }}
+      >
+        {t("play.replay.button")}
+      </Button>
+    );
+  }
+
+  function turnReplayButton(turn: StoryTurn) {
+    const later = turns.filter((other) => other.sequence > turn.sequence).length;
+    return replayButton(turn.input_id ?? turn.id, turn.player_input, later);
+  }
+
+  async function handleConfirmReplay(text: string) {
+    if (!replayTarget) {
+      return;
+    }
+    const result = await replayInput({
+      runId,
+      inputId: replayTarget.inputId,
+      payload: { player_input: text },
+    });
+    if ("error" in result) {
+      // The run may have changed under us (e.g. a revision conflict); show it as it is now.
+      refetch();
+      return;
+    }
+    // Follow the returned input like a new background turn.
+    setSubmittedText(text);
+    setSubmittedId(result.data.input_id);
+    setSettledId(null);
+    finishedInputId.current = null;
+    setContinuationOptions([]);
+    setReplayTarget(null);
+  }
+
+  // A failed input has no turn: replaying it only reopens or replaces it.
+  const failedReplayButton =
+    openPrompt?.status === "failed" && openInput?.status === "failed"
+      ? replayButton(openInput.input_id, openInput.text, 0)
+      : null;
 
   // Grow the field with its content; the CSS max-height caps it and lets the
   // rest scroll. Reset first so the field also shrinks again.
@@ -356,9 +415,10 @@ export function Play() {
                   <div className="play-turn" data-turn={turn.sequence} key={turn.id}>
                     <p className="play-turn-input">{t("play.turnInputPrefix", { input: turn.player_input })}</p>
                     <Paragraphs text={turn.narration} />
+                    {canReplay && <div className="play-turn-actions">{turnReplayButton(turn)}</div>}
                   </div>
                 ))}
-                {openPrompt && <PromptEntry prompt={openPrompt} variant="text" />}
+                {openPrompt && <PromptEntry prompt={openPrompt} variant="text" actions={failedReplayButton} />}
               </div>
             )}
 
@@ -369,7 +429,8 @@ export function Play() {
                     runId={runId}
                     story={doc.game_state.story}
                     name={doc.game_run.name}
-                    tail={openPrompt && <PromptEntry prompt={openPrompt} variant="chat" />}
+                    turnActions={(turn) => canReplay && <div className="play-turn-actions">{turnReplayButton(turn)}</div>}
+                    tail={openPrompt && <PromptEntry prompt={openPrompt} variant="chat" actions={failedReplayButton} />}
                   />
                 </div>
                 <SceneImageControls runId={runId} />
@@ -439,6 +500,17 @@ export function Play() {
           </>
         )}
       </main>
+
+      {replayTarget && (
+        <ReplayDialog
+          initialText={replayTarget.text}
+          laterTurns={replayTarget.laterTurns}
+          busy={replayState.isLoading}
+          error={replayState.error}
+          onConfirm={handleConfirmReplay}
+          onCancel={() => setReplayTarget(null)}
+        />
+      )}
 
       {!showWorld && (
         <aside className="play-sidebar">

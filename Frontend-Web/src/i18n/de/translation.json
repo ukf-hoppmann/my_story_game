@@ -10,7 +10,8 @@
     "remove": "Entfernen",
     "retry": "Erneut versuchen",
     "yourStories": "Deine Geschichten",
-    "reLogin": "Neu anmelden"
+    "reLogin": "Neu anmelden",
+    "cancel": "Abbrechen"
   },
   "errors": {
     "sessionExpired": "Du wurdest ausgeloggt, bitte melde dich erneut an.",
@@ -96,6 +97,21 @@
       "revisionConflict": "Es gab zwischenzeitlich eine neue Aktualisierung. Lade die Geschichte neu.",
       "turnInProgress": "Es läuft bereits ein Zug. Warte, bis er fertig ist.",
       "generic": "Deine Handlung konnte nicht verarbeitet werden."
+    },
+    "replay": {
+      "button": "Ab hier neu erzählen",
+      "title": "Ab hier neu erzählen",
+      "promptLabel": "Deine Handlung",
+      "laterTurns_one": "{{count}} späterer Zug wird archiviert",
+      "laterTurns_other": "{{count}} spätere Züge werden archiviert",
+      "confirm": "Neu erzählen",
+      "busy": "Wird gestartet …",
+      "errors": {
+        "notAMember": "Du bist kein Mitglied dieser Geschichte.",
+        "inputNotFound": "Diese Handlung gibt es nicht mehr. Lade die Geschichte neu.",
+        "multiplayer": "Neu erzählen geht nur, solange du allein spielst. Diese Geschichte hat mehr als ein Mitglied.",
+        "generic": "Das Neu-Erzählen konnte nicht gestartet werden."
+      }
     },
     "turn": {
       "narrating": "wird erzählt…",

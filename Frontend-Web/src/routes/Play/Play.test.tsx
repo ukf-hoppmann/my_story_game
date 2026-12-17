@@ -1,5 +1,5 @@
 import { configureStore } from "@reduxjs/toolkit";
-import { render, screen, waitFor } from "@testing-library/react";
+import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { Provider } from "react-redux";
 import { createMemoryRouter, RouterProvider } from "react-router-dom";
@@ -500,6 +500,153 @@ describe("Play", () => {
       expect(screen.getByText("Du: Ich spreche mit Bran.")).toBeInTheDocument();
       expect(screen.getByPlaceholderText("Was tust du?")).toBeEnabled();
       expect(client.fetchPlayerInput).not.toHaveBeenCalled();
+    });
+  });
+
+  describe("Ab hier neu erzählen", () => {
+    const REPLAY = "Ab hier neu erzählen";
+    const member = { issuer: "i", subject: "s", game_role: "owner" as const, controlled_entity_ids: [] };
+
+    /** One member, turn-1 and turn-2 (input in-1) answered. */
+    function soloDocument(): GameDocument {
+      const doc = buildDocumentWithTurn();
+      doc.game_run.members = [member];
+      doc.game_state.story.turns[0].input_id = "in-0";
+      return doc;
+    }
+
+    beforeEach(() => {
+      vi.spyOn(client, "loadRun").mockResolvedValue(soloDocument());
+      vi.spyOn(client, "fetchPlayerInput").mockResolvedValue({ ...openInput("pending"), result: null });
+    });
+
+    it("offers the button on every answered prompt of a single-member run", async () => {
+      renderPlay();
+      await screen.findByText("Bran nickt langsam.");
+      expect(screen.getAllByRole("button", { name: REPLAY })).toHaveLength(2);
+    });
+
+    it("hides the button when the run has several members", async () => {
+      const doc = soloDocument();
+      doc.game_run.members = [member, { ...member, subject: "s2" }];
+      vi.mocked(client.loadRun).mockResolvedValue(doc);
+      renderPlay();
+      await screen.findByText("Bran nickt langsam.");
+      expect(screen.queryByRole("button", { name: REPLAY })).not.toBeInTheDocument();
+    });
+
+    it("hides the button while an input is running", async () => {
+      vi.mocked(client.loadRun).mockResolvedValue({ ...soloDocument(), open_input: { ...openInput("pending", null, "Neu."), input_id: "in-5" } });
+      renderPlay();
+      await screen.findByText("wird erzählt…");
+      expect(screen.queryByRole("button", { name: REPLAY })).not.toBeInTheDocument();
+    });
+
+    it("shows the button in the chat view too", async () => {
+      localStorage.setItem("play.viewMode", "chat");
+      renderPlay();
+      await screen.findByText("Bran nickt langsam.");
+      expect(screen.getAllByRole("button", { name: REPLAY })).toHaveLength(2);
+    });
+
+    it("opens a dialog with the prompt prefilled and the number of later turns", async () => {
+      renderPlay();
+      await screen.findByText("Bran nickt langsam.");
+
+      await userEvent.click(screen.getAllByRole("button", { name: REPLAY })[0]);
+
+      const dialog = screen.getByRole("dialog");
+      expect(within(dialog).getByRole("textbox")).toHaveValue("Ich untersuche die Laterne.");
+      expect(within(dialog).getByText("1 späterer Zug wird archiviert")).toBeInTheDocument();
+    });
+
+    it("names no later turns for the last prompt and closes on cancel", async () => {
+      renderPlay();
+      await screen.findByText("Bran nickt langsam.");
+      await userEvent.click(screen.getAllByRole("button", { name: REPLAY })[1]);
+      expect(screen.queryByText(/archiviert/)).not.toBeInTheDocument();
+
+      await userEvent.click(screen.getByRole("button", { name: "Abbrechen" }));
+      expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    });
+
+    it("replays an unchanged prompt under the same input id and reloads the run", async () => {
+      vi.spyOn(client, "replayInput").mockResolvedValue({ input_id: "in-0", status: "pending" });
+      renderPlay();
+      await screen.findByText("Bran nickt langsam.");
+      vi.mocked(client.loadRun).mockResolvedValue({ ...soloDocument(), game_state: { ...buildDocument().game_state }, open_input: { ...openInput("pending", null, "Ich untersuche die Laterne."), input_id: "in-0" } });
+
+      await userEvent.click(screen.getAllByRole("button", { name: REPLAY })[0]);
+      await userEvent.click(screen.getByRole("button", { name: "Neu erzählen" }));
+
+      expect(client.replayInput).toHaveBeenCalledWith(RUN_ID, "in-0", { player_input: "Ich untersuche die Laterne." });
+      await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
+      await waitFor(() => expect(screen.queryByText("Bran nickt langsam.")).not.toBeInTheDocument());
+      expect(await screen.findByText("wird erzählt…")).toBeInTheDocument();
+      await waitFor(() => expect(client.fetchPlayerInput).toHaveBeenCalledWith(RUN_ID, "in-0"), { timeout: 3500 });
+      expect(screen.getByPlaceholderText("Was tust du?")).toBeDisabled();
+    });
+
+    it("replays an edited prompt and follows the new input id", async () => {
+      vi.spyOn(client, "replayInput").mockResolvedValue({ input_id: "in-9", status: "pending" });
+      vi.mocked(client.fetchPlayerInput).mockResolvedValue({
+        ...openInput("pending", null, "Ich lösche die Laterne."),
+        input_id: "in-9",
+        result: null,
+      });
+      renderPlay();
+      await screen.findByText("Bran nickt langsam.");
+      vi.mocked(client.loadRun).mockResolvedValue({ ...soloDocument(), game_state: { ...buildDocument().game_state } });
+
+      await userEvent.click(screen.getAllByRole("button", { name: REPLAY })[0]);
+      const field = within(screen.getByRole("dialog")).getByRole("textbox");
+      await userEvent.clear(field);
+      await userEvent.type(field, "Ich lösche die Laterne.");
+      await userEvent.click(screen.getByRole("button", { name: "Neu erzählen" }));
+
+      expect(client.replayInput).toHaveBeenCalledWith(RUN_ID, "in-0", { player_input: "Ich lösche die Laterne." });
+      expect(await screen.findByText("Du: Ich lösche die Laterne.")).toBeInTheDocument();
+      await waitFor(() => expect(client.fetchPlayerInput).toHaveBeenCalledWith(RUN_ID, "in-9"), { timeout: 3500 });
+    });
+
+    it("does not confirm an empty prompt", async () => {
+      renderPlay();
+      await screen.findByText("Bran nickt langsam.");
+      await userEvent.click(screen.getAllByRole("button", { name: REPLAY })[0]);
+      await userEvent.clear(within(screen.getByRole("dialog")).getByRole("textbox"));
+      expect(screen.getByRole("button", { name: "Neu erzählen" })).toBeDisabled();
+    });
+
+    it("offers the button on a failed open input, without an archive note", async () => {
+      vi.mocked(client.loadRun).mockResolvedValue({
+        ...soloDocument(),
+        open_input: {
+          ...openInput("failed", { kind: "model_timeout", message: "x", timeout_seconds: 90 }, "Ich renne."),
+          input_id: "in-5",
+        },
+      });
+      vi.spyOn(client, "replayInput").mockResolvedValue({ input_id: "in-5", status: "pending" });
+      renderPlay();
+      await screen.findByText("Zeitlimit von 90 s erreicht");
+
+      const buttons = screen.getAllByRole("button", { name: REPLAY });
+      expect(buttons).toHaveLength(3);
+      await userEvent.click(buttons[2]);
+      expect(within(screen.getByRole("dialog")).getByRole("textbox")).toHaveValue("Ich renne.");
+      expect(screen.queryByText(/archiviert/)).not.toBeInTheDocument();
+    });
+
+    it("explains a refusal in the dialog and reloads the run", async () => {
+      vi.spyOn(client, "replayInput").mockRejectedValue(
+        new ApiError(409, { error: "rewind_multiplayer", detail: "x" }),
+      );
+      renderPlay();
+      await screen.findByText("Bran nickt langsam.");
+      await userEvent.click(screen.getAllByRole("button", { name: REPLAY })[0]);
+      await userEvent.click(screen.getByRole("button", { name: "Neu erzählen" }));
+
+      expect(await within(screen.getByRole("dialog")).findByText(/mehr als ein Mitglied/)).toBeInTheDocument();
+      expect(client.loadRun).toHaveBeenCalledTimes(2);
     });
   });
 

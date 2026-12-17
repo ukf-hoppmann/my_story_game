@@ -826,7 +826,7 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
   - Type: Story.
   - Parent: `EPIC-002`.
   - Required for parent: No.
-  - Status: Open.
+  - Status: Awaiting confirmation.
   - Created: 2026-12-17.
   - Priority: Normal.
   - Dependencies: `STORY-016`.
@@ -897,7 +897,7 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
   - Type: Task.
   - Parent: `STORY-017`.
   - Required for parent: Yes.
-  - Status: Open.
+  - Status: Awaiting confirmation.
   - Created: 2026-12-17.
   - Priority: Normal.
   - Dependencies: `TASK-059`, `TASK-061`.

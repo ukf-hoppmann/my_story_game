@@ -24,6 +24,7 @@ import {
   saveModelSetting,
   savePromptText,
   startPlaythrough,
+  replayInput,
   submitTurn,
   fetchWorldTracking,
   fetchWorldTrackingStatus,
@@ -58,6 +59,7 @@ import type {
   SceneImage,
   SceneImageCapabilities,
   PlayerInput,
+  ReplayInputRequest,
   SubmittedTurn,
   WorldTrackingSetting,
   WorldTrackingStatus,
@@ -318,6 +320,39 @@ export const apiSlice = createApi({
         }
       },
     }),
+    // "Ab hier neu erzählen". The answer's input is pending again; seeding the
+    // cache with that keeps a stale `done` copy of the same id (unchanged text)
+    // from ending the polling at once. The run reloads: later turns are archived.
+    replayInput: builder.mutation<
+      SubmittedTurn,
+      { runId: string; inputId: string; payload: ReplayInputRequest & { player_input: string } }
+    >({
+      queryFn: async ({ runId, inputId, payload }) => {
+        try {
+          return { data: await replayInput(runId, inputId, payload) };
+        } catch (error) {
+          return { error: toQueryError(error, "apiSlice.replayInput") };
+        }
+      },
+      async onQueryStarted({ runId, payload }, { dispatch, queryFulfilled }) {
+        try {
+          const { data } = await queryFulfilled;
+          dispatch(
+            apiSlice.util.upsertQueryData("playerInput", { runId, inputId: data.input_id }, {
+              input_id: data.input_id,
+              text: payload.player_input,
+              status: "pending",
+              error: null,
+              created_at: new Date().toISOString(),
+              result: null,
+            }),
+          );
+        } catch {
+          // A refused replay changes nothing; the screen shows the error.
+        }
+      },
+      invalidatesTags: ["Run"],
+    }),
     // The screen polls this with `pollingInterval` until the input is done or
     // failed; a failed input is data here, not an error.
     playerInput: builder.query<PlayerInput, { runId: string; inputId: string }>({
@@ -373,6 +408,7 @@ export const {
   useConfirmRunMutation,
   useStartPlaythroughMutation,
   useSubmitTurnMutation,
+  useReplayInputMutation,
   usePlayerInputQuery,
   useSceneImageCapabilitiesQuery,
   useListSceneImagesQuery,

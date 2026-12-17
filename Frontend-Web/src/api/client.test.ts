@@ -4,6 +4,7 @@ import {
   checkHealth,
   listRuns,
   fetchPlayerInput,
+  replayInput,
   submitTurn,
   reportFrontendError,
   setAuthHeaderProvider,
@@ -144,5 +145,36 @@ describe("submitTurn / fetchPlayerInput", () => {
 
     await expect(fetchPlayerInput(RUN, "in-1")).resolves.toEqual(input);
     expect(String(vi.mocked(fetch).mock.calls[0][0])).toMatch(/\/api\/v1\/runs\/run-1\/inputs\/in-1$/);
+  });
+});
+
+describe("replayInput", () => {
+  beforeEach(() => {
+    vi.stubGlobal("fetch", vi.fn());
+  });
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  it("posts the text to the input's replay endpoint and returns the 202 answer", async () => {
+    vi.mocked(fetch).mockResolvedValueOnce(jsonResponse(202, { input_id: "in-2", status: "pending" }));
+
+    await expect(replayInput("run-1", "in-1", { player_input: "Anders." })).resolves.toEqual({
+      input_id: "in-2",
+      status: "pending",
+    });
+
+    const [url, init] = vi.mocked(fetch).mock.calls[0];
+    expect(String(url)).toMatch(/\/api\/v1\/runs\/run-1\/inputs\/in-1\/replay$/);
+    expect(init).toMatchObject({ method: "POST", body: JSON.stringify({ player_input: "Anders." }) });
+  });
+
+  it("passes a rejection (409 rewind_multiplayer) through with its code", async () => {
+    vi.mocked(fetch).mockResolvedValueOnce(jsonResponse(409, { error: "rewind_multiplayer", detail: "Mehrere." }));
+
+    const error = await replayInput("run-1", "in-1", {}).catch((caught: unknown) => caught);
+
+    expect(error).toMatchObject({ status: 409, code: "rewind_multiplayer" });
   });
 });

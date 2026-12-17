@@ -265,6 +265,12 @@ export interface PlayTurnRequest {
   player_input: string;
 }
 
+/** Body of `POST /runs/{id}/inputs/{input_id}/replay`; no text (or the stored
+ *  one) re-narrates the input unchanged. */
+export interface ReplayInputRequest {
+  player_input?: string | null;
+}
+
 /** Error kinds are StoryTurnErrorKind values plus `model_timeout`,
  *  `interrupted` and `internal_error`. */
 export interface PlayerInputError {

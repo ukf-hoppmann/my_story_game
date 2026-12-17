@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import type { StoryState } from "../../api/types";
+import type { StoryState, StoryTurn } from "../../api/types";
 import { Paragraphs } from "../../components/Paragraphs";
 import { SceneImageView } from "./SceneImageView";
 import { useSceneImages, versionsForTurn } from "./sceneImages";
@@ -13,12 +13,15 @@ export function ChatFeed({
   story,
   name,
   tail,
+  turnActions,
 }: {
   runId: string;
   story: StoryState;
   name: string;
   /** Rendered after the last turn, e.g. the prompt of a running turn. */
   tail?: ReactNode;
+  /** Buttons that belong to one turn's prompt; rendered below its exchange. */
+  turnActions?: (turn: StoryTurn) => ReactNode;
 }) {
   const { images } = useSceneImages(runId);
   return (
@@ -44,6 +47,7 @@ export function ChatFeed({
             text={turn.narration}
             versions={versionsForTurn(images, turn.sequence)}
           />
+          {turnActions?.(turn)}
         </div>
       ))}
       {tail}

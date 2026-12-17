@@ -14,6 +14,7 @@ import type {
   GameDocument,
   GameState,
   PlayerInput,
+  ReplayInputRequest,
   PlayTurnRequest,
   ProposeRunRequest,
   PromptProfileCatalog,
@@ -151,6 +152,21 @@ export async function submitTurn(
   payload: PlayTurnRequest,
 ): Promise<SubmittedTurn> {
   return request(`/api/v1/runs/${runId}/turns`, {
+    method: "POST",
+    body: JSON.stringify(payload),
+  });
+}
+
+/** "Ab hier neu erzählen": rewinds the run to before the input and narrates
+ *  it again in the background; answers 202 with the input to follow (the same
+ *  id for an unchanged text, a new one for an edited text). Later turns are
+ *  archived, so the run must be reloaded. */
+export async function replayInput(
+  runId: string,
+  inputId: string,
+  payload: ReplayInputRequest,
+): Promise<SubmittedTurn> {
+  return request(`/api/v1/runs/${runId}/inputs/${inputId}/replay`, {
     method: "POST",
     body: JSON.stringify(payload),
   });

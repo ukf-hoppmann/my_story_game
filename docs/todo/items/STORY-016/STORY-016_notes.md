@@ -1,9 +1,9 @@
-# NEW-hintergrundzug — Storyzug im Hintergrund, Eingabe geht nie verloren
+# STORY-016 — Storyzug im Hintergrund, Eingabe geht nie verloren
 
 ## State
 
 - Goal/Status: Eingabe sofort speichern, Zug im Hintergrund, Frontend fragt Status ab; Backlog angelegt, noch nicht begonnen.
-- Next step: Regeln anpassen (`NEW-regeln-zugsicherung`), dann `NEW-eingabe-speichern`.
+- Next step: Regeln anpassen (`TASK-056`), dann `TASK-057`.
 - Open:
   - Keine (2026-12-17)
 - Decided:
@@ -12,7 +12,7 @@
   - Bereits gespeicherte Eingaben werden nie doppelt gespeichert (2026-12-17)
   - Timeout eines LLM-Aufrufs wird als eigene Warnung mit Zeitlimit angezeigt (2026-12-17)
   - Kein eigener Retry-Button; Wiederholen läuft über „Ab hier neu erzählen“ (2026-12-17)
-- References: `NEW-regeln-zugsicherung`, `NEW-eingabe-speichern`, `NEW-zug-hintergrund`, `NEW-frontend-hintergrundzug`, `NEW-neu-erzaehlen`
+- References: `TASK-056`, `TASK-057`, `TASK-058`, `TASK-059`, `STORY-017`
 
 State confirmed after entry 2026-12-17 — Eingabe sichern und Hintergrund-Zug (cdb2797fb463)
 

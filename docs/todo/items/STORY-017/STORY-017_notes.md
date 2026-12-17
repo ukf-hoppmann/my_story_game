@@ -1,9 +1,9 @@
-# NEW-neu-erzaehlen — Ab hier neu erzählen
+# STORY-017 — Ab hier neu erzählen
 
 ## State
 
-- Goal/Status: Zurückspulen auf den Stand vor einem Prompt und ab dort neu erzählen; Backlog angelegt, wartet auf `NEW-hintergrundzug`.
-- Next step: `NEW-zurueckspulen` nach Abschluss von `NEW-hintergrundzug`.
+- Goal/Status: Zurückspulen auf den Stand vor einem Prompt und ab dort neu erzählen; Backlog angelegt, wartet auf `STORY-016`.
+- Next step: `TASK-060` nach Abschluss von `STORY-016`.
 - Open:
   - Oberfläche zum Ansehen oder Wiederherstellen archivierter Züge ist nicht Teil dieser Story (2026-12-17)
 - Decided:
@@ -13,7 +13,7 @@
   - Unveränderter Prompt wird wieder pending und nicht neu gespeichert (2026-12-17)
   - Zunächst nur im Singleplayer erlaubt (2026-12-17)
   - Name des Buttons: „Ab hier neu erzählen“ (2026-12-17)
-- References: `NEW-zurueckspulen`, `NEW-neu-erzaehlen-backend`, `NEW-neu-erzaehlen-frontend`, `NEW-hintergrundzug`, `NEW-regeln-zugsicherung`
+- References: `TASK-060`, `TASK-061`, `TASK-062`, `STORY-016`, `TASK-056`
 
 State confirmed after entry 2026-12-17 — Zurückspulen und neu erzählen (4692ee04fea8)
 

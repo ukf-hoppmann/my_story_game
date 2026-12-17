@@ -693,11 +693,13 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
     Extraktion auf mehrere kleine Aufrufe je Bereich aufteilen statt eines
     großen.
 
-- `NEW-regeln-zugsicherung` **Regeln für gesicherte Eingabe, Hintergrund-Zug und Zurückspulen anpassen**
+- `TASK-056` **Regeln für gesicherte Eingabe, Hintergrund-Zug und Zurückspulen anpassen**
+  - Uid: 1b9a69b4-40d0-48ac-8894-5bdaeb6fb41f.
   - Type: Task.
   - Parent: `EPIC-002`.
   - Required for parent: No.
   - Status: Open.
+  - Created: 2026-12-17.
   - Priority: Important.
   - Dependencies: None.
   - Goal: Die verbindlichen Architekturregeln erlauben, die Spielereingabe
@@ -721,13 +723,15 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
   - Summary: Erst die Regeln umbauen, damit Eingabe-Sicherung, Hintergrund-Zug
     und „Ab hier neu erzählen“ regelkonform umgesetzt werden können.
 
-- `NEW-hintergrundzug` **Storyzug im Hintergrund, Eingabe geht nie verloren**
+- `STORY-016` **Storyzug im Hintergrund, Eingabe geht nie verloren**
+  - Uid: 1453795c-d738-4b6d-bb90-e5068e53382c.
   - Type: Story.
   - Parent: `EPIC-002`.
   - Required for parent: No.
   - Status: Open.
+  - Created: 2026-12-17.
   - Priority: Important.
-  - Dependencies: `NEW-regeln-zugsicherung`.
+  - Dependencies: `TASK-056`.
   - Goal: Eine abgeschickte Spielereingabe wird sofort gespeichert und
     überlebt Fehler, Timeouts, Neuladen und Neustarts. Der Zug läuft im
     Hintergrund; das Frontend zeigt den Fortschritt und bei einem Fehler
@@ -747,13 +751,15 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
   - Summary: Prompt sofort sichern, Zug im Hintergrund rechnen, Frontend
     fragt den Status ab und zeigt Fehler und Timeouts an.
 
-- `NEW-eingabe-speichern` **Spielereingabe sofort speichern**
+- `TASK-057` **Spielereingabe sofort speichern**
+  - Uid: c6208500-4a08-466b-a375-fff78597c06a.
   - Type: Task.
-  - Parent: `NEW-hintergrundzug`.
+  - Parent: `STORY-016`.
   - Required for parent: Yes.
   - Status: Open.
+  - Created: 2026-12-17.
   - Priority: Important.
-  - Dependencies: `NEW-regeln-zugsicherung`.
+  - Dependencies: `TASK-056`.
   - Goal: Spielereingaben haben eine eigene Persistenz mit Status (pending,
     done, failed, archived), Fehlerart und Fehlermeldung; ein gespeicherter
     Zug verweist auf seine Eingabe.
@@ -764,13 +770,15 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
     3. Der Commit eines Zugs setzt die Eingabe atomar auf done.
     4. Tests für Anlegen, Statuswechsel, Commit und Migration.
 
-- `NEW-zug-hintergrund` **Storyzug im Hintergrund ausführen (Backend/API)**
+- `TASK-058` **Storyzug im Hintergrund ausführen (Backend/API)**
+  - Uid: 742abe46-293a-4760-92e3-e436a3656aad.
   - Type: Task.
-  - Parent: `NEW-hintergrundzug`.
+  - Parent: `STORY-016`.
   - Required for parent: Yes.
   - Status: Open.
+  - Created: 2026-12-17.
   - Priority: Important.
-  - Dependencies: `NEW-eingabe-speichern`.
+  - Dependencies: `TASK-057`.
   - Goal: Ein Zug wird angenommen, seine Eingabe gespeichert und der
     LLM-Ablauf in einem Hintergrund-Thread ausgeführt; Ergebnis und Fehler
     sind über die Eingabe-ID abfragbar.
@@ -787,13 +795,15 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
     6. Tests für Annahme, Erfolg, Fehler, Timeout, 409 und Aufräumen beim
     Start.
 
-- `NEW-frontend-hintergrundzug` **Hintergrund-Zug im Frontend anzeigen**
+- `TASK-059` **Hintergrund-Zug im Frontend anzeigen**
+  - Uid: ce0c8632-eae7-404e-bc8b-60d07cde2bf3.
   - Type: Task.
-  - Parent: `NEW-hintergrundzug`.
+  - Parent: `STORY-016`.
   - Required for parent: Yes.
   - Status: Open.
+  - Created: 2026-12-17.
   - Priority: Important.
-  - Dependencies: `NEW-zug-hintergrund`.
+  - Dependencies: `TASK-058`.
   - Goal: Das Frontend zeigt eine abgeschickte Eingabe sofort an, fragt
     ihren Status ab und zeigt das Ergebnis oder den Fehler, auch nach
     Neuladen der Seite.
@@ -807,13 +817,15 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
     eine laufende Abfrage wird fortgesetzt.
     5. Frontend-Tests für Absenden, Abfrage, Erfolg, Fehler und Timeout.
 
-- `NEW-neu-erzaehlen` **Ab hier neu erzählen**
+- `STORY-017` **Ab hier neu erzählen**
+  - Uid: 8efa8a53-37ab-4aa6-83cd-f3c58dc2f200.
   - Type: Story.
   - Parent: `EPIC-002`.
   - Required for parent: No.
   - Status: Open.
+  - Created: 2026-12-17.
   - Priority: Normal.
-  - Dependencies: `NEW-hintergrundzug`.
+  - Dependencies: `STORY-016`.
   - Goal: Im Singleplayer kann der Spieler an jedem Prompt „Ab hier neu
     erzählen“ wählen, den Prompt unverändert oder geändert übernehmen und
     die Geschichte ab dort neu erzählen lassen. Alles Spätere wird
@@ -831,13 +843,15 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
   - Summary: Button an jedem Prompt, der die Geschichte bis dahin
     zurückspult und ab dort neu erzählt, wahlweise mit geändertem Prompt.
 
-- `NEW-zurueckspulen` **Run auf den Stand vor einem Prompt zurückspulen (Backend)**
+- `TASK-060` **Run auf den Stand vor einem Prompt zurückspulen (Backend)**
+  - Uid: 56e1cce5-a99d-4b76-a32a-e35c1f66b9bf.
   - Type: Task.
-  - Parent: `NEW-neu-erzaehlen`.
+  - Parent: `STORY-017`.
   - Required for parent: Yes.
   - Status: Open.
+  - Created: 2026-12-17.
   - Priority: Normal.
-  - Dependencies: `NEW-hintergrundzug`.
+  - Dependencies: `STORY-016`.
   - Goal: Eine Application-Operation spult einen Singleplayer-Run atomar auf
     den Stand vor einer gewählten Eingabe zurück und archiviert alles
     Spätere.
@@ -850,13 +864,15 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
     5. Alles in einer Datenbank-Transaktion; Tests für Erfolg, Ablehnungen
     und Atomarität.
 
-- `NEW-neu-erzaehlen-backend` **Neu erzählen mit gleicher oder geänderter Eingabe (Backend/API)**
+- `TASK-061` **Neu erzählen mit gleicher oder geänderter Eingabe (Backend/API)**
+  - Uid: 827cbacc-2001-4d63-b31b-5817edcdc13a.
   - Type: Task.
-  - Parent: `NEW-neu-erzaehlen`.
+  - Parent: `STORY-017`.
   - Required for parent: Yes.
   - Status: Open.
+  - Created: 2026-12-17.
   - Priority: Normal.
-  - Dependencies: `NEW-zurueckspulen`.
+  - Dependencies: `TASK-060`.
   - Goal: Ein Endpoint startet „Ab hier neu erzählen“ für eine gespeicherte
     Eingabe, optional mit geändertem Text, und führt den Zug im Hintergrund
     aus.
@@ -869,13 +885,15 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
     4. Tests für beide Varianten, für fehlgeschlagene Eingaben und für
     Ablehnungen.
 
-- `NEW-neu-erzaehlen-frontend` **Button „Ab hier neu erzählen“ im Frontend**
+- `TASK-062` **Button „Ab hier neu erzählen“ im Frontend**
+  - Uid: e442d163-04fe-4707-b373-2773def3de97.
   - Type: Task.
-  - Parent: `NEW-neu-erzaehlen`.
+  - Parent: `STORY-017`.
   - Required for parent: Yes.
   - Status: Open.
+  - Created: 2026-12-17.
   - Priority: Normal.
-  - Dependencies: `NEW-neu-erzaehlen-backend`, `NEW-frontend-hintergrundzug`.
+  - Dependencies: `TASK-059`, `TASK-061`.
   - Goal: Jeder Prompt im Singleplayer hat einen Button „Ab hier neu
     erzählen“, mit dem der Text vor dem Neu-Erzählen bearbeitet werden kann.
   - Completion criteria: 1. Button an jedem Prompt, nur im Singleplayer

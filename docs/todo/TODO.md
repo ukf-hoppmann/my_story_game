@@ -872,3 +872,30 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
     Bildwahl ab.
   - Summary: Chat-Hintergrund aus dem Szenenbild, an- und ausschaltbar, mit
     Deckkraft-Schieber für die Chat-Elemente.
+
+- `NEW-extraktion-vergleich` **Extraktionsvarianten mit einem Vergleichs-Tool messen**
+  - Type: Story.
+  - Parent: `EPIC-002`.
+  - Required for parent: No.
+  - Status: Open.
+  - Created: 2026-12-18.
+  - Priority: Important.
+  - Dependencies: None.
+  - Goal: Ein eigenständiges Tool spielt gespeicherte Zug-Extraktionen mit
+    mehreren Varianten gegen das lokale Modell nach (V0 heute, V1
+    umgedrehte Aufgabe, V2 V1 mit zugeschnittenem Weltausschnitt, V3
+    zweistufig mit Register) und schreibt textfreie Benchmarks, damit der
+    Owner auf gleicher Eingabe entscheiden kann, welche Variante ins Spiel
+    kommt. Befunde aus `TASK-083`.
+  - Completion criteria: 1. Das Tool lädt gespeicherte Züge (Erzählung und
+    Welt der Basisrevision) und spielt jede Variante mehrfach nach, ohne das
+    Spiel oder die Datenbank zu verändern.
+    2. Je Lauf entstehen textfreie Benchmarks (Token, Denken, Dauer,
+    Ergebnis, Änderungen je Bereich, Übereinstimmung, Domänenprüfung) und
+    getrennt davon eine Inhaltsdatei mit Prompts und Antworten.
+    3. Ein Report vergleicht die Varianten je Zug und insgesamt.
+    4. Der Owner hat auf Basis der Zahlen entschieden; die Entscheidung
+    steht in den Notes, und für die Übernahme ins Spiel ist eine eigene
+    Task angelegt.
+  - Summary: Vergleichs-Tool für Extraktionsvarianten auf gleicher Eingabe,
+    damit die Entscheidung für eine schnellere Extraktion auf Zahlen beruht.

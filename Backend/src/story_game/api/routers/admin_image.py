@@ -91,7 +91,7 @@ def _version(version: ImageGenerationSettingVersion) -> ImageGenerationSettingVe
         created_by=version.created_by,
         is_active=version.is_active,
         model_key=setting.model_key,
-        loras=[SelectedLoraModel(file=l.file, weight=l.weight) for l in setting.loras],
+        loras=[SelectedLoraModel(file=l.file, weight=l.weight, trigger_words=list(l.trigger_words)) for l in setting.loras],
         max_loras=setting.max_loras,
         refine_enabled=setting.refine_enabled,
         refine_model_key=setting.refine_model_key,
@@ -172,7 +172,7 @@ def update_setting(
             UpdateImageGenerationSettingRequest(
                 ImageGenerationSetting(
                     model_key=payload.model_key,
-                    loras=tuple(SelectedLora(l.file, l.weight) for l in payload.loras),
+                    loras=tuple(SelectedLora(l.file, l.weight, tuple(l.trigger_words)) for l in payload.loras),
                     max_loras=payload.max_loras,
                     refine_enabled=payload.refine_enabled,
                     refine_model_key=payload.refine_model_key,

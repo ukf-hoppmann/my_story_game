@@ -58,7 +58,7 @@ def test_nothing_is_active_before_the_first_version(settings) -> None:
 
 
 def test_a_version_roundtrips_with_the_order_of_the_loras(settings) -> None:
-    loras = (SelectedLora("z.safetensors", 0.7), SelectedLora("a.safetensors", 1.25))
+    loras = (SelectedLora("z.safetensors", 0.7, ("hat", "cat")), SelectedLora("a.safetensors", 1.25))
     created = settings.append(
         new(
             0,

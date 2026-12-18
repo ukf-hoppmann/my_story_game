@@ -59,7 +59,8 @@ Prompts, ruft `RenderImage` und speichert das Ergebnis. Fehler landen am Bild.
    Beispiel mit erfundenen Einträgen steht in `Backend/configs/image-catalog.example.toml`; Format
    siehe [Konfiguration](../configuration.md). Ein wiederholter Import ist sicher.
 2. **Einstellung speichern:** Bildmodell, LoRAs (bis zur Höchstzahl, Standard 6; mit Gewicht und
-   Reihenfolge), optionale Verfeinerung (Modell, Stärke 0,1 bis 0,8) und Negativ-Prompts. Negativ-Prompts
+   Reihenfolge; je LoRA lassen sich einzelne Trigger-Wörter markieren, ohne Markierung gelten alle),
+   optionale Verfeinerung (Modell, Stärke 0,1 bis 0,8) und Negativ-Prompts. Negativ-Prompts
    werden nur an Modelle mit Guidance über 0 gesendet. Jedes Speichern ist eine neue Version mit Verlauf.
 3. **Anweisungen:** Im Tab „Direktiven“ gibt es „Zusatz-Prompt für Bilder“ (`image_additions`, was im
    Bild vorkommen soll) und „Einschränkungen für Bilder“ (`image_restrictions`, was nicht). Beide sind

@@ -313,6 +313,8 @@ export type ImagePromptStyle = "tags" | "sentences";
 export interface SceneImageLora {
   file: string;
   weight: number;
+  /** Chosen trigger words; empty or missing means all words of the LoRA. */
+  trigger_words?: string[];
 }
 
 export type SceneImageStatus = "pending" | "ready" | "failed";

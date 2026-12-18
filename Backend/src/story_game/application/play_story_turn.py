@@ -203,7 +203,10 @@ class PlayStoryTurn:
         if self._world_tracking.extraction_enabled():
             extracted = self._extract_changes.apply(
                 ExtractStoryTurnChangesRequest(
-                    context.data, state.configuration, narrated.data.text
+                    context.data,
+                    state.configuration,
+                    narrated.data.text,
+                    base_revision=state.revision.value,
                 )
             )
             if isinstance(extracted, Failure):

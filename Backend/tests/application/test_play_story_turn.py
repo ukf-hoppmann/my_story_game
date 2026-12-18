@@ -162,6 +162,7 @@ def workflow(
     world_tracking=None,
     player_input="Ich gehe hinaus.",
     approve=None,
+    diagnostics=None,
 ) -> tuple[PlayStoryTurn, FakeStore]:
     state = w.game_state((w.TAVERN,), "Maren sitzt am Feuer.")
     resolved_store = store or FakeStore(state, run or run_with())
@@ -184,6 +185,7 @@ def workflow(
             ExtractionPromptSelectionResolver(catalog),
             FixedConfigurationResolver(),
             extraction_port or FakeExtractionPort(),
+            *([diagnostics] if diagnostics is not None else []),
         ),
         approve or ApproveStoryTurnChanges(lambda: sid(next(ids))),
         SummarizeStory(
@@ -235,6 +237,23 @@ def test_the_continuation_options_are_handed_to_the_commit() -> None:
 
     assert isinstance(result, Success), result
     assert store.committed.continuation_options == CONTINUATION_OPTIONS
+
+
+def test_the_extraction_line_carries_the_revision_the_turn_was_based_on() -> None:
+    from tests.application.diagnostics_double import FakeDiagnosticsLog
+
+    diagnostics = FakeDiagnosticsLog()
+    operation, _ = workflow(diagnostics=diagnostics)
+
+    result = operation.apply(request())
+
+    assert isinstance(result, Success), result
+    (traced,) = [
+        fields
+        for step, fields in diagnostics.traced
+        if step == "extract_story_turn_changes.request"
+    ]
+    assert traced["base_revision"] == 1
 
 
 def test_the_extraction_sees_the_freshly_generated_prose() -> None:

@@ -5,12 +5,14 @@
 - Goal/Status: Sammelstelle für Wünsche zum WorldState; Planung noch nicht begonnen. (2026-12-18)
 - Next step: Wünsche des Owners sammeln; Planung erst auf Zuruf starten. (2026-12-18)
 - Open:
+  - Ob `TASK-049` vor oder innerhalb der Überarbeitung umgesetzt wird (2026-12-18)
   - Soll veraltetes Anfangswissen aus dem Prompt verschwinden, aus dem WorldState entfernt oder nur archiviert werden? (2026-12-18)
 - Decided:
   - Der Eintrag ist nur Sammelstelle, keine Umsetzung. (2026-12-18)
+  - Leeres Wissen in der Welt-Ansicht ist Umfang von `TASK-049`, hier nur als Wunsch notiert. (2026-12-18)
 - References: TASK-049, TASK-025, TASK-018, TASK-055, TASK-028
 
-State confirmed after entry 2026-12-18 — Start der Sammlung (26e4e5fc708b)
+State confirmed after entry 2026-12-18 — Wissen bleibt leer, Bezug zu TASK-049 (115f8fbf6b17)
 
 ## 2026-12-18 — Start der Sammlung
 
@@ -32,3 +34,19 @@ State confirmed after entry 2026-12-18 — Start der Sammlung (26e4e5fc708b)
 ## Gesammelte Wünsche
 
 - Veraltetes Anfangswissen soll nicht dauerhaft im Weltzustand bleiben, wenn es nicht mehr relevant ist (Owner, 2026-12-18).
+- Die Welt-Ansicht zeigt im Abschnitt „Wissen“ immer „0 gewusst · 0 vergessen“ / „Noch kein Wissen erfasst“, weil das Backend keine Wissenseinträge anlegt. Siehe `TASK-049` (Owner, 2026-12-18).
+
+## 2026-12-18 — Wissen bleibt leer, Bezug zu TASK-049
+
+### Discussed
+
+- Owner sah in der Welt-Ansicht den Abschnitt „Wissen“ dauerhaft leer („0 gewusst · 0 vergessen“).
+- Codebefund: `GrantKnowledge` wird außerhalb der Domäne nirgends erzeugt; es gibt keine Vergessen-Operation; neue Fakten sind pauschal `public`. Das ist der Umfang von `TASK-049` (Status Open, Priorität Normal). Die Welt-Ansicht zeigt bewusst bis dahin den Leer-Hinweis.
+
+### Decided
+
+- Die Beobachtung wird hier als Wunsch gesammelt; die Umsetzung gehört zu `TASK-049`, nicht zu diesem Sammel-Task.
+
+### Open
+
+- Ob `TASK-049` in die Überarbeitung des Weltwissens einfließt oder davor einzeln umgesetzt wird (nicht entschieden).

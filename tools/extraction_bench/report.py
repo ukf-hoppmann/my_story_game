@@ -170,7 +170,7 @@ def by_turn(lines: list[dict[str, Any]], fmt: str) -> list[str]:
     for line in lines:
         groups[(line["run_id"][:8], line["input_id"][:8], line["source_content_id"][:8])].append(line)
     rows: list[Row] = []
-    for (run, input_id, _), group in sorted(groups.items(), key=lambda item: item[1][0]["timestamp"]):
+    for (run, input_id, attempt), group in sorted(groups.items(), key=lambda item: item[1][0]["timestamp"]):
         turn = group[0]["turn"]
         revision = f"{turn['base_revision']}" + ("*" if turn["base_revision_estimated"] else "")
         per_variant: dict[str, list[dict[str, Any]]] = defaultdict(list)
@@ -185,7 +185,7 @@ def by_turn(lines: list[dict[str, Any]], fmt: str) -> list[str]:
             ok = sum(1 for line in valid if line["result"]["approved"])
             rows.append(
                 (
-                    f"{run}/{input_id}", revision, str(turn["narration_chars"]), label,
+                    f"{run}/{input_id}/{attempt}", revision, str(turn["narration_chars"]), label,
                     f"{len(valid)}/{len(runs)}",
                     _stats([float(thinking(line)) for line in runs]),
                     _stats([line["duration_s"] for line in runs]),
@@ -193,7 +193,7 @@ def by_turn(lines: list[dict[str, Any]], fmt: str) -> list[str]:
                     f"{ok}/{len(valid)}",
                 )
             )
-    header = ("Zug (Lauf/Eingabe)", "Rev.", "Zeichen", "Variante", "gültig", "Denk-Token", "Dauer s", "Änderungen", "angenommen")
+    header = ("Zug (Lauf/Eingabe/Versuch)", "Rev.", "Zeichen", "Variante", "gültig", "Denk-Token", "Dauer s", "Änderungen", "angenommen")
     return _table(header, rows, fmt)
 
 

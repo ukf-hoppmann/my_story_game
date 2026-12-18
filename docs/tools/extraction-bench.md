@@ -48,8 +48,12 @@ python -m tools.extraction_bench run --last 5 --max-tokens 8192
 python -m tools.extraction_bench report [--format markdown] [-o report.md]
 ```
 
-- `list`: Zeit, Lauf, Eingabe, Länge der Erzählung, Basisrevision (aus dem Log
-  oder „–“). Filter `--last N`, `--run-id`, `--input-id` (Anfang der ID genügt).
+- `list`: Zeit, Lauf, Eingabe, Versuch (Inhalts-ID der Extraktions-Anfrage),
+  Länge der Erzählung, Basisrevision (aus dem Log oder „–“). Filter `--last N`
+  (neueste) oder `--first N` (älteste), `--run-id`, `--input-id`, `--content-id`
+  (Anfang der ID genügt). Wird ein Zug im Spiel neu erzeugt, hat er dieselbe
+  Lauf- und Eingabe-ID, aber einen neuen Versuch; `--content-id` wählt genau einen.
+  Der Bericht nennt je Zug Lauf/Eingabe/Versuch.
 - `run`: je Zug × Variante × Wiederholung ein Modellaufruf. `--repeat N`
   (Standard 2), `--variants V0,…` (V0 läuft je Wiederholung zuerst und ist die
   Vergleichsbasis), `--max-tokens` überschreibt das Limit des Spiels,

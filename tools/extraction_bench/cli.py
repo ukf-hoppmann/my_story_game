@@ -44,9 +44,15 @@ def build_parser() -> argparse.ArgumentParser:
     def sources(sub: argparse.ArgumentParser) -> None:
         sub.add_argument("--content", type=Path, default=DEFAULT_CONTENT, help="Inhaltsdatei des Spiels")
         sub.add_argument("--analysis", type=Path, default=DEFAULT_ANALYSIS, help="Analysedatei des Spiels")
-        sub.add_argument("--last", type=int, help="nur die letzten N Züge")
+        pick = sub.add_mutually_exclusive_group()
+        pick.add_argument("--last", type=int, help="nur die letzten (neuesten) N Züge")
+        pick.add_argument("--first", type=int, help="nur die ersten (ältesten) N Züge")
         sub.add_argument("--run-id", help="nur Züge dieses Laufs (Anfang der ID genügt)")
         sub.add_argument("--input-id", help="nur diese Eingabe (Anfang der ID genügt)")
+        sub.add_argument(
+            "--content-id",
+            help="nur dieser Versuch (Spalte „Versuch“ in list; Anfang der ID genügt)",
+        )
 
     listing = commands.add_parser("list", help="gespeicherte Züge anzeigen")
     sources(listing)
@@ -79,17 +85,18 @@ def content_path_for(bench: Path) -> Path:
 def command_list(args: argparse.Namespace, out: Any) -> int:
     turns = select_turns(
         load_turns(args.content, args.analysis),
-        last=args.last, run_id=args.run_id, input_id=args.input_id,
+        last=args.last, first=args.first, run_id=args.run_id, input_id=args.input_id,
+        content_id=args.content_id,
     )
     if not turns:
         print(f"Keine Züge in {args.content} gefunden.", file=out)
         return 1
-    print("Zeit                 Lauf      Eingabe   Zeichen  Basisrevision", file=out)
+    print("Zeit                 Lauf      Eingabe   Versuch   Zeichen  Basisrevision", file=out)
     for turn in turns:
         revision = "–" if turn.base_revision is None else str(turn.base_revision)
         note = "  (geschätzt bei run)" if turn.base_revision is None else ""
         print(
-            f"{turn.timestamp:%Y-%m-%d %H:%M:%S}  {turn.run_id[:8]}  {turn.input_id[:8]}  "
+            f"{turn.timestamp:%Y-%m-%d %H:%M:%S}  {turn.run_id[:8]}  {turn.input_id[:8]}  {turn.content_id[:8]}  "
             f"{len(turn.narration):7d}  {revision}{note}",
             file=out,
         )
@@ -112,7 +119,8 @@ def command_run(args: argparse.Namespace, deps: Dependencies, out: Any) -> int:
         return 2
     turns = select_turns(
         load_turns(args.content, args.analysis),
-        last=args.last, run_id=args.run_id, input_id=args.input_id,
+        last=args.last, first=args.first, run_id=args.run_id, input_id=args.input_id,
+        content_id=args.content_id,
     )
     if not turns:
         print(f"Keine Züge in {args.content} gefunden.", file=sys.stderr)

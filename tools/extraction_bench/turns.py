@@ -113,13 +113,18 @@ def select_turns(
     turns: list[StoredTurn],
     *,
     last: int | None = None,
+    first: int | None = None,
     run_id: str | None = None,
     input_id: str | None = None,
+    content_id: str | None = None,
 ) -> list[StoredTurn]:
     chosen = [
         turn
         for turn in turns
         if (run_id is None or turn.run_id.startswith(run_id))
         and (input_id is None or turn.input_id.startswith(input_id))
+        and (content_id is None or turn.content_id.startswith(content_id))
     ]
+    if first:
+        return chosen[:first]
     return chosen[-last:] if last else chosen

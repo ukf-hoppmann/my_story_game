@@ -78,6 +78,8 @@ def test_select_turns_takes_the_last_ones_and_filters_by_id_prefix() -> None:
     assert select_turns([first, second], last=1) == [second]
     assert select_turns([first, second], input_id="aaaa") == [first]
     assert select_turns([first, second], run_id="zzz") == []
+    assert select_turns([first, second], first=1) == [first]
+    assert select_turns([first, second], content_id=second.content_id[:6]) == [second]
 
 
 def test_base_revision_from_the_log_is_exact_and_otherwise_estimated_by_time() -> None:

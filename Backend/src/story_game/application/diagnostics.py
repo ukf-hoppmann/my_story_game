@@ -81,7 +81,7 @@ def present(**fields: object) -> dict[str, object]:
     return {key: value for key, value in fields.items() if value is not None}
 
 
-_IDENT = re.compile(r"[a-z][a-z0-9_.\-]{0,63}")
+_IDENT = re.compile(r"[a-z0-9][a-z0-9_.\-]{0,63}")
 
 
 @dataclass(frozen=True, slots=True)
@@ -89,7 +89,8 @@ class Ident:
     """Kurzer Bezeichner mit festem Muster, vom Entwickler vergeben.
 
     Nur für feste Bezeichner wie Aufgaben-, Bereichs- oder Fehlerarten
-    gedacht (Kleinbuchstaben, Ziffern, ``_ . -``, höchstens 64 Zeichen).
+    gedacht (Kleinbuchstaben, Ziffern, ``_ . -``, höchstens 64 Zeichen; auch Hex-IDs wie
+    ``call_id``).
     Wer hier Spieler- oder Modelltext hineinreicht, bricht die Regel des
     Analysekanals.
     """
@@ -358,7 +359,7 @@ class NullDiagnosticsLog:
         return None
 
     def trace(self, step: str, **fields: object) -> None:  # noqa: D102 - Protocol impl
-        return None
+        safe_fields(fields)  # a programming error must show up in every test
 
     def content(self, kind: str, **texts: object) -> ContentRef:  # noqa: D102
         return new_content_ref()

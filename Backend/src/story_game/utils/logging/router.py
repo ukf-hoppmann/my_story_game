@@ -58,6 +58,12 @@ class LogRouter:
         self._min_level = LogLevel.parse(min_level)
         self._clock = clock
 
+    @classmethod
+    def silent(cls) -> LogRouter:
+        """Ein Router ohne Schreiber: verwirft alles (Standard für Tests)."""
+
+        return cls({})
+
     def has_sinks(self, channel: LogChannel) -> bool:
         return bool(self._sinks[channel])
 

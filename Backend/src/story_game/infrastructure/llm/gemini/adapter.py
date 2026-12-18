@@ -14,6 +14,8 @@ from story_game.application.llm import (
 )
 
 from ..openai_compatible import ChatRequest, ChatResponse, TransportError, to_llm_error
+from story_game.utils.logging.router import LogRouter
+
 from ..openai_compatible.response_fingerprint import log_invalid_response
 from ..openai_compatible.story_generation_wire import build_request, parse_response
 
@@ -27,8 +29,9 @@ class GeminiCompletionClient(Protocol):
 class GeminiStoryGenerationAdapter(StoryGenerationPort):
     """Translate the stable story boundary into Gemini chat messages."""
 
-    def __init__(self, client: GeminiCompletionClient) -> None:
+    def __init__(self, client: GeminiCompletionClient, router: LogRouter | None = None) -> None:
         self._client = client
+        self._router = router if router is not None else LogRouter.silent()
 
     def generate(self, call: LLMGenerationCall[StoryGenerationRequest]):
         if call.model_selection.provider_id != "gemini":
@@ -48,7 +51,9 @@ class GeminiStoryGenerationAdapter(StoryGenerationPort):
         try:
             return Success(parse_response(response))
         except ValueError as error:
-            log_invalid_response(request, response.text, error, call_id=response.call_id)
+            log_invalid_response(
+                request, response.text, error, call_id=response.call_id, router=self._router
+            )
             return Failure(
                 LLMError(
                     LLMErrorKind.INVALID_RESPONSE,

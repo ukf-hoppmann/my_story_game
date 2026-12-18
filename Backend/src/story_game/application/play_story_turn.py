@@ -145,8 +145,8 @@ class PlayStoryTurn:
     ) -> OperationResult[PlayedStoryTurn, StoryTurnWorkflowError]:
         self._diagnostics.trace(
             "play_story_turn.start",
-            run_id=str(request.run_id),
-            input_id=str(request.input_id),
+            run_id=request.run_id,
+            input_id=request.input_id,
         )
         loaded = self._load_game.apply(
             LoadGameRequest(
@@ -263,7 +263,7 @@ class PlayStoryTurn:
             return committed
         self._diagnostics.trace(
             "play_story_turn.done",
-            run_id=str(request.run_id),
+            run_id=request.run_id,
             revision=committed.data.revision.value,
         )
         return Success(

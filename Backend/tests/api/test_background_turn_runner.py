@@ -105,28 +105,21 @@ def test_the_pool_size_must_be_positive() -> None:
 
 
 def test_log_lines_of_a_background_turn_carry_run_and_input_id() -> None:
-    import logging
+    from tests.infrastructure.log_capture import CapturedLogs
 
-    import structlog
-    from structlog.testing import LogCapture
+    from story_game.utils.logging.router import LogChannel, LogLevel
 
-    from story_game.infrastructure.logging_config import merge_log_context
-
-    capture = LogCapture()
-    structlog.configure(
-        processors=[merge_log_context, capture],
-        wrapper_class=structlog.make_filtering_bound_logger(logging.DEBUG),
-    )
+    capture = CapturedLogs()
 
     class LoggingStoryPort(FakeStoryPort):
         def generate(self, call):
-            structlog.get_logger("test").info("inside_turn")
+            capture.router.emit(LogChannel.OPERATIONAL, "inside_turn", LogLevel.INFO)
             return super().generate(call)
 
     runner, _ = runner_for(story_port=LoggingStoryPort())
 
     runner.submit(request()).result(timeout=5)
-    structlog.get_logger("test").info("after_turn")
+    capture.router.emit(LogChannel.OPERATIONAL, "after_turn", LogLevel.INFO)
 
     inside = next(e for e in capture.entries if e["event"] == "inside_turn")
     assert inside["run_id"] == str(RUN_ID)

@@ -129,8 +129,11 @@ class ExtractInitialWorldState:
             )
             self._diagnostics.trace(
                 "extract_initial_world_state.call",
-                system_prompts=call.request.system_prompts,
-                opening_narration=call.request.opening_narration,
+                content=self._diagnostics.content(
+                    "extract_initial_world_state.call",
+                    system_prompts=call.request.system_prompts,
+                    opening_narration=call.request.opening_narration,
+                ),
             )
             extracted = self._extractor.extract(call)
         except (KeyError, ValueError) as error:
@@ -147,7 +150,10 @@ class ExtractInitialWorldState:
             )
             return Failure(extraction_model_failure(extracted.error))
         self._diagnostics.trace(
-            "extract_initial_world_state.candidate", candidate=extracted.data
+            "extract_initial_world_state.candidate",
+            content=self._diagnostics.content(
+                "extract_initial_world_state.candidate", candidate=extracted.data
+            ),
         )
         built = _build_world(extracted.data, self._new_id)
         if isinstance(built, Failure):

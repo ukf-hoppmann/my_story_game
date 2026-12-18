@@ -6,9 +6,10 @@ import pytest
 
 from story_game.infrastructure.configuration.app_config import (
     AppConfigurationError,
+    resolve_logging_settings,
     TomlAppConfigurationLoader,
 )
-from story_game.infrastructure.logging_config import LoggingMode, LoggingSettings
+from story_game.utils.logging.settings import LoggingMode, LoggingSettings
 
 
 def write_config(tmp_path: Path, document: str) -> Path:
@@ -137,3 +138,32 @@ def test_logging_rejects_a_non_positive_content_size(tmp_path: Path) -> None:
 
     with pytest.raises(AppConfigurationError):
         TomlAppConfigurationLoader().load_logging(path)
+
+
+def test_resolve_uses_the_file_when_no_environment_variable_is_set(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.delenv("STORY_GAME_LOG_MODE", raising=False)
+    monkeypatch.delenv("STORY_GAME_LOG_LEVEL", raising=False)
+    path = write_config(tmp_path, '[logging]\nmode = "debug"\n')
+
+    assert resolve_logging_settings(path).mode is LoggingMode.DEBUG
+
+
+def test_resolve_lets_the_environment_variable_override_the_file(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setenv("STORY_GAME_LOG_MODE", "prod")
+    monkeypatch.delenv("STORY_GAME_LOG_LEVEL", raising=False)
+    path = write_config(tmp_path, '[logging]\nmode = "debug"\n')
+
+    assert resolve_logging_settings(path).mode is LoggingMode.PROD
+
+
+def test_resolve_falls_back_to_defaults_without_a_file(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.delenv("STORY_GAME_LOG_MODE", raising=False)
+    monkeypatch.delenv("STORY_GAME_LOG_LEVEL", raising=False)
+
+    assert resolve_logging_settings(tmp_path / "missing.toml") == LoggingSettings()

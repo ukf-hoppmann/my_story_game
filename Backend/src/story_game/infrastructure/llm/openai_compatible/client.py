@@ -17,12 +17,14 @@ from typing import Any
 from urllib.parse import urlparse
 
 import httpx
-import structlog
+
+from story_game.application.diagnostics import Ident
+from story_game.infrastructure.diagnostics import RouterDiagnosticsLog
+from story_game.utils.logging.router import LogRouter
 
 from .errors import TransportError, TransportErrorKind
+from .log_events import LlmCall, emit_operational
 from .models import ChatRequest, ChatResponse
-
-_logger = structlog.get_logger("story_game.openai_compatible")
 
 _PROVIDER_ERROR_LIMIT = 500
 
@@ -62,7 +64,7 @@ class OpenAiCompatibleClient:
         settings: OpenAiCompatibleSettings | Callable[[], OpenAiCompatibleSettings],
         *,
         http_client: httpx.Client | None = None,
-        debug_enabled: bool = False,
+        router: LogRouter | None = None,
     ) -> None:
         self._resolve_settings = settings if callable(settings) else (lambda: settings)
         self._owns_client = http_client is None
@@ -76,7 +78,8 @@ class OpenAiCompatibleClient:
             # re-resolves and applies the real base_url/timeout/token before
             # every request.
             self._http_client = httpx.Client()
-        self._debug_enabled = debug_enabled
+        self._router = router if router is not None else LogRouter.silent()
+        self._diagnostics = RouterDiagnosticsLog(self._router)
 
     def close(self) -> None:
         """Close the internally owned HTTP client."""
@@ -131,34 +134,54 @@ class OpenAiCompatibleClient:
         if settings.api_token:
             headers["Authorization"] = f"Bearer {settings.api_token}"
 
-        if self._debug_enabled:
-            _logger.debug("openai_compatible.request", call_id=call_id, payload=payload)
+        # Der Roh-Request geht nur in den Inhaltskanal; die Analyse bekommt
+        # nur den Verweis darauf.
+        request_ref = self._diagnostics.content(
+            "openai_compatible.request", call_id=call_id, payload=payload
+        )
+        self._diagnostics.trace(
+            "openai_compatible.request",
+            call_id=Ident(call_id),
+            content=request_ref,
+            message_count=len(request.messages),
+        )
 
         call_type = (
             request.response_format.name if request.response_format is not None else "unstructured"
         )
         started = time.perf_counter()
 
-        def log_call(error: TransportError | None, **fields: Any) -> None:
+        def log_call(
+            error: TransportError | None,
+            *,
+            http_status: int | None,
+            provider_error: str | None = None,
+            **metrics: Any,
+        ) -> None:
             # One summary line per call. Never carries prompt, story or model
             # text: only sizes, counters and the provider's own error text.
-            log = _logger.info if error is None else _logger.warning
-            log(
-                "llm.call",
-                call_id=call_id,
-                call_type=call_type,
-                model=request.model,
-                duration_ms=round((time.perf_counter() - started) * 1000),
-                result="ok" if error is None else "error",
-                error_kind=None if error is None else error.kind.value,
-                **fields,
+            emit_operational(
+                self._router,
+                LlmCall(
+                    call_id=call_id,
+                    call_type=call_type,
+                    model=request.model,
+                    duration_ms=round((time.perf_counter() - started) * 1000),
+                    error_kind=None if error is None else error.kind.value,
+                    http_status=http_status,
+                    provider_error=provider_error,
+                    metrics=metrics,
+                ),
             )
 
         try:
             response = self._http_client.post("chat/completions", json=payload, headers=headers)
         except httpx.TimeoutException as error:
-            if self._debug_enabled:
-                _logger.debug("openai_compatible.transport_error", call_id=call_id, kind="timeout")
+            self._diagnostics.trace(
+                "openai_compatible.transport_error",
+                call_id=Ident(call_id),
+                kind=Ident("timeout"),
+            )
             failure = TransportError(
                 TransportErrorKind.TIMEOUT,
                 "Die Verbindung zum Provider hat das Zeitlimit überschritten.",
@@ -168,10 +191,11 @@ class OpenAiCompatibleClient:
             log_call(failure, http_status=None)
             raise failure from error
         except httpx.HTTPError as error:
-            if self._debug_enabled:
-                _logger.debug(
-                    "openai_compatible.transport_error", call_id=call_id, kind="unavailable"
-                )
+            self._diagnostics.trace(
+                "openai_compatible.transport_error",
+                call_id=Ident(call_id),
+                kind=Ident("unavailable"),
+            )
             failure = TransportError(
                 TransportErrorKind.UNAVAILABLE,
                 "Der Provider ist nicht erreichbar.",
@@ -180,13 +204,19 @@ class OpenAiCompatibleClient:
             log_call(failure, http_status=None)
             raise failure from error
 
-        if self._debug_enabled:
-            _logger.debug(
-                "openai_compatible.raw_response",
-                call_id=call_id,
-                status_code=response.status_code,
-                body=response.text,
-            )
+        response_ref = self._diagnostics.content(
+            "openai_compatible.raw_response",
+            call_id=call_id,
+            status_code=response.status_code,
+            body=response.text,
+        )
+        self._diagnostics.trace(
+            "openai_compatible.raw_response",
+            call_id=Ident(call_id),
+            content=response_ref,
+            status_code=response.status_code,
+            body_chars=len(response.text),
+        )
 
         if response.status_code >= 400:
             failure = _error_for_status(response.status_code, response.text, settings.timeout_seconds)

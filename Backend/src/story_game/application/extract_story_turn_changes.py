@@ -84,8 +84,13 @@ class ExtractStoryTurnChanges:
         projection = extraction_projection(request.context)
         self._diagnostics.trace(
             "extract_story_turn_changes.request",
-            narration=request.narration,
-            world_state=projection.text,
+            content=self._diagnostics.content(
+                "extract_story_turn_changes.request",
+                narration=request.narration,
+                world_state=projection.text,
+            ),
+            narration_chars=len(request.narration),
+            projection_chars=len(projection.text),
         )
         try:
             selection = self._prompt_resolver.resolve(
@@ -123,5 +128,10 @@ class ExtractStoryTurnChanges:
                 ModelCallFailed(task="extraction", error=extracted.error)
             )
             return Failure(story_model_failure(extracted.error))
-        self._diagnostics.trace("extract_story_turn_changes.result", candidate=extracted.data)
+        self._diagnostics.trace(
+            "extract_story_turn_changes.result",
+            content=self._diagnostics.content(
+                "extract_story_turn_changes.result", candidate=extracted.data
+            ),
+        )
         return Success(ExtractedTurnChanges(extracted.data, projection))

@@ -9,7 +9,12 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 
-from story_game.application.diagnostics import ContentRef, LogEvent, new_content_ref
+from story_game.application.diagnostics import (
+    ContentRef,
+    LogEvent,
+    new_content_ref,
+    safe_fields,
+)
 
 
 @dataclass
@@ -22,6 +27,7 @@ class FakeDiagnosticsLog:
         self.recorded.append(event)
 
     def trace(self, step: str, **fields: object) -> None:
+        safe_fields(fields)  # a programming error must show up in every test
         self.traced.append((step, fields))
 
     def content(self, kind: str, **texts: object) -> ContentRef:

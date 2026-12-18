@@ -1,11 +1,9 @@
 from __future__ import annotations
 
 import json
-import logging
 
-import structlog
-from structlog.testing import LogCapture
-
+from tests.infrastructure.log_capture import CapturedLogs
+from story_game.utils.logging.router import LogRouter
 from story_game.application import LLMGenerationCall, ModelSelection
 from story_game.application.llm import GenerationOptions, TurnExtractionRequest
 from story_game.domain import RelationKind
@@ -14,13 +12,8 @@ from story_game.infrastructure.llm.openai_compatible.turn_extraction_wire import
 )
 
 
-def _capture() -> LogCapture:
-    capture = LogCapture()
-    structlog.configure(
-        processors=[capture],
-        wrapper_class=structlog.make_filtering_bound_logger(logging.DEBUG),
-    )
-    return capture
+def _capture() -> CapturedLogs:
+    return CapturedLogs()
 
 
 def _call(*, with_evidence: bool) -> LLMGenerationCall[TurnExtractionRequest]:
@@ -65,7 +58,7 @@ def test_a_stray_quantity_on_a_located_in_link_is_dropped_and_logged() -> None:
     call = _call(with_evidence=False)
 
     candidate = parse_response(
-        call, _candidate_json(link_kind="located_in", quantity=1), call_id="call-9"
+        call, _candidate_json(link_kind="located_in", quantity=1), call_id="call-9", router=capture.router
     )
 
     assert candidate.added_links[0].kind is RelationKind.LOCATED_IN
@@ -80,7 +73,7 @@ def test_quantity_is_kept_for_a_contains_link() -> None:
     call = _call(with_evidence=False)
 
     candidate = parse_response(
-        call, _candidate_json(link_kind="contains", quantity=3), call_id=None
+        call, _candidate_json(link_kind="contains", quantity=3), call_id=None, router=LogRouter.silent()
     )
 
     assert candidate.added_links[0].kind is RelationKind.CONTAINS

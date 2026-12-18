@@ -28,7 +28,7 @@ from story_game.api.auth import VerifiedCaller  # noqa: E402
 from story_game.api.dependencies import get_current_initiator, require_admin  # noqa: E402
 from story_game.application import RunInitiator  # noqa: E402
 from story_game.domain import StoryInitialization, StoryState  # noqa: E402
-from story_game.infrastructure.logging_config import LoggingSettings  # noqa: E402
+from story_game.utils.logging.settings import LoggingSettings  # noqa: E402
 from story_game.infrastructure.persistence.postgres import PostgresGameStore  # noqa: E402
 from tests.ids import sid  # noqa: E402
 from tests.persistence.model_settings_isolation import (  # noqa: E402

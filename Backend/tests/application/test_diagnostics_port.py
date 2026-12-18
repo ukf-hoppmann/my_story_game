@@ -62,7 +62,7 @@ def test_a_plain_str_or_unknown_object_is_a_programming_error(bad: object) -> No
 
 def test_ident_has_a_fixed_pattern() -> None:
     Ident("generate_story.result")
-    for bad in ("Anna", "two words", "", "x" * 65, "1abc"):
+    for bad in ("Anna", "two words", "", "x" * 65, "-abc"):
         with pytest.raises(ValueError):
             Ident(bad)
 

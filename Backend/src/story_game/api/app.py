@@ -61,6 +61,7 @@ from story_game.application.llm import (
     StoryPromptSelectionResolver,
     SummaryPromptSelectionResolver,
 )
+from story_game.application.diagnostics import DiagnosticsLog
 from story_game.application.diagnostics_reporting import ReportFrontendError
 from story_game.application.model_settings import (
     ListModelSettingHistory,
@@ -133,7 +134,7 @@ from story_game.infrastructure.configuration import (
     TomlModelSettingsSource,
     TomlLlmConfigurationLoader,
 )
-from story_game.infrastructure.diagnostics import StructlogDiagnosticsLog
+from story_game.infrastructure.diagnostics import RouterDiagnosticsLog
 from story_game.infrastructure.llm import FilePromptPackageCatalog
 from story_game.infrastructure.llm.gemini import (
     GeminiInitialWorldExtractionAdapter,
@@ -179,8 +180,9 @@ from story_game.infrastructure.llm.provider_router import (
     RoutingTurnExtractionAdapter,
 )
 from story_game.infrastructure.configuration.app_config import resolve_logging_settings
-from story_game.infrastructure.logging_config import configure_logging
-from story_game.utils.logging.settings import LoggingMode, LoggingSettings
+from story_game.utils.logging.profiles import build_log_router
+from story_game.utils.logging.router import LogRouter
+from story_game.utils.logging.settings import LoggingSettings
 from story_game.infrastructure.persistence.in_memory_proposal_store import (
     InMemoryProposalStore,
 )
@@ -216,10 +218,8 @@ def create_app(
     resolved_logging_settings = logging_settings or resolve_logging_settings(
         resolved_settings.config_path
     )
-    configure_logging(resolved_logging_settings)
-    diagnostics = StructlogDiagnosticsLog(
-        debug_enabled=resolved_logging_settings.mode is LoggingMode.DEBUG
-    )
+    log_router = build_log_router(resolved_logging_settings)
+    diagnostics = RouterDiagnosticsLog(log_router)
 
     @asynccontextmanager
     async def lifespan(application: FastAPI) -> AsyncIterator[None]:
@@ -242,9 +242,7 @@ def create_app(
             proposal_store = InMemoryProposalStore()
             world_tracking_store = PostgresWorldTrackingStore(connections)
             world_tracking_policy = StoredWorldTrackingPolicy(world_tracking_store, diagnostics)
-            llm_clients = _build_llm_clients(
-                resolved_settings, debug_enabled=resolved_logging_settings.mode is LoggingMode.DEBUG
-            )
+            llm_clients = _build_llm_clients(resolved_settings, router=log_router)
             scene_image_settings = TomlAppConfigurationLoader().load_scene_image(
                 resolved_settings.config_path
             )
@@ -453,7 +451,7 @@ def _compose_prompt_management(
 def _compose_game_state_operations(
     store: PostgresGameStore,
     catalog: PromptPackageCatalog,
-    diagnostics: StructlogDiagnosticsLog,
+    diagnostics: DiagnosticsLog,
 ) -> GameStateOperations:
     validator = PromptProfileValidator(catalog)
     return GameStateOperations(
@@ -466,7 +464,7 @@ def _compose_game_state_operations(
 
 
 def _compose_report_frontend_error(
-    diagnostics: StructlogDiagnosticsLog,
+    diagnostics: DiagnosticsLog,
 ) -> ReportFrontendError:
     return ReportFrontendError(diagnostics)
 
@@ -489,9 +487,10 @@ class _LlmClients:
     lmstudio: OpenAiCompatibleClient
     groq: OpenAiCompatibleClient
     gemini: OpenAiCompatibleClient
+    router: LogRouter
 
 
-def _build_llm_clients(settings: ApiSettings, *, debug_enabled: bool) -> _LlmClients:
+def _build_llm_clients(settings: ApiSettings, *, router: LogRouter) -> _LlmClients:
     def resolve_lmstudio_settings() -> OpenAiCompatibleSettings:
         # Reloaded on every call so that changes to configs/llm.toml (base_url,
         # timeout) take effect without restarting the server, matching the
@@ -519,9 +518,10 @@ def _build_llm_clients(settings: ApiSettings, *, debug_enabled: bool) -> _LlmCli
         )
 
     return _LlmClients(
-        lmstudio=OpenAiCompatibleClient(resolve_lmstudio_settings, debug_enabled=debug_enabled),
-        groq=OpenAiCompatibleClient(resolve_groq_settings, debug_enabled=debug_enabled),
-        gemini=OpenAiCompatibleClient(resolve_gemini_settings, debug_enabled=debug_enabled),
+        lmstudio=OpenAiCompatibleClient(resolve_lmstudio_settings, router=router),
+        groq=OpenAiCompatibleClient(resolve_groq_settings, router=router),
+        gemini=OpenAiCompatibleClient(resolve_gemini_settings, router=router),
+        router=router,
     )
 
 
@@ -532,7 +532,7 @@ def _compose_propose_game_run(
     generation_config: GenerationConfigurationResolver,
     clients: _LlmClients,
     world_tracking: WorldTrackingPolicy,
-    diagnostics: StructlogDiagnosticsLog,
+    diagnostics: DiagnosticsLog,
 ) -> ProposeGameRun:
     story_initializer = InitializeStory(
         GenerateInitialStoryState(
@@ -540,9 +540,9 @@ def _compose_propose_game_run(
             generation_config,
             RoutingStoryInitializationAdapter(
                 {
-                    "lmstudio": LmStudioStoryInitializationAdapter(clients.lmstudio),
-                    "groq": GroqStoryInitializationAdapter(clients.groq),
-                    "gemini": GeminiStoryInitializationAdapter(clients.gemini),
+                    "lmstudio": LmStudioStoryInitializationAdapter(clients.lmstudio, clients.router),
+                    "groq": GroqStoryInitializationAdapter(clients.groq, clients.router),
+                    "gemini": GeminiStoryInitializationAdapter(clients.gemini, clients.router),
                 }
             ),
             lambda: datetime.now(UTC),
@@ -553,9 +553,9 @@ def _compose_propose_game_run(
             generation_config,
             RoutingInitialWorldExtractionAdapter(
                 {
-                    "lmstudio": LmStudioInitialWorldExtractionAdapter(clients.lmstudio),
-                    "groq": GroqInitialWorldExtractionAdapter(clients.groq),
-                    "gemini": GeminiInitialWorldExtractionAdapter(clients.gemini),
+                    "lmstudio": LmStudioInitialWorldExtractionAdapter(clients.lmstudio, clients.router),
+                    "groq": GroqInitialWorldExtractionAdapter(clients.groq, clients.router),
+                    "gemini": GeminiInitialWorldExtractionAdapter(clients.gemini, clients.router),
                 }
             ),
             diagnostics=diagnostics,
@@ -571,7 +571,7 @@ def _compose_confirm_game_run_proposal(
     store: PostgresGameStore,
     proposal_store: InMemoryProposalStore,
     catalog: PromptPackageCatalog,
-    diagnostics: StructlogDiagnosticsLog,
+    diagnostics: DiagnosticsLog,
 ) -> ConfirmGameRunProposal:
     validator = PromptProfileValidator(catalog)
     return ConfirmGameRunProposal(
@@ -589,7 +589,7 @@ def _compose_turn_operations(
     generation_config: GenerationConfigurationResolver,
     clients: _LlmClients,
     world_tracking: WorldTrackingPolicy,
-    diagnostics: StructlogDiagnosticsLog,
+    diagnostics: DiagnosticsLog,
 ) -> TurnOperations:
     summary_settings = TomlAppConfigurationLoader().load_story_summary(
         settings.config_path
@@ -607,9 +607,9 @@ def _compose_turn_operations(
             generation_config,
             RoutingStoryGenerationAdapter(
                 {
-                    "lmstudio": LmStudioStoryGenerationAdapter(clients.lmstudio),
-                    "groq": GroqStoryGenerationAdapter(clients.groq),
-                    "gemini": GeminiStoryGenerationAdapter(clients.gemini),
+                    "lmstudio": LmStudioStoryGenerationAdapter(clients.lmstudio, clients.router),
+                    "groq": GroqStoryGenerationAdapter(clients.groq, clients.router),
+                    "gemini": GeminiStoryGenerationAdapter(clients.gemini, clients.router),
                 }
             ),
             diagnostics,
@@ -619,9 +619,9 @@ def _compose_turn_operations(
             generation_config,
             RoutingTurnExtractionAdapter(
                 {
-                    "lmstudio": LmStudioTurnExtractionAdapter(clients.lmstudio),
-                    "groq": GroqTurnExtractionAdapter(clients.groq),
-                    "gemini": GeminiTurnExtractionAdapter(clients.gemini),
+                    "lmstudio": LmStudioTurnExtractionAdapter(clients.lmstudio, clients.router),
+                    "groq": GroqTurnExtractionAdapter(clients.groq, clients.router),
+                    "gemini": GeminiTurnExtractionAdapter(clients.gemini, clients.router),
                 }
             ),
             diagnostics,
@@ -632,9 +632,9 @@ def _compose_turn_operations(
             generation_config,
             RoutingStorySummaryAdapter(
                 {
-                    "lmstudio": LmStudioStorySummaryAdapter(clients.lmstudio),
-                    "groq": GroqStorySummaryAdapter(clients.groq),
-                    "gemini": GeminiStorySummaryAdapter(clients.gemini),
+                    "lmstudio": LmStudioStorySummaryAdapter(clients.lmstudio, clients.router),
+                    "groq": GroqStorySummaryAdapter(clients.groq, clients.router),
+                    "gemini": GeminiStorySummaryAdapter(clients.gemini, clients.router),
                 }
             ),
             diagnostics,
@@ -682,7 +682,7 @@ def _compose_scene_images(
     catalog: PromptPackageCatalog,
     generation_config: GenerationConfigurationResolver,
     clients: _LlmClients,
-    diagnostics: StructlogDiagnosticsLog,
+    diagnostics: DiagnosticsLog,
 ) -> SceneImageOperations:
     modal = scene_settings.modal
     assert modal is not None
@@ -761,7 +761,7 @@ def _compose_scene_images(
 def _compose_start_playthrough(
     store: PostgresGameStore,
     catalog: PromptPackageCatalog,
-    diagnostics: StructlogDiagnosticsLog,
+    diagnostics: DiagnosticsLog,
 ) -> StartPlaythrough:
     validator = PromptProfileValidator(catalog)
     return StartPlaythrough(

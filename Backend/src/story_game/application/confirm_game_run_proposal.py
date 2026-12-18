@@ -96,7 +96,7 @@ class ConfirmGameRunProposal:
         self, request: ConfirmGameRunProposalRequest
     ) -> OperationResult[LoadedGame, ConfirmGameRunProposalError]:
         self._diagnostics.trace(
-            "confirm_game_run_proposal.start", proposal_id=str(request.proposal_id)
+            "confirm_game_run_proposal.start", proposal_id=request.proposal_id
         )
         cached = self._proposal_store.load(request.proposal_id)
         if cached is None or not _owned_by(cached, request.initiator):
@@ -149,7 +149,7 @@ class ConfirmGameRunProposal:
             self._proposal_store.delete(request.proposal_id)
         self._diagnostics.trace(
             "confirm_game_run_proposal.done",
-            run_id=str(run_id),
+            run_id=run_id,
             success=not isinstance(created, Failure),
         )
         return created

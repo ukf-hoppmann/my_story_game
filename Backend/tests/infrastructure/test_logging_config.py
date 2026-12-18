@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import logging
 import logging.handlers
 from pathlib import Path
 
@@ -94,3 +95,10 @@ def test_configure_logging_rotates_the_file(tmp_path: Path) -> None:
 
     rotated = list(tmp_path.glob("story-game.log.*"))
     assert rotated, "expected at least one rotated backup file"
+
+
+@pytest.mark.parametrize("mode", [LoggingMode.PROD, LoggingMode.DEBUG])
+def test_httpx_only_logs_from_warning(mode: LoggingMode) -> None:
+    configure_logging(LoggingSettings(mode=mode, file_path=None))
+
+    assert logging.getLogger("httpx").level == logging.WARNING

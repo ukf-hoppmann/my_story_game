@@ -128,6 +128,9 @@ def configure_logging(settings: LoggingSettings) -> None:
     for handler in handlers:
         root_logger.addHandler(handler)
     root_logger.setLevel(level)
+    # httpx logs one INFO line per request ("HTTP Request: …") that drowns the
+    # turn lines; llm.call already summarises each call.
+    logging.getLogger("httpx").setLevel(logging.WARNING)
 
     structlog.configure(
         processors=shared_processors,

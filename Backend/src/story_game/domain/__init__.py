@@ -19,6 +19,7 @@ from .errors import (
     ChangeRejectedError,
     DomainError,
     InvalidReferenceError,
+    InvariantCode,
     RevisionConflictError,
     ValidationError,
 )
@@ -93,6 +94,7 @@ __all__ = [
     "StoryTurn",
     "UpdateEntity",
     "UpdateGoal",
+    "InvariantCode",
     "ValidationError",
     "Visibility",
     "VisibilityScope",

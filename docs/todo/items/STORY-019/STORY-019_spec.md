@@ -96,7 +96,18 @@ Invariante einen stabilen Code (z. B. `LOCATED_IN_TARGET_NOT_LOCATION`,
 `POSSESSES_TARGET_NOT_ITEM`, `POSSESSES_DUPLICATE_OWNER`,
 `CONTAINS_LOCATION_IN_ITEM`, `MEMBER_OF_TARGET_NOT_FACTION`,
 `KNOWS_REQUIRES_ACTORS`, `LINK_UNKNOWN_ENTITY`, `FACT_UNKNOWN_SUBJECT`) und
-die ID des betroffenen Objekts. Nutzertexte bleiben unverändert.
+die ID des betroffenen Objekts (`ValidationError.code`/`subject_id`,
+umgesetzt mit `TASK-077`; Liste siehe `docs/techdocs/operations/logging.md`).
+Nutzertexte bleiben unverändert.
+
+Die Freigabe ordnet die ID dem Vorschlags-Item zu und loggt in
+`proposal_rejected` die textfreien Felder `code`, `area`, `index`,
+`link_kind`, `source_kind`, `target_kind`, `source_new`, `target_new` und
+`lost_items` im Betriebskanal (umgesetzt mit `TASK-077`). Domänenfehler beim
+Zusammenbau einer Operation (Beziehung auf sich selbst, unerlaubte Menge)
+sind normale Ablehnungen (`domain_rejection`). Die Initial-Extraktion fing
+diese Fehler schon und loggt weiterhin nur `reason`; Code und Item dort sind
+nicht Teil von `TASK-077`.
 
 ## Schnittstellen und betroffene Dateien
 

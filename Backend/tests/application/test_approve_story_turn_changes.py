@@ -398,3 +398,127 @@ def test_a_rejected_local_reference_logs_area_and_shape_only() -> None:
     assert handle_of(w.MAREN) not in repr(event)
     # Der Fehlertext an den Nutzer bleibt unverändert.
     assert handle_of(w.MAREN) in result.error.message
+
+
+def test_a_self_referencing_link_is_a_normal_rejection_not_an_exception() -> None:
+    result = approve(
+        TurnChangeCandidate(
+            added_links=(
+                CandidateLink(
+                    handle_of(w.MAREN), handle_of(w.MAREN), RelationKind.KNOWS
+                ),
+            )
+        )
+    )
+
+    assert isinstance(result, Failure)
+    assert result.error.kind is StoryTurnErrorKind.DOMAIN_REJECTION
+    assert result.error.message == "Eine Entitätsbeziehung darf nicht auf sich selbst zeigen"
+
+
+def test_a_forbidden_link_quantity_is_a_normal_rejection() -> None:
+    result = approve(
+        TurnChangeCandidate(
+            added_links=(
+                CandidateLink(
+                    handle_of(w.MAREN),
+                    handle_of(w.WIRT),
+                    RelationKind.KNOWS,
+                    quantity=2,
+                ),
+            )
+        )
+    )
+
+    assert isinstance(result, Failure)
+    assert result.error.kind is StoryTurnErrorKind.DOMAIN_REJECTION
+
+
+
+def _rejection(candidate: TurnChangeCandidate) -> ProposalRejected:
+    diagnostics = FakeDiagnosticsLog()
+    result = approve(candidate, diagnostics)
+    assert isinstance(result, Failure)
+    (event,) = diagnostics.recorded
+    assert isinstance(event, ProposalRejected)
+    return event
+
+
+def test_a_domain_rejection_names_code_item_and_kinds_of_the_link() -> None:
+    from story_game.domain import InvariantCode
+
+    event = _rejection(
+        TurnChangeCandidate(
+            new_entities=(CandidateEntity("ne1", EntityKind.ITEM, "Fälschung"),),
+            added_links=(
+                CandidateLink(handle_of(w.MAREN), handle_of(w.WIRT), RelationKind.KNOWS),
+                CandidateLink(handle_of(w.SWORD), "ne1", RelationKind.POSSESSES),
+            ),
+            added_facts=(CandidateFact("Es regnet."),),
+        )
+    )
+
+    assert event.code is InvariantCode.POSSESSES_SOURCE_NOT_ACTOR
+    assert (event.area, event.index) == ("added_links", 1)
+    assert event.link_kind is RelationKind.POSSESSES
+    assert (event.source_kind, event.target_kind) == (EntityKind.ITEM, EntityKind.ITEM)
+    assert (event.source_new, event.target_new) == (False, True)
+    assert event.lost_items == 3  # 4 items in the proposal, one caused it
+    assert event.reason == "Nur Akteure können Gegenstände besitzen"
+    fields = event.log_fields()
+    assert fields["code"] == "possesses_source_not_actor"
+    assert fields["link_kind"] == "possesses"
+    assert fields["source_kind"] == "item"
+    assert "Fälschung" not in repr(fields)
+
+
+def test_an_error_while_building_a_link_is_attributed_to_its_item() -> None:
+    from story_game.domain import InvariantCode
+
+    event = _rejection(
+        TurnChangeCandidate(
+            added_facts=(CandidateFact("Es regnet."),),
+            added_links=(
+                CandidateLink(handle_of(w.MAREN), handle_of(w.MAREN), RelationKind.KNOWS),
+            ),
+        )
+    )
+
+    assert event.code is InvariantCode.LINK_SELF_REFERENCE
+    assert (event.area, event.index) == ("added_links", 0)
+    assert event.link_kind is RelationKind.KNOWS
+    assert event.source_kind is event.target_kind is EntityKind.CHARACTER
+    assert event.source_new is event.target_new is False
+    assert event.lost_items == 1
+
+
+def test_a_scene_rejection_points_at_the_scene_item() -> None:
+    from story_game.domain import InvariantCode
+
+    event = _rejection(
+        TurnChangeCandidate(
+            scene=(
+                CandidateSceneReference(handle_of(w.TAVERN)),
+                CandidateSceneReference(handle_of(w.MAREN)),
+            )
+        )
+    )
+
+    assert event.code is InvariantCode.SCENE_NOT_LOCATION
+    assert (event.area, event.index) == ("scene", 1)
+    assert event.link_kind is None
+
+
+def test_a_new_entity_is_matched_to_the_fact_it_breaks() -> None:
+    from story_game.domain import InvariantCode
+
+    event = _rejection(
+        TurnChangeCandidate(
+            new_entities=(CandidateEntity("ne1", EntityKind.ITEM, "Fälschung"),),
+            added_links=(CandidateLink("ne1", handle_of(w.MAREN), RelationKind.KNOWS),),
+        )
+    )
+
+    assert event.code is InvariantCode.KNOWS_REQUIRES_ACTORS
+    assert (event.area, event.index) == ("added_links", 0)
+    assert (event.source_new, event.target_new) == (True, False)

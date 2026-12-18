@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field, replace
 
-from .errors import InvalidReferenceError, ValidationError
+from .errors import InvalidReferenceError, InvariantCode, ValidationError
 from .value_objects import (
     ActorRole,
     EntityKind,
@@ -25,9 +25,16 @@ def _require_text(value: str, field_name: str) -> str:
 
 
 def _unique_ids(items: tuple[object, ...], field_name: str) -> None:
-    ids = [getattr(item, "id", None) for item in items]
-    if len(ids) != len(set(ids)):
-        raise ValidationError(f"{field_name} müssen eindeutige IDs besitzen")
+    seen: set[object] = set()
+    for item in items:
+        item_id = getattr(item, "id", None)
+        if item_id in seen:
+            raise ValidationError(
+                f"{field_name} müssen eindeutige IDs besitzen",
+                code=InvariantCode.DUPLICATE_ID,
+                subject_id=item_id,
+            )
+        seen.add(item_id)
 
 
 @dataclass(frozen=True, slots=True)
@@ -66,7 +73,11 @@ class WorldEntity:
         object.__setattr__(self, "description", self.description.strip())
         aliases = tuple(alias.strip() for alias in self.aliases if alias.strip())
         if len(aliases) != len(set(aliases)):
-            raise ValidationError("Aliase einer Entität müssen eindeutig sein")
+            raise ValidationError(
+                "Aliase einer Entität müssen eindeutig sein",
+                code=InvariantCode.ENTITY_ALIAS_DUPLICATE,
+                subject_id=self.id,
+            )
         object.__setattr__(self, "aliases", aliases)
         if self.actor is not None and self.kind not in {
             EntityKind.CHARACTER,
@@ -74,7 +85,9 @@ class WorldEntity:
             EntityKind.FACTION,
         }:
             raise ValidationError(
-                "Nur Charaktere, Kreaturen und Fraktionen können Akteure sein"
+                "Nur Charaktere, Kreaturen und Fraktionen können Akteure sein",
+                code=InvariantCode.ENTITY_ACTOR_KIND,
+                subject_id=self.id,
             )
 
     @property
@@ -96,13 +109,23 @@ class EntityLink:
 
     def __post_init__(self) -> None:
         if self.source_id == self.target_id:
-            raise ValidationError("Eine Entitätsbeziehung darf nicht auf sich selbst zeigen")
+            raise ValidationError(
+                "Eine Entitätsbeziehung darf nicht auf sich selbst zeigen",
+                code=InvariantCode.LINK_SELF_REFERENCE,
+                subject_id=self.id,
+            )
         if self.quantity is not None:
             if self.quantity < 1:
-                raise ValidationError("Eine Beziehungsmenge muss positiv sein")
+                raise ValidationError(
+                    "Eine Beziehungsmenge muss positiv sein",
+                    code=InvariantCode.LINK_QUANTITY_NOT_POSITIVE,
+                    subject_id=self.id,
+                )
             if self.kind not in {RelationKind.POSSESSES, RelationKind.CONTAINS}:
                 raise ValidationError(
-                    "Mengen sind nur für Besitz- und Behälterbeziehungen erlaubt"
+                    "Mengen sind nur für Besitz- und Behälterbeziehungen erlaubt",
+                    code=InvariantCode.LINK_QUANTITY_KIND,
+                    subject_id=self.id,
                 )
         object.__setattr__(self, "description", self.description.strip())
 
@@ -134,7 +157,9 @@ class KnowledgeEntry:
     def __post_init__(self) -> None:
         if self.forgotten_at is not None and self.forgotten_at < self.learned_at:
             raise ValidationError(
-                "Ein Vergessenszeitpunkt darf nicht vor dem Lernzeitpunkt liegen"
+                "Ein Vergessenszeitpunkt darf nicht vor dem Lernzeitpunkt liegen",
+                code=InvariantCode.KNOWLEDGE_TIME_ORDER,
+                subject_id=self.fact_id,
             )
 
 
@@ -169,7 +194,11 @@ class Goal:
             self, "description", _require_text(self.description, "Die Zielbeschreibung")
         )
         if len(self.related_entity_ids) != len(set(self.related_entity_ids)):
-            raise ValidationError("Zielreferenzen müssen eindeutig sein")
+            raise ValidationError(
+                "Zielreferenzen müssen eindeutig sein",
+                code=InvariantCode.GOAL_REFERENCE_DUPLICATE,
+                subject_id=self.id,
+            )
 
 
 @dataclass(frozen=True, slots=True)
@@ -209,77 +238,122 @@ class WorldState:
             target = entities.get(link.target_id)
             if source is None or target is None:
                 raise InvalidReferenceError(
-                    "Eine Beziehung muss auf vorhandene Entitäten verweisen"
+                    "Eine Beziehung muss auf vorhandene Entitäten verweisen",
+                    code=InvariantCode.LINK_UNKNOWN_ENTITY,
+                    subject_id=link.id,
                 )
             if link.kind is RelationKind.LOCATED_IN:
                 if target.kind is not EntityKind.LOCATION:
                     raise ValidationError(
-                        "Eine Aufenthaltsbeziehung muss auf einen Ort zeigen"
+                        "Eine Aufenthaltsbeziehung muss auf einen Ort zeigen",
+                        code=InvariantCode.LOCATED_IN_TARGET_NOT_LOCATION,
+                        subject_id=link.id,
                     )
                 if link.source_id in location_sources:
                     raise ValidationError(
-                        "Eine Entität darf nur einen aktuellen Aufenthaltsort besitzen"
+                        "Eine Entität darf nur einen aktuellen Aufenthaltsort besitzen",
+                        code=InvariantCode.LOCATED_IN_DUPLICATE,
+                        subject_id=link.id,
                     )
                 location_sources.add(link.source_id)
             elif link.kind is RelationKind.POSSESSES:
                 if not source.is_actor:
-                    raise ValidationError("Nur Akteure können Gegenstände besitzen")
+                    raise ValidationError(
+                        "Nur Akteure können Gegenstände besitzen",
+                        code=InvariantCode.POSSESSES_SOURCE_NOT_ACTOR,
+                        subject_id=link.id,
+                    )
                 if target.kind is not EntityKind.ITEM:
-                    raise ValidationError("Besitzbeziehungen müssen auf Gegenstände zeigen")
+                    raise ValidationError(
+                        "Besitzbeziehungen müssen auf Gegenstände zeigen",
+                        code=InvariantCode.POSSESSES_TARGET_NOT_ITEM,
+                        subject_id=link.id,
+                    )
                 if target.id in possession_targets:
                     raise ValidationError(
-                        "Ein Gegenstand darf nur einen aktuellen Besitzer besitzen"
+                        "Ein Gegenstand darf nur einen aktuellen Besitzer besitzen",
+                        code=InvariantCode.POSSESSES_DUPLICATE_OWNER,
+                        subject_id=link.id,
                     )
                 possession_targets.add(target.id)
             elif link.kind is RelationKind.CONTAINS and target.kind is EntityKind.LOCATION:
-                raise ValidationError("Ein Ort kann nicht in einem Gegenstand enthalten sein")
+                raise ValidationError(
+                    "Ein Ort kann nicht in einem Gegenstand enthalten sein",
+                    code=InvariantCode.CONTAINS_LOCATION_IN_ITEM,
+                    subject_id=link.id,
+                )
             elif link.kind is RelationKind.MEMBER_OF:
                 if target.kind is not EntityKind.FACTION:
                     raise ValidationError(
-                        "Zugehörigkeitsbeziehungen müssen auf Fraktionen zeigen"
+                        "Zugehörigkeitsbeziehungen müssen auf Fraktionen zeigen",
+                        code=InvariantCode.MEMBER_OF_TARGET_NOT_FACTION,
+                        subject_id=link.id,
                     )
             elif link.kind is RelationKind.KNOWS:
                 if not source.is_actor or not target.is_actor:
-                    raise ValidationError("Bekanntschaften benötigen zwei Akteure")
+                    raise ValidationError(
+                        "Bekanntschaften benötigen zwei Akteure",
+                        code=InvariantCode.KNOWS_REQUIRES_ACTORS,
+                        subject_id=link.id,
+                    )
 
         for fact in self.facts:
             if fact.subject_id is not None and fact.subject_id not in entities:
                 raise InvalidReferenceError(
-                    "Eine Tatsache muss auf eine vorhandene Entität verweisen"
+                    "Eine Tatsache muss auf eine vorhandene Entität verweisen",
+                    code=InvariantCode.FACT_UNKNOWN_SUBJECT,
+                    subject_id=fact.id,
                 )
 
         for entry in self.knowledge:
             if entry.actor_id not in entities or not entities[entry.actor_id].is_actor:
                 raise InvalidReferenceError(
-                    "Wissen muss einem vorhandenen Akteur zugeordnet sein"
+                    "Wissen muss einem vorhandenen Akteur zugeordnet sein",
+                    code=InvariantCode.KNOWLEDGE_ACTOR_INVALID,
+                    subject_id=entry.actor_id,
                 )
             if entry.fact_id not in facts:
                 raise InvalidReferenceError(
-                    "Wissen muss auf eine vorhandene Tatsache verweisen"
+                    "Wissen muss auf eine vorhandene Tatsache verweisen",
+                    code=InvariantCode.KNOWLEDGE_UNKNOWN_FACT,
+                    subject_id=entry.fact_id,
                 )
             key = (entry.actor_id, entry.fact_id)
             if key in knowledge_keys:
                 raise ValidationError(
-                    "Ein Akteur darf denselben Fakt nur einmal als Wissen besitzen"
+                    "Ein Akteur darf denselben Fakt nur einmal als Wissen besitzen",
+                    code=InvariantCode.KNOWLEDGE_DUPLICATE,
+                    subject_id=entry.fact_id,
                 )
             knowledge_keys.add(key)
 
         for goal in self.goals:
             if not set(goal.related_entity_ids).issubset(entities):
                 raise InvalidReferenceError(
-                    "Ein Ziel muss auf vorhandene Entitäten verweisen"
+                    "Ein Ziel muss auf vorhandene Entitäten verweisen",
+                    code=InvariantCode.GOAL_UNKNOWN_ENTITY,
+                    subject_id=goal.id,
                 )
 
         if len(self.scene_location_ids) != len(set(self.scene_location_ids)):
-            raise ValidationError("Schauplätze einer Szene müssen eindeutig sein")
+            raise ValidationError(
+                "Schauplätze einer Szene müssen eindeutig sein",
+                code=InvariantCode.SCENE_DUPLICATE,
+            )
         for location_id in self.scene_location_ids:
             location = entities.get(location_id)
             if location is None:
                 raise InvalidReferenceError(
-                    "Ein Schauplatz muss auf eine vorhandene Entität verweisen"
+                    "Ein Schauplatz muss auf eine vorhandene Entität verweisen",
+                    code=InvariantCode.SCENE_UNKNOWN_ENTITY,
+                    subject_id=location_id,
                 )
             if location.kind is not EntityKind.LOCATION:
-                raise ValidationError("Ein Schauplatz muss ein Ort sein")
+                raise ValidationError(
+                    "Ein Schauplatz muss ein Ort sein",
+                    code=InvariantCode.SCENE_NOT_LOCATION,
+                    subject_id=location_id,
+                )
 
     def primary_scene_location(self) -> StableId | None:
         """Return the location the narration currently focuses on, if any."""
@@ -289,22 +363,38 @@ class WorldState:
         for entity in self.entities:
             if entity.id == entity_id:
                 return entity
-        raise InvalidReferenceError(f"Unbekannte Entität: {entity_id}")
+        raise InvalidReferenceError(
+            f"Unbekannte Entität: {entity_id}",
+            code=InvariantCode.ENTITY_UNKNOWN,
+            subject_id=entity_id,
+        )
 
     def goal(self, goal_id: StableId) -> Goal:
         for goal in self.goals:
             if goal.id == goal_id:
                 return goal
-        raise InvalidReferenceError(f"Unbekanntes Ziel: {goal_id}")
+        raise InvalidReferenceError(
+            f"Unbekanntes Ziel: {goal_id}",
+            code=InvariantCode.GOAL_UNKNOWN,
+            subject_id=goal_id,
+        )
 
     def add_goal(self, goal: Goal) -> WorldState:
         if any(existing.id == goal.id for existing in self.goals):
-            raise ValidationError(f"Die Ziel-ID existiert bereits: {goal.id}")
+            raise ValidationError(
+                f"Die Ziel-ID existiert bereits: {goal.id}",
+                code=InvariantCode.DUPLICATE_ID,
+                subject_id=goal.id,
+            )
         return replace(self, goals=(*self.goals, goal))
 
     def update_goal(self, goal: Goal) -> WorldState:
         if not any(existing.id == goal.id for existing in self.goals):
-            raise InvalidReferenceError(f"Unbekanntes Ziel: {goal.id}")
+            raise InvalidReferenceError(
+                f"Unbekanntes Ziel: {goal.id}",
+                code=InvariantCode.GOAL_UNKNOWN,
+                subject_id=goal.id,
+            )
         return replace(
             self,
             goals=tuple(
@@ -316,17 +406,29 @@ class WorldState:
         for fact in self.facts:
             if fact.id == fact_id:
                 return fact
-        raise InvalidReferenceError(f"Unbekannte Tatsache: {fact_id}")
+        raise InvalidReferenceError(
+            f"Unbekannte Tatsache: {fact_id}",
+            code=InvariantCode.FACT_UNKNOWN,
+            subject_id=fact_id,
+        )
 
     def add_entity(self, entity: WorldEntity) -> WorldState:
         if any(existing.id == entity.id for existing in self.entities):
-            raise ValidationError(f"Die Entitäts-ID existiert bereits: {entity.id}")
+            raise ValidationError(
+                f"Die Entitäts-ID existiert bereits: {entity.id}",
+                code=InvariantCode.DUPLICATE_ID,
+                subject_id=entity.id,
+            )
         return replace(self, entities=(*self.entities, entity))
 
     def update_entity(self, entity: WorldEntity) -> WorldState:
         current = self.entity(entity.id)
         if current.kind is not entity.kind:
-            raise ValidationError("Der Typ einer stabilen Entität darf nicht wechseln")
+            raise ValidationError(
+                "Der Typ einer stabilen Entität darf nicht wechseln",
+                code=InvariantCode.ENTITY_KIND_CHANGE,
+                subject_id=entity.id,
+            )
         entities = tuple(
             entity if existing.id == entity.id else existing for existing in self.entities
         )
@@ -334,19 +436,31 @@ class WorldState:
 
     def add_link(self, link: EntityLink) -> WorldState:
         if any(existing.id == link.id for existing in self.links):
-            raise ValidationError(f"Die Beziehungs-ID existiert bereits: {link.id}")
+            raise ValidationError(
+                f"Die Beziehungs-ID existiert bereits: {link.id}",
+                code=InvariantCode.DUPLICATE_ID,
+                subject_id=link.id,
+            )
         return replace(self, links=(*self.links, link))
 
     def remove_link(self, link_id: StableId) -> WorldState:
         if not any(link.id == link_id for link in self.links):
-            raise InvalidReferenceError(f"Unbekannte Beziehung: {link_id}")
+            raise InvalidReferenceError(
+                f"Unbekannte Beziehung: {link_id}",
+                code=InvariantCode.LINK_UNKNOWN,
+                subject_id=link_id,
+            )
         return replace(
             self, links=tuple(link for link in self.links if link.id != link_id)
         )
 
     def add_fact(self, fact: Fact) -> WorldState:
         if any(existing.id == fact.id for existing in self.facts):
-            raise ValidationError(f"Die Fakten-ID existiert bereits: {fact.id}")
+            raise ValidationError(
+                f"Die Fakten-ID existiert bereits: {fact.id}",
+                code=InvariantCode.DUPLICATE_ID,
+                subject_id=fact.id,
+            )
         return replace(self, facts=(*self.facts, fact))
 
     def remove_fact(self, fact_id: StableId) -> WorldState:
@@ -356,7 +470,11 @@ class WorldState:
         matching knowledge entries go with it rather than dangling.
         """
         if not any(fact.id == fact_id for fact in self.facts):
-            raise InvalidReferenceError(f"Unbekannte Tatsache: {fact_id}")
+            raise InvalidReferenceError(
+                f"Unbekannte Tatsache: {fact_id}",
+                code=InvariantCode.FACT_UNKNOWN,
+                subject_id=fact_id,
+            )
         return replace(
             self,
             facts=tuple(fact for fact in self.facts if fact.id != fact_id),

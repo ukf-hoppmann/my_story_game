@@ -120,7 +120,7 @@ die Form der Referenz.
 | Ereignis | Stufe | Felder |
 |---|---|---|
 | `proposal_item_dropped` | WARNING | `area` (`new_entities`, `entity_updates`, `added_links`, `removed_links`, `added_facts`, `removed_facts`, `scene`), `ref_shape`; `reason` nur, wenn eine Domänen-Ablehnung (`world.py`, enthält keinen Modelltext) den Eintrag verwarf |
-| `proposal_rejected` | WARNING | der ganze Vorschlag wurde verworfen. Wegen einer Referenz (lokale Referenz bereits vergeben): `area`, `ref_shape`. Beim Initial-Aufbau der Welt mit ungültiger Referenz: `area=initial_world`. Bei einer Domänen-Ablehnung: `reason` (Domänentext) |
+| `proposal_rejected` | WARNING | der ganze Vorschlag wurde verworfen. Wegen einer Referenz (lokale Referenz bereits vergeben): `area`, `ref_shape`. Beim Initial-Aufbau der Welt mit ungültiger Referenz: `area=initial_world`. Bei einer Domänen-Ablehnung im Zug: `reason` (Domänentext), `code` (siehe unten) und, soweit das verursachende Item bekannt ist, `area`, `index`, bei einer Beziehung außerdem `link_kind`, `source_kind`, `target_kind`, `source_new`, `target_new`; `lost_items` |
 
 `ref_shape` ist die Form der Referenz, nicht ihr Wert:
 
@@ -132,6 +132,41 @@ die Form der Referenz.
 | `other` | alles andere, auch leer | `e3/x` |
 
 Der Fehlertext, den die Nutzerin oder der Nutzer sieht, bleibt unverändert.
+
+### Felder einer Domänen-Ablehnung
+
+Die Freigabe merkt sich zu jeder vergebenen ID, aus welchem Item des Vorschlags
+sie stammt. Alle Felder sind textfrei (Enums, Zahlen, Flags); die Kontext-IDs
+(`run_id`, `input_id`, …) kommen wie bei jeder Zeile über den Log-Kontext.
+
+| Feld | Bedeutung |
+|---|---|
+| `code` | stabiler Code der verletzten Invariante (`InvariantCode`, Liste unten) |
+| `area` | Bereich des verursachenden Items: `new_entities`, `entity_updates`, `added_links`, `removed_links`, `added_facts`, `removed_facts`, `scene` |
+| `index` | Position des Items im Bereich (ab 0) |
+| `link_kind` | Art der Beziehung (`RelationKind`-Wert), nur bei `added_links` |
+| `source_kind`, `target_kind` | `EntityKind`-Wert von Quelle und Ziel, nur bei `added_links` |
+| `source_new`, `target_new` | `true`, wenn die Entität im selben Vorschlag neu angelegt wird |
+| `lost_items` | Anzahl der übrigen Items des Vorschlags, die mit verworfen wurden (ohne das verursachende Item; ist es unbekannt, alle Items) |
+
+Ist das Item nicht bestimmbar (z. B. `SCENE_DUPLICATE`), fehlen `area`/`index`.
+Auch Fehler, die schon beim Zusammenbau einer Operation auftreten (z. B.
+Beziehung auf sich selbst, unerlaubte Menge), sind normale Ablehnungen mit
+diesen Feldern und kein Absturz des Zugs.
+
+Codes (`story_game.domain.InvariantCode`): `unclassified`, `duplicate_id`,
+`entity_alias_duplicate`, `entity_actor_kind`, `entity_kind_change`,
+`entity_unknown`, `link_unknown_entity`, `link_self_reference`,
+`link_quantity_not_positive`, `link_quantity_kind`,
+`located_in_target_not_location`, `located_in_duplicate`,
+`possesses_source_not_actor`, `possesses_target_not_item`,
+`possesses_duplicate_owner`, `contains_location_in_item`,
+`member_of_target_not_faction`, `knows_requires_actors`,
+`fact_unknown_subject`, `fact_unknown`, `knowledge_actor_invalid`,
+`knowledge_unknown_fact`, `knowledge_duplicate`, `knowledge_time_order`,
+`goal_unknown_entity`, `goal_reference_duplicate`, `goal_unknown`,
+`link_unknown`, `scene_duplicate`, `scene_unknown_entity`, `scene_not_location`.
+Codes werden gezählt und ausgewertet; sie werden nicht umbenannt.
 
 ## httpx
 

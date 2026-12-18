@@ -1,24 +1,17 @@
 from __future__ import annotations
 
 import json
-import logging
 
-import structlog
-from structlog.testing import LogCapture
-
+from tests.infrastructure.log_capture import CapturedLogs
+from story_game.utils.logging.router import LogRouter
 from story_game.domain import RelationKind
 from story_game.infrastructure.llm.openai_compatible.initial_extraction_wire import (
     parse_response,
 )
 
 
-def _capture() -> LogCapture:
-    capture = LogCapture()
-    structlog.configure(
-        processors=[capture],
-        wrapper_class=structlog.make_filtering_bound_logger(logging.DEBUG),
-    )
-    return capture
+def _capture() -> CapturedLogs:
+    return CapturedLogs()
 
 
 def _candidate_json(*, link_kind: str, quantity: int | None) -> str:
@@ -62,7 +55,7 @@ def test_a_stray_quantity_on_a_located_in_link_is_dropped_and_logged() -> None:
     capture = _capture()
 
     candidate = parse_response(
-        _candidate_json(link_kind="located_in", quantity=1), call_id="call-9"
+        _candidate_json(link_kind="located_in", quantity=1), call_id="call-9", router=capture.router
     )
 
     assert candidate.links[0].kind is RelationKind.LOCATED_IN
@@ -75,7 +68,7 @@ def test_a_stray_quantity_on_a_located_in_link_is_dropped_and_logged() -> None:
 
 def test_quantity_is_kept_for_a_possesses_link() -> None:
     candidate = parse_response(
-        _candidate_json(link_kind="possesses", quantity=2), call_id=None
+        _candidate_json(link_kind="possesses", quantity=2), call_id=None, router=LogRouter.silent()
     )
 
     assert candidate.links[0].kind is RelationKind.POSSESSES

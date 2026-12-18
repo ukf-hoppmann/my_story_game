@@ -4,6 +4,8 @@
   border-bottom: 1px solid var(--surface-line);
   margin-bottom: 26px;
   overflow-x: auto;
+  /* overflow lifts the flex minimum size; without this a tall panel squeezes the bar to 0 height. */
+  flex-shrink: 0;
 }
 
 .tabs-tab {

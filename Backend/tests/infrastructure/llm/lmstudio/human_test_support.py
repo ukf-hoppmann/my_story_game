@@ -98,13 +98,10 @@ from story_game.infrastructure.configuration import (
     TomlGenerationConfigurationResolver,
     TomlLlmConfigurationLoader,
 )
-from story_game.infrastructure.diagnostics import StructlogDiagnosticsLog
+from story_game.infrastructure.diagnostics import RouterDiagnosticsLog
 from story_game.infrastructure.llm import FilePromptPackageCatalog
-from story_game.infrastructure.logging_config import (
-    LoggingMode,
-    LoggingSettings,
-    configure_logging,
-)
+from story_game.utils.logging.profiles import build_log_router
+from story_game.utils.logging.settings import LoggingMode, LoggingSettings
 from story_game.infrastructure.llm.lmstudio import (
     LmStudioInitialWorldExtractionAdapter,
     LmStudioStoryGenerationAdapter,
@@ -222,6 +219,17 @@ def _resolver() -> TomlGenerationConfigurationResolver:
     return TomlGenerationConfigurationResolver(_configuration_path())
 
 
+def _debug_router():
+    """One debug-profile router shared by the live client and the diagnostics."""
+    global _ROUTER
+    if _ROUTER is None:
+        _ROUTER = build_log_router(LoggingSettings(mode=LoggingMode.DEBUG, file_path=None))
+    return _ROUTER
+
+
+_ROUTER = None
+
+
 def _debug_diagnostics() -> DiagnosticsLog:
     """Turn on TASK-024's excessive DEBUG profile for this human-inspection run.
 
@@ -232,8 +240,7 @@ def _debug_diagnostics() -> DiagnosticsLog:
     model call. Safe to call repeatedly — it just reconfigures the shared
     structlog setup.
     """
-    configure_logging(LoggingSettings(mode=LoggingMode.DEBUG))
-    return StructlogDiagnosticsLog(debug_enabled=True)
+    return RouterDiagnosticsLog(_debug_router())
 
 
 def _live_client() -> LmStudioClient:
@@ -250,7 +257,7 @@ def _live_client() -> LmStudioClient:
             live_base_url(provider.base_url),
             timeout_seconds=provider.timeout_seconds,
         ),
-        debug_enabled=True,
+        router=_debug_router(),
     )
 
 

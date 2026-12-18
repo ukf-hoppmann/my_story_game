@@ -593,188 +593,6 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
     Bildstil je Genre; der Katalog kommt aus einer lokalen Datei in die
     Datenbank, der Bildablauf wird zu einem lose gekoppelten Composite.
 
-- `TASK-064` **Szenenbild-Erzeugung als Composite umbauen (verhaltensgleich)**
-  - Uid: 783b2aed-a462-4364-8f33-a2cefbad4b8e.
-  - Type: Task.
-  - Parent: `STORY-018`.
-  - Required for parent: Yes.
-  - Status: Open.
-  - Created: 2026-12-17.
-  - Priority: Normal.
-  - Dependencies: None.
-  - Goal: `GenerateSceneImage` wird ohne Verhaltensänderung in einen Top-Level
-    Composite mit Composite Level 1 und Leaves zerlegt, damit die späteren
-    Erweiterungen (Prompt-Stile, Anweisungen, LoRAs) als eigene Teile statt
-    als Verzweigungen in einer Klasse entstehen.
-  - Completion criteria: 1. Charakterisierungstests halten den heutigen Ablauf
-    fest (Reihenfolge, Kurzprompt nur bei Refine, Kürzung auf Maximalwörter,
-    alle Fehlerarten) und sind vor dem Umbau grün.
-    2. `GenerateSceneImage.apply(job)` hat unverändert Signatur und Ergebnis;
-    intern delegiert es an `ComposeImagePrompt` (Composite Level 1) und
-    `RenderImage` (Leaf).
-    3. Die Charakterisierungstests laufen nach dem Umbau unverändert grün;
-    Architekturtests grün.
-    4. Der Interface-Katalog nennt die neuen Operationen.
-  - Summary: Reiner Umbau des Bildablaufs in kleine Teile, damit alles Weitere
-    sauber anschließt; das Verhalten bleibt gleich.
-
-- `TASK-065` **Bildkatalog: Typen, TOML-Parser, Persistenz und Import**
-  - Uid: 255648a1-1223-4623-9d27-095d3291bdf9.
-  - Type: Task.
-  - Parent: `STORY-018`.
-  - Required for parent: Yes.
-  - Status: Open.
-  - Created: 2026-12-17.
-  - Priority: Normal.
-  - Dependencies: None.
-  - Goal: Bildmodelle und Bild-LoRAs sind application-eigene Typen, werden aus
-    der gemeinsamen lokalen Katalogdatei (TOML) geparst, in Postgres
-    gespeichert und per Operation importiert und gelesen.
-  - Completion criteria: 1. `ImageModelEntry`, `ImageLoraEntry`, `PromptStyle`
-    und `ImageCatalogData` existieren in `application/image_catalog` ohne
-    Infrastrukturimport.
-    2. `TomlImageCatalogParser` liest nur Modelle mit `kind = "t2i"` und
-    `adapter = "modal"` und LoRAs mit mindestens einem solchen Modell; alles
-    andere steht mit Grund in `skipped`; ungültige Dokumente liefern
-    `ImageCatalogError`.
-    3. Migration, `PostgresImageCatalogStore` und die Ports
-    `ImageCatalogReader`/`ImageCatalogWriter` sind getestet; der Import ist
-    ein Upsert und löscht nichts.
-    4. `ImportImageCatalog` und `ListImageCatalog` laufen mit Test-Doubles und
-    liefern typisierte Ergebnisse.
-    5. Tests nutzen erfundene Fixtures, keine echten Katalogdaten.
-  - Summary: Katalog der Bildmodelle und LoRAs: lesen, speichern, importieren.
-
-- `TASK-066` **Admin-Bildeinstellung: versionierte Auswahl, Prüfregeln und Admin-API**
-  - Uid: 6c31eea2-35cb-4a0c-b8ec-c022ea9bce17.
-  - Type: Task.
-  - Parent: `STORY-018`.
-  - Required for parent: Yes.
-  - Status: Open.
-  - Created: 2026-12-17.
-  - Priority: Normal.
-  - Dependencies: `TASK-065`.
-  - Goal: Der Admin legt Bildmodell, LoRAs, Refine und Negativ-Prompts als
-    versionierte Einstellung fest; die Auswahlregeln werden im Backend
-    erzwungen und über Admin-Endpunkte (Katalog lesen, importieren,
-    Einstellung lesen/ändern/Verlauf) angeboten.
-  - Completion criteria: 1. `ImageGenerationSetting` und
-    `validate_image_generation_setting` prüfen Modell, LoRA-Art und Zuordnung,
-    Gewichtsgrenzen, Doppelte, `max_loras` und Refine-Angaben und liefern
-    typisierte Fehler.
-    2. Versionierte Ablage (append-only, genau eine aktive Version) mit Autor
-    und Zeit; ohne Version gilt der Fallback.
-    3. Endpunkte unter `/api/v1/admin/image` sind nur mit Rolle `admin`
-    erreichbar (sonst 403) und im OpenAPI-Schema beschrieben.
-    4. Tests für Regeln, Operationen, Persistenz und API.
-  - Summary: Admin-Seite im Backend: Katalog importieren und Bildmodell, LoRAs
-    und Refine versioniert festlegen.
-
-- `TASK-067` **Bildprompt-Paket: Stil-Aufgaben, Zusatz-Prompt, Einschränkungen und Bildstil je Genre**
-  - Uid: 08d2b0a5-1e98-47b0-884d-f5a6893285f5.
-  - Type: Task.
-  - Parent: `STORY-018`.
-  - Required for parent: Yes.
-  - Status: Open.
-  - Created: 2026-12-17.
-  - Priority: Normal.
-  - Dependencies: `TASK-064`.
-  - Goal: Das Prompt-Paket kennt eine Aufgabe für Bildprompts aus kurzen
-    Begriffen, zwei Admin-Direktiven (Zusatz-Prompt, Einschränkungen) und
-    einen optionalen Bildstil je Genre-Option; alles ist versioniert und in
-    den Prompt-Einstellungen editierbar und kommt über typisierte Resolver zur
-    Bildprompt-Erzeugung.
-  - Completion criteria: 1. Aufgabe `scene_image_prompt_tags` und Direktiven
-    `image_additions` und `image_restrictions` stehen im Paket `story.base`;
-    der Loader lehnt weiterhin Unbekanntes ab.
-    2. Der neue Eintragstyp `image_style` (Schlüssel `<category>/<option>`)
-    ist ladbar, speicherbar, versioniert, per Admin-API editierbar und folgt
-    dem Lebenszyklus der Option (Archivieren behält, Löschen entfernt).
-    3. `SceneImagePromptResolver`, `CompactImagePromptResolver` und
-    `SceneImageGenreStyleResolver` liefern Aufgabe, Direktiven und Genre-Stil
-    typisiert.
-    4. `compose_system_prompts` baut die Systemprompts in fester Reihenfolge;
-    Tests belegen Reihenfolge und Fehlen.
-    5. Techdoc und Prompt-Scope-Doku sind aktualisiert.
-  - Summary: Prompt-Paket um Tags-Aufgabe, Zusatz-Prompt, Einschränkungen und
-    Bildstil je Genre erweitert.
-
-- `TASK-068` **Bild nach Plan erzeugen: Prompt-Stil, Anweisungen, LoRAs und Refine aus der Admin-Einstellung**
-  - Uid: 5f0b4d75-04bb-4774-b177-a45617b37692.
-  - Type: Task.
-  - Parent: `STORY-018`.
-  - Required for parent: Yes.
-  - Status: Open.
-  - Created: 2026-12-17.
-  - Priority: Normal.
-  - Dependencies: `TASK-064`, `TASK-065`, `TASK-066`, `TASK-067`.
-  - Goal: `RequestSceneImage` löst die Admin-Einstellung zu einem
-    unveränderlichen `ImageGenerationPlan` auf und speichert ihn am Bild; die
-    Erzeugung folgt dem Plan: Prompt-Stil des Modells, Anweisungen der LLM,
-    Trigger-Wörter, LoRAs und Refine. Spieler-Optionen und die Modellliste von
-    Modal entfallen.
-  - Completion criteria: 1. `RequestSceneImage` erzeugt den Plan aus
-    Einstellung und Katalog oder aus dem Fallback und speichert ihn (Migration
-    der Tabelle `scene_images`).
-    2. `ComposeImagePrompt` schreibt den Prompt nach `PromptStyle` mit
-    Anweisungen; Kurzprompt nur bei Refine und Stil SENTENCES; Trigger-Wörter
-    stehen im Hauptprompt.
-    3. `ModalSceneImageRenderer` sendet `loras: [{file, weight}]` und die
-    Negativ-Prompts aus der Anfrage; `list_models` und `/models` entfallen.
-    4. `SceneImageOptions` und Modell/Refine-Felder im POST sowie die
-    Modellfelder der Capabilities entfallen (Breaking Change der API,
-    dokumentiert).
-    5. Tests für Planauflösung, Sequenz je Stil, Trigger-Wörter und Wire-Body.
-  - Summary: Die Bilderzeugung folgt dem Admin-Plan: Stil, Anweisungen, LoRAs
-    und Refine; Spieler-Optionen entfallen.
-
-- `TASK-069` **Frontend: Spieler-Knopf ohne Auswahl und Admin-Seite „Bilder“**
-  - Uid: 805a2692-833b-4b3b-a465-40cbd815657b.
-  - Type: Task.
-  - Parent: `STORY-018`.
-  - Required for parent: Yes.
-  - Status: Open.
-  - Created: 2026-12-17.
-  - Priority: Normal.
-  - Dependencies: `TASK-066`, `TASK-067`, `TASK-068`.
-  - Goal: Der Play-Screen erzeugt Bilder ohne Auswahlfelder; die Einstellungen
-    bekommen für Admins den Bereich „Bilder“ (Katalogimport, Modell, LoRAs,
-    Refine, Negativ-Prompts, Verlauf), und die Prompt-Einstellungen zeigen
-    Zusatz-Prompt, Einschränkungen und den Bildstil je Genre.
-  - Completion criteria: 1. `SceneImageControls` zeigt nur den Erzeugen-Knopf
-    und den Status; kein Modell-, Refine- oder Stärke-Feld.
-    2. Der Bereich „Bilder“ ist nur für Admins sichtbar und deckt Import,
-    Modellwahl, LoRA-Auswahl (nur kompatible, mit Gewicht, Trigger-Wörtern,
-    Sensibel-Marker, Maximum), Refine und Negativ-Prompts ab.
-    3. Die Prompt-Einstellungen listen die Direktiven
-    `image_additions`/`image_restrictions` und die Bildstile je Genre und
-    erlauben Bearbeiten, Zurücksetzen und Verlauf.
-    4. Vitest-Tests für Spieler und Admin, Fehler- und Ladezustände.
-  - Summary: Weniger beim Spieler, mehr beim Admin: Oberfläche für die neue
-    Bildsteuerung.
-
-- `TASK-070` **Bildsteuerung: Integrationstest, Doku und Betrieb**
-  - Uid: 4023e5a3-4209-4d59-bd3a-edc33307a086.
-  - Type: Task.
-  - Parent: `STORY-018`.
-  - Required for parent: Yes.
-  - Status: Open.
-  - Created: 2026-12-17.
-  - Priority: Normal.
-  - Dependencies: `TASK-068`, `TASK-069`.
-  - Goal: Der ganze Ablauf vom Katalogimport bis zum Render-Aufruf mit LoRAs
-    ist mit Fakes getestet, die Doku und die Interface-Kataloge sind aktuell,
-    und die lokale Katalogdatei bleibt aus Git heraus.
-  - Completion criteria: 1. Ein Integrationstest spielt Import, Einstellung,
-    Bildanfrage, Prompt-Schreiben je Stil und Render-Aufruf mit Fakes durch.
-    2. `.gitignore` enthält `*.local.toml`; ein neutrales
-    `Backend/configs/image-catalog.example.toml` mit erfundenen Einträgen
-    dokumentiert das Format.
-    3. Techdocs (Konfiguration, Szenenbilder, HTTP-API, Architektur) und die
-    Interface-Kataloge sind aktualisiert; Tagesbericht geschrieben.
-  - Summary: Abschluss der Bildsteuerung: Ende-zu-Ende-Test, Doku,
-    `.gitignore` und Beispieldatei.
-
 - `TASK-071` **Katalogeinträge archivieren, wiederherstellen und löschen (Bildmodelle und LoRAs)**
   - Uid: 40300613-45f0-4944-b58c-e92cab69cf2f.
   - Type: Task.
@@ -847,33 +665,6 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
     schreibt der Debug-Modus ein ausführliches, aber textfreies
     Analyse-Log plus eine getrennte Datei mit Prompts und Antworten.
 
-- `TASK-075` **Debug-Log in Analyse- und Inhaltsdatei trennen**
-  - Uid: 7b2737ac-7a18-4601-9656-5d747018cbd4.
-  - Type: Task.
-  - Parent: `STORY-019`.
-  - Required for parent: Yes.
-  - Status: Open.
-  - Created: 2026-12-18.
-  - Priority: Important.
-  - Dependencies: `TASK-074`.
-  - Goal: Im Modus `debug` schreibt die Anwendung eine Analysedatei
-    (nur IDs, Zähler, Typen, Codes, Hashes) und eine Inhaltsdatei (Prompts,
-    Roh-Antworten, Narration, Eingabe, Projektion, Ref-Werte, Belege), die
-    über `content_id` verknüpft sind.
-  - Completion criteria: 1. Der Port `DiagnosticsLog` hat eine eigene
-    Methode für Inhalte, die eine `content_id` liefert.
-    2. Bestehende `trace()`-Aufrufe mit Prosa und das Roh-Logging im
-    OpenAI-kompatiblen Client gehen in die Inhaltsdatei.
-    3. Pfade und Rotation beider Dateien sind in `[logging]` konfigurierbar.
-    4. Ein Wächtertest findet in der Analysedatei keine Prosa- oder
-    Namensmarker eines Fake-Spiels.
-    5. Das Logging ist als Baukasten aufgebaut: ein parametrisierter
-    Schreiber (Datei, Format, Rotation), ein Verteiler je Kanal, das Profil
-    wird im Logmodul aus diesen Bausteinen zusammengesteckt; im Code gibt es
-    keine `debug_enabled`-Abfragen und keine `isinstance`-Kette mehr.
-  - Summary: Der Debug-Modus schreibt zwei Dateien: eine harmlose zum
-    Auswerten und eine mit den eigentlichen Texten.
-
 - `TASK-076` **Prompt, Antwort und Vorschlag strukturell protokollieren**
   - Uid: 5c70267b-c7e9-4bc4-8657-98bcf07132cf.
   - Type: Task.
@@ -937,6 +728,28 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
     3. `docs/techdocs/operations/logging.md` ist aktualisiert.
   - Summary: Ein Bericht zeigt auf einen Blick, wie viele Züge scheitern und
     woran.
+
+- `TASK-079` **Weltwissen überarbeiten: Wünsche sammeln und Verbesserung planen**
+  - Uid: 81110d37-0026-4665-9359-33631f20add3.
+  - Type: Task.
+  - Parent: `EPIC-002`.
+  - Required for parent: No.
+  - Status: Open.
+  - Created: 2026-12-18.
+  - Priority: Prospective.
+  - Dependencies: None.
+  - Goal: Sammelstelle für Wünsche, Beobachtungen und Probleme rund um den
+    WorldState (Weltwissen), bis die Planung der Überarbeitung beginnt. Aus
+    der Sammlung entstehen später eine Planung und konkrete Stories oder
+    Tasks; dieser Eintrag setzt selbst nichts um.
+  - Completion criteria: 1. Die gesammelten Wünsche sind gesichtet und
+    gruppiert.
+    2. Die Planung der Überarbeitung ist mit dem Owner abgestimmt.
+    3. Aus der Planung sind Stories oder Tasks angelegt (oder der Eintrag
+    ist einer Story zugeordnet), und dieser Eintrag ist abgelöst.
+  - Summary: Hier werden Wünsche für den WorldState gesammelt, zum Beispiel
+    dass altes Anfangswissen im Spiel liegen bleibt, obwohl es nicht mehr
+    relevant ist. Geplant und umgesetzt wird erst danach.
 
 - `NEW-story-prompt-ueberarbeiten` **Story-Prompt überarbeiten**
   - Type: Task.

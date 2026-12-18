@@ -13,12 +13,12 @@ from __future__ import annotations
 import json
 from typing import Any
 
-import structlog
 from pydantic import ValidationError
 
-from .models import ChatRequest
+from story_game.utils.logging.router import LogRouter
 
-_logger = structlog.get_logger("story_game.openai_compatible")
+from .log_events import LlmResponseInvalid, emit_operational
+from .models import ChatRequest
 
 _NAME_LIMIT = 40
 _NAMES_LIMIT = 10
@@ -26,7 +26,12 @@ _ERRORS_LIMIT = 20
 
 
 def log_invalid_response(
-    request: ChatRequest, text: str, error: Exception, *, call_id: str | None
+    request: ChatRequest,
+    text: str,
+    error: Exception,
+    *,
+    call_id: str | None,
+    router: LogRouter,
 ) -> None:
     """Log event ``llm.response_invalid`` for an answer the adapter rejected."""
 
@@ -48,7 +53,7 @@ def log_invalid_response(
         fields.update(_json_fingerprint(text, request.response_format.schema))
     if isinstance(error, ValidationError):
         fields["validation_errors"] = _validation_errors(error)
-    _logger.warning("llm.response_invalid", **fields)
+    emit_operational(router, LlmResponseInvalid(fields))
 
 
 def _char_class(char: str) -> str:

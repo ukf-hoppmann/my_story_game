@@ -96,5 +96,11 @@ class SummarizeStory:
         if isinstance(summarized, Failure):
             self._diagnostics.record(SummaryGenerationFailed(error=summarized.error))
             return Failure(story_model_failure(summarized.error))
-        self._diagnostics.trace("summarize_story.result", text=summarized.data.text)
+        self._diagnostics.trace(
+            "summarize_story.result",
+            content=self._diagnostics.content(
+                "summarize_story.result", text=summarized.data.text
+            ),
+            text_chars=len(summarized.data.text),
+        )
         return Success(summarized.data)

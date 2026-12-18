@@ -99,6 +99,7 @@ file.
 | story-turn | `Backend/src/story_game/application/play_story_turn.py`, `Backend/src/story_game/application/*story_turn*.py`, `Backend/src/story_game/application/select_*.py`, `Backend/src/story_game/application/story_prompt_sections.py`, `Backend/src/story_game/application/summarize_story.py` | Context selection, turn extraction, change approval, and summary of one story turn |
 | persistence | `Backend/src/story_game/infrastructure/persistence/**` | Atomic turn commit, revisioned world snapshots, and append-only story text |
 | prompt-profile | `Backend/src/story_game/domain/configuration.py`, `Backend/src/story_game/application/game_state/prompt_profile_validation.py`, `Backend/src/story_game/application/prompt_management/**`, `Backend/src/story_game/application/llm/prompt_selection.py`, `Backend/src/story_game/infrastructure/llm/prompts.py`, `Backend/prompts/**` | The prompt profile of a game, its validation, and the prompt package it selects from |
+| utils | `Backend/src/story_game/utils/**` | Technical building blocks without game knowledge, usable by every layer (first: logging) |
 
 ## 8. Changing this architecture
 
@@ -142,6 +143,23 @@ section makes its use discoverable from the binding architecture contract.
 - Persistence ports MUST expose archive, restore, and purge as separate narrow
   capabilities. A generic `delete(anything)` port MUST NOT be introduced
   (rule 3).
+
+## 11. Utils (technical building blocks)
+
+- Technical building blocks without game knowledge MAY live in
+  `Backend/src/story_game/utils/`. They know no game state, prompt, story, or
+  other domain term. The first one is the logging kit (`utils/logging/`).
+- Utils MUST NOT import Domain, Application, API, or Infrastructure. Every
+  layer MAY import Utils.
+- Utils MUST NOT own ports. A port stays owned by the consuming layer (rule 3);
+  an infrastructure adapter implements it with Utils.
+- Application code MUST reach logging only through its port `DiagnosticsLog`
+  and MUST NOT import `story_game.utils.logging`.
+- A new Utils package MUST be listed in the catalog
+  (`docs/development/interfaces/catalog-infrastructure.md`) and needs the
+  owner's approval (rule 8).
+- Enforced by: `tests/architecture/test_utils_is_leaf.py`,
+  `tests/architecture/test_dependencies.py`.
 
 If a requirement or design does not fit these rules, the AI names the conflict
 and proposes solutions, and the project owner decides (skill

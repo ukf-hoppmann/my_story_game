@@ -22,6 +22,8 @@ from story_game.domain import EntityKind, RelationKind
 
 from ..json_schema import strict_json_schema
 from .models import ChatMessage, ChatRequest, JsonSchema
+from story_game.utils.logging.router import LogRouter
+
 from .wire_link import normalize_link_quantity
 
 
@@ -181,13 +183,17 @@ def build_request(call: LLMGenerationCall[TurnExtractionRequest]) -> ChatRequest
 
 
 def parse_response(
-    call: LLMGenerationCall[TurnExtractionRequest], text: str, *, call_id: str | None
+    call: LLMGenerationCall[TurnExtractionRequest],
+    text: str,
+    *,
+    call_id: str | None,
+    router: LogRouter,
 ) -> TurnChangeCandidate:
     wire_model = (
         _WireCandidateWithEvidence if call.request.with_evidence else _WireCandidate
     )
     wire = wire_model.model_validate_json(text)
-    return _candidate_from_wire(wire, call_id)
+    return _candidate_from_wire(wire, call_id, router)
 
 
 def _messages_for(request: TurnExtractionRequest) -> tuple[ChatMessage, ...]:
@@ -203,7 +209,7 @@ def _messages_for(request: TurnExtractionRequest) -> tuple[ChatMessage, ...]:
 
 
 def _candidate_from_wire(
-    wire: _WireCandidate, call_id: str | None
+    wire: _WireCandidate, call_id: str | None, router: LogRouter
 ) -> TurnChangeCandidate:
     return TurnChangeCandidate(
         new_entities=tuple(
@@ -239,6 +245,7 @@ def _candidate_from_wire(
                     item.source_ref,
                     item.target_ref,
                     call_id=call_id,
+                    router=router,
                 ),
                 item.description,
                 _evidence(item),

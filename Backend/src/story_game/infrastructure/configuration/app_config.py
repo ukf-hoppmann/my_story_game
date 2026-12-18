@@ -17,7 +17,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
-from story_game.infrastructure.logging_config import LoggingMode, LoggingSettings
+from story_game.utils.logging.settings import LoggingMode, LoggingSettings
 
 if TYPE_CHECKING:
     from .scene_image import SceneImageSettings
@@ -112,7 +112,19 @@ class TomlAppConfigurationLoader:
         defaults = LoggingSettings()
         _keys(
             table,
-            {"mode", "level", "file_path", "file_max_bytes", "file_backup_count"},
+            {
+                "mode",
+                "level",
+                "file_path",
+                "file_max_bytes",
+                "file_backup_count",
+                "analysis_file_path",
+                "analysis_file_max_bytes",
+                "analysis_file_backup_count",
+                "content_file_path",
+                "content_file_max_bytes",
+                "content_file_backup_count",
+            },
             "logging",
             path,
         )
@@ -135,32 +147,40 @@ class TomlAppConfigurationLoader:
         if level.upper() not in logging.getLevelNamesMapping():
             raise AppConfigurationError(f"{path}: logging.level ist unbekannt: {level!r}")
 
-        file_path = table.get("file_path", defaults.file_path)
-        if file_path is not None and (
-            not isinstance(file_path, str) or not file_path.strip()
-        ):
-            raise AppConfigurationError(
-                f"{path}: logging.file_path muss nichtleerer Text oder unbelegt sein"
+        files: dict[str, object] = {}
+        for prefix in ("", "analysis_", "content_"):
+            files[f"{prefix}file_path"] = _optional_path(
+                table, f"{prefix}file_path", getattr(defaults, f"{prefix}file_path"), path
             )
+            for suffix in ("file_max_bytes", "file_backup_count"):
+                key = prefix + suffix
+                files[key] = _positive_int(
+                    table.get(key, getattr(defaults, key)), f"logging.{key}", path
+                )
 
-        file_max_bytes = _positive_int(
-            table.get("file_max_bytes", defaults.file_max_bytes),
-            "logging.file_max_bytes",
-            path,
-        )
-        file_backup_count = _positive_int(
-            table.get("file_backup_count", defaults.file_backup_count),
-            "logging.file_backup_count",
-            path,
-        )
+        return LoggingSettings(level=level, mode=mode, **files)  # type: ignore[arg-type]
 
-        return LoggingSettings(
-            level=level,
-            mode=mode,
-            file_path=file_path,
-            file_max_bytes=file_max_bytes,
-            file_backup_count=file_backup_count,
+
+def resolve_logging_settings(config_path: str | Path) -> LoggingSettings:
+    """``configs/app.toml`` unter den Umgebungsvariablen ``STORY_GAME_LOG_*``.
+
+    Vorrang: Umgebungsvariablen (falls gesetzt) vor der Datei vor dem
+    festen Standard. Eine fehlende Datei ist kein Fehler.
+    """
+
+    file_settings = TomlAppConfigurationLoader().load_logging(config_path)
+    return LoggingSettings.from_environment(base=file_settings)
+
+
+def _optional_path(
+    table: dict[str, Any], key: str, default: str | None, path: Path
+) -> str | None:
+    value = table.get(key, default)
+    if value is not None and (not isinstance(value, str) or not value.strip()):
+        raise AppConfigurationError(
+            f"{path}: logging.{key} muss nichtleerer Text oder unbelegt sein"
         )
+    return value
 
 
 def _table(value: Any, key: str, path: Path) -> dict[str, Any]:
@@ -184,4 +204,8 @@ def _positive_int(value: Any, label: str, path: Path) -> int:
     return value
 
 
-__all__ = ["AppConfigurationError", "TomlAppConfigurationLoader"]
+__all__ = [
+    "AppConfigurationError",
+    "TomlAppConfigurationLoader",
+    "resolve_logging_settings",
+]

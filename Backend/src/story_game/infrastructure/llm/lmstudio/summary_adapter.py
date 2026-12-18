@@ -14,6 +14,8 @@ from story_game.application.llm import (
 )
 
 from ..openai_compatible import ChatRequest, ChatResponse, TransportError, to_llm_error
+from story_game.utils.logging.router import LogRouter
+
 from ..openai_compatible.response_fingerprint import log_invalid_response
 from ..openai_compatible.summary_wire import build_request, parse_response
 
@@ -25,8 +27,9 @@ class LmStudioSummaryClient(Protocol):
 class LmStudioStorySummaryAdapter(StorySummaryPort):
     """Translate the summary boundary into LM Studio chat messages."""
 
-    def __init__(self, client: LmStudioSummaryClient) -> None:
+    def __init__(self, client: LmStudioSummaryClient, router: LogRouter | None = None) -> None:
         self._client = client
+        self._router = router if router is not None else LogRouter.silent()
 
     def summarize(self, call: LLMGenerationCall[StorySummaryRequest]):
         if call.model_selection.provider_id != "lmstudio":
@@ -45,7 +48,9 @@ class LmStudioStorySummaryAdapter(StorySummaryPort):
         try:
             return Success(parse_response(response))
         except ValueError as error:
-            log_invalid_response(request, response.text, error, call_id=response.call_id)
+            log_invalid_response(
+                request, response.text, error, call_id=response.call_id, router=self._router
+            )
             return Failure(
                 LLMError(
                     LLMErrorKind.INVALID_RESPONSE,

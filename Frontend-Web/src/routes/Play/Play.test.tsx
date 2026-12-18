@@ -451,6 +451,23 @@ describe("Play", () => {
       expect(screen.queryByRole("button", { name: "Neu laden" })).not.toBeInTheDocument();
     });
 
+    it("offers the replay button on a prompt that failed while polling, without a reload", async () => {
+      vi.spyOn(client, "fetchPlayerInput").mockResolvedValue({
+        ...openInput("failed", { kind: "model_failure", message: "Das Modell antwortete nicht.", timeout_seconds: null }),
+        result: null,
+      });
+      const solo = buildDocument();
+      solo.game_run.members = [solo.game_run.members[0]];
+      vi.mocked(client.loadRun).mockResolvedValue(solo);
+      renderPlay();
+      await submitSpeech();
+
+      await screen.findByText("Fehler: Das Modell antwortete nicht.");
+      const buttons = screen.getAllByRole("button", { name: "Ab hier neu erzählen" });
+      await userEvent.click(buttons[buttons.length - 1]);
+      expect(screen.getByPlaceholderText("Was tust du?")).toHaveValue("Ich spreche mit Bran.");
+    });
+
     it("names the time limit when the model timed out", async () => {
       vi.spyOn(client, "fetchPlayerInput").mockResolvedValue({
         ...openInput("failed", { kind: "model_timeout", message: "Zeitüberschreitung.", timeout_seconds: 600 }),

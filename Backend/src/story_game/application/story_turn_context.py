@@ -79,8 +79,10 @@ class SelectStoryTurnContext:
         world = request.game_state.world
         self._diagnostics.trace(
             "select_story_turn_context.request",
-            player_input=request.player_input,
-            controlled_entity_ids=[str(entity_id) for entity_id in request.controlled_entity_ids],
+            content=self._diagnostics.content(
+                "select_story_turn_context.request", player_input=request.player_input
+            ),
+            controlled_entity_ids=tuple(request.controlled_entity_ids),
         )
 
         frame = self._always_included.apply(
@@ -166,7 +168,7 @@ class SelectStoryTurnContext:
             entity_count=len(selected_context.entities),
             fact_count=len(selected_context.facts),
             truncated=selected_context.truncated,
-            selection_reasons=selected_context.selection_reasons,
+            selection_reason_count=len(selected_context.selection_reasons),
         )
         return Success(selected_context)
 

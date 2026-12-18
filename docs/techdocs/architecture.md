@@ -52,7 +52,8 @@ Domainmodell und Persistenz im Detail:
 | Domain | Spielzustand (`WorldState`, `StoryState`, `GameConfiguration`), Invarianten, Vorschlags- und Freigabegrenze | `Backend/src/story_game/domain` |
 | Application | Kleine Operationen mit `apply` und Ports: Vorschlag/Bestätigung, Zug spielen, Extraktion, Zusammenfassung, Szenenbild, Prompt- und Modellverwaltung | `Backend/src/story_game/application` |
 | API | HTTP-Adapter: Router, Schemas, Fehler-Mapping, Token-Prüfung, Rolle `admin` | `Backend/src/story_game/api` |
-| Infrastruktur | Postgres-Adapter und Migrationen, LLM-Adapter (LM Studio, Groq, Gemini), Modal-Bildadapter, Konfiguration, Logging | `Backend/src/story_game/infrastructure` |
+| Infrastruktur | Postgres-Adapter und Migrationen, LLM-Adapter (LM Studio, Groq, Gemini), Modal-Bildadapter, Konfiguration, Diagnose-Adapter | `Backend/src/story_game/infrastructure` |
+| Utils | Technische Bausteine ohne Spielbezug, von jeder Schicht nutzbar; derzeit der Logging-Baukasten ([Logging](operations/logging.md)) | `Backend/src/story_game/utils` |
 | Prompts | Prompt-Paket `story.base`/`1` als TOML; Quelle für den ersten Import in die Datenbank | `Backend/prompts` |
 | Web-Frontend | React, Redux Toolkit (RTK Query), react-router; Routen Landing, Bibliothek, Wizard, Play, Einstellungen | `Frontend-Web/src` |
 | Keycloak | Anmeldung (OIDC) und Realm-Rolle `admin`; Realm-Import | `configs/keycloak` |

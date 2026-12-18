@@ -5,9 +5,8 @@ import logging
 
 import httpx
 import pytest
-import structlog
-from structlog.testing import LogCapture
 
+from tests.infrastructure.log_capture import CapturedLogs
 from story_game.infrastructure.llm.openai_compatible.client import (
     OpenAiCompatibleClient,
     OpenAiCompatibleSettings,
@@ -108,13 +107,8 @@ def test_client_omits_authorization_header_without_a_token() -> None:
     http_client.close()
 
 
-def _capture() -> LogCapture:
-    capture = LogCapture()
-    structlog.configure(
-        processors=[capture],
-        wrapper_class=structlog.make_filtering_bound_logger(logging.DEBUG),
-    )
-    return capture
+def _capture() -> CapturedLogs:
+    return CapturedLogs()
 
 
 def _handler(incoming: httpx.Request) -> httpx.Response:
@@ -125,7 +119,7 @@ def _handler(incoming: httpx.Request) -> httpx.Response:
     )
 
 
-def test_debug_mode_logs_the_full_request_payload_and_raw_response() -> None:
+def test_raw_request_and_response_go_to_the_content_channel_only() -> None:
     capture = _capture()
     http_client = httpx.Client(
         transport=httpx.MockTransport(_handler), base_url="http://provider.test/v1/"
@@ -133,26 +127,31 @@ def test_debug_mode_logs_the_full_request_payload_and_raw_response() -> None:
     client = OpenAiCompatibleClient(
         OpenAiCompatibleSettings("http://provider.test/v1"),
         http_client=http_client,
-        debug_enabled=True,
+        router=capture.router,
     )
 
     client.complete(request())
 
-    events = [entry["event"] for entry in capture.entries]
-    assert "openai_compatible.request" in events
-    assert "openai_compatible.raw_response" in events
-    request_entry = next(e for e in capture.entries if e["event"] == "openai_compatible.request")
-    assert request_entry["payload"]["model"] == "local/story-model"
+    contents = {e["event"]: e for e in capture.content.entries}
+    assert contents["openai_compatible.request"]["payload"]["model"] == "local/story-model"
+    assert contents["openai_compatible.raw_response"]["body"]
+    # Analysis only references the content entries and carries no text.
+    refs = {e["content"] for e in capture.analysis.entries if "content" in e}
+    assert refs == {e["content_id"] for e in capture.content.entries}
+    assert "Hallo" not in repr(capture.analysis.entries)
+    assert "Antwort" not in repr(capture.analysis.entries)
+    assert "Hallo" not in repr(capture.entries)
     http_client.close()
 
 
-def test_default_profile_never_logs_the_request_or_response() -> None:
+def test_the_operational_channel_never_carries_the_request_or_response() -> None:
     capture = _capture()
     http_client = httpx.Client(
         transport=httpx.MockTransport(_handler), base_url="http://provider.test/v1/"
     )
     client = OpenAiCompatibleClient(
-        OpenAiCompatibleSettings("http://provider.test/v1"), http_client=http_client
+        OpenAiCompatibleSettings("http://provider.test/v1"), http_client=http_client,
+        router=capture.router,
     )
 
     client.complete(request())
@@ -306,17 +305,19 @@ def test_other_transport_errors_carry_no_limit() -> None:
     http_client.close()
 
 
-def _client_for(handler) -> tuple[OpenAiCompatibleClient, httpx.Client]:
+def _client_for(handler, capture: CapturedLogs | None = None) -> tuple[OpenAiCompatibleClient, httpx.Client]:
     http_client = httpx.Client(
         transport=httpx.MockTransport(handler), base_url="http://provider.test/v1/"
     )
     client = OpenAiCompatibleClient(
-        OpenAiCompatibleSettings("http://provider.test/v1"), http_client=http_client
+        OpenAiCompatibleSettings("http://provider.test/v1"),
+        http_client=http_client,
+        router=None if capture is None else capture.router,
     )
     return client, http_client
 
 
-def _calls(capture: LogCapture) -> list[dict[str, object]]:
+def _calls(capture: CapturedLogs) -> list[dict[str, object]]:
     return [entry for entry in capture.entries if entry["event"] == "llm.call"]
 
 
@@ -340,12 +341,12 @@ def test_successful_call_logs_one_info_line_with_metrics_but_no_text() -> None:
             "completion_tokens_details": {"reasoning_tokens": 25},
         },
     }
-    client, http_client = _client_for(lambda incoming: httpx.Response(200, json=body))
+    client, http_client = _client_for(lambda incoming: httpx.Response(200, json=body), capture)
 
     client.complete(request())
 
     (entry,) = _calls(capture)
-    assert entry["log_level"] == "info"
+    assert entry["level"] == "info"
     assert entry["call_type"] == "answer"
     assert entry["model"] == "local/story-model"
     assert entry["http_status"] == 200
@@ -369,7 +370,7 @@ def test_unstructured_call_type_and_alternative_reasoning_field() -> None:
             {"message": {"content": "x", "reasoning": "abc"}, "finish_reason": "stop"}
         ]
     }
-    client, http_client = _client_for(lambda incoming: httpx.Response(200, json=body))
+    client, http_client = _client_for(lambda incoming: httpx.Response(200, json=body), capture)
     plain = ChatRequest(
         model="m", messages=(ChatMessage("user", "u"),), temperature=None, max_tokens=None
     )
@@ -392,14 +393,14 @@ def test_truncated_while_thinking_is_incomplete_not_empty() -> None:
             }
         ]
     }
-    client, http_client = _client_for(lambda incoming: httpx.Response(200, json=body))
+    client, http_client = _client_for(lambda incoming: httpx.Response(200, json=body), capture)
 
     with pytest.raises(TransportError) as failure:
         client.complete(request())
 
     assert failure.value.kind == TransportErrorKind.INCOMPLETE
     (entry,) = _calls(capture)
-    assert entry["log_level"] == "warning"
+    assert entry["level"] == "warning"
     assert entry["result"] == "error"
     assert entry["error_kind"] == "incomplete"
     assert entry["finish_reason"] == "length"
@@ -411,7 +412,7 @@ def test_truncated_while_thinking_is_incomplete_not_empty() -> None:
 def test_empty_content_with_stop_is_still_an_invalid_response() -> None:
     capture = _capture()
     body = {"choices": [{"message": {"content": "  "}, "finish_reason": "stop"}]}
-    client, http_client = _client_for(lambda incoming: httpx.Response(200, json=body))
+    client, http_client = _client_for(lambda incoming: httpx.Response(200, json=body), capture)
 
     with pytest.raises(TransportError) as failure:
         client.complete(request())
@@ -427,13 +428,13 @@ def test_http_error_logs_status_and_truncated_provider_text() -> None:
     capture = _capture()
     client, http_client = _client_for(
         lambda incoming: httpx.Response(400, text="Kontext zu lang " + "x" * 1000)
-    )
+    , capture)
 
     with pytest.raises(TransportError):
         client.complete(request())
 
     (entry,) = _calls(capture)
-    assert entry["log_level"] == "warning"
+    assert entry["level"] == "warning"
     assert entry["http_status"] == 400
     assert entry["error_kind"] == "invalid_request"
     assert str(entry["provider_error"]).startswith("Kontext zu lang")
@@ -447,7 +448,7 @@ def test_timeout_logs_a_failed_call_without_status() -> None:
     def handler(incoming: httpx.Request) -> httpx.Response:
         raise httpx.ReadTimeout("slow", request=incoming)
 
-    client, http_client = _client_for(handler)
+    client, http_client = _client_for(handler, capture)
 
     with pytest.raises(TransportError):
         client.complete(request())
@@ -461,7 +462,7 @@ def test_timeout_logs_a_failed_call_without_status() -> None:
 
 def test_every_call_gets_its_own_call_id_in_log_and_response() -> None:
     capture = _capture()
-    client, http_client = _client_for(_handler)
+    client, http_client = _client_for(_handler, capture)
 
     first = client.complete(request())
     second = client.complete(request())
@@ -474,7 +475,7 @@ def test_every_call_gets_its_own_call_id_in_log_and_response() -> None:
 
 def test_call_id_is_logged_on_error_paths_too() -> None:
     capture = _capture()
-    client, http_client = _client_for(lambda incoming: httpx.Response(429))
+    client, http_client = _client_for(lambda incoming: httpx.Response(429), capture)
 
     with pytest.raises(TransportError):
         client.complete(request())

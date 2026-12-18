@@ -19,6 +19,8 @@ from story_game.domain import EntityKind, RelationKind
 
 from ..json_schema import strict_json_schema
 from .models import ChatMessage, ChatRequest, JsonSchema
+from story_game.utils.logging.router import LogRouter
+
 from .wire_link import normalize_link_quantity
 
 
@@ -114,9 +116,11 @@ def build_request(call: LLMGenerationCall[InitialWorldExtractionRequest]) -> Cha
     )
 
 
-def parse_response(text: str, *, call_id: str | None) -> WorldInitializationCandidate:
+def parse_response(
+    text: str, *, call_id: str | None, router: LogRouter
+) -> WorldInitializationCandidate:
     wire = _WireCandidate.model_validate_json(text)
-    return _candidate_from_wire(wire, call_id)
+    return _candidate_from_wire(wire, call_id, router)
 
 
 def _messages_for(
@@ -135,7 +139,7 @@ def _messages_for(
 
 
 def _candidate_from_wire(
-    wire: _WireCandidate, call_id: str | None
+    wire: _WireCandidate, call_id: str | None, router: LogRouter
 ) -> WorldInitializationCandidate:
     return WorldInitializationCandidate(
         entities=tuple(
@@ -163,6 +167,7 @@ def _candidate_from_wire(
                     item.source_ref,
                     item.target_ref,
                     call_id=call_id,
+                    router=router,
                 ),
                 item.description,
             )

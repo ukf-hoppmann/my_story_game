@@ -3,16 +3,13 @@
 from __future__ import annotations
 
 import json
-import logging
 
 import httpx
-import structlog
-from structlog.testing import LogCapture
 
 from story_game.api.background_turns import BackgroundTurnRunner
 from story_game.application import ApproveStoryTurnChanges
 from story_game.application.execute_story_turn import ExecuteStoryTurn
-from story_game.infrastructure.diagnostics import StructlogDiagnosticsLog
+from story_game.infrastructure.diagnostics import RouterDiagnosticsLog
 from story_game.infrastructure.llm.lmstudio import (
     LmStudioStoryGenerationAdapter,
     LmStudioTurnExtractionAdapter,
@@ -29,6 +26,7 @@ from tests.application.test_play_story_turn import (
     workflow,
 )
 from tests.ids import sid
+from tests.infrastructure.log_capture import CapturedLogs
 
 SECRET_REF = "GeheimerOrtsname"
 
@@ -62,22 +60,20 @@ def _fake_model(incoming: httpx.Request, *, evidence: bool = True) -> httpx.Resp
 
 
 def _play_turn(*, evidence: bool = True) -> list[dict]:
-    capture = LogCapture()
-    structlog.configure(
-        processors=[structlog.contextvars.merge_contextvars, capture],
-        wrapper_class=structlog.make_filtering_bound_logger(logging.DEBUG),
-    )
+    capture = CapturedLogs()
     http_client = httpx.Client(
         transport=httpx.MockTransport(lambda r: _fake_model(r, evidence=evidence)), base_url="http://provider.test/v1/"
     )
     client = OpenAiCompatibleClient(
-        OpenAiCompatibleSettings("http://provider.test/v1"), http_client=http_client
+        OpenAiCompatibleSettings("http://provider.test/v1"),
+        http_client=http_client,
+        router=capture.router,
     )
-    diagnostics = StructlogDiagnosticsLog(debug_enabled=False)
+    diagnostics = RouterDiagnosticsLog(capture.router)
     ids = iter(f"approve-{n}" for n in range(1, 50))
     play, store = workflow(
-        story_port=LmStudioStoryGenerationAdapter(client),
-        extraction_port=LmStudioTurnExtractionAdapter(client),
+        story_port=LmStudioStoryGenerationAdapter(client, capture.router),
+        extraction_port=LmStudioTurnExtractionAdapter(client, capture.router),
         summary_port=FakeSummaryPort(),
         approve=ApproveStoryTurnChanges(lambda: sid(next(ids)), diagnostics),
     )

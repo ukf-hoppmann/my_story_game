@@ -2,10 +2,10 @@
 
 ## State
 
-- Goal/Status: `TASK-074` abgeschlossen und auf `main`; `TASK-075` bis `TASK-078` offen (2026-12-18)
-- Next step: `TASK-075` wird in einer eigenen Sonnet-Sitzung umgesetzt (2026-12-18)
+- Goal/Status: `TASK-074` abgeschlossen und auf `main`; `TASK-075` abgeschlossen (Owner bestätigt, Merge nach `main`); `TASK-076` bis `TASK-078` offen (2026-12-18)
+- Next step: `TASK-077` in einer Sonnet-Sitzung umsetzen, danach `TASK-076` (2026-12-18)
 - Open:
-  - Keine (2026-12-18)
+  - `TASK-075` ist nicht gegen echte Modelle oder PostgreSQL gelaufen (2026-12-18)
 - Decided:
   - Erst Logging schärfen, dann Zuverlässigkeit (Freigabe, Retry, Prompt) als Folgearbeit (2026-12-18)
   - Debug-Modus schreibt zwei Dateien: Analyse ohne Text, Inhalt über `content_id` verknüpft (2026-12-18)
@@ -15,9 +15,11 @@
   - Das Log vom 2026-12-17 stammt von einem Backend ohne `llm.call`; Update erst am 2026-12-18 (2026-12-18)
   - Modell-Refs (auch Namen) stehen weder im prod-Log noch in der Analysedatei, dort nur ihre Form; der Wert nur in der Inhaltsdatei (`TASK-075`) (2026-12-18)
   - Profil hängt am Logmodus, nicht am Level; structlog entfällt im eigenen Code; Infrastruktur meldet über denselben `LogRouter` wie die Application (2026-12-18)
+  - Der Logger-Baukasten liegt in `utils/logging` (Architekturregel 11, vom Owner freigegeben); der Port-Adapter bleibt Infrastruktur (2026-12-18)
+  - Reihenfolge `TASK-077` vor `TASK-076`; Domänenfehler beim Zusammenbau der Änderungen werden in `TASK-077` zu sauberen Ablehnungen (2026-12-18)
 - References: Spec STORY-019_spec.md; `TASK-074`, `TASK-075`, `TASK-076`, `TASK-077`, `TASK-078`; verwandt `TASK-024`, `TASK-042`
 
-State confirmed after entry 2026-12-18 — Plan für TASK-075 freigegeben (fd21d252263c)
+State confirmed after entry 2026-12-18 — Pläne für TASK-077 und TASK-076 freigegeben (600c2274ba9a)
 
 ## 2026-12-18 — Log-Analyse und Logging-Konzept
 
@@ -111,6 +113,51 @@ State confirmed after entry 2026-12-18 — Plan für TASK-075 freigegeben (fd21d
 - structlog wird im eigenen Code nicht mehr verwendet; Kontext über ein eigenes Modul, Schreiben über `RotatingFileHandler`, Fremd-Logs über eine Brücke in den Betriebskanal.
 - Infrastruktur (Client, Fingerprint, `wire_link`, Adapter) bekommt den `LogRouter` per Konstruktor; die Application bleibt beim Port `DiagnosticsLog`.
 - Betriebszeilen behalten Namen und Felder, damit `tools/llm_log_report` weiter funktioniert.
+
+### Open
+
+- Keine.
+
+## 2026-12-18 — TASK-075 umgesetzt (Branch, nicht gemergt)
+
+### Discussed
+
+- Beim Umsetzen von Abschnitt 1 zeigte sich ein Regelkonflikt: Der Plan ließ `api/request_context.py` und `api/background_turns.py` das Kontext-Modul aus `infrastructure/` importieren; Architekturregel 3 erlaubt der API Infrastruktur-Importe nur im Composition Root. Optionen: injizierter Binder (kleinste Änderung, keine Regeländerung), neutrales Modul außerhalb der Schichten, Ausnahme in Regel 3.
+
+### Decided
+
+- Owner entscheidet: der Logger kommt in einen neutralen Bereich `utils`; der Adapter des Ports bleibt in der Infrastruktur. Regel 11 (Utils) und der Scope `utils` sind vom Owner freigegeben und mit `tests/architecture/test_utils_is_leaf.py` abgesichert.
+- Abweichung vom Plan: Die Abschnitte 6 und 7 wurden zusammen umgesetzt, weil die `trace()`-Sperre (nur sichere Werte) die alten `trace()`-Aufrufe mit Prosa sonst sofort gebrochen hätte.
+- `LoggingSettings`/`LoggingMode` liegen jetzt in `utils/logging/settings.py`; `resolve_logging_settings` (Datei + Umgebungsvariablen) in `infrastructure/configuration/app_config.py`.
+- Im Modus `debug` gilt immer `DEBUG`; Betrieb geht dort als Konsole auf stdout, Analyse und Inhalt nur in ihre Dateien.
+
+### Open
+
+- Kein Lauf gegen echte Modelle und keine PostgreSQL-Tests (kein DSN); Bestätigung und Merge durch den Owner.
+
+## 2026-12-18 — TASK-075 bestätigt und gemergt
+
+### Decided
+
+- Owner bestätigt `TASK-075` als abgeschlossen; Branch wird nach `main` gemergt, Eintrag ins Archiv verschoben.
+
+### Open
+
+- Keine neuen Punkte.
+
+## 2026-12-18 — Pläne für TASK-077 und TASK-076 freigegeben
+
+### Discussed
+
+- Beim Planen gefunden: Domänenfehler beim Zusammenbau einer Änderung (z. B. Beziehung auf sich selbst, unerlaubte Menge) fängt die Freigabe nicht ab; der Zug scheitert mit einer unerwarteten Ausnahme statt mit einer Ablehnung.
+- `TASK-077`: Codes und betroffene ID aus der Domäne, Behebung des Fehlers, Zuordnung zum Vorschlags-Item; die Felder sind textfrei und stehen deshalb auch im Betriebslog.
+- `TASK-076`: `llm.request_shape`/`llm.response_shape` im Client, Prompt-Herkunft und Abschnittslängen in der Application, Struktur der Weltprojektion, jedes Vorschlags-Item, abgeleitete Prüfungen (Namenstreffer, Duplikat, Beleg in Narration, erwähnte Handles).
+
+### Decided
+
+- Owner gibt beide Pläne frei; Umsetzung nacheinander in Sonnet-Sitzungen, erst `TASK-077`, dann `TASK-076` (beide ändern die Freigabe).
+- Der gefundene Fehler wird in `TASK-077` behoben.
+- Namensvergleich ohne Groß-/Kleinschreibung und Randleerzeichen; Belegprüfung mit vereinheitlichten Leerzeichen, ohne Groß-/Kleinschreibung; Token-Schätzung Zeichen/4; Hashes 12 Hex-Zeichen nur über ganze Nachrichten bzw. Abschnitte.
 
 ### Open
 

@@ -75,7 +75,7 @@ class StartPlaythrough:
         self, request: StartPlaythroughRequest
     ) -> OperationResult[LoadedGame, StartPlaythroughError]:
         self._diagnostics.trace(
-            "start_playthrough.start", source_run_id=str(request.source_run_id)
+            "start_playthrough.start", source_run_id=request.source_run_id
         )
         loaded = self._load_game.apply(
             LoadGameRequest(
@@ -130,8 +130,8 @@ class StartPlaythrough:
         )
         self._diagnostics.trace(
             "start_playthrough.done",
-            source_run_id=str(request.source_run_id),
-            run_id=str(run_id),
+            source_run_id=request.source_run_id,
+            run_id=run_id,
             success=not isinstance(created, Failure),
         )
         return created

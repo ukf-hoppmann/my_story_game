@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "story-game"
-version = "0.2.0"
+version = "0.3.2"
 description = "Domain foundation for a story game with an application-controlled canonical state."
 requires-python = ">=3.13"
 dependencies = [
@@ -12,7 +12,6 @@ dependencies = [
     "httpx>=0.27,<1",
     "psycopg[binary]>=3.2,<4",
     "pyjwt[crypto]>=2.9,<3",
-    "structlog>=24,<27",
     "uvicorn[standard]>=0.30,<1",
 ]
 

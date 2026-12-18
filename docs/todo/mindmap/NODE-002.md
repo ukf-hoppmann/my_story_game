@@ -11,4 +11,5 @@ Items:
 - my_story_game:TASK-036
 - my_story_game:TASK-037
 - my_story_game:TASK-073
+- my_story_game:TASK-079
 - my_story_game:NEW-story-prompt-ueberarbeiten

@@ -60,8 +60,8 @@ class ExecuteStoryTurn:
         except GameStateStoreError:
             self._diagnostics.trace(
                 "execute_story_turn.input_not_marked_failed",
-                run_id=str(request.run_id),
-                input_id=str(request.input_id),
+                run_id=request.run_id,
+                input_id=request.input_id,
             )
 
 

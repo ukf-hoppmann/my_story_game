@@ -6,15 +6,24 @@ rotierende Datei. Die zentrale Konfiguration liegt in
 
 ## Profile
 
-`prod` ist das sichere Profil für normale Ausführung. Es schreibt typisierte,
-vorab begrenzte Diagnoseereignisse, aber keine ungefilterten Prompts,
-Spielerprosa oder Provider-Rohantworten.
+Der Logmodus wählt das Profil, nicht das Level. Das Level filtert nur
+innerhalb eines Kanals.
 
-`debug` ist ausdrücklich für lokale Untersuchung gedacht. Zusätzlich zu den
-Diagnoseereignissen werden detaillierte Transformationsschritte sowie in den
-OpenAI-kompatiblen Provider-Clients (LM Studio, Groq und Gemini) rohe Prompts
-und Providerantworten ausgegeben. Dieses Profil darf nicht gegen eine reale
-spielerbezogene Umgebung verwendet werden.
+| Kanal | Inhalt | `prod` | `debug` |
+|---|---|---|---|
+| Betrieb | typisierte Ereignisse (`llm.call`, `proposal_*`, `model_call_failed`, …) und Fremd-Logs (uvicorn, httpx ab WARNING) | stdout (JSON) und `logs/story-game.log` | stdout (lesbare Konsole) und `logs/story-game.log` (JSON) |
+| Analyse | IDs, Zähler, Typen, Codes, Längen; **kein** Prompt-, Story- oder Modelltext, keine Namen | – (verworfen) | `logs/story-game.debug.jsonl` |
+| Inhalt | Prompts, Roh-Antworten, Prosa, Spielereingabe, Weltprojektion, Namen | – (verworfen) | `logs/story-game.content.jsonl` |
+
+`debug` ist ausdrücklich für lokale Untersuchung gedacht und darf nicht gegen
+eine reale spielerbezogene Umgebung verwendet werden. Im Modus `debug` gilt
+immer die Stufe `DEBUG`; `level` wirkt nur in `prod`.
+
+Analyse- und Inhaltsdatei sind über die `content_id` verknüpft: Jeder Eintrag
+der Inhaltsdatei trägt eine `content_id`, die Analysezeilen verweisen im Feld
+`content` darauf. Beide Dateien tragen dieselben Korrelationsfelder
+(`run_id`, `input_id`, `request_id`, `call_id`). Alle Dateien sind JSON-Zeilen
+ohne Farbcodes.
 
 Die aktuelle Repository-Konfiguration steht bewusst auf `mode = "debug"`.
 Für einen sicheren normalen Lauf muss sie auf `prod` gesetzt oder per
@@ -27,6 +36,23 @@ export STORY_GAME_LOG_LEVEL=INFO
 
 Umgebungsvariablen überschreiben die TOML-Datei; diese überschreibt den
 Hardcoded-Default.
+
+## Aufbau (Baukasten)
+
+Der Logger liegt unter `Backend/src/story_game/utils/logging/` (Architekturregel 11):
+
+- `log_context`: bindet IDs für die Dauer eines Vorgangs (`request_id` je HTTP-Anfrage, `run_id`/`input_id` je Zug).
+- `JsonlFileSink`: schreibt je Eintrag eine JSON-Zeile in eine rotierende Datei. Dieselbe Klasse dient für alle drei Dateien, nur mit anderen Parametern. `StdoutSink` schreibt JSON oder Konsole.
+- `LogRouter`: ordnet jedem Kanal seine Schreiber zu, ergänzt `event`, `level`, `timestamp` und die Kontext-IDs. Ein Kanal ohne Schreiber verwirft seine Einträge.
+- `build_log_router(settings)`: steckt das Profil aus diesen Bausteinen zusammen.
+
+Die Application kennt nur den Port `DiagnosticsLog` mit `record` (Betrieb),
+`trace` (Analyse, nur sichere Werte; ein normaler Text ist ein
+Programmierfehler) und `content` (Inhalt, liefert die `content_id`). Der
+Adapter `RouterDiagnosticsLog` verbindet ihn mit dem Router. Der
+OpenAI-kompatible Client, die Provider-Adapter und `wire_link` bekommen
+denselben Router per Konstruktor. Im Code gibt es keine Abfrage, ob `debug`
+aktiv ist.
 
 ## LLM-Ereignisse im Profil `prod`
 
@@ -46,7 +72,7 @@ da und überschreibt keinen Kontextwert.
 |---|---|---|
 | `run_id`, `input_id` | alle Zeilen eines Hintergrund-Zugs (Modellaufrufe, Diagnoseereignisse) | der Zug-Worker bindet sie für die Dauer des Zugs |
 | `request_id` | alle Zeilen innerhalb einer HTTP-Anfrage, z. B. beim Spielstart (Vorschlag, Initial-Extraktion), der keinen Run hat | die Middleware `RequestContextMiddleware` vergibt je Anfrage eine neue ID |
-| `call_id` | `llm.call` und `llm.response_invalid` desselben Modellaufrufs (auch bei Fehlern des Aufrufs) | der OpenAI-kompatible Client vergibt sie je `complete()`; die Debug-Zeilen `openai_compatible.request`, `openai_compatible.raw_response` und `openai_compatible.transport_error` tragen sie ebenfalls |
+| `call_id` | `llm.call` und `llm.response_invalid` desselben Modellaufrufs (auch bei Fehlern des Aufrufs) | der OpenAI-kompatible Client vergibt sie je `complete()`; die Zeilen `openai_compatible.request`, `openai_compatible.raw_response` (Inhalt: Roh-Request und -Antwort; Analyse: nur Verweis, Größen) und `openai_compatible.transport_error` (Analyse) tragen sie ebenfalls |
 
 Die Zeile `openai_compatible.link_quantity_dropped` (ein Modell hat eine Menge an eine Relation ohne Mengenbezug geschrieben, der Wert wird verworfen) trägt die `call_id` des Aufrufs und statt der Referenzen nur deren Form: `source_ref_shape`, `target_ref_shape` (Werte wie bei `ref_shape`, siehe unten), außerdem `kind` und `quantity`.
 
@@ -115,10 +141,12 @@ erscheinen nicht mehr; `llm.call` fasst jeden Aufruf zusammen.
 ## Ausgabe und Rotation
 
 Standardmäßig wird nach `logs/story-game.log` geschrieben. Die Datei rotiert
-bei 10 MiB und behält fünf Backups. Der Pfad, die Größe und die Anzahl der
-Backups können in `[logging]` angepasst werden. Im Docker-Compose-Betrieb wird
-`Backend/logs` in den Backend-Container gemountet, damit die Datei Container-
-Neustarts übersteht.
+bei 10 MiB und behält fünf Backups. Im Modus `debug` kommen
+`logs/story-game.debug.jsonl` (10 MiB × 5) und `logs/story-game.content.jsonl`
+(50 MiB × 5) hinzu. Pfade, Größen und Backup-Zahlen aller drei Dateien stehen
+in `[logging]` (`file_*`, `analysis_file_*`, `content_file_*`). Im
+Docker-Compose-Betrieb wird `Backend/logs` in den Backend-Container gemountet,
+damit die Dateien Container-Neustarts übersteht.
 
 Das Logging ergänzt typisierte Fehler und ersetzt sie nicht. Wiederkehrende
 Modellfehler, verworfene Änderungsvorschläge, Revisionskonflikte und

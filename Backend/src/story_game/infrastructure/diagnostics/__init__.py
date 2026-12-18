@@ -1,3 +1,3 @@
-from .structlog_diagnostics import StructlogDiagnosticsLog
+from .router_diagnostics import RouterDiagnosticsLog
 
-__all__ = ["StructlogDiagnosticsLog"]
+__all__ = ["RouterDiagnosticsLog"]

@@ -17,6 +17,8 @@ python -m tools.content_log_web
 python -m tools.content_log_web Backend/logs/story-game.content.jsonl --port 8765 --open
 ```
 
+Alternativ aus dem Story-Starter: `./story-starter content-log` (öffnet den Browser; `--no-open`, `--port`, `--log` möglich).
+
 Dann `http://127.0.0.1:8765/` öffnen. Rotierte Dateien (`.1`, `.2`, …) werden
 mitgelesen. Fehlt die Datei, endet das Tool mit Exitcode 2. Beenden mit Strg+C.
 

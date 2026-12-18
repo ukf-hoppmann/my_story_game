@@ -21,6 +21,7 @@ Der Aufruf ohne Subcommand bleibt aus Kompatibilitätsgründen ein Alias für
 ./story-starter logs
 ./story-starter check
 ./story-starter clean
+./story-starter content-log
 ```
 
 `start` startet alle Services ohne Image-Neubau. `upgrade` baut das Backend-
@@ -92,3 +93,16 @@ Die Host-Ports bleiben über die Compose-Umgebungsvariablen konfigurierbar,
 insbesondere `BACKEND_HOST_PORT`, `POSTGRES_HOST_PORT`, `FRONTEND_HOST_PORT`,
 `KEYCLOAK_HOST_PORT` und `PROXY_HOST_PORT`. Ohne `--env-file` verwendet der
 Launcher die projektweite Standarddatei `configs/docker/docker.env`.
+
+## Inhaltslog ansehen
+
+`content-log` startet die eigenständige Log-Ansicht
+([`docs/tools/content-log-web.md`](../../tools/content-log-web.md)) und öffnet
+den Browser. Der Befehl braucht kein Docker und keine laufende Umgebung; er läuft
+bis Strg+C:
+
+```bash
+./story-starter content-log
+./story-starter content-log --port 9000 --no-open
+./story-starter content-log --log pfad/zu/story-game.content.jsonl
+```

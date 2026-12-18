@@ -33,6 +33,9 @@ class Arguments:
     tail: str = "all"
     timestamps: bool = False
     yes: bool = False
+    log: str | None = None
+    port: int = 8765
+    open_browser: bool = True
 
 
 def _service_argument(parser: argparse.ArgumentParser) -> None:
@@ -111,6 +114,19 @@ def build_parser() -> argparse.ArgumentParser:
         help="Datenbank-Reset ohne interaktive Sicherheitsabfrage bestätigen.",
     )
     clean.set_defaults(command="clean")
+
+    content_log = subparsers.add_parser(
+        "content-log",
+        help="Inhaltslog im Browser ansehen (eigenständiges Tool, braucht kein Docker).",
+    )
+    content_log.add_argument(
+        "--log", metavar="PATH", help="Inhaltsdatei (Standard: Backend/logs/story-game.content.jsonl)."
+    )
+    content_log.add_argument("--port", type=int, default=8765, help="Port (Standard: 8765).")
+    content_log.add_argument(
+        "--no-open", dest="open_browser", action="store_false", help="Browser nicht öffnen."
+    )
+    content_log.set_defaults(command="content-log")
     return parser
 
 
@@ -125,6 +141,9 @@ def _arguments(namespace: argparse.Namespace) -> Arguments:
         tail=getattr(namespace, "tail", "all"),
         timestamps=getattr(namespace, "timestamps", False),
         yes=getattr(namespace, "yes", False),
+        log=getattr(namespace, "log", None),
+        port=getattr(namespace, "port", 8765),
+        open_browser=getattr(namespace, "open_browser", True),
     )
 
 
@@ -215,7 +234,21 @@ def _clean(runner: ComposeRunner, *, confirmed: bool) -> None:
     print("Datenbank wurde zurückgesetzt und das Schema neu initialisiert.")
 
 
+def _content_log(arguments: Arguments) -> int:
+    # Independent tool: it needs no Compose stack, so it runs before Docker is checked.
+    from tools.content_log_web import main as content_log_web
+
+    argv = ["--port", str(arguments.port)]
+    if arguments.log:
+        argv.insert(0, arguments.log)
+    if arguments.open_browser:
+        argv.append("--open")
+    return content_log_web(argv)
+
+
 def execute(arguments: Arguments) -> int:
+    if arguments.command == "content-log":
+        return _content_log(arguments)
     config = ComposeConfig.from_arguments(arguments.compose_file, arguments.env_file, arguments.project_name)
     if config.env_file:
         # Matches Docker Compose's own precedence for --env-file: an already

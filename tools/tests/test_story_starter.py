@@ -169,3 +169,13 @@ class _FakeRunner:
     def run(self, arguments: list[str], *, capture_output: bool = False):
         self.commands.append(arguments)
         return type("Completed", (), {"stdout": "backend\npostgres\nfrontend\n", "stderr": ""})()
+
+
+def test_content_log_starts_the_web_tool_without_docker(monkeypatch: pytest.MonkeyPatch) -> None:
+    calls: list[list[str]] = []
+    monkeypatch.setattr("tools.content_log_web.main", lambda argv: calls.append(list(argv)) or 0)
+
+    assert main(["content-log", "--port", "9000"]) == 0
+    assert main(["content-log", "--log", "x.jsonl", "--no-open"]) == 0
+
+    assert calls == [["--port", "9000", "--open"], ["x.jsonl", "--port", "8765"]]

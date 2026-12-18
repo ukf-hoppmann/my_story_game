@@ -805,3 +805,29 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
   - Summary: Sammel-Task für Indizien zur scheiternden oder zu großen
     Zug-Extraktion; erster Befund: das Modell denkt sich bis an die
     Token-Grenze und kommt nicht zur Antwort.
+
+- `NEW-denken-messen` **Denken der Modellaufrufe textfrei messen**
+  - Type: Task.
+  - Parent: `STORY-019`.
+  - Required for parent: No.
+  - Status: Open.
+  - Created: 2026-12-18.
+  - Priority: Important.
+  - Dependencies: None.
+  - Goal: Für jeden Modellaufruf mit Denktext schreibt die Analysedatei eine
+    Zeile `llm.reasoning_shape`, die zeigt, wie das Modell denkt (Länge,
+    Wiederholungen, Verlauf, welche Teile der Aufgabe und welche Handles es
+    wie oft erwähnt), ohne Text und ohne Namen, auch wenn der Aufruf am
+    Limit abbricht. `tools/llm_log_report` fasst die Zeilen je Aufruftyp
+    zusammen. Liefert Befunde für `NEW-extraktion-befunde`.
+  - Completion criteria: 1. Jede Antwort mit Denktext erzeugt genau eine
+    Zeile `llm.reasoning_shape` mit den Feldern der Spec, auch bei
+    `finish_reason: length`.
+    2. Ein Wächtertest zeigt: Kein Wort des Denktexts außer den festen
+    Schlüsselwörtern der Spec und Handles gelangt in die Zeile.
+    3. `tools/llm_log_report` zeigt je Aufruftyp Mittelwerte und die
+    häufigsten Schema-Felder.
+    4. Tests für Zählung, Wiederholungserkennung und Verlauf sind grün; die
+    Doku `docs/techdocs/operations/logging.md` beschreibt die Zeile.
+  - Summary: Textfreie Messung, worüber und wie lange das Modell denkt,
+    damit die Ursache der abgebrochenen Extraktion sichtbar wird.

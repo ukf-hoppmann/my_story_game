@@ -2,10 +2,10 @@
 
 ## State
 
-- Goal/Status: `TASK-074` abgeschlossen und auf `main`; `TASK-075` umgesetzt auf Branch `claude/task-075-log-baukasten`, wartet auf Bestätigung; `TASK-076` bis `TASK-078` offen (2026-12-18)
-- Next step: Owner bestätigt `TASK-075` und gibt den Merge frei; danach `TASK-076` (2026-12-18)
+- Goal/Status: `TASK-074` abgeschlossen und auf `main`; `TASK-075` abgeschlossen (Owner bestätigt, Merge nach `main`); `TASK-076` bis `TASK-078` offen (2026-12-18)
+- Next step: `TASK-076` (2026-12-18)
 - Open:
-  - Kein Lauf von `TASK-075` gegen echte Modelle oder PostgreSQL; Merge und Bestätigung durch den Owner (2026-12-18)
+  - `TASK-075` ist nicht gegen echte Modelle oder PostgreSQL gelaufen (2026-12-18)
 - Decided:
   - Erst Logging schärfen, dann Zuverlässigkeit (Freigabe, Retry, Prompt) als Folgearbeit (2026-12-18)
   - Debug-Modus schreibt zwei Dateien: Analyse ohne Text, Inhalt über `content_id` verknüpft (2026-12-18)
@@ -18,7 +18,7 @@
   - Der Logger-Baukasten liegt in `utils/logging` (Architekturregel 11, vom Owner freigegeben); der Port-Adapter bleibt Infrastruktur (2026-12-18)
 - References: Spec STORY-019_spec.md; `TASK-074`, `TASK-075`, `TASK-076`, `TASK-077`, `TASK-078`; verwandt `TASK-024`, `TASK-042`
 
-State confirmed after entry 2026-12-18 — TASK-075 umgesetzt (Branch, nicht gemergt) (d8c6768084e0)
+State confirmed after entry 2026-12-18 — TASK-075 bestätigt und gemergt (b40c7c0bf438)
 
 ## 2026-12-18 — Log-Analyse und Logging-Konzept
 
@@ -133,3 +133,13 @@ State confirmed after entry 2026-12-18 — TASK-075 umgesetzt (Branch, nicht gem
 ### Open
 
 - Kein Lauf gegen echte Modelle und keine PostgreSQL-Tests (kein DSN); Bestätigung und Merge durch den Owner.
+
+## 2026-12-18 — TASK-075 bestätigt und gemergt
+
+### Decided
+
+- Owner bestätigt `TASK-075` als abgeschlossen; Branch wird nach `main` gemergt, Eintrag ins Archiv verschoben.
+
+### Open
+
+- Keine neuen Punkte.

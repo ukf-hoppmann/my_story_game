@@ -398,3 +398,38 @@ def test_a_rejected_local_reference_logs_area_and_shape_only() -> None:
     assert handle_of(w.MAREN) not in repr(event)
     # Der Fehlertext an den Nutzer bleibt unverändert.
     assert handle_of(w.MAREN) in result.error.message
+
+
+def test_a_self_referencing_link_is_a_normal_rejection_not_an_exception() -> None:
+    result = approve(
+        TurnChangeCandidate(
+            added_links=(
+                CandidateLink(
+                    handle_of(w.MAREN), handle_of(w.MAREN), RelationKind.KNOWS
+                ),
+            )
+        )
+    )
+
+    assert isinstance(result, Failure)
+    assert result.error.kind is StoryTurnErrorKind.DOMAIN_REJECTION
+    assert result.error.message == "Eine Entitätsbeziehung darf nicht auf sich selbst zeigen"
+
+
+def test_a_forbidden_link_quantity_is_a_normal_rejection() -> None:
+    result = approve(
+        TurnChangeCandidate(
+            added_links=(
+                CandidateLink(
+                    handle_of(w.MAREN),
+                    handle_of(w.WIRT),
+                    RelationKind.KNOWS,
+                    quantity=2,
+                ),
+            )
+        )
+    )
+
+    assert isinstance(result, Failure)
+    assert result.error.kind is StoryTurnErrorKind.DOMAIN_REJECTION
+

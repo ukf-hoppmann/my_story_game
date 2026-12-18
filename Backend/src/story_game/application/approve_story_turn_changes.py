@@ -92,6 +92,15 @@ class _UnknownReference(Exception):
         self.reason = reason
 
 
+class _ItemRejected(Exception):
+    """The domain refused to build one proposal item (e.g. a link to itself)."""
+
+    def __init__(self, area: str, error: DomainError) -> None:
+        super().__init__(str(error))
+        self.area = area
+        self.error = error
+
+
 class ApproveStoryTurnChanges:
     """Resolve, propose and approve — or discard the proposal as a whole.
 
@@ -124,6 +133,11 @@ class ApproveStoryTurnChanges:
         try:
             entities = self._entity_references(candidate, projection)
             operations = self._operations(candidate, projection, entities, state)
+        except _ItemRejected as rejected:
+            self._diagnostics.record(ProposalRejected(reason=str(rejected.error)))
+            return Failure(
+                StoryTurnError(StoryTurnErrorKind.DOMAIN_REJECTION, str(rejected.error))
+            )
         except _UnknownReference as error:
             self._diagnostics.record(
                 ProposalRejected(area=error.area, ref_shape=error.shape, reason=error.reason)
@@ -246,6 +260,8 @@ class ApproveStoryTurnChanges:
                 self._diagnostics.record(
                     ProposalItemDropped(area=area, ref_shape=error.shape, reason=error.reason)
                 )
+            except DomainError as error:
+                raise _ItemRejected(area, error) from error
         return tuple(built)
 
     def _created(

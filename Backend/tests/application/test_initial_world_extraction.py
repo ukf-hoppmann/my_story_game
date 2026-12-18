@@ -491,6 +491,26 @@ def test_domain_invariant_rejects_the_entire_candidate() -> None:
     assert result.error.kind is StoryInitializationErrorKind.DOMAIN_REJECTION
 
 
+def test_a_self_referencing_link_rejects_the_candidate_without_an_exception() -> None:
+    extractor = RecordingExtractor(
+        Success(
+            WorldInitializationCandidate(
+                entities=(CandidateEntity("maren", EntityKind.CHARACTER, "Maren"),),
+                links=(CandidateLink("maren", "maren", RelationKind.KNOWS),),
+            )
+        )
+    )
+
+    result = operation(extractor).apply(
+        ExtractInitialWorldStateRequest(
+            configuration(), story_state(), (player_character(),)
+        )
+    )
+
+    assert isinstance(result, Failure)
+    assert result.error.kind is StoryInitializationErrorKind.DOMAIN_REJECTION
+
+
 def test_exact_duplicate_located_in_links_are_deduplicated() -> None:
     extractor = RecordingExtractor(
         Success(

@@ -937,3 +937,25 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
     3. `docs/techdocs/operations/logging.md` ist aktualisiert.
   - Summary: Ein Bericht zeigt auf einen Blick, wie viele Züge scheitern und
     woran.
+
+- `NEW-story-prompt-ueberarbeiten` **Story-Prompt überarbeiten**
+  - Type: Task.
+  - Parent: `EPIC-002`.
+  - Required for parent: No.
+  - Status: Open.
+  - Priority: Important.
+  - Dependencies: None.
+  - Goal: Sammelbecken für alles, was am Prompt des nächsten Story-Texts
+    (`generate_story.py`, `story_prompt_sections.py`, Prompt-Paket
+    `story.base`) auffällt und überarbeitet werden muss. Zuerst das
+    Weltwissen: Das Modell erfährt heute nicht, wer die Spielerfigur ist,
+    und kann Verborgenes nicht von Bekanntem unterscheiden.
+  - Completion criteria:
+    1. Die gesammelten Punkte sind bewertet und entweder umgesetzt oder als
+       eigene Items ausgegliedert.
+    2. Der Story-Prompt benennt die Spielerfigur ausdrücklich und bindet
+       `[user_prompt]` an sie.
+    3. Der Story-Prompt trennt Wissen der Spielerfigur von verborgenem Wissen.
+    4. Die Änderungen sind getestet und in den Techdocs beschrieben.
+  - Summary: Sammel-Task für Mängel am Story-Prompt; erster Befund ist, dass
+    die Spielerfigur im Prompt nicht benannt wird und Sichtbarkeit fehlt.

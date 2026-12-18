@@ -161,6 +161,7 @@ def workflow(
     summary_interval=1,
     world_tracking=None,
     player_input="Ich gehe hinaus.",
+    approve=None,
 ) -> tuple[PlayStoryTurn, FakeStore]:
     state = w.game_state((w.TAVERN,), "Maren sitzt am Feuer.")
     resolved_store = store or FakeStore(state, run or run_with())
@@ -184,7 +185,7 @@ def workflow(
             FixedConfigurationResolver(),
             extraction_port or FakeExtractionPort(),
         ),
-        ApproveStoryTurnChanges(lambda: sid(next(ids))),
+        approve or ApproveStoryTurnChanges(lambda: sid(next(ids))),
         SummarizeStory(
             SummaryPromptSelectionResolver(catalog),
             FixedConfigurationResolver(),

@@ -512,3 +512,43 @@ def test_cli_rejects_bad_options_before_touching_anything(tmp_path: Path, capsys
     assert main(["run", "--content", str(content), "--variants", "V7"], dependencies=never) == 2
     assert main(["run", "--content", str(content), "--repeat", "0"], dependencies=never) == 2
     assert "Unbekannte Variante" in capsys.readouterr().err
+
+
+def test_postgres_world_source_turns_logged_text_ids_into_stable_ids() -> None:
+    """Log-IDs sind Text; die Spiel-Speicher erwarten echte UUIDs (Fehler aus dem ersten echten Lauf)."""
+
+    pytest.importorskip("psycopg")
+    from types import SimpleNamespace
+    from uuid import UUID
+
+    from story_game.domain import StableId
+    from tools.extraction_bench.world import PostgresWorldSource
+
+    run_id, input_id = "71c6af0b-93cd-461f-8a20-edf86fce752c", "0b7f9a1c-2d3e-4f50-8a61-7b8c9d0e1f23"
+    seen: list[object] = []
+
+    class Recorder:
+        def load_state(self, run: object, revision: object) -> str:
+            seen.append(run)
+            return "state"
+
+        def load_run(self, run: object) -> None:
+            seen.append(run)
+            raise LookupError
+
+        def get(self, run: object, input_: object) -> object:
+            seen.extend((run, input_))
+            return SimpleNamespace(text="t", issuer="i", subject="s")
+
+    source = PostgresWorldSource("postgresql://unused@localhost:1/none")
+    source._store = Recorder()  # type: ignore[assignment]
+    source._inputs = Recorder()  # type: ignore[assignment]
+
+    assert source.load_state(run_id, 3) == "state"
+    source.load_input(run_id, input_id)
+    with pytest.raises(LookupError):
+        source.controlled_ids(run_id, "issuer", "subject")
+
+    assert seen == [
+        StableId(UUID(run_id)), StableId(UUID(run_id)), StableId(UUID(input_id)), StableId(UUID(run_id))
+    ]

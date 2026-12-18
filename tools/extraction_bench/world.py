@@ -75,14 +75,14 @@ class PostgresWorldSource:
         return self._connections
 
     def load_state(self, run_id: str, revision: int) -> GameState:
-        return self._store.load_state(StableId(run_id), revision=StateRevision(revision))
+        return self._store.load_state(StableId.parse(run_id), revision=StateRevision(revision))
 
     def load_input(self, run_id: str, input_id: str) -> StoredInput:
-        stored = self._inputs.get(StableId(run_id), StableId(input_id))
+        stored = self._inputs.get(StableId.parse(run_id), StableId.parse(input_id))
         return StoredInput(stored.text, stored.issuer, stored.subject)
 
     def controlled_ids(self, run_id: str, issuer: str, subject: str) -> tuple[StableId, ...]:
-        run = self._store.load_run(StableId(run_id))
+        run = self._store.load_run(StableId.parse(run_id))
         for member in run.members:
             if member.identity == (issuer, subject):
                 return member.controlled_entity_ids

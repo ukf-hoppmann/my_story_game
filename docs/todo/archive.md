@@ -2006,3 +2006,27 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
     Auswerten und eine mit den eigentlichen Texten.
   - Resolution: Implemented, verified and confirmed by the project owner on
     2026-12-18.
+
+- `TASK-077` **Domänen-Ablehnungen mit Code und betroffenem Item melden**
+  - Uid: 9c5513c4-3e4b-4f9a-b31a-197d14921a1b.
+  - Type: Task.
+  - Parent: `STORY-019`.
+  - Required for parent: Yes.
+  - Status: Completed.
+  - Created: 2026-12-18.
+  - Priority: Important.
+  - Dependencies: `TASK-074`.
+  - Goal: Verwirft die Domäne einen Vorschlag, nennt das Log einen stabilen
+    Code, das verursachende Vorschlags-Item, die Typen von Quelle und Ziel
+    und wie viele weitere Items mit verworfen wurden.
+  - Completion criteria: 1. Domänenfehler der Weltinvarianten tragen einen
+    stabilen Code und die betroffene ID (Test).
+    2. Die Freigabe ordnet die ID dem Vorschlags-Item zu und loggt Code,
+    Typen und Verlustzahl (Test).
+    3. Bestehende Fehlertexte für Nutzer bleiben unverändert.
+  - Summary: Bei einer abgelehnten Weltänderung sieht man genau, welche
+    Beziehung gegen welche Regel verstoßen hat.
+  - Resolution: Bestätigt vom Projekt-Owner am 2026-12-18. Zusätzlich
+    behoben: Domänenfehler beim Zusammenbau einer Änderung (z. B.
+    Beziehung auf sich selbst) führen zu einer Ablehnung statt zu einer
+    Ausnahme.

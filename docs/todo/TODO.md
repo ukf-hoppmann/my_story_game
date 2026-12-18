@@ -689,26 +689,6 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
   - Summary: Das Analyse-Log zeigt, was das Modell technisch vorgeschlagen
     hat und wo es typischerweise danebenliegt, ohne Story-Text.
 
-- `TASK-077` **Domänen-Ablehnungen mit Code und betroffenem Item melden**
-  - Uid: 9c5513c4-3e4b-4f9a-b31a-197d14921a1b.
-  - Type: Task.
-  - Parent: `STORY-019`.
-  - Required for parent: Yes.
-  - Status: Awaiting confirmation.
-  - Created: 2026-12-18.
-  - Priority: Important.
-  - Dependencies: `TASK-074`.
-  - Goal: Verwirft die Domäne einen Vorschlag, nennt das Log einen stabilen
-    Code, das verursachende Vorschlags-Item, die Typen von Quelle und Ziel
-    und wie viele weitere Items mit verworfen wurden.
-  - Completion criteria: 1. Domänenfehler der Weltinvarianten tragen einen
-    stabilen Code und die betroffene ID (Test).
-    2. Die Freigabe ordnet die ID dem Vorschlags-Item zu und loggt Code,
-    Typen und Verlustzahl (Test).
-    3. Bestehende Fehlertexte für Nutzer bleiben unverändert.
-  - Summary: Bei einer abgelehnten Weltänderung sieht man genau, welche
-    Beziehung gegen welche Regel verstoßen hat.
-
 - `TASK-078` **Ablauf je Zug loggen und Auswertung erweitern**
   - Uid: e757c08c-d86e-44e3-adcf-a8cc2e0c3ff1.
   - Type: Task.
@@ -763,11 +743,10 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
     `story.base`) auffällt und überarbeitet werden muss. Zuerst das
     Weltwissen: Das Modell erfährt heute nicht, wer die Spielerfigur ist,
     und kann Verborgenes nicht von Bekanntem unterscheiden.
-  - Completion criteria:
-    1. Die gesammelten Punkte sind bewertet und entweder umgesetzt oder als
-       eigene Items ausgegliedert.
+  - Completion criteria: 1. Die gesammelten Punkte sind bewertet und
+    entweder umgesetzt oder als eigene Items ausgegliedert.
     2. Der Story-Prompt benennt die Spielerfigur ausdrücklich und bindet
-       `[user_prompt]` an sie.
+    `[user_prompt]` an sie.
     3. Der Story-Prompt trennt Wissen der Spielerfigur von verborgenem Wissen.
     4. Die Änderungen sind getestet und in den Techdocs beschrieben.
   - Summary: Sammel-Task für Mängel am Story-Prompt; erster Befund ist, dass

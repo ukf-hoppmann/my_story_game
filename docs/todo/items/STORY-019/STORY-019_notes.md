@@ -2,8 +2,8 @@
 
 ## State
 
-- Goal/Status: `TASK-074`, `TASK-075` abgeschlossen; `TASK-077` umgesetzt, wartet auf Bestätigung (Branch `claude/task-077-domain-codes`, nicht gemergt); `TASK-076` und `TASK-078` offen (2026-12-18)
-- Next step: Owner bestätigt `TASK-077` und entscheidet über den Merge; danach `TASK-076` (2026-12-18)
+- Goal/Status: `TASK-074`, `TASK-075`, `TASK-077` abgeschlossen und auf `main`; `TASK-076` und `TASK-078` offen (2026-12-18)
+- Next step: `TASK-076` in einer Sonnet-Sitzung umsetzen (2026-12-18)
 - Open:
   - `TASK-075` ist nicht gegen echte Modelle oder PostgreSQL gelaufen (2026-12-18)
   - Initial-Extraktion loggt bei Domänen-Ablehnung weiter nur `reason`, ohne `code`/Item; bei Bedarf Folgearbeit (2026-12-18)
@@ -20,7 +20,7 @@
   - Reihenfolge `TASK-077` vor `TASK-076`; Domänenfehler beim Zusammenbau der Änderungen werden in `TASK-077` zu sauberen Ablehnungen (2026-12-18)
 - References: Spec STORY-019_spec.md; `TASK-074`, `TASK-075`, `TASK-076`, `TASK-077`, `TASK-078`; verwandt `TASK-024`, `TASK-042`
 
-State confirmed after entry 2026-12-18 — TASK-077 umgesetzt (Branch, nicht gemergt) (f2861175d369)
+State confirmed after entry 2026-12-18 — TASK-077 abgeschlossen (d34fe41e17bb)
 
 ## 2026-12-18 — Log-Analyse und Logging-Konzept
 
@@ -180,3 +180,17 @@ State confirmed after entry 2026-12-18 — TASK-077 umgesetzt (Branch, nicht gem
 ### Open
 
 - Keine Läufe gegen echte Modelle oder PostgreSQL; Bestätigung und Merge durch den Owner.
+
+## 2026-12-18 — TASK-077 abgeschlossen
+
+### Discussed
+
+- Prüfung des Branches `claude/task-077-domain-codes`: Merge mit `main` ohne Konflikt, 1330 Tests grün. Typen von Quelle und Ziel stehen nur bei Ablehnungen durch neue Beziehungen; die Initial-Extraktion loggt bei Domänen-Ablehnung weiter nur den Grund (möglicher Folgepunkt).
+
+### Decided
+
+- Owner bestätigt `TASK-077`; auf `main` gemergt und archiviert. Nächster Schritt `TASK-076`.
+
+### Open
+
+- Ob die Initial-Extraktion bei Domänen-Ablehnung ebenfalls Code und Item loggen soll.

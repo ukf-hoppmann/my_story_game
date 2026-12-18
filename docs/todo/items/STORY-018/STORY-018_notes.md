@@ -2,8 +2,8 @@
 
 ## State
 
-- Goal/Status: Story angelegt, Specs geschrieben; die offenen Punkte vom 2026-12-17 sind entschieden und in Specs und Tasks eingearbeitet; Umsetzung wartet auf das Go des Owners.
-- Next step: Owner prüft Zuschnitt, Specs und die offenen Punkte; danach Umsetzung in der Reihenfolge der Story-Spec (A, B, D, C, E, F, G).
+- Goal/Status: `TASK-064` bis `TASK-070` sind umgesetzt und bestätigt (2026-12-18); offen sind `TASK-071` und `TASK-072`.
+- Next step: `TASK-071` und `TASK-072` nach Go des Owners; Live-Test in `TASK-041`.
 - Open: Keine.
 - Decided:
   - Nur der Admin legt Bildmodell und LoRAs fest; Spieler wählen nichts (2026-12-17)
@@ -23,7 +23,7 @@
   - Negativ-Prompts liegen in der Admin-Einstellung und wirken nur bei Modellen mit Standard-Guidance über 0 (2026-12-17)
 - References: Spec STORY-018_spec.md; Tasks TASK-064, TASK-065, TASK-066, TASK-067, TASK-068, TASK-069, TASK-070, TASK-071, TASK-072; verwandt: STORY-012, TASK-040, TASK-041, STORY-013; Code image_refiner (cloud/lora.py, generator/server.py, src/refiner/modules/models/loras.py)
 
-State confirmed after entry 2026-12-17 — Entscheidungen des Owners zu den offenen Punkten (37a42e7ee255)
+State confirmed after entry 2026-12-18 — Backlog-Abgleich (50ff8d4e3443)
 
 ## 2026-12-17 — Themenplan
 
@@ -165,6 +165,22 @@ State confirmed after entry 2026-12-17 — Entscheidungen des Owners zu den offe
 - `TASK-041` anpassen (Owner): Kriterien auf Katalogimport, Einstellung, LoRA, Stile, Anweisungen und Fehlerfall; Abhängigkeiten bleiben unverändert, er läuft nach der Umsetzung der Story.
 - Option (b): Direktiven dürfen leer sein, beide neuen Direktiven starten mit leerem Text (Owner). Folge: ohne Eintrag des Admins gibt es keine Einschränkung für Bilder; die Story-Direktiven lassen sich im UI ebenfalls leeren (abschalten).
 - Negativ-Prompts nur für Modelle mit Standard-Guidance über 0 senden (Owner); Speichern bleibt unabhängig davon; UI deaktiviert das Feld bei Guidance 0.
+
+### Open
+
+- Keine.
+
+## 2026-12-18 — Backlog-Abgleich
+
+### Discussed
+
+- `TASK-064` bis `TASK-070` waren umgesetzt, standen aber auf `Open`: Der Branch kannte die Items nicht und lief unter den Platzhaltern `NEW-bild-umbau` und `NEW-bild-steuerung` (Tagesbericht 2026-12-17).
+- Backend-Tests laufen grün (1157 bestanden, 111 Postgres-Tests übersprungen); Frontend-Tests wurden hier nicht neu ausgeführt (Tagesbericht: 273 grün).
+
+### Decided
+
+- Der Owner bestätigt `TASK-064` bis `TASK-070` als `Completed`; sie sind archiviert.
+- Offen bleiben `TASK-071` und `TASK-072`; der Live-Test gegen Modal steht in `TASK-041`.
 
 ### Open
 

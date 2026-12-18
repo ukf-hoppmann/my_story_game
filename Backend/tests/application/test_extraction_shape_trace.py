@@ -108,3 +108,28 @@ def test_no_text_of_the_narration_or_candidate_reaches_the_analysis_lines() -> N
     for name in ("turn_projection", "narration_mentions", "evidence_check"):
         assert "Geheim" not in repr(step(diagnostics, name))
         assert "Maren" not in repr(step(diagnostics, name))
+
+
+def test_the_request_line_carries_the_base_revision_as_a_plain_number() -> None:
+    diagnostics = FakeDiagnosticsLog()
+    ExtractStoryTurnChanges(
+        ExtractionPromptSelectionResolver(FilePromptPackageCatalog(support.PROMPT_ROOT)),
+        support.FixedConfigurationResolver(),
+        support.RecordingExtractor(Success(TurnChangeCandidate())),
+        diagnostics,
+    ).apply(
+        ExtractStoryTurnChangesRequest(
+            support.context(), w.configuration(), NARRATION, base_revision=7
+        )
+    )
+
+    (traced,) = step(diagnostics, "extract_story_turn_changes.request")
+    assert traced["base_revision"] == 7
+    assert type(traced["base_revision"]) is int
+
+
+def test_the_request_line_leaves_the_base_revision_out_when_unknown() -> None:
+    _, diagnostics = run(TurnChangeCandidate())
+
+    (traced,) = step(diagnostics, "extract_story_turn_changes.request")
+    assert "base_revision" not in traced

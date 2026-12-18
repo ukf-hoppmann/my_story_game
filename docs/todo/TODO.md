@@ -834,49 +834,6 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
   - Summary: Textfreie Messung, worüber und wie lange das Modell denkt,
     damit die Ursache der abgebrochenen Extraktion sichtbar wird.
 
-- `TASK-085` **Szenenbild in der Lightbox echt zoomen und verschieben**
-  - Uid: dc033d67-f703-4541-b159-6f8c0d8ae72f.
-  - Type: Task.
-  - Parent: `STORY-012`.
-  - Required for parent: No.
-  - Status: Awaiting confirmation.
-  - Created: 2026-12-18.
-  - Priority: Normal.
-  - Dependencies: None.
-  - Goal: Neben dem Vergrößern lässt sich das Szenenbild in der Lightbox
-    stufenlos zoomen und verschieben, damit man Details genau ansehen kann.
-  - Completion criteria: 1. Mausrad und Pinch zoomen auf den Zeiger bzw. die
-    Finger (1× bis 8×), Ziehen verschiebt das Bild und bleibt im Bildrand.
-    2. Es gibt Buttons Vergrößern, Verkleinern und Zurücksetzen, die Tasten
-    `+`, `-`, `0` und einen Doppelklick (1× und 2,5×). 3. Ein Zieh-Vorgang
-    schließt die Lightbox nicht. 4. Die Zoom-Rechnung ist als reine Funktion
-    getestet.
-  - Summary: Echter Zoom mit Verschieben in der Bild-Lightbox, ohne neue
-    Bibliothek.
-
-- `TASK-086` **Szenenbild als Chat-Hintergrund mit Deckkraft-Schieber**
-  - Uid: 9172a41c-0f4b-49d3-b344-f80da8094964.
-  - Type: Task.
-  - Parent: `STORY-012`.
-  - Required for parent: No.
-  - Status: Awaiting confirmation.
-  - Created: 2026-12-18.
-  - Priority: Normal.
-  - Dependencies: None.
-  - Goal: In der Chat-Ansicht legt ein Schalter in der Kopfzeile das jeweils
-    passende Szenenbild als Hintergrund hinter den Chat; ein Schieber regelt,
-    wie stark Blasen, Text und Boxen das Bild überdecken.
-  - Completion criteria: 1. Das Icon neben dem Ansichts-Umschalter schaltet
-    den Hintergrund an und aus; es zeigt das Bild, das im Fluss gilt (wie
-    beim Fließtext, beim Scrollen wechselnd, am Ende das neueste). 2. Der
-    Schieber erscheint nur bei aktivem Hintergrund, regelt die Deckkraft von
-    „weg“ bis „voll sichtbar“; der Standardwert ist das Maximum (heutiges
-    Aussehen). 3. Der Zustand wird nicht gespeichert und ist nach Neuladen
-    oder Seitenwechsel zurückgesetzt. 4. Tests decken Schalter, Schieber und
-    Bildwahl ab.
-  - Summary: Chat-Hintergrund aus dem Szenenbild, an- und ausschaltbar, mit
-    Deckkraft-Schieber für die Chat-Elemente.
-
 - `STORY-020` **Extraktionsvarianten mit einem Vergleichs-Tool messen**
   - Uid: 6cb8cca1-c548-422d-a14a-13d2b98b6227.
   - Type: Story.
@@ -910,7 +867,7 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
   - Type: Task.
   - Parent: `STORY-020`.
   - Required for parent: Yes.
-  - Status: In progress.
+  - Status: Awaiting confirmation.
   - Created: 2026-12-18.
   - Priority: Important.
   - Dependencies: None.
@@ -932,7 +889,7 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
   - Type: Task.
   - Parent: `STORY-020`.
   - Required for parent: Yes.
-  - Status: Open.
+  - Status: Awaiting confirmation.
   - Created: 2026-12-18.
   - Priority: Important.
   - Dependencies: `TASK-087`.
@@ -954,7 +911,7 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
   - Type: Task.
   - Parent: `STORY-020`.
   - Required for parent: Yes.
-  - Status: Open.
+  - Status: Awaiting confirmation.
   - Created: 2026-12-18.
   - Priority: Important.
   - Dependencies: `TASK-088`.

@@ -904,3 +904,63 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
     Task angelegt.
   - Summary: Vergleichs-Tool für Extraktionsvarianten auf gleicher Eingabe,
     damit die Entscheidung für eine schnellere Extraktion auf Zahlen beruht.
+
+- `NEW-bench-grundgeruest` **Vergleichs-Tool: Basisrevision im Log, Laden, V0, Benchmarks und Report**
+  - Type: Task.
+  - Parent: `STORY-020`.
+  - Required for parent: Yes.
+  - Status: In progress.
+  - Created: 2026-12-18.
+  - Priority: Important.
+  - Dependencies: None.
+  - Goal: Schritt 1 der Spec von `STORY-020`: Die Analysedatei trägt die
+    Basisrevision eines Zugs; das Tool `tools/extraction_bench` lädt
+    gespeicherte Züge (Inhaltsdatei und Welt aus der Datenbank), spielt
+    Variante V0 nach, schreibt textfreie Benchmarks und eine getrennte
+    Inhaltsdatei und erzeugt einen Report.
+  - Completion criteria: 1. `base_revision` steht textfrei in der
+    Analysedatei, mit Test.
+    2. `list`, `run --variants V0` und `report` funktionieren mit Test-Doppeln
+    für Modell und Snapshot-Leser.
+    3. Ein Wächtertest zeigt, dass die Benchmark-Datei keinen Text enthält.
+    4. Doku des Tools beschreibt Aufruf und Felder.
+  - Summary: Grundgerüst des Vergleichs-Tools mit der heutigen Variante V0.
+
+- `NEW-bench-v1-v2` **Vergleichs-Tool: Varianten V1 (umgedreht) und V2 (zugeschnitten)**
+  - Type: Task.
+  - Parent: `STORY-020`.
+  - Required for parent: Yes.
+  - Status: Open.
+  - Created: 2026-12-18.
+  - Priority: Important.
+  - Dependencies: `NEW-bench-grundgeruest`.
+  - Goal: Schritt 2 der Spec von `STORY-020`: Variante V1 (erst Ereignisse
+    aus der Erzählung, dann Handles, dann Antwort) und V2 (V1 mit
+    zugeschnittenem Weltausschnitt per Namenserkennung plus Namensliste)
+    im Tool, mit Benchmarks wie V0.
+  - Completion criteria: 1. V1 und V2 laufen über `run --variants`.
+    2. Der Zuschnitt von V2 ist mit einer Test-Welt getestet (welche
+    Einträge voll, welche nur als Namensliste).
+    3. Benchmarks melden für V2, ob die Referenz Handles außerhalb des
+    Ausschnitts nennt.
+    4. Die Prompt-Texte stehen in der Doku des Tools.
+  - Summary: Umgedrehte Aufgabe und zugeschnittener Weltausschnitt als
+    Vergleichsvarianten.
+
+- `NEW-bench-v3` **Vergleichs-Tool: Variante V3 (zweistufig mit Register)**
+  - Type: Task.
+  - Parent: `STORY-020`.
+  - Required for parent: Yes.
+  - Status: Open.
+  - Created: 2026-12-18.
+  - Priority: Important.
+  - Dependencies: `NEW-bench-v1-v2`.
+  - Goal: Schritt 3 der Spec von `STORY-020`: Variante V3 mit Schritt 1
+    (Register, Ereignisse mit Handles), Nachschlagen ohne Modell und
+    Schritt 2 (Änderungen), Benchmarks je Teilaufruf und gesamt.
+  - Completion criteria: 1. V3 läuft über `run --variants V3` mit zwei
+    Modellaufrufen je Lauf.
+    2. Register und Nachschlagen sind mit einer Test-Welt getestet.
+    3. Benchmarks zeigen beide Teilaufrufe und die Summe.
+    4. Die Prompt-Texte stehen in der Doku des Tools.
+  - Summary: Das Nachschlagewerk des Owners als Vergleichsvariante.

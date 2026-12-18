@@ -3,7 +3,7 @@
 ## State
 
 - Goal/Status: Sammelstelle für Befunde zur Zug-Extraktion; Planung noch nicht begonnen. (2026-12-18)
-- Next step: Mit dem Owner entscheiden, ob zuerst Weltausschnitt zuschneiden und Aufgabe umdrehen geplant wird. (2026-12-18)
+- Next step: Varianten mit dem Vergleichs-Tool (`NEW-extraktion-vergleich`) messen, dann entscheiden. (2026-12-18)
 - Open:
   - Woran hängt das lange Denken: Regeln, Bezüge, Belege oder Schleifen? (2026-12-18)
   - Wie stark würde ein auf Erwähntes zugeschnittener Weltausschnitt schrumpfen, und würde etwas Benötigtes fehlen? (2026-12-18)
@@ -12,9 +12,9 @@
   - Der Denkmodus bleibt an; ohne Denken werden die Texte abgehackt. (2026-12-18)
   - Mehr Kontext in LM Studio ist keine Lösung, sondern eine Krücke. (2026-12-18)
   - Der Eintrag ist nur Sammelstelle, keine Umsetzung. (2026-12-18)
-- References: STORY-019, TASK-055, TASK-026, TASK-078, TASK-081
+- References: NEW-extraktion-vergleich, STORY-019, TASK-055, TASK-026, TASK-078, TASK-081
 
-State confirmed after entry 2026-12-18 — Befunde aus `llm.reasoning_shape` (TASK-084), Läufe ab 17 Uhr (52e0e0a6d66c)
+State confirmed after entry 2026-12-18 — Überlegungen zu Lösungsansätzen (d06afa5a3ef7)
 
 ## 2026-12-18 — Befunde aus dem Debug-Log (Lauf `71c6af0b…`)
 
@@ -61,3 +61,17 @@ State confirmed after entry 2026-12-18 — Befunde aus `llm.reasoning_shape` (TA
 - Hauptkosten: der volle Weltausschnitt (8 Entitäten, 8 Beziehungen, bis 20 Fakten), den das Modell vollständig gegen die Erzählung prüft. Zuschneiden auf Erwähntes plus direkte Nachbarn sollte das Denken stark verkürzen.
 - Aufgabe umdrehen: zuerst aus der Erzählung die Änderungen sammeln, dann nur diese den Handles zuordnen, statt jede Weltzeile einzeln zu prüfen.
 - Belege sind nicht die Hauptlast, aber ein häufiges Thema; Vergleich weiter offen.
+
+## 2026-12-18 — Überlegungen zu Lösungsansätzen
+
+### Discussed
+
+- **Weltausschnitt zuschneiden (ohne LLM):** Die vorhandene Namenserkennung `ResolveMentionedEntities` (Label und Aliase als ganze Wörter, deutsche Endungen, ohne Artikel, rät nicht) findet, was die Erzählung nennt. Vorschlag für den Ausschnitt: Spielerfigur, aktueller Ort, alle genannten Einträge, deren direkte Beziehungen samt Ziel, Fakten nur zu diesen; die übrigen Einträge nur als kurze Namensliste (Handle, Name). Grenzen: Pronomen (meist harmlos), Umschreibungen ohne Alias („der Alte“), Gruppen, Gegenstände mit anderem Namen. Geschätzt 8–12 statt 27–36 Einträge.
+- **Aufgabe umdrehen:** Heute „prüfe den Text gegen die Welt“, das Modell arbeitet die Weltliste ab (27 Handles je 4–8×, über 150× „hmm“). Umgedreht: erst Ereignisse aus der Erzählung sammeln, dann nur diese Handles zuordnen, dann antworten. Aufwand hängt dann vom Text ab (3–10 Ereignisse), nicht von der wachsenden Welt. Kann ein reiner Prompt sein; optional ein Ereignis-Feld im Schema.
+- **Nachschlagewerk (Idee des Owners):** zweistufig. Schritt 1: Modell bekommt Erzählung und ein Register (je Eintrag Handle, Name, Aliase), zerlegt die Story in Ereignisse und nennt die betroffenen Handles; löst so auch Umschreibungen. Nachschlagen ohne Modell: volle Einträge nur für diese Handles plus Treffer der Namenserkennung, Spielerfigur und Ort. Schritt 2: Änderungen aus Ereignissen und den wenigen vollen Einträgen. Echtes Tool-Calling mit Rückfragen des Modells eher nicht (lokal langsamer und unzuverlässiger).
+- **Umschaltbar im Spiel:** Architektur `prompt-profile` Regel 4 erlaubt für die Extraktion nur `extraction.combined`. Ein Umschalter braucht eine Regeländerung mit Freigabe des Owners; erst nach dem Vergleich.
+- **Vergleich:** Im Spiel nicht fair (jeder Versuch hat neuen Story-Text). Deshalb ein eigenständiges Vergleichs-Tool, das gespeicherte Züge mit allen Varianten nachspielt.
+
+### Decided
+
+- Erst vergleichen, dann entscheiden; Vergleichs-Tool als eigene Story (2026-12-18).

@@ -755,3 +755,23 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
     3. `docs/techdocs/operations/logging.md` ist aktualisiert.
   - Summary: Ein Bericht zeigt auf einen Blick, wie viele Züge scheitern und
     woran.
+
+- `NEW-weltwissen-ueberarbeiten` **Weltwissen überarbeiten: Wünsche sammeln und Verbesserung planen**
+  - Type: Task.
+  - Parent: `EPIC-002`.
+  - Required for parent: No.
+  - Status: Open.
+  - Priority: Prospective.
+  - Dependencies: None.
+  - Goal: Sammelstelle für Wünsche, Beobachtungen und Probleme rund um den
+    WorldState (Weltwissen), bis die Planung der Überarbeitung beginnt. Aus
+    der Sammlung entstehen später eine Planung und konkrete Stories oder
+    Tasks; dieser Eintrag setzt selbst nichts um.
+  - Completion criteria: 1. Die gesammelten Wünsche sind gesichtet und
+    gruppiert.
+    2. Die Planung der Überarbeitung ist mit dem Owner abgestimmt.
+    3. Aus der Planung sind Stories oder Tasks angelegt (oder der Eintrag
+    ist einer Story zugeordnet), und dieser Eintrag ist abgelöst.
+  - Summary: Hier werden Wünsche für den WorldState gesammelt, zum Beispiel
+    dass altes Anfangswissen im Spiel liegen bleibt, obwohl es nicht mehr
+    relevant ist. Geplant und umgesetzt wird erst danach.

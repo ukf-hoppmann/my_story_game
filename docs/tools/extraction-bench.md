@@ -59,7 +59,13 @@ python -m tools.extraction_bench report [--format markdown] [-o report.md]
   Vergleichsbasis), `--max-tokens` überschreibt das Limit des Spiels,
   `--timeout SEKUNDEN` nur für die Messung die Wartezeit je Modellaufruf aus
   `llm.toml` (z. B. `--timeout 1800` für lange Denkphasen; das Spiel bleibt
-  unberührt). Modell,
+  unberührt). `--reasoning none|low|medium|high` sendet bei jedem Modellaufruf
+  `reasoning_effort` (bei LM Studio getestet: `none` schaltet das Denken ab);
+  `--reasoning-events` (V3 Schritt 1) und `--reasoning-extraction` (Zuordnung:
+  V0–V2 und V3 Schritt 2) gehen `--reasoning` vor. Ohne Angabe wird nichts
+  gesendet, also wie im Spiel. Die Einstellung ist Teil der Messung wie das
+  Limit (eigene Läufe, Bericht z. B. `V2 denken=none`, V3 `denken=none/low`).
+  Modell,
   Temperatur und Limit kommen wie im Spiel aus den gespeicherten
   Modelleinstellungen (Datenbank) und `llm.toml`; Prompts aus dem Prompt-Katalog
   der Datenbank. Bereits gemessene Läufe (Zug, Variante, Wiederholung, Limit)
@@ -299,14 +305,15 @@ Felder von `bench.jsonl`:
 | `bench_id`, `session`, `timestamp` | Lauf-ID (Verknüpfung zur Inhaltsdatei), Aufruf von `run`, Zeit |
 | `run_id`, `input_id`, `source_content_id` | der Zug (und der Eintrag in der Inhaltsdatei des Spiels) |
 | `variant`, `repeat`, `limit_override` | Variante, Wiederholung, Wert von `--max-tokens` (`null` = wie im Spiel) |
+| `reasoning_override` | Denk-Einstellung aus `--reasoning…` (`null` = wie im Spiel; V3 mit verschiedenen Schritten `events/zuordnung`, z. B. `none/low`, `spiel` = ohne Angabe) |
 | `generation` | `provider`, `model`, `temperature`, `max_tokens` (wirksam) |
 | `turn` | `narration_chars`, `base_revision`, `base_revision_estimated`, `world_matches_log`, `game_reference` (Zug im Spiel festgeschrieben) |
 | `excerpt` | `entities`, `links`, `facts` (voll im Ausschnitt), `name_list` (nur als Name; V2, V3), `truncated`, `name_hits` (Namenstreffer in der Erzählung) |
 | `two_step` | nur V3: `events`, `new_events`, `handles` (genannt), `unknown_handles`, `register_entries` |
-| `calls` | je Modellaufruf (V3: `events`, `extraction`): `step`, `duration_s`, `prompt_tokens`, `completion_tokens`, `reasoning_tokens`, `finish_reason`, `error_kind`, `http_status`, `reasoning` (Messung wie `llm.reasoning_shape`) |
+| `calls` | je Modellaufruf (V3: `events`, `extraction`): `step`, `duration_s`, `prompt_tokens`, `completion_tokens`, `reasoning_tokens`, `finish_reason`, `error_kind`, `http_status`, `reasoning` (Messung wie `llm.reasoning_shape`), `reasoning_effort` (gesendeter Wert oder `null`) |
 | `duration_s` | Summe der Aufrufe (Denk-Token: Summe über `calls`) |
 | `result` | `valid`, `error`, `changes_by_area`, `evidence` (`items`, `with_evidence`, `found`), `approved`, `rejection` (Code der Freigabe-Prüfung) |
-| `agreement` | `with_v0`, `with_game` (je `same`, `only_variant`, `only_reference`), `reference_outside_excerpt` (Referenz-Änderungen mit Handles, die die Variante nicht voll sah; bei V2/V3 zählen Namenslisten-Einträge dazu) |
+| `agreement` | `with_v0` (gegen V0 **ohne** Denk-Einstellung, also mit Denken wie im Spiel; gleiches Limit bevorzugt, sonst ein V0 mit anderem Limit; auch V0 mit Denk-Einstellung wird so verglichen), `with_game` (je `same`, `only_variant`, `only_reference`), `reference_outside_excerpt` (Referenz-Änderungen mit Handles, die die Variante nicht voll sah; bei V2/V3 zählen Namenslisten-Einträge dazu) |
 | `changes` | die Änderungen als Tupel `[Bereich, Art, [Handles], neu]` |
 
 Beispielzeile (synthetisch, gekürzt):

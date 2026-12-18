@@ -47,6 +47,56 @@ from story_game.infrastructure.llm.openai_compatible.reasoning_shape import meas
 from story_game.utils.logging.router import LogRouter
 
 
+REASONING_LEVELS = ("none", "low", "medium", "high")
+"""Werte für ``reasoning_effort`` (OpenAI-kompatibel; LM Studio, Groq, Gemini)."""
+
+
+@dataclass(frozen=True, slots=True)
+class ReasoningChoice:
+    """Denk-Einstellung nur für die Messung: allgemein und je V3-Schritt.
+
+    ``None`` heißt: kein ``reasoning_effort`` senden, also wie im Spiel.
+    """
+
+    default: str | None = None
+    events: str | None = None
+    extraction: str | None = None
+
+    def for_step(self, step: str) -> str | None:
+        specific = {"events": self.events, "extraction": self.extraction}.get(step)
+        return specific or self.default
+
+    def label(self, *, two_step: bool) -> str | None:
+        """Kurzname für Messschlüssel und Bericht; ``None`` ohne Einstellung."""
+
+        extraction = self.for_step("extraction")
+        if not two_step:
+            return extraction
+        events = self.for_step("events")
+        if events is None and extraction is None:
+            return None
+        if events == extraction:
+            return events
+        return f"{events or 'spiel'}/{extraction or 'spiel'}"
+
+
+class ReasoningClient(httpx.Client):
+    """HTTP-Client, der bei gesetztem ``effort`` ``reasoning_effort`` in JSON-Anfragen einfügt.
+
+    So bleibt der Modell-Client des Spiels unverändert; nur die Messung schaltet.
+    """
+
+    def __init__(self, *args: Any, **kwargs: Any) -> None:
+        super().__init__(*args, **kwargs)
+        self.effort: str | None = None
+
+    def build_request(self, method: str, url: Any, **kwargs: Any) -> httpx.Request:
+        body = kwargs.get("json")
+        if self.effort is not None and isinstance(body, dict):
+            kwargs["json"] = {**body, "reasoning_effort": self.effort}
+        return super().build_request(method, url, **kwargs)
+
+
 @dataclass(slots=True)
 class CallRecord:
     """Zahlen eines Modellaufrufs (textfrei) und seine Texte (nur für die Inhaltsdatei)."""
@@ -60,6 +110,7 @@ class CallRecord:
     error_kind: str | None = None
     http_status: int | None = None
     reasoning: dict[str, Any] | None = None
+    reasoning_effort: str | None = None
     # Nur Inhaltsdatei:
     prompt: dict[str, Any] = field(default_factory=dict)
     answer: str | None = None
@@ -77,6 +128,7 @@ class CallRecord:
             "error_kind": self.error_kind,
             "http_status": self.http_status,
             "reasoning": self.reasoning,
+            "reasoning_effort": self.reasoning_effort,
         }
 
     def texts(self) -> dict[str, Any]:
@@ -122,9 +174,18 @@ def _int(value: object) -> int | None:
 class ModelRunner:
     """Führt ChatRequests aus und sammelt je Aufruf einen ``CallRecord``."""
 
-    def __init__(self, clients: dict[str, OpenAiCompatibleClient], recorder: ResponseRecorder) -> None:
+    def __init__(
+        self,
+        clients: dict[str, OpenAiCompatibleClient],
+        recorder: ResponseRecorder,
+        *,
+        reasoning: ReasoningChoice | None = None,
+        http: ReasoningClient | None = None,
+    ) -> None:
         self._clients = clients
         self._recorder = recorder
+        self._reasoning = reasoning or ReasoningChoice()
+        self._http = http
         self.records: list[CallRecord] = []
 
     def take(self) -> list[CallRecord]:
@@ -135,6 +196,7 @@ class ModelRunner:
         self, request: ChatRequest, provider_id: str, step: str, prompt: dict[str, Any]
     ) -> tuple[ChatResponse | None, TransportError | None, CallRecord]:
         record = CallRecord(step, 0.0, prompt=prompt)
+        record.reasoning_effort = self._reasoning.for_step(step)
         self.records.append(record)
         client = self._clients.get(provider_id)
         if client is None:
@@ -145,12 +207,17 @@ class ModelRunner:
         started = time.perf_counter()
         response: ChatResponse | None = None
         failure: TransportError | None = None
+        if self._http is not None:
+            self._http.effort = record.reasoning_effort
         try:
             response = client.complete(request)
         except TransportError as error:
             failure = error
             record.error_kind = error.kind.value
             record.error_message = error.message
+        finally:
+            if self._http is not None:
+                self._http.effort = None
         record.duration_s = time.perf_counter() - started
         self._fill_from_document(record, request)
         if response is not None:
@@ -242,7 +309,11 @@ class LimitedResolver(GenerationConfigurationResolver):
 
 
 def build_runner(
-    llm_config: Path, *, lmstudio_url: str | None = None, timeout_seconds: float | None = None
+    llm_config: Path,
+    *,
+    lmstudio_url: str | None = None,
+    timeout_seconds: float | None = None,
+    reasoning: ReasoningChoice | None = None,
 ) -> tuple[ModelRunner, ResponseRecorder]:
     """Clients für alle Provider aus ``llm.toml`` (wie die Komposition des Spiels).
 
@@ -250,7 +321,7 @@ def build_runner(
     """
 
     recorder = ResponseRecorder()
-    http_client = httpx.Client(event_hooks={"response": [recorder.hook]})
+    http_client = ReasoningClient(event_hooks={"response": [recorder.hook]})
 
     def configuration() -> Any:
         return TomlLlmConfigurationLoader().load(llm_config)
@@ -277,4 +348,4 @@ def build_runner(
         name: OpenAiCompatibleClient(factory, http_client=http_client)
         for name, factory in (("lmstudio", lmstudio), ("groq", groq), ("gemini", gemini))
     }
-    return ModelRunner(clients, recorder), recorder
+    return ModelRunner(clients, recorder, reasoning=reasoning, http=http_client), recorder

@@ -35,7 +35,12 @@ def _share(part: int, total: int) -> str:
 
 def variant_label(line: dict[str, Any]) -> str:
     limit = line.get("limit_override")
-    return f"{line['variant']}" + (f" @{limit}" if isinstance(limit, int) else "")
+    reasoning = line.get("reasoning_override")
+    return (
+        f"{line['variant']}"
+        + (f" @{limit}" if isinstance(limit, int) else "")
+        + (f" denken={reasoning}" if isinstance(reasoning, str) else "")
+    )
 
 
 def _table(header: Row, rows: list[Row], fmt: str) -> list[str]:

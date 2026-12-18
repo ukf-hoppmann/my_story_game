@@ -11,6 +11,7 @@ from pathlib import Path
 from typing import Any
 
 from .bench import run_bench
+from .model import REASONING_LEVELS, ReasoningChoice
 from .report import render
 from .turns import load_turns, select_turns
 from .variants import Services, variants_from
@@ -67,6 +68,15 @@ def build_parser() -> argparse.ArgumentParser:
     run.add_argument("--llm-config", type=Path, default=DEFAULT_LLM_CONFIG)
     run.add_argument("--app-config", type=Path, default=DEFAULT_APP_CONFIG)
     run.add_argument("--lmstudio-url", help="Basis-URL von LM Studio statt der aus llm.toml")
+    for flag, what in (
+        ("--reasoning", "alle Modellaufrufe"),
+        ("--reasoning-events", "V3 Schritt 1 (Ereignisse); vor --reasoning"),
+        ("--reasoning-extraction", "die Zuordnung (V0–V2, V3 Schritt 2); vor --reasoning"),
+    ):
+        run.add_argument(
+            flag, choices=REASONING_LEVELS,
+            help=f"Denken für {what}: sendet reasoning_effort (ohne Angabe: wie im Spiel)",
+        )
     run.add_argument(
         "--timeout", type=float, help="Wartezeit je Modellaufruf in Sekunden statt der aus llm.toml (z. B. 1800)"
     )
@@ -76,6 +86,11 @@ def build_parser() -> argparse.ArgumentParser:
     report.add_argument("--format", choices=("text", "markdown"), default="text")
     report.add_argument("-o", "--output", type=Path, help="Ausgabe in Datei statt auf den Bildschirm")
     return parser
+
+
+def reasoning_of(args: argparse.Namespace) -> ReasoningChoice | None:
+    choice = ReasoningChoice(args.reasoning, args.reasoning_events, args.reasoning_extraction)
+    return None if choice == ReasoningChoice() else choice
 
 
 def content_path_for(bench: Path) -> Path:
@@ -131,7 +146,7 @@ def command_run(args: argparse.Namespace, deps: Dependencies, out: Any) -> int:
     try:
         written = run_bench(
             turns, variants,
-            repeat=args.repeat, limit=args.max_tokens, world=world,
+            repeat=args.repeat, limit=args.max_tokens, reasoning=reasoning_of(args), world=world,
             services_for=lambda: services, generation_of=lambda: generation,
             bench_path=args.bench, content_path=content_path_for(args.bench),
             summary_segments=deps.summary_segments(args), out=out,
@@ -181,7 +196,10 @@ def real_dependencies() -> Dependencies:
             PostgresModelSettingsStore(source.connections),
             TomlModelSettingsSource(args.llm_config),
         )
-        runner, _ = build_runner(args.llm_config, lmstudio_url=args.lmstudio_url, timeout_seconds=args.timeout)
+        runner, _ = build_runner(
+            args.llm_config, lmstudio_url=args.lmstudio_url, timeout_seconds=args.timeout,
+            reasoning=reasoning_of(args),
+        )
         return Services(source.prompt_catalog(), LimitedResolver(resolver, args.max_tokens), runner)
 
     def generation(services: Services) -> dict[str, Any]:

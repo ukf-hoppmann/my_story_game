@@ -35,6 +35,7 @@ from story_game.application.story_turn_context_models import SelectionBudget
 from story_game.domain import StableId
 
 from . import changes
+from .model import ReasoningChoice
 from .turns import StoredTurn, read_lines
 from .variants import (
     CaptureDiagnostics,
@@ -45,7 +46,10 @@ from .variants import (
 )
 from .world import WorldSource
 
-Key = tuple[str, str, int, int | None]
+Key = tuple[str, str, int, int | None, str | None]
+"""Zug-Versuch, Variante, Wiederholung, Token-Limit, Denk-Einstellung."""
+
+TWO_STEP_VARIANTS = frozenset({"V3"})
 """(Inhalts-ID des Zugs, Variante, Wiederholung, Limit-Option)"""
 
 
@@ -120,7 +124,12 @@ def key_of(line: dict[str, Any]) -> Key | None:
     content, variant, repeat = line.get("source_content_id"), line.get("variant"), line.get("repeat")
     if isinstance(content, str) and isinstance(variant, str) and isinstance(repeat, int):
         limit = line.get("limit_override")
-        return content, variant, repeat, limit if isinstance(limit, int) else None
+        reasoning = line.get("reasoning_override")
+        return (
+            content, variant, repeat,
+            limit if isinstance(limit, int) else None,
+            reasoning if isinstance(reasoning, str) else None,
+        )
     return None
 
 
@@ -128,13 +137,41 @@ def done_keys(path: Path) -> set[Key]:
     return {key for line in read_results(path) if (key := key_of(line)) is not None}
 
 
-def prior_v0(path: Path) -> dict[tuple[str, int, int | None], tuple[changes.ChangeTuple, ...]]:
+V0Key = tuple[str, int, int | None]
+"""Zug-Versuch, Wiederholung, Token-Limit eines V0-Laufs mit vollem Denken."""
+
+
+def prior_v0(path: Path) -> dict[V0Key, tuple[changes.ChangeTuple, ...]]:
+    """Gültige V0-Läufe ohne Denk-Einstellung: die Vergleichsbasis aller anderen Läufe."""
+
     found = {}
     for line in read_results(path):
         key = key_of(line)
-        if key is not None and key[1] == "V0" and (line.get("result") or {}).get("valid"):
+        if (
+            key is not None and key[1] == "V0" and key[4] is None
+            and (line.get("result") or {}).get("valid")
+        ):
             found[(key[0], key[2], key[3])] = changes.from_json(line.get("changes"))
     return found
+
+
+def v0_basis(
+    known: dict[V0Key, tuple[changes.ChangeTuple, ...]], content: str, repeat: int, limit: int | None
+) -> tuple[changes.ChangeTuple, ...] | None:
+    """V0 mit vollem Denken: gleiches Limit bevorzugt, sonst eines mit anderem Limit."""
+
+    if (content, repeat, limit) in known:
+        return known[(content, repeat, limit)]
+    for (other, number, _), tuples in known.items():
+        if other == content and number == repeat:
+            return tuples
+    return None
+
+
+def reasoning_label(reasoning: ReasoningChoice | None, variant: Variant) -> str | None:
+    if reasoning is None:
+        return None
+    return reasoning.label(two_step=variant.id in TWO_STEP_VARIANTS)
 
 
 def rejection_of(capture: CaptureDiagnostics, kind: str) -> str:
@@ -171,6 +208,7 @@ def build_line(
     variant: Variant,
     repeat: int,
     limit: int | None,
+    reasoning: str | None = None,
     generation: dict[str, Any],
     outcome: VariantOutcome,
     v0: tuple[changes.ChangeTuple, ...] | None,
@@ -189,7 +227,7 @@ def build_line(
     if candidate is not None and prepared.reference is not None:
         with_game = changes.compare(tuples, prepared.reference).as_json()
     with_v0 = None
-    if candidate is not None and v0 is not None and variant.id != "V0":
+    if candidate is not None and v0 is not None and (variant.id != "V0" or reasoning is not None):
         with_v0 = changes.compare(tuples, v0).as_json()
     outside = None
     if prepared.reference is not None and outcome.visible_handles:
@@ -208,6 +246,7 @@ def build_line(
         "variant": variant.id,
         "repeat": repeat,
         "limit_override": limit,
+        "reasoning_override": reasoning,
         "generation": generation,
         "turn": {
             "narration_chars": len(turn.narration),
@@ -297,6 +336,7 @@ def run_bench(
     *,
     repeat: int,
     limit: int | None,
+    reasoning: ReasoningChoice | None = None,
     world: WorldSource,
     services_for: Callable[[], Services],
     generation_of: Callable[[], dict[str, Any]],
@@ -319,7 +359,8 @@ def run_bench(
             (number, variant)
             for number in range(1, repeat + 1)
             for variant in ordered
-            if (turn.content_id, variant.id, number, limit) not in done
+            if (turn.content_id, variant.id, number, limit, reasoning_label(reasoning, variant))
+            not in done
         ]
         label = f"{turn.run_id[:8]}/{turn.input_id[:8]}"
         if not missing:
@@ -337,17 +378,19 @@ def run_bench(
             print(f"  {prepared.reference_note}", file=out)
         for number, variant in missing:
             outcome = variant.run(prepared.input, services)
-            v0 = earlier_v0.get((turn.content_id, number, limit))
+            setting = reasoning_label(reasoning, variant)
+            v0 = v0_basis(earlier_v0, turn.content_id, number, limit)
             bench_id = uuid.uuid4().hex
             line = build_line(
                 session=session, bench_id=bench_id, prepared=prepared, variant=variant,
-                repeat=number, limit=limit, generation=generation_of(), outcome=outcome, v0=v0,
+                repeat=number, limit=limit, reasoning=setting, generation=generation_of(),
+                outcome=outcome, v0=v0,
             )
             append_json(content_path, build_content(bench_id, outcome, prepared))
             append_json(bench_path, line)
             written += 1
             print("  " + summary(line), file=out)
-            if variant.id == "V0" and line["result"]["valid"]:
+            if variant.id == "V0" and setting is None and line["result"]["valid"]:
                 earlier_v0[(turn.content_id, number, limit)] = changes.from_json(line["changes"])
     return written
 

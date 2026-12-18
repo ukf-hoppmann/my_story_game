@@ -3,7 +3,7 @@
 ## State
 
 - Goal/Status: `TASK-074` abgeschlossen und auf `main`; `TASK-075` abgeschlossen (Owner bestätigt, Merge nach `main`); `TASK-076` bis `TASK-078` offen (2026-12-18)
-- Next step: `TASK-076` (2026-12-18)
+- Next step: `TASK-077` in einer Sonnet-Sitzung umsetzen, danach `TASK-076` (2026-12-18)
 - Open:
   - `TASK-075` ist nicht gegen echte Modelle oder PostgreSQL gelaufen (2026-12-18)
 - Decided:
@@ -16,9 +16,10 @@
   - Modell-Refs (auch Namen) stehen weder im prod-Log noch in der Analysedatei, dort nur ihre Form; der Wert nur in der Inhaltsdatei (`TASK-075`) (2026-12-18)
   - Profil hängt am Logmodus, nicht am Level; structlog entfällt im eigenen Code; Infrastruktur meldet über denselben `LogRouter` wie die Application (2026-12-18)
   - Der Logger-Baukasten liegt in `utils/logging` (Architekturregel 11, vom Owner freigegeben); der Port-Adapter bleibt Infrastruktur (2026-12-18)
+  - Reihenfolge `TASK-077` vor `TASK-076`; Domänenfehler beim Zusammenbau der Änderungen werden in `TASK-077` zu sauberen Ablehnungen (2026-12-18)
 - References: Spec STORY-019_spec.md; `TASK-074`, `TASK-075`, `TASK-076`, `TASK-077`, `TASK-078`; verwandt `TASK-024`, `TASK-042`
 
-State confirmed after entry 2026-12-18 — TASK-075 bestätigt und gemergt (b40c7c0bf438)
+State confirmed after entry 2026-12-18 — Pläne für TASK-077 und TASK-076 freigegeben (600c2274ba9a)
 
 ## 2026-12-18 — Log-Analyse und Logging-Konzept
 
@@ -143,3 +144,21 @@ State confirmed after entry 2026-12-18 — TASK-075 bestätigt und gemergt (b40c
 ### Open
 
 - Keine neuen Punkte.
+
+## 2026-12-18 — Pläne für TASK-077 und TASK-076 freigegeben
+
+### Discussed
+
+- Beim Planen gefunden: Domänenfehler beim Zusammenbau einer Änderung (z. B. Beziehung auf sich selbst, unerlaubte Menge) fängt die Freigabe nicht ab; der Zug scheitert mit einer unerwarteten Ausnahme statt mit einer Ablehnung.
+- `TASK-077`: Codes und betroffene ID aus der Domäne, Behebung des Fehlers, Zuordnung zum Vorschlags-Item; die Felder sind textfrei und stehen deshalb auch im Betriebslog.
+- `TASK-076`: `llm.request_shape`/`llm.response_shape` im Client, Prompt-Herkunft und Abschnittslängen in der Application, Struktur der Weltprojektion, jedes Vorschlags-Item, abgeleitete Prüfungen (Namenstreffer, Duplikat, Beleg in Narration, erwähnte Handles).
+
+### Decided
+
+- Owner gibt beide Pläne frei; Umsetzung nacheinander in Sonnet-Sitzungen, erst `TASK-077`, dann `TASK-076` (beide ändern die Freigabe).
+- Der gefundene Fehler wird in `TASK-077` behoben.
+- Namensvergleich ohne Groß-/Kleinschreibung und Randleerzeichen; Belegprüfung mit vereinheitlichten Leerzeichen, ohne Groß-/Kleinschreibung; Token-Schätzung Zeichen/4; Hashes 12 Hex-Zeichen nur über ganze Nachrichten bzw. Abschnitte.
+
+### Open
+
+- Keine.

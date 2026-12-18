@@ -2,8 +2,8 @@
 
 ## State
 
-- Goal/Status: `TASK-074`, `TASK-075`, `TASK-077` abgeschlossen und auf `main`; `TASK-076` und `TASK-078` offen (2026-12-18)
-- Next step: `TASK-076` in einer Sonnet-Sitzung umsetzen (2026-12-18)
+- Goal/Status: `TASK-074` bis `TASK-077` abgeschlossen und auf `main`; `TASK-078` offen (2026-12-18)
+- Next step: `TASK-078` planen; parallel `NEW-neue-figuren-akteure` (Befund aus `TASK-076`) (2026-12-18)
 - Open:
   - `TASK-075` ist nicht gegen echte Modelle oder PostgreSQL gelaufen (2026-12-18)
   - Initial-Extraktion loggt bei Domänen-Ablehnung weiter nur `reason`, ohne `code`/Item; bei Bedarf Folgearbeit (2026-12-18)
@@ -20,7 +20,7 @@
   - Reihenfolge `TASK-077` vor `TASK-076`; Domänenfehler beim Zusammenbau der Änderungen werden in `TASK-077` zu sauberen Ablehnungen (2026-12-18)
 - References: Spec STORY-019_spec.md; `TASK-074`, `TASK-075`, `TASK-076`, `TASK-077`, `TASK-078`; verwandt `TASK-024`, `TASK-042`
 
-State confirmed after entry 2026-12-18 — TASK-077 abgeschlossen (d34fe41e17bb)
+State confirmed after entry 2026-12-18 — TASK-076 abgeschlossen, Befund Akteursrolle (eafe72d88f16)
 
 ## 2026-12-18 — Log-Analyse und Logging-Konzept
 
@@ -211,3 +211,19 @@ State confirmed after entry 2026-12-18 — TASK-077 abgeschlossen (d34fe41e17bb)
 ### Open
 
 - Kein Lauf gegen echte Modelle; Bestätigung und Merge durch den Owner. `TASK-078` baut darauf auf.
+
+## 2026-12-18 — TASK-076 abgeschlossen, Befund Akteursrolle
+
+### Discussed
+
+- Prüfung des Branches `claude/task-076-analysis-log`: keine Texte über `Ident` in der Analysedatei (nur Handles, Bereichs- und Feldnamen), Merge ohne Konflikt, 1358 Tests grün; Release `v0.3.4`.
+- Befund aus der Umsetzung, im Code bestätigt: Die Freigabe legt neue Entitäten aus der Zug-Extraktion ohne Akteursprofil an (`CreateEntity` ohne `actor`). Neue Figuren können daher nichts besitzen und niemanden kennen; `possesses_source_not_actor` und `knows_requires_actors` verwerfen dann den ganzen Zug. Wahrscheinlich die Hauptursache der häufigsten Ablehnungen im Log vom 2026-12-17.
+
+### Decided
+
+- Owner bestätigt `TASK-076`; archiviert.
+- Owner stimmt einer eigenen Task für den Befund zu: `NEW-neue-figuren-akteure` unter `EPIC-002` (nicht unter dieser Story, weil es um Verhalten geht, nicht um Logging).
+
+### Open
+
+- Keine neuen.

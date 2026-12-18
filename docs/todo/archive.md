@@ -2030,3 +2030,28 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
     behoben: Domänenfehler beim Zusammenbau einer Änderung (z. B.
     Beziehung auf sich selbst) führen zu einer Ablehnung statt zu einer
     Ausnahme.
+
+- `TASK-076` **Prompt, Antwort und Vorschlag strukturell protokollieren**
+  - Uid: 5c70267b-c7e9-4bc4-8657-98bcf07132cf.
+  - Type: Task.
+  - Parent: `STORY-019`.
+  - Required for parent: Yes.
+  - Status: Completed.
+  - Created: 2026-12-18.
+  - Priority: Important.
+  - Dependencies: `TASK-075`.
+  - Goal: Die Analysedatei zeigt den technischen Aufbau jedes Prompts, den
+    Struktur-Fingerabdruck jeder Antwort und jedes Item eines
+    Extraktionsvorschlags mit Ref-Formen, Typen und abgeleiteten Prüfungen.
+  - Completion criteria: 1. Prompt: Paket-ID/-Version, Direktiven-IDs,
+    Schema, Optionen, Abschnittslängen und -Hashes, Projektion als Handles
+    mit Typen und Link-Tripeln (Test).
+    2. Antwort: Fingerabdruck auch bei Erfolg (Test).
+    3. Vorschlag: je Item Bereich, Index, Art, Ref-Formen, aufgelöste Typen,
+    neu/bestehend (Test).
+    4. Abgeleitete Prüfungen: Ref passt auf Name/Alias eines Handles,
+    neue Entität dupliziert einen Namen, Beleg steht wörtlich in der
+    Narration (Test).
+  - Summary: Das Analyse-Log zeigt, was das Modell technisch vorgeschlagen
+    hat und wo es typischerweise danebenliegt, ohne Story-Text.
+  - Resolution: Bestätigt vom Projekt-Owner am 2026-12-18.

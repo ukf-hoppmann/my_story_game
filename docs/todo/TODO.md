@@ -665,30 +665,6 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
     schreibt der Debug-Modus ein ausführliches, aber textfreies
     Analyse-Log plus eine getrennte Datei mit Prompts und Antworten.
 
-- `TASK-076` **Prompt, Antwort und Vorschlag strukturell protokollieren**
-  - Uid: 5c70267b-c7e9-4bc4-8657-98bcf07132cf.
-  - Type: Task.
-  - Parent: `STORY-019`.
-  - Required for parent: Yes.
-  - Status: Awaiting confirmation.
-  - Created: 2026-12-18.
-  - Priority: Important.
-  - Dependencies: `TASK-075`.
-  - Goal: Die Analysedatei zeigt den technischen Aufbau jedes Prompts, den
-    Struktur-Fingerabdruck jeder Antwort und jedes Item eines
-    Extraktionsvorschlags mit Ref-Formen, Typen und abgeleiteten Prüfungen.
-  - Completion criteria: 1. Prompt: Paket-ID/-Version, Direktiven-IDs,
-    Schema, Optionen, Abschnittslängen und -Hashes, Projektion als Handles
-    mit Typen und Link-Tripeln (Test).
-    2. Antwort: Fingerabdruck auch bei Erfolg (Test).
-    3. Vorschlag: je Item Bereich, Index, Art, Ref-Formen, aufgelöste Typen,
-    neu/bestehend (Test).
-    4. Abgeleitete Prüfungen: Ref passt auf Name/Alias eines Handles,
-    neue Entität dupliziert einen Namen, Beleg steht wörtlich in der
-    Narration (Test).
-  - Summary: Das Analyse-Log zeigt, was das Modell technisch vorgeschlagen
-    hat und wo es typischerweise danebenliegt, ohne Story-Text.
-
 - `TASK-078` **Ablauf je Zug loggen und Auswertung erweitern**
   - Uid: e757c08c-d86e-44e3-adcf-a8cc2e0c3ff1.
   - Type: Task.
@@ -751,3 +727,27 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
     4. Die Änderungen sind getestet und in den Techdocs beschrieben.
   - Summary: Sammel-Task für Mängel am Story-Prompt; erster Befund ist, dass
     die Spielerfigur im Prompt nicht benannt wird und Sichtbarkeit fehlt.
+
+- `NEW-neue-figuren-akteure` **Neue Figuren aus der Zug-Extraktion als Akteure anlegen**
+  - Type: Task.
+  - Parent: `EPIC-002`.
+  - Required for parent: No.
+  - Status: Open.
+  - Created: 2026-12-18.
+  - Priority: Important.
+  - Dependencies: None.
+  - Goal: Figuren, Kreaturen und Fraktionen, die ein Zug neu einführt,
+    bekommen wie beim Spielstart die neutrale Akteursrolle. Heute legt die
+    Freigabe sie ohne Akteursprofil an; Besitz (`possesses`) und Bekanntschaft
+    (`knows`) mit ihnen werden deshalb immer abgelehnt und verwerfen den
+    ganzen Zug.
+  - Completion criteria: 1. Ein Testzug mit einer neuen Figur, die einen
+    Gegenstand besitzt und eine bekannte Figur kennt, wird angenommen.
+    2. Neue Entitäten anderer Typen (Ort, Gegenstand) bleiben ohne
+    Akteursrolle.
+    3. Bestehende Spielstände mit solchen Figuren sind geprüft und bei Bedarf
+    nachgezogen (Migration oder bewusste Entscheidung, dokumentiert).
+    4. Das Verhalten ist in `llm-integration.md` bzw. der Doku festgehalten.
+  - Summary: Im Spiel neu auftauchende Figuren können heute nichts besitzen
+    und niemanden kennen; das ist wohl die Hauptursache der häufigsten
+    Ablehnungen.

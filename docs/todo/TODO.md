@@ -727,8 +727,9 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
     `[user_prompt]` an sie.
     3. Der Story-Prompt trennt Wissen der Spielerfigur von verborgenem Wissen.
     4. Die Änderungen sind getestet und in den Techdocs beschrieben.
-  - Summary: Sammel-Task für Mängel am Story-Prompt; erster Befund ist, dass
-    die Spielerfigur im Prompt nicht benannt wird und Sichtbarkeit fehlt.
+  - Summary: Sammel-Task für Mängel am Story-Prompt; Befunde: Die
+    Spielerfigur wird im Prompt nicht benannt, Sichtbarkeit fehlt, und die
+    Story wird mit der Zeit konfus und schreibt unsinnige Sätze.
 
 - `TASK-081` **Neue Figuren aus der Zug-Extraktion als Akteure anlegen**
   - Uid: 947efac5-8496-4587-9571-84d5580c74b4.

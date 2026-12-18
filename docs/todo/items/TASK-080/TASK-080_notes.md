@@ -2,17 +2,19 @@
 
 ## State
 
-- Goal/Status: Sammelbecken für Mängel am Story-Prompt; erste Analyse (Weltwissen) erfasst, noch nichts umgesetzt (2026-12-18).
-- Next step: Mit dem Owner entscheiden, welche Punkte zuerst umgesetzt werden; Vorschlag Punkte 1–3 (2026-12-18).
+- Goal/Status: Sammelbecken für Mängel am Story-Prompt; Analyse Weltwissen und Befund „Story wird mit der Zeit konfus“ erfasst, noch nichts umgesetzt (2026-12-18).
+- Next step: Mit dem Owner entscheiden, welche Punkte zuerst umgesetzt werden (Vorschlag Punkte 1–3); für das Konfus-Werden zuerst an einem echten Lauf messen (Prompt-Größe und Fehler je Zug) (2026-12-18).
 - Open:
   - Welche Punkte zuerst umgesetzt werden (2026-12-18)
   - Wie die Welt-Prämisse (Punkt 4) gespeichert wird; berührt `GameConfiguration`, Persistenz und Architektur (2026-12-18)
+  - Was das Konfus-Werden verursacht (Hypothesen A–E im Eintrag vom 2026-12-18, Konfus-Werden) und welche Gegenmaßnahme zuerst (2026-12-18)
   - Verhältnis zu `TASK-018` (verdecktes Wissen kennzeichnen) und `TASK-049` (Wissen/Sichtbarkeit befüllen): Punkt 2 überschneidet sich (2026-12-18)
 - Decided:
   - Dieses Item sammelt weitere Auffälligkeiten am Story-Prompt (2026-12-18)
 - References: TASK-018, TASK-049; Code `application/generate_story.py`, `application/story_prompt_sections.py`, `application/select_always_included.py`, `application/apply_selection_budget.py`, `infrastructure/llm/openai_compatible/story_generation_wire.py`, `Backend/prompts/story.base/1.toml`
 
-State confirmed after entry 2026-12-18 — Analyse: Welches Wissen geht in den Story-Prompt (6cb887fbdef6)
+State confirmed after entry 2026-12-18 — Story wird mit der Zeit konfus (d237e8e5dbaf)
+
 
 ## 2026-12-18 — Analyse: Welches Wissen geht in den Story-Prompt
 
@@ -45,3 +47,39 @@ Vorschlag (noch nicht umgesetzt): (1) Block `[player_character]` mit Name, Besch
 - Welche Punkte zuerst umgesetzt werden.
 - Wie die Welt-Prämisse gespeichert wird.
 - Abgrenzung zu `TASK-018` und `TASK-049`.
+
+## 2026-12-18 — Story wird mit der Zeit konfus
+
+### Discussed
+
+Beobachtung des Owners: Die Story fängt gut an, wird aber mit der Zeit immer konfuser, und das Modell schreibt Sätze, die wenig Sinn ergeben. Beispiel: „Miriam dreht sich um, sammelt ihr Haar mit dem Nacken im Handgelenk und hält die Arme einen Moment zu hoch — wartend, ob er eingreift. Hinter der Flurtür war es still.“ („mit dem Nacken im Handgelenk“ ist körperlich unsinnig.) Vermutung des Owners: Der Prompt wird mit der Zeit zu voll.
+
+Hypothesen aus dem Code (noch nicht an einem echten Lauf gemessen):
+
+- A. Eigene Fehler werden zum Vorbild: `[story_state]` enthält die letzten 2 Züge im Wortlaut. Ein schiefes Bild steht dann im nächsten Prompt und wird nachgeahmt oder überboten; dazu kommen die Zusammenfassungen, die solche Sätze festschreiben können.
+- B. Der Weltausschnitt wächst und wird unruhig: Die Extraktion legt Zug für Zug Entitäten, Fakten und Beziehungen an. Das Limit (15 Entitäten, 20 Fakten, 10 Ziele) kappt in Listenreihenfolge, nicht nach Relevanz; ältere oder unwichtige Fakten verdrängen dann aktuelle, und Fakten werden nicht veraltet entfernt (siehe `TASK-079`: altes Anfangswissen bleibt liegen).
+- C. Zusammenfassungen verlieren Genauigkeit: Pro Zug gehen nur 3 Segmente und 2 Züge ein; Details der Zeit dazwischen (wer steht wo, was trägt wer, wer weiß was) sind nur über Fakten rekonstruierbar. Nach vielen Zügen widersprechen sich Zusammenfassung, Fakten und letzte Züge.
+- D. Körper- und Raumzustand fehlt: Haltung, Position im Raum und Gegenstände in der Hand stehen nicht im Weltzustand. Das Modell muss sie aus Prosa erraten und baut dabei unmögliche Gesten.
+- E. Der Prompt ist im Verhältnis zur Aufgabe sehr lang und nach Blöcken statt nach Wichtigkeit geordnet; Anweisungen im System-Prompt (Absätze, wörtliche Rede, 3–4 Vorschläge, Agency, Genre-Variation) konkurrieren mit viel Kontext. Modellseitig laufen Erzählungen mit `temperature = 0.5` (`Backend/configs/llm.toml`); das gewählte Modell und seine Größe sind für die Qualität entscheidend, aber hier nicht erfasst.
+
+Ideen, was man tun kann (alle ungeprüft, nach Aufwand sortiert):
+
+1. Messen statt raten: Pro Zug Prompt-Größe (Zeichen/Tokens je Block) und Anzahl Entitäten, Fakten, Ziele protokollieren (Anschluss an die Logzeilen aus `STORY-019`/`TASK-078`) und an einem langen Lauf sehen, ab welchem Zug die Qualität kippt.
+2. Qualitätsanweisung im Task-Text: Körperlich und räumlich nachvollziehbare Bilder verlangen, keine Verrenkungen, bildhafte Vergleiche sparsam; „was die Figur gerade körperlich tut“ vor dem Schreiben kurz prüfen lassen.
+3. Letzte Züge verschlanken: Statt 2 Züge Volltext nur den letzten Zug im Wortlaut und davor eine knappe Zusammenfassung; oder die Länge der mitgegebenen Prosa deckeln. Das verringert die Nachahmung von Fehlern (A).
+4. Rangfolge beim Kürzen: Fakten und Ziele nach Relevanz ordnen (Bezug zur Szene, Alter, Wichtigkeit) statt in Listenreihenfolge zu kappen (B); veraltete Fakten abbauen (Anschluss an `TASK-079`).
+5. Prompt umsortieren und straffen: Zuerst Aufgabe, Spielerfigur und Szene, dann aktuelle Eingabe; Hintergrund und Geschichte danach. Die Spielerfigur ausdrücklich benennen (Punkt 1 oben), damit weniger geraten wird.
+6. Körper- und Raumzustand aufnehmen: Aktueller Aufenthaltsort ist da; Haltung, Position zueinander und gehaltene Gegenstände fehlen. Als Fakt oder Zustand je Figur in der Extraktion mitführen (D).
+7. Zusammenfassung verbessern: Zusammenfassungen sollen Zustand festhalten (wer, wo, mit wem, was offen), nicht Stimmung; regelmäßig aus Fakten gegenprüfen (C).
+8. Zweiter Durchgang: Ein kurzer Prüf- oder Überarbeitungsschritt, der unsinnige Sätze erkennt; teuer (zweiter Modellaufruf), daher erst, wenn 1–7 nicht reichen.
+9. Anderes oder größeres Modell für den Story-Text und niedrigere Temperatur ausprobieren; beides ist Konfiguration (`llm.toml`) und braucht keine Codeänderung.
+
+### Decided
+
+- Der Befund wird in diesem Sammel-Task geführt; es ist noch nichts entschieden, welche Maßnahme zuerst kommt.
+
+### Open
+
+- Welche Hypothese trifft zu: erst messen (Idee 1) oder direkt Idee 2/3 probieren?
+- Welches Modell und welche Prompt-Größe lagen bei der beobachteten Story vor?
+- Ob Idee 6 (Körper- und Raumzustand) ein eigener Task wird, weil sie die Extraktion und den WorldState berührt.

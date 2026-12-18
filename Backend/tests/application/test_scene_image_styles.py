@@ -117,7 +117,7 @@ def test_tags_make_one_call_with_a_word_limit_and_cut_the_result() -> None:
     assert store.saved_prompts[job.record.image_id][0] == "fancyhat, cat, a b c d e"
 
 
-def test_tags_with_refine_reuse_the_prompt_without_trigger_words() -> None:
+def test_tags_with_refine_reuse_the_prompt_with_the_trigger_words() -> None:
     setting = replace(
         TAG_SETTING, refine_enabled=True, refine_model_key="refiner.modal", refine_negative_prompt="ugly"
     )
@@ -126,9 +126,9 @@ def test_tags_with_refine_reuse_the_prompt_without_trigger_words() -> None:
     _, compactor, renderer = run(job, store)
 
     assert compactor.call is None
-    assert renderer.request.refinement.prompt == "a b c d e"
+    assert renderer.request.refinement.prompt == "fancyhat, cat, a b c d e"
     assert renderer.request.refinement.negative_prompt == "ugly"
-    assert store.saved_prompts[job.record.image_id][1] == "a b c d e"
+    assert store.saved_prompts[job.record.image_id][1] == "fancyhat, cat, a b c d e"
 
 
 def test_the_render_request_carries_loras_and_the_negative_prompt() -> None:

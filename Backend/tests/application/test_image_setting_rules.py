@@ -95,3 +95,17 @@ def test_problems_name_the_offending_entry() -> None:
     (problem,) = problems(loras=(SelectedLora("zzz.safetensors", 1.0),))
 
     assert "zzz.safetensors" in problem.message
+
+
+def test_a_model_without_a_lora_kind_takes_the_loras_the_catalog_assigns_to_it() -> None:
+    assigned = (*LORAS, ImageLoraEntry("plain.safetensors", "P", "any", 1.0, ("plain.modal",)))
+
+    result = validate_image_generation_setting(
+        ImageGenerationSetting(
+            model_key="plain.modal", loras=(SelectedLora("plain.safetensors", 1.0),)
+        ),
+        MODELS,
+        assigned,
+    )
+
+    assert result == ()

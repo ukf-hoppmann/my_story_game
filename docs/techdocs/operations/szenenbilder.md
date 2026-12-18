@@ -67,8 +67,7 @@ Prompts, ruft `RenderImage` und speichert das Ergebnis. Fehler landen am Bild.
    an das LLM, das den Bildprompt schreibt.
 4. **Prompt-Stil:** Modelle mit Stil `tags` (SDXL) bekommen eine Stichwortliste mit Wortgrenze, Modelle
    mit `sentences` (Qwen u. a.) ausführliche Sätze. Mit Verfeinerung entsteht bei `tags` kein zweiter
-   LLM-Aufruf; bei `sentences` kürzt ein zweiter Aufruf. Trigger-Wörter der LoRAs stehen nur im Prompt der
-   ersten Stufe.
+   LLM-Aufruf; bei `sentences` kürzt ein zweiter Aufruf. Trigger-Wörter der LoRAs stehen in beiden Stufen (Hauptprompt und Verfeinerungsprompt).
 5. **Rückfall:** Ohne gespeicherte Einstellung gelten die Werte aus `[scene_image]` in `app.toml`. Passt eine
    gespeicherte Einstellung nach einem neuen Import nicht mehr zum Katalog, wird die Anfrage abgelehnt;
    der Admin korrigiert die Einstellung.

@@ -191,7 +191,9 @@ class ComposeImagePrompt:
             if isinstance(result, Failure):
                 return result
             compact = result.data
-        trigger_words = (word for lora in record.loras for word in lora.trigger_words)
+        trigger_words = tuple(word for lora in record.loras for word in lora.trigger_words)
+        if compact is not None:
+            compact = apply_trigger_words(compact, style, trigger_words)
         return Success(
             ComposedImagePrompts(apply_trigger_words(detailed, style, trigger_words), compact)
         )

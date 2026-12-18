@@ -37,14 +37,13 @@ function formatDateTime(iso: string): string {
   });
 }
 
-/** Same rule as the backend: a LoRA fits when its kind is the model's LoRA kind
- *  and the model is on the LoRA's list. */
+/** Same rule as the backend: a LoRA fits when the model is on its list and, if the
+ *  model names a LoRA kind, the kinds match. */
 function isCompatible(lora: ImageCatalogLora, model: ImageCatalogModel | undefined): boolean {
   return (
     model !== undefined &&
-    model.lora_kind !== null &&
-    lora.kind === model.lora_kind &&
-    lora.model_keys.includes(model.key)
+    lora.model_keys.includes(model.key) &&
+    (model.lora_kind === null || lora.kind === model.lora_kind)
   );
 }
 

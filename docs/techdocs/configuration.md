@@ -86,7 +86,7 @@ mindestens einem importierten Modell gehören; alles andere wird mit Grund über
 
 - `[template."<schlüssel>"]`: `name`, `adapter_name`, `prompt_style` (`style.sdxl` = Begriffslisten,
   `style.qwen-image`/`style.z-image-turbo` = Sätze), `defaults` (`steps`, `guidance`),
-  `capabilities`, `lora_kind` (fehlt oder `none`: keine LoRAs).
+  `capabilities`, `lora_kind` (optional: nennt das Modell eine Art, passen nur LoRAs dieser Art; fehlt sie oder ist `none`, kann jedes Modell LoRAs bekommen, sobald sie ihm in `models` des LoRAs zugeordnet sind).
 - `[lora."<datei>.safetensors"]`: `label`, `kind`, `strength`, optional `min_strength`/`max_strength`
   (−2 bis 2), `trigger_words`, `sensitive`, `models`, `description`, `assistant_notes`, `group`.
 - Unbekannte Felder und Tabellen sind erlaubt; ein wiederholter Import ist sicher, Einträge,

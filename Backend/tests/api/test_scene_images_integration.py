@@ -361,9 +361,9 @@ def test_a_tag_model_with_refine_uses_one_prompt_call_and_the_catalog_refine_mod
     assert loaded["refine"] is True and loaded["refine_strength"] == 0.4
     assert len(chat_calls()) == 1  # the tags prompt doubles as the refine prompt
     first, second = generate_calls()
-    assert first["prompt"] == "ink, A warm tavern, fire."  # trigger words only on the first stage
+    assert first["prompt"] == "ink, A warm tavern, fire."  # trigger words in both stages
     assert first["negative_prompt"] == "blurry"
-    assert second["prompt"] == "A warm tavern, fire."
+    assert second["prompt"] == "ink, A warm tavern, fire."  # the refine prompt carries them too
     assert second["refine_model"] == "tag-model"
     assert second["negative_prompt"] == "smudged"
 

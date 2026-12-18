@@ -147,11 +147,12 @@ def _refine_problems(
 
 
 def _compatible(lora: ImageLoraEntry, model: ImageModelEntry) -> bool:
-    return (
-        model.lora_kind is not None
-        and lora.kind == model.lora_kind
-        and model.key in lora.model_keys
-    )
+    """A LoRA fits when the catalog lists the model for it; a model that names a
+    ``lora_kind`` additionally needs the same kind. Any model can take LoRAs once
+    the catalog assigns them."""
+    if model.key not in lora.model_keys:
+        return False
+    return model.lora_kind is None or lora.kind == model.lora_kind
 
 
 def _blank_to_none(value: str | None) -> str | None:

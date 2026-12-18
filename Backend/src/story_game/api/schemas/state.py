@@ -57,3 +57,5 @@ class GameDocument(APIModel):
     game_state: GameStateModel
     open_input: PlayerInputSummaryModel | None = None
     """The run's latest ``pending`` or ``failed`` input, if any."""
+    continuation_options: list[str] = Field(default_factory=list)
+    """Suggested next moves after the latest turn: presentation data, not game state."""

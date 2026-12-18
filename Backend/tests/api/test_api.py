@@ -38,6 +38,7 @@ from story_game.application.approve_story_turn_changes import ApproveStoryTurnCh
 from story_game.application.diagnostics import NullDiagnosticsLog
 from story_game.application.execute_story_turn import ExecuteStoryTurn
 from story_game.application.interrupt_pending_turns import InterruptPendingTurns
+from story_game.application.load_continuation_options import LoadContinuationOptions
 from story_game.application.load_player_input import LoadOpenPlayerInput, LoadPlayerInput
 from story_game.application.submit_story_turn import SubmitStoryTurn
 from story_game.application.diagnostics_reporting import ReportFrontendError
@@ -113,12 +114,23 @@ class MemoryGameStore:
         self.runs: dict[StableId, GameRun] = {}
         self.states: dict[StableId, dict[StateRevision, GameState]] = {}
         self.inputs = InMemoryPlayerInputStore()
+        self.options: dict[StableId, tuple[str, ...]] = {}
 
-    def create(self, run: GameRun, state: GameState) -> None:
+    def create(
+        self,
+        run: GameRun,
+        state: GameState,
+        continuation_options: tuple[str, ...] = (),
+    ) -> None:
         if run.id in self.runs:
             raise GameStateConflictError("exists")
         self.runs[run.id] = run
         self.states[run.id] = {state.revision: state}
+        self.options[run.id] = continuation_options
+
+    def load_continuation_options(self, run_id: StableId) -> tuple[str, ...]:
+        self.load_run(run_id)
+        return self.options.get(run_id, ())
 
     def load_run(self, run_id: StableId) -> GameRun:
         try:
@@ -155,6 +167,7 @@ class MemoryGameStore:
         self.runs[request.run_id] = replace(
             run, current_revision=updated.revision, updated_at=request.turn.completed_at
         )
+        self.options[request.run_id] = request.continuation_options
         return updated
 
     def rewind(self, request) -> GameState:
@@ -178,6 +191,7 @@ class MemoryGameStore:
         rewound = current.rewound_to(self.states[run.id][target_turn.based_on_revision])
         self.states[run.id][rewound.revision] = rewound
         self.runs[run.id] = replace(run, current_revision=rewound.revision)
+        self.options[run.id] = ()
         for item in list(self.inputs.inputs.values()):
             if item.run_id == run.id and (
                 item.status is PlayerInputStatus.FAILED or item.turn_id in later
@@ -267,7 +281,9 @@ def build_dependencies(
         inputs=store.inputs,
         world_tracking=FixedWorldTrackingPolicy(True),
     )
-    start_playthrough = StartPlaythrough(LoadGame(store, store), CreateGameRun(store, validator))
+    start_playthrough = StartPlaythrough(
+        LoadGame(store, store), CreateGameRun(store, validator), store
+    )
     turns = TurnOperations(
         submit=SubmitStoryTurn(store, store.inputs),
         replay=ReplayStoryInput(
@@ -276,6 +292,7 @@ def build_dependencies(
         runner=BackgroundTurnRunner(ExecuteStoryTurn(play_turn, store.inputs)),
         load_input=LoadPlayerInput(store, store.inputs),
         load_open_input=LoadOpenPlayerInput(store, store.inputs),
+        load_continuation_options=LoadContinuationOptions(store, store),
         interrupt_pending=InterruptPendingTurns(store.inputs),
     )
     return ApiDependencies(
@@ -468,7 +485,7 @@ def test_api_loads_a_seeded_complete_state_document(
     loaded = client.get(f"/api/v1/runs/{uuid_text('run-1')}")
 
     assert loaded.status_code == 200
-    assert loaded.json() == {**document, "open_input": None}
+    assert loaded.json() == {**document, "open_input": None, "continuation_options": []}
 
 
 def test_api_rejects_a_non_uuid_run_path(client: TestClient) -> None:
@@ -658,6 +675,56 @@ def test_api_persists_the_opening_narration_through_confirm_reload_and_fork(
         f"/api/v1/runs/{draft['game_run']['id']}/playthroughs"
     ).json()
     assert active["game_state"]["story"]["initialization"] == expected
+
+
+def test_api_keeps_the_opening_options_through_confirm_playthrough_and_reload(
+    client: TestClient,
+) -> None:
+    proposal = client.post(
+        "/api/v1/runs/proposals",
+        json={
+            "initial_prompt": "Ein Licht brennt, wo keines brennen sollte.",
+            "control_mode": "director",
+            "controllable_characters": [],
+        },
+    ).json()
+    options = proposal["continuation"]["options"]
+    assert options
+
+    draft = client.post(
+        "/api/v1/runs",
+        json={
+            "proposal_id": proposal["proposal_id"],
+            "run_name": "Der Leuchtturm von Talmoor",
+            "character_decisions": [],
+            "item_decisions": [],
+        },
+    ).json()
+    active = client.post(f"/api/v1/runs/{draft['game_run']['id']}/playthroughs").json()
+
+    assert client.get(f"/api/v1/runs/{draft['game_run']['id']}").json()[
+        "continuation_options"
+    ] == options
+    assert client.get(f"/api/v1/runs/{active['game_run']['id']}").json()[
+        "continuation_options"
+    ] == options
+
+
+def test_api_replaces_the_options_after_a_turn_and_a_replay(
+    client: TestClient,
+) -> None:
+    run_id = active_run_id(client)
+    first = play_turn_and_wait(client, run_id, "Ich öffne die Tür.")
+    turn_options = first["result"]["continuation"]["options"]
+    assert turn_options
+    assert client.get(f"/api/v1/runs/{run_id}").json()["continuation_options"] == turn_options
+
+    replay(client, run_id, first["input_id"])
+    wait_for_input(client, run_id, first["input_id"])
+
+    reloaded = client.get(f"/api/v1/runs/{run_id}").json()
+    # The re-run turn stored its own, fresh set.
+    assert reloaded["continuation_options"] == turn_options
 
 
 def test_api_rejects_a_playthrough_from_a_non_draft_source(client: TestClient) -> None:

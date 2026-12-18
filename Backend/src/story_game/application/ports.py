@@ -41,11 +41,26 @@ class GameStateConsistencyError(GameStateStoreError):
 
 
 class GameRunCreator(Protocol):
-    def create(self, run: GameRun, state: GameState) -> None: ...
+    def create(
+        self,
+        run: GameRun,
+        state: GameState,
+        continuation_options: tuple[str, ...] = (),
+    ) -> None:
+        """Persist the run; ``continuation_options`` are the opening's suggested
+        next moves, stored beside the state (not canonical)."""
+        ...
 
 
 class GameRunReader(Protocol):
     def load_run(self, run_id: StableId) -> GameRun: ...
+
+
+class ContinuationOptionsReader(Protocol):
+    def load_continuation_options(self, run_id: StableId) -> tuple[str, ...]:
+        """The run's latest suggested next moves (empty when it has none).
+        ``GameStateNotFoundError`` for an unknown run."""
+        ...
 
 
 class GameStateReader(Protocol):

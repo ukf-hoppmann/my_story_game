@@ -142,7 +142,9 @@ class ConfirmGameRunProposal:
         except (DomainError, ValueError) as error:
             return Failure(StateRejected(str(error)))
 
-        created = self._game_run_creator.apply(CreateGameRunRequest(run, state))
+        created = self._game_run_creator.apply(
+            CreateGameRunRequest(run, state, cached.continuation_options)
+        )
         if not isinstance(created, Failure):
             self._proposal_store.delete(request.proposal_id)
         self._diagnostics.trace(

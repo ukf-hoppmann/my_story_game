@@ -41,6 +41,8 @@ class CommitCompletedTurnRequest:
     narration: str
     new_summary_segment: StorySummarySegment | None
     completed_at: datetime
+    continuation_options: tuple[str, ...] = ()
+    """Stored beside the turn as the run's latest suggestions (not canonical)."""
 
 
 class CommitCompletedTurn:
@@ -78,6 +80,7 @@ class CommitCompletedTurn:
                     turn,
                     request.new_summary_segment,
                     request.input_id,
+                    request.continuation_options,
                 )
             )
         except (GameStateStoreError, DomainError) as error:

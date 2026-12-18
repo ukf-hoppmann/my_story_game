@@ -15,6 +15,7 @@ from story_game.application import (
 from story_game.application.diagnostics_reporting import ReportFrontendError
 from story_game.application.game_state import GameStateOperations, PromptProfileValidator
 from story_game.application.interrupt_pending_turns import InterruptPendingTurns
+from story_game.application.load_continuation_options import LoadContinuationOptions
 from story_game.application.load_player_input import LoadOpenPlayerInput, LoadPlayerInput
 from story_game.application.llm import PromptPackageCatalog
 from story_game.application.model_settings import ModelSettingsOperations
@@ -41,6 +42,7 @@ class TurnOperations:
     runner: BackgroundTurnRunner
     load_input: LoadPlayerInput
     load_open_input: LoadOpenPlayerInput
+    load_continuation_options: LoadContinuationOptions
     interrupt_pending: InterruptPendingTurns | None = None
     """Run once at API start; ``None`` in tests that do not exercise it."""
 

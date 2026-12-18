@@ -38,6 +38,7 @@ from story_game.api.schemas.runs import (
     UpdateConfigurationRequestModel,
 )
 from story_game.api.schemas.state import GameDocument, GameStateModel
+from story_game.application.load_continuation_options import LoadContinuationOptionsRequest
 from story_game.application.load_player_input import (
     LoadOpenPlayerInputRequest,
     LoadPlayerInputRequest,
@@ -128,7 +129,14 @@ def load_run(
             LoadOpenPlayerInputRequest(StableId(run_id), initiator.issuer, initiator.subject)
         )
     )
-    return game_to_api(loaded, open_input)
+    options = unwrap(
+        dependencies.turns.load_continuation_options.apply(
+            LoadContinuationOptionsRequest(
+                StableId(run_id), initiator.issuer, initiator.subject
+            )
+        )
+    )
+    return game_to_api(loaded, open_input, options)
 
 
 @runs_router.post(

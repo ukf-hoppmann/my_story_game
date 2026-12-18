@@ -820,7 +820,7 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
   - Uid: 6c6f460f-1980-4a0d-b786-e6b92eff6c52.
   - Type: Task.
   - Parent: None.
-  - Status: In progress.
+  - Status: Awaiting confirmation.
   - Created: 2026-12-18.
   - Priority: Normal.
   - Dependencies: None.

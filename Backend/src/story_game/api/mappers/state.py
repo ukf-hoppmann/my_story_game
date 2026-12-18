@@ -87,7 +87,9 @@ def game_from_api(document: GameDocument) -> LoadedGame:
 
 
 def game_to_api(
-    game: LoadedGame, open_input: PlayerInput | None = None
+    game: LoadedGame,
+    open_input: PlayerInput | None = None,
+    continuation_options: tuple[str, ...] = (),
 ) -> GameDocument:
     run = game.run
     return GameDocument(
@@ -112,6 +114,7 @@ def game_to_api(
         ),
         game_state=game_state_to_api(game.state),
         open_input=None if open_input is None else player_input_to_api(open_input),
+        continuation_options=list(continuation_options),
     )
 
 

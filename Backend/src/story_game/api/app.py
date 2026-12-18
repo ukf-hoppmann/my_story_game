@@ -34,6 +34,7 @@ from story_game.application.interrupt_pending_turns import (
     InterruptPendingTurns,
     InterruptPendingTurnsRequest,
 )
+from story_game.application.load_continuation_options import LoadContinuationOptions
 from story_game.application.load_player_input import LoadOpenPlayerInput, LoadPlayerInput
 from story_game.application.replay_story_input import ReplayStoryInput
 from story_game.application.rewind_story_to_input import RewindStoryToInput
@@ -648,6 +649,7 @@ def _compose_turn_operations(
         runner=BackgroundTurnRunner(ExecuteStoryTurn(play, inputs, diagnostics)),
         load_input=LoadPlayerInput(store, inputs),
         load_open_input=LoadOpenPlayerInput(store, inputs),
+        load_continuation_options=LoadContinuationOptions(store, store),
         interrupt_pending=InterruptPendingTurns(inputs),
     )
 
@@ -761,6 +763,7 @@ def _compose_start_playthrough(
     return StartPlaythrough(
         LoadGame(store, store),
         CreateGameRun(store, validator),
+        store,
         diagnostics=diagnostics,
     )
 

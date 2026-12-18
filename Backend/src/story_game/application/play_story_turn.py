@@ -256,6 +256,7 @@ class PlayStoryTurn:
                 narration=narrated.data.text,
                 new_summary_segment=new_summary_segment,
                 completed_at=self._now(),
+                continuation_options=narrated.data.continuation_options,
             )
         )
         if isinstance(committed, Failure):

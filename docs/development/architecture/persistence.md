@@ -11,6 +11,7 @@ to architecture.md (rules 3, 5, 10). -->
 | Revisioned world snapshot | Postgres snapshot reader and writer | Read and write whole revisions through the store | Update a world row in place | [persistence](../interfaces/persistence.md) |
 | Append-only story text | Postgres story writer | Append a turn or a summary segment once | Rewrite earlier turns or segments | [persistence](../interfaces/persistence.md) |
 | Player inputs | Postgres player-input store behind an application port | Store an input once, change its status | Store the same input twice, keep workflow steps or model output in it | [persistence](../interfaces/persistence.md) |
+| Latest continuation options | `commit_turn`, `create` and `rewind` in the Postgres store | Hand over the set with the completed turn or the new run | Store a history, read them anywhere but the presentation layer | [persistence](../interfaces/persistence.md) |
 | Rewinding a run | `rewind` in the Postgres store | Hand over the run, its base revision and the target input | Delete or rewrite turns, segments, images or revisions | [persistence](../interfaces/persistence.md) |
 
 ## Rules
@@ -34,7 +35,12 @@ to architecture.md (rules 3, 5, 10). -->
    revision, and marks later turns, inputs, summary segments and scene images
    as archived. Reads of the current state ignore archived rows; revisions
    stay consecutive.
-4. Persistence-adapter failures MUST be translated to application-owned
+4. The run's latest continuation options MUST be written in the same
+   transaction as the turn or the new run that produced them, replaced by
+   every committed turn and emptied by a rewind. A failed turn leaves them
+   unchanged. They are not canonical: no state, revision or turn row holds
+   them.
+5. Persistence-adapter failures MUST be translated to application-owned
    failures before they reach a use case (root rule 3).
 
 ## Required on use

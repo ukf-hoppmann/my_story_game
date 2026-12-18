@@ -28,6 +28,32 @@ Prompt gehören nicht in diese Story.
 - Kurze Namen werden nicht gehasht (rückrechenbar); Hashes nur über lange
   Prompt-Abschnitte.
 
+## Aufbau (Baukasten)
+
+- **Aufruf in der App:** einheitlich über den Port `DiagnosticsLog` mit drei
+  Kanälen: `record(event)` (Betrieb), `trace(event)` (Analyse, nur
+  typisierte Events mit IDs, Zählern, Codes, Längen, Hashes) und
+  `content(kind, **texte) -> content_id` (Inhalt). Events liefern ihren Namen,
+  ihre Stufe und ihre Felder selbst; es gibt keine zentrale
+  `isinstance`-Kette.
+- **Schreiber (Leaf):** eine parametrisierte Klasse `JsonlFileSink(pfad,
+  max_bytes, backups)` auf Basis von `RotatingFileHandler`, dazu
+  `StdoutSink`. Für jede Datei wird dieselbe Klasse mit anderen Parametern
+  instanziiert, kein eigener Schreiber je Datei.
+- **Verteiler (Composite):** ordnet jedem Kanal eine Liste von Schreibern zu;
+  ein Kanal ohne Schreiber wird verworfen. Davor setzt ein Anreicherer
+  Zeitstempel, Stufe und die Korrelationsfelder aus Kontextvariablen.
+- **Profil (Composition Builder im Logmodul):** `prod` = Betrieb → stdout +
+  Betriebsdatei; `debug` = zusätzlich Analyse → Analysedatei, Inhalt →
+  Inhaltsdatei. Das Profil hängt am Logmodus, nicht am Loglevel (TASK-024);
+  das Level filtert nur innerhalb eines Kanals.
+- **Infrastruktur:** Auch der OpenAI-kompatible Client, `response_fingerprint`
+  und `wire_link` melden über den Port (Konstruktor-Injektion), nicht mehr
+  direkt über structlog. Fremd-Logs (httpx, uvicorn) laufen über die
+  Standardbibliothek in den Betriebskanal; httpx ab WARNING.
+- Im Code gibt es keine `debug_enabled`-Abfragen mehr; was geschrieben wird,
+  entscheidet allein der zusammengesteckte Graph.
+
 ## Korrelation
 
 - `run_id`, `input_id` (Hintergrund-Zug), Zugnummer und Basis-Revision in

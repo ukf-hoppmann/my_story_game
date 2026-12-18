@@ -5,16 +5,17 @@
 - Goal/Status: Story und fünf Tasks angelegt, Spec steht; noch nichts umgesetzt (2026-12-18)
 - Next step: `TASK-074` planen und nach Freigabe umsetzen (2026-12-18)
 - Open:
-  - Läuft das Backend auf dem Stand mit `llm.call` (TASK-036-Commits vom 2026-12-17)? Im gelieferten Log fehlt die Zeile (2026-12-18)
-  - Logging als Baukasten umbauen (Kanäle, Senken, Profil im Composition Root) statt `isinstance`-Kette und verstreuter Debug-Schalter; Vorschlag, Freigabe offen (2026-12-18)
+  - Profilwahl über den Logmodus statt über das Loglevel; Empfehlung, Bestätigung offen (2026-12-18)
 - Decided:
   - Erst Logging schärfen, dann Zuverlässigkeit (Freigabe, Retry, Prompt) als Folgearbeit (2026-12-18)
   - Debug-Modus schreibt zwei Dateien: Analyse ohne Text, Inhalt über `content_id` verknüpft (2026-12-18)
   - Technischer Aufbau von Prompts, Antworten und Beziehungen gehört in die Analysedatei; Details in der Spec (2026-12-18)
   - Abgeleitete Prüfungen liefern nur Ja/Nein oder Handles, keine Namen oder Namens-Hashes (2026-12-18)
+  - Logging wird Baukasten: einheitlicher Aufruf in der App, Logmodul steckt je Profil Composites zusammen, geschrieben wird über einen parametrisierten Schreiber; Umbau in `TASK-075`, Details in der Spec (2026-12-18)
+  - Das Log vom 2026-12-17 stammt von einem Backend ohne `llm.call`; Update erst am 2026-12-18 (2026-12-18)
 - References: Spec STORY-019_spec.md; `TASK-074`, `TASK-075`, `TASK-076`, `TASK-077`, `TASK-078`; verwandt `TASK-024`, `TASK-042`
 
-State confirmed after entry 2026-12-18 — Aufbau des Loggings (ca0aeef89bbc)
+State confirmed after entry 2026-12-18 — Baukasten bestätigt (83abf3327c39)
 
 ## 2026-12-18 — Log-Analyse und Logging-Konzept
 
@@ -50,3 +51,21 @@ State confirmed after entry 2026-12-18 — Aufbau des Loggings (ca0aeef89bbc)
 ### Open
 
 - Freigabe des Baukasten-Umbaus als Teil von `TASK-075`.
+
+## 2026-12-18 — Baukasten bestätigt
+
+### Discussed
+
+- Bild des Eigentümers: in der App ein einheitlicher Logaufruf; im Logmodul werden abhängig vom Profil verschiedene Composites zusammengesteckt (Wiederverwendbarkeit); geschrieben wird über eine parametrisierte Klasse statt über je einen eigenen Schreiber.
+- Abgleich mit dem Vorschlag: deckt sich. Ein Schreiber `JsonlFileSink(pfad, max_bytes, backups)` wird mehrfach instanziiert (Betrieb, Analyse, Inhalt); ein Verteiler (Composite) ordnet Kanäle den Schreibern zu; ein Anreicherer setzt Zeitstempel und Korrelationsfelder; ein Builder im Logmodul baut je Profil den Graphen.
+- Präzisierung: Das Profil sollte am Logmodus (`prod`/`debug`) hängen, nicht am Loglevel. Grund: TASK-024 hat den Modus bewusst als eigenen Schalter eingeführt, damit ein falsch gesetztes Level nie Inhalte schreibt. Das Level filtert nur innerhalb eines Kanals.
+- Der OpenAI-kompatible Client, `response_fingerprint` und `wire_link` loggen heute direkt mit structlog; sie bekommen den Port per Konstruktor (17 Aufrufstellen, mechanisch).
+
+### Decided
+
+- Baukasten wie oben, Umbau in `TASK-075` (Abschlusskriterium 5 ergänzt).
+- Open vom 2026-12-18 (llm.call im alten Log) erledigt: Backend wurde erst heute aktualisiert, das alte Log konnte `llm.call` nicht enthalten.
+
+### Open
+
+- Bestätigung: Profilwahl über den Modus, nicht über das Level.

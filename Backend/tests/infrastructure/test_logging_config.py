@@ -7,6 +7,7 @@ from pathlib import Path
 import pytest
 import structlog
 
+from story_game.infrastructure.configuration.app_config import resolve_logging_settings
 from story_game.infrastructure.logging_config import (
     LoggingMode,
     LoggingSettings,
@@ -27,7 +28,7 @@ def test_resolve_uses_the_file_when_no_environment_variable_is_set(
     monkeypatch.delenv("STORY_GAME_LOG_LEVEL", raising=False)
     path = write_config(tmp_path, '[logging]\nmode = "debug"\n')
 
-    settings = LoggingSettings.resolve(path)
+    settings = resolve_logging_settings(path)
 
     assert settings.mode is LoggingMode.DEBUG
 
@@ -39,7 +40,7 @@ def test_resolve_lets_the_environment_variable_override_the_file(
     monkeypatch.delenv("STORY_GAME_LOG_LEVEL", raising=False)
     path = write_config(tmp_path, '[logging]\nmode = "debug"\n')
 
-    settings = LoggingSettings.resolve(path)
+    settings = resolve_logging_settings(path)
 
     assert settings.mode is LoggingMode.PROD
 
@@ -50,7 +51,7 @@ def test_resolve_falls_back_to_defaults_without_a_file(
     monkeypatch.delenv("STORY_GAME_LOG_MODE", raising=False)
     monkeypatch.delenv("STORY_GAME_LOG_LEVEL", raising=False)
 
-    settings = LoggingSettings.resolve(tmp_path / "does-not-exist.toml")
+    settings = resolve_logging_settings(tmp_path / "does-not-exist.toml")
 
     assert settings == LoggingSettings()
 

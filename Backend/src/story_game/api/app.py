@@ -178,7 +178,9 @@ from story_game.infrastructure.llm.provider_router import (
     RoutingStorySummaryAdapter,
     RoutingTurnExtractionAdapter,
 )
-from story_game.infrastructure.logging_config import LoggingSettings, configure_logging
+from story_game.infrastructure.configuration.app_config import resolve_logging_settings
+from story_game.infrastructure.logging_config import configure_logging
+from story_game.utils.logging.settings import LoggingMode, LoggingSettings
 from story_game.infrastructure.persistence.in_memory_proposal_store import (
     InMemoryProposalStore,
 )
@@ -211,12 +213,12 @@ def create_app(
     logging_settings: LoggingSettings | None = None,
 ) -> FastAPI:
     resolved_settings = settings or ApiSettings.from_environment()
-    resolved_logging_settings = logging_settings or LoggingSettings.resolve(
+    resolved_logging_settings = logging_settings or resolve_logging_settings(
         resolved_settings.config_path
     )
     configure_logging(resolved_logging_settings)
     diagnostics = StructlogDiagnosticsLog(
-        debug_enabled=resolved_logging_settings.debug_enabled
+        debug_enabled=resolved_logging_settings.mode is LoggingMode.DEBUG
     )
 
     @asynccontextmanager
@@ -241,7 +243,7 @@ def create_app(
             world_tracking_store = PostgresWorldTrackingStore(connections)
             world_tracking_policy = StoredWorldTrackingPolicy(world_tracking_store, diagnostics)
             llm_clients = _build_llm_clients(
-                resolved_settings, debug_enabled=resolved_logging_settings.debug_enabled
+                resolved_settings, debug_enabled=resolved_logging_settings.mode is LoggingMode.DEBUG
             )
             scene_image_settings = TomlAppConfigurationLoader().load_scene_image(
                 resolved_settings.config_path

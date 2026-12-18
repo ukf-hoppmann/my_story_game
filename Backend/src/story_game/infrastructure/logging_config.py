@@ -22,83 +22,15 @@ touching the checked-in file — see ``LoggingSettings.resolve()``.
 
 from __future__ import annotations
 
-import dataclasses
 import logging
 import logging.handlers
-import os
 import sys
-from dataclasses import dataclass
-from enum import StrEnum
 from pathlib import Path
 
 import structlog
 
 from story_game.utils.logging import log_context
-
-
-class LoggingMode(StrEnum):
-    PROD = "prod"
-    DEBUG = "debug"
-
-
-@dataclass(frozen=True, slots=True)
-class LoggingSettings:
-    """Effective logging configuration, layered from file and environment."""
-
-    level: str = "INFO"
-    mode: LoggingMode = LoggingMode.PROD
-    file_path: str | None = "logs/story-game.log"
-    file_max_bytes: int = 10_485_760
-    file_backup_count: int = 5
-
-    @property
-    def debug_enabled(self) -> bool:
-        return self.mode is LoggingMode.DEBUG
-
-    @classmethod
-    def from_environment(cls, base: LoggingSettings | None = None) -> LoggingSettings:
-        """Read ``STORY_GAME_LOG_LEVEL``/``STORY_GAME_LOG_MODE``.
-
-        Overrides ``base`` (or the hardcoded default when no ``base`` is
-        given) only where the corresponding variable is actually set —
-        unset variables leave the base value untouched, so this doubles as
-        the "environment overrides file" step of ``resolve()``.
-        """
-
-        defaults = base or cls()
-        level = os.environ.get("STORY_GAME_LOG_LEVEL", defaults.level)
-        mode_value = os.environ.get("STORY_GAME_LOG_MODE")
-        if mode_value is None:
-            mode = defaults.mode
-        else:
-            try:
-                mode = LoggingMode(mode_value.strip().lower())
-            except ValueError as error:
-                raise ValueError(
-                    f"Unbekannter STORY_GAME_LOG_MODE: {mode_value!r} "
-                    f"(erwartet: {', '.join(m.value for m in LoggingMode)})"
-                ) from error
-        return dataclasses.replace(defaults, level=level, mode=mode)
-
-    @classmethod
-    def resolve(cls, config_path: str | Path) -> LoggingSettings:
-        """Layer ``configs/app.toml`` under environment overrides.
-
-        Precedence: ``STORY_GAME_LOG_MODE``/``STORY_GAME_LOG_LEVEL`` (if
-        set) beat the checked-in file, which beats the hardcoded default.
-        A missing config file is not an error — the hardcoded default
-        applies, matching ``TomlAppConfigurationLoader.load_logging()``.
-        """
-
-        # Imported lazily: app_config.py imports this module for
-        # ``LoggingSettings``/``LoggingMode``, so a module-level import here
-        # would be circular.
-        from story_game.infrastructure.configuration.app_config import (
-            TomlAppConfigurationLoader,
-        )
-
-        file_settings = TomlAppConfigurationLoader().load_logging(config_path)
-        return cls.from_environment(base=file_settings)
+from story_game.utils.logging.settings import LoggingMode, LoggingSettings
 
 
 def merge_log_context(
@@ -112,7 +44,7 @@ def merge_log_context(
 def configure_logging(settings: LoggingSettings) -> None:
     """Configure stdlib logging and structlog once, for the whole process."""
 
-    level_name = settings.level if not settings.debug_enabled else "DEBUG"
+    level_name = settings.level if not (settings.mode is LoggingMode.DEBUG) else "DEBUG"
     level = logging.getLevelNamesMapping().get(level_name.upper(), logging.INFO)
 
     shared_processors: list[structlog.typing.Processor] = [
@@ -123,7 +55,7 @@ def configure_logging(settings: LoggingSettings) -> None:
     ]
     renderer: structlog.typing.Processor = (
         structlog.dev.ConsoleRenderer()
-        if settings.debug_enabled
+        if (settings.mode is LoggingMode.DEBUG)
         else structlog.processors.JSONRenderer()
     )
     formatter = structlog.stdlib.ProcessorFormatter(processor=renderer)

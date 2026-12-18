@@ -97,3 +97,43 @@ def test_invalid_toml_is_rejected(tmp_path: Path) -> None:
 
     with pytest.raises(AppConfigurationError, match="kein gültiges TOML"):
         TomlAppConfigurationLoader().load_logging(path)
+
+
+def test_logging_debug_file_settings_are_loaded(tmp_path: Path) -> None:
+    path = write_config(
+        tmp_path,
+        """
+        [logging]
+        analysis_file_path = "a.jsonl"
+        analysis_file_max_bytes = 100
+        analysis_file_backup_count = 1
+        content_file_path = "c.jsonl"
+        content_file_max_bytes = 200
+        content_file_backup_count = 2
+        """,
+    )
+
+    settings = TomlAppConfigurationLoader().load_logging(path)
+
+    assert settings.analysis_file_path == "a.jsonl"
+    assert settings.analysis_file_max_bytes == 100
+    assert settings.analysis_file_backup_count == 1
+    assert settings.content_file_path == "c.jsonl"
+    assert settings.content_file_max_bytes == 200
+    assert settings.content_file_backup_count == 2
+
+
+def test_logging_defaults_for_the_debug_files() -> None:
+    settings = LoggingSettings()
+
+    assert settings.analysis_file_path == "logs/story-game.debug.jsonl"
+    assert settings.content_file_path == "logs/story-game.content.jsonl"
+    assert settings.content_file_max_bytes == 52_428_800
+    assert settings.content_file_backup_count == 5
+
+
+def test_logging_rejects_a_non_positive_content_size(tmp_path: Path) -> None:
+    path = write_config(tmp_path, "[logging]\ncontent_file_max_bytes = 0\n")
+
+    with pytest.raises(AppConfigurationError):
+        TomlAppConfigurationLoader().load_logging(path)

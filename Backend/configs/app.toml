@@ -8,7 +8,7 @@
 #           and a content file (prompts, raw replies, prose, names, linked to
 #           the analysis lines by content_id). Never use debug against a real
 #           player-facing deployment, only for local development.
-mode = "prod"
+mode = "debug"
 # Filters within a channel. Only relevant in "prod"; "debug" always uses DEBUG.
 level = "INFO"
 # Operational file (both modes).

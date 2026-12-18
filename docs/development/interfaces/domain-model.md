@@ -157,7 +157,7 @@ There is no operation to remove an entity or a goal, and none to add a rule.
 
 ## Behavior
 
-- Violations raise `DomainError` subclasses (`domain/errors.py`): `ValidationError` (with subclass `InvalidReferenceError`), `RevisionConflictError`, `ChangeRejectedError` (not an `ApprovedChangeSet`, or an unsupported operation). Messages are German text; callers must match on the type, not on the text.
+- Violations raise `DomainError` subclasses (`domain/errors.py`): `ValidationError` (with subclass `InvalidReferenceError`), `RevisionConflictError`, `ChangeRejectedError` (not an `ApprovedChangeSet`, or an unsupported operation). Messages are German text; callers must match on the type, not on the text. `ValidationError` carries `code` (`InvariantCode`, default `UNCLASSIFIED`) and `subject_id` (`StableId | None`, the affected object; for a link its link ID); every `WorldState` invariant and the `EntityLink`/`WorldEntity` checks set them.
 - A wrong base revision raises `RevisionConflictError`; the application maps it to a run conflict (HTTP 409, see [http-api.md](./http-api.md)).
 - The domain accepts only an `ApprovedChangeSet` whose `base_revision` equals the current revision.
 - A completed turn forms world changes, `StoryTurn`, the optional new summary segment and the new revision together. The persistence adapter stores them in one transaction ([persistence.md](./persistence.md)).

@@ -2,10 +2,11 @@
 
 ## State
 
-- Goal/Status: `TASK-074` abgeschlossen und auf `main`; `TASK-075` abgeschlossen (Owner bestätigt, Merge nach `main`); `TASK-076` bis `TASK-078` offen (2026-12-18)
-- Next step: `TASK-077` in einer Sonnet-Sitzung umsetzen, danach `TASK-076` (2026-12-18)
+- Goal/Status: `TASK-074`, `TASK-075` abgeschlossen; `TASK-077` umgesetzt, wartet auf Bestätigung (Branch `claude/task-077-domain-codes`, nicht gemergt); `TASK-076` und `TASK-078` offen (2026-12-18)
+- Next step: Owner bestätigt `TASK-077` und entscheidet über den Merge; danach `TASK-076` (2026-12-18)
 - Open:
   - `TASK-075` ist nicht gegen echte Modelle oder PostgreSQL gelaufen (2026-12-18)
+  - Initial-Extraktion loggt bei Domänen-Ablehnung weiter nur `reason`, ohne `code`/Item; bei Bedarf Folgearbeit (2026-12-18)
 - Decided:
   - Erst Logging schärfen, dann Zuverlässigkeit (Freigabe, Retry, Prompt) als Folgearbeit (2026-12-18)
   - Debug-Modus schreibt zwei Dateien: Analyse ohne Text, Inhalt über `content_id` verknüpft (2026-12-18)
@@ -19,7 +20,7 @@
   - Reihenfolge `TASK-077` vor `TASK-076`; Domänenfehler beim Zusammenbau der Änderungen werden in `TASK-077` zu sauberen Ablehnungen (2026-12-18)
 - References: Spec STORY-019_spec.md; `TASK-074`, `TASK-075`, `TASK-076`, `TASK-077`, `TASK-078`; verwandt `TASK-024`, `TASK-042`
 
-State confirmed after entry 2026-12-18 — Pläne für TASK-077 und TASK-076 freigegeben (600c2274ba9a)
+State confirmed after entry 2026-12-18 — TASK-077 umgesetzt (Branch, nicht gemergt) (f2861175d369)
 
 ## 2026-12-18 — Log-Analyse und Logging-Konzept
 
@@ -162,3 +163,20 @@ State confirmed after entry 2026-12-18 — Pläne für TASK-077 und TASK-076 fre
 ### Open
 
 - Keine.
+
+## 2026-12-18 — TASK-077 umgesetzt (Branch, nicht gemergt)
+
+### Discussed
+
+- Umgesetzt nach Plan in drei Commits: `InvariantCode` mit `code`/`subject_id` an `ValidationError`; Domänenfehler beim Zusammenbau (Beziehung auf sich selbst, unerlaubte Menge) sind normale Ablehnungen; die Freigabe merkt sich je ID Bereich und Position und loggt `code`, `area`, `index`, Beziehungsart, Typen, neu/bestehend und `lost_items` in `proposal_rejected`.
+- Die Initial-Extraktion (`_build_world`) hatte den Fehler nicht (sie fängt `DomainError` schon); nur ein Test ergänzt.
+- Der Update-Pfad (`replace(current, …)`) ist durch den gleichen Fang abgedeckt; ein eigener Test war nicht möglich, weil `CandidateEntityUpdate` doppelte Aliase schon selbst abweist.
+
+### Decided
+
+- `lost_items` zählt die übrigen Items des Vorschlags (ohne das verursachende; ist es unbekannt, alle Items).
+- Der strukturelle Wächtertest der Ereignisfelder erlaubt jetzt zusätzlich geschlossene Enums, Zahlen und Flags (kein Freitext).
+
+### Open
+
+- Keine Läufe gegen echte Modelle oder PostgreSQL; Bestätigung und Merge durch den Owner.

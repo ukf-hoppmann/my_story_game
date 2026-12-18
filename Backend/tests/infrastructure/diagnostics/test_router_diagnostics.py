@@ -97,6 +97,12 @@ def test_no_diagnostic_event_schema_carries_a_free_text_field() -> None:
                 "bool",
                 "LLMError",
                 "RefShape | None",
+                # TASK-077: closed enums, counts and flags carry no free text.
+                "InvariantCode | None",
+                "RelationKind | None",
+                "EntityKind | None",
+                "int | None",
+                "bool | None",
             ), f"{event_type.__name__}.{field.name} sieht nach Rohdaten aus"
 
 

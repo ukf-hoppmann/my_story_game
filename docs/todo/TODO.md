@@ -905,7 +905,8 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
   - Summary: Vergleichs-Tool für Extraktionsvarianten auf gleicher Eingabe,
     damit die Entscheidung für eine schnellere Extraktion auf Zahlen beruht.
 
-- `NEW-bench-grundgeruest` **Vergleichs-Tool: Basisrevision im Log, Laden, V0, Benchmarks und Report**
+- `TASK-087` **Vergleichs-Tool: Basisrevision im Log, Laden, V0, Benchmarks und Report**
+  - Uid: 820d157f-e59b-4588-bff8-6b32220ee1cf.
   - Type: Task.
   - Parent: `STORY-020`.
   - Required for parent: Yes.
@@ -926,14 +927,15 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
     4. Doku des Tools beschreibt Aufruf und Felder.
   - Summary: Grundgerüst des Vergleichs-Tools mit der heutigen Variante V0.
 
-- `NEW-bench-v1-v2` **Vergleichs-Tool: Varianten V1 (umgedreht) und V2 (zugeschnitten)**
+- `TASK-088` **Vergleichs-Tool: Varianten V1 (umgedreht) und V2 (zugeschnitten)**
+  - Uid: 5e6e0de6-bda8-4447-ad99-ca4ae38dfbdd.
   - Type: Task.
   - Parent: `STORY-020`.
   - Required for parent: Yes.
   - Status: Open.
   - Created: 2026-12-18.
   - Priority: Important.
-  - Dependencies: `NEW-bench-grundgeruest`.
+  - Dependencies: `TASK-087`.
   - Goal: Schritt 2 der Spec von `STORY-020`: Variante V1 (erst Ereignisse
     aus der Erzählung, dann Handles, dann Antwort) und V2 (V1 mit
     zugeschnittenem Weltausschnitt per Namenserkennung plus Namensliste)
@@ -947,14 +949,15 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
   - Summary: Umgedrehte Aufgabe und zugeschnittener Weltausschnitt als
     Vergleichsvarianten.
 
-- `NEW-bench-v3` **Vergleichs-Tool: Variante V3 (zweistufig mit Register)**
+- `TASK-089` **Vergleichs-Tool: Variante V3 (zweistufig mit Register)**
+  - Uid: 1d0eb189-4228-46ef-8d12-853abe6583c4.
   - Type: Task.
   - Parent: `STORY-020`.
   - Required for parent: Yes.
   - Status: Open.
   - Created: 2026-12-18.
   - Priority: Important.
-  - Dependencies: `NEW-bench-v1-v2`.
+  - Dependencies: `TASK-088`.
   - Goal: Schritt 3 der Spec von `STORY-020`: Variante V3 mit Schritt 1
     (Register, Ereignisse mit Handles), Nachschlagen ohne Modell und
     Schritt 2 (Änderungen), Benchmarks je Teilaufruf und gesamt.

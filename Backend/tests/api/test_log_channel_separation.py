@@ -10,6 +10,7 @@ Debug-Dateien.
 from __future__ import annotations
 
 import json
+from dataclasses import replace
 from datetime import UTC, datetime
 from pathlib import Path
 
@@ -36,6 +37,14 @@ from story_game.application.propose_game_run import ProposeGameRunRequest
 from story_game.application.run_initiator import RunInitiator
 from story_game.application.seed_world_state import BuildSeedWorldState
 from story_game.application.story_initialization import GenerateInitialStoryState
+from story_game.domain import (
+    ActorProfile,
+    ActorRole,
+    EntityKind,
+    EntityLink,
+    RelationKind,
+    WorldEntity,
+)
 from story_game.infrastructure.diagnostics import RouterDiagnosticsLog
 from story_game.infrastructure.llm import FilePromptPackageCatalog
 from story_game.infrastructure.llm.lmstudio import (
@@ -55,9 +64,12 @@ from story_game.utils.logging.router import LogRouter
 from story_game.utils.logging.settings import LoggingMode, LoggingSettings
 from tests.api.test_api import PROMPT_ROOT
 from tests.api.test_turn_log_correlation import SECRET_REF
+from tests.application import turn_context_world as w
 from tests.application.test_play_story_turn import (
+    FakeStore,
     FakeSummaryPort,
     request,
+    run_with,
     workflow,
 )
 from tests.application.test_propose_game_run import configuration
@@ -67,6 +79,9 @@ from tests.ids import sid
 MARKER_PROSE = "ZEBRAPROSA"
 MARKER_INPUT = "ZEBRAEINGABE"
 MARKER_NAME = "ZEBRAFIGUR"
+MARKER_ALIAS = "ZEBRAALIAS"
+MARKER_EVIDENCE = "ZEBRABELEG"
+LOTTA = sid("lotta")
 
 
 def _settings(tmp_path: Path, mode: LoggingMode) -> LoggingSettings:
@@ -159,10 +174,76 @@ def _client(router: LogRouter, http_client: httpx.Client) -> OpenAiCompatibleCli
     )
 
 
-def _play_turn(router: LogRouter) -> None:
+def _lotta_model(incoming: httpx.Request) -> httpx.Response:
+    """A turn whose extraction names the known figure "Lotta" in lower case."""
+
+    name = json.loads(incoming.content)["response_format"]["json_schema"]["name"]
+    if name == "story_generation":
+        return _reply(
+            {"narration": f"{MARKER_PROSE} Lotta lacht.", "continuation_options": ["Weiter"]}
+        )
+    return _reply(
+        {
+            "new_entities": [
+                {
+                    "local_ref": "ne1",
+                    "kind": "character",
+                    "label": MARKER_NAME,
+                    "description": "",
+                    "conditions": [],
+                    "aliases": [MARKER_ALIAS],
+                    "evidence": MARKER_EVIDENCE,
+                },
+                {
+                    "local_ref": "ne2",
+                    "kind": "character",
+                    "label": "lotta",
+                    "description": "",
+                    "conditions": [],
+                    "aliases": [],
+                    "evidence": MARKER_EVIDENCE,
+                },
+            ],
+            "entity_updates": [],
+            "added_links": [],
+            "removed_links": [],
+            "added_facts": [
+                {
+                    "statement": f"{MARKER_PROSE} lacht.",
+                    "subject_ref": "lotta",
+                    "evidence": f"{MARKER_EVIDENCE} lacht",
+                }
+            ],
+            "removed_facts": [],
+            "scene": [],
+        }
+    )
+
+
+def _state_with_lotta() -> FakeStore:
+    state = w.game_state((w.TAVERN,), "Maren sitzt am Feuer.")
+    lotta = WorldEntity(
+        LOTTA,
+        EntityKind.CHARACTER,
+        "Lotta",
+        aliases=(MARKER_ALIAS + "LOTTA",),
+        actor=ActorProfile(ActorRole.NEUTRAL),
+    )
+    world = replace(
+        state.world,
+        entities=(*state.world.entities, lotta),
+        links=(
+            *state.world.links,
+            EntityLink(sid("l-lotta-tavern"), LOTTA, w.TAVERN, RelationKind.LOCATED_IN),
+        ),
+    )
+    return FakeStore(replace(state, world=world), run_with())
+
+
+def _play_turn(router: LogRouter, *, model=_fake_model, store: FakeStore | None = None) -> None:
     diagnostics = RouterDiagnosticsLog(router)
     http_client = httpx.Client(
-        transport=httpx.MockTransport(_fake_model), base_url="http://provider.test/v1/"
+        transport=httpx.MockTransport(model), base_url="http://provider.test/v1/"
     )
     client = _client(router, http_client)
     ids = iter(f"approve-{n}" for n in range(1, 50))
@@ -172,8 +253,11 @@ def _play_turn(router: LogRouter) -> None:
         summary_port=FakeSummaryPort(),
         approve=ApproveStoryTurnChanges(lambda: sid(next(ids)), diagnostics),
         player_input=MARKER_INPUT,
+        store=store,
     )
     play._diagnostics = diagnostics  # the workflow's own trace/content calls
+    for step in (play._generate_story, play._extract_changes, play._summarize_story):
+        step._diagnostics = diagnostics
     runner = BackgroundTurnRunner(ExecuteStoryTurn(play, store.inputs, diagnostics))
     runner.submit(request()).result(timeout=5)
     runner.shutdown()
@@ -282,3 +366,41 @@ def test_prod_writes_neither_analysis_nor_content_file(tmp_path: Path) -> None:
     log = (tmp_path / "story-game.log").read_text(encoding="utf-8")
     for marker in (MARKER_PROSE, MARKER_INPUT, MARKER_NAME, "Maren", SECRET_REF):
         assert marker not in log
+
+
+def test_a_name_like_ref_is_described_by_shape_and_hit_handle_only(tmp_path: Path) -> None:
+    router = build_log_router(_settings(tmp_path, LoggingMode.DEBUG), install_bridge=False)
+
+    _play_turn(router, model=_lotta_model, store=_state_with_lotta())
+
+    analysis_path = tmp_path / "story-game.debug.jsonl"
+    analysis = analysis_path.read_text(encoding="utf-8")
+    operational = (tmp_path / "story-game.log").read_text(encoding="utf-8")
+    for text in (analysis, operational):
+        for marker in (
+            MARKER_PROSE,
+            MARKER_INPUT,
+            MARKER_NAME,
+            MARKER_ALIAS,
+            MARKER_EVIDENCE,
+            "lotta",
+            "Lotta",
+        ):
+            assert marker not in text, marker
+    entries = _lines(analysis_path)
+    items = {
+        (e["area"], e["index"]): e for e in entries if e["event"] == "proposal_item"
+    }
+    fact = items[("added_facts", 0)]
+    assert fact["subject_ref_shape"] == "name_like"
+    assert fact["subject_resolved"] is False
+    assert str(fact["subject_name_match"]).startswith("e")
+    assert fact["subject_matched_outside_context"] is False
+    duplicate = items[("new_entities", 1)]
+    assert str(duplicate["same_name_as"]).startswith("e")
+    assert items[("new_entities", 0)]["alias_count"] == 1
+    checks = [e for e in entries if e["event"] == "evidence_check"]
+    assert checks and all(e["in_narration"] is False for e in checks if e["has_evidence"])
+    assert any(e["event"] == "llm.request_shape" for e in entries)
+    assert any(e["event"] == "prompt_origin" for e in entries)
+    assert any(e["event"] == "turn_projection" for e in entries)

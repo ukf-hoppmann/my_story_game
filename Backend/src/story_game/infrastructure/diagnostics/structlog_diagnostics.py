@@ -32,7 +32,8 @@ class StructlogDiagnosticsLog:
 
     def record(self, event: DiagnosticEvent) -> None:
         event_name, level, fields = _render(event)
-        log = _logger.bind(**fields)
+        # None darf Kontextvariablen (run_id, input_id) nicht überschreiben.
+        log = _logger.bind(**{k: v for k, v in fields.items() if v is not None})
         if level == "error":
             log.error(event_name)
         else:

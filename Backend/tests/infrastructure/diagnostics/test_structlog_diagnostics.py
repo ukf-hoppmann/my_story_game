@@ -125,3 +125,24 @@ def test_frontend_tooling_error_renders_as_warning_with_its_fields() -> None:
     assert entry["message"] == "Failed to fetch"
     assert entry["url"] == "https://story-game.example/wizard"
     assert entry["user_agent"] == "test-agent/1.0"
+
+
+def test_event_without_run_id_keeps_run_and_input_id_from_context() -> None:
+    """Ein Event ohne eigene ``run_id`` übernimmt Kontextwerte statt ``null``."""
+    capture = LogCapture()
+    structlog.configure(
+        processors=[structlog.contextvars.merge_contextvars, capture],
+        wrapper_class=structlog.make_filtering_bound_logger(logging.DEBUG),
+    )
+    adapter = StructlogDiagnosticsLog(debug_enabled=False)
+    structlog.contextvars.clear_contextvars()
+    structlog.contextvars.bind_contextvars(run_id="run-ctx", input_id="input-ctx")
+    try:
+        adapter.record(ProposalRejected(reason="x"))
+        adapter.record(RevisionConflict(detail="stale", run_id="run-own"))
+    finally:
+        structlog.contextvars.clear_contextvars()
+
+    assert capture.entries[0]["run_id"] == "run-ctx"
+    assert capture.entries[0]["input_id"] == "input-ctx"
+    assert capture.entries[1]["run_id"] == "run-own"

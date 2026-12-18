@@ -16,6 +16,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from story_game.api.auth import KeycloakTokenVerifier
 from story_game.api.background_turns import BackgroundTurnRunner
 from story_game.api.dependencies import ApiDependencies, TurnOperations
+from story_game.api.request_context import RequestContextMiddleware
 from story_game.application import (
     ConfirmGameRunProposal,
     ExtractInitialWorldState,
@@ -368,6 +369,7 @@ def create_app(
         allow_methods=["*"],
         allow_headers=["*"],
     )
+    application.add_middleware(RequestContextMiddleware)
     application.include_router(router)
     register_error_handlers(application)
     return application

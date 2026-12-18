@@ -6,9 +6,8 @@ nach und schreibt textfreie Benchmarks. Damit lässt sich auf **gleicher
 Eingabe** messen, welche Variante schneller ist und gleich gute Änderungen
 liefert (Anlass: `TASK-083`, Spec: `STORY-020`).
 
-Stand: Varianten **V0**, **V1** und **V2** (siehe [Varianten](#varianten)). V3
-kommt als weiterer Eintrag der Registry in `variants.py` dazu; Messung,
-Freigabe-Prüfung, Vergleich und Report bleiben.
+Stand: Varianten **V0** bis **V3** (siehe [Varianten](#varianten)); Messung,
+Freigabe-Prüfung, Vergleich und Report sind für alle gleich.
 
 Das Tool ändert weder Spielstände noch das Prompt-Paket. Die Datenbank wird nur
 gelesen (schreibgeschützte Verbindung). Das Backend importiert das Tool nicht.
@@ -30,7 +29,7 @@ gelesen (schreibgeschützte Verbindung). Das Backend importiert das Tool nicht.
 
 ```bash
 python -m tools.extraction_bench list                        # gespeicherte Züge
-python -m tools.extraction_bench run --last 5 --variants V0,V1,V2 --repeat 2
+python -m tools.extraction_bench run --last 5 --variants V0,V1,V2,V3 --repeat 2
 python -m tools.extraction_bench run --last 5 --max-tokens 8192
 python -m tools.extraction_bench report [--format markdown] [-o report.md]
 ```
@@ -53,15 +52,17 @@ python -m tools.extraction_bench report [--format markdown] [-o report.md]
 
 ## Varianten
 
-Alle Varianten sind ein Modellaufruf mit demselben Antwortschema `turn_changes`,
-demselben Modell, derselben Temperatur und demselben Limit; Handles und Belege
-folgen denselben Regeln. Es unterscheiden sich Ausschnitt und Vorgehensweise.
+Alle Varianten liefern dasselbe Antwortschema `turn_changes`, nutzen dasselbe
+Modell, dieselbe Temperatur und dasselbe Limit; Handles und Belege folgen
+denselben Regeln. V0 bis V2 sind ein Modellaufruf, V3 sind zwei. Es
+unterscheiden sich Ausschnitt und Vorgehensweise.
 
 | ID | Weltausschnitt | Prompt |
 |---|---|---|
 | V0 | wie heute (Projektion des Spiels) | Aufgabe `worldstate_extraction` des Prompt-Pakets |
 | V1 | wie V0 | [`prompts/v1.md`](../../tools/extraction_bench/prompts/v1.md): erst Ereignisse aus der Erzählung, dann nur dafür die Handles, dann die Antwort |
 | V2 | zugeschnitten (unten) | V1 plus [`prompts/v2_zusatz.md`](../../tools/extraction_bench/prompts/v2_zusatz.md) |
+| V3 | zweistufig: Register, dann Nachschlagen (unten) | Schritt 1 [`prompts/v3_schritt1.md`](../../tools/extraction_bench/prompts/v3_schritt1.md); Schritt 2 V1 plus [`prompts/v3_schritt2.md`](../../tools/extraction_bench/prompts/v3_schritt2.md) |
 
 V1 und V2 ersetzen nur den Aufgabentext. Die Prompt-Option `extraction.combined`
 und die Direktiven des Pakets bleiben wie im Spiel. Die inhaltlichen Regeln
@@ -154,6 +155,101 @@ ihnen aber nichts weiter. Nutze sie nur, wenn die Erzählung sie eindeutig
 betrifft.
 ```
 
+### Ablauf von V3 (zweistufig, `register.py`, `excerpt.py`)
+
+1. **Schritt 1 (Modell, `step: events`):** Eingabe sind die Erzählung und das
+   **Register**: je Entität der vollen Projektion eine Zeile `eN Art Name | Alias; Alias`
+   (ohne Beschreibung, Beziehungen, Tatsachen). Antwort im eigenen Schema
+   `turn_events`: `events` mit `title` (kurze Bezeichnung), `handles` (Handles
+   aus dem Register), `new` (kommt etwas Neues vor) und `evidence` (wörtliches
+   Zitat). Modell, Temperatur, Limit und Denkmodus wie die anderen Varianten.
+2. **Nachschlagen (ohne Modell):** `trim_excerpt` mit den genannten Handles als
+   zusätzlichen Startpunkten: voll sind die Einträge aus Schritt 1, die
+   Namenstreffer der Erzählung, Spielerfigur und aktueller Ort, dazu deren
+   direkte Beziehungen samt Gegenstück und die Tatsachen zu diesen Einträgen;
+   übrige Entitäten stehen als Namensliste (`[other_names]`). Die Handles bleiben
+   die der vollen Projektion. Handles, die nicht zu einer Entität des Registers
+   gehören (erfunden, `l…`/`f…`), werden ignoriert und gezählt.
+3. **Schritt 2 (Modell, `step: extraction`):** Prompt V1 plus `v3_schritt2.md`;
+   Eingabe ist der Ausschnitt, dahinter der Abschnitt `[events]` (je Ereignis
+   Bezeichnung, Handles, neu ja/nein; ohne Zitat). Antwort im Schema
+   `turn_changes`, danach Belege- und Freigabe-Prüfung wie bei den anderen.
+
+Scheitert Schritt 1 (Limit, ungültiges JSON, Transportfehler), ist der Lauf
+fehlgeschlagen (`result.error` mit der Fehlerart, nur der Aufruf `events` in
+`calls`); es gibt keinen stillen Rückfall auf eine andere Variante. Liefert
+Schritt 1 keine Ereignisse, läuft Schritt 2 mit der Meldung „keine Ereignisse“.
+
+Beispiel (synthetisch): Register `e1 character Maren`, `e2 character Bertram | der Wirt`,
+`e3 location Wirtshaus`, `e4 location Schwarzwald`, `e5 item Silberschwert`,
+`e6 character Ilse`. Erzählung: „Maren nimmt das Brot vom Tisch und grüßt den
+Wirt.“ Schritt 1: `[{"title": "Maren nimmt Brot", "handles": ["e1"], "new": true}, {"title": "Maren grüßt den Wirt", "handles": ["e1", "e2"], "new": false}]`.
+Ausschnitt für Schritt 2: voll `e1`, `e2`, `e3`, `e5` mit ihren Beziehungen und
+der Tatsache zum Wirtshaus; `[other_names]` mit `e4 Schwarzwald` und `e6 Ilse`;
+darunter `[events]` mit zwei Zeilen.
+
+### Prompt V3 Schritt 1 (`prompts/v3_schritt1.md`)
+
+```text
+Zerlege den erzeugten Storytext in die Ereignisse, die in der Erzählung
+tatsächlich beobachtbar sind, und nenne zu jedem Ereignis die betroffenen
+Einträge des Registers. Die Erzählung ist der Goldstandard. Erfinde nichts aus
+Genre, Ton oder typischer Fantasy-Logik. Du schlägst hier noch keine Änderungen
+vor; du sortierst nur, was geschieht und wen es betrifft.
+
+Das Register ist eine Liste aller bekannten Einträge der Welt, eine Zeile je
+Eintrag: Handle, Art, Name und gegebenenfalls Aliase nach einem senkrechten
+Strich. Mehr weißt du über die Einträge nicht.
+
+Vorgehen:
+
+1. Lies die Erzählung und bilde die Ereignisse: wer tut was, wer bewegt sich
+   wohin, wer nimmt, gibt oder verliert etwas, was entsteht oder kommt neu
+   hinzu, welche Beziehung oder Tatsache ändert sich. Ein Ereignis braucht
+   eine Stelle in der Erzählung, die es zeigt. Reine Stimmung, Gedanken ohne
+   Folgen und Wiederholungen von Bekanntem sind keine Ereignisse.
+2. Nenne je Ereignis in handles alle Einträge des Registers, die das Ereignis
+   betrifft: Handelnde, Beteiligte, Orte, Gegenstände. Erkenne sie auch an
+   Aliasen und Umschreibungen („der Alte“, „die Wirtin“, „sie“), wenn der
+   Eintrag eindeutig ist. Ist er nicht eindeutig, nenne ihn nicht.
+3. Setze new auf true, wenn das Ereignis etwas enthält, das im Register fehlt
+   (eine neue Figur, ein neuer Gegenstand, ein neuer Ort); sonst false. Ein
+   Ereignis kann zugleich bekannte Handles nennen und new sein.
+
+Verwende ausschließlich Handles, die im Register stehen, genau so geschrieben,
+und erfinde keine. Nenne lieber einen Eintrag zu viel als einen zu wenig: Alles,
+was du nicht nennst, sieht der nächste Schritt nicht im Detail.
+
+In title steht eine kurze Bezeichnung des Ereignisses (wenige Wörter). In
+evidence steht die Stelle der Erzählung, die das Ereignis zeigt, wörtlich
+zitiert und nicht umformuliert.
+
+Geschieht nichts Beobachtbares, gib eine leere Liste events zurück.
+```
+
+### Zusatz V3 Schritt 2 (`prompts/v3_schritt2.md`, wird an V1 angehängt)
+
+```text
+Dies ist der zweite Schritt eines zweistufigen Vorgehens. Ein erster Schritt
+hat die Erzählung bereits in Ereignisse zerlegt und die betroffenen Einträge
+genannt. Du bekommst diese Ereignisse im Abschnitt [events] am Ende des
+Weltausschnitts: je Ereignis eine Zeile mit Bezeichnung, den genannten Handles
+und der Angabe, ob etwas Neues vorkommt.
+
+Der Weltausschnitt ist zugeschnitten: Volle Einträge stehen nur für die in
+[events] genannten Einträge, die Spielerfigur, den aktuellen Ort, die in der
+Erzählung genannten Einträge und deren direkte Beziehungen. Alle übrigen
+Entitäten stehen im Abschnitt [other_names] nur mit Handle und Name; sie sind
+gültige Handles, du kennst von ihnen aber nichts weiter. Nutze sie nur, wenn
+die Erzählung sie eindeutig betrifft.
+
+Gehe die Ereignisse der Reihe nach durch und bestimme für jedes die Änderungen.
+Die Ereignisliste ist eine Hilfe, kein Auftrag: Prüfe jedes Ereignis an der
+Erzählung, ergänze, was die Liste übersehen hat, und lasse weg, was die
+Erzählung nicht trägt. Belege und Regeln gelten unverändert; die Ereignisliste
+ist kein Beleg.
+```
+
 ## Eingabe und Basisrevision
 
 Erzählung, Weltausschnitt-Text, `run_id` und `input_id` kommen aus den
@@ -184,11 +280,12 @@ Felder von `bench.jsonl`:
 | `variant`, `repeat`, `limit_override` | Variante, Wiederholung, Wert von `--max-tokens` (`null` = wie im Spiel) |
 | `generation` | `provider`, `model`, `temperature`, `max_tokens` (wirksam) |
 | `turn` | `narration_chars`, `base_revision`, `base_revision_estimated`, `world_matches_log`, `game_reference` (Zug im Spiel festgeschrieben) |
-| `excerpt` | `entities`, `links`, `facts` (voll im Ausschnitt), `name_list` (nur als Name; nur V2), `truncated`, `name_hits` (Namenstreffer in der Erzählung) |
-| `calls` | je Modellaufruf: `step`, `duration_s`, `prompt_tokens`, `completion_tokens`, `reasoning_tokens`, `finish_reason`, `error_kind`, `http_status`, `reasoning` (Messung wie `llm.reasoning_shape`) |
-| `duration_s` | Summe der Aufrufe |
+| `excerpt` | `entities`, `links`, `facts` (voll im Ausschnitt), `name_list` (nur als Name; V2, V3), `truncated`, `name_hits` (Namenstreffer in der Erzählung) |
+| `two_step` | nur V3: `events`, `new_events`, `handles` (genannt), `unknown_handles`, `register_entries` |
+| `calls` | je Modellaufruf (V3: `events`, `extraction`): `step`, `duration_s`, `prompt_tokens`, `completion_tokens`, `reasoning_tokens`, `finish_reason`, `error_kind`, `http_status`, `reasoning` (Messung wie `llm.reasoning_shape`) |
+| `duration_s` | Summe der Aufrufe (Denk-Token: Summe über `calls`) |
 | `result` | `valid`, `error`, `changes_by_area`, `evidence` (`items`, `with_evidence`, `found`), `approved`, `rejection` (Code der Freigabe-Prüfung) |
-| `agreement` | `with_v0`, `with_game` (je `same`, `only_variant`, `only_reference`), `reference_outside_excerpt` (Referenz-Änderungen mit Handles, die die Variante nicht voll sah; bei V2 zählen Namenslisten-Einträge dazu) |
+| `agreement` | `with_v0`, `with_game` (je `same`, `only_variant`, `only_reference`), `reference_outside_excerpt` (Referenz-Änderungen mit Handles, die die Variante nicht voll sah; bei V2/V3 zählen Namenslisten-Einträge dazu) |
 | `changes` | die Änderungen als Tupel `[Bereich, Art, [Handles], neu]` |
 
 Beispielzeile (synthetisch, gekürzt):
@@ -208,6 +305,31 @@ freigegebenen Änderungen selbst werden nicht gespeichert). Ohne festgeschrieben
 Zug ist `with_game` leer. Eine wiederholte, unveränderte Szene zählt nicht als
 Änderung. Grenzen: Texte von Fakten und Beschreibungen werden nicht verglichen,
 und eine Aktualisierung, die nichts ändert, erscheint nur im Vorschlag.
+
+## Erster echter Lauf (für den Owner)
+
+1. Compose-Postgres starten (Port `5433`) und das DSN setzen; die
+   Standard-Zugangsdaten stehen in `compose.yaml`:
+   ```bash
+   export STORY_GAME_POSTGRES_DSN=postgresql://story_game:story_game_dev@localhost:5433/story_game
+   ```
+2. LM Studio mit dem Extraktionsmodell starten. Außerhalb von Docker ggf.
+   `--lmstudio-url http://localhost:1234/v1` an `run` anhängen.
+3. **Das Spiel nicht parallel benutzen**, sonst verfälscht die gemeinsame
+   Modell-Auslastung die Zeiten.
+4. Vom Repository-Root:
+   ```bash
+   python -m tools.extraction_bench list
+   python -m tools.extraction_bench run --last 3 --variants V0,V1,V2,V3 --repeat 2
+   python -m tools.extraction_bench run --last 3 --variants V0,V1,V2,V3 --repeat 2 --max-tokens 8192
+   python -m tools.extraction_bench report --format markdown -o bench-report.md
+   ```
+   Der zweite Befehl misst mit dem Limit 8192 und steht im Report getrennt
+   (`V0 @8192`). Abbrechen mit Strg+C ist jederzeit möglich; ein erneuter
+   Aufruf setzt fort. Die Texte stehen nur in `Backend/logs/bench/bench.content.jsonl`.
+5. Nicht erprobt gegen echtes LM Studio und die echte Datenbank: tritt etwas
+   Unerwartetes auf (Fehlerart in `result.error`), den Report und die Zeile aus
+   `bench.jsonl` mitbringen, nicht von Hand korrigieren.
 
 ## Tests
 

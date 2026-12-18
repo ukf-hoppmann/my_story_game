@@ -1,7 +1,8 @@
 """Zugeschnittener Weltausschnitt für V2 (ohne Modell).
 
 Volle Einträge: Spielerfigur(en), aktueller Ort, die in der Erzählung genannten
-Entitäten (``ResolveMentionedEntities`` des Spiels, nur Erzählung), deren
+Entitäten (``ResolveMentionedEntities`` des Spiels, nur Erzählung) und –
+für V3 – die vom Modell in Schritt 1 genannten (``extra_seeds``), deren
 direkte Beziehungen samt der Entität am anderen Ende und Tatsachen zu den
 enthaltenen Entitäten. Alle übrigen Entitäten stehen nur als Namensliste
 (Handle, Name).
@@ -15,6 +16,7 @@ Projektion und lässt weg, was nicht dazugehört. Nur die Namensliste ist neu.
 from __future__ import annotations
 
 import re
+from collections.abc import Iterable
 from dataclasses import dataclass
 
 from story_game.application.contracts import Success
@@ -73,13 +75,14 @@ def trim_excerpt(
     projection: TurnExtractionProjection,
     world: WorldState,
     narration: str,
+    extra_seeds: Iterable[StableId] = (),
 ) -> TrimmedExcerpt:
     handle_of: dict[StableId, str] = {v: k for k, v in projection.entity_handles.items()}
     mentioned = ResolveMentionedEntities().apply(ResolveMentionedEntitiesRequest(world, "", narration))
     named = {c.entity_id for c in mentioned.data if c.entity_id in handle_of} if isinstance(mentioned, Success) else set()
     seeds = {
         item.id for item in (*context.controlled_entities, *context.scene_locations) if item.id in handle_of
-    } | named
+    } | named | {item for item in extra_seeds if item in handle_of}
 
     link_handle = {v: k for k, v in projection.link_handles.items()}
     full_links: set[str] = set()

@@ -9,11 +9,13 @@
     --bg: #f6f6f4; --panel: #fff; --ink: #1d1d1b; --muted: #6b6b66; --line: #dcdcd6;
     --accent: #2b5fd9; --sel: #e6edfc; --code: #f1f1ed;
     --c-system: #8a5a00; --c-user: #14652b; --c-assistant: #5a2ba8;
+    --ok: #14652b; --bad: #c0392b; --warn-ink: #9a6a00;
   }
   @media (prefers-color-scheme: dark) {
     :root { --bg: #17181a; --panel: #1f2023; --ink: #e8e8e4; --muted: #9a9a94; --line: #34353a;
       --accent: #7aa2ff; --sel: #26324f; --code: #26272b;
-      --c-system: #e0b252; --c-user: #6fcf8a; --c-assistant: #b79bff; }
+      --c-system: #e0b252; --c-user: #6fcf8a; --c-assistant: #b79bff;
+      --ok: #6fcf8a; --bad: #ff7b6e; --warn-ink: #e0b252; }
   }
   * { box-sizing: border-box; }
   body { margin: 0; height: 100vh; display: flex; flex-direction: column;
@@ -26,19 +28,40 @@
   button { cursor: pointer; }
   button:hover { border-color: var(--accent); }
   main { flex: 1; display: flex; min-height: 0; }
-  #list { width: 420px; min-width: 260px; overflow: auto; border-right: 1px solid var(--line);
+  #list { width: 460px; min-width: 260px; overflow: auto; border-right: 1px solid var(--line);
     background: var(--panel); resize: horizontal; }
   #detail { flex: 1; overflow: auto; padding: 16px 20px; }
-  .group { position: sticky; top: 0; background: var(--bg); padding: 6px 12px; font-size: 12px;
-    color: var(--muted); border-bottom: 1px solid var(--line); border-top: 1px solid var(--line); }
-  .row { display: flex; gap: 8px; align-items: baseline; padding: 4px 12px; cursor: pointer;
+  .group { position: sticky; top: 0; z-index: 2; background: var(--bg); padding: 6px 12px;
+    font-size: 12px; color: var(--muted); border-bottom: 1px solid var(--line);
+    border-top: 1px solid var(--line); }
+  details.attempt { border: 0; border-radius: 0; margin: 0; background: transparent;
     border-bottom: 1px solid var(--line); }
+  details.attempt > summary { display: block; font-weight: 500; padding: 6px 12px;
+    background: var(--code); }
+  summary .head { display: flex; gap: 8px; align-items: baseline; flex-wrap: wrap; }
+  summary .st-failed { color: var(--bad); font-weight: 600; }
+  summary .st-done { color: var(--ok); font-weight: 600; }
+  summary .st-running { color: var(--accent); font-weight: 600; }
+  .pause { color: var(--muted); font-size: 12px; margin-left: auto; font-weight: 400; }
+  .hints { font-size: 12px; color: var(--warn-ink); padding: 2px 0 0 2px; font-weight: 400; }
+  .row { display: flex; gap: 8px; align-items: baseline; padding: 4px 12px 4px 20px; cursor: pointer;
+    border-top: 1px solid var(--line); }
   .row:hover { background: var(--code); }
   .row.sel { background: var(--sel); }
   .row .t { color: var(--muted); font-variant-numeric: tabular-nums; font-size: 12px; flex: none; }
-  .row .e { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .row .d { color: var(--muted); font-size: 12px; flex: none; }
-  .row .d.slow { color: #c0392b; font-weight: 600; }
+  .row .e { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .row .e small, .tech { color: var(--muted); font-size: 11px; margin-left: 4px; }
+  .row .tok { color: var(--muted); font-size: 12px; flex: none; }
+  .row .d { color: var(--ok); font-size: 12px; flex: none; font-variant-numeric: tabular-nums; }
+  .row .d.slow { color: var(--warn-ink); font-weight: 600; }
+  .row.failed .d { color: var(--bad); }
+  .badge { flex: none; font-size: 11px; padding: 0 6px; border-radius: 10px; border: 1px solid; }
+  .badge.ok { color: var(--ok); } .badge.error { color: var(--bad); font-weight: 600; }
+  .badge.running { color: var(--accent); } .badge.noresponse { color: var(--warn-ink); }
+  .callbox { background: var(--code); border: 1px solid var(--line); border-radius: 8px;
+    padding: 8px 12px; margin-bottom: 10px; }
+  .callbox div { font-size: 13px; }
+  h3 { margin: 16px 0 6px; font-size: 14px; color: var(--muted); }
   .pill { display: inline-block; padding: 0 6px; border-radius: 10px; font-size: 12px;
     background: var(--code); border: 1px solid var(--line); margin: 0 4px 4px 0; }
   .pill.link { cursor: pointer; color: var(--accent); }
@@ -48,6 +71,7 @@
     margin-bottom: 10px; }
   summary { cursor: pointer; padding: 8px 12px; font-weight: 600; display: flex; gap: 8px;
     align-items: center; }
+  details.attempt > summary { display: block; }
   summary .n { color: var(--muted); font-weight: 400; font-size: 12px; margin-left: auto; }
   summary.system { color: var(--c-system); } summary.user { color: var(--c-user); }
   summary.assistant, summary.content { color: var(--c-assistant); }
@@ -68,6 +92,7 @@
   <select id="kind"><option value="">alle Arten</option></select>
   <select id="run"><option value="">alle Läufe</option></select>
   <select id="input"><option value="">alle Eingaben</option></select>
+  <label><input id="failed" type="checkbox"> nur Fehlschläge</label>
   <button id="reload" title="Neu laden">↻</button>
   <label><input id="auto" type="checkbox"> automatisch</label>
   <span id="count" class="meta" style="margin:0"></span>
@@ -81,19 +106,17 @@
 "use strict";
 const $ = (id) => document.getElementById(id);
 const IDS = ["run_id", "input_id", "call_id", "request_id", "content_id"];
-let all = [];       // summaries matching the full-text query
-let shown = [];     // after the dropdown filters
-let selected = null;
+let groups = [];    // overview from the server (grouped by input, attempt, model call)
+let selected = null; // key of the selected row ("s<index>" or "c<call_id>")
 let term = "";
+let notes = {};
+const openState = new Map();
 
 async function api(path) {
   const r = await fetch(path);
   if (!r.ok) throw new Error(path + " → " + r.status);
   return r.json();
 }
-
-const fmtTime = (ts) => ts ? ts.slice(11, 19) : "?";
-const secs = (a, b) => (Date.parse(b) - Date.parse(a)) / 1000;
 
 function el(tag, props = {}, ...kids) {
   const e = Object.assign(document.createElement(tag), props);
@@ -108,49 +131,96 @@ function fillSelect(select, values, label) {
   if (values.includes(current)) select.value = current;
 }
 
-function uniq(key) {
-  return [...new Set(all.map((e) => e[key]).filter(Boolean))];
+const short = (id) => (id.length > 9 ? id.slice(0, 8) + "…" : id);
+const fmtDur = (s) => s === null || s === undefined ? "" : s < 10 ? s.toFixed(1) + " s"
+  : s < 120 ? Math.round(s) + " s" : Math.floor(s / 60) + " min " + String(Math.round(s % 60)).padStart(2, "0") + " s";
+const ICON = { failed: "❌", done: "✅", running: "⏳", interrupted: "⚪", unknown: "" };
+
+function allItems() {
+  return groups.flatMap((g) => g.attempts.flatMap((a) => a.items));
 }
 
 async function load() {
-  all = await api("/api/entries?q=" + encodeURIComponent($("q").value));
-  fillSelect($("kind"), uniq("event").sort(), "alle Arten");
-  fillSelect($("run"), uniq("run_id"), "alle Läufe");
-  fillSelect($("input"), uniq("input_id"), "alle Eingaben");
-  applyFilters();
+  const data = await api("/api/overview?q=" + encodeURIComponent($("q").value)
+    + ($("failed").checked ? "&failed=1" : ""));
+  groups = data.groups;
+  notes = data.files;
+  const items = allItems();
+  fillSelect($("kind"), [...new Set(items.map((i) => i.label))].sort(), "alle Arten");
+  fillSelect($("run"), [...new Set(groups.flatMap((g) => g.attempts.map((a) => a.run_id)).filter(Boolean))], "alle Läufe");
+  fillSelect($("input"), groups.filter((g) => g.kind === "input").map((g) => g.key), "alle Eingaben");
+  renderList();
 }
 
-function applyFilters() {
+function applyFilters() { renderList(); }
+
+function visibleGroups() {
   const kind = $("kind").value, run = $("run").value, input = $("input").value;
-  shown = all.filter((e) => (!kind || e.event === kind) && (!run || e.run_id === run)
-    && (!input || e.input_id === input));
-  $("count").textContent = shown.length + " von " + all.length + " Einträgen";
-  renderList();
+  const out = [];
+  for (const g of groups) {
+    if (input && g.key !== input) continue;
+    const attempts = [];
+    for (const a of g.attempts) {
+      if (run && a.run_id !== run) continue;
+      const items = a.items.filter((i) => !kind || i.label === kind);
+      if (items.length) attempts.push({ ...a, items });
+    }
+    if (attempts.length) out.push({ ...g, attempts });
+  }
+  return out;
+}
+
+function itemKey(i) { return i.type === "call" ? "c" + i.call_id : "s" + i.index; }
+
+function rowFor(i) {
+  const row = el("div", { className: "row" + (itemKey(i) === selected ? " sel" : "") + (i.failed ? " failed" : "") });
+  row.dataset.key = itemKey(i);
+  const name = el("span", { className: "e", title: i.tech || "" }, i.label);
+  if (i.tech && !(i.type === "call" && i.label_known)) name.append(el("small", { textContent: i.tech }));
+  row.append(el("span", { className: "t", textContent: i.time }), name);
+  if (i.type === "call") {
+    if (i.tokens) row.append(el("span", { className: "tok", textContent: i.tokens }));
+    if (i.duration_s !== null) row.append(el("span", { className: "d" + (i.slow ? " slow" : ""), textContent: fmtDur(i.duration_s) }));
+    row.append(el("span", { className: "badge " + i.status, textContent: i.badge }));
+  }
+  row.onclick = () => select(i);
+  return row;
+}
+
+function attemptEl(g, a, last) {
+  const key = g.key + ":" + a.number;
+  const open = openState.has(key) ? openState.get(key) : last;
+  const head = el("div", { className: "head" },
+    el("span", { textContent: g.kind === "input" ? `Versuch ${a.number} von ${a.total}` : "Ablauf" }),
+    el("span", { className: "st-" + a.status, textContent: (ICON[a.status] ? ICON[a.status] + " " : "") + (a.label || "") }),
+    el("span", { className: "tech", textContent: a.duration_s ? fmtDur(a.duration_s) : "" }));
+  if (a.pause_s) head.append(el("span", { className: "pause", textContent: "nach " + fmtDur(a.pause_s) + " Pause" }));
+  const summary = el("summary", {}, head);
+  for (const h of a.hints) summary.append(el("div", { className: "hints", textContent: "⚠ " + h }));
+  const d = el("details", { className: "attempt" }, summary);
+  d.open = open;
+  d.ontoggle = () => openState.set(key, d.open);
+  for (const i of a.items) d.append(rowFor(i));
+  return d;
 }
 
 function renderList() {
   const list = $("list");
   const top = list.scrollTop;
   list.replaceChildren();
+  const shown = visibleGroups();
+  const calls = shown.flatMap((g) => g.attempts.flatMap((a) => a.items)).filter((i) => i.type === "call");
+  const attempts = shown.reduce((n, g) => n + g.attempts.length, 0);
+  $("count").textContent = `${attempts} Versuche · ${calls.length} Modellaufrufe`
+    + (notes.log === false ? " · ohne story-game.log" : "")
+    + (notes.analysis === false ? " · ohne Analysedatei" : "");
   if (!shown.length) { list.append(el("div", { className: "empty", textContent: "Keine Einträge." })); return; }
-  let groupKey = null, prev = null;
-  for (const e of shown) {
-    const key = e.input_id || e.request_id || "(ohne Eingabe)";
-    if (key !== groupKey) {
-      groupKey = key; prev = null;
-      list.append(el("div", { className: "group",
-        textContent: (e.input_id ? "Eingabe " : e.request_id ? "Request " : "") + key }));
-    }
-    const delta = prev ? secs(prev, e.timestamp) : null;
-    prev = e.timestamp;
-    const row = el("div", { className: "row" + (e.index === selected ? " sel" : "") },
-      el("span", { className: "t", textContent: fmtTime(e.timestamp) }),
-      el("span", { className: "e", textContent: e.event, title: e.event }),
-      el("span", { className: "d" + (delta > 30 ? " slow" : ""),
-        textContent: delta === null ? "" : "+" + (delta < 10 ? delta.toFixed(1) : Math.round(delta)) + " s" }));
-    row.dataset.index = e.index;
-    row.onclick = () => select(e.index);
-    list.append(row);
+  for (const g of shown) {
+    list.append(el("div", { className: "group",
+      textContent: g.kind === "input" ? "Eingabe " + short(g.key)
+        : g.kind === "request" ? "Anfrage " + short(g.key) : "(ohne Eingabe)",
+      title: g.key }));
+    g.attempts.forEach((a, n) => list.append(attemptEl(g, a, n === g.attempts.length - 1)));
   }
   list.scrollTop = top;
 }
@@ -184,37 +254,59 @@ function section(s, open) {
   return d;
 }
 
-async function select(index) {
-  selected = index;
-  for (const r of $("list").querySelectorAll(".row")) r.classList.toggle("sel", +r.dataset.index === index);
-  const e = await api("/api/entry/" + index);
-  const d = $("detail");
-  d.replaceChildren(el("h2", { textContent: e.event }),
-    el("div", { className: "meta", textContent: e.timestamp + "  ·  " + e.level }));
-  const pills = el("div", { className: "meta" });
-  for (const k of IDS) if (e[k]) {
-    const p = el("span", { className: "pill link", textContent: k + " = " + e[k],
+function pills(entry, into) {
+  for (const k of IDS) if (entry[k]) {
+    const p = el("span", { className: "pill link", textContent: k + " = " + entry[k],
       title: "Auf diese ID filtern" });
-    p.onclick = () => { $("q").value = e[k]; load(); };
-    pills.append(p);
+    p.onclick = () => { $("q").value = entry[k]; term = entry[k].toLowerCase(); load(); };
+    into.append(p);
   }
-  d.append(pills);
+}
+
+function entryBlock(d, title, e) {
+  d.append(el("h3", { textContent: title + " · " + e.event + " · " + e.timestamp }));
   e.sections.forEach((s) => d.append(section(s, true)));
-  const raw = section({ title: "Rohdaten (JSON)", body: JSON.stringify(e.raw, null, 2) }, false);
-  d.append(raw);
+  d.append(section({ title: "Rohdaten (JSON)", body: JSON.stringify(e.raw, null, 2) }, false));
+}
+
+async function select(item) {
+  selected = itemKey(item);
+  for (const r of $("list").querySelectorAll(".row")) r.classList.toggle("sel", r.dataset.key === selected);
+  const d = $("detail");
+  if (item.type === "step") {
+    const e = await api("/api/entry/" + item.index);
+    d.replaceChildren(el("h2", { textContent: item.label }),
+      el("div", { className: "meta", textContent: e.event + "  ·  " + e.timestamp + "  ·  " + e.level }));
+    const p = el("div", { className: "meta" }); pills(e, p); d.append(p);
+    e.sections.forEach((s) => d.append(section(s, true)));
+    d.append(section({ title: "Rohdaten (JSON)", body: JSON.stringify(e.raw, null, 2) }, false));
+    d.scrollTop = 0;
+    return;
+  }
+  const request = await api("/api/entry/" + item.request_index);
+  const response = item.response_index === null ? null : await api("/api/entry/" + item.response_index);
+  d.replaceChildren(el("h2", {}, item.label, el("span", { className: "tech", textContent: item.tech })),
+    el("div", { className: "meta", textContent: [item.badge, fmtDur(item.duration_s), item.tokens].filter(Boolean).join("  ·  ") }));
+  const p = el("div", { className: "meta" }); pills(request, p); d.append(p);
+  if (item.info.length) d.append(el("div", { className: "callbox" }, ...item.info.map((t) => el("div", { textContent: t }))));
+  entryBlock(d, "Anfrage", request);
+  if (response) entryBlock(d, "Antwort", response);
+  else d.append(el("h3", { textContent: "Antwort · " + item.badge }));
   d.scrollTop = 0;
 }
 
 function step(delta) {
-  if (!shown.length) return;
-  const at = shown.findIndex((e) => e.index === selected);
-  const next = shown[Math.min(Math.max(at + delta, 0), shown.length - 1)];
-  select(next.index);
-  $("list").querySelector(".row.sel")?.scrollIntoView({ block: "nearest" });
+  const rows = [...$("list").querySelectorAll(".row")].filter((r) => r.offsetParent !== null);
+  if (!rows.length) return;
+  const at = rows.findIndex((r) => r.dataset.key === selected);
+  const next = rows[Math.min(Math.max(at + delta, 0), rows.length - 1)];
+  next.click();
+  next.scrollIntoView({ block: "nearest" });
 }
 
 $("q").addEventListener("keydown", (ev) => { if (ev.key === "Enter") { term = $("q").value.trim().toLowerCase(); load(); } });
 for (const id of ["kind", "run", "input"]) $(id).onchange = applyFilters;
+$("failed").onchange = () => load();
 $("reload").onclick = () => load();
 document.addEventListener("keydown", (ev) => {
   if (ev.target.matches("input, select")) return;

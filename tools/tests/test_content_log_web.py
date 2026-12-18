@@ -69,3 +69,58 @@ def test_unknown_entry_and_foreign_host(base: str) -> None:
     assert get(base + "/api/entry/99")[0] == 404
     assert get(base + "/api/entry/abc")[0] == 404
     assert get(base + "/", host="evil.example")[0] == 403
+
+
+def serve(log: Path, log_file: Path | None = None, analysis_file: Path | None = None) -> str:
+    Handler.store = LogStore(log, log_file, analysis_file)
+    server = ThreadingHTTPServer(("127.0.0.1", 0), Handler)
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    return f"http://127.0.0.1:{server.server_address[1]}"
+
+
+def write(path: Path, rows: list[dict[str, object]]) -> None:
+    path.write_text("\n".join(json.dumps(r) for r in rows) + "\n")
+
+
+def test_overview_combines_three_files_with_defaults_next_to_content(tmp_path: Path) -> None:
+    ts = "2026-12-18T10:00:0"
+    write(tmp_path / "story-game.content.jsonl", [
+        {"event": "select_story_turn_context.request", "timestamp": ts + "0+00:00",
+         "input_id": "in1", "run_id": "r"},
+        {"event": "openai_compatible.request", "timestamp": ts + "1+00:00", "input_id": "in1",
+         "run_id": "r", "call_id": "x", "payload": {"response_format":
+                                                   {"json_schema": {"name": "turn_changes"}}}},
+        {"event": "openai_compatible.raw_response", "timestamp": ts + "5+00:00",
+         "input_id": "in1", "run_id": "r", "call_id": "x", "status_code": 200, "body": "{}"},
+    ])
+    write(tmp_path / "story-game.log", [
+        {"event": "llm.call", "call_id": "x", "result": "error", "error_kind": "incomplete",
+         "finish_reason": "length", "http_status": 200, "duration_ms": 4000}])
+    write(tmp_path / "story-game.debug.jsonl", [])
+    base_url = serve(tmp_path / "story-game.content.jsonl")
+    data = json.loads(get(base_url + "/api/overview")[1])
+    assert data["files"] == {"log": True, "analysis": True}
+    attempt = data["groups"][0]["attempts"][0]
+    assert attempt["status"] == "failed" and attempt["label"] == "Extraktion abgebrochen (Limit)"
+    assert [i["type"] for i in attempt["items"]] == ["step", "call"]
+
+    failures = json.loads(get(base_url + "/api/overview?failed=1")[1])
+    assert [i["type"] for i in failures["groups"][0]["attempts"][0]["items"]] == ["call"]
+    found = json.loads(get(base_url + "/api/overview?q=nichts-passt")[1])
+    assert found["groups"] == []
+
+
+def test_overview_without_extra_files_and_explicit_paths(tmp_path: Path) -> None:
+    write(tmp_path / "c.jsonl", [{"event": "generate_story.result", "timestamp":
+                                  "2026-12-18T10:00:00+00:00", "input_id": "in1"}])
+    base_url = serve(tmp_path / "c.jsonl", tmp_path / "nope.log", tmp_path / "nope.jsonl")
+    data = json.loads(get(base_url + "/api/overview")[1])
+    assert data["files"] == {"log": False, "analysis": False}
+    assert data["groups"][0]["attempts"][0]["items"][0]["label"] == "Story erzeugen"
+    other = tmp_path / "other"
+    other.mkdir()
+    write(other / "l.log", [{"event": "model_call_failed", "task": "story",
+                             "input_id": "in1", "timestamp": "2026-12-18T10:00:01+00:00"}])
+    data = json.loads(get(serve(tmp_path / "c.jsonl", other / "l.log") + "/api/overview")[1])
+    assert data["files"]["log"] is True
+    assert data["groups"][0]["attempts"][0]["status"] == "failed"

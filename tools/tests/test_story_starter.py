@@ -179,3 +179,12 @@ def test_content_log_starts_the_web_tool_without_docker(monkeypatch: pytest.Monk
     assert main(["content-log", "--log", "x.jsonl", "--no-open"]) == 0
 
     assert calls == [["--port", "9000", "--open"], ["x.jsonl", "--port", "8765"]]
+
+
+def test_content_log_passes_extra_files(monkeypatch: pytest.MonkeyPatch) -> None:
+    calls: list[list[str]] = []
+    monkeypatch.setattr("tools.content_log_web.main", lambda argv: calls.append(list(argv)) or 0)
+
+    assert main(["content-log", "--log-file", "a.log", "--analysis-file", "b.jsonl", "--no-open"]) == 0
+
+    assert calls == [["--port", "8765", "--log-file", "a.log", "--analysis-file", "b.jsonl"]]

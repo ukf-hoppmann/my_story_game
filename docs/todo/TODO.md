@@ -781,3 +781,27 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
     5. Die Nutzung ist in `docs/techdocs/operations/logging.md` beschrieben.
   - Summary: Mini-Tool, das Prompts und Modellantworten aus der Debug-
     Inhaltsdatei lesbar formatiert.
+
+- `NEW-extraktion-befunde` **Extraktion zuverlässiger machen: Befunde sammeln und Lösung planen**
+  - Type: Task.
+  - Parent: `EPIC-002`.
+  - Required for parent: No.
+  - Status: Open.
+  - Created: 2026-12-18.
+  - Priority: Important.
+  - Dependencies: None.
+  - Goal: Sammelstelle für Befunde (Indizien aus Logs, Messungen, Tests)
+    dazu, warum die Zug-Extraktion scheitert oder zu groß wird, bis ein
+    klares Bild entsteht. Daraus entsteht eine abgestimmte Planung mit
+    konkreten Stories oder Tasks (z. B. Aufgabe konkreter stellen,
+    Weltausschnitt zuschneiden, Belege anpassen, Aufteilen nach `TASK-055`).
+    Der Denkmodus bleibt an, und ein größerer Kontext gilt nicht als Lösung.
+    Dieser Eintrag setzt selbst nichts um.
+  - Completion criteria: 1. Die Befunde sind mit Datum und Quelle (Log,
+    `call_id`, Messung) in den Notes gesammelt, ohne Story-Text.
+    2. Die Ursachen sind bewertet und mit dem Owner abgestimmt.
+    3. Aus der Planung sind Stories oder Tasks angelegt, und dieser Eintrag
+    ist abgelöst.
+  - Summary: Sammel-Task für Indizien zur scheiternden oder zu großen
+    Zug-Extraktion; erster Befund: das Modell denkt sich bis an die
+    Token-Grenze und kommt nicht zur Antwort.

@@ -168,6 +168,28 @@ def v0_basis(
     return None
 
 
+SINGLE_CALL_MATRIX: tuple[ReasoningChoice | None, ...] = (
+    None, ReasoningChoice("none"), ReasoningChoice("low"),
+)
+"""``--matrix`` für Varianten mit einem Aufruf: an (wie im Spiel), aus, wenig."""
+
+TWO_STEP_MATRIX: tuple[ReasoningChoice | None, ...] = (
+    None,
+    ReasoningChoice(events="none", extraction="none"),
+    ReasoningChoice(events="none", extraction="low"),
+    ReasoningChoice(events="none"),
+)
+"""``--matrix`` für V3 (Ereignisse/Zuordnung): an/an, aus/aus, aus/wenig, aus/an."""
+
+
+def settings_for(
+    variant: Variant, *, matrix: bool, reasoning: ReasoningChoice | None
+) -> tuple[ReasoningChoice | None, ...]:
+    if not matrix:
+        return (reasoning,)
+    return TWO_STEP_MATRIX if variant.id in TWO_STEP_VARIANTS else SINGLE_CALL_MATRIX
+
+
 def reasoning_label(reasoning: ReasoningChoice | None, variant: Variant) -> str | None:
     if reasoning is None:
         return None
@@ -337,6 +359,7 @@ def run_bench(
     repeat: int,
     limit: int | None,
     reasoning: ReasoningChoice | None = None,
+    matrix: bool = False,
     world: WorldSource,
     services_for: Callable[[], Services],
     generation_of: Callable[[], dict[str, Any]],
@@ -356,10 +379,11 @@ def run_bench(
     services = services_for()
     for turn in turns:
         missing = [
-            (number, variant)
+            (number, variant, choice)
             for number in range(1, repeat + 1)
             for variant in ordered
-            if (turn.content_id, variant.id, number, limit, reasoning_label(reasoning, variant))
+            for choice in settings_for(variant, matrix=matrix, reasoning=reasoning)
+            if (turn.content_id, variant.id, number, limit, reasoning_label(choice, variant))
             not in done
         ]
         label = f"{turn.run_id[:8]}/{turn.input_id[:8]}"
@@ -376,9 +400,10 @@ def run_bench(
         print(f"{label}: Revision {prepared.base_revision}{marker}{match}", file=out)
         if prepared.reference_note:
             print(f"  {prepared.reference_note}", file=out)
-        for number, variant in missing:
+        for number, variant, choice in missing:
+            services.runner.use(choice)
             outcome = variant.run(prepared.input, services)
-            setting = reasoning_label(reasoning, variant)
+            setting = reasoning_label(choice, variant)
             v0 = v0_basis(earlier_v0, turn.content_id, number, limit)
             bench_id = uuid.uuid4().hex
             line = build_line(

@@ -7,7 +7,7 @@ from collections.abc import Sequence
 from pathlib import Path
 from typing import Any
 
-from .bench import read_results
+from .bench import TWO_STEP_VARIANTS, read_results
 from .changes import AREAS
 
 Row = Sequence[str]
@@ -202,6 +202,54 @@ def by_turn(lines: list[dict[str, Any]], fmt: str) -> list[str]:
     return _table(header, rows, fmt)
 
 
+def _thinking_name(line: dict[str, Any]) -> str:
+    reasoning = line.get("reasoning_override")
+    if not isinstance(reasoning, str):
+        return "an (Spiel)"
+    if line["variant"] in TWO_STEP_VARIANTS and "/" not in reasoning:
+        return f"{reasoning}/{reasoning}"
+    return reasoning
+
+
+def thinking_matrix(lines: list[dict[str, Any]], fmt: str) -> list[str]:
+    """Je Variante und Denk-Einstellung: Kosten und Übereinstimmung mit V0 mit Denken."""
+
+    groups: dict[tuple[str, str, str], list[dict[str, Any]]] = defaultdict(list)
+    for line in lines:
+        limit = line.get("limit_override")
+        groups[(line["variant"], _thinking_name(line), "" if limit is None else str(limit))].append(line)
+    rows: list[Row] = []
+    for (variant, name, limit), group in sorted(groups.items()):
+        valid = [line for line in group if line["result"]["valid"]]
+        approved = [line for line in valid if line["result"]["approved"]]
+        same = only_variant = only_v0 = 0
+        compared = 0
+        for line in valid:
+            value = (line.get("agreement") or {}).get("with_v0")
+            if value:
+                compared += 1
+                same += value["same"]
+                only_variant += value["only_variant"]
+                only_v0 += value["only_reference"]
+        basis = variant == "V0" and name == "an (Spiel)"
+        rows.append(
+            (
+                variant + (f" @{limit}" if limit else ""), name, str(len(group)),
+                f"{len(valid)}/{len(group)}", f"{len(approved)}/{len(valid)}",
+                _stats([line["duration_s"] for line in group]),
+                _stats([float(thinking(line)) for line in group]),
+                "Basis" if basis else ("–" if not compared else str(same)),
+                "" if basis or not compared else str(only_variant),
+                "" if basis or not compared else str(only_v0),
+            )
+        )
+    header = (
+        "Variante", "Denken (Ereignisse/Zuordnung)", "Läufe", "gültig", "angenommen",
+        "Dauer s", "Denk-Token", "mit V0: gleich", "zu viel", "fehlt",
+    )
+    return _table(header, rows, fmt)
+
+
 def render(bench_path: Path, fmt: str = "text") -> str:
     lines = list(read_results(bench_path))
     if not lines:
@@ -213,6 +261,13 @@ def render(bench_path: Path, fmt: str = "text") -> str:
     h1, h2 = ("# Extraktions-Vergleich", "## ") if fmt == "markdown" else ("Extraktions-Vergleich", "")
     out += [h1, "", f"{len(lines)} Läufe aus {bench_path}", ""]
     out += [f"{h2}Je Variante", "", *table, "", *detail, ""]
+    if any(isinstance(line.get("reasoning_override"), str) for line in lines):
+        out += [
+            f"{h2}Denk-Matrix", "",
+            "Vergleich mit V0 bei Denken wie im Spiel (gleich / nur Variante = zu viel / nur V0 = fehlt), "
+            "Summen über die verglichenen Läufe.", "",
+            *thinking_matrix(lines, fmt), "",
+        ]
     out += [f"{h2}Je Zug", "", *by_turn(lines, fmt), ""]
     if estimated:
         out.append("* Basisrevision geschätzt (Zug ohne `base_revision` im Log).")

@@ -40,7 +40,7 @@ def test_choice_per_step_and_label() -> None:
     mixed = ReasoningChoice(events="none", extraction="low")
     assert mixed.label(two_step=True) == "none/low"
     assert mixed.label(two_step=False) == "low"  # ein Aufruf: nur die Zuordnung zählt
-    assert ReasoningChoice(events="none").label(two_step=True) == "none/spiel"
+    assert ReasoningChoice(events="none").label(two_step=True) == "none/an"
     assert ReasoningChoice(events="none").label(two_step=False) is None
 
 
@@ -119,3 +119,62 @@ def test_v3_steps_get_their_own_setting(tmp_path: Path) -> None:
 
     assert spy.efforts == ["none", "low"]
     assert lines(bench)[0]["reasoning_override"] == "none/low"
+
+
+def matrix_run(tmp_path: Path, variants: str, replies: list[object]) -> tuple[Path, int, EffortSpy]:
+    bench = tmp_path / "bench" / "bench.jsonl"
+    services, spy, _ = reasoning_services(replies, None)
+    with open(tmp_path / "out.txt", "a", encoding="utf-8") as out:
+        written = run_bench(
+            [s.stored_turn()], variants_from(variants), repeat=1, limit=None, matrix=True,
+            world=s.FakeWorld(), services_for=lambda: services, generation_of=lambda: {},
+            bench_path=bench, content_path=content_path_for(bench), summary_segments=2, out=out,
+        )
+    return bench, written, spy
+
+
+def events_answer() -> str:
+    return json.dumps(
+        {"events": [{"title": "Brot", "handles": [s.handle("Maren")], "new": True, "evidence": s.QUOTE}]}
+    )
+
+
+def test_matrix_measures_every_setting_with_v0_at_full_thinking_first(tmp_path: Path) -> None:
+    replies: list[object] = [s.brot_answer()] * 3 + [events_answer(), s.brot_answer()] * 4
+
+    bench, written, spy = matrix_run(tmp_path, "V0,V3", replies)
+
+    assert written == 7
+    assert [(line["variant"], line["reasoning_override"]) for line in lines(bench)] == [
+        ("V0", None), ("V0", "none"), ("V0", "low"),
+        ("V3", None), ("V3", "none"), ("V3", "none/low"), ("V3", "none/an"),
+    ]
+    assert spy.efforts == [None, "none", "low", None, None, "none", "none", "none", "low", "none", None]
+    compared = [line for line in lines(bench) if line["agreement"]["with_v0"]]  # type: ignore[index]
+    assert len(compared) == 6  # alle außer der Basis
+
+    report = render(bench, "markdown")
+    assert "## Denk-Matrix" in report
+    assert "| V0 | an (Spiel) |" in report and "Basis" in report
+    assert "| V3 | none/an |" in report
+
+
+def test_matrix_skips_what_is_already_measured(tmp_path: Path) -> None:
+    run_with(tmp_path, "V0", None, [s.brot_answer()])
+
+    _, written, spy = matrix_run(tmp_path, "V0", [s.brot_answer()])
+
+    assert written == 2 and spy.efforts == ["none", "low"]
+
+
+def test_matrix_and_reasoning_options_do_not_mix(capsys) -> None:  # type: ignore[no-untyped-def]
+    from tools.extraction_bench.cli import Dependencies, main
+
+    never = Dependencies(
+        world=lambda args: (_ for _ in ()).throw(AssertionError("keine DB")),
+        services=lambda args, world: (_ for _ in ()).throw(AssertionError("kein Modell")),
+        generation=lambda services: {},
+        summary_segments=lambda args: 2,
+    )
+    assert main(["run", "--matrix", "--reasoning", "none"], dependencies=never) == 2
+    assert "--matrix" in capsys.readouterr().err

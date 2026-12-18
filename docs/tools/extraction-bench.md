@@ -65,6 +65,13 @@ python -m tools.extraction_bench report [--format markdown] [-o report.md]
   V0–V2 und V3 Schritt 2) gehen `--reasoning` vor. Ohne Angabe wird nichts
   gesendet, also wie im Spiel. Die Einstellung ist Teil der Messung wie das
   Limit (eigene Läufe, Bericht z. B. `V2 denken=none`, V3 `denken=none/low`).
+  `--matrix` misst je Variante mehrere Denk-Einstellungen in einem Lauf:
+  V0–V2 an (wie im Spiel), `none`, `low`; V3 (Ereignisse/Zuordnung) an/an,
+  `none/none`, `none/low`, `none/an`. V0 mit Denken läuft zuerst und ist die
+  Vergleichsbasis; Gemessenes wird übersprungen. Nicht zusammen mit
+  `--reasoning…`. Der Bericht zeigt dann den Abschnitt „Denk-Matrix“: je
+  Variante und Einstellung Läufe, gültig, angenommen, Dauer, Denk-Token und die
+  Übereinstimmung mit V0 mit Denken (gleich / zu viel / fehlt).
   Modell,
   Temperatur und Limit kommen wie im Spiel aus den gespeicherten
   Modelleinstellungen (Datenbank) und `llm.toml`; Prompts aus dem Prompt-Katalog
@@ -305,7 +312,7 @@ Felder von `bench.jsonl`:
 | `bench_id`, `session`, `timestamp` | Lauf-ID (Verknüpfung zur Inhaltsdatei), Aufruf von `run`, Zeit |
 | `run_id`, `input_id`, `source_content_id` | der Zug (und der Eintrag in der Inhaltsdatei des Spiels) |
 | `variant`, `repeat`, `limit_override` | Variante, Wiederholung, Wert von `--max-tokens` (`null` = wie im Spiel) |
-| `reasoning_override` | Denk-Einstellung aus `--reasoning…` (`null` = wie im Spiel; V3 mit verschiedenen Schritten `events/zuordnung`, z. B. `none/low`, `spiel` = ohne Angabe) |
+| `reasoning_override` | Denk-Einstellung aus `--reasoning…` (`null` = wie im Spiel; V3 mit verschiedenen Schritten `events/zuordnung`, z. B. `none/low`, `an` = ohne Angabe, also wie im Spiel) |
 | `generation` | `provider`, `model`, `temperature`, `max_tokens` (wirksam) |
 | `turn` | `narration_chars`, `base_revision`, `base_revision_estimated`, `world_matches_log`, `game_reference` (Zug im Spiel festgeschrieben) |
 | `excerpt` | `entities`, `links`, `facts` (voll im Ausschnitt), `name_list` (nur als Name; V2, V3), `truncated`, `name_hits` (Namenstreffer in der Erzählung) |

@@ -78,6 +78,11 @@ def build_parser() -> argparse.ArgumentParser:
             help=f"Denken für {what}: sendet reasoning_effort (ohne Angabe: wie im Spiel)",
         )
     run.add_argument(
+        "--matrix", action="store_true",
+        help="Denk-Kombinationen je Variante durchmessen (V0–V2: an, none, low; "
+        "V3: an/an, none/none, none/low, none/an); nicht mit --reasoning…",
+    )
+    run.add_argument(
         "--timeout", type=float, help="Wartezeit je Modellaufruf in Sekunden statt der aus llm.toml (z. B. 1800)"
     )
 
@@ -132,6 +137,9 @@ def command_run(args: argparse.Namespace, deps: Dependencies, out: Any) -> int:
     ):
         print("--repeat, --max-tokens und --timeout müssen positiv sein.", file=sys.stderr)
         return 2
+    if args.matrix and reasoning_of(args) is not None:
+        print("--matrix legt die Denk-Einstellungen selbst fest; --reasoning… weglassen.", file=sys.stderr)
+        return 2
     turns = select_turns(
         load_turns(args.content, args.analysis),
         last=args.last, first=args.first, run_id=args.run_id, input_id=args.input_id,
@@ -146,7 +154,8 @@ def command_run(args: argparse.Namespace, deps: Dependencies, out: Any) -> int:
     try:
         written = run_bench(
             turns, variants,
-            repeat=args.repeat, limit=args.max_tokens, reasoning=reasoning_of(args), world=world,
+            repeat=args.repeat, limit=args.max_tokens, reasoning=reasoning_of(args),
+            matrix=args.matrix, world=world,
             services_for=lambda: services, generation_of=lambda: generation,
             bench_path=args.bench, content_path=content_path_for(args.bench),
             summary_segments=deps.summary_segments(args), out=out,

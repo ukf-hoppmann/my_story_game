@@ -77,7 +77,7 @@ class ReasoningChoice:
             return None
         if events == extraction:
             return events
-        return f"{events or 'spiel'}/{extraction or 'spiel'}"
+        return f"{events or 'an'}/{extraction or 'an'}"
 
 
 class ReasoningClient(httpx.Client):
@@ -187,6 +187,11 @@ class ModelRunner:
         self._reasoning = reasoning or ReasoningChoice()
         self._http = http
         self.records: list[CallRecord] = []
+
+    def use(self, reasoning: ReasoningChoice | None) -> None:
+        """Denk-Einstellung für die folgenden Aufrufe (``None``: wie im Spiel)."""
+
+        self._reasoning = reasoning or ReasoningChoice()
 
     def take(self) -> list[CallRecord]:
         taken, self.records = self.records, []

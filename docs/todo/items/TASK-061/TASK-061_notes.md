@@ -2,8 +2,8 @@
 
 ## State
 
-- Goal/Status: Umgesetzt und verifiziert (Backend inkl. Postgres und Frontend grün); wartet auf Bestätigung.
-- Next step: Eigentümer bestätigt; danach `TASK-062` (Frontend).
+- Goal/Status: Umgesetzt, verifiziert (Backend inkl. Postgres und Frontend grün) und bestätigt; abgeschlossen. (2026-12-18)
+- Next step: Keiner (Frontend: `TASK-062`).
 - Open:
   - Keine (2026-12-17)
 - Decided:
@@ -13,7 +13,7 @@
   - Endpoint `POST …/inputs/{input_id}/replay`; die Antwort trägt dieselbe `input_id` bei unverändertem, eine neue bei geändertem Text (2026-12-17)
 - References: Spec STORY-017_spec.md; `TASK-060`; `TASK-062`
 
-State confirmed after entry 2026-12-17 — Umsetzung (57e7c57be6cd)
+State confirmed after entry 2026-12-18 — Notizen an den Ist-Stand angepasst (3d5ace2e488e)
 
 ## 2026-12-17 — Umsetzung
 
@@ -29,3 +29,13 @@ State confirmed after entry 2026-12-17 — Umsetzung (57e7c57be6cd)
 
 - Ein Fehler nach dem Zurückspulen (Test mit Trigger auf `player_inputs`) lässt Revision, archivierte Zeilen und Eingabe unverändert; für `reopen` und `replace` getestet.
 - Der Hintergrund-Zug wird im Router erst nach erfolgreichem `apply` gestartet, also nach dem Commit.
+
+## 2026-12-18 — Notizen an den Ist-Stand angepasst
+
+### Discussed
+
+- Kopf sagte „wartet auf Bestätigung“; der Task ist bestätigt und abgeschlossen.
+
+### Decided
+
+- Status und nächster Schritt im Kopf korrigiert.

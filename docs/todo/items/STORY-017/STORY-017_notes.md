@@ -2,8 +2,8 @@
 
 ## State
 
-- Goal/Status: Alle drei Tasks umgesetzt und verifiziert (Backend, API, Frontend-Button); Story wartet auf Bestätigung.
-- Next step: Eigentümer bestätigt `TASK-060`, `TASK-061`, `TASK-062` und die Story; ein Browser-Check steht aus.
+- Goal/Status: Abgeschlossen: alle drei Tasks umgesetzt, verifiziert und bestätigt (Backend, API, Frontend-Button) (2026-12-18).
+- Next step: Keiner; ein Browser-Check mit echtem Backend steht aus.
 - Open:
   - Oberfläche zum Ansehen oder Wiederherstellen archivierter Züge ist nicht Teil dieser Story (2026-12-17)
 - Decided:
@@ -13,10 +13,10 @@
   - Unveränderter Prompt wird wieder pending und nicht neu gespeichert (2026-12-17)
   - Zunächst nur im Singleplayer erlaubt (2026-12-17)
   - Name des Buttons: „Ab hier neu erzählen“ (2026-12-17)
-- Button und Dialog gibt es nur bei genau einem Mitglied und ohne laufende Eingabe (`TASK-062`, 2026-12-17)
+  - Button nur bei genau einem Mitglied und ohne laufende Eingabe; er übernimmt den alten Prompt in das Eingabefeld statt eines Dialogs (`TASK-062`, 2026-12-17)
 - References: `TASK-060`, `TASK-061`, `TASK-062`, `STORY-016`, `TASK-056`
 
-State confirmed after entry 2026-12-17 — Frontend umgesetzt (49d76ee806e6)
+State confirmed after entry 2026-12-18 — Notizen an den Ist-Stand angepasst (c1f8da87911f)
 
 ## 2026-12-17 — Zurückspulen und neu erzählen
 
@@ -43,3 +43,13 @@ State confirmed after entry 2026-12-17 — Frontend umgesetzt (49d76ee806e6)
 ### Decided
 
 - `TASK-062` setzt Button und Dialog um (Details in dessen Notizen); damit sind alle Pflicht-Kinder mindestens `Awaiting confirmation`, die Story steht auf `Awaiting confirmation`.
+
+## 2026-12-18 — Notizen an den Ist-Stand angepasst
+
+### Discussed
+
+- Der Kopf nannte noch „Story wartet auf Bestätigung“ und einen Dialog; `TASK-060`, `TASK-061`, `TASK-062` und die Story sind bestätigt, der Dialog wurde durch einen Icon-Button ersetzt (eb65f70). Eine Zeile unter „Decided“ stand außerhalb der Liste.
+
+### Decided
+
+- Kopf korrigiert.

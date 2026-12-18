@@ -2,21 +2,21 @@
 
 ## State
 
-- Goal/Status: Umgesetzt und verifiziert (Frontend-Tests, `tsc -b`, oxlint ohne neue Warnung); kein Browser-Check; wartet auf Bestätigung.
-- Next step: Eigentümer bestätigt; danach `STORY-017`.
+- Goal/Status: Abgeschlossen; der Eigentümer hat am 2026-12-17 bestätigt. Umgesetzt als Icon-Button, der den alten Prompt in das Eingabefeld übernimmt (kein Dialog); Frontend-Tests (275) und `tsc -b` grün; kein Browser-Check mit echtem Backend (2026-12-18).
+- Next step: Keiner; der Browser-Check mit echtem Backend steht weiter aus.
 - Open:
   - Browser-Check mit echtem Backend steht aus (2026-12-17)
 - Decided:
-  - Button an jedem abgeschlossenen Prompt (Fließtext- und Chat-Ansicht) und an der offenen `failed`-Eingabe über den Slot `actions` von `PromptEntry` (2026-12-17)
+  - Icon-Button mit Hovertext an jedem abgeschlossenen Prompt (Fließtext- und Chat-Ansicht) und an der offenen `failed`-Eingabe über den Slot `actions` von `PromptEntry` (2026-12-17)
   - Sichtbar nur bei genau einem Mitglied (`game_run.members.length === 1`) und ohne laufende Eingabe (2026-12-17)
-  - Neue Komponente `ReplayDialog` mit vorausgefülltem Prompt; Hinweis „N spätere Züge werden archiviert“ (Mehrzahl über i18n), bei `failed` kein Hinweis; leerer Text lässt sich nicht bestätigen (2026-12-17)
-  - Der Dialog sendet immer den Text; „unverändert“ erkennt das Backend am gleichen Text (2026-12-17)
-  - Nach Erfolg: Run neu laden, zurückgegebene `input_id` wie ein Hintergrund-Zug abfragen (2026-12-17)
-  - Fehler im Dialog über `ErrorBanner` mit Texten für die sechs Fehlercodes; bei Fehler wird der Run neu geladen (2026-12-17)
+  - Der Klick schreibt den alten Prompt in das Eingabefeld; darüber steht ein Hinweis mit der Zahl der später archivierten Züge (bei `failed` ohne Zahl) und „Abbrechen“; ein leerer Text wird nicht abgesendet. Der frühere `ReplayDialog` ist entfernt, Commit eb65f70 (2026-12-17)
+  - Absenden ruft `replayInput` mit dem Text auf; „unverändert“ erkennt das Backend am gleichen Text (2026-12-17)
+  - Nach Erfolg: Run neu laden, zurückgegebene `input_id` wie ein Hintergrund-Zug abfragen; die Mutation legt dafür einen `pending`-Eintrag im Abfrage-Cache ab (2026-12-17)
+  - Fehler über `ErrorBanner` mit Texten für die Fehlercodes des Neu-Erzählens; bei Fehler wird der Run neu geladen (2026-12-17)
   - Nur deutsche Texte (2026-12-17)
 - References: Spec STORY-017_spec.md; `TASK-059`; `TASK-061`; `STORY-017`
 
-State confirmed after entry 2026-12-17 — Abschluss (826b35f6ae1b)
+State confirmed after entry 2026-12-18 — Notizen an den Ist-Stand angepasst (824936a102f9)
 
 ## 2026-12-17 — Umsetzung
 
@@ -39,3 +39,18 @@ State confirmed after entry 2026-12-17 — Abschluss (826b35f6ae1b)
 ### Decided
 
 - `TASK-062` ist abgeschlossen; Wortlaut der Kriterien bleibt unverändert, der Browser-Check mit echtem Backend steht weiter aus.
+
+## 2026-12-18 — Notizen an den Ist-Stand angepasst
+
+### Discussed
+
+- Der Kopf nannte noch `ReplayDialog`, „wartet auf Bestätigung“ und einen offenen Eigentümerschritt, obwohl der Task bestätigt und abgeschlossen ist und der Dialog durch den Icon-Button ersetzt wurde (eb65f70). Abgeglichen mit `Frontend-Web/src/routes/Play/Play.tsx`.
+- Die Abschlusskriterien 2 und 3 nennen weiter „Dialog“ und „Bestätigung“; ihr Wortlaut bleibt nach dem Abschluss-Beschluss vom 2026-12-17 unverändert. Praktisch erfüllt: Prompt vorausgefüllt und bearbeitbar, Hinweis auf archivierte Züge, Absenden startet einen Hintergrund-Zug.
+
+### Decided
+
+- Kopf korrigiert (Status, nächster Schritt, Ersatz des Dialogs durch den Icon-Button); `Summary` im Archiv-Eintrag ergänzt, die der Abgleich im Viewer verlangte.
+
+### Open
+
+- Browser-Check mit echtem Backend steht aus (2026-12-17)

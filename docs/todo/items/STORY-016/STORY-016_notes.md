@@ -2,8 +2,8 @@
 
 ## State
 
-- Goal/Status: Alle drei Pflicht-Tasks umgesetzt und verifiziert; wartet auf Bestätigung (Kinder stehen auf Awaiting confirmation).
-- Next step: Eigentümer bestätigt die Tasks und die Story; danach `STORY-017`.
+- Goal/Status: Abgeschlossen: alle drei Pflicht-Tasks umgesetzt, verifiziert und bestätigt (2026-12-18).
+- Next step: Keiner; der Browser-Check gegen ein laufendes Backend steht aus.
 - Open:
   - Browser-Check gegen laufendes Backend steht aus (2026-12-17)
 - Decided:
@@ -14,7 +14,7 @@
   - Kein eigener Retry-Button; Wiederholen läuft über „Ab hier neu erzählen“ (2026-12-17)
 - References: `TASK-056`, `TASK-057`, `TASK-058`, `TASK-059`, `STORY-017`
 
-State confirmed after entry 2026-12-17 — Abschluss der Tasks (a609453a9291)
+State confirmed after entry 2026-12-18 — Notizen an den Ist-Stand angepasst (2af7a98a2ecf)
 
 ## 2026-12-17 — Eingabe sichern und Hintergrund-Zug
 
@@ -50,3 +50,13 @@ State confirmed after entry 2026-12-17 — Abschluss der Tasks (a609453a9291)
 ### Open
 
 - Ein Browser-Check gegen laufendes Backend steht aus (Tests laufen gegen gemockte API).
+
+## 2026-12-18 — Notizen an den Ist-Stand angepasst
+
+### Discussed
+
+- Der Kopf sagte „wartet auf Bestätigung“, obwohl Story und Tasks bestätigt und abgeschlossen sind. Das Neu-Erzählen („Ab hier neu erzählen“, `STORY-017`) ist umgesetzt.
+
+### Decided
+
+- Kopf korrigiert.

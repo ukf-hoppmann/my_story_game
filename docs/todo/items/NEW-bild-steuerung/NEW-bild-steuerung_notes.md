@@ -2,8 +2,8 @@
 
 ## State
 
-- Goal/Status: Story angelegt, Specs geschrieben; die offenen Punkte vom 2026-12-17 sind entschieden und in Specs und Tasks eingearbeitet; Umsetzung wartet auf das Go des Owners.
-- Next step: Owner prüft Zuschnitt, Specs und die offenen Punkte; danach Umsetzung in der Reihenfolge der Story-Spec (A, B, D, C, E, F, G).
+- Goal/Status: Alle sieben Pflicht-Tasks (Umbau, Katalog, Prompt-Paket, Einstellung, Erzeugung, Frontend, Integration) umgesetzt und bestätigt; die Abschlusskriterien 1–7 sind im Code erfüllt; wartet auf Bestätigung. Optional und offen: `NEW-bild-lebenszyklus`, `NEW-bild-lora-llm` (2026-12-18).
+- Next step: Eigentümer bestätigt die Story; danach Live-Test über `TASK-041` (Kostenfreigabe nötig). Die optionalen Tasks vor oder nach der Bestätigung schließen oder umhängen, denn eine Story wird erst mit geschlossenen Kindern abgeschlossen.
 - Open: Keine.
 - Decided:
   - Nur der Admin legt Bildmodell und LoRAs fest; Spieler wählen nichts (2026-12-17)
@@ -23,7 +23,7 @@
   - Negativ-Prompts liegen in der Admin-Einstellung und wirken nur bei Modellen mit Standard-Guidance über 0 (2026-12-17)
 - References: Spec NEW-bild-steuerung_spec.md; Tasks NEW-bild-umbau, NEW-bild-katalog, NEW-bild-einstellung, NEW-bild-promptpaket, NEW-bild-erzeugung, NEW-bild-frontend, NEW-bild-integration, NEW-bild-lebenszyklus, NEW-bild-lora-llm; verwandt: STORY-012, TASK-040, TASK-041, STORY-013; Code image_refiner (cloud/lora.py, generator/server.py, src/refiner/modules/models/loras.py)
 
-State confirmed after entry 2026-12-17 — Entscheidungen des Owners zu den offenen Punkten (37a42e7ee255)
+State confirmed after entry 2026-12-18 — Umsetzungsstand (74d3d07c0367)
 
 ## 2026-12-17 — Themenplan
 
@@ -169,3 +169,13 @@ State confirmed after entry 2026-12-17 — Entscheidungen des Owners zu den offe
 ### Open
 
 - Keine.
+
+## 2026-12-18 — Umsetzungsstand
+
+### Discussed
+
+- Der Kopf sagte „Umsetzung wartet auf das Go des Owners“. Im Code vorhanden: Katalog, Prompt-Paket, Admin-Einstellung, Erzeugung nach Plan, Frontend, Integrationstests. Nicht vorhanden: Archivieren/Wiederherstellen/Löschen von Katalogeinträgen und die LLM-Auswahl der LoRAs.
+
+### Decided
+
+- Alle Pflicht-Tasks abgeschlossen, Kriterien der Story geprüft und erfüllt: Status `Awaiting confirmation`. `NEW-bild-lebenszyklus` und `NEW-bild-lora-llm` sind optional (`Required for parent: No`) und blockieren die Bestätigung nicht, müssen aber vor dem Abschluss geschlossen oder umgehängt werden.

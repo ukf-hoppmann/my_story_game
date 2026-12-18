@@ -2,8 +2,8 @@
 
 ## State
 
-- Goal/Status: Umgesetzt (Backend) und getestet, wartet auf Bestätigung; kein Lauf mit echtem LLM.
-- Next step: Mit einer echten Geschichte prüfen, ob die Figurenbeschreibungen Aussehen und Alter enthalten; bei Bedarf Extraktion anpassen.
+- Goal/Status: Umgesetzt (Backend), getestet und vom Eigentümer bestätigt; abgeschlossen (2026-12-18). Kein Lauf mit echtem LLM.
+- Next step: Mit einer echten Geschichte prüfen, ob die Figurenbeschreibungen Aussehen und Alter enthalten; bei Bedarf Extraktion anpassen (mit `TASK-041` möglich).
 - Open:
   - Gesteuerte Figur ohne Namensnennung (Ich-/Du-Perspektive) wird noch nicht automatisch aufgenommen (2026-12-17)
   - Ob Tageszeit, Genre/Ton oder Nebenfiguren ohne Entität zusätzlich ins Bild sollen (2026-12-17)
@@ -15,7 +15,7 @@
   - Kein Wissen, keine Ziele, keine Regeln, keine versteckten Fakten im Bildprompt (2026-12-17)
 - References: Spec TASK-038_spec.md; STORY-012; TASK-025; TASK-040
 
-State confirmed after entry 2026-12-17 — Umsetzung (b8ac7d374e3b)
+State confirmed after entry 2026-12-18 — Bestätigung (748cebeb1dfa)
 
 ## 2026-12-17 — Figuren und Vorrang der Geschichte
 
@@ -66,3 +66,13 @@ State confirmed after entry 2026-12-17 — Umsetzung (b8ac7d374e3b)
 
 - Gesteuerte Figur ohne Namensnennung, weitere Informationen und die Obergrenze
   bleiben offen (siehe Kopf).
+
+## 2026-12-18 — Bestätigung
+
+### Discussed
+
+- Im Code geprüft: Leaf `SelectSceneImageWorld`, `SceneImageJob.world`, Abschnitt `[world]` im Wire, Doku in `operations/szenenbilder.md`; 9 Tests in `test_select_scene_image_world.py` grün, Backend-Suite 1114 Tests grün.
+
+### Decided
+
+- Task vom Eigentümer bestätigt, abgeschlossen. Die offenen Punkte im Kopf bleiben als Hinweise für spätere Arbeit stehen.

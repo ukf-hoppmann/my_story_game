@@ -2,8 +2,8 @@
 
 ## State
 
-- Goal/Status: Spec geschrieben; wartet auf das Go des Owners.
-- Next step: Umsetzen in der Reihenfolge der Story-Spec.
+- Goal/Status: Umgesetzt, verifiziert und bestätigt; abgeschlossen (Commit 2639568, 2026-12-18).
+- Next step: Keiner; der Live-Test gegen Modal läuft über `TASK-041` und braucht die Kostenfreigabe des Eigentümers.
 - Open: Keine.
 - Decided:
   - `*.local.toml` in `.gitignore`, Beispieldatei mit erfundenen Einträgen. (2026-12-17)
@@ -11,7 +11,7 @@
   - `TASK-041` ist angepasst; Kriterium 4 dieses Tasks entfällt. (2026-12-17)
 - References: Story NEW-bild-steuerung (Notes und Spec), Spec dieses Tasks
 
-State confirmed after entry 2026-12-17 — Rückmeldungen des Owners (70e7b7b980e1)
+State confirmed after entry 2026-12-18 — Umsetzung abgeglichen und bestätigt (17ce95f912c8)
 
 ## 2026-12-17 — Zuschnitt
 
@@ -41,3 +41,13 @@ State confirmed after entry 2026-12-17 — Rückmeldungen des Owners (70e7b7b980
 ### Open
 
 - Keine.
+
+## 2026-12-18 — Umsetzung abgeglichen und bestätigt
+
+### Discussed
+
+- Der Kopf sagte noch „Spec geschrieben; wartet auf das Go des Owners“. Die Umsetzung steht auf main (siehe Kopf) und wurde gegen die Abschlusskriterien geprüft: Klassen, Migrationen, Endpunkte, Beispielkatalog, `.gitignore`, Tests und Doku sind vorhanden; Backend 1114 Tests (106 ohne Postgres übersprungen) und Frontend 275 Tests grün.
+
+### Decided
+
+- Task vom Eigentümer bestätigt, abgeschlossen.

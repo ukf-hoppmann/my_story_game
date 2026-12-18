@@ -1703,6 +1703,10 @@ Format: Claude_Harness backlog format version 2. The rules are defined in
     3. Nach Bestätigung verschwinden die späteren Züge und der Zug läuft wie
     ein neuer Hintergrund-Zug.
     4. Frontend-Tests für unveränderten und geänderten Prompt.
+  - Summary: Jeder Prompt im Singleplayer hat einen Icon-Button „Ab hier neu
+    erzählen“. Ein Klick übernimmt den alten Prompt in das Eingabefeld, zeigt,
+    wie viele spätere Züge archiviert werden, und erzählt nach dem Absenden
+    als Hintergrund-Zug neu; der geänderte Text ersetzt den alten.
   - Resolution: Umgesetzt, verifiziert und vom Projekteigentümer am
     2026-12-17 bestätigt.
 
@@ -1729,3 +1733,214 @@ Format: Claude_Harness backlog format version 2. The rules are defined in
     `NEW-bild-steuerung` den Inhalt abdeckt (Prompt-Stil je Modell im
     Katalog, Negativ-Prompt in der Admin-Einstellung nur für Modelle mit
     Guidance über 0, Wortlimit über die bestehende Konfiguration).
+
+- `TASK-038` **WorldState (Figurenaussehen, Ort) in den Szenenbild-Prompt aufnehmen**
+  - Uid: 707f182c-bb51-41f4-8384-77b7b20868f3.
+  - Type: Task.
+  - Parent: `STORY-012`.
+  - Required for parent: No.
+  - Status: Completed.
+  - Created: 2026-10-04.
+  - Priority: Normal.
+  - Dependencies: None.
+  - Goal: Der Bildprompt-Writer bekommt in einem zweiten Schritt zusätzlich
+    relevante WorldState-Daten (Aussehen der anwesenden Figuren, aktueller
+    Schauplatz), damit Figuren über mehrere Bilder konsistent aussehen. Der
+    erste Schritt sieht bewusst nur die Zugtexte.
+  - Completion criteria: Der Application-Layer wählt die relevanten
+    WorldState-Daten für den Bildprompt aus (Szenenort, anwesende Figuren)
+    und reicht sie als eigenes typisiertes Feld an den Prompt-Writer; Tests
+    belegen Auswahl und Prompt-Aufbau; Doku aktualisiert.
+  - Summary: Figuren- und Ortsbeschreibung aus dem WorldState als zweiter
+    Schritt in den Bildprompt, für konsistente Figuren.
+  - Resolution: Umgesetzt, verifiziert und vom Projekteigentümer am
+    2026-12-18 bestätigt.
+
+- `NEW-bild-umbau` **Szenenbild-Erzeugung als Composite umbauen (verhaltensgleich)**
+  - Type: Task.
+  - Parent: `NEW-bild-steuerung`.
+  - Required for parent: Yes.
+  - Status: Completed.
+  - Created: 2026-12-17.
+  - Priority: Normal.
+  - Dependencies: None.
+  - Goal: `GenerateSceneImage` wird ohne Verhaltensänderung in einen Top-Level
+    Composite mit Composite Level 1 und Leaves zerlegt, damit die späteren
+    Erweiterungen (Prompt-Stile, Anweisungen, LoRAs) als eigene Teile statt
+    als Verzweigungen in einer Klasse entstehen.
+  - Completion criteria: 1. Charakterisierungstests halten den heutigen Ablauf
+    fest (Reihenfolge, Kurzprompt nur bei Refine, Kürzung auf Maximalwörter,
+    alle Fehlerarten) und sind vor dem Umbau grün.
+    2. `GenerateSceneImage.apply(job)` hat unverändert Signatur und Ergebnis;
+    intern delegiert es an `ComposeImagePrompt` (Composite Level 1) und
+    `RenderImage` (Leaf).
+    3. Die Charakterisierungstests laufen nach dem Umbau unverändert grün;
+    Architekturtests grün.
+    4. Der Interface-Katalog nennt die neuen Operationen.
+  - Summary: Reiner Umbau des Bildablaufs in kleine Teile, damit alles Weitere
+    sauber anschließt; das Verhalten bleibt gleich.
+  - Resolution: Umgesetzt, verifiziert und vom Projekteigentümer am
+    2026-12-18 bestätigt.
+
+- `NEW-bild-katalog` **Bildkatalog: Typen, TOML-Parser, Persistenz und Import**
+  - Type: Task.
+  - Parent: `NEW-bild-steuerung`.
+  - Required for parent: Yes.
+  - Status: Completed.
+  - Created: 2026-12-17.
+  - Priority: Normal.
+  - Dependencies: None.
+  - Goal: Bildmodelle und Bild-LoRAs sind application-eigene Typen, werden aus
+    der gemeinsamen lokalen Katalogdatei (TOML) geparst, in Postgres
+    gespeichert und per Operation importiert und gelesen.
+  - Completion criteria: 1. `ImageModelEntry`, `ImageLoraEntry`, `PromptStyle`
+    und `ImageCatalogData` existieren in `application/image_catalog` ohne
+    Infrastrukturimport.
+    2. `TomlImageCatalogParser` liest nur Modelle mit `kind = "t2i"` und
+    `adapter = "modal"` und LoRAs mit mindestens einem solchen Modell; alles
+    andere steht mit Grund in `skipped`; ungültige Dokumente liefern
+    `ImageCatalogError`.
+    3. Migration, `PostgresImageCatalogStore` und die Ports
+    `ImageCatalogReader`/`ImageCatalogWriter` sind getestet; der Import ist
+    ein Upsert und löscht nichts.
+    4. `ImportImageCatalog` und `ListImageCatalog` laufen mit Test-Doubles und
+    liefern typisierte Ergebnisse.
+    5. Tests nutzen erfundene Fixtures, keine echten Katalogdaten.
+  - Summary: Katalog der Bildmodelle und LoRAs: lesen, speichern, importieren.
+  - Resolution: Umgesetzt, verifiziert und vom Projekteigentümer am
+    2026-12-18 bestätigt.
+
+- `NEW-bild-einstellung` **Admin-Bildeinstellung: versionierte Auswahl, Prüfregeln und Admin-API**
+  - Type: Task.
+  - Parent: `NEW-bild-steuerung`.
+  - Required for parent: Yes.
+  - Status: Completed.
+  - Created: 2026-12-17.
+  - Priority: Normal.
+  - Dependencies: `NEW-bild-katalog`.
+  - Goal: Der Admin legt Bildmodell, LoRAs, Refine und Negativ-Prompts als
+    versionierte Einstellung fest; die Auswahlregeln werden im Backend
+    erzwungen und über Admin-Endpunkte (Katalog lesen, importieren,
+    Einstellung lesen/ändern/Verlauf) angeboten.
+  - Completion criteria: 1. `ImageGenerationSetting` und
+    `validate_image_generation_setting` prüfen Modell, LoRA-Art und Zuordnung,
+    Gewichtsgrenzen, Doppelte, `max_loras` und Refine-Angaben und liefern
+    typisierte Fehler.
+    2. Versionierte Ablage (append-only, genau eine aktive Version) mit Autor
+    und Zeit; ohne Version gilt der Fallback.
+    3. Endpunkte unter `/api/v1/admin/image` sind nur mit Rolle `admin`
+    erreichbar (sonst 403) und im OpenAPI-Schema beschrieben.
+    4. Tests für Regeln, Operationen, Persistenz und API.
+  - Summary: Admin-Seite im Backend: Katalog importieren und Bildmodell, LoRAs
+    und Refine versioniert festlegen.
+  - Resolution: Umgesetzt, verifiziert und vom Projekteigentümer am
+    2026-12-18 bestätigt.
+
+- `NEW-bild-promptpaket` **Bildprompt-Paket: Stil-Aufgaben, Zusatz-Prompt, Einschränkungen und Bildstil je Genre**
+  - Type: Task.
+  - Parent: `NEW-bild-steuerung`.
+  - Required for parent: Yes.
+  - Status: Completed.
+  - Created: 2026-12-17.
+  - Priority: Normal.
+  - Dependencies: `NEW-bild-umbau`.
+  - Goal: Das Prompt-Paket kennt eine Aufgabe für Bildprompts aus kurzen
+    Begriffen, zwei Admin-Direktiven (Zusatz-Prompt, Einschränkungen) und
+    einen optionalen Bildstil je Genre-Option; alles ist versioniert und in
+    den Prompt-Einstellungen editierbar und kommt über typisierte Resolver zur
+    Bildprompt-Erzeugung.
+  - Completion criteria: 1. Aufgabe `scene_image_prompt_tags` und Direktiven
+    `image_additions` und `image_restrictions` stehen im Paket `story.base`;
+    der Loader lehnt weiterhin Unbekanntes ab.
+    2. Der neue Eintragstyp `image_style` (Schlüssel `<category>/<option>`)
+    ist ladbar, speicherbar, versioniert, per Admin-API editierbar und folgt
+    dem Lebenszyklus der Option (Archivieren behält, Löschen entfernt).
+    3. `SceneImagePromptResolver`, `CompactImagePromptResolver` und
+    `SceneImageGenreStyleResolver` liefern Aufgabe, Direktiven und Genre-Stil
+    typisiert.
+    4. `compose_system_prompts` baut die Systemprompts in fester Reihenfolge;
+    Tests belegen Reihenfolge und Fehlen.
+    5. Techdoc und Prompt-Scope-Doku sind aktualisiert.
+  - Summary: Prompt-Paket um Tags-Aufgabe, Zusatz-Prompt, Einschränkungen und
+    Bildstil je Genre erweitert.
+  - Resolution: Umgesetzt, verifiziert und vom Projekteigentümer am
+    2026-12-18 bestätigt.
+
+- `NEW-bild-erzeugung` **Bild nach Plan erzeugen: Prompt-Stil, Anweisungen, LoRAs und Refine aus der Admin-Einstellung**
+  - Type: Task.
+  - Parent: `NEW-bild-steuerung`.
+  - Required for parent: Yes.
+  - Status: Completed.
+  - Created: 2026-12-17.
+  - Priority: Normal.
+  - Dependencies: `NEW-bild-umbau`, `NEW-bild-katalog`, `NEW-bild-einstellung`, `NEW-bild-promptpaket`.
+  - Goal: `RequestSceneImage` löst die Admin-Einstellung zu einem
+    unveränderlichen `ImageGenerationPlan` auf und speichert ihn am Bild; die
+    Erzeugung folgt dem Plan: Prompt-Stil des Modells, Anweisungen der LLM,
+    Trigger-Wörter, LoRAs und Refine. Spieler-Optionen und die Modellliste von
+    Modal entfallen.
+  - Completion criteria: 1. `RequestSceneImage` erzeugt den Plan aus
+    Einstellung und Katalog oder aus dem Fallback und speichert ihn (Migration
+    der Tabelle `scene_images`).
+    2. `ComposeImagePrompt` schreibt den Prompt nach `PromptStyle` mit
+    Anweisungen; Kurzprompt nur bei Refine und Stil SENTENCES; Trigger-Wörter
+    stehen im Hauptprompt.
+    3. `ModalSceneImageRenderer` sendet `loras: [{file, weight}]` und die
+    Negativ-Prompts aus der Anfrage; `list_models` und `/models` entfallen.
+    4. `SceneImageOptions` und Modell/Refine-Felder im POST sowie die
+    Modellfelder der Capabilities entfallen (Breaking Change der API,
+    dokumentiert).
+    5. Tests für Planauflösung, Sequenz je Stil, Trigger-Wörter und Wire-Body.
+  - Summary: Die Bilderzeugung folgt dem Admin-Plan: Stil, Anweisungen, LoRAs
+    und Refine; Spieler-Optionen entfallen.
+  - Resolution: Umgesetzt, verifiziert und vom Projekteigentümer am
+    2026-12-18 bestätigt.
+
+- `NEW-bild-frontend` **Frontend: Spieler-Knopf ohne Auswahl und Admin-Seite „Bilder“**
+  - Type: Task.
+  - Parent: `NEW-bild-steuerung`.
+  - Required for parent: Yes.
+  - Status: Completed.
+  - Created: 2026-12-17.
+  - Priority: Normal.
+  - Dependencies: `NEW-bild-einstellung`, `NEW-bild-promptpaket`, `NEW-bild-erzeugung`.
+  - Goal: Der Play-Screen erzeugt Bilder ohne Auswahlfelder; die Einstellungen
+    bekommen für Admins den Bereich „Bilder“ (Katalogimport, Modell, LoRAs,
+    Refine, Negativ-Prompts, Verlauf), und die Prompt-Einstellungen zeigen
+    Zusatz-Prompt, Einschränkungen und den Bildstil je Genre.
+  - Completion criteria: 1. `SceneImageControls` zeigt nur den Erzeugen-Knopf
+    und den Status; kein Modell-, Refine- oder Stärke-Feld.
+    2. Der Bereich „Bilder“ ist nur für Admins sichtbar und deckt Import,
+    Modellwahl, LoRA-Auswahl (nur kompatible, mit Gewicht, Trigger-Wörtern,
+    Sensibel-Marker, Maximum), Refine und Negativ-Prompts ab.
+    3. Die Prompt-Einstellungen listen die Direktiven
+    `image_additions`/`image_restrictions` und die Bildstile je Genre und
+    erlauben Bearbeiten, Zurücksetzen und Verlauf.
+    4. Vitest-Tests für Spieler und Admin, Fehler- und Ladezustände.
+  - Summary: Weniger beim Spieler, mehr beim Admin: Oberfläche für die neue
+    Bildsteuerung.
+  - Resolution: Umgesetzt, verifiziert und vom Projekteigentümer am
+    2026-12-18 bestätigt.
+
+- `NEW-bild-integration` **Bildsteuerung: Integrationstest, Doku und Betrieb**
+  - Type: Task.
+  - Parent: `NEW-bild-steuerung`.
+  - Required for parent: Yes.
+  - Status: Completed.
+  - Created: 2026-12-17.
+  - Priority: Normal.
+  - Dependencies: `NEW-bild-erzeugung`, `NEW-bild-frontend`.
+  - Goal: Der ganze Ablauf vom Katalogimport bis zum Render-Aufruf mit LoRAs
+    ist mit Fakes getestet, die Doku und die Interface-Kataloge sind aktuell,
+    und die lokale Katalogdatei bleibt aus Git heraus.
+  - Completion criteria: 1. Ein Integrationstest spielt Import, Einstellung,
+    Bildanfrage, Prompt-Schreiben je Stil und Render-Aufruf mit Fakes durch.
+    2. `.gitignore` enthält `*.local.toml`; ein neutrales
+    `Backend/configs/image-catalog.example.toml` mit erfundenen Einträgen
+    dokumentiert das Format.
+    3. Techdocs (Konfiguration, Szenenbilder, HTTP-API, Architektur) und die
+    Interface-Kataloge sind aktualisiert; Tagesbericht geschrieben.
+  - Summary: Abschluss der Bildsteuerung: Ende-zu-Ende-Test, Doku,
+    `.gitignore` und Beispieldatei.
+  - Resolution: Umgesetzt, verifiziert und vom Projekteigentümer am
+    2026-12-18 bestätigt.

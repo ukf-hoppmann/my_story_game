@@ -2,8 +2,8 @@
 
 ## State
 
-- Goal/Status: Umgesetzt und verifiziert (Backend inkl. Postgres und Frontend grün); wartet auf Bestätigung.
-- Next step: Eigentümer bestätigt; danach `TASK-059`.
+- Goal/Status: Umgesetzt, verifiziert (Backend inkl. Postgres und Frontend grün) und bestätigt; abgeschlossen. (2026-12-18)
+- Next step: Keiner.
 - Open:
   - Keine (2026-12-17)
 - Decided:
@@ -15,7 +15,7 @@
   - Frontend minimal: `playTurn` fragt alle 2 s ab, Fehler als `ApiError` mit `code = Fehlerart` (2026-12-17)
 - References: Spec STORY-016_spec.md; `TASK-057`; `TASK-059`
 
-State confirmed after entry 2026-12-17 — Umsetzung (fc2d1df714fe)
+State confirmed after entry 2026-12-18 — Notizen an den Ist-Stand angepasst (e96d51c2f70e)
 
 ## 2026-12-17 — Umsetzung
 
@@ -34,3 +34,13 @@ State confirmed after entry 2026-12-17 — Umsetzung (fc2d1df714fe)
 - Fehlerbehandlung (`failed` mit Fehlerart, `internal_error` bei Exception) liegt in `ExecuteStoryTurn`; der Runner fängt Exceptions im Worker.
 - `GET …/inputs/{input_id}` liefert bei `done` den aktuellen Zustand (`state`); Fortsetzungsoptionen, Änderungsanzahl und Summary-Fehler kommen aus dem Speicher des Runners und fehlen nach einem Neustart.
 - Frontend minimal: `playTurn` in `client.ts` sendet, fragt alle 2 s ab und liefert das Ergebnis wie zuvor; Fehler werden als `ApiError` mit `code = Fehlerart` geworfen.
+
+## 2026-12-18 — Notizen an den Ist-Stand angepasst
+
+### Discussed
+
+- Kopf sagte „wartet auf Bestätigung“; der Task ist bestätigt und abgeschlossen.
+
+### Decided
+
+- Status und nächster Schritt im Kopf korrigiert.

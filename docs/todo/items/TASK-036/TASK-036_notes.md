@@ -2,8 +2,8 @@
 
 ## State
 
-- Goal/Status: Diagnose-Logging (A), Log-Auswertung und leere `continuation_options` (B) sind umgesetzt; wartet auf Bestätigung des Eigentümers.
-- Next step: Eigentümer prüft die Logs mit lokalem qwen4 (`python -m tools.llm_log_report`) und bestätigt oder entscheidet über C/D.
+- Goal/Status: Diagnose-Logging (A), Log-Auswertung und leere `continuation_options` (B) umgesetzt und bestätigt; abgeschlossen (2026-12-18). C und D sind nicht Teil des Tasks.
+- Next step: Keiner; falls die Logs mit lokalem qwen4 (`python -m tools.llm_log_report`) Wiederholungsversuche (C) oder ein Messskript (D) nahelegen, als neuen Task anlegen.
 - Open:
   - Vorschlag C: Expliziter, begrenzter Wiederholungsversuch; braucht Regeländerung in `llm-integration.md` (2026-12-17)
   - Vorschlag D: Messskript, das automatisch N Züge spielt; vorerst ersetzt durch die Log-Auswertung (2026-12-17)
@@ -15,7 +15,7 @@
   - Leere `continuation_options` sind auf Contract-Ebene zulässig; Architekturregel §5/§5a („MAY“) stimmt damit überein, keine Regeländerung nötig (2026-12-17)
 - References: `TASK-033` (Herkunft); `TASK-042`, `TASK-055` (Extraktion); `TASK-057`/`TASK-059` (Hintergrund-Zug); `docs/techdocs/operations/logging.md`
 
-State confirmed after entry 2026-12-17 — Umsetzung Logging und leere Optionen (dd3363b26636)
+State confirmed after entry 2026-12-18 — Notizen an den Ist-Stand angepasst (94b135a14368)
 
 ## 2026-12-17 — Abbrechende Züge trotz qwen4
 
@@ -91,3 +91,13 @@ State confirmed after entry 2026-12-17 — Umsetzung Logging und leere Optionen 
 ### Open
 
 - Wirkung am echten LM-Studio-Lauf prüfen (Eigentümer).
+
+## 2026-12-18 — Notizen an den Ist-Stand angepasst
+
+### Discussed
+
+- Kopf sagte „wartet auf Bestätigung“ und „Eigentümer entscheidet über C/D“; der Task ist abgeschlossen. C und D bleiben ungeplant und stehen unter Open.
+
+### Decided
+
+- Status und nächster Schritt im Kopf korrigiert; C und D werden bei Bedarf als eigene Tasks angelegt.

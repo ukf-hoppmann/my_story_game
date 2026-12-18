@@ -2,8 +2,8 @@
 
 ## State
 
-- Goal/Status: Umgesetzt und verifiziert (Frontend-Tests und `tsc -b` grün, kein Browser-Check); wartet auf Bestätigung.
-- Next step: Eigentümer bestätigt; danach `STORY-017` (Prompt-Eintrag `PromptEntry` mit Slot `actions`).
+- Goal/Status: Umgesetzt, verifiziert (Frontend-Tests und `tsc -b` grün, kein Browser-Check) und bestätigt; abgeschlossen. (2026-12-18)
+- Next step: Keiner (der Slot `actions` wird von `TASK-062` genutzt).
 - Open:
   - Keine (2026-12-17)
 - Decided:
@@ -15,7 +15,7 @@
   - Nur deutsche Texte, da keine englische Übersetzung gebündelt wird (2026-12-17)
 - References: Spec STORY-016_spec.md; `TASK-058`; `STORY-017`
 
-State confirmed after entry 2026-12-17 — Umsetzung (2eae279d91a7)
+State confirmed after entry 2026-12-18 — Notizen an den Ist-Stand angepasst (169908a13964)
 
 ## 2026-12-17 — Umsetzung
 
@@ -34,3 +34,13 @@ State confirmed after entry 2026-12-17 — Umsetzung (2eae279d91a7)
 - Prompt-Eintrag ist die Komponente `PromptEntry` (Varianten `text`, `chat`) mit Slot `actions` für spätere Buttons.
 - Eine abgelehnte Absendung (z. B. 409) gibt den Text ins Eingabefeld zurück; neuer bekannter Code `turn_in_progress`.
 - Nur deutsche Texte, weil das Projekt keine englische Übersetzung bündelt.
+
+## 2026-12-18 — Notizen an den Ist-Stand angepasst
+
+### Discussed
+
+- Kopf sagte „wartet auf Bestätigung“; der Task ist bestätigt und abgeschlossen.
+
+### Decided
+
+- Status und nächster Schritt im Kopf korrigiert.

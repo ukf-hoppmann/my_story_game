@@ -111,6 +111,31 @@ Zeilen eines einzelnen Zugs findet man über `run_id`/`input_id` (z. B. mit
 `grep <input_id> Backend/logs/story-game.log`), die Zeilen eines einzelnen
 Modellaufrufs über `call_id`.
 
+### Inhaltsdatei lesbar anzeigen
+
+Das Skript [`tools/content_log_view.py`](../../../tools/content_log_view.py)
+macht `story-game.content.jsonl` (samt rotierten Dateien, älteste zuerst) für
+Menschen lesbar: je Eintrag ein Kopf mit Zeit, Art und IDs, Prompt-Nachrichten
+nach Rolle mit echten Zeilenumbrüchen, Rohantworten ausgepackt und eingerückt,
+Reasoning und Usage als eigene Abschnitte. Kaputte Zeilen werden mit „Zeile N:
+kein JSON“ auf stderr gemeldet und übersprungen; fehlt die Datei, endet das Tool
+mit Exitcode 2. Start im Repository-Root:
+
+```bash
+python -m tools.content_log_view                          # alles, Terminal
+python -m tools.content_log_view --list --run-id <id>     # Übersicht, eine Zeile je Eintrag
+python -m tools.content_log_view --call-id <id> --schema  # ein Modellaufruf inkl. JSON-Schema
+python -m tools.content_log_view --kind story --last 5 --max-chars 2000
+python -m tools.content_log_view --format markdown -o auszug.md --run-id <id>
+```
+
+Filter: `--run-id`, `--call-id`, `--input-id`, `--request-id`, `--content-id`
+(exakt), `--kind` (Teilstring, mehrfach), `--last N`. Das Tool liest nur; das
+Backend importiert es nicht.
+
+**Hinweis:** Die Ausgabe enthält Prompts und Story-Texte. Sie ist nur für den
+Eigentümer gedacht und soll nicht weitergegeben werden.
+
 ## Analysezeilen (nur Modus `debug`)
 
 Diese Zeilen stehen in `logs/story-game.debug.jsonl`. Sie tragen nur IDs,

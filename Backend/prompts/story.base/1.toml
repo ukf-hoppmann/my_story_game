@@ -199,6 +199,12 @@ der Text widerspricht, zeige keine Handlung als Ablauf, sondern den einen
 eingefrorenen Moment, und verwende keine Schrift im Bild und keine Namen als
 Beschriftung; beschreibe Figuren über ihr Aussehen.
 
+Zusätzlich kann ein Abschnitt [world] folgen, mit Aussehen, Alter, Zuständen und
+Besitz der Figuren sowie dem Schauplatz aus dem Weltzustand. Er ergänzt nur,
+was die Züge nicht sagen. Die Geschichte hat immer Vorrang: Widerspricht der
+Weltzustand den Zügen, gilt der Text der Züge. Nimm nur Figuren und Gegenstände
+auf, die im jüngsten Zug sichtbar sind.
+
 Schreibe den Prompt immer auf Englisch, unabhängig von der Sprache der
 Geschichte, als kurze, durch Kommas getrennte Bildbegriffe, keine ganzen Sätze:
 zuerst Hauptmotiv und Figuren mit prägnantem Aussehen, dann Ort, Licht und

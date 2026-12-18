@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import type { WorldEntity, WorldState } from "../../../api/types";
 import { Tabs } from "../../../components/Tabs/Tabs";
@@ -10,6 +10,12 @@ import "./WorldView.css";
 
 type WorldTabId = EntityTabId | "facts" | "knowledge";
 const ENTITY_TABS: EntityTabId[] = ["characters", "locations", "items", "others"];
+
+interface WorldTabDef {
+  id: WorldTabId;
+  count: number;
+  render: () => ReactNode;
+}
 
 export interface WorldViewProps {
   world: WorldState;
@@ -35,19 +41,29 @@ export function WorldView({ world, currentTurn, trackingOff = false }: WorldView
   const turn = pinnedTurn === null ? range.max : Math.min(Math.max(pinnedTurn, range.min), range.max);
   const hasKnowledge = world.knowledge.length > 0;
 
-  const counts: Record<WorldTabId, number> = {
-    characters: entitiesOfTab(world, "characters").length,
-    locations: entitiesOfTab(world, "locations").length,
-    items: entitiesOfTab(world, "items").length,
-    others: entitiesOfTab(world, "others").length,
-    facts: world.facts.length,
-    knowledge: world.knowledge.length,
-  };
-  const tabs = (["characters", "locations", "items", "others", "facts", "knowledge"] as WorldTabId[]).map((id) => ({
+  const entityTab = (id: EntityTabId): WorldTabDef => ({
     id,
-    label: t(`play.world.tabs.${id}`),
-    count: counts[id],
-  }));
+    count: entitiesOfTab(world, id).length,
+    render: () => (
+      <EntityBrowser
+        world={world}
+        tab={id}
+        selectedId={selection[id]}
+        onSelect={(entityId) => setSelection((current) => ({ ...current, [id]: entityId }))}
+        turn={turn}
+        turnRange={range}
+        onOpen={openEntity}
+      />
+    ),
+  });
+  // One entry per tab: a new tab is one more entry here, nothing else.
+  const defs: WorldTabDef[] = [
+    ...ENTITY_TABS.map(entityTab),
+    { id: "facts", count: world.facts.length, render: () => <FactsTab world={world} turn={turn} onOpen={openEntity} /> },
+    { id: "knowledge", count: world.knowledge.length, render: () => <KnowledgeMatrix world={world} turn={turn} /> },
+  ];
+  const tabs = defs.map(({ id, count }) => ({ id, label: t(`play.world.tabs.${id}`), count }));
+  const active = defs.find((def) => def.id === tab) ?? defs[0];
 
   function openEntity(entity: WorldEntity) {
     const target = tabOfEntity(entity);
@@ -87,21 +103,7 @@ export function WorldView({ world, currentTurn, trackingOff = false }: WorldView
       )}
 
       <Tabs tabs={tabs} activeId={tab} onChange={(id) => setTab(id as WorldTabId)} idPrefix="world">
-        {ENTITY_TABS.includes(tab as EntityTabId) ? (
-          <EntityBrowser
-            world={world}
-            tab={tab as EntityTabId}
-            selectedId={selection[tab as EntityTabId]}
-            onSelect={(id) => setSelection((current) => ({ ...current, [tab]: id }))}
-            turn={turn}
-            turnRange={range}
-            onOpen={openEntity}
-          />
-        ) : tab === "facts" ? (
-          <FactsTab world={world} turn={turn} onOpen={openEntity} />
-        ) : (
-          <KnowledgeMatrix world={world} turn={turn} />
-        )}
+        {active.render()}
       </Tabs>
     </div>
   );

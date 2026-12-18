@@ -25,6 +25,7 @@ class ImageSettingErrorKind(StrEnum):
     UNKNOWN_LORA = "unknown_lora"
     LORA_NOT_COMPATIBLE = "lora_not_compatible"
     WEIGHT_OUT_OF_RANGE = "weight_out_of_range"
+    UNKNOWN_TRIGGER_WORD = "unknown_trigger_word"
     DUPLICATE_LORA = "duplicate_lora"
     TOO_MANY_LORAS = "too_many_loras"
     INVALID_MAX_LORAS = "invalid_max_loras"
@@ -101,6 +102,15 @@ def validate_image_generation_setting(
                 _problem(
                     ImageSettingErrorKind.WEIGHT_OUT_OF_RANGE,
                     f"Das Gewicht {selected.weight} der LoRA {selected.file} liegt nicht zwischen {low} und {high}.",
+                )
+            )
+
+        unknown = [word for word in selected.trigger_words if word not in lora.trigger_words]
+        if unknown:
+            problems.append(
+                _problem(
+                    ImageSettingErrorKind.UNKNOWN_TRIGGER_WORD,
+                    f"Die LoRA {selected.file} hat die Trigger-Wörter {', '.join(unknown)} nicht.",
                 )
             )
 

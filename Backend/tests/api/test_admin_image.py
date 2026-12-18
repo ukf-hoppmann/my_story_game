@@ -152,7 +152,7 @@ def test_a_saved_setting_is_active_and_listed_in_the_history(admin: TestClient) 
     _import(admin)
     body = {
         "model_key": "m.modal",
-        "loras": [{"file": "a.safetensors", "weight": 1.0}],
+        "loras": [{"file": "a.safetensors", "weight": 1.0, "trigger_words": ["hat"]}],
         "negative_prompt": " bad ",
     }
 
@@ -160,6 +160,7 @@ def test_a_saved_setting_is_active_and_listed_in_the_history(admin: TestClient) 
 
     assert saved.status_code == 200
     assert saved.json()["negative_prompt"] == "bad"
+    assert saved.json()["loras"] == [{"file": "a.safetensors", "weight": 1.0, "trigger_words": ["hat"]}]
     assert saved.json()["created_by"] == "testadmin"
     assert admin.get(f"{URL}/setting").json()["setting"]["version_id"] == saved.json()["version_id"]
     admin.put(f"{URL}/setting", json={**body, "refine_strength": 0.5})
@@ -173,6 +174,10 @@ def test_a_saved_setting_is_active_and_listed_in_the_history(admin: TestClient) 
         ({"model_key": "nope.modal"}, "image_setting_unknown_model"),
         ({"model_key": "m.modal", "loras": [{"file": "zz.safetensors", "weight": 1}]}, "image_setting_unknown_lora"),
         ({"model_key": "m.modal", "loras": [{"file": "a.safetensors", "weight": 5}]}, "image_setting_weight_out_of_range"),
+        (
+            {"model_key": "m.modal", "loras": [{"file": "a.safetensors", "weight": 1, "trigger_words": ["dog"]}]},
+            "image_setting_unknown_trigger_word",
+        ),
         ({"model_key": "m.modal", "refine_enabled": True}, "image_setting_invalid_refine"),
     ],
 )

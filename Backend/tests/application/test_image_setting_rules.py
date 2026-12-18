@@ -21,7 +21,7 @@ MODELS = (
 )
 LORAS = (
     ImageLoraEntry("a.safetensors", "A", "sdxl", 0.8, ("sdxl.modal",), min_strength=0.5, max_strength=1.0),
-    ImageLoraEntry("b.safetensors", "B", "sdxl", 1.0, ("sdxl.modal",)),
+    ImageLoraEntry("b.safetensors", "B", "sdxl", 1.0, ("sdxl.modal",), trigger_words=("cat", "hat")),
     ImageLoraEntry("other.safetensors", "O", "sdxl", 1.0, ("refiner.modal",)),
     ImageLoraEntry("flux.safetensors", "F", "flux", 1.0, ("sdxl.modal",)),
 )
@@ -70,6 +70,8 @@ def test_a_minimal_and_a_full_setting_are_valid() -> None:
             {"max_loras": 1, "loras": (SelectedLora("a.safetensors", 1.0), SelectedLora("b.safetensors", 1.0))},
             Kind.TOO_MANY_LORAS,
         ),
+        ({"loras": (SelectedLora("b.safetensors", 1.0, ("dog",)),)}, Kind.UNKNOWN_TRIGGER_WORD),
+        ({"loras": (SelectedLora("a.safetensors", 1.0, ("cat",)),)}, Kind.UNKNOWN_TRIGGER_WORD),
         ({"max_loras": 0}, Kind.INVALID_MAX_LORAS),
         ({"max_loras": 11}, Kind.INVALID_MAX_LORAS),
         ({"refine_enabled": True}, Kind.INVALID_REFINE),
@@ -109,3 +111,7 @@ def test_a_model_without_a_lora_kind_takes_the_loras_the_catalog_assigns_to_it()
     )
 
     assert result == ()
+
+
+def test_a_chosen_subset_of_the_trigger_words_is_valid() -> None:
+    assert problems(loras=(SelectedLora("b.safetensors", 1.0, ("hat",)),)) == ()

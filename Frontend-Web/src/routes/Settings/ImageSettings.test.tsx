@@ -1,5 +1,5 @@
 import { configureStore } from "@reduxjs/toolkit";
-import { render, screen, waitFor, within } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { Provider } from "react-redux";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -171,9 +171,66 @@ describe("ImageSettings", () => {
     expect(weight).toHaveValue(0.8);
     expect(weight).toHaveAttribute("min", "0.2");
     expect(weight).toHaveAttribute("max", "1.2");
-    await userEvent.click(screen.getByRole("button", { name: "Cat nach oben" }));
+    await userEvent.click(screen.getByRole("button", { name: "Cat nach vorn" }));
     const items = within(screen.getByRole("list", { name: "Ausgewählte LoRAs" })).getAllByRole("listitem");
     expect(items[0]).toHaveTextContent("Cat");
+  });
+
+  it("sets the weight with the slider and resets it to the catalog strength", async () => {
+    mockLoad(active());
+    renderPage();
+    await userEvent.click(await screen.findByRole("checkbox", { name: /Hat/ }));
+    const number = screen.getByRole("spinbutton", { name: "Gewicht Hat" });
+
+    fireEvent.change(screen.getByRole("slider", { name: "Gewichtsregler Hat" }), { target: { value: "1.1" } });
+    expect(number).toHaveValue(1.1);
+    await userEvent.click(screen.getByRole("button", { name: "Gewicht Hat zurücksetzen" }));
+
+    expect(number).toHaveValue(0.8);
+  });
+
+  it("hides the description until the row is expanded", async () => {
+    mockLoad(active());
+    renderPage();
+    await screen.findByRole("combobox", { name: "Bildmodell" });
+
+    expect(screen.queryByText("Ein Hut")).not.toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: "Beschreibung Hat" }));
+    expect(screen.getByText("Ein Hut")).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: "Alle einklappen" }));
+    expect(screen.queryByText("Ein Hut")).not.toBeInTheDocument();
+  });
+
+  it("filters by search and by selection, and removes a LoRA with its chip", async () => {
+    mockLoad(active());
+    renderPage();
+    await userEvent.click(await screen.findByRole("checkbox", { name: /Hat/ }));
+
+    await userEvent.click(screen.getByRole("checkbox", { name: "Nur gewählte" }));
+    expect(screen.queryByRole("checkbox", { name: /Cat/ })).not.toBeInTheDocument();
+    await userEvent.click(screen.getByRole("checkbox", { name: "Nur gewählte" }));
+    await userEvent.type(screen.getByRole("searchbox", { name: "LoRAs suchen" }), "cat");
+    expect(screen.queryByRole("checkbox", { name: /Hat/ })).not.toBeInTheDocument();
+
+    await userEvent.click(screen.getByRole("button", { name: "Hat entfernen" }));
+    await userEvent.clear(screen.getByRole("searchbox", { name: "LoRAs suchen" }));
+    expect(screen.getByRole("checkbox", { name: /Hat/ })).not.toBeChecked();
+  });
+
+  it("saves only the marked trigger words and all of them when none is marked", async () => {
+    mockLoad(active());
+    const save = vi.spyOn(client, "saveImageSetting").mockResolvedValue(active());
+    renderPage();
+    await userEvent.click(await screen.findByRole("checkbox", { name: /Hat/ }));
+    expect(screen.getByText(/Keins markiert: alle/)).toBeInTheDocument();
+
+    await userEvent.click(screen.getByRole("button", { name: "hat" }));
+    expect(screen.getByRole("button", { name: "hat" })).toHaveAttribute("aria-pressed", "true");
+    await userEvent.click(screen.getByRole("button", { name: "Speichern" }));
+
+    expect(save).toHaveBeenCalledWith(
+      expect.objectContaining({ loras: [{ file: "hat.safetensors", weight: 0.8, trigger_words: ["hat"] }] }),
+    );
   });
 
   it("drops LoRAs that do not fit a new model, but only after confirming", async () => {
@@ -226,7 +283,7 @@ describe("ImageSettings", () => {
 
     expect(save).toHaveBeenCalledWith({
       model_key: "sdxl.modal",
-      loras: [{ file: "hat.safetensors", weight: 0.8 }],
+      loras: [{ file: "hat.safetensors", weight: 0.8, trigger_words: [] }],
       max_loras: 6,
       refine_enabled: false,
       refine_model_key: null,

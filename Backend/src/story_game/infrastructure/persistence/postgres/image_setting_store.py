@@ -67,7 +67,10 @@ class PostgresImageGenerationSettingStore(
                             new.version_id.value,
                             setting.model_key,
                             json.dumps(
-                                [{"file": lora.file, "weight": lora.weight} for lora in setting.loras]
+                                [
+                                    {"file": lora.file, "weight": lora.weight, "trigger_words": list(lora.trigger_words)}
+                                    for lora in setting.loras
+                                ]
                             ),
                             setting.max_loras,
                             setting.refine_enabled,
@@ -97,7 +100,8 @@ def _version(row: dict[str, Any]) -> ImageGenerationSettingVersion:
         version_id=StableId(row["version_id"]),
         setting=ImageGenerationSetting(
             model_key=row["model_key"],
-            loras=tuple(SelectedLora(item["file"], float(item["weight"])) for item in row["loras"]),
+            loras=tuple(SelectedLora(item["file"], float(item["weight"]), tuple(item.get("trigger_words", ())))
+                for item in row["loras"]),
             max_loras=row["max_loras"],
             refine_enabled=row["refine_enabled"],
             refine_model_key=row["refine_model_key"],

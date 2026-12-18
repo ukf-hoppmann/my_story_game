@@ -105,4 +105,10 @@ bis Strg+C:
 ./story-starter content-log
 ./story-starter content-log --port 9000 --no-open
 ./story-starter content-log --log pfad/zu/story-game.content.jsonl
+./story-starter content-log --log-file pfad/story-game.log --analysis-file pfad/story-game.debug.jsonl
 ```
+
+Neben der Inhaltsdatei liest die Ansicht optional `story-game.log` und
+`story-game.debug.jsonl` (Status, Fehler, Hinweise je Versuch); `--log-file` und
+`--analysis-file` wählen andere Dateien. Fehlen sie, entfällt nur diese
+Information.

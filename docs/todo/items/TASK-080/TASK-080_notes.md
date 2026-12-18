@@ -1,4 +1,4 @@
-# NEW-story-prompt-ueberarbeiten — Story-Prompt überarbeiten
+# TASK-080 — Story-Prompt überarbeiten
 
 ## State
 

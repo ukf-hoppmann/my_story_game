@@ -731,11 +731,13 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
     dass altes Anfangswissen im Spiel liegen bleibt, obwohl es nicht mehr
     relevant ist. Geplant und umgesetzt wird erst danach.
 
-- `NEW-story-prompt-ueberarbeiten` **Story-Prompt überarbeiten**
+- `TASK-080` **Story-Prompt überarbeiten**
+  - Uid: ecb024c9-f141-43c0-851d-0a8b81510845.
   - Type: Task.
   - Parent: `EPIC-002`.
   - Required for parent: No.
   - Status: Open.
+  - Created: 2026-12-18.
   - Priority: Important.
   - Dependencies: None.
   - Goal: Sammelbecken für alles, was am Prompt des nächsten Story-Texts

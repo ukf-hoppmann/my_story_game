@@ -3,9 +3,9 @@
 ## State
 
 - Goal/Status: `TASK-074` abgeschlossen und auf `main`; `TASK-075` bis `TASK-078` offen (2026-12-18)
-- Next step: `TASK-075` (Baukasten und zwei Dateien) planen und nach Freigabe umsetzen (2026-12-18)
+- Next step: `TASK-075` wird in einer eigenen Sonnet-Sitzung umgesetzt (2026-12-18)
 - Open:
-  - Profilwahl über den Logmodus statt über das Loglevel; Empfehlung, Bestätigung offen (2026-12-18)
+  - Keine (2026-12-18)
 - Decided:
   - Erst Logging schärfen, dann Zuverlässigkeit (Freigabe, Retry, Prompt) als Folgearbeit (2026-12-18)
   - Debug-Modus schreibt zwei Dateien: Analyse ohne Text, Inhalt über `content_id` verknüpft (2026-12-18)
@@ -14,9 +14,10 @@
   - Logging wird Baukasten: einheitlicher Aufruf in der App, Logmodul steckt je Profil Composites zusammen, geschrieben wird über einen parametrisierten Schreiber; Umbau in `TASK-075`, Details in der Spec (2026-12-18)
   - Das Log vom 2026-12-17 stammt von einem Backend ohne `llm.call`; Update erst am 2026-12-18 (2026-12-18)
   - Modell-Refs (auch Namen) stehen weder im prod-Log noch in der Analysedatei, dort nur ihre Form; der Wert nur in der Inhaltsdatei (`TASK-075`) (2026-12-18)
+  - Profil hängt am Logmodus, nicht am Level; structlog entfällt im eigenen Code; Infrastruktur meldet über denselben `LogRouter` wie die Application (2026-12-18)
 - References: Spec STORY-019_spec.md; `TASK-074`, `TASK-075`, `TASK-076`, `TASK-077`, `TASK-078`; verwandt `TASK-024`, `TASK-042`
 
-State confirmed after entry 2026-12-18 — TASK-074 abgeschlossen (a1921ab10151)
+State confirmed after entry 2026-12-18 — Plan für TASK-075 freigegeben (fd21d252263c)
 
 ## 2026-12-18 — Log-Analyse und Logging-Konzept
 
@@ -96,3 +97,21 @@ State confirmed after entry 2026-12-18 — TASK-074 abgeschlossen (a1921ab10151)
 ### Open
 
 - Keine neuen Punkte.
+
+## 2026-12-18 — Plan für TASK-075 freigegeben
+
+### Discussed
+
+- Plan mit neun Abschnitten: Kontext-Modul, Schreiber (Leaf), Verteiler (Composite), Builder je Profil, Port und Adapter, Umschalten, Application umstellen, Wächtertest, Doku und Integration. Haltepunkt nach Abschnitt 5, falls eine Sitzung nicht reicht.
+
+### Decided
+
+- Owner gibt den Plan frei; Umsetzung in einer Sonnet-Sitzung.
+- Open vom 2026-12-18 (Profilwahl) erledigt: Das Profil hängt am Logmodus; das Level filtert nur innerhalb eines Kanals. Der Owner hat dem Plan, der das festlegt, ohne Einwand zugestimmt.
+- structlog wird im eigenen Code nicht mehr verwendet; Kontext über ein eigenes Modul, Schreiben über `RotatingFileHandler`, Fremd-Logs über eine Brücke in den Betriebskanal.
+- Infrastruktur (Client, Fingerprint, `wire_link`, Adapter) bekommt den `LogRouter` per Konstruktor; die Application bleibt beim Port `DiagnosticsLog`.
+- Betriebszeilen behalten Namen und Felder, damit `tools/llm_log_report` weiter funktioniert.
+
+### Open
+
+- Keine.

@@ -7,6 +7,7 @@ from datetime import datetime
 from typing import Callable
 
 from story_game.application.contracts import Failure, OperationResult, Success
+from story_game.application.prompt_origin import trace_prompt_origin
 from story_game.application.diagnostics import (
     DiagnosticsLog,
     ModelCallFailed,
@@ -122,6 +123,18 @@ class GenerateInitialStoryState:
                 )
             )
 
+        trace_prompt_origin(
+            self._diagnostics,
+            task="story_initialization",
+            configuration=request.configuration,
+            prompt_ids=(selection.task.id,),
+            directive_ids=tuple(directive.id for directive in selection.directives),
+            sections={
+                "system": "\n".join(call.request.system_prompts),
+                "configuration": call.request.configuration,
+                "input": call.request.initial_prompt,
+            },
+        )
         self._diagnostics.trace(
             "generate_initial_story_state.call",
             content=self._diagnostics.content(

@@ -19,6 +19,7 @@ from story_game.application.llm import (
     TurnExtractionPort,
     TurnExtractionRequest,
 )
+from story_game.application.prompt_origin import trace_prompt_origin
 from story_game.application.story_prompt_sections import (
     TurnExtractionProjection,
     extraction_projection,
@@ -122,6 +123,18 @@ class ExtractStoryTurnChanges:
                 StoryTurnError(StoryTurnErrorKind.INVALID_CONFIGURATION, str(error))
             )
 
+        trace_prompt_origin(
+            self._diagnostics,
+            task="extract_story_turn_changes",
+            configuration=request.configuration,
+            prompt_ids=(selection.task.id, selection.option.option_id),
+            directive_ids=tuple(directive.id for directive in selection.directives),
+            sections={
+                "system": "\n".join(call.request.system_prompts),
+                "world": call.request.world_state,
+                "narration": call.request.narration,
+            },
+        )
         extracted = self._extractor.extract(call)
         if isinstance(extracted, Failure):
             self._diagnostics.record(

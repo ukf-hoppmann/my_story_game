@@ -10,6 +10,7 @@ from story_game.application.diagnostics import (
     NullDiagnosticsLog,
     SummaryGenerationFailed,
 )
+from story_game.application.prompt_origin import trace_prompt_origin
 from story_game.application.llm import (
     GenerationConfigurationResolver,
     GenerationTask,
@@ -88,6 +89,19 @@ class SummarizeStory:
                 StoryTurnError(StoryTurnErrorKind.INVALID_CONFIGURATION, str(error))
             )
 
+        trace_prompt_origin(
+            self._diagnostics,
+            task="summarize_story",
+            configuration=request.configuration,
+            prompt_ids=(task.id,),
+            directive_ids=(),
+            sections={
+                "system": "\n".join(call.request.system_prompts),
+                "turns": "".join(
+                    turn.player_input + turn.narration for turn in call.request.turns
+                ),
+            },
+        )
         self._diagnostics.trace(
             "summarize_story.call",
             turn_count=len(call.request.turns),

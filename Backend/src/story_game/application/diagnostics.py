@@ -22,6 +22,7 @@ profile is active.
 
 from __future__ import annotations
 
+import hashlib
 import re
 from collections.abc import Mapping
 from dataclasses import dataclass
@@ -100,6 +101,25 @@ class Ident:
     def __post_init__(self) -> None:
         if not _IDENT.fullmatch(self.value):
             raise ValueError(f"Kein gültiger Ident: {self.value!r}")
+
+
+def short_hash(text: str) -> str:
+    """First 12 hex characters of the SHA-256 of ``text``.
+
+    Only for whole messages or sections, never for names: a short text can be
+    recomputed from its hash.
+    """
+
+    return hashlib.sha256(text.encode("utf-8")).hexdigest()[:12]
+
+
+def ident_or_hash(value: str) -> Ident:
+    """``Ident`` of a developer-authored ID, or ``h-<hash>`` if it does not fit."""
+
+    try:
+        return Ident(value)
+    except ValueError:
+        return Ident(f"h-{short_hash(value)}")
 
 
 @dataclass(frozen=True, slots=True)
@@ -404,8 +424,10 @@ __all__ = [
     "RevisionConflict",
     "SummaryGenerationFailed",
     "WorldTrackingSettingUnavailable",
+    "ident_or_hash",
     "new_content_ref",
     "present",
     "ref_shape",
     "safe_fields",
+    "short_hash",
 ]

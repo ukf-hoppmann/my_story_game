@@ -7,6 +7,7 @@ from datetime import UTC, datetime
 from typing import Callable
 
 from story_game.application.contracts import Failure, OperationResult, Success
+from story_game.application.prompt_origin import trace_prompt_origin
 from story_game.application.diagnostics import (
     DiagnosticsLog,
     ModelCallFailed,
@@ -126,6 +127,17 @@ class ExtractInitialWorldState:
                     perspective=request.configuration.prompt_profile.perspective,
                     control_mode=request.configuration.prompt_profile.control_mode,
                 ),
+            )
+            trace_prompt_origin(
+                self._diagnostics,
+                task="initial_world_extraction",
+                configuration=request.configuration,
+                prompt_ids=(selection.task.id,),
+                directive_ids=tuple(directive.id for directive in selection.directives),
+                sections={
+                    "system": "\n".join(call.request.system_prompts),
+                    "narration": call.request.opening_narration,
+                },
             )
             self._diagnostics.trace(
                 "extract_initial_world_state.call",

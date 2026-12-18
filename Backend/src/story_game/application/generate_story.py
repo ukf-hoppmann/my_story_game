@@ -19,6 +19,7 @@ from story_game.application.llm import (
     StoryGenerationRequest,
     StoryPromptSelectionResolver,
 )
+from story_game.application.prompt_origin import trace_prompt_origin
 from story_game.application.story_prompt_sections import (
     configuration_text,
     story_state_text,
@@ -108,6 +109,20 @@ class GenerateStory:
                 )
             )
 
+        trace_prompt_origin(
+            self._diagnostics,
+            task="generate_story",
+            configuration=request.configuration,
+            prompt_ids=(selection.task.id,),
+            directive_ids=tuple(directive.id for directive in selection.directives),
+            sections={
+                "system": "\n".join(call.request.system_prompts),
+                "configuration": call.request.configuration,
+                "world": call.request.world_state,
+                "story": call.request.story_state,
+                "input": call.request.user_prompt,
+            },
+        )
         self._diagnostics.trace(
             "generate_story.call",
             content=self._diagnostics.content(

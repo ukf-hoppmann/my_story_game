@@ -5,6 +5,10 @@ Mark:
 Deleted:
 Items:
 - my_story_game:STORY-019
+- my_story_game:STORY-020
+- my_story_game:NEW-bench-grundgeruest
+- my_story_game:NEW-bench-v1-v2
+- my_story_game:NEW-bench-v3
 - my_story_game:TASK-074
 - my_story_game:TASK-075
 - my_story_game:TASK-076
@@ -14,6 +18,5 @@ Items:
 - my_story_game:TASK-082
 - my_story_game:TASK-083
 - my_story_game:TASK-084
-- my_story_game:NEW-extraktion-vergleich
 
 Debug-Log mit Analyse- und Inhaltsdatei, um Fehler der Welt-Extraktion gezielt zu finden.

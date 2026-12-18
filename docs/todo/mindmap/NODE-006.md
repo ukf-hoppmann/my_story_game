@@ -20,7 +20,7 @@ Items:
 - my_story_game:TASK-070
 - my_story_game:TASK-071
 - my_story_game:TASK-072
-- my_story_game:NEW-bild-zoom
-- my_story_game:NEW-chat-hintergrund
+- my_story_game:TASK-085
+- my_story_game:TASK-086
 
 Szenenbilder erzeugen, steuern und prüfen: Bildprompt, Modell, LoRAs, Refine und die Admin-Einstellungen dazu.

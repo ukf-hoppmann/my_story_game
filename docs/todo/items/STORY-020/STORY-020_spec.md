@@ -1,4 +1,4 @@
-# NEW-extraktion-vergleich — Spezifikation
+# STORY-020 — Spezifikation
 
 ## Ziel
 

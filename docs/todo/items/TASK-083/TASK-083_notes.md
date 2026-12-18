@@ -3,7 +3,7 @@
 ## State
 
 - Goal/Status: Sammelstelle für Befunde zur Zug-Extraktion; Planung noch nicht begonnen. (2026-12-18)
-- Next step: Varianten mit dem Vergleichs-Tool (`NEW-extraktion-vergleich`) messen, dann entscheiden. (2026-12-18)
+- Next step: Varianten mit dem Vergleichs-Tool (`STORY-020`) messen, dann entscheiden. (2026-12-18)
 - Open:
   - Woran hängt das lange Denken: Regeln, Bezüge, Belege oder Schleifen? (2026-12-18)
   - Wie stark würde ein auf Erwähntes zugeschnittener Weltausschnitt schrumpfen, und würde etwas Benötigtes fehlen? (2026-12-18)
@@ -12,7 +12,7 @@
   - Der Denkmodus bleibt an; ohne Denken werden die Texte abgehackt. (2026-12-18)
   - Mehr Kontext in LM Studio ist keine Lösung, sondern eine Krücke. (2026-12-18)
   - Der Eintrag ist nur Sammelstelle, keine Umsetzung. (2026-12-18)
-- References: NEW-extraktion-vergleich, STORY-019, TASK-055, TASK-026, TASK-078, TASK-081
+- References: STORY-020, STORY-019, TASK-055, TASK-026, TASK-078, TASK-081
 
 State confirmed after entry 2026-12-18 — Überlegungen zu Lösungsansätzen (d06afa5a3ef7)
 

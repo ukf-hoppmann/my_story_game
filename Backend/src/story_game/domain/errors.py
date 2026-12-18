@@ -1,12 +1,75 @@
 """Errors raised by the storygame domain model."""
 
+from __future__ import annotations
+
+from enum import StrEnum
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from .value_objects import StableId
+
+
+class InvariantCode(StrEnum):
+    """Stable, text-free identifier of the violated domain invariant.
+
+    The values are logged and counted, so they must not be renamed lightly.
+    """
+
+    UNCLASSIFIED = "unclassified"
+    DUPLICATE_ID = "duplicate_id"
+    ENTITY_ALIAS_DUPLICATE = "entity_alias_duplicate"
+    ENTITY_ACTOR_KIND = "entity_actor_kind"
+    ENTITY_KIND_CHANGE = "entity_kind_change"
+    ENTITY_UNKNOWN = "entity_unknown"
+    LINK_UNKNOWN_ENTITY = "link_unknown_entity"
+    LINK_SELF_REFERENCE = "link_self_reference"
+    LINK_QUANTITY_NOT_POSITIVE = "link_quantity_not_positive"
+    LINK_QUANTITY_KIND = "link_quantity_kind"
+    LOCATED_IN_TARGET_NOT_LOCATION = "located_in_target_not_location"
+    LOCATED_IN_DUPLICATE = "located_in_duplicate"
+    POSSESSES_SOURCE_NOT_ACTOR = "possesses_source_not_actor"
+    POSSESSES_TARGET_NOT_ITEM = "possesses_target_not_item"
+    POSSESSES_DUPLICATE_OWNER = "possesses_duplicate_owner"
+    CONTAINS_LOCATION_IN_ITEM = "contains_location_in_item"
+    MEMBER_OF_TARGET_NOT_FACTION = "member_of_target_not_faction"
+    KNOWS_REQUIRES_ACTORS = "knows_requires_actors"
+    FACT_UNKNOWN_SUBJECT = "fact_unknown_subject"
+    FACT_UNKNOWN = "fact_unknown"
+    KNOWLEDGE_ACTOR_INVALID = "knowledge_actor_invalid"
+    KNOWLEDGE_UNKNOWN_FACT = "knowledge_unknown_fact"
+    KNOWLEDGE_DUPLICATE = "knowledge_duplicate"
+    KNOWLEDGE_TIME_ORDER = "knowledge_time_order"
+    GOAL_UNKNOWN_ENTITY = "goal_unknown_entity"
+    GOAL_REFERENCE_DUPLICATE = "goal_reference_duplicate"
+    GOAL_UNKNOWN = "goal_unknown"
+    LINK_UNKNOWN = "link_unknown"
+    SCENE_DUPLICATE = "scene_duplicate"
+    SCENE_UNKNOWN_ENTITY = "scene_unknown_entity"
+    SCENE_NOT_LOCATION = "scene_not_location"
+
 
 class DomainError(Exception):
     """Base class for expected domain failures."""
 
 
 class ValidationError(DomainError):
-    """A domain object violates one of its invariants."""
+    """A domain object violates one of its invariants.
+
+    ``code`` names the violated invariant, ``subject_id`` the affected object
+    (for a link: the link ID). Both are optional so unclassified rejections
+    keep working; the message text is unchanged by them.
+    """
+
+    def __init__(
+        self,
+        message: str = "",
+        *,
+        code: InvariantCode = InvariantCode.UNCLASSIFIED,
+        subject_id: StableId | None = None,
+    ) -> None:
+        super().__init__(message)
+        self.code = code
+        self.subject_id = subject_id
 
 
 class InvalidReferenceError(ValidationError):

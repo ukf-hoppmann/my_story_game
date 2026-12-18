@@ -75,3 +75,18 @@ State confirmed after entry 2026-12-18 — Überlegungen zu Lösungsansätzen (d
 ### Decided
 
 - Erst vergleichen, dann entscheiden; Vergleichs-Tool als eigene Story (2026-12-18).
+
+## 2026-12-18 – Denken pro Anfrage abschaltbar (Test beim Owner)
+
+LM Studio, Modell `qwen4-35b-a3b-abliterated`, Mini-Frage ohne Story-Text, Denken in LM Studio an:
+
+| Anfrage | Denk-Tokens | Denktext (Zeichen) |
+|---|---|---|
+| ohne Schalter | 80 | 190 |
+| `"reasoning_effort": "none"` | **0** | **0** |
+| `"chat_template_kwargs": {"enable_thinking": false}` | 71 | 142 |
+| `/no_think` im Prompt | 44 | 141 |
+
+Nur `reasoning_effort` greift. Groq und Gemini nutzen denselben Parameternamen (Wertebereich je Anbieter verschieden). Das Spiel sendet heute keinen solchen Parameter.
+
+Idee: eine Einstellung „Denken“ pro Aufgabe in den Modelleinstellungen, z. B. Erzählung an, V3 Schritt 1 aus, Zuordnung an. Vorher im Vergleichs-Tool messen (`--reasoning none|low|…` je Schritt). Ergebnis des Laufs ohne Denken (anderer Zug, 736 Zeichen): 51–108 s statt 410–466 s, aber starke Abweichungen zwischen den Varianten (V3 mit V0: 8 gleich, 19 abweichend) und eine Ablehnung `located_in_duplicate`. V3 Schritt 1 ohne Denken: 24 s, 6 Ereignisse, keine unbekannten Handles.

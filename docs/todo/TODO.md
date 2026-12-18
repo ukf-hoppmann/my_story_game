@@ -754,3 +754,29 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
   - Summary: Im Spiel neu auftauchende Figuren können heute nichts besitzen
     und niemanden kennen; das ist wohl die Hauptursache der häufigsten
     Ablehnungen.
+
+- `NEW-content-log-viewer` **Lesbare Anzeige der Inhaltsdatei (Mini-Tool)**
+  - Type: Task.
+  - Parent: `STORY-019`.
+  - Required for parent: No.
+  - Status: In progress.
+  - Created: 2026-12-18.
+  - Priority: Normal.
+  - Dependencies: None.
+  - Goal: Ein eigenständiges Mini-Tool unter `tools/` zeigt
+    `story-game.content.jsonl` für Menschen lesbar an: je Eintrag Kopf mit
+    Zeit, Art und IDs, Prompt-Nachrichten nach Rolle mit echten
+    Zeilenumbrüchen, Modellantworten ausgepackt und eingerückt, Reasoning
+    getrennt. Filter nach `run_id`, `call_id`, `input_id`, `content_id`,
+    Art und den letzten N Einträgen; Ausgabe ins Terminal oder als
+    Markdown-Datei. Das Tool darf Backend-Klassen nutzen, das Backend kennt
+    das Tool nicht.
+  - Completion criteria: 1. `python -m tools.content_log_view` gibt einen
+    echten Request und eine echte Rohantwort lesbar aus (Test mit
+    Beispieldaten in `tools/tests`).
+    2. Die Filter und die Markdown-Ausgabe sind getestet.
+    3. Kaputte oder unbekannte Zeilen brechen die Ausgabe nicht ab.
+    4. Kein Code unter `Backend/src` importiert das Tool.
+    5. Die Nutzung ist in `docs/techdocs/operations/logging.md` beschrieben.
+  - Summary: Mini-Tool, das Prompts und Modellantworten aus der Debug-
+    Inhaltsdatei lesbar formatiert.

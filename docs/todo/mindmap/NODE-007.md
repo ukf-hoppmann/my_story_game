@@ -11,5 +11,6 @@ Items:
 - my_story_game:TASK-077
 - my_story_game:TASK-078
 - my_story_game:TASK-081
+- my_story_game:NEW-content-log-viewer
 
 Debug-Log mit Analyse- und Inhaltsdatei, um Fehler der Welt-Extraktion gezielt zu finden.

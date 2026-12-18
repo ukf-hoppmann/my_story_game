@@ -165,6 +165,8 @@ bzw. das Schema, nie für Namen. Die Token-Schätzung ist Zeichen / 4, aufgerund
 | `proposal_item` | Freigabe, je Item | `area`, `index`, Felder je Bereich (unten) |
 | `proposal_summary` | Freigabe | `total` und die Anzahl je Bereich |
 
+Die Analysezeile `extract_story_turn_changes.request` (Zug-Extraktion; neben `content` = Verweis auf die Inhaltsdatei, `narration_chars`, `projection_chars`) trägt zusätzlich `base_revision`: die Revision (Zahl) des Spielstands, auf dem der Zug aufbaut. Sie ist textfrei und fehlt in Zeilen älterer Züge sowie überall dort, wo kein Spielzug dahintersteht. Das Vergleichs-Tool [`tools/extraction_bench`](../../tools/extraction-bench.md) liest sie, um die Welt des Zugs aus der Datenbank nachzubauen; bei älteren Zügen schätzt es die Revision über den Zeitpunkt.
+
 Vergleiche: Namen ohne Groß-/Kleinschreibung und ohne Randleerzeichen; Belege
 und Namensnennungen in der Erzählung mit vereinheitlichten Leerzeichen und ohne
 Groß-/Kleinschreibung.

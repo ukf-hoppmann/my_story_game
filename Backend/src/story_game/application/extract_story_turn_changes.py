@@ -9,6 +9,7 @@ from story_game.application.diagnostics import (
     DiagnosticsLog,
     ModelCallFailed,
     NullDiagnosticsLog,
+    present,
 )
 from story_game.application.extraction_trace import (
     trace_evidence,
@@ -44,6 +45,8 @@ class ExtractStoryTurnChangesRequest:
     configuration: GameConfiguration
     narration: str
     with_evidence: bool = True
+    base_revision: int | None = None
+    """Revision of the world the turn was based on; only for the analysis line."""
 
     def __post_init__(self) -> None:
         narration = self.narration.strip()
@@ -99,6 +102,7 @@ class ExtractStoryTurnChanges:
             ),
             narration_chars=len(request.narration),
             projection_chars=len(projection.text),
+            **present(base_revision=request.base_revision),
         )
         try:
             selection = self._prompt_resolver.resolve(

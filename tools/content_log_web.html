@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Inhaltslog</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  :root {
+    --bg: #f6f6f4; --panel: #fff; --ink: #1d1d1b; --muted: #6b6b66; --line: #dcdcd6;
+    --accent: #2b5fd9; --sel: #e6edfc; --code: #f1f1ed;
+    --c-system: #8a5a00; --c-user: #14652b; --c-assistant: #5a2ba8;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #17181a; --panel: #1f2023; --ink: #e8e8e4; --muted: #9a9a94; --line: #34353a;
+      --accent: #7aa2ff; --sel: #26324f; --code: #26272b;
+      --c-system: #e0b252; --c-user: #6fcf8a; --c-assistant: #b79bff; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; height: 100vh; display: flex; flex-direction: column;
+    font: 14px/1.45 system-ui, sans-serif; background: var(--bg); color: var(--ink); }
+  header { display: flex; gap: 8px; align-items: center; padding: 8px 12px;
+    background: var(--panel); border-bottom: 1px solid var(--line); flex-wrap: wrap; }
+  header h1 { font-size: 15px; margin: 0 8px 0 0; }
+  input, select, button { font: inherit; color: inherit; background: var(--panel);
+    border: 1px solid var(--line); border-radius: 6px; padding: 4px 8px; }
+  button { cursor: pointer; }
+  button:hover { border-color: var(--accent); }
+  main { flex: 1; display: flex; min-height: 0; }
+  #list { width: 420px; min-width: 260px; overflow: auto; border-right: 1px solid var(--line);
+    background: var(--panel); resize: horizontal; }
+  #detail { flex: 1; overflow: auto; padding: 16px 20px; }
+  .group { position: sticky; top: 0; background: var(--bg); padding: 6px 12px; font-size: 12px;
+    color: var(--muted); border-bottom: 1px solid var(--line); border-top: 1px solid var(--line); }
+  .row { display: flex; gap: 8px; align-items: baseline; padding: 4px 12px; cursor: pointer;
+    border-bottom: 1px solid var(--line); }
+  .row:hover { background: var(--code); }
+  .row.sel { background: var(--sel); }
+  .row .t { color: var(--muted); font-variant-numeric: tabular-nums; font-size: 12px; flex: none; }
+  .row .e { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .row .d { color: var(--muted); font-size: 12px; flex: none; }
+  .row .d.slow { color: #c0392b; font-weight: 600; }
+  .pill { display: inline-block; padding: 0 6px; border-radius: 10px; font-size: 12px;
+    background: var(--code); border: 1px solid var(--line); margin: 0 4px 4px 0; }
+  .pill.link { cursor: pointer; color: var(--accent); }
+  h2 { margin: 0 0 4px; font-size: 18px; }
+  .meta { color: var(--muted); margin-bottom: 12px; }
+  details { background: var(--panel); border: 1px solid var(--line); border-radius: 8px;
+    margin-bottom: 10px; }
+  summary { cursor: pointer; padding: 8px 12px; font-weight: 600; display: flex; gap: 8px;
+    align-items: center; }
+  summary .n { color: var(--muted); font-weight: 400; font-size: 12px; margin-left: auto; }
+  summary.system { color: var(--c-system); } summary.user { color: var(--c-user); }
+  summary.assistant, summary.content { color: var(--c-assistant); }
+  pre { margin: 0; padding: 10px 14px; border-top: 1px solid var(--line); background: var(--code);
+    white-space: pre-wrap; word-break: break-word; font: 13px/1.5 ui-monospace, Menlo, monospace;
+    max-height: 70vh; overflow: auto; border-radius: 0 0 8px 8px; }
+  .tools { display: flex; gap: 6px; padding: 6px 12px; border-top: 1px solid var(--line); }
+  .tools button { font-size: 12px; padding: 1px 8px; }
+  mark { background: #ffe58a; color: #000; }
+  .empty { color: var(--muted); padding: 24px; }
+  .kb { color: var(--muted); font-size: 12px; margin-left: auto; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Inhaltslog</h1>
+  <input id="q" type="search" placeholder="Volltextsuche (Enter)" size="26">
+  <select id="kind"><option value="">alle Arten</option></select>
+  <select id="run"><option value="">alle Läufe</option></select>
+  <select id="input"><option value="">alle Eingaben</option></select>
+  <button id="reload" title="Neu laden">↻</button>
+  <label><input id="auto" type="checkbox"> automatisch</label>
+  <span id="count" class="meta" style="margin:0"></span>
+  <span class="kb">j/k oder ↑/↓ wechseln · / Suche</span>
+</header>
+<main>
+  <div id="list"></div>
+  <div id="detail"><div class="empty">Eintrag links auswählen.</div></div>
+</main>
+<script>
+"use strict";
+const $ = (id) => document.getElementById(id);
+const IDS = ["run_id", "input_id", "call_id", "request_id", "content_id"];
+let all = [];       // summaries matching the full-text query
+let shown = [];     // after the dropdown filters
+let selected = null;
+let term = "";
+
+async function api(path) {
+  const r = await fetch(path);
+  if (!r.ok) throw new Error(path + " → " + r.status);
+  return r.json();
+}
+
+const fmtTime = (ts) => ts ? ts.slice(11, 19) : "?";
+const secs = (a, b) => (Date.parse(b) - Date.parse(a)) / 1000;
+
+function el(tag, props = {}, ...kids) {
+  const e = Object.assign(document.createElement(tag), props);
+  for (const k of kids) e.append(k);
+  return e;
+}
+
+function fillSelect(select, values, label) {
+  const current = select.value;
+  select.replaceChildren(el("option", { value: "", textContent: label }));
+  for (const v of values) select.append(el("option", { value: v, textContent: v }));
+  if (values.includes(current)) select.value = current;
+}
+
+function uniq(key) {
+  return [...new Set(all.map((e) => e[key]).filter(Boolean))];
+}
+
+async function load() {
+  all = await api("/api/entries?q=" + encodeURIComponent($("q").value));
+  fillSelect($("kind"), uniq("event").sort(), "alle Arten");
+  fillSelect($("run"), uniq("run_id"), "alle Läufe");
+  fillSelect($("input"), uniq("input_id"), "alle Eingaben");
+  applyFilters();
+}
+
+function applyFilters() {
+  const kind = $("kind").value, run = $("run").value, input = $("input").value;
+  shown = all.filter((e) => (!kind || e.event === kind) && (!run || e.run_id === run)
+    && (!input || e.input_id === input));
+  $("count").textContent = shown.length + " von " + all.length + " Einträgen";
+  renderList();
+}
+
+function renderList() {
+  const list = $("list");
+  const top = list.scrollTop;
+  list.replaceChildren();
+  if (!shown.length) { list.append(el("div", { className: "empty", textContent: "Keine Einträge." })); return; }
+  let groupKey = null, prev = null;
+  for (const e of shown) {
+    const key = e.input_id || e.request_id || "(ohne Eingabe)";
+    if (key !== groupKey) {
+      groupKey = key; prev = null;
+      list.append(el("div", { className: "group",
+        textContent: (e.input_id ? "Eingabe " : e.request_id ? "Request " : "") + key }));
+    }
+    const delta = prev ? secs(prev, e.timestamp) : null;
+    prev = e.timestamp;
+    const row = el("div", { className: "row" + (e.index === selected ? " sel" : "") },
+      el("span", { className: "t", textContent: fmtTime(e.timestamp) }),
+      el("span", { className: "e", textContent: e.event, title: e.event }),
+      el("span", { className: "d" + (delta > 30 ? " slow" : ""),
+        textContent: delta === null ? "" : "+" + (delta < 10 ? delta.toFixed(1) : Math.round(delta)) + " s" }));
+    row.dataset.index = e.index;
+    row.onclick = () => select(e.index);
+    list.append(row);
+  }
+  list.scrollTop = top;
+}
+
+function highlight(text) {
+  const frag = document.createDocumentFragment();
+  if (!term) { frag.append(text); return frag; }
+  const low = text.toLowerCase();
+  let pos = 0, i;
+  while ((i = low.indexOf(term, pos)) !== -1 && frag.childNodes.length < 400) {
+    frag.append(text.slice(pos, i), el("mark", { textContent: text.slice(i, i + term.length) }));
+    pos = i + term.length;
+  }
+  frag.append(text.slice(pos));
+  return frag;
+}
+
+function section(s, open) {
+  const isSchema = s.title.startsWith("Schema: ");
+  const body = s.body || "";
+  const pre = el("pre");
+  pre.append(highlight(body));
+  const d = el("details", {}, el("summary", { className: s.title.split(" ")[0].toLowerCase() },
+    s.title, el("span", { className: "n", textContent: body.length + " Zeichen, " +
+      (body ? body.split("\n").length : 0) + " Zeilen" })));
+  d.open = open && !isSchema;
+  const copy = el("button", { textContent: "Kopieren" });
+  copy.onclick = async () => { await navigator.clipboard.writeText(body); copy.textContent = "Kopiert ✓";
+    setTimeout(() => (copy.textContent = "Kopieren"), 1200); };
+  d.append(el("div", { className: "tools" }, copy), pre);
+  return d;
+}
+
+async function select(index) {
+  selected = index;
+  for (const r of $("list").querySelectorAll(".row")) r.classList.toggle("sel", +r.dataset.index === index);
+  const e = await api("/api/entry/" + index);
+  const d = $("detail");
+  d.replaceChildren(el("h2", { textContent: e.event }),
+    el("div", { className: "meta", textContent: e.timestamp + "  ·  " + e.level }));
+  const pills = el("div", { className: "meta" });
+  for (const k of IDS) if (e[k]) {
+    const p = el("span", { className: "pill link", textContent: k + " = " + e[k],
+      title: "Auf diese ID filtern" });
+    p.onclick = () => { $("q").value = e[k]; load(); };
+    pills.append(p);
+  }
+  d.append(pills);
+  e.sections.forEach((s) => d.append(section(s, true)));
+  const raw = section({ title: "Rohdaten (JSON)", body: JSON.stringify(e.raw, null, 2) }, false);
+  d.append(raw);
+  d.scrollTop = 0;
+}
+
+function step(delta) {
+  if (!shown.length) return;
+  const at = shown.findIndex((e) => e.index === selected);
+  const next = shown[Math.min(Math.max(at + delta, 0), shown.length - 1)];
+  select(next.index);
+  $("list").querySelector(".row.sel")?.scrollIntoView({ block: "nearest" });
+}
+
+$("q").addEventListener("keydown", (ev) => { if (ev.key === "Enter") { term = $("q").value.trim().toLowerCase(); load(); } });
+for (const id of ["kind", "run", "input"]) $(id).onchange = applyFilters;
+$("reload").onclick = () => load();
+document.addEventListener("keydown", (ev) => {
+  if (ev.target.matches("input, select")) return;
+  if (ev.key === "j" || ev.key === "ArrowDown") { ev.preventDefault(); step(1); }
+  else if (ev.key === "k" || ev.key === "ArrowUp") { ev.preventDefault(); step(-1); }
+  else if (ev.key === "/") { ev.preventDefault(); $("q").focus(); }
+});
+setInterval(() => { if ($("auto").checked) load(); }, 3000);
+load();
+</script>
+</body>
+</html>

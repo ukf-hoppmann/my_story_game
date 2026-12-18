@@ -1,0 +1,167 @@
+"""Browse the debug content file in a small local web UI.
+
+Independent of the backend (it is not imported by it): reads
+``story-game.content.jsonl`` (and its rotated files) like
+``tools.content_log_view`` and serves a single page on ``127.0.0.1`` where
+entries are listed grouped by turn, filtered, searched and opened one at a
+time with every section (system prompt, user prompt, schema, response,
+reasoning, usage) on its own. The file is re-read on every change, so the page
+can stay open while the game runs. The tool only reads.
+
+The page shows prompts and story text. It is for the owner only: the server
+binds to the local machine and refuses foreign ``Host`` headers.
+
+Usage, from the repository root::
+
+    python -m tools.content_log_web [Backend/logs/story-game.content.jsonl]
+    python -m tools.content_log_web --port 8765 --open
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import sys
+import threading
+import webbrowser
+from collections.abc import Sequence
+from http import HTTPStatus
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+from urllib.parse import parse_qs, urlparse
+
+from tools.content_log_view import DEFAULT_LOG, ID_FIELDS, read_entries, sections_for
+from tools.llm_log_report import log_files
+
+PAGE = Path(__file__).with_name("content_log_web.html")
+LOCAL_HOSTS = {"127.0.0.1", "localhost", "[::1]"}
+
+
+class LogStore:
+    """The parsed entries, reloaded when a log file changed."""
+
+    def __init__(self, log: Path) -> None:
+        self._log = log
+        self._lock = threading.Lock()
+        self._stamp: tuple[tuple[str, int, int], ...] | None = None
+        self._entries: list[dict[str, object]] = []
+        self._haystacks: list[str] = []
+
+    def entries(self) -> tuple[list[dict[str, object]], list[str]]:
+        with self._lock:
+            files = log_files(self._log)
+            stamp = tuple((f.name, f.stat().st_mtime_ns, f.stat().st_size) for f in files)
+            if stamp != self._stamp:
+                self._entries = list(read_entries(files))
+                self._haystacks = [
+                    json.dumps(e, ensure_ascii=False).lower() for e in self._entries
+                ]
+                self._stamp = stamp
+            return self._entries, self._haystacks
+
+
+def summary(index: int, entry: dict[str, object]) -> dict[str, object]:
+    result: dict[str, object] = {
+        "index": index,
+        "timestamp": entry.get("timestamp"),
+        "event": entry.get("event"),
+        "level": entry.get("level"),
+    }
+    for field in ID_FIELDS:
+        result[field] = entry.get(field)
+    return result
+
+
+def detail(index: int, entry: dict[str, object]) -> dict[str, object]:
+    return {
+        **summary(index, entry),
+        "sections": [
+            {"title": t, "body": b, "json": j} for t, b, j in sections_for(entry, True)
+        ],
+        "raw": entry,
+    }
+
+
+class Handler(BaseHTTPRequestHandler):
+    store: LogStore
+
+    def log_message(self, format: str, *args: object) -> None:  # noqa: A002
+        return
+
+    def _send(self, status: HTTPStatus, body: bytes, content_type: str) -> None:
+        self.send_response(status)
+        self.send_header("Content-Type", content_type)
+        self.send_header("Content-Length", str(len(body)))
+        self.send_header("Cache-Control", "no-store")
+        self.end_headers()
+        self.wfile.write(body)
+
+    def _json(self, payload: object, status: HTTPStatus = HTTPStatus.OK) -> None:
+        body = json.dumps(payload, ensure_ascii=False, default=str).encode("utf-8")
+        self._send(status, body, "application/json; charset=utf-8")
+
+    def do_GET(self) -> None:  # noqa: N802
+        host = (self.headers.get("Host") or "").rsplit(":", 1)[0]
+        if host not in LOCAL_HOSTS:
+            self._json({"error": "forbidden host"}, HTTPStatus.FORBIDDEN)
+            return
+        url = urlparse(self.path)
+        if url.path == "/":
+            self._send(HTTPStatus.OK, PAGE.read_bytes(), "text/html; charset=utf-8")
+        elif url.path == "/api/entries":
+            self._entries(parse_qs(url.query).get("q", [""])[0])
+        elif url.path.startswith("/api/entry/"):
+            self._entry(url.path.removeprefix("/api/entry/"))
+        else:
+            self._json({"error": "not found"}, HTTPStatus.NOT_FOUND)
+
+    def _entries(self, query: str) -> None:
+        entries, haystacks = self.store.entries()
+        needle = query.strip().lower()
+        self._json(
+            [
+                summary(i, e)
+                for i, (e, h) in enumerate(zip(entries, haystacks, strict=True))
+                if not needle or needle in h
+            ]
+        )
+
+    def _entry(self, raw_index: str) -> None:
+        entries, _ = self.store.entries()
+        if not raw_index.isdigit() or int(raw_index) >= len(entries):
+            self._json({"error": "not found"}, HTTPStatus.NOT_FOUND)
+            return
+        index = int(raw_index)
+        self._json(detail(index, entries[index]))
+
+
+def build_parser() -> argparse.ArgumentParser:
+    parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
+    parser.add_argument("log", nargs="?", type=Path, default=DEFAULT_LOG)
+    parser.add_argument("--port", type=int, default=8765)
+    parser.add_argument("--open", action="store_true", help="Browser öffnen")
+    return parser
+
+
+def main(argv: Sequence[str] | None = None) -> int:
+    arguments = build_parser().parse_args(argv)
+    if not log_files(arguments.log):
+        print(f"Keine Inhaltsdatei gefunden: {arguments.log}", file=sys.stderr)
+        return 2
+    Handler.store = LogStore(arguments.log)
+    server = ThreadingHTTPServer(("127.0.0.1", arguments.port), Handler)
+    url = f"http://127.0.0.1:{server.server_address[1]}/"
+    print(f"Inhaltslog-Ansicht: {url}  (Strg+C beendet)")
+    if arguments.open:
+        webbrowser.open(url)
+    try:
+        server.serve_forever()
+    except KeyboardInterrupt:
+        pass
+    finally:
+        server.server_close()
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

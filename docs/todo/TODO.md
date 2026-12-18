@@ -755,7 +755,8 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
     und niemanden kennen; das ist wohl die Hauptursache der häufigsten
     Ablehnungen.
 
-- `NEW-content-log-viewer` **Lesbare Anzeige der Inhaltsdatei (Mini-Tool)**
+- `TASK-082` **Lesbare Anzeige der Inhaltsdatei (Mini-Tool)**
+  - Uid: 63cd08c0-5b88-4d4b-9e9b-230d9fad52bd.
   - Type: Task.
   - Parent: `STORY-019`.
   - Required for parent: No.

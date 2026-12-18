@@ -918,6 +918,10 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
     3. Pfade und Rotation beider Dateien sind in `[logging]` konfigurierbar.
     4. Ein Wächtertest findet in der Analysedatei keine Prosa- oder
     Namensmarker eines Fake-Spiels.
+    5. Das Logging ist als Baukasten aufgebaut: ein parametrisierter
+    Schreiber (Datei, Format, Rotation), ein Verteiler je Kanal, das Profil
+    wird im Logmodul aus diesen Bausteinen zusammengesteckt; im Code gibt es
+    keine `debug_enabled`-Abfragen und keine `isinstance`-Kette mehr.
   - Summary: Der Debug-Modus schreibt zwei Dateien: eine harmlose zum
     Auswerten und eine mit den eigentlichen Texten.
 

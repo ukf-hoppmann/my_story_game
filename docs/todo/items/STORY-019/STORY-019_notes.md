@@ -6,6 +6,7 @@
 - Next step: `TASK-074` planen und nach Freigabe umsetzen (2026-12-18)
 - Open:
   - Läuft das Backend auf dem Stand mit `llm.call` (TASK-036-Commits vom 2026-12-17)? Im gelieferten Log fehlt die Zeile (2026-12-18)
+  - Logging als Baukasten umbauen (Kanäle, Senken, Profil im Composition Root) statt `isinstance`-Kette und verstreuter Debug-Schalter; Vorschlag, Freigabe offen (2026-12-18)
 - Decided:
   - Erst Logging schärfen, dann Zuverlässigkeit (Freigabe, Retry, Prompt) als Folgearbeit (2026-12-18)
   - Debug-Modus schreibt zwei Dateien: Analyse ohne Text, Inhalt über `content_id` verknüpft (2026-12-18)
@@ -13,7 +14,7 @@
   - Abgeleitete Prüfungen liefern nur Ja/Nein oder Handles, keine Namen oder Namens-Hashes (2026-12-18)
 - References: Spec STORY-019_spec.md; `TASK-074`, `TASK-075`, `TASK-076`, `TASK-077`, `TASK-078`; verwandt `TASK-024`, `TASK-042`
 
-State confirmed after entry 2026-12-18 — Log-Analyse und Logging-Konzept (4a5f33663b9b)
+State confirmed after entry 2026-12-18 — Aufbau des Loggings (ca0aeef89bbc)
 
 ## 2026-12-18 — Log-Analyse und Logging-Konzept
 
@@ -33,3 +34,19 @@ State confirmed after entry 2026-12-18 — Log-Analyse und Logging-Konzept (4a5f
 ### Open
 
 - Ob das gelieferte Log vom aktuellen Stand stammt (fehlende `llm.call`-Zeilen).
+
+## 2026-12-18 — Aufbau des Loggings
+
+### Discussed
+
+- Frage des Eigentümers: Ist der Logaufruf immer gleich und schaltet nur das Logmodul je Modus Funktionen zu (Baukasten), oder sind die Funktionen fest verdrahtet?
+- Ist-Stand: Die Application ruft einheitlich den Port `DiagnosticsLog` (`record()` für typisierte Events, `trace()` für freie Debug-Felder). Dahinter ist es fest verdrahtet: der Adapter rendert über eine `isinstance`-Kette, der OpenAI-kompatible Client loggt an der Port-Grenze vorbei direkt mit structlog und prüft selbst ein `debug_enabled`-Flag, `logging_config` wählt den Renderer per `if`. Im Modus `debug` schreibt die Logdatei farbige Konsolenausgabe.
+- Vorschlag Baukasten: drei Kanäle (Betrieb, Analyse, Inhalt); Events rendern sich selbst; Senken (Datei + Format + Kanalfilter) werden im Composition Root je Profil zusammengesteckt; Korrelation über Kontextvariablen; auch der Client meldet über dieselben Kanäle statt eigener Debug-Schalter.
+
+### Decided
+
+- Noch nichts.
+
+### Open
+
+- Freigabe des Baukasten-Umbaus als Teil von `TASK-075`.

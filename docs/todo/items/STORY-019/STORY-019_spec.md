@@ -1,4 +1,4 @@
-# NEW-extraktion-analyse — Spezifikation
+# STORY-019 — Spezifikation
 
 ## Zweck
 

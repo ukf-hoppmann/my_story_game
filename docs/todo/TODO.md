@@ -816,10 +816,12 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
   - Summary: Später: Die LLM wählt passende LoRAs zur Szene, der Rahmen dafür
     ist vorbereitet.
 
-- `NEW-persist-continuation-options` **Fortsetzungsvorschläge des letzten Zugs persistieren**
+- `TASK-073` **Fortsetzungsvorschläge des letzten Zugs persistieren**
+  - Uid: 6c6f460f-1980-4a0d-b786-e6b92eff6c52.
   - Type: Task.
   - Parent: None.
   - Status: Open.
+  - Created: 2026-12-18.
   - Priority: Normal.
   - Dependencies: None.
   - Goal: Die zuletzt erzeugten Fortsetzungsvorschläge (`continuation_options`)
@@ -842,7 +844,8 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
   - Summary: Die Fortsetzungsvorschläge sollen ein Neuladen der Seite
     überleben, statt zu verschwinden.
 
-- `NEW-extraktion-analyse` **Extraktionsfehler im Debug-Modus gezielt auswerten**
+- `STORY-019` **Extraktionsfehler im Debug-Modus gezielt auswerten**
+  - Uid: a99b514f-9c9d-4ea5-86b0-bfff5756bc9b.
   - Type: Story.
   - Parent: `EPIC-002`.
   - Required for parent: No.
@@ -872,9 +875,10 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
     schreibt der Debug-Modus ein ausführliches, aber textfreies
     Analyse-Log plus eine getrennte Datei mit Prompts und Antworten.
 
-- `NEW-log-korrelation` **Logzeilen einem Zug und Modellaufruf zuordnen, prod-Lecks schließen**
+- `TASK-074` **Logzeilen einem Zug und Modellaufruf zuordnen, prod-Lecks schließen**
+  - Uid: b423daa4-a492-46bb-82b3-4c7be98ece35.
   - Type: Task.
-  - Parent: `NEW-extraktion-analyse`.
+  - Parent: `STORY-019`.
   - Required for parent: Yes.
   - Status: Open.
   - Created: 2026-12-18.
@@ -894,14 +898,15 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
   - Summary: Logzeilen lassen sich einem Zug und einem Modellaufruf
     zuordnen; Namen aus der Geschichte landen nicht mehr im normalen Log.
 
-- `NEW-log-zwei-dateien` **Debug-Log in Analyse- und Inhaltsdatei trennen**
+- `TASK-075` **Debug-Log in Analyse- und Inhaltsdatei trennen**
+  - Uid: 7b2737ac-7a18-4601-9656-5d747018cbd4.
   - Type: Task.
-  - Parent: `NEW-extraktion-analyse`.
+  - Parent: `STORY-019`.
   - Required for parent: Yes.
   - Status: Open.
   - Created: 2026-12-18.
   - Priority: Important.
-  - Dependencies: `NEW-log-korrelation`.
+  - Dependencies: `TASK-074`.
   - Goal: Im Modus `debug` schreibt die Anwendung eine Analysedatei
     (nur IDs, Zähler, Typen, Codes, Hashes) und eine Inhaltsdatei (Prompts,
     Roh-Antworten, Narration, Eingabe, Projektion, Ref-Werte, Belege), die
@@ -916,14 +921,15 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
   - Summary: Der Debug-Modus schreibt zwei Dateien: eine harmlose zum
     Auswerten und eine mit den eigentlichen Texten.
 
-- `NEW-log-struktur` **Prompt, Antwort und Vorschlag strukturell protokollieren**
+- `TASK-076` **Prompt, Antwort und Vorschlag strukturell protokollieren**
+  - Uid: 5c70267b-c7e9-4bc4-8657-98bcf07132cf.
   - Type: Task.
-  - Parent: `NEW-extraktion-analyse`.
+  - Parent: `STORY-019`.
   - Required for parent: Yes.
   - Status: Open.
   - Created: 2026-12-18.
   - Priority: Important.
-  - Dependencies: `NEW-log-zwei-dateien`.
+  - Dependencies: `TASK-075`.
   - Goal: Die Analysedatei zeigt den technischen Aufbau jedes Prompts, den
     Struktur-Fingerabdruck jeder Antwort und jedes Item eines
     Extraktionsvorschlags mit Ref-Formen, Typen und abgeleiteten Prüfungen.
@@ -939,14 +945,15 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
   - Summary: Das Analyse-Log zeigt, was das Modell technisch vorgeschlagen
     hat und wo es typischerweise danebenliegt, ohne Story-Text.
 
-- `NEW-ablehnung-codes` **Domänen-Ablehnungen mit Code und betroffenem Item melden**
+- `TASK-077` **Domänen-Ablehnungen mit Code und betroffenem Item melden**
+  - Uid: 9c5513c4-3e4b-4f9a-b31a-197d14921a1b.
   - Type: Task.
-  - Parent: `NEW-extraktion-analyse`.
+  - Parent: `STORY-019`.
   - Required for parent: Yes.
   - Status: Open.
   - Created: 2026-12-18.
   - Priority: Important.
-  - Dependencies: `NEW-log-korrelation`.
+  - Dependencies: `TASK-074`.
   - Goal: Verwirft die Domäne einen Vorschlag, nennt das Log einen stabilen
     Code, das verursachende Vorschlags-Item, die Typen von Quelle und Ziel
     und wie viele weitere Items mit verworfen wurden.
@@ -958,14 +965,15 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
   - Summary: Bei einer abgelehnten Weltänderung sieht man genau, welche
     Beziehung gegen welche Regel verstoßen hat.
 
-- `NEW-zug-ablauf-auswertung` **Ablauf je Zug loggen und Auswertung erweitern**
+- `TASK-078` **Ablauf je Zug loggen und Auswertung erweitern**
+  - Uid: e757c08c-d86e-44e3-adcf-a8cc2e0c3ff1.
   - Type: Task.
-  - Parent: `NEW-extraktion-analyse`.
+  - Parent: `STORY-019`.
   - Required for parent: Yes.
   - Status: Open.
   - Created: 2026-12-18.
   - Priority: Normal.
-  - Dependencies: `NEW-log-struktur`, `NEW-ablehnung-codes`.
+  - Dependencies: `TASK-076`, `TASK-077`.
   - Goal: Jeder Zug (und die Initialisierung) hinterlässt je Schritt eine
     Zeile mit Dauer und Ergebnis sowie Weltkennzahlen; das Auswertungsskript
     fasst Ablehnungscodes, Ref-Formen und Zug-Ergebnisse zusammen.

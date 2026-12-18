@@ -1,9 +1,9 @@
-# NEW-extraktion-analyse — Extraktionsfehler im Debug-Modus gezielt auswerten
+# STORY-019 — Extraktionsfehler im Debug-Modus gezielt auswerten
 
 ## State
 
 - Goal/Status: Story und fünf Tasks angelegt, Spec steht; noch nichts umgesetzt (2026-12-18)
-- Next step: `NEW-log-korrelation` planen und nach Freigabe umsetzen (2026-12-18)
+- Next step: `TASK-074` planen und nach Freigabe umsetzen (2026-12-18)
 - Open:
   - Läuft das Backend auf dem Stand mit `llm.call` (TASK-036-Commits vom 2026-12-17)? Im gelieferten Log fehlt die Zeile (2026-12-18)
 - Decided:
@@ -11,7 +11,7 @@
   - Debug-Modus schreibt zwei Dateien: Analyse ohne Text, Inhalt über `content_id` verknüpft (2026-12-18)
   - Technischer Aufbau von Prompts, Antworten und Beziehungen gehört in die Analysedatei; Details in der Spec (2026-12-18)
   - Abgeleitete Prüfungen liefern nur Ja/Nein oder Handles, keine Namen oder Namens-Hashes (2026-12-18)
-- References: Spec NEW-extraktion-analyse_spec.md; `NEW-log-korrelation`, `NEW-log-zwei-dateien`, `NEW-log-struktur`, `NEW-ablehnung-codes`, `NEW-zug-ablauf-auswertung`; verwandt `TASK-024`, `TASK-042`
+- References: Spec STORY-019_spec.md; `TASK-074`, `TASK-075`, `TASK-076`, `TASK-077`, `TASK-078`; verwandt `TASK-024`, `TASK-042`
 
 State confirmed after entry 2026-12-18 — Log-Analyse und Logging-Konzept (4a5f33663b9b)
 

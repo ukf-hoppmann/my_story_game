@@ -87,7 +87,7 @@ Request (`ProposeRunRequestModel`):
 
 Omitting `tone` (or sending no profile at all) selects no tone: no tone text is rendered into the prompt. Option ids are validated against the prompt package before any model call (422 `invalid_prompt_selection`). `narrative_boundaries`, prompt package id and version are server-determined (`api/default_configuration.py`). Combination rules (`first_person`/`second_person` are invalid with `director`; `player` needs exactly one seed) are in [domain-model.md](./domain-model.md#prompt-profile).
 
-Response (`RunProposalModel`): `proposal_id`, `continuation {narration, options[]}`, `world` (`WorldStateModel`), `suggested_player_entity_ids` (display hint only), `suggested_title`. Every proposed character is a neutral entity; nobody is player-controlled yet. `continuation.options` are transient, non-binding suggestions and are never stored.
+Response (`RunProposalModel`): `proposal_id`, `continuation {narration, options[]}`, `world` (`WorldStateModel`), `suggested_player_entity_ids` (display hint only), `suggested_title`. Every proposed character is a neutral entity; nobody is player-controlled yet. `continuation.options` are non-binding suggestions; they are stored with the run when the proposal is confirmed (and copied to a playthrough forked from it).
 
 #### `POST /api/v1/runs`
 
@@ -113,7 +113,7 @@ Request: `{player_input}` (min length 1). Answers **202** `{input_id, status: "p
 
 Response `PlayerInputModel`: `input_id`, `text`, `status` (`pending` | `done` | `failed` | `archived`), `error` (`{kind, message, timeout_seconds}` | `null`), `created_at`, `result` (`TurnResultModel` | `null`). Unknown input or run: 404 `not_found`; not a member: 403 `not_a_run_member`. Clients poll until `status` is `done` or `failed`.
 
-- `done`: `result` has `state` (`GameStateModel`, current), `continuation {narration, options[]}`, `proposed_change_count`, `summary_failed`, `summary_failure_message`. `continuation.options`, `proposed_change_count` and the summary failure are transient and held in the memory of the backend process; after a restart they are empty/zero/`null` while the turn is still `done`.
+- `done`: `result` has `state` (`GameStateModel`, current), `continuation {narration, options[]}`, `proposed_change_count`, `summary_failed`, `summary_failure_message`. `proposed_change_count` and the summary failure are transient and held in the memory of the backend process; after a restart they are zero/`null` while the turn is still `done`. `continuation.options` of the input result are read from the same memory; the stored set that survives a restart is `GameDocument.continuation_options`.
 - `failed`: `error.kind` is a `StoryTurnErrorKind` value (`invalid_configuration`, `model_failure`, `model_timeout`, `invalid_model_response`, `invalid_candidate_reference`, `domain_rejection`, `unknown_member`, `run_not_active`) or `interrupted` (backend restarted while pending) or `internal_error`. `timeout_seconds` is set only for `model_timeout` (the configured limit of the provider call). A failed turn leaves world, story and revision unchanged.
 - `archived`: a `failed` input replaced by a newer submission; its error is dropped.
 
@@ -123,7 +123,7 @@ Request: `{base_revision (≥1), language, prompt_profile}`; the profile is comp
 
 ### Transport documents
 
-`GameDocument = {schema_version: 1, game_run, game_state, open_input}`. `open_input` (`PlayerInputModel` without `result`, or `null`) is the run's latest `pending` or `failed` input; a client shows it after a reload and keeps polling when it is `pending`.
+`GameDocument = {schema_version: 1, game_run, game_state, open_input, continuation_options}`. `continuation_options` (`list[str]`, empty when none) are the run's latest suggested next moves, stored beside the game state and replaced by every committed turn; a rewind ("Ab hier neu erzählen") empties them. Only `GET /runs/{run_id}` fills them; confirm and playthrough responses carry `[]`. `open_input` (`PlayerInputModel` without `result`, or `null`) is the run's latest `pending` or `failed` input; a client shows it after a reload and keeps polling when it is `pending`.
 
 - `game_run` (`GameRunModel`): `id`, `name`, `status`, `current_revision`, `members[{issuer, subject, game_role, controlled_entity_ids[]}]`, `created_at`, `updated_at`.
 - `game_state` (`GameStateModel`): `run_id`, `revision`, `configuration` (language, full prompt profile, `narrative_boundaries`, `prompt_package_id`, `prompt_package_version`), `world` (`entities`, `links`, `facts`, `knowledge`, `rules`, `goals`, `scene_location_ids`), `story` (`turns`, `summaries`, `current_turn_sequence`, optional `initialization`). Each turn in `story.turns` has `id`, `sequence`, `player_input`, `narration`, `based_on_revision`, `resulting_revision`, `completed_at` and `input_id` (the stored input it answers).

@@ -42,7 +42,8 @@ Fehlercodes stehen in [http-api.md](../development/interfaces/http-api.md):
   `pending`, `done` (mit Zugergebnis) oder `failed` (mit Fehlerart, Meldung und
   bei `model_timeout` dem Zeitlimit). Eine zweite Eingabe, solange eine läuft,
   wird mit 409 `turn_in_progress` abgelehnt. Das Spieldokument enthält die
-  offene Eingabe (`open_input`), damit sie ein Neuladen übersteht.
+  offene Eingabe (`open_input`) und die zuletzt vorgeschlagenen
+  Fortsetzungen (`continuation_options`), damit sie ein Neuladen übersteht.
 - `POST …/inputs/{input_id}/replay` („Ab hier neu erzählen“, Body
   `{"player_input": Text | null}`) antwortet mit 202 und `input_id`: dieselbe
   Kennung bei unverändertem Text, eine neue bei geändertem Text. Fehler

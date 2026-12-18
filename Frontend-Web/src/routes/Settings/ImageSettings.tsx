@@ -154,6 +154,120 @@ function CatalogImport({ catalog }: { catalog: ImageCatalog }) {
   );
 }
 
+function LoraRow({
+  lora,
+  selected,
+  disabled,
+  open,
+  onToggle,
+  onOpen,
+  onWeight,
+  onTriggerWord,
+}: {
+  lora: ImageCatalogLora;
+  selected: SceneImageLora | undefined;
+  disabled: boolean;
+  open: boolean;
+  onToggle: (on: boolean) => void;
+  onOpen: (open: boolean) => void;
+  onWeight: (weight: number) => void;
+  onTriggerWord: (word: string) => void;
+}) {
+  const { t } = useTranslation();
+  const checked = selected !== undefined;
+  const chosen = selected?.trigger_words ?? [];
+  const min = lora.min_strength ?? DEFAULT_MIN_WEIGHT;
+  const max = lora.max_strength ?? DEFAULT_MAX_WEIGHT;
+  return (
+    <div className={`settings-lora${checked ? " settings-lora--selected" : ""}`}>
+      <div className="settings-lora-head">
+        <label>
+          <input type="checkbox" checked={checked} disabled={disabled} onChange={(event) => onToggle(event.target.checked)} />
+          <span className="settings-lora-name">{lora.label}</span>
+          {lora.sensitive && (
+            <span className="settings-badge settings-badge--modified">{t("settings.images.loras.sensitive")}</span>
+          )}
+        </label>
+        {lora.description && (
+          <button
+            type="button"
+            className="settings-lora-expand"
+            aria-expanded={open}
+            aria-label={t("settings.images.loras.details", { label: lora.label })}
+            onClick={() => onOpen(!open)}
+          >
+            {open ? "▾" : "▸"}
+          </button>
+        )}
+      </div>
+      {checked && (
+        <div className="settings-lora-weight">
+          <input
+            type="range"
+            aria-label={t("settings.images.loras.weightSlider", { label: lora.label })}
+            min={min}
+            max={max}
+            step={0.05}
+            value={selected.weight}
+            onChange={(event) => onWeight(Number(event.target.value))}
+          />
+          <input
+            type="number"
+            aria-label={t("settings.images.loras.weight", { label: lora.label })}
+            min={min}
+            max={max}
+            step={0.05}
+            value={selected.weight}
+            onChange={(event) => onWeight(Number(event.target.value))}
+          />
+          <Button
+            variant="ghost"
+            aria-label={t("settings.images.loras.reset", { label: lora.label })}
+            disabled={selected.weight === lora.strength}
+            onClick={() => onWeight(lora.strength)}
+          >
+            {t("settings.images.loras.resetShort")}
+          </Button>
+        </div>
+      )}
+      {lora.trigger_words.length > 0 && (
+        <div className="settings-lora-triggers">
+          {checked ? (
+            <>
+              <ul aria-label={t("settings.images.loras.triggerList", { label: lora.label })}>
+                {lora.trigger_words.map((word) => (
+                  <li key={word}>
+                    <button
+                      type="button"
+                      className="settings-chip"
+                      aria-pressed={chosen.includes(word)}
+                      onClick={() => onTriggerWord(word)}
+                    >
+                      {word}
+                    </button>
+                  </li>
+                ))}
+              </ul>
+              <span className="settings-muted">
+                {chosen.length === 0 ? t("settings.images.loras.triggersAll") : t("settings.images.loras.triggersChosen")}
+              </span>
+            </>
+          ) : (
+            <ul aria-label={t("settings.images.loras.triggerList", { label: lora.label })}>
+              {lora.trigger_words.map((word) => (
+                <li key={word} className="settings-chip settings-chip--static">
+                  {word}
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+      )}
+      {open && lora.description && <p className="settings-muted settings-lora-description">{lora.description}</p>}
+    </div>
+  );
+}
+
 function groupLoras(loras: ImageCatalogLora[]): [string, ImageCatalogLora[]][] {
   const groups = new Map<string, ImageCatalogLora[]>();
   for (const lora of loras) {
@@ -214,6 +328,15 @@ function SettingForm({
   const loraByFile = new Map(catalog.loras.map((lora) => [lora.file, lora]));
   const selectedFiles = new Set(draft.loras.map((lora) => lora.file));
   const limitReached = draft.loras.length >= draft.max_loras;
+  const [query, setQuery] = useState("");
+  const [onlySelected, setOnlySelected] = useState(false);
+  const [openFiles, setOpenFiles] = useState<Set<string>>(() => new Set());
+  const needle = query.trim().toLowerCase();
+  const visible = compatible.filter(
+    (lora) =>
+      (!onlySelected || selectedFiles.has(lora.file)) &&
+      (needle === "" || `${lora.label} ${lora.group} ${lora.trigger_words.join(" ")}`.toLowerCase().includes(needle)),
+  );
   const negativeActive = takesNegativePrompt(model);
   const refineNegativeActive = draft.refine_enabled && takesNegativePrompt(refineModel);
 
@@ -234,10 +357,38 @@ function SettingForm({
   const toggleLora = (lora: ImageCatalogLora, on: boolean) => {
     patch({
       loras: on
-        ? [...draft.loras, { file: lora.file, weight: lora.strength }]
+        ? [...draft.loras, { file: lora.file, weight: lora.strength, trigger_words: [] }]
         : draft.loras.filter((selected) => selected.file !== lora.file),
     });
   };
+
+  const removeLora = (file: string) => patch({ loras: draft.loras.filter((l) => l.file !== file) });
+
+  const setOpen = (file: string, open: boolean) =>
+    setOpenFiles((current) => {
+      const next = new Set(current);
+      if (open) {
+        next.add(file);
+      } else {
+        next.delete(file);
+      }
+      return next;
+    });
+
+  /** Marks or unmarks one trigger word; an empty list means "all words of the LoRA". */
+  const toggleTriggerWord = (file: string, word: string) =>
+    patch({
+      loras: draft.loras.map((l) => {
+        if (l.file !== file) {
+          return l;
+        }
+        const chosen = l.trigger_words ?? [];
+        return {
+          ...l,
+          trigger_words: chosen.includes(word) ? chosen.filter((w) => w !== word) : [...chosen, word],
+        };
+      }),
+    });
 
   const setWeight = (file: string, weight: number) =>
     patch({ loras: draft.loras.map((l) => (l.file === file ? { ...l, weight } : l)) });
@@ -308,76 +459,89 @@ function SettingForm({
           />
         </label>
         {compatible.length === 0 && <p className="settings-muted">{t("settings.images.loras.none")}</p>}
-        {groupLoras(compatible).map(([group, entries]) => (
-          <div key={group}>
-            <h4>{group || t("settings.images.loras.noGroup")}</h4>
-            {entries.map((lora) => {
-              const checked = selectedFiles.has(lora.file);
-              return (
-                <div key={lora.file} className="settings-lora">
-                  <label>
-                    <input
-                      type="checkbox"
-                      checked={checked}
-                      disabled={!checked && limitReached}
-                      onChange={(event) => toggleLora(lora, event.target.checked)}
-                    />{" "}
-                    {lora.label}
-                    {lora.sensitive && (
-                      <span className="settings-badge settings-badge--modified">
-                        {t("settings.images.loras.sensitive")}
-                      </span>
-                    )}
-                  </label>
-                  {lora.description && <p className="settings-muted">{lora.description}</p>}
-                  {lora.trigger_words.length > 0 && (
-                    <p className="settings-muted">
-                      {t("settings.images.loras.triggers", { words: lora.trigger_words.join(", ") })}
-                    </p>
-                  )}
-                </div>
-              );
-            })}
-          </div>
-        ))}
         {draft.loras.length > 0 && (
-          <ol className="settings-lora-selection" aria-label={t("settings.images.loras.selected")}>
+          <ol className="settings-lora-chips" aria-label={t("settings.images.loras.selected")}>
             {draft.loras.map((selected, index) => {
-              const lora = loraByFile.get(selected.file);
-              const label = lora?.label ?? selected.file;
+              const label = loraByFile.get(selected.file)?.label ?? selected.file;
               return (
-                <li key={selected.file}>
+                <li key={selected.file} className="settings-lora-chip">
                   <span>{label}</span>
-                  <input
-                    type="number"
-                    aria-label={t("settings.images.loras.weight", { label })}
-                    min={lora?.min_strength ?? DEFAULT_MIN_WEIGHT}
-                    max={lora?.max_strength ?? DEFAULT_MAX_WEIGHT}
-                    step={0.05}
-                    value={selected.weight}
-                    onChange={(event) => setWeight(selected.file, Number(event.target.value))}
-                  />
-                  <Button
-                    variant="ghost"
+                  <button
+                    type="button"
                     aria-label={t("settings.images.loras.up", { label })}
                     disabled={index === 0}
                     onClick={() => move(index, -1)}
                   >
-                    ↑
-                  </Button>
-                  <Button
-                    variant="ghost"
+                    ←
+                  </button>
+                  <button
+                    type="button"
                     aria-label={t("settings.images.loras.down", { label })}
                     disabled={index === draft.loras.length - 1}
                     onClick={() => move(index, 1)}
                   >
-                    ↓
-                  </Button>
+                    →
+                  </button>
+                  <button
+                    type="button"
+                    aria-label={t("settings.images.loras.remove", { label })}
+                    onClick={() => removeLora(selected.file)}
+                  >
+                    ×
+                  </button>
                 </li>
               );
             })}
           </ol>
         )}
+        {compatible.length > 0 && (
+          <div className="settings-lora-tools">
+            <input
+              type="search"
+              aria-label={t("settings.images.loras.search")}
+              placeholder={t("settings.images.loras.search")}
+              value={query}
+              onChange={(event) => setQuery(event.target.value)}
+            />
+            <label>
+              <input type="checkbox" checked={onlySelected} onChange={(event) => setOnlySelected(event.target.checked)} />{" "}
+              {t("settings.images.loras.onlySelected")}
+            </label>
+            <Button variant="ghost" onClick={() => setOpenFiles(new Set(compatible.map((lora) => lora.file)))}>
+              {t("settings.images.loras.expandAll")}
+            </Button>
+            <Button variant="ghost" onClick={() => setOpenFiles(new Set())}>
+              {t("settings.images.loras.collapseAll")}
+            </Button>
+          </div>
+        )}
+        {groupLoras(visible).map(([group, entries]) => {
+          const count = entries.filter((lora) => selectedFiles.has(lora.file)).length;
+          return (
+            <div key={group}>
+              <h4>
+                {group || t("settings.images.loras.noGroup")}
+                {count > 0 && <span className="settings-lora-count"> {t("settings.images.loras.groupSelected", { count })}</span>}
+              </h4>
+              {entries.map((lora) => {
+                const selected = draft.loras.find((item) => item.file === lora.file);
+                return (
+                  <LoraRow
+                    key={lora.file}
+                    lora={lora}
+                    selected={selected}
+                    disabled={selected === undefined && limitReached}
+                    open={openFiles.has(lora.file)}
+                    onToggle={(on) => toggleLora(lora, on)}
+                    onOpen={(open) => setOpen(lora.file, open)}
+                    onWeight={(weight) => setWeight(lora.file, weight)}
+                    onTriggerWord={(word) => toggleTriggerWord(lora.file, word)}
+                  />
+                );
+              })}
+            </div>
+          );
+        })}
       </fieldset>
 
       <fieldset className="settings-field">

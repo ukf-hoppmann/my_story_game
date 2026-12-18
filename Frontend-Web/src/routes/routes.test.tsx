@@ -121,6 +121,7 @@ describe("routes", () => {
     vi.spyOn(auth, "ensureAuth").mockResolvedValue(undefined);
     vi.spyOn(client, "loadRun").mockResolvedValue({
       schema_version: 1,
+      continuation_options: [],
       game_run: {
         id: "11111111-1111-1111-1111-111111111111",
         name: "Die Schatten von Auenfall",

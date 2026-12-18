@@ -11,7 +11,7 @@ PostgreSQL stores completed `GameRun` / `GameState` data, scene images, versione
 | Port (application) | Adapter | Operations |
 |---|---|---|
 | `PlayerInputStore` | `PostgresPlayerInputStore` (`player_input_store.py`) | `create_pending(NewPlayerInput)`, `mark_failed(run_id, input_id, PlayerInputFailure)`, `get(run_id, input_id)`, `open_input(run_id)`, `archive_failed(run_id) -> int`, `fail_all_pending(failure) -> int` |
-| `GameRunCreator`, `GameRunReader`, `GameStateReader`, `ConfigurationRevisionWriter`, `CompletedTurnWriter`, `RunRewinder`, `PlayableRunLister` | `PostgresGameStore` (`store.py`) | `create(run, state)`, `load_run`, `load_state(run_id, revision=None)`, `update_configuration`, `commit_turn`, `rewind(RewindPersistenceRequest)`, `list_for_member(issuer, subject)` |
+| `GameRunCreator`, `ContinuationOptionsReader`, `GameRunReader`, `GameStateReader`, `ConfigurationRevisionWriter`, `CompletedTurnWriter`, `RunRewinder`, `PlayableRunLister` | `PostgresGameStore` (`store.py`) | `create(run, state, continuation_options=())`, `load_continuation_options(run_id)`, `load_run`, `load_state(run_id, revision=None)`, `update_configuration`, `commit_turn`, `rewind(RewindPersistenceRequest)`, `list_for_member(issuer, subject)` |
 | scene-image reader/writer | `PostgresSceneImageStore` (`scene_image_store.py`) | pending/complete/fail images, archive, list, load content |
 | `PromptVersionReader`/`Writer`, `PromptOptionUsage`, `PromptPackageCatalog` | `PostgresPromptStore`, `PostgresPromptOptionUsage`, `DbPromptPackageCatalog` (`prompt_store.py`) | versioned prompts, archive/restore/purge |
 | `ModelSettingsReader`/`Writer` | `PostgresModelSettingsStore` (`model_settings_store.py`) | versioned per-task model choice |
@@ -29,7 +29,7 @@ Migrations are `001_initial.sql` … `011_archiving.sql`. Identity and reference
 
 | Table | Content |
 |---|---|
-| `game_runs` | `run_id` (PK), `name` (non-empty, **not unique**), `status` (`draft`/`active`/`paused`/`completed`), `current_revision`, `created_at`, `updated_at` |
+| `game_runs` | `run_id` (PK), `name` (non-empty, **not unique**), `status` (`draft`/`active`/`paused`/`completed`), `current_revision`, `continuation_options` (JSONB array of strings, default `[]`, migration 016: the latest suggested next moves, not canonical), `created_at`, `updated_at` |
 | `game_run_members` | `(run_id, issuer, subject)` PK, `game_role` (`owner`/`player`); index `game_run_members_issuer_subject_idx` on `(issuer, subject)` supports run listing |
 | `game_run_member_controlled_entities` | Ordered controlled entities per membership (0..n): PK `(run_id, issuer, subject, entity_id)`, unique `(run_id, issuer, subject, position)`, FK only to `game_run_members` |
 | `game_state_revisions` | `(run_id, revision)`, `previous_revision` (`revision - 1`, `NULL` for revision 1), `committed_at` |
@@ -132,7 +132,7 @@ The Compose `backend` service sets `STORY_GAME_AUTO_MIGRATE: "true"`. `./story-s
 4. Insert the new revision, write the world snapshot and configuration.
 5. `append_turn` (the `StoryTurn`), and `append_summary_segment` when a segment was produced.
 6. Set the turn's input (`CompletedTurnPersistenceRequest.input_id`) from `pending` to `done` and store its `turn_id`; if that input is not `pending`, the commit fails with `PersistenceConflictError` and rolls back.
-7. Update the head (`current_revision`, `updated_at`).
+7. Update the head (`current_revision`, `updated_at`) and replace `game_runs.continuation_options` with `CompletedTurnPersistenceRequest.continuation_options`.
 
 Any conflict or error rolls everything back; a duplicate turn id (`UniqueViolation`) is reported as a conflict.
 
@@ -148,7 +148,7 @@ Any conflict or error rolls everything back; a duplicate turn id (`UniqueViolati
 
 6. Set the input of the re-run, still in the same transaction: with `reopen_input` the target input goes back to `pending` (`turn_id`, `archived_at` and error fields cleared); with `replacement` (a `NewPlayerInput` of the same run) a new `pending` input is inserted and the target stays `archived`. Both are mutually exclusive (`ValueError`). An existing replacement id or a second `pending` input is a `PersistenceConflictError`. Any failure here rolls back the whole rewind, so a crash never leaves a rewound run without an open input.
 
-Nothing is deleted. After the rewind the next turn gets number `S` again. The rules (single member, no `pending` input, input of the run) are checked first by the Leaf `RewindStoryToInput`; an input without a turn (`failed`) is never handed to `rewind`: the Leaf calls the input store instead, whose `reopen_failed(run_id, input_id)` (`failed` → `pending`) and `replace_failed(run_id, input_id, new_input)` (archive + new `pending`) are one transaction each. The background turn starts only after the commit.
+The run's `continuation_options` are emptied in the same transaction. Nothing is deleted. After the rewind the next turn gets number `S` again. The rules (single member, no `pending` input, input of the run) are checked first by the Leaf `RewindStoryToInput`; an input without a turn (`failed`) is never handed to `rewind`: the Leaf calls the input store instead, whose `reopen_failed(run_id, input_id)` (`failed` → `pending`) and `replace_failed(run_id, input_id, new_input)` (archive + new `pending`) are one transaction each. The background turn starts only after the commit.
 
 ### Player inputs
 

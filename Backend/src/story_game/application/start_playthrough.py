@@ -25,6 +25,7 @@ from story_game.application.game_state import (
     LoadGameRequest,
 )
 from story_game.application.game_state.errors import GameStateOperationError
+from story_game.application.ports import ContinuationOptionsReader
 from story_game.application.run_initiator import RunInitiator
 from story_game.application.start_playthrough_errors import (
     PlaythroughError,
@@ -57,6 +58,7 @@ class StartPlaythrough:
         self,
         load_game: LoadGame,
         game_run_creator: CreateGameRun,
+        continuation_options: ContinuationOptionsReader,
         *,
         new_id: Callable[[], StableId] = StableId.new,
         now: Callable[[], datetime] = lambda: datetime.now(UTC),
@@ -64,6 +66,7 @@ class StartPlaythrough:
     ) -> None:
         self._load_game = load_game
         self._game_run_creator = game_run_creator
+        self._continuation_options = continuation_options
         self._new_id = new_id
         self._now = now
         self._diagnostics = diagnostics
@@ -117,7 +120,14 @@ class StartPlaythrough:
         )
         state = replace(source_state, run_id=run_id, revision=StateRevision(1))
 
-        created = self._game_run_creator.apply(CreateGameRunRequest(run, state))
+        # The caller is a member (``LoadGame`` checked it); the draft's opening
+        # suggestions become the new playthrough's first ones.
+        options = self._continuation_options.load_continuation_options(
+            request.source_run_id
+        )
+        created = self._game_run_creator.apply(
+            CreateGameRunRequest(run, state, options)
+        )
         self._diagnostics.trace(
             "start_playthrough.done",
             source_run_id=str(request.source_run_id),

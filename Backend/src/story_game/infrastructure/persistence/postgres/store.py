@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 from typing import Any
 
 import psycopg
@@ -46,7 +47,12 @@ class PostgresGameStore:
         self.snapshot_writer = PostgresSnapshotWriter()
         self.story_writer = StorySnapshotWriter()
 
-    def create(self, run: GameRun, state: GameState) -> None:
+    def create(
+        self,
+        run: GameRun,
+        state: GameState,
+        continuation_options: tuple[str, ...] = (),
+    ) -> None:
         try:
             with self.connections.connect() as connection:
                 with connection.transaction():
@@ -66,6 +72,12 @@ class PostgresGameStore:
                             run.updated_at,
                         ),
                     )
+                    if continuation_options:
+                        # No set keeps the column default, so a database that
+                        # is not yet at migration 016 (older-schema tests) still accepts a run.
+                        self._set_continuation_options(
+                            connection, run.id, continuation_options
+                        )
                     for member in run.members:
                         connection.execute(
                             """
@@ -175,6 +187,21 @@ class PostgresGameStore:
                 f"Der GameRun konnte nicht geladen werden: {run_id}"
             ) from error
 
+    def load_continuation_options(self, run_id: StableId) -> tuple[str, ...]:
+        try:
+            with self.connections.connect() as connection:
+                row = connection.execute(
+                    "SELECT continuation_options FROM game_runs WHERE run_id = %s",
+                    (run_id.value,),
+                ).fetchone()
+        except psycopg.Error as error:
+            raise PersistenceError(
+                f"Die Fortsetzungsvorschläge konnten nicht gelesen werden: {run_id}"
+            ) from error
+        if row is None:
+            raise PersistenceNotFoundError(f"Der GameRun existiert nicht: {run_id}")
+        return tuple(str(option) for option in row["continuation_options"])
+
     def load_state(
         self,
         run_id: StableId,
@@ -257,6 +284,9 @@ class PostgresGameStore:
                         )
                     self._complete_input(connection, request)
                     self._update_head(connection, request.run_id, updated.revision)
+                    self._set_continuation_options(
+                        connection, request.run_id, request.continuation_options
+                    )
                     return updated
         except (PersistenceConflictError, PersistenceNotFoundError):
             raise
@@ -296,6 +326,7 @@ class PostgresGameStore:
                     self._persist_advanced_state(connection, current, rewound)
                     self._archive_from(connection, request.run_id, sequence)
                     self._set_input_after_rewind(connection, request)
+                    self._set_continuation_options(connection, request.run_id, ())
                     return rewound
         except (
             PersistenceConflictError,
@@ -553,6 +584,17 @@ class PostgresGameStore:
             raise PersistenceConflictError(
                 "Der GameRun hat eine andere aktuelle Revision"
             )
+
+    @staticmethod
+    def _set_continuation_options(
+        connection: psycopg.Connection[Any],
+        run_id: StableId,
+        options: tuple[str, ...],
+    ) -> None:
+        connection.execute(
+            "UPDATE game_runs SET continuation_options = %s::jsonb WHERE run_id = %s",
+            (json.dumps(list(options)), run_id.value),
+        )
 
     @staticmethod
     def _update_head(

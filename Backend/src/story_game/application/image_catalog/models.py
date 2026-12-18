@@ -122,6 +122,8 @@ class ListImageCatalogRequest:
 class SelectedLora:
     file: str
     weight: float
+    trigger_words: tuple[str, ...] = ()
+    """The chosen trigger words; empty means all trigger words of the LoRA."""
 
 
 @dataclass(frozen=True, slots=True)

@@ -127,6 +127,8 @@ PostgreSQL ist der einzige persistente Speicher
   laufen beim Start, wenn `STORY_GAME_AUTO_MIGRATE` gesetzt ist.
 
 Vorschläge vor der Bestätigung liegen nur im Prozessspeicher (30 Minuten).
+Die zuletzt vorgeschlagenen Fortsetzungen (nicht kanonisch) liegen als
+Spalte am Run und werden mit jedem Zug ersetzt und beim Zurückspulen geleert.
 Provider-URLs, Secrets und der Modellkatalog bleiben in Dateien
 ([Konfiguration](configuration.md)). Im Browser liegen nur Komfortwerte
 (`localStorage`, z. B. Fließtext-/Chat-Ansicht).

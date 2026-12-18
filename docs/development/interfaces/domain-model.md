@@ -128,7 +128,7 @@ Every collection requires unique ids. `remove_fact` also removes the knowledge e
 | `StorySummarySegment` | `from_sequence`, `through_sequence`, `text`, `based_on_revision` | Segments are gapless, chained to the previous segment, never cover future turns, and are never rewritten. |
 | `StoryInitialization` | `prompt`, `narration`, `completed_at` | Optional opening prose with its initial prompt. |
 
-`StoryState` invariants: turns are gapless from sequence 1; `current_turn_sequence == len(turns)`; `add_turn` requires the next sequence. Continuation options returned by story and initialization calls are transient UI data and are not part of `StoryState`. Chapters, scenes, story threads and a generic story event do not exist; structured facts (location, possession, an opened door) belong to `WorldState`.
+`StoryState` invariants: turns are gapless from sequence 1; `current_turn_sequence == len(turns)`; `add_turn` requires the next sequence. Continuation options returned by story and initialization calls are UI data and are not part of `StoryState`; the run keeps only the latest set beside the state (`game_runs.continuation_options`). Chapters, scenes, story threads and a generic story event do not exist; structured facts (location, possession, an opened door) belong to `WorldState`.
 
 ### State changes
 

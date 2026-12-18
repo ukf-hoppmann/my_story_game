@@ -72,6 +72,8 @@ class ImageCatalogImportResultModel(APIModel):
 class SelectedLoraModel(APIModel):
     file: str = Field(min_length=1)
     weight: float
+    trigger_words: list[str] = Field(default_factory=list)
+    """Chosen trigger words; empty means all of the LoRA."""
 
 
 class ImageGenerationSettingFieldsModel(APIModel):

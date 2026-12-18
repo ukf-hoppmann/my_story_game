@@ -98,6 +98,7 @@ def cached_proposal(
     control_mode: str = "player",
     world: WorldState | None = None,
     suggested_title: str = "Der vorgeschlagene Titel",
+    continuation_options: tuple[str, ...] = (),
 ) -> CachedGameRunProposal:
     return CachedGameRunProposal(
         issuer="https://identity.example/story",
@@ -106,6 +107,7 @@ def cached_proposal(
         story_state=StoryState(),
         world_state=world if world is not None else WorldState(entities=(maren(),)),
         suggested_title=suggested_title,
+        continuation_options=continuation_options,
     )
 
 
@@ -122,6 +124,21 @@ def request(
         character_decisions=character_decisions,
         item_decisions=item_decisions,
     )
+
+
+def test_the_opening_continuation_options_are_persisted_with_the_run() -> None:
+    store = RecordingProposalStore(cached_proposal(continuation_options=("Weiter", "Rasten")))
+    creator = RecordingGameRunCreator()
+    operation = ConfirmGameRunProposal(
+        store, creator, new_id=lambda: sid("run"), now=lambda: FIXED_TIME
+    )
+
+    result = operation.apply(
+        request(character_decisions=(CharacterDecision(sid("maren"), "player"),))
+    )
+
+    assert isinstance(result, Success)
+    assert creator.requests[0].continuation_options == ("Weiter", "Rasten")
 
 
 def test_confirms_a_player_role_and_persists_the_run() -> None:

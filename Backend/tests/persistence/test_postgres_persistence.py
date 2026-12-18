@@ -605,6 +605,64 @@ def test_scene_locations_are_ordered_and_bound_to_their_revision(
         _delete_run(connections, run_id)
 
 
+def test_continuation_options_are_stored_with_the_run_and_the_turn(
+    postgres_store: tuple[PostgresGameStore, PostgresConnectionFactory],
+) -> None:
+    store, connections = postgres_store
+    run_id = sid(f"integration-{uuid4()}")
+    run, state = initial(run_id)
+    try:
+        store.create(run, state, continuation_options=("Weitergehen", "Umkehren"))
+        assert store.load_continuation_options(run_id) == ("Weitergehen", "Umkehren")
+
+        input_id = _store_pending_input(connections, run_id)
+        turn = StoryTurn(
+            sid("turn-1"),
+            StorySequence(1),
+            "Ich gehe.",
+            "Almas geht.",
+            StateRevision(1),
+            StateRevision(2),
+            datetime(2026, 8, 6, 10, tzinfo=UTC),
+            input_id,
+        )
+        store.commit_turn(
+            CompletedTurnPersistenceRequest(
+                run_id,
+                ApprovedChangeSet(sid("p-1"), StateRevision(1)),
+                turn,
+                None,
+                input_id,
+                continuation_options=("Rasten",),
+            )
+        )
+
+        assert store.load_continuation_options(run_id) == ("Rasten",)
+    finally:
+        _delete_run(connections, run_id)
+
+
+def test_a_new_run_without_continuation_options_has_none(
+    postgres_store: tuple[PostgresGameStore, PostgresConnectionFactory],
+) -> None:
+    store, connections = postgres_store
+    run_id = sid(f"integration-{uuid4()}")
+    run, state = initial(run_id)
+    try:
+        store.create(run, state)
+        assert store.load_continuation_options(run_id) == ()
+    finally:
+        _delete_run(connections, run_id)
+
+
+def test_loading_continuation_options_of_an_unknown_run_is_not_found(
+    postgres_store: tuple[PostgresGameStore, PostgresConnectionFactory],
+) -> None:
+    store, _ = postgres_store
+    with pytest.raises(PersistenceNotFoundError):
+        store.load_continuation_options(sid(f"unknown-{uuid4()}"))
+
+
 def _store_pending_input(
     connections: PostgresConnectionFactory, run_id: StableId
 ) -> StableId:

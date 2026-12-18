@@ -78,7 +78,10 @@ contract remains binding together with this scope.
 - A successful Story-generation result MAY also contain a set of transient
   suggested next-action choices for the player. Such choices MUST NOT be
   treated as canonical narrative content, MUST NOT be persisted as part of
-  `GameState` or a `StoryTurn`, and remain pure UI presentation data.
+  `GameState` or a `StoryTurn`, and remain pure UI presentation data. They MAY
+  be stored once per run, beside the game state, so that they survive a reload:
+  only the latest set is kept, every committed turn replaces it, a rewind
+  empties it, and nothing but the presentation layer reads it.
 
 ## 5a. Story-initialization boundary
 
@@ -104,8 +107,9 @@ contract remains binding together with this scope.
   adapter MUST only render and transport the prepared request.
 - A successful Story-initialization result MAY also contain a set of
   transient suggested next-action choices for the player, under the same
-  transience rule as §5: never canonical narrative content, never persisted
-  as part of `GameState` or a `StoryTurn`, pure UI presentation data.
+  rule as §5: never canonical narrative content, never persisted as part of
+  `GameState` or a `StoryTurn`, pure UI presentation data. They are stored with
+  the run only when the caller confirms the proposal.
 - Story initialization alone MUST NOT persist a GameState. Canonical
   persistence remains unavailable until the separate initial WorldState
   extraction and validation workflow has completed successfully.

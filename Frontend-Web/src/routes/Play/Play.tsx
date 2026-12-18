@@ -87,13 +87,12 @@ export function Play() {
   // The story turn at the top of the flowing-text feed; undefined while the
   // feed sits at its end, where the newest picture belongs.
   const [visibleTurn, setVisibleTurn] = useState<number | undefined>(undefined);
-  // Suggested next moves from the most recently finished turn. Transient
-  // presentation data (TASK-034) — never part of `GameDocument`, so it is
-  // held locally here rather than read back from the reloaded state.
-  const [continuationOptions, setContinuationOptions] = useState<string[]>([]);
   const [activeOption, setActiveOption] = useState<string | null>(null);
 
   const { data: doc, isLoading, error, refetch } = useLoadRunQuery(runId, { skip: runId === "" });
+  // Suggested next moves of the latest turn (TASK-034). The backend stores them
+  // beside, not inside, the game state (TASK-073), so a reload still has them.
+  const continuationOptions = doc?.continuation_options ?? [];
   const { data: worldTracking } = useWorldTrackingStatusQuery();
   const [submitTurn, submitState] = useSubmitTurnMutation();
   const [startPlaythrough, startState] = useStartPlaythroughMutation();
@@ -124,9 +123,8 @@ export function Play() {
     }
     setSettledId(polled.input_id);
     if (polled.status === "done" && finishedInputId.current !== polled.input_id) {
-      // Take over the options once, then load the finished turn into the story.
+      // Load the finished turn, and with it the run's new suggestions, once.
       finishedInputId.current = polled.input_id;
-      setContinuationOptions(polled.result?.continuation.options ?? []);
       refetch();
     }
   }, [polled, refetch]);
@@ -200,7 +198,6 @@ export function Play() {
     setSubmittedId(result.data.input_id);
     setSettledId(null);
     finishedInputId.current = null;
-    setContinuationOptions([]);
     setInput("");
     setReplayTarget(null);
   }
@@ -277,7 +274,6 @@ export function Play() {
       setInput(text);
       return;
     }
-    setContinuationOptions([]);
     setSubmittedId(result.data.input_id);
   }
 

@@ -228,6 +228,15 @@ def test_a_complete_turn_carries_transient_continuation_options() -> None:
     assert result.data.continuation_options == CONTINUATION_OPTIONS
 
 
+def test_the_continuation_options_are_handed_to_the_commit() -> None:
+    operation, store = workflow()
+
+    result = operation.apply(request())
+
+    assert isinstance(result, Success), result
+    assert store.committed.continuation_options == CONTINUATION_OPTIONS
+
+
 def test_the_extraction_sees_the_freshly_generated_prose() -> None:
     extraction_port = FakeExtractionPort()
     operation, _ = workflow(extraction_port=extraction_port)

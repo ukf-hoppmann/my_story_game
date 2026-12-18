@@ -5,10 +5,38 @@ eine Ausgangslage, ein Sprachmodell erzählt die Geschichte Zug für Zug, und di
 Anwendung hält den Spielzustand (Figuren, Orte, Fakten, Ziele) als kanonischen
 Zustand selbst fest. Zu jeder Szene lässt sich optional ein Bild erzeugen.
 
+## Auf einen Blick
+
+| Was | Wert |
+| --- | --- |
+| App (Browser) | `http://storygame.localhost/` |
+| Backend-API (über Proxy) | `http://backend.storygame.localhost/` |
+| Backend direkt (Health) | `http://localhost:8001/health` |
+| Keycloak (Login, über Proxy) | `http://auth.storygame.localhost/` |
+| Keycloak-Admin-Konsole | `http://localhost:8082` (`admin` / `admin`) |
+| Realm / Client | `story-game` / `story-game-frontend` |
+| Start | `./story-starter start` |
+
+Ports und weitere Werte stehen in `configs/docker/docker.env`.
+
+## Test-Nutzer
+
+Das lokale Keycloak importiert beim ersten Start drei Nutzer:
+
+| Benutzername | Passwort | Rolle |
+| --- | --- | --- |
+| `player-one` | `player-one` | Spieler |
+| `player-two` | `player-two` | Spieler |
+| `TestAdmin` | `TestAdmin` | `admin` (sieht zusätzlich die Einstellungsseite) |
+
+Mit zwei Browserfenstern (oder einem im Inkognito-Modus) lassen sich zwei
+Spieler parallel mit getrennten Spielständen ausprobieren. Mehr dazu unter
+[Keycloak](docs/techdocs/operations/keycloak.md).
+
 ## Voraussetzungen
 
 - Docker mit Docker Compose
-- Python 3.13 (nur für den Starter `./story-starter` und Backend-Tests)
+- Python 3.13 (für den Starter `./story-starter` und die Backend-Tests)
 - Node 20 (nur für Frontend-Tests außerhalb von Docker)
 - Mindestens ein Sprachmodell-Anbieter: LM Studio lokal (Standard), Groq oder
   Gemini (API-Key nötig, siehe [Konfiguration](docs/techdocs/configuration.md))
@@ -17,27 +45,39 @@ Zustand selbst fest. Zu jeder Szene lässt sich optional ein Bild erzeugen.
 ## Installation
 
 1. Repository klonen.
-2. Geheimnisse anlegen: `Backend/configs/llm.secrets.toml` aus
-   `llm.secrets.toml.example` kopieren (nur nötig für Groq/Gemini) und
-   `Backend/configs/scene_image.secrets.toml` aus
-   `scene_image.secrets.toml.example` (nur für Szenenbilder).
+2. Geheimnisse anlegen (nur wenn benötigt):
+   - `Backend/configs/llm.secrets.toml` aus `llm.secrets.toml.example`
+     (nur für Groq/Gemini)
+   - `Backend/configs/scene_image.secrets.toml` aus
+     `scene_image.secrets.toml.example` (nur für Szenenbilder)
 3. Für lokale Modelle LM Studio starten und das gewünschte Modell laden
    ([LM Studio](docs/techdocs/operations/lmstudio.md)).
 
-## Schnellstart
+## Starten
 
 ```bash
 ./story-starter start
 ```
 
-Danach ist die App unter `http://storygame.localhost/` erreichbar. Test-Logins
-gibt es im lokalen Keycloak (`TestAdmin` hat zusätzlich die Rolle `admin` und
-sieht die Einstellungsseite), siehe
-[Keycloak](docs/techdocs/operations/keycloak.md). Weitere Befehle
-(`stop`, `down`, `upgrade`, `logs`, …) beschreibt der
-[Story-Starter](docs/techdocs/operations/story-starter.md).
+Danach die App unter `http://storygame.localhost/` öffnen und mit einem der
+Test-Nutzer anmelden.
 
-Tests:
+Weitere Befehle:
+
+| Befehl | Wirkung |
+| --- | --- |
+| `./story-starter stop` | Container stoppen, Daten bleiben erhalten |
+| `./story-starter down` | Alles entfernen, auch Volumes (lokale Daten gehen verloren) |
+| `./story-starter upgrade` | Backend-Image neu bauen und Container neu erzeugen |
+| `./story-starter restart [service]` | Neustart des Stacks oder eines Services |
+| `./story-starter status` | Status der Services |
+| `./story-starter logs [service] --follow` | Logs ansehen |
+| `./story-starter check` | Compose-Datei und Backend-Health prüfen |
+| `./story-starter clean` | Story-Datenbank zurücksetzen |
+
+Details: [Story-Starter](docs/techdocs/operations/story-starter.md).
+
+## Tests
 
 ```bash
 cd Backend && pytest

@@ -44,6 +44,8 @@ class CachedGameRunProposal:
     story_state: StoryState
     world_state: WorldState
     suggested_title: str = ""
+    continuation_options: tuple[str, ...] = ()
+    """The opening's suggested next moves, stored with the run on confirmation."""
 
 
 @dataclass(frozen=True, slots=True)
@@ -94,6 +96,11 @@ class CompletedTurnPersistenceRequest:
     new_summary_segment: StorySummarySegment | None
     input_id: StableId
     """The stored ``pending`` input this turn answers; set ``done`` in the commit."""
+    continuation_options: tuple[str, ...] = ()
+    """The run's suggested next moves after this turn; replaces the stored set.
+
+    Not canonical: written next to, never into, the turn and the state.
+    """
 
 
 @dataclass(frozen=True, slots=True)

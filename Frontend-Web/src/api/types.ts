@@ -175,6 +175,8 @@ export interface GameDocument {
   game_state: GameState;
   /** The run's latest pending or failed input, if any. */
   open_input?: PlayerInputSummary | null;
+  /** Suggested next moves after the latest turn; presentation data, not game state. */
+  continuation_options: string[];
 }
 
 /** The story-creation config fields a user can choose (genre, tone, ...).
@@ -313,6 +315,8 @@ export type ImagePromptStyle = "tags" | "sentences";
 export interface SceneImageLora {
   file: string;
   weight: number;
+  /** Chosen trigger words; empty or missing means all words of the LoRA. */
+  trigger_words?: string[];
 }
 
 export type SceneImageStatus = "pending" | "ready" | "failed";

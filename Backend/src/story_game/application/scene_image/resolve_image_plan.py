@@ -87,7 +87,7 @@ class ResolveImageGenerationPlan:
             model=model.adapter_name,
             prompt_style=model.prompt_style,
             loras=tuple(
-                PlannedLora(item.file, item.weight, by_file[item.file].trigger_words)
+                PlannedLora(item.file, item.weight, item.trigger_words or by_file[item.file].trigger_words)
                 for item in setting.loras
             ),
             negative_prompt=setting.negative_prompt if _uses_negative_prompt(model) else None,

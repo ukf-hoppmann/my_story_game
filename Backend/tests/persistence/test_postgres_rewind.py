@@ -68,7 +68,13 @@ class Run:
         run, state = initial(self.run_id)
         store.create(run, state)
 
-    def play(self, sequence: int, *, summary: tuple[int, int] | None = None) -> None:
+    def play(
+        self,
+        sequence: int,
+        *,
+        summary: tuple[int, int] | None = None,
+        options: tuple[str, ...] = (),
+    ) -> None:
         revision = self.store.load_run(self.run_id).current_revision
         input_id = sid(f"input-{uuid4()}")
         turn_id = sid(f"turn-{uuid4()}")
@@ -101,7 +107,9 @@ class Run:
             (AddFact(Fact(sid(f"fact-{sequence}"), f"Fakt {sequence}")),),
         )
         self.store.commit_turn(
-            CompletedTurnPersistenceRequest(self.run_id, changes, turn, segment, input_id)
+            CompletedTurnPersistenceRequest(
+                self.run_id, changes, turn, segment, input_id, continuation_options=options
+            )
         )
         self.input_ids[sequence] = input_id
         self.turn_ids[sequence] = turn_id
@@ -191,6 +199,25 @@ def test_rewinding_archives_later_turns_inputs_segments_and_images(played: Run) 
     for image_id in later_images:
         assert played.images.get(played.run_id, image_id, ISSUER, SUBJECT) is None
     assert played.count("SELECT count(*) AS n FROM scene_images WHERE run_id = %s") == 3
+
+
+def test_rewinding_clears_the_continuation_options(played: Run) -> None:
+    played.play(4, options=("Weiter",))
+    assert played.store.load_continuation_options(played.run_id) == ("Weiter",)
+
+    played.store.rewind(played.rewind_request(3))
+
+    assert played.store.load_continuation_options(played.run_id) == ()
+
+
+def test_a_rewind_that_fails_keeps_the_continuation_options(played: Run) -> None:
+    played.play(4, options=("Weiter",))
+    request = played.rewind_request(3, base=1)  # stale base revision
+
+    with pytest.raises(PersistenceConflictError):
+        played.store.rewind(request)
+
+    assert played.store.load_continuation_options(played.run_id) == ("Weiter",)
 
 
 def test_rewinding_keeps_the_current_configuration(played: Run) -> None:

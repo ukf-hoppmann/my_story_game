@@ -129,8 +129,14 @@ class FakeStore:
         self.configuration_request: object | None = None
         self.turn_request: object | None = None
 
-    def create(self, run: GameRun, state: GameState) -> None:
+    def create(
+        self,
+        run: GameRun,
+        state: GameState,
+        continuation_options: tuple[str, ...] = (),
+    ) -> None:
         self.created = run, state
+        self.created_options = continuation_options
 
     def load_run(self, run_id: StableId) -> GameRun:
         if run_id != self.run.id:
@@ -170,6 +176,17 @@ def test_create_game_run_validates_and_writes_the_complete_initial_state() -> No
 
     assert result == Success(operations.LoadedGame(run, state))
     assert store.created == (run, state)
+
+
+def test_create_game_run_hands_the_continuation_options_to_the_store() -> None:
+    run, state = initial()
+    store = FakeStore()
+
+    operations.CreateGameRun(store, validator()).apply(
+        operations.CreateGameRunRequest(run, state, ("Weiter",))
+    )
+
+    assert store.created_options == ("Weiter",)
 
 
 def test_load_game_returns_run_metadata_and_requested_state() -> None:

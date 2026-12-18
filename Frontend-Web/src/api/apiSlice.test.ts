@@ -106,6 +106,7 @@ const sampleProposal: RunProposal = {
 
 const sampleDocument: GameDocument = {
   schema_version: 1,
+  continuation_options: [],
   game_run: {
     id: "22222222-2222-2222-2222-222222222222",
     name: "Die Schatten von Auenfall",

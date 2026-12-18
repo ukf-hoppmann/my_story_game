@@ -861,6 +861,7 @@ class HumanFullPlaythroughSupport:
             playthrough_operation = StartPlaythrough(
                 LoadGame(store, store),
                 CreateGameRun(store, PromptProfileValidator(_catalog())),
+                store,
                 diagnostics=diagnostics,
             )
             started = playthrough_operation.apply(

@@ -91,6 +91,7 @@ class ProposeGameRun:
                 story_state=initialized.data.story_state,
                 world_state=initialized.data.world_state,
                 suggested_title=initialized.data.suggested_title,
+                continuation_options=initialized.data.continuation_options,
             ),
         )
         self._diagnostics.trace("propose_game_run.done", proposal_id=str(proposal_id))

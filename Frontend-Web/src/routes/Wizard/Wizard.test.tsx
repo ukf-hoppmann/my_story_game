@@ -97,6 +97,7 @@ const proposalWithoutSuggestedPlayer: RunProposal = {
 
 const activeDocument: GameDocument = {
   schema_version: 1,
+  continuation_options: [],
   game_run: {
     id: "44444444-4444-4444-4444-444444444444",
     name: "Die Schatten von Auenfall",

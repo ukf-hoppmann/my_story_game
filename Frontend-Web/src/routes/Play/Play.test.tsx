@@ -45,6 +45,7 @@ function buildDocument(
 ): GameDocument {
   return {
     schema_version: 1,
+    continuation_options: [],
     game_run: {
       id: RUN_ID,
       name: "Die Schatten von Auenfall",
@@ -121,8 +122,9 @@ function doneInput(options: string[] = [], text = "Ich spreche mit Bran.") {
   };
 }
 
-function buildDocumentWithTurn(): GameDocument {
+function buildDocumentWithTurn(options: string[] = []): GameDocument {
   const document = buildDocument();
+  document.continuation_options = options;
   document.game_state.story.turns.push({
     id: "turn-2",
     sequence: 2,
@@ -332,6 +334,14 @@ describe("Play", () => {
     expect(document.querySelector(".play-continuation-chips")).toBeNull();
   });
 
+  it("shows the stored continuation chips of a freshly loaded run (TASK-073)", async () => {
+    vi.spyOn(client, "loadRun").mockResolvedValue(buildDocumentWithTurn(["Weitergehen", "Rasten"]));
+    renderPlay();
+
+    expect(await screen.findByRole("button", { name: "Weitergehen" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Rasten" })).toBeInTheDocument();
+  });
+
   describe("background turn", () => {
     beforeEach(() => {
       vi.spyOn(client, "loadRun").mockResolvedValue(buildDocument());
@@ -375,7 +385,7 @@ describe("Play", () => {
         renderPlay();
         await submitSpeech(user);
         expect(await screen.findByText("wird erzählt…")).toBeInTheDocument();
-        vi.mocked(client.loadRun).mockResolvedValue(buildDocumentWithTurn());
+        vi.mocked(client.loadRun).mockResolvedValue(buildDocumentWithTurn(["Ich folge der Spur."]));
 
         await vi.advanceTimersByTimeAsync(2100);
 
@@ -401,7 +411,9 @@ describe("Play", () => {
 
     it("submits an option on the second click and replaces the active one on another", async () => {
       vi.spyOn(client, "fetchPlayerInput").mockResolvedValue(doneInput(["Option A", "Option B"]));
-      vi.mocked(client.loadRun).mockResolvedValueOnce(buildDocument()).mockResolvedValue(buildDocumentWithTurn());
+      vi.mocked(client.loadRun)
+        .mockResolvedValueOnce(buildDocument())
+        .mockResolvedValue(buildDocumentWithTurn(["Option A", "Option B"]));
       renderPlay();
       const field = await submitSpeech();
 

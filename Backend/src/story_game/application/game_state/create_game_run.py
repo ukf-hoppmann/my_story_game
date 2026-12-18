@@ -18,6 +18,8 @@ from story_game.application.game_models import LoadedGame
 class CreateGameRunRequest:
     run: GameRun
     state: GameState
+    continuation_options: tuple[str, ...] = ()
+    """The opening's suggested next moves, stored beside the state (not canonical)."""
 
 
 class CreateGameRun:
@@ -39,7 +41,9 @@ class CreateGameRun:
             if request.state.revision != StateRevision(1):
                 raise ValidationError("Ein neuer GameRun muss mit Revision 1 beginnen")
             request.state.validate_members(request.run.members)
-            self.creator.create(request.run, request.state)
+            self.creator.create(
+                request.run, request.state, request.continuation_options
+            )
         except (GameStateStoreError, DomainError) as error:
             return Failure(map_game_state_error(error))
         return Success(LoadedGame(request.run, request.state))

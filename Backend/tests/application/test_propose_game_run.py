@@ -141,6 +141,22 @@ def test_carries_continuation_options_from_the_initializer_into_the_proposal() -
     assert result.data.continuation_options == ("Weitergehen", "Umkehren")
 
 
+def test_caches_the_continuation_options_for_the_confirmation() -> None:
+    initializer = RecordingStoryInitializer(
+        Success(
+            InitializedStory(
+                StoryState(), WorldState(), "Der Dungeon", ("Weitergehen", "Umkehren")
+            )
+        )
+    )
+    store = RecordingProposalStore()
+    operation = ProposeGameRun(initializer, store, new_id=lambda: sid("proposal"))
+
+    operation.apply(request())
+
+    assert store.saved[sid("proposal")].continuation_options == ("Weitergehen", "Umkehren")
+
+
 def test_suggests_the_player_role_by_name_match_against_seeds() -> None:
     maren = WorldEntity(
         id=sid("maren"), kind=EntityKind.CHARACTER, label="Maren",

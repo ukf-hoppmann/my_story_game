@@ -930,3 +930,17 @@ def test_a_store_failure_while_archiving_becomes_a_typed_failure() -> None:
     result = archive_operation(store).apply(archive_request(image_id))
 
     assert result.error.kind is SceneImageErrorKind.STORE_UNAVAILABLE
+
+
+def test_chosen_trigger_words_limit_the_planned_words_and_none_chosen_plans_all() -> None:
+    setting = ImageGenerationSetting(
+        "sdxl.modal",
+        loras=(SelectedLora("cat.safetensors", 1.0, ("cat",)), SelectedLora("hat.safetensors", 0.9)),
+    )
+
+    record = plan_for(setting)
+
+    assert [(l.file, l.trigger_words) for l in record.loras] == [
+        ("cat.safetensors", ("cat",)),
+        ("hat.safetensors", ("fancyhat",)),
+    ]

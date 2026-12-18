@@ -6,9 +6,14 @@ kind, mean/max duration and mean token counts. It only reads the sizes and
 counters the backend logs (events ``llm.call`` and ``llm.response_invalid``);
 no prompt or story text is ever in the log in the prod profile.
 
+With the analysis file (``story-game.debug.jsonl``, debug mode only) it also
+summarizes the text-free ``llm.reasoning_shape`` lines per ``schema_name``;
+without that file the report simply lacks this part.
+
 Usage, from the repository root::
 
     python -m tools.llm_log_report [Backend/logs/story-game.log]
+        [--analysis Backend/logs/story-game.debug.jsonl]
 """
 
 from __future__ import annotations
@@ -23,6 +28,8 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 DEFAULT_LOG = Path("Backend/logs/story-game.log")
+DEFAULT_ANALYSIS = Path("Backend/logs/story-game.debug.jsonl")
+_TOP_KEYS = 5
 
 
 @dataclass(slots=True)
@@ -37,6 +44,19 @@ class CallGroup:
 
 
 Report = dict[tuple[str, str], CallGroup]
+
+
+@dataclass(slots=True)
+class ReasoningGroup:
+    lines: int = 0
+    chars: list[float] = field(default_factory=list)
+    repeated_share: list[float] = field(default_factory=list)
+    repeated_shingle_share: list[float] = field(default_factory=list)
+    revision_markers: list[float] = field(default_factory=list)
+    json_drafts: list[float] = field(default_factory=list)
+    schema_keys: Counter[str] = field(default_factory=Counter)
+    quarter_repeated: list[list[float]] = field(default_factory=lambda: [[], [], [], []])
+    quarter_handles: list[list[float]] = field(default_factory=lambda: [[], [], [], []])
 
 
 def log_files(path: Path) -> list[Path]:
@@ -94,6 +114,86 @@ def _mean(values: Sequence[int]) -> str:
     return f"{sum(values) / len(values):.0f}" if values else "-"
 
 
+def _number(value: object) -> float | None:
+    if isinstance(value, bool) or not isinstance(value, (int, float)):
+        return None
+    return float(value)
+
+
+def summarize_reasoning(events: Iterable[dict[str, object]]) -> dict[str, ReasoningGroup]:
+    """Group ``llm.reasoning_shape`` lines by ``schema_name``."""
+
+    report: dict[str, ReasoningGroup] = defaultdict(ReasoningGroup)
+    for event in events:
+        if event.get("event") != "llm.reasoning_shape":
+            continue
+        name = event.get("schema_name")
+        group = report[name if isinstance(name, str) else "unstructured"]
+        group.lines += 1
+        markers = event.get("revision_markers")
+        values = {
+            "chars": event.get("chars"),
+            "repeated_share": event.get("repeated_share"),
+            "repeated_shingle_share": event.get("repeated_shingle_share"),
+            "revision_markers": markers.get("total") if isinstance(markers, dict) else None,
+            "json_drafts": event.get("json_drafts"),
+        }
+        for key, raw in values.items():
+            number = _number(raw)
+            if number is not None:
+                getattr(group, key).append(number)
+        keys = event.get("schema_keys")
+        if isinstance(keys, dict):
+            for key, count in keys.items():
+                number = _number(count)
+                if number is not None:
+                    group.schema_keys[str(key)] += int(number)
+        quarters = event.get("quarters")
+        if isinstance(quarters, list) and len(quarters) == 4:
+            for index, quarter in enumerate(quarters):
+                if not isinstance(quarter, dict):
+                    continue
+                for key, target in (
+                    ("repeated_share", group.quarter_repeated),
+                    ("handles", group.quarter_handles),
+                ):
+                    number = _number(quarter.get(key))
+                    if number is not None:
+                        target[index].append(number)
+    return dict(report)
+
+
+def _mean_float(values: Sequence[float], digits: int) -> str:
+    return f"{sum(values) / len(values):.{digits}f}" if values else "-"
+
+
+def format_reasoning_report(report: dict[str, ReasoningGroup]) -> str:
+    lines = ["Denken (llm.reasoning_shape)"]
+    for name, group in sorted(report.items()):
+        lines.append(f"{name}")
+        lines.append(
+            f"  Zeilen: {group.lines}  chars Ø {_mean_float(group.chars, 0)}  "
+            f"repeated_share Ø {_mean_float(group.repeated_share, 2)}  "
+            f"repeated_shingle_share Ø {_mean_float(group.repeated_shingle_share, 2)}"
+        )
+        lines.append(
+            f"  revision_markers Ø {_mean_float(group.revision_markers, 1)}  "
+            f"json_drafts Ø {_mean_float(group.json_drafts, 1)}"
+        )
+        if group.schema_keys:
+            lines.append("  Häufigste Schema-Schlüssel (Summe der Vorkommen):")
+            for key, count in group.schema_keys.most_common(_TOP_KEYS):
+                lines.append(f"    {key}: {count}")
+        lines.append(
+            "  Viertel, Wiederholungsanteil: "
+            + " → ".join(_mean_float(q, 2) for q in group.quarter_repeated)
+        )
+        lines.append(
+            "  Viertel, Handles Ø: " + " → ".join(_mean_float(q, 1) for q in group.quarter_handles)
+        )
+    return "\n".join(lines)
+
+
 def format_report(report: Report) -> str:
     if not report:
         return "Keine LLM-Aufrufe im Log gefunden."
@@ -124,12 +224,22 @@ def format_report(report: Report) -> str:
 def main(argv: Sequence[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     parser.add_argument("log", nargs="?", type=Path, default=DEFAULT_LOG)
+    parser.add_argument(
+        "--analysis",
+        type=Path,
+        default=DEFAULT_ANALYSIS,
+        help="Analysedatei mit llm.reasoning_shape (fehlt sie, entfällt dieser Teil)",
+    )
     arguments = parser.parse_args(argv)
     files = log_files(arguments.log)
     if not files:
         print(f"Keine Logdatei gefunden: {arguments.log}", file=sys.stderr)
         return 1
     print(format_report(summarize(read_events(files))))
+    reasoning = summarize_reasoning(read_events(log_files(arguments.analysis)))
+    if reasoning:
+        print()
+        print(format_reasoning_report(reasoning))
     return 0
 
 

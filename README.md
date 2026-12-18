@@ -73,6 +73,7 @@ Weitere Befehle:
 | `./story-starter status` | Status der Services |
 | `./story-starter logs [service] --follow` | Logs ansehen |
 | `./story-starter check` | Compose-Datei und Backend-Health prüfen |
+| `./story-starter bench list\|run\|report` | Extraktions-Vergleichstool (nutzt `.venv`) |
 | `./story-starter clean` | Story-Datenbank zurücksetzen |
 
 Details: [Story-Starter](docs/techdocs/operations/story-starter.md).

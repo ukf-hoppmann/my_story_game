@@ -188,3 +188,125 @@ def test_content_log_passes_extra_files(monkeypatch: pytest.MonkeyPatch) -> None
     assert main(["content-log", "--log-file", "a.log", "--analysis-file", "b.jsonl", "--no-open"]) == 0
 
     assert calls == [["--port", "8765", "--log-file", "a.log", "--analysis-file", "b.jsonl"]]
+
+
+def _bench_env(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, env_text: str | None = None, venv: bool = True):
+    from tools.story_starter.compose import ComposeConfig
+
+    for key in ("STORY_GAME_POSTGRES_DSN", "STORY_GAME_BENCH_LMSTUDIO_URL", "POSTGRES_USER",
+                "POSTGRES_PASSWORD", "POSTGRES_HOST_PORT", "POSTGRES_DB"):
+        monkeypatch.delenv(key, raising=False)
+    env_file = None
+    if env_text is not None:
+        env_file = tmp_path / "docker.env"
+        env_file.write_text(env_text)
+    if venv:
+        python = tmp_path / ".venv" / ("Scripts" if os.name == "nt" else "bin") / (
+            "python.exe" if os.name == "nt" else "python"
+        )
+        python.parent.mkdir(parents=True)
+        python.write_text("")
+    config = ComposeConfig(repository_root=tmp_path, compose_file=tmp_path / "compose.yaml", env_file=env_file)
+    calls: list[tuple[list[str], dict]] = []
+
+    def fake_run(command, **kwargs):
+        calls.append((command, kwargs))
+        return type("Completed", (), {"returncode": 3})()
+
+    monkeypatch.setattr("tools.story_starter.cli.subprocess.run", fake_run)
+    monkeypatch.setattr("tools.story_starter.cli.ComposeConfig.from_arguments", lambda *a: config)
+    return calls
+
+
+def test_bench_passes_arguments_through_and_returns_exit_code(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    calls = _bench_env(tmp_path, monkeypatch)
+
+    assert main(["bench", "list", "--last", "1"]) == 3
+
+    command, kwargs = calls[0]
+    assert command[1:] == ["-m", "tools.extraction_bench", "list", "--last", "1"]
+    assert command[0].startswith(str(tmp_path / ".venv"))
+    assert kwargs["cwd"] == tmp_path
+
+
+def test_bench_help_is_passed_to_the_tool(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    calls = _bench_env(tmp_path, monkeypatch)
+
+    main(["bench", "--help"])
+
+    assert calls[0][0][1:] == ["-m", "tools.extraction_bench", "--help"]
+
+
+def test_bench_sets_default_dsn_with_compose_defaults(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    calls = _bench_env(tmp_path, monkeypatch)
+
+    main(["bench", "report"])
+
+    assert calls[0][1]["env"]["STORY_GAME_POSTGRES_DSN"] == (
+        "postgresql://story_game:story_game_dev@localhost:5433/story_game"
+    )
+
+
+def test_bench_dsn_uses_env_file_values(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    calls = _bench_env(
+        tmp_path, monkeypatch, "POSTGRES_USER=u\nPOSTGRES_PASSWORD=p\nPOSTGRES_HOST_PORT=6000\nPOSTGRES_DB=d\n"
+    )
+
+    main(["bench", "list"])
+
+    assert calls[0][1]["env"]["STORY_GAME_POSTGRES_DSN"] == "postgresql://u:p@localhost:6000/d"
+
+
+def test_bench_keeps_existing_dsn_and_never_prints_password(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    calls = _bench_env(tmp_path, monkeypatch, "POSTGRES_PASSWORD=geheim\n")
+    monkeypatch.setenv("STORY_GAME_POSTGRES_DSN", "postgresql://own")
+
+    main(["bench", "list"])
+
+    assert calls[0][1]["env"]["STORY_GAME_POSTGRES_DSN"] == "postgresql://own"
+    captured = capsys.readouterr()
+    assert "geheim" not in captured.out + captured.err
+
+
+def test_bench_adds_lmstudio_url_only_for_run(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    calls = _bench_env(tmp_path, monkeypatch)
+
+    main(["bench", "run", "--last", "1"])
+    main(["bench", "list"])
+    main(["bench", "report"])
+
+    assert calls[0][0][-2:] == ["--lmstudio-url", "http://localhost:1234/v1"]
+    assert "--lmstudio-url" not in calls[1][0]
+    assert "--lmstudio-url" not in calls[2][0]
+
+
+def test_bench_does_not_override_user_lmstudio_url_and_honours_env(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    calls = _bench_env(tmp_path, monkeypatch)
+
+    main(["bench", "run", "--lmstudio-url", "http://x/v1"])
+    main(["bench", "run", "--lmstudio-url=http://y/v1"])
+    monkeypatch.setenv("STORY_GAME_BENCH_LMSTUDIO_URL", "http://env/v1")
+    main(["bench", "run"])
+
+    assert calls[0][0].count("--lmstudio-url") == 1
+    assert not any(a == "--lmstudio-url" for a in calls[1][0])
+    assert calls[2][0][-2:] == ["--lmstudio-url", "http://env/v1"]
+
+
+def test_bench_without_venv_reports_setup_and_fails(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    calls = _bench_env(tmp_path, monkeypatch, venv=False)
+
+    assert main(["bench", "list"]) == 1
+
+    assert calls == []
+    assert "python3 -m venv .venv" in capsys.readouterr().err

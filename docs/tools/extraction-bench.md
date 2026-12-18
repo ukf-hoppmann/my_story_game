@@ -12,6 +12,20 @@ Freigabe-Prüfung, Vergleich und Report sind für alle gleich.
 Das Tool ändert weder Spielstände noch das Prompt-Paket. Die Datenbank wird nur
 gelesen (schreibgeschützte Verbindung). Das Backend importiert das Tool nicht.
 
+## Schnellstart mit dem Story-Starter
+
+```bash
+./story-starter start                      # Postgres muss laufen; LM Studio mit dem Modell starten
+./story-starter bench list
+./story-starter bench run --last 1 --variants V0,V1 --repeat 1
+./story-starter bench report --format markdown -o bench-report.md
+```
+
+Der Starter nutzt `.venv`, setzt DSN und LM-Studio-URL selbst (überschreibbar
+über `STORY_GAME_POSTGRES_DSN`, `--lmstudio-url`, `STORY_GAME_BENCH_LMSTUDIO_URL`)
+und reicht alle Optionen durch. Nicht gleichzeitig spielen und messen. Details:
+[Story-Starter](../techdocs/operations/story-starter.md#extraktions-vergleichstool-bench).
+
 ## Voraussetzungen
 
 - Backend installiert: `cd Backend && pip install -e .`

@@ -3,7 +3,7 @@
 ## State
 
 - Goal/Status: Sammelstelle für Befunde zur Zug-Extraktion; Planung noch nicht begonnen. (2026-12-18)
-- Next step: Weitere Befunde sammeln, zuerst textfrei messen, worüber das Modell beim Denken grübelt; optional eine teilbare Test-Story des Owners auswerten. (2026-12-18)
+- Next step: Mit dem Owner entscheiden, ob zuerst Weltausschnitt zuschneiden und Aufgabe umdrehen geplant wird. (2026-12-18)
 - Open:
   - Woran hängt das lange Denken: Regeln, Bezüge, Belege oder Schleifen? (2026-12-18)
   - Wie stark würde ein auf Erwähntes zugeschnittener Weltausschnitt schrumpfen, und würde etwas Benötigtes fehlen? (2026-12-18)
@@ -14,7 +14,7 @@
   - Der Eintrag ist nur Sammelstelle, keine Umsetzung. (2026-12-18)
 - References: STORY-019, TASK-055, TASK-026, TASK-078, TASK-081
 
-State confirmed after entry 2026-12-18 — Befunde aus dem Debug-Log (Lauf `71c6af0b…`) (8c0207263cbc)
+State confirmed after entry 2026-12-18 — Befunde aus `llm.reasoning_shape` (TASK-084), Läufe ab 17 Uhr (52e0e0a6d66c)
 
 ## 2026-12-18 — Befunde aus dem Debug-Log (Lauf `71c6af0b…`)
 
@@ -39,3 +39,25 @@ State confirmed after entry 2026-12-18 — Befunde aus dem Debug-Log (Lauf `71c6
 - Weltausschnitt zuschneiden: Erwähntes, Spielerfigur, aktueller Ort, direkte Nachbarn; erst messen.
 - Belege vergleichen: mit, ohne, kurz.
 - Aufteilen in fokussierte Aufrufe (`TASK-055`).
+
+## 2026-12-18 — Befunde aus `llm.reasoning_shape` (TASK-084), Läufe ab 17 Uhr
+
+### Befunde
+
+- Quelle: `story-game.log` und `story-game.debug.jsonl` des Owners, Modell `qwen4-35b-a3b-abliterated`; der Owner hat für die letzten zwei Züge das Limit erhöht (Test, keine Lösung).
+- Mit 8192 Token brechen weiter alle Extraktionen ab (`90f07431…`, `e0591751…`): Denken ca. 6400 Token, 24.000–25.000 Zeichen, Antwort 0 Zeichen.
+- Mit höherem Limit gelingen beide Extraktionen, brauchen aber das Doppelte:
+  - `46ef21fc…`: Denken 11.605 Token (45.000 Zeichen, 653 Sätze), 534 s; Ergebnis 11 kleine Änderungen (1 neuer Gegenstand, 2 Zustands-Updates, 1 Ort, 6 Fakten, Szene), alle Belege wörtlich gefunden.
+  - `e52f402e…`: Denken 12.885 Token (49.000 Zeichen, 833 Sätze), 584 s; Ergebnis 9 kleine Änderungen, alle Belege gefunden.
+  - Ein Zug dauert damit gut 11 Minuten (Story 1–2 min, Extraktion 9–10 min). Durchsatz lokal ca. 24 Token/s: jede gesparte Token-Menge ist direkt Zeit.
+- Keine Schleife: Wiederholungsanteil nur 5–12 % (ein Viertel bis 24 %), wiederholte 8-Wort-Folgen 5–9 %.
+- Stattdessen sehr gründliches Abarbeiten: Handles 106–229 Erwähnungen, aber nur 27–28 verschiedene, also im Schnitt jeder Eintrag des Weltausschnitts 4–8 Mal; Fakten (`f`) 48–74 Erwähnungen. Das Modell geht offenbar die ganze Weltliste Eintrag für Eintrag durch, obwohl die Erzählung nur 2–5 Entitäten erwähnt.
+- Viel Abwägen: Umdenk-Wörter 150–313 je Extraktion (`hmm` bis 156, `but` bis 84); beim Story-Aufruf 7–29.
+- Am häufigsten genannte Schema-Teile im Denken: `evidence` (8–39), `description` (4–14), `scene` (bis 11), `entity_updates`, `local_ref`.
+- Story-Aufrufe sind unauffällig: Denken 1.000–1.800 Token, keine Wiederholung, 60–110 s.
+
+### Bewertung (Vorschlag, nicht entschieden)
+
+- Hauptkosten: der volle Weltausschnitt (8 Entitäten, 8 Beziehungen, bis 20 Fakten), den das Modell vollständig gegen die Erzählung prüft. Zuschneiden auf Erwähntes plus direkte Nachbarn sollte das Denken stark verkürzen.
+- Aufgabe umdrehen: zuerst aus der Erzählung die Änderungen sammeln, dann nur diese den Handles zuordnen, statt jede Weltzeile einzeln zu prüfen.
+- Belege sind nicht die Hauptlast, aber ein häufiges Thema; Vergleich weiter offen.

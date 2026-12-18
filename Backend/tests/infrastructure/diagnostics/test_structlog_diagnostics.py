@@ -6,6 +6,10 @@ import dataclasses
 import logging
 
 import structlog
+
+from story_game.infrastructure.logging_config import merge_log_context
+from story_game.utils.logging import log_context
+
 from structlog.testing import LogCapture
 
 from story_game.application.diagnostics import (
@@ -135,17 +139,13 @@ def test_event_without_run_id_keeps_run_and_input_id_from_context() -> None:
     """Ein Event ohne eigene ``run_id`` übernimmt Kontextwerte statt ``null``."""
     capture = LogCapture()
     structlog.configure(
-        processors=[structlog.contextvars.merge_contextvars, capture],
+        processors=[merge_log_context, capture],
         wrapper_class=structlog.make_filtering_bound_logger(logging.DEBUG),
     )
     adapter = StructlogDiagnosticsLog(debug_enabled=False)
-    structlog.contextvars.clear_contextvars()
-    structlog.contextvars.bind_contextvars(run_id="run-ctx", input_id="input-ctx")
-    try:
+    with log_context.bind(run_id="run-ctx", input_id="input-ctx"):
         adapter.record(ProposalRejected(reason="x"))
         adapter.record(RevisionConflict(detail="stale", run_id="run-own"))
-    finally:
-        structlog.contextvars.clear_contextvars()
 
     assert capture.entries[0]["run_id"] == "run-ctx"
     assert capture.entries[0]["input_id"] == "input-ctx"

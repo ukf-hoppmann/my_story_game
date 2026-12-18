@@ -9,6 +9,8 @@ import httpx
 import structlog
 from structlog.testing import LogCapture
 
+from story_game.infrastructure.logging_config import merge_log_context
+
 from story_game.api.background_turns import BackgroundTurnRunner
 from story_game.application import ApproveStoryTurnChanges
 from story_game.application.execute_story_turn import ExecuteStoryTurn
@@ -64,7 +66,7 @@ def _fake_model(incoming: httpx.Request, *, evidence: bool = True) -> httpx.Resp
 def _play_turn(*, evidence: bool = True) -> list[dict]:
     capture = LogCapture()
     structlog.configure(
-        processors=[structlog.contextvars.merge_contextvars, capture],
+        processors=[merge_log_context, capture],
         wrapper_class=structlog.make_filtering_bound_logger(logging.DEBUG),
     )
     http_client = httpx.Client(

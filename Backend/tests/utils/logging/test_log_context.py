@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import threading
 
-from story_game.infrastructure.logging import log_context
+from story_game.utils.logging import log_context
 
 
 def test_empty_by_default() -> None:

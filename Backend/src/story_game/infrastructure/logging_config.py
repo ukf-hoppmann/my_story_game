@@ -33,6 +33,8 @@ from pathlib import Path
 
 import structlog
 
+from story_game.utils.logging import log_context
+
 
 class LoggingMode(StrEnum):
     PROD = "prod"
@@ -99,6 +101,14 @@ class LoggingSettings:
         return cls.from_environment(base=file_settings)
 
 
+def merge_log_context(
+    logger: object, method_name: str, event_dict: structlog.typing.EventDict
+) -> structlog.typing.EventDict:
+    """Übergang (TASK-075): structlog liest den Kontext aus ``log_context``."""
+
+    return {**log_context.current(), **event_dict}
+
+
 def configure_logging(settings: LoggingSettings) -> None:
     """Configure stdlib logging and structlog once, for the whole process."""
 
@@ -106,7 +116,7 @@ def configure_logging(settings: LoggingSettings) -> None:
     level = logging.getLevelNamesMapping().get(level_name.upper(), logging.INFO)
 
     shared_processors: list[structlog.typing.Processor] = [
-        structlog.contextvars.merge_contextvars,
+        merge_log_context,
         structlog.processors.add_log_level,
         structlog.processors.TimeStamper(fmt="iso"),
         structlog.stdlib.ProcessorFormatter.wrap_for_formatter,
@@ -165,4 +175,4 @@ def _file_handler(
     return handler
 
 
-__all__ = ["LoggingMode", "LoggingSettings", "configure_logging"]
+__all__ = ["LoggingMode", "LoggingSettings", "configure_logging", "merge_log_context"]

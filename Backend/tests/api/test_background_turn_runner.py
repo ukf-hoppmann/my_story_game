@@ -110,9 +110,11 @@ def test_log_lines_of_a_background_turn_carry_run_and_input_id() -> None:
     import structlog
     from structlog.testing import LogCapture
 
+    from story_game.infrastructure.logging_config import merge_log_context
+
     capture = LogCapture()
     structlog.configure(
-        processors=[structlog.contextvars.merge_contextvars, capture],
+        processors=[merge_log_context, capture],
         wrapper_class=structlog.make_filtering_bound_logger(logging.DEBUG),
     )
 

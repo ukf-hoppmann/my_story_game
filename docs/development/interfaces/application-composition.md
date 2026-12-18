@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Shared vocabulary and structural conventions for composing and executing application operations: how the object graph is built (Composition Root, Composition Builder), how operations are structured (Top-Level Composite, Composite Level X, Leaf) and how they are called (Operation Contract). Use these terms in plans, reviews, code comments and communication. Owner: application layer (`Backend/src/story_game/application/`) and the composition root in the API layer (`Backend/src/story_game/api/app.py`). The binding rules behind this vocabulary are in [../architecture.md](../architecture.md) (rules 2–4 and 9–10).
+Shared vocabulary and structural conventions for composing and executing application operations: how the object graph is built (Composition Root, Composition Builder), how operations are structured (Top-Level Composite, Composite Level X, Leaf) and how they are called (Operation Contract). Use these terms in plans, reviews, code comments and communication. Owner: application layer (`Backend/src/story_game/application/`) and the composition root in the API layer (`Backend/src/story_game/api/app.py`). The binding rules behind this vocabulary are in [../architecture.md](../architecture.md) (rules 2–4 and 9–11).
 
 ## Use
 

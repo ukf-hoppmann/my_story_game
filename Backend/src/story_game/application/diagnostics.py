@@ -30,7 +30,7 @@ from typing import Protocol
 from uuid import UUID, uuid4
 
 from story_game.application.llm.contracts import LLMError
-from story_game.domain import StableId
+from story_game.domain import EntityKind, InvariantCode, RelationKind, StableId
 
 
 class RefShape(StrEnum):
@@ -203,11 +203,26 @@ class ProposalRejected:
     contains no model text. A rejection caused by a model-written reference
     carries ``area`` (e.g. ``new_entities``) and ``ref_shape`` instead, never
     the reference itself.
+
+    A domain rejection additionally names the violated invariant (``code``)
+    and, when the offending proposal item is known, its ``area`` and ``index``
+    in the proposal. For a link item: ``link_kind``, the entity kinds of source
+    and target and whether each is new in this proposal. ``lost_items`` counts
+    the other items of the proposal that were discarded with it. All fields are
+    free of model text.
     """
 
     reason: str | None = None
     area: str | None = None
     ref_shape: RefShape | None = None
+    code: InvariantCode | None = None
+    index: int | None = None
+    link_kind: RelationKind | None = None
+    source_kind: EntityKind | None = None
+    target_kind: EntityKind | None = None
+    source_new: bool | None = None
+    target_new: bool | None = None
+    lost_items: int | None = None
     run_id: str | None = None
 
     def log_name(self) -> str:
@@ -221,6 +236,14 @@ class ProposalRejected:
             reason=self.reason,
             area=self.area,
             ref_shape=None if self.ref_shape is None else self.ref_shape.value,
+            code=None if self.code is None else self.code.value,
+            index=self.index,
+            link_kind=None if self.link_kind is None else self.link_kind.value,
+            source_kind=None if self.source_kind is None else self.source_kind.value,
+            target_kind=None if self.target_kind is None else self.target_kind.value,
+            source_new=self.source_new,
+            target_new=self.target_new,
+            lost_items=self.lost_items,
             run_id=self.run_id,
         )
 

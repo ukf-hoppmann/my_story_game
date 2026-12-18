@@ -1,4 +1,4 @@
-# NEW-weltwissen-ueberarbeiten — Weltwissen überarbeiten: Wünsche sammeln und Verbesserung planen
+# TASK-079 — Weltwissen überarbeiten: Wünsche sammeln und Verbesserung planen
 
 ## State
 

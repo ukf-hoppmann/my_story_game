@@ -756,11 +756,13 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
   - Summary: Ein Bericht zeigt auf einen Blick, wie viele Züge scheitern und
     woran.
 
-- `NEW-weltwissen-ueberarbeiten` **Weltwissen überarbeiten: Wünsche sammeln und Verbesserung planen**
+- `TASK-079` **Weltwissen überarbeiten: Wünsche sammeln und Verbesserung planen**
+  - Uid: 81110d37-0026-4665-9359-33631f20add3.
   - Type: Task.
   - Parent: `EPIC-002`.
   - Required for parent: No.
   - Status: Open.
+  - Created: 2026-12-18.
   - Priority: Prospective.
   - Dependencies: None.
   - Goal: Sammelstelle für Wünsche, Beobachtungen und Probleme rund um den

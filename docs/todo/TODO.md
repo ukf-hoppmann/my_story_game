@@ -820,7 +820,7 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
   - Uid: 6c6f460f-1980-4a0d-b786-e6b92eff6c52.
   - Type: Task.
   - Parent: None.
-  - Status: Open.
+  - Status: In progress.
   - Created: 2026-12-18.
   - Priority: Normal.
   - Dependencies: None.
@@ -829,18 +829,18 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
     angezeigt. Bisher sind sie laut `TASK-033` bewusst transient (nur in der
     Antwort des Zugs bzw. der Eröffnung) und gehen beim Neuladen verloren;
     der Spieler sieht dann keine Vorschläge mehr, obwohl der Zug noch offen ist.
-  - Completion criteria: 1. Die Vorschläge des jeweils letzten Zugs (auch der
-    Eröffnung) werden mit dem Run gespeichert und über die Zustands-API
-    geliefert; ältere Vorschläge werden nicht aufbewahrt oder nur der letzte
-    Satz gilt.
-    2. Nach einem Neuladen zeigt das Frontend die Vorschläge des letzten Zugs
-    wieder an; nach einem neuen Zug, einem Zurückspulen („Ab hier neu
-    erzählen“) oder einer Spielereingabe sind sie passend ersetzt bzw. entfernt.
-    3. Die Persistenz bleibt nicht-kanonisch: Die Vorschläge landen weder in
-    `StoryTurn`/`GameState`-Fachlogik noch in Kontext oder Extraktion; die
-    Architekturvorgabe zu `continuation_options` (`llm-integration.md` §5/§5a)
-    wird dazu vom Projekt-Owner freigegeben und angepasst.
-    4. Tests für Speichern, Laden, Ersetzen und Zurückspulen; Doku aktualisiert.
+  - Completion criteria: 1. Der letzte Satz Vorschläge (auch der Eröffnung)
+    steht in einer Spalte am Run, wird im selben Commit wie der Zug bzw. beim
+    Anlegen des Runs geschrieben und über `GET /runs/{run_id}` geliefert; nur
+    der letzte Satz gilt.
+    2. Nach einem Neuladen zeigt das Frontend die Vorschläge wieder an; nach
+    „Ab hier neu erzählen“ sind sie geleert und der neu erzählte Zug setzt sie
+    neu; ein fehlgeschlagener Zug ändert sie nicht.
+    3. Die Vorschläge bleiben nicht kanonisch: weder in `GameRun`/`GameState`/
+    `StoryTurn` noch in Kontext, Extraktion oder Zusammenfassung;
+    `llm-integration.md` §5/§5a ist dazu ergänzt (Owner hat zugestimmt).
+    4. Tests für Speichern, Laden, Ersetzen, Zurückspulen und Anzeige nach dem
+    Neuladen; Doku aktualisiert.
   - Summary: Die Fortsetzungsvorschläge sollen ein Neuladen der Seite
     überleben, statt zu verschwinden.
 

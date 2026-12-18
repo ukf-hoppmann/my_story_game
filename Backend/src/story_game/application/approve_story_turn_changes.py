@@ -21,6 +21,7 @@ from story_game.application.llm import (
     CandidateFact,
     CandidateLink,
 )
+from story_game.application.proposal_trace import trace_proposal
 from story_game.application.proposals import (
     ProposalEvidence,
     ProposedChange,
@@ -148,6 +149,7 @@ class ApproveStoryTurnChanges:
             ),
         )
 
+        trace_proposal(self._diagnostics, candidate, projection, state.world.entities)
         provenance = _Provenance()
         entities: dict[str, StableId] = {}
         try:

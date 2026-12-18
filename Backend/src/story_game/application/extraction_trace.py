@@ -17,7 +17,7 @@ from story_game.application.story_prompt_sections import TurnExtractionProjectio
 
 _WHITESPACE = re.compile(r"\s+")
 
-_AREAS = (
+PROPOSAL_AREAS = (
     "new_entities",
     "entity_updates",
     "added_links",
@@ -88,7 +88,7 @@ def trace_evidence(
     diagnostics: DiagnosticsLog, candidate: TurnChangeCandidate, narration: str
 ) -> None:
     haystack = normalize_quote(narration)
-    for area in _AREAS:
+    for area in PROPOSAL_AREAS:
         for index, item in enumerate(getattr(candidate, area)):
             evidence = item.evidence
             diagnostics.trace(
@@ -101,6 +101,7 @@ def trace_evidence(
 
 
 __all__ = [
+    "PROPOSAL_AREAS",
     "normalize_name",
     "normalize_quote",
     "trace_evidence",

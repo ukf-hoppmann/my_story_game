@@ -815,3 +815,138 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
     3. Tests für Auswahl, Fehlerfall und Fallback auf die feste Auswahl.
   - Summary: Später: Die LLM wählt passende LoRAs zur Szene, der Rahmen dafür
     ist vorbereitet.
+
+- `NEW-extraktion-analyse` **Extraktionsfehler im Debug-Modus gezielt auswerten**
+  - Type: Story.
+  - Parent: `EPIC-002`.
+  - Required for parent: No.
+  - Status: Open.
+  - Created: 2026-12-18.
+  - Priority: Important.
+  - Dependencies: None.
+  - Goal: Im Logmodus `debug` entstehen zwei Dateien: eine harmlose
+    Analysedatei ohne jeden Prompt-, Story- oder Modelltext und eine
+    Inhaltsdatei, die nur über IDs an der ersten hängt. Allein mit der
+    Analysedatei lässt sich jeder Fehler eines Zugs einem Zug, einem
+    Modellaufruf und einem Vorschlags-Item zuordnen und nach Ursache zählen,
+    damit Prompt, Schema und Freigabe gezielt nachgeschärft werden können.
+  - Completion criteria: 1. Die Analysedatei enthält keinen Prompt-, Story-
+    oder Modelltext und keine Namen; ein Wächtertest prüft das.
+    2. Jede Ablehnung nennt einen stabilen Code, das betroffene Item und die
+    Typen von Quelle und Ziel.
+    3. Jeder Eintrag der Inhaltsdatei ist über `content_id` aus der
+    Analysedatei auffindbar; alle Zeilen eines Zugs tragen `run_id`,
+    `input_id` und je Modellaufruf eine `call_id`.
+    4. `tools/llm_log_report` fasst Ablehnungscodes, Ref-Formen und
+    Zug-Ergebnisse zusammen.
+    5. Das prod-Log enthält keine Story-Inhalte mehr (z. B. Ref-Werte).
+    6. Technikdoku `docs/techdocs/operations/logging.md` beschreibt beide
+    Dateien und ihre Felder.
+  - Summary: Damit wir sehen, warum die Welt-Extraktion so oft scheitert,
+    schreibt der Debug-Modus ein ausführliches, aber textfreies
+    Analyse-Log plus eine getrennte Datei mit Prompts und Antworten.
+
+- `NEW-log-korrelation` **Logzeilen einem Zug und Modellaufruf zuordnen, prod-Lecks schließen**
+  - Type: Task.
+  - Parent: `NEW-extraktion-analyse`.
+  - Required for parent: Yes.
+  - Status: Open.
+  - Created: 2026-12-18.
+  - Priority: Important.
+  - Dependencies: None.
+  - Goal: Alle Logzeilen eines Zugs tragen `run_id` und `input_id`, jeder
+    Modellaufruf eine `call_id`, der Startfluss eine `proposal_id`; das
+    prod-Log gibt keine vom Modell geschriebenen Ref-Werte mehr aus und
+    httpx-Statuszeilen verschwinden.
+  - Completion criteria: 1. Diagnose-Events überschreiben die
+    Kontext-`run_id` nicht mehr mit `null` (Test).
+    2. `llm.call` und `llm.response_invalid` tragen eine eindeutige
+    `call_id` (Test).
+    3. `proposal_item_dropped` nennt die Form der Ref, nicht ihren Wert
+    (Test).
+    4. httpx loggt nur noch ab WARNING.
+  - Summary: Logzeilen lassen sich einem Zug und einem Modellaufruf
+    zuordnen; Namen aus der Geschichte landen nicht mehr im normalen Log.
+
+- `NEW-log-zwei-dateien` **Debug-Log in Analyse- und Inhaltsdatei trennen**
+  - Type: Task.
+  - Parent: `NEW-extraktion-analyse`.
+  - Required for parent: Yes.
+  - Status: Open.
+  - Created: 2026-12-18.
+  - Priority: Important.
+  - Dependencies: `NEW-log-korrelation`.
+  - Goal: Im Modus `debug` schreibt die Anwendung eine Analysedatei
+    (nur IDs, Zähler, Typen, Codes, Hashes) und eine Inhaltsdatei (Prompts,
+    Roh-Antworten, Narration, Eingabe, Projektion, Ref-Werte, Belege), die
+    über `content_id` verknüpft sind.
+  - Completion criteria: 1. Der Port `DiagnosticsLog` hat eine eigene
+    Methode für Inhalte, die eine `content_id` liefert.
+    2. Bestehende `trace()`-Aufrufe mit Prosa und das Roh-Logging im
+    OpenAI-kompatiblen Client gehen in die Inhaltsdatei.
+    3. Pfade und Rotation beider Dateien sind in `[logging]` konfigurierbar.
+    4. Ein Wächtertest findet in der Analysedatei keine Prosa- oder
+    Namensmarker eines Fake-Spiels.
+  - Summary: Der Debug-Modus schreibt zwei Dateien: eine harmlose zum
+    Auswerten und eine mit den eigentlichen Texten.
+
+- `NEW-log-struktur` **Prompt, Antwort und Vorschlag strukturell protokollieren**
+  - Type: Task.
+  - Parent: `NEW-extraktion-analyse`.
+  - Required for parent: Yes.
+  - Status: Open.
+  - Created: 2026-12-18.
+  - Priority: Important.
+  - Dependencies: `NEW-log-zwei-dateien`.
+  - Goal: Die Analysedatei zeigt den technischen Aufbau jedes Prompts, den
+    Struktur-Fingerabdruck jeder Antwort und jedes Item eines
+    Extraktionsvorschlags mit Ref-Formen, Typen und abgeleiteten Prüfungen.
+  - Completion criteria: 1. Prompt: Paket-ID/-Version, Direktiven-IDs,
+    Schema, Optionen, Abschnittslängen und -Hashes, Projektion als Handles
+    mit Typen und Link-Tripeln (Test).
+    2. Antwort: Fingerabdruck auch bei Erfolg (Test).
+    3. Vorschlag: je Item Bereich, Index, Art, Ref-Formen, aufgelöste Typen,
+    neu/bestehend (Test).
+    4. Abgeleitete Prüfungen: Ref passt auf Name/Alias eines Handles,
+    neue Entität dupliziert einen Namen, Beleg steht wörtlich in der
+    Narration (Test).
+  - Summary: Das Analyse-Log zeigt, was das Modell technisch vorgeschlagen
+    hat und wo es typischerweise danebenliegt, ohne Story-Text.
+
+- `NEW-ablehnung-codes` **Domänen-Ablehnungen mit Code und betroffenem Item melden**
+  - Type: Task.
+  - Parent: `NEW-extraktion-analyse`.
+  - Required for parent: Yes.
+  - Status: Open.
+  - Created: 2026-12-18.
+  - Priority: Important.
+  - Dependencies: `NEW-log-korrelation`.
+  - Goal: Verwirft die Domäne einen Vorschlag, nennt das Log einen stabilen
+    Code, das verursachende Vorschlags-Item, die Typen von Quelle und Ziel
+    und wie viele weitere Items mit verworfen wurden.
+  - Completion criteria: 1. Domänenfehler der Weltinvarianten tragen einen
+    stabilen Code und die betroffene ID (Test).
+    2. Die Freigabe ordnet die ID dem Vorschlags-Item zu und loggt Code,
+    Typen und Verlustzahl (Test).
+    3. Bestehende Fehlertexte für Nutzer bleiben unverändert.
+  - Summary: Bei einer abgelehnten Weltänderung sieht man genau, welche
+    Beziehung gegen welche Regel verstoßen hat.
+
+- `NEW-zug-ablauf-auswertung` **Ablauf je Zug loggen und Auswertung erweitern**
+  - Type: Task.
+  - Parent: `NEW-extraktion-analyse`.
+  - Required for parent: Yes.
+  - Status: Open.
+  - Created: 2026-12-18.
+  - Priority: Normal.
+  - Dependencies: `NEW-log-struktur`, `NEW-ablehnung-codes`.
+  - Goal: Jeder Zug (und die Initialisierung) hinterlässt je Schritt eine
+    Zeile mit Dauer und Ergebnis sowie Weltkennzahlen; das Auswertungsskript
+    fasst Ablehnungscodes, Ref-Formen und Zug-Ergebnisse zusammen.
+  - Completion criteria: 1. Schrittzeilen für Kontextauswahl, Erzählung,
+    Extraktion, Freigabe, Zusammenfassung und Commit (Test).
+    2. `tools/llm_log_report` wertet die neuen Zeilen aus (Test mit
+    Beispiel-Log).
+    3. `docs/techdocs/operations/logging.md` ist aktualisiert.
+  - Summary: Ein Bericht zeigt auf einen Blick, wie viele Züge scheitern und
+    woran.

@@ -88,8 +88,8 @@ def test_base_revision_from_the_log_is_exact_and_otherwise_estimated_by_time() -
     assert resolve_base(s.stored_turn(base_revision=None), s.FakeWorld(revision_before=None)) is None
 
 
-def after_world():
-    before = s.world()
+def after_world(before=None):
+    before = before or s.world()
     return type(before)(
         entities=(*before.entities, WorldEntity(s.sid("brot"), EntityKind.ITEM, "Brotlaib")),
         links=(*before.links, EntityLink(s.sid("l-brot"), s.MAREN, s.sid("brot"), RelationKind.POSSESSES)),
@@ -259,7 +259,7 @@ def test_v0_is_built_like_the_game_and_measured(tmp_path: Path) -> None:
         "world_matches_log": True, "game_reference": True,
     }
     assert line["excerpt"] == {
-        "entities": 5, "links": 3, "facts": 1, "truncated": False, "name_hits": 2
+        "entities": 5, "links": 3, "facts": 1, "truncated": False, "name_hits": 2, "name_list": 0
     }  # Maren und „der Wirt“ stehen in der Erzählung
     (call,) = line["calls"]
     assert call["prompt_tokens"] == 1800 and call["completion_tokens"] == 900
@@ -346,7 +346,7 @@ def test_a_turn_without_basis_is_skipped_with_a_message_and_nothing_is_written(
 def test_unknown_variants_are_refused_with_the_known_ones() -> None:
     with pytest.raises(ValueError, match="V0"):
         variants_from("V0,V9")
-    assert set(REGISTRY) == {"V0"}  # V1–V3 folgen in den nächsten Schritten
+    assert set(REGISTRY) == {"V0", "V1", "V2"}  # V3 folgt im nächsten Schritt
 
 
 # --- Wächter: keine Texte in bench.jsonl -----------------------------------------

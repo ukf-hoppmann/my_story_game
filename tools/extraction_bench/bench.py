@@ -213,6 +213,7 @@ def build_line(
             "facts": outcome.excerpt.facts,
             "truncated": outcome.excerpt.truncated,
             "name_hits": outcome.excerpt.name_hits,
+            "name_list": outcome.excerpt.name_list,
         },
         "calls": [call.numbers() for call in outcome.calls],
         "duration_s": round(sum(call.duration_s for call in outcome.calls), 2),

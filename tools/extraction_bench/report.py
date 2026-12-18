@@ -98,8 +98,20 @@ def by_variant(lines: list[dict[str, Any]], fmt: str) -> tuple[list[str], list[s
         per_area = ", ".join(
             f"{area} {sum(values) / len(values):.1f}" for area, values in areas.items() if values
         )
+        excerpts = [line["excerpt"] for line in group if line.get("excerpt")]
+        size = ""
+        if excerpts:
+            def mean(key: str) -> float:
+                return sum(item.get(key, 0) for item in excerpts) / len(excerpts)
+
+            size = (
+                f"  Ausschnitt (Mittel): {mean('entities'):.1f} Entitäten voll, "
+                f"{mean('name_list'):.1f} nur Namensliste, {mean('links'):.1f} Beziehungen, "
+                f"{mean('facts'):.1f} Fakten; Namenstreffer {mean('name_hits'):.1f}"
+            )
         detail += [
             f"{label}:",
+            *([size] if size else []),
             f"  Änderungen je Bereich (Mittel): {per_area or '–'}",
             f"  Übereinstimmung mit V0:   {_agreement(group, 'with_v0')}",
             f"  Übereinstimmung mit Spiel: {_agreement(group, 'with_game')}",

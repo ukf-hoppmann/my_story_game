@@ -10,6 +10,7 @@ class SceneImageErrorKind(StrEnum):
     DISABLED = "disabled"
     NO_STORY = "no_story"
     NOT_FOUND = "not_found"
+    IN_PROGRESS = "in_progress"
     INVALID_OPTIONS = "invalid_options"
     ACCESS_DENIED = "access_denied"
     STORE_UNAVAILABLE = "store_unavailable"

@@ -76,6 +76,7 @@ class WriteDetailedImagePrompt:
                     system_prompts=request.instructions,
                     turns=job.turns,
                     language=job.configuration.language,
+                    world=job.world,
                 ),
             )
         )

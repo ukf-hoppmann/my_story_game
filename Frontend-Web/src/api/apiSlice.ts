@@ -1,6 +1,7 @@
 import { createApi, fakeBaseQuery } from "@reduxjs/toolkit/query/react";
 import {
   confirmRun,
+  archiveSceneImage,
   createSceneImage,
   fetchImageCatalog,
   fetchImageSetting,
@@ -454,6 +455,17 @@ export const apiSlice = createApi({
       },
       invalidatesTags: (_result, _error, { runId }) => [{ type: "SceneImage", id: runId }],
     }),
+    archiveSceneImage: builder.mutation<void, { runId: string; imageId: string }>({
+      queryFn: async ({ runId, imageId }) => {
+        try {
+          await archiveSceneImage(runId, imageId);
+          return { data: undefined };
+        } catch (error) {
+          return { error: toQueryError(error, "apiSlice.archiveSceneImage") };
+        }
+      },
+      invalidatesTags: (_result, _error, { runId }) => [{ type: "SceneImage", id: runId }],
+    }),
   }),
 });
 
@@ -475,6 +487,7 @@ export const {
   useSceneImageCapabilitiesQuery,
   useListSceneImagesQuery,
   useCreateSceneImageMutation,
+  useArchiveSceneImageMutation,
   useListAdminModelsQuery,
   useModelHistoryQuery,
   useSaveModelSettingMutation,

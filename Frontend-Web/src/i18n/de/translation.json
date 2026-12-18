@@ -150,6 +150,8 @@
       "createError": "Das Erzeugen des Szenenbilds konnte nicht gestartet werden.",
       "loadError": "Das Bild konnte nicht geladen werden.",
       "enlarge": "Szenenbild vergrößern",
+      "remove": "Szenenbild entfernen",
+      "removeError": "Das Szenenbild konnte nicht entfernt werden.",
       "close": "Schließen",
       "debug": {
         "summary": "Prompt (Debug)",

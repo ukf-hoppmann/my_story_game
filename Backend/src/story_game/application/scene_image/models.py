@@ -12,7 +12,7 @@ from story_game.application.image_catalog import (
     MIN_REFINE_STRENGTH,
     PromptStyle,
 )
-from story_game.application.llm import SummarizedTurn
+from story_game.application.llm import SceneImageWorldContext, SummarizedTurn
 from story_game.application.run_initiator import RunInitiator
 from story_game.domain import GameConfiguration, StableId
 
@@ -131,6 +131,8 @@ class SceneImageJob:
     record: SceneImageRecord
     turns: tuple[SummarizedTurn, ...]
     configuration: GameConfiguration
+    world: SceneImageWorldContext = SceneImageWorldContext()
+    """World-state facts of the scene, selected when the request was accepted."""
 
 
 @dataclass(frozen=True, slots=True)

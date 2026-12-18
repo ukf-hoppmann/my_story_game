@@ -83,6 +83,44 @@ die Fließtext-Ansicht beim Scrollen das Bild des gerade sichtbaren Zuges (oder
 das letzte davor), die Chat-Ansicht hängt es an die Antwort seines Zuges. Gibt
 es mehrere Versionen zu einem Zug, blättert man mit den Pfeilen am Bild.
 
+## Was in den Bildprompt fließt
+
+Das Prompt-LLM bekommt, jeweils als eigener Abschnitt:
+
+- `[language]`: die Sprache der Geschichte,
+- `[turns]`: die letzten `turn_window` Züge (Spielereingabe und Erzählung),
+  bei einer Geschichte ohne Zug die Eröffnung. Das ist maßgeblich,
+- `[world]`: Hintergrundwissen aus dem Weltzustand, nur wenn es welches gibt.
+  Es enthält den Schauplatz (Name und Beschreibung) und die Figuren und
+  Kreaturen, die in diesen Zügen namentlich oder über einen Alias vorkommen
+  (der jüngste Zug zuerst, höchstens 6) mit Beschreibung (Aussehen, Alter),
+  Zuständen und den Gegenständen, die sie besitzen.
+
+Die Geschichte hat Vorrang: Der Abschnitt `[world]` sagt dem Modell selbst,
+dass bei einem Widerspruch der Text der Züge gilt (zum Beispiel Hemd laut
+Weltzustand vorhanden, im Text abgelegt). Wissen, Ziele, Weltregeln und
+versteckte Fakten gelangen nie in den Bildprompt. Wie gut das Aussehen
+stimmt, hängt davon ab, ob die Welt-Extraktion es in die Figurenbeschreibung
+geschrieben hat.
+
+Der Systemprompt `scene_image_prompt` erklärt `[world]` zusätzlich. Eine
+bestehende Datenbank behält ihren gespeicherten Prompt: Wer die neue Fassung
+möchte, setzt ihn in den Einstellungen auf den Auslieferungsstand zurück. Der
+Vorrang der Geschichte steht auch ohne das in `[world]` selbst.
+
+## Bild entfernen (Papierkorb)
+
+Am angezeigten Bild sitzt ein kleines Papierkorb-Icon. Es legt genau diese
+Version in den Papierkorb: Das Bild verschwindet aus Liste, Anzeige und
+Download (`DELETE /api/v1/runs/{run_id}/scene-images/{image_id}`), bleibt aber
+mit Pixeln und Prompts in der Datenbank (`scene_images.archived_at`). Ein Bild,
+das noch erzeugt wird, lässt sich nicht entfernen (409
+`scene_image_in_progress`); ein Bild, dessen Erzeugung als verwaist gilt (siehe
+Ablauf), schon. Eine Ansicht des Papierkorbs, Wiederherstellen und endgültiges
+Löschen gibt es noch nicht; ein archiviertes Bild lässt sich derzeit nur in
+der Datenbank zurückholen. Auch das Zurückspulen („Ab hier neu erzählen“)
+archiviert Bilder der verworfenen Züge auf demselben Weg.
+
 ## Zugangsdaten
 
 Das Modal-Proxy-Token gehört **nicht** in `app.toml`. Lege

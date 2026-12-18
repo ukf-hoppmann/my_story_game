@@ -9,6 +9,7 @@ from .compose_image_prompt import (
     WriteDetailedImagePrompt,
     WriteDetailedImagePromptRequest,
 )
+from .archive_scene_image import ArchiveSceneImage, ArchiveSceneImageRequest
 from .errors import ImageGenError, ImageGenErrorKind, SceneImageError, SceneImageErrorKind
 from .generate_scene_image import GenerateSceneImage
 from .models import (
@@ -31,6 +32,7 @@ from .models import (
 )
 from .operations import SceneImageOperations
 from .ports import (
+    SceneImageArchiver,
     SceneImageReader,
     SceneImageRenderer,
     SceneImageStoreError,
@@ -49,8 +51,16 @@ from .read_scene_images import (
 from .render_image import RenderImage, RenderImageRequest
 from .request_scene_image import RequestSceneImage
 from .resolve_image_plan import ResolveImageGenerationPlan, ResolveImageGenerationPlanRequest
+from .select_scene_image_world import (
+    DEFAULT_MAX_CHARACTERS,
+    SelectSceneImageWorld,
+    SelectSceneImageWorldRequest,
+)
 
 __all__ = [
+    "DEFAULT_MAX_CHARACTERS",
+    "ArchiveSceneImage",
+    "ArchiveSceneImageRequest",
     "ImageGenerationPlan",
     "PlannedLora",
     "PlannedRefine",
@@ -84,6 +94,7 @@ __all__ = [
     "RequestSceneImage",
     "RequestSceneImageRequest",
     "SceneImageCapabilities",
+    "SceneImageArchiver",
     "SceneImageContent",
     "SceneImageDefaults",
     "SceneImageError",
@@ -97,4 +108,6 @@ __all__ = [
     "SceneImageStatus",
     "SceneImageStoreError",
     "SceneImageWriter",
+    "SelectSceneImageWorld",
+    "SelectSceneImageWorldRequest",
 ]

@@ -1,8 +1,11 @@
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { useArchiveSceneImageMutation } from "../../api/apiSlice";
 import { fetchSceneImageBlob } from "../../api/client";
 import type { SceneImage } from "../../api/types";
+import { ErrorBanner } from "../../components/ErrorBanner/ErrorBanner";
 import { ImageSlot } from "../../components/ImageSlot/ImageSlot";
+import { TrashIcon } from "../../icons";
 import { SceneImageLightbox } from "./SceneImageLightbox";
 import "./SceneArt.css";
 
@@ -34,6 +37,7 @@ export function SceneImageView({
       : versions[0];
   const index = selected ? versions.indexOf(selected) : 0;
 
+  const [archiveSceneImage, archiveState] = useArchiveSceneImageMutation();
   const imageUrl = useImageObjectUrl(runId, selected?.image_id);
   const [enlarged, setEnlarged] = useState(false);
   const alt = selected ? t("play.sceneImage.alt", { turn: selected.turn_sequence }) : fallbackAlt;
@@ -52,17 +56,34 @@ export function SceneImageView({
   return (
     <>
       {selected && imageUrl ? (
-        <button
-          type="button"
-          className="scene-art-zoom"
-          aria-label={t("play.sceneImage.enlarge")}
-          onClick={() => setEnlarged(true)}
-        >
-          <ImageSlot className={className} imageUrl={imageUrl} alt={alt} />
-        </button>
+        <div className="scene-art-frame">
+          <button
+            type="button"
+            className="scene-art-zoom"
+            aria-label={t("play.sceneImage.enlarge")}
+            onClick={() => setEnlarged(true)}
+          >
+            <ImageSlot className={className} imageUrl={imageUrl} alt={alt} />
+          </button>
+          <button
+            type="button"
+            className="scene-art-remove"
+            aria-label={t("play.sceneImage.remove")}
+            title={t("play.sceneImage.remove")}
+            disabled={archiveState.isLoading}
+            onClick={() => void archiveSceneImage({ runId, imageId: selected.image_id })}
+          >
+            <TrashIcon width={14} height={14} />
+          </button>
+        </div>
       ) : (
         <ImageSlot className={className} label={t("play.sceneArtPlaceholder")} alt={alt} />
       )}
+      <ErrorBanner
+        error={archiveState.error}
+        fallbackKey="play.sceneImage.removeError"
+        className="scene-art-error"
+      />
       {versions.length > 1 && (
         <div className="scene-art-versions">
           <button

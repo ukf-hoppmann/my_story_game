@@ -16,6 +16,7 @@ from story_game.application.image_catalog import DEFAULT_REFINE_STRENGTH, Prompt
 from story_game.application.scene_image import (
     PlannedLora,
     NewSceneImage,
+    SceneImageArchiver,
     SceneImageContent,
     SceneImageReader,
     SceneImageRecord,
@@ -39,7 +40,7 @@ _MEMBER_JOIN = """
 """
 
 
-class PostgresSceneImageStore(SceneImageWriter, SceneImageReader):
+class PostgresSceneImageStore(SceneImageWriter, SceneImageReader, SceneImageArchiver):
     def __init__(self, connections: PostgresConnectionFactory) -> None:
         self._connections = connections
 
@@ -128,6 +129,16 @@ class PostgresSceneImageStore(SceneImageWriter, SceneImageReader):
             """,
             (message, completed_at, image_id.value),
             "Der Bildfehler konnte nicht gespeichert werden",
+        )
+
+    def archive(self, image_id: StableId, archived_at: datetime) -> None:
+        self._execute(
+            """
+            UPDATE scene_images SET archived_at = %s
+            WHERE image_id = %s AND archived_at IS NULL
+            """,
+            (archived_at, image_id.value),
+            "Das Szenenbild konnte nicht entfernt werden",
         )
 
     def get(

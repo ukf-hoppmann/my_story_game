@@ -22,6 +22,7 @@ from .models import (
 )
 from .ports import SceneImageStoreError, SceneImageWriter
 from .resolve_image_plan import ResolveImageGenerationPlan, ResolveImageGenerationPlanRequest
+from .select_scene_image_world import SelectSceneImageWorld, SelectSceneImageWorldRequest
 
 _MAX_SEED = 2**31 - 1
 
@@ -45,6 +46,7 @@ class RequestSceneImage:
         now: Callable[[], datetime],
         active_window: timedelta,
         new_seed: Callable[[], int] = lambda: random.randint(0, _MAX_SEED),
+        world_selection: SelectSceneImageWorld = SelectSceneImageWorld(),
     ) -> None:
         self._load_game = load_game
         self._writer = writer
@@ -54,6 +56,7 @@ class RequestSceneImage:
         self._now = now
         self._active_window = active_window
         self._new_seed = new_seed
+        self._world_selection = world_selection
 
     def apply(
         self, request: RequestSceneImageRequest
@@ -77,6 +80,11 @@ class RequestSceneImage:
         plan = self._resolve_plan.apply(ResolveImageGenerationPlanRequest(self._new_seed()))
         if isinstance(plan, Failure):
             return plan
+        world = self._world_selection.apply(
+            SelectSceneImageWorldRequest(loaded.data.state.world, turns)
+        )
+        if isinstance(world, Failure):
+            return world
         now = self._now()
         try:
             active = self._writer.find_active(
@@ -99,7 +107,7 @@ class RequestSceneImage:
         return Success(
             SceneImageRequested(
                 record,
-                SceneImageJob(record, turns, loaded.data.state.configuration),
+                SceneImageJob(record, turns, loaded.data.state.configuration, world.data),
             )
         )
 

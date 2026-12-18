@@ -7,6 +7,7 @@ from story_game.application.llm import (
     LLMGenerationCall,
     SceneImagePromptRequest,
     SceneImagePromptText,
+    SceneImageWorldContext,
 )
 
 from .models import ChatMessage, ChatRequest, ChatResponse
@@ -18,7 +19,46 @@ def build_prompt_request(call: LLMGenerationCall[SceneImagePromptRequest]) -> Ch
         f"[turn {index}]\nSpieler: {turn.player_input}\nErzählung: {turn.narration}"
         for index, turn in enumerate(request.turns, start=1)
     )
-    return _chat(call, request.system_prompts, f"[language]\n{request.language}\n\n[turns]\n{turns}")
+    user = f"[language]\n{request.language}\n\n[turns]\n{turns}"
+    if not request.world.is_empty:
+        user += f"\n\n[world]\n{_render_world(request.world)}"
+    return _chat(call, request.system_prompts, user)
+
+
+_WORLD_NOTE = (
+    "Hintergrundwissen aus dem Weltzustand. Die Züge unter [turns] sind maßgeblich: "
+    "Widerspricht etwas hier dem Text der Züge, gilt der Text. Nutze diese Angaben "
+    "nur, um Aussehen, Alter, Zustand und Ausrüstung zu ergänzen, die der Text nicht nennt."
+)
+
+
+def _render_world(world: SceneImageWorldContext) -> str:
+    lines = [_WORLD_NOTE]
+    if world.location is not None:
+        lines.append(f"Ort: {_described(world.location.label, world.location.description)}")
+    for character in world.characters:
+        line = f"Figur: {_described(character.label, character.description)}"
+        if character.conditions:
+            conditions = ", ".join(
+                _parenthesized(condition.name, condition.description)
+                for condition in character.conditions
+            )
+            line += f"\n  Zustände: {conditions}"
+        if character.items:
+            items = ", ".join(
+                _parenthesized(item.label, item.description) for item in character.items
+            )
+            line += f"\n  Besitz: {items}"
+        lines.append(line)
+    return "\n".join(lines)
+
+
+def _described(label: str, description: str) -> str:
+    return f"{label} – {description}" if description else label
+
+
+def _parenthesized(label: str, description: str) -> str:
+    return f"{label} ({description})" if description else label
 
 
 def build_compact_request(call: LLMGenerationCall[CompactImagePromptRequest]) -> ChatRequest:

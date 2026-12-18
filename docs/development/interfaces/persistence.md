@@ -12,7 +12,7 @@ PostgreSQL stores completed `GameRun` / `GameState` data, scene images, versione
 |---|---|---|
 | `PlayerInputStore` | `PostgresPlayerInputStore` (`player_input_store.py`) | `create_pending(NewPlayerInput)`, `mark_failed(run_id, input_id, PlayerInputFailure)`, `get(run_id, input_id)`, `open_input(run_id)`, `archive_failed(run_id) -> int`, `fail_all_pending(failure) -> int` |
 | `GameRunCreator`, `GameRunReader`, `GameStateReader`, `ConfigurationRevisionWriter`, `CompletedTurnWriter`, `RunRewinder`, `PlayableRunLister` | `PostgresGameStore` (`store.py`) | `create(run, state)`, `load_run`, `load_state(run_id, revision=None)`, `update_configuration`, `commit_turn`, `rewind(RewindPersistenceRequest)`, `list_for_member(issuer, subject)` |
-| scene-image reader/writer | `PostgresSceneImageStore` (`scene_image_store.py`) | pending/complete/fail images, list, load content |
+| scene-image reader/writer | `PostgresSceneImageStore` (`scene_image_store.py`) | pending/complete/fail images, archive, list, load content |
 | `PromptVersionReader`/`Writer`, `PromptOptionUsage`, `PromptPackageCatalog` | `PostgresPromptStore`, `PostgresPromptOptionUsage`, `DbPromptPackageCatalog` (`prompt_store.py`) | versioned prompts, archive/restore/purge |
 | `ModelSettingsReader`/`Writer` | `PostgresModelSettingsStore` (`model_settings_store.py`) | versioned per-task model choice |
 | `WorldTrackingSettingReader`/`Writer` | `PostgresWorldTrackingStore` (`world_tracking_store.py`) | single-row switch |
@@ -63,7 +63,7 @@ There are no tables for workflow status, model calls, raw responses, extractions
 
 ### Scene images
 
-Table `scene_images`: `image_id` (PK), `run_id` (`ON DELETE CASCADE`), `turn_sequence` (≥ 0), `status` (`pending`/`ready`/`failed`), `model`, `refine`, `refine_model`, `refine_strength`, `prompt_style`, `loras` (JSONB), `negative_prompt`, `refine_negative_prompt` (migration `015`), `width`, `height`, `seed`, `prompt`, `compact_prompt`, `error_message`, `image` (`bytea`), `content_type`, `created_at`, `completed_at`, `archived_at`. Indexes on `(run_id, created_at DESC)` and `(run_id, turn_sequence)`. Every reader (`get`, `list_for_run`, `load_content`, `find_active`) ignores archived images.
+Table `scene_images`: `image_id` (PK), `run_id` (`ON DELETE CASCADE`), `turn_sequence` (≥ 0), `status` (`pending`/`ready`/`failed`), `model`, `refine`, `refine_model`, `refine_strength`, `prompt_style`, `loras` (JSONB), `negative_prompt`, `refine_negative_prompt` (migration `015`), `width`, `height`, `seed`, `prompt`, `compact_prompt`, `error_message`, `image` (`bytea`), `content_type`, `created_at`, `completed_at`, `archived_at`. Indexes on `(run_id, created_at DESC)` and `(run_id, turn_sequence)`. Every reader (`get`, `list_for_run`, `load_content`, `find_active`) ignores archived images. `archive(image_id, archived_at)` sets `archived_at` once (user trash action, besides the rewind archiving); bytes and prompts stay.
 
 - Not part of the canonical `GameState`: no revision reference, no state entry.
 - Check constraints: `ready` iff image data and content type are present; `failed` iff `error_message` is present; `pending` iff `completed_at` is null.

@@ -44,6 +44,12 @@ class SceneImageWriter(Protocol):
     ) -> None: ...
 
 
+class SceneImageArchiver(Protocol):
+    """Takes one image out of use; reversible, the pixels and prompts are kept."""
+
+    def archive(self, image_id: StableId, archived_at: datetime) -> None: ...
+
+
 class SceneImageReader(Protocol):
     """Reads scoped to a run member; a non-member sees "not found"."""
 
@@ -70,6 +76,7 @@ class SceneImageRenderer(Protocol):
 
 
 __all__ = [
+    "SceneImageArchiver",
     "SceneImageReader",
     "SceneImageRenderer",
     "SceneImageStoreError",

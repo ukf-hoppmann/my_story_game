@@ -34,6 +34,7 @@ REST/JSON API of the backend (FastAPI, prefix `/api/v1`). It covers the full run
 | GET | `/api/v1/runs/{run_id}/scene-images` | member | 200 `{images: SceneImageModel[]}` | List images of the run, newest first. |
 | GET | `/api/v1/runs/{run_id}/scene-images/{image_id}` | member | 200 `SceneImageModel` | One image (status, prompts, options). |
 | GET | `/api/v1/runs/{run_id}/scene-images/{image_id}/content` | member | 200 bytes | Image bytes with the stored content type; only for `ready` images, otherwise 404. |
+| DELETE | `/api/v1/runs/{run_id}/scene-images/{image_id}` | member | 204 | Move the image to the trash (archive, reversible; the bytes and prompts stay). 404 `not_found` for an unknown, foreign or already archived image; 409 `scene_image_in_progress` while it is still being generated. |
 | GET | `/api/v1/settings/world-tracking` | user | 200 `{enabled}` | Whether world tracking is on. |
 | GET / PUT | `/api/v1/admin/settings/world-tracking` | admin | 200 `{enabled, updated_at, updated_by}` | Read / switch world tracking for all games. PUT body `{enabled: bool}`. |
 | GET / PUT / POST | `/api/v1/admin/prompts`, `…/history`, `…/reset`, `…/options`, `…/options/**` | admin | see [Admin: prompts](#admin-prompts) | Manage system prompts and prompt options. |
@@ -145,6 +146,7 @@ A switchable feature (`[scene_image]` in `Backend/configs/app.toml`).
 - An image belongs to the latest turn at request time (`turn_sequence`; `0` = opening only). A run without opening and turn gives 422 `scene_image_no_story`.
 - If a `pending` image for the same turn exists and is younger than the configured active window, the POST returns it instead of starting a second paid generation; older pending images count as orphaned and do not block.
 - Images are not part of `GameState`; there is no revision check.
+- `DELETE …/{image_id}` only archives (`archived_at`); every list and read then answers as for a missing image. Restoring, a trash view and purging are a later task (the lifecycle is `active → archived → purged`, architecture rule 10).
 - `…/content` requires the bearer token, so browsers must fetch the bytes with the token and use an object URL.
 
 ### Admin (role `admin`)
@@ -236,6 +238,7 @@ Every handled error has the form `{"error": <code>, "detail": <text>, ...}` (`ap
 | 404 | `input_not_found` | Replay of an unknown, foreign or archived input |
 | 409 | `playthrough_source_not_draft` | Fork from a run that is not `draft` |
 | 409 | `scene_image_disabled` | Scene images switched off |
+| 409 | `scene_image_in_progress` | Archiving a scene image that is still being generated (a pending image older than the active window counts as abandoned and may be archived) |
 | 409 | `prompt_option_exists`, `prompt_option_not_removable`, `prompt_option_not_archived`, `prompt_option_in_use` | Prompt option lifecycle conflicts |
 | 422 | `domain_validation_failed` | Domain or state rejection |
 | 422 | `invalid_prompt_selection` | Option id unknown for its category (extra keys `category`, `option_id`) |
@@ -286,6 +289,7 @@ The turn runs in the background, so these failures reach the client as `error.ki
 | `disabled` | 409 | `scene_image_disabled` |
 | `no_story` | 422 | `scene_image_no_story` |
 | `not_found` | 404 | `not_found` |
+| `in_progress` | 409 | `scene_image_in_progress` |
 | `invalid_options` | 422 | `scene_image_invalid_options` |
 | `access_denied` | 403 | `not_a_run_member` |
 | `store_unavailable` | 503 | `persistence_unavailable` |

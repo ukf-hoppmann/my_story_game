@@ -18,5 +18,6 @@ Items:
 - NEW-bild-integration
 - NEW-bild-lebenszyklus
 - NEW-bild-lora-llm
+- my_story_game:NEW-scene-image-trash
 
 Szenenbilder erzeugen, steuern und prüfen: Bildprompt, Modell, LoRAs, Refine und die Admin-Einstellungen dazu.

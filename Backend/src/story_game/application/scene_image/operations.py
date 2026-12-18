@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
+from .archive_scene_image import ArchiveSceneImage
 from .generate_scene_image import GenerateSceneImage
 from .read_scene_images import (
     ListSceneImages,
@@ -24,6 +25,7 @@ class SceneImageOperations:
     load: LoadSceneImage
     content: LoadSceneImageContent
     capabilities: ReadSceneImageCapabilities
+    archive: ArchiveSceneImage
 
 
 __all__ = ["SceneImageOperations"]

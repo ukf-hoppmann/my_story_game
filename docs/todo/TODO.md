@@ -272,7 +272,7 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
   - Type: Task.
   - Parent: `STORY-012`.
   - Required for parent: No.
-  - Status: Open.
+  - Status: Awaiting confirmation.
   - Created: 2026-10-04.
   - Area: Story-Workflow und LLM-Integration.
   - Priority: Normal.
@@ -530,6 +530,27 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
     Extraktion auf mehrere kleine Aufrufe je Bereich aufteilen statt eines
     großen.
 
+- `NEW-scene-image-trash` **Szenenbild-Papierkorb: Ansicht, Wiederherstellen und endgültiges Löschen planen**
+  - Type: Task.
+  - Parent: `STORY-012`.
+  - Required for parent: No.
+  - Status: Open.
+  - Priority: Normal.
+  - Dependencies: None.
+  - Goal: Auf das Inaktivieren von Szenenbildern (Papierkorb-Icon am Bild,
+    archiviert nur) folgt der Rest des Lebenszyklus nach Architekturregel 10:
+    eine Papierkorb-Ansicht, in der die inaktivierten Bilder des Spiels zu
+    sehen sind, das Wiederherstellen und das endgültige Löschen (Purge, nur
+    für archivierte Bilder). Zuerst wird geplant, wie das aussieht und
+    umgesetzt wird.
+  - Completion criteria: 1. Ein abgestimmter Plan liegt vor (Ansicht,
+    Zugriff auf archivierte Bilder, Restore, Purge, Sicherheitsabfrage,
+    Umgang mit Bildern, die ein Zurückspulen archiviert hat). 2. Bei
+    Umsetzung: Restore und Purge sind getrennte Leaves mit typisiertem
+    Ergebnis je Bild; Purge wirkt nur auf archivierte Bilder. 3. Tests und
+    Doku sind aktualisiert.
+  - Summary: Folgearbeit zum Papierkorb für Szenenbilder: Ansicht der
+    gelöschten Bilder, Wiederherstellen und endgültiges Löschen.
 - `NEW-bild-steuerung` **Bildmodell, LoRAs und Bildprompt vom Admin steuern**
   - Type: Story.
   - Parent: `EPIC-002`.

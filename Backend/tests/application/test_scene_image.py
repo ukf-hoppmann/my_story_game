@@ -34,6 +34,8 @@ from story_game.application.scene_image import (
     WriteDetailedImagePromptRequest,
     CompactImagePrompt,
     ComposeImagePrompt,
+    ArchiveSceneImage,
+    ArchiveSceneImageRequest,
     GenerateSceneImage,
     ImageGenError,
     ImageGenErrorKind,
@@ -105,6 +107,7 @@ class FakeImageStore:
         self.records: dict = {}
         self.contents: dict = {}
         self.saved_prompts: dict = {}
+        self.archived: set = set()
         self.unavailable = False
         self.fail_on: str | None = None
 
@@ -172,6 +175,10 @@ class FakeImageStore:
             completed_at=completed_at,
         )
 
+    def archive(self, image_id, archived_at):
+        self._check()
+        self.archived.add(image_id)
+
     def _visible(self, run_id, issuer, subject) -> bool:
         return run_id == RUN_ID and (issuer, subject) == (INITIATOR.issuer, INITIATOR.subject)
 
@@ -180,13 +187,15 @@ class FakeImageStore:
         record = self.records.get(image_id)
         if record is None or record.run_id != run_id or not self._visible(run_id, issuer, subject):
             return None
-        return record
+        return None if image_id in self.archived else record
 
     def list_for_run(self, run_id, issuer, subject, limit):
         self._check()
         if not self._visible(run_id, issuer, subject):
             return ()
-        return tuple(self.records.values())[:limit]
+        return tuple(
+            record for record in self.records.values() if record.image_id not in self.archived
+        )[:limit]
 
     def load_content(self, run_id, image_id, issuer, subject):
         self._check()
@@ -359,6 +368,15 @@ def test_the_job_carries_only_the_last_configured_turns() -> None:
     assert [turn.narration for turn in job.turns] == ["zwei", "drei", "vier"]
     assert job.turns[0].player_input == "Eingabe 2"
     assert job.configuration == w.configuration()
+
+
+def test_the_job_carries_the_cast_and_the_location_from_the_world_state() -> None:
+    operation, _ = request_operation(w.game_state((w.TAVERN,), "eins", "Maren sieht Alma an."))
+
+    world = accepted(operation).job.world
+
+    assert world.location.label == "Wirtshaus"
+    assert sorted(character.label for character in world.characters) == ["Alma", "Maren"]
 
 
 def test_fewer_turns_than_the_window_use_what_exists() -> None:
@@ -587,6 +605,17 @@ def test_a_job_writes_the_prompt_renders_and_stores_the_image() -> None:
     assert renderer.request.refinement is None
 
 
+def test_the_prompt_writer_receives_the_world_context_of_the_job() -> None:
+    operation, store = request_operation(w.game_state((w.TAVERN,), "eins", "Maren tritt ein."))
+    job = accepted(operation).job
+    writer = FakePromptWriter()
+
+    generate_operation(store, writer=writer).apply(job)
+
+    assert job.world.characters
+    assert writer.call.request.world == job.world
+
+
 def test_the_prompt_writer_receives_the_scene_image_instructions() -> None:
     job, store = job_for()
     writer = FakePromptWriter()
@@ -812,3 +841,92 @@ def test_capabilities_report_only_that_images_are_on_and_the_turn_window() -> No
 
     assert isinstance(result, Success)
     assert (result.data.enabled, result.data.turn_window) == (True, 3)
+
+
+# --- archive (trash) ---------------------------------------------------------
+
+
+def archive_operation(store, now=NOW, window=timedelta(minutes=15)):
+    return ArchiveSceneImage(store, store, now=lambda: now, active_window=window)
+
+
+def archive_request(image_id, initiator=INITIATOR):
+    return ArchiveSceneImageRequest(RUN_ID, image_id, initiator)
+
+
+def test_a_member_archives_a_finished_image_and_it_disappears_from_reads() -> None:
+    image_id, store = finished_image()
+
+    result = archive_operation(store).apply(archive_request(image_id))
+
+    assert isinstance(result, Success)
+    assert result.data.image_id == image_id
+    assert image_id in store.archived
+    listed = ListSceneImages(store).apply(ListSceneImagesRequest(RUN_ID, INITIATOR))
+    loaded = LoadSceneImage(store).apply(LoadSceneImageRequest(RUN_ID, image_id, INITIATOR))
+    assert listed.data == ()
+    assert loaded.error.kind is SceneImageErrorKind.NOT_FOUND
+
+
+def test_a_failed_image_can_be_archived() -> None:
+    job, store = job_for()
+    generate_operation(store, renderer=FakeRenderer(Failure(ImageGenError(
+        ImageGenErrorKind.UNAVAILABLE, "down"
+    )))).apply(job)
+
+    result = archive_operation(store).apply(archive_request(job.record.image_id))
+
+    assert isinstance(result, Success)
+
+
+def test_a_running_image_is_blocked_and_stays_active() -> None:
+    operation, store = request_operation()
+    record = accepted(operation).record
+
+    result = archive_operation(store, now=record.created_at).apply(
+        archive_request(record.image_id)
+    )
+
+    assert isinstance(result, Failure)
+    assert result.error.kind is SceneImageErrorKind.IN_PROGRESS
+    assert store.archived == set()
+
+
+def test_an_abandoned_pending_image_can_be_archived() -> None:
+    operation, store = request_operation()
+    record = accepted(operation).record
+
+    result = archive_operation(
+        store, now=record.created_at + timedelta(minutes=16)
+    ).apply(archive_request(record.image_id))
+
+    assert isinstance(result, Success)
+
+
+def test_an_outsider_and_a_missing_image_cannot_be_archived() -> None:
+    image_id, store = finished_image()
+
+    outsider = archive_operation(store).apply(archive_request(image_id, OUTSIDER))
+    missing = archive_operation(store).apply(archive_request(sid("nope")))
+
+    assert outsider == missing
+    assert outsider.error.kind is SceneImageErrorKind.NOT_FOUND
+    assert store.archived == set()
+
+
+def test_archiving_twice_reports_not_found() -> None:
+    image_id, store = finished_image()
+    archive_operation(store).apply(archive_request(image_id))
+
+    again = archive_operation(store).apply(archive_request(image_id))
+
+    assert again.error.kind is SceneImageErrorKind.NOT_FOUND
+
+
+def test_a_store_failure_while_archiving_becomes_a_typed_failure() -> None:
+    image_id, store = finished_image()
+    store.unavailable = True
+
+    result = archive_operation(store).apply(archive_request(image_id))
+
+    assert result.error.kind is SceneImageErrorKind.STORE_UNAVAILABLE

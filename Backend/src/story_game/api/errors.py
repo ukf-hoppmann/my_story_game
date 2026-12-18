@@ -96,6 +96,7 @@ _SCENE_IMAGE_STATUS: dict[SceneImageErrorKind, tuple[int, str]] = {
     SceneImageErrorKind.DISABLED: (409, "scene_image_disabled"),
     SceneImageErrorKind.NO_STORY: (422, "scene_image_no_story"),
     SceneImageErrorKind.NOT_FOUND: (404, "not_found"),
+    SceneImageErrorKind.IN_PROGRESS: (409, "scene_image_in_progress"),
     SceneImageErrorKind.INVALID_OPTIONS: (422, "scene_image_invalid_options"),
     SceneImageErrorKind.ACCESS_DENIED: (403, "not_a_run_member"),
     SceneImageErrorKind.STORE_UNAVAILABLE: (503, "persistence_unavailable"),

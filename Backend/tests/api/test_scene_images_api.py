@@ -18,6 +18,7 @@ from story_game.application.game_state import LoadGame
 from story_game.application.scene_image import (
     CompactImagePrompt,
     ComposeImagePrompt,
+    ArchiveSceneImage,
     GenerateSceneImage,
     ImageGenError,
     ImageGenErrorKind,
@@ -61,6 +62,10 @@ class MemoryImageStore:
     def __init__(self) -> None:
         self.records: dict = {}
         self.contents: dict = {}
+        self.archived: set = set()
+
+    def archive(self, image_id, archived_at):
+        self.archived.add(image_id)
 
     def create_pending(self, image):
         plan = image.plan
@@ -105,7 +110,7 @@ class MemoryImageStore:
         )
 
     def get(self, run_id, image_id, issuer, subject):
-        record = self.records.get(image_id)
+        record = None if image_id in self.archived else self.records.get(image_id)
         member = (issuer, subject) == (DEV_ISSUER, DEV_SUBJECT)
         return record if record and record.run_id == run_id and member else None
 
@@ -181,6 +186,9 @@ def scene_operations(game_store, image_store, renderer, defaults=DEFAULTS) -> Sc
         load=LoadSceneImage(image_store),
         content=LoadSceneImageContent(image_store),
         capabilities=ReadSceneImageCapabilities(defaults),
+        archive=ArchiveSceneImage(
+            image_store, image_store, now=lambda: NOW, active_window=timedelta(minutes=15)
+        ),
     )
 
 
@@ -225,6 +233,7 @@ def test_the_feature_reports_itself_disabled_and_rejects_every_call(
         disabled_client.get(f"/api/v1/runs/{run_id}/scene-images"),
         disabled_client.get(f"/api/v1/runs/{run_id}/scene-images/{image_id}"),
         disabled_client.get(f"/api/v1/runs/{run_id}/scene-images/{image_id}/content"),
+        disabled_client.delete(f"/api/v1/runs/{run_id}/scene-images/{image_id}"),
     ):
         assert response.status_code == 409
         assert response.json()["error"] == "scene_image_disabled"
@@ -329,3 +338,44 @@ def test_openapi_describes_the_scene_image_endpoints(enabled_client: TestClient)
     assert paths["/api/v1/scene-images/capabilities"]["get"]
     assert paths["/api/v1/runs/{run_id}/scene-images"]["post"]["responses"]["202"]
     assert paths["/api/v1/runs/{run_id}/scene-images/{image_id}/content"]["get"]
+    assert paths["/api/v1/runs/{run_id}/scene-images/{image_id}"]["delete"]["responses"]["204"]
+
+
+def test_an_image_is_moved_to_the_trash_and_disappears(enabled_client: TestClient) -> None:
+    run_id = active_run(enabled_client)
+    play_turn_and_wait(enabled_client, run_id)
+    image = enabled_client.post(f"/api/v1/runs/{run_id}/scene-images").json()
+    base = f"/api/v1/runs/{run_id}/scene-images"
+
+    removed = enabled_client.delete(f"{base}/{image['image_id']}")
+
+    assert removed.status_code == 204
+    assert enabled_client.get(base).json() == {"images": []}
+    assert enabled_client.get(f"{base}/{image['image_id']}").status_code == 404
+    assert enabled_client.get(f"{base}/{image['image_id']}/content").status_code == 404
+    assert enabled_client.delete(f"{base}/{image['image_id']}").status_code == 404
+
+
+def test_deleting_an_unknown_image_is_not_found(enabled_client: TestClient) -> None:
+    run_id = active_run(enabled_client)
+
+    response = enabled_client.delete(f"/api/v1/runs/{run_id}/scene-images/{sid('missing')}")
+
+    assert response.status_code == 404
+    assert response.json()["error"] == "not_found"
+
+
+def test_an_image_still_being_generated_cannot_be_deleted(
+    enabled_client: TestClient, image_store: MemoryImageStore
+) -> None:
+    run_id = active_run(enabled_client)
+    play_turn_and_wait(enabled_client, run_id)
+    image = enabled_client.post(f"/api/v1/runs/{run_id}/scene-images").json()
+    record = image_store.records[next(iter(image_store.records))]
+    image_store.records[record.image_id] = replace(record, status=SceneImageStatus.PENDING)
+
+    response = enabled_client.delete(f"/api/v1/runs/{run_id}/scene-images/{image['image_id']}")
+
+    assert response.status_code == 409
+    assert response.json()["error"] == "scene_image_in_progress"
+    assert image_store.archived == set()

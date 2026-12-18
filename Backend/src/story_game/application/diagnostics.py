@@ -1,35 +1,36 @@
-"""Application-owned diagnostics port: typed critical events plus debug tracing.
+"""Application-owned diagnostics port: three channels with different safety.
 
-TASK-024 splits diagnostics into two deliberately different shapes:
+- ``record(event)``: Betriebskanal. ``event`` ist ein ``LogEvent``; das Event
+  liefert Namen, Stufe und Felder selbst. Es trägt nur sichere, strukturierte
+  Metadaten, nie Spielertext, Prompts oder rohe Provider-Antworten, und ist
+  in jedem Profil unbedenklich.
+- ``trace(step, **fields)``: Analysekanal (nur im Modus ``debug``
+  geschrieben). Akzeptiert nur sichere Werte: ``int``, ``float``, ``bool``,
+  ``None``, ``StableId``/``UUID``, ``Enum``, ``Ident`` und Tupel/Listen davon.
+  Ein normaler ``str`` ist ein Programmierfehler (``TypeError``), weil in
+  einem ``str`` Prosa oder Namen stecken könnten.
+- ``content(kind, **texte) -> ContentRef``: Inhaltskanal (nur im Modus
+  ``debug`` geschrieben). Hier gehört jeder Text hin: Prosa, Prompts,
+  Modellantworten, Eingaben, Namen. Die zurückgegebene ``content_id`` darf in
+  ``trace()`` stehen und verknüpft Analyse- und Inhaltsdatei.
 
-- ``record()`` carries a closed, typed ``DiagnosticEvent`` union. Every
-  variant's schema only ever holds safe, structured metadata — never player
-  prose, prompts, or raw provider payloads — so it stays safe to render in
-  every profile, including production, without runtime filtering. This is
-  the "mindestens fehlgeschlagene Modellaufrufe, verworfene
-  Änderungsvorschläge und Revisionskonflikte sind sichtbar" half of
-  TASK-024's completion criteria.
-- ``trace()`` is the deliberate opposite: an unrestricted, generic
-  key/value call meant for excessive development tracing of transformed
-  data at each operation boundary, so a transformation bug (not just a
-  model or persistence failure) is visible too. Callers may pass anything,
-  including full prose — an infrastructure adapter decides per configured
-  profile whether a given call renders at all, so application code never
-  needs to guard the call itself or know which profile is active.
-
-Domain code never calls either method; the Application layer decides what
-is diagnostically relevant, and an infrastructure adapter wired at the
-composition root decides how it is rendered and where it goes.
+Domain code never calls the port; the Application layer decides what is
+diagnostically relevant, and an infrastructure adapter wired at the
+composition root decides where it goes. The Application never asks which
+profile is active.
 """
 
 from __future__ import annotations
 
 import re
+from collections.abc import Mapping
 from dataclasses import dataclass
-from enum import StrEnum
+from enum import Enum, StrEnum
 from typing import Protocol
+from uuid import UUID, uuid4
 
 from story_game.application.llm.contracts import LLMError
+from story_game.domain import StableId
 
 
 class RefShape(StrEnum):
@@ -56,6 +57,92 @@ def ref_shape(value: str) -> RefShape:
     return RefShape.OTHER
 
 
+class EventLevel(StrEnum):
+    """Stufe eines Betriebs-Events."""
+
+    INFO = "info"
+    WARNING = "warning"
+    ERROR = "error"
+
+
+class LogEvent(Protocol):
+    """Ein typisiertes Betriebs-Event, das Namen, Stufe und Felder selbst liefert."""
+
+    def log_name(self) -> str: ...
+
+    def log_level(self) -> EventLevel: ...
+
+    def log_fields(self) -> Mapping[str, object]: ...
+
+
+def present(**fields: object) -> dict[str, object]:
+    """Felder ohne ``None``-Werte (ein fehlender Wert bleibt aus der Zeile weg)."""
+
+    return {key: value for key, value in fields.items() if value is not None}
+
+
+_IDENT = re.compile(r"[a-z][a-z0-9_.\-]{0,63}")
+
+
+@dataclass(frozen=True, slots=True)
+class Ident:
+    """Kurzer Bezeichner mit festem Muster, vom Entwickler vergeben.
+
+    Nur für feste Bezeichner wie Aufgaben-, Bereichs- oder Fehlerarten
+    gedacht (Kleinbuchstaben, Ziffern, ``_ . -``, höchstens 64 Zeichen).
+    Wer hier Spieler- oder Modelltext hineinreicht, bricht die Regel des
+    Analysekanals.
+    """
+
+    value: str
+
+    def __post_init__(self) -> None:
+        if not _IDENT.fullmatch(self.value):
+            raise ValueError(f"Kein gültiger Ident: {self.value!r}")
+
+
+@dataclass(frozen=True, slots=True)
+class ContentRef:
+    """Verweis auf einen Eintrag der Inhaltsdatei."""
+
+    content_id: str
+
+
+def new_content_ref() -> ContentRef:
+    return ContentRef(uuid4().hex)
+
+
+SafeValue = int | float | bool | None | StableId | UUID | Enum | Ident | tuple | list
+
+
+def _render_safe(value: object, name: str) -> object:
+    if value is None or isinstance(value, bool | int | float):
+        return value
+    if isinstance(value, StableId):
+        return str(value.value)
+    if isinstance(value, UUID):
+        return str(value)
+    if isinstance(value, Enum):
+        return value.value if isinstance(value.value, int | str) else value.name
+    if isinstance(value, Ident):
+        return value.value
+    if isinstance(value, ContentRef):
+        return value.content_id
+    if isinstance(value, tuple | list):
+        return [_render_safe(item, name) for item in value]
+    raise TypeError(
+        f"trace()-Feld {name!r}: {type(value).__name__} ist kein sicherer Wert. "
+        "Erlaubt sind int, float, bool, None, StableId/UUID, Enum, Ident, "
+        "ContentRef und Tupel/Listen davon; Text gehört in content()."
+    )
+
+
+def safe_fields(fields: Mapping[str, object]) -> dict[str, object]:
+    """Prüft und rendert die Felder eines ``trace()``-Aufrufs (``TypeError`` sonst)."""
+
+    return {name: _render_safe(value, name) for name, value in fields.items()}
+
+
 @dataclass(frozen=True, slots=True)
 class ModelCallFailed:
     """A configured model call returned an expected, typed failure."""
@@ -63,6 +150,21 @@ class ModelCallFailed:
     task: str
     error: LLMError
     run_id: str | None = None
+
+    def log_name(self) -> str:
+        return "model_call_failed"
+
+    def log_level(self) -> EventLevel:
+        return EventLevel.WARNING if self.error.retryable else EventLevel.ERROR
+
+    def log_fields(self) -> Mapping[str, object]:
+        return present(
+            task=self.task,
+            error_kind=self.error.kind.value,
+            error_message=self.error.message,
+            retryable=self.error.retryable,
+            run_id=self.run_id,
+        )
 
 
 @dataclass(frozen=True, slots=True)
@@ -76,6 +178,20 @@ class SummaryGenerationFailed:
 
     error: LLMError
     run_id: str | None = None
+
+    def log_name(self) -> str:
+        return "summary_generation_failed"
+
+    def log_level(self) -> EventLevel:
+        return EventLevel.WARNING
+
+    def log_fields(self) -> Mapping[str, object]:
+        return present(
+            error_kind=self.error.kind.value,
+            error_message=self.error.message,
+            retryable=self.error.retryable,
+            run_id=self.run_id,
+        )
 
 
 @dataclass(frozen=True, slots=True)
@@ -93,6 +209,20 @@ class ProposalRejected:
     ref_shape: RefShape | None = None
     run_id: str | None = None
 
+    def log_name(self) -> str:
+        return "proposal_rejected"
+
+    def log_level(self) -> EventLevel:
+        return EventLevel.WARNING
+
+    def log_fields(self) -> Mapping[str, object]:
+        return present(
+            reason=self.reason,
+            area=self.area,
+            ref_shape=None if self.ref_shape is None else self.ref_shape.value,
+            run_id=self.run_id,
+        )
+
 
 @dataclass(frozen=True, slots=True)
 class ProposalItemDropped:
@@ -109,6 +239,20 @@ class ProposalItemDropped:
     reason: str | None = None
     run_id: str | None = None
 
+    def log_name(self) -> str:
+        return "proposal_item_dropped"
+
+    def log_level(self) -> EventLevel:
+        return EventLevel.WARNING
+
+    def log_fields(self) -> Mapping[str, object]:
+        return present(
+            area=self.area,
+            ref_shape=None if self.ref_shape is None else self.ref_shape.value,
+            reason=self.reason,
+            run_id=self.run_id,
+        )
+
 
 @dataclass(frozen=True, slots=True)
 class RevisionConflict:
@@ -117,10 +261,28 @@ class RevisionConflict:
     detail: str
     run_id: str | None = None
 
+    def log_name(self) -> str:
+        return "revision_conflict"
+
+    def log_level(self) -> EventLevel:
+        return EventLevel.WARNING
+
+    def log_fields(self) -> Mapping[str, object]:
+        return present(detail=self.detail, run_id=self.run_id)
+
 
 @dataclass(frozen=True, slots=True)
 class WorldTrackingSettingUnavailable:
     """The world-tracking switch could not be read; the game kept tracking."""
+
+    def log_name(self) -> str:
+        return "world_tracking_setting_unavailable"
+
+    def log_level(self) -> EventLevel:
+        return EventLevel.WARNING
+
+    def log_fields(self) -> Mapping[str, object]:
+        return {}
 
 
 @dataclass(frozen=True, slots=True)
@@ -143,6 +305,20 @@ class FrontendToolingError:
     url: str | None = None
     user_agent: str | None = None
 
+    def log_name(self) -> str:
+        return "frontend_tooling_error"
+
+    def log_level(self) -> EventLevel:
+        return EventLevel.WARNING
+
+    def log_fields(self) -> Mapping[str, object]:
+        return present(
+            source=self.source,
+            message=self.message,
+            url=self.url,
+            user_agent=self.user_agent,
+        )
+
 
 DiagnosticEvent = (
     ModelCallFailed
@@ -158,12 +334,16 @@ DiagnosticEvent = (
 class DiagnosticsLog(Protocol):
     """Narrow application-owned diagnostics boundary, implemented by infrastructure."""
 
-    def record(self, event: DiagnosticEvent) -> None:
-        """Emit a closed, typed, production-safe diagnostic event."""
+    def record(self, event: LogEvent) -> None:
+        """Betriebskanal: ein typisiertes, unbedenkliches Event."""
         ...
 
     def trace(self, step: str, **fields: object) -> None:
-        """Emit an unrestricted development-tracing event, active only in debug profiles."""
+        """Analysekanal: nur sichere Werte (siehe Modul-Docstring), sonst ``TypeError``."""
+        ...
+
+    def content(self, kind: str, **texts: object) -> ContentRef:
+        """Inhaltskanal: Text jeder Art; liefert die ``content_id`` zum Verweisen."""
         ...
 
 
@@ -174,17 +354,24 @@ class NullDiagnosticsLog:
     wire a real adapter everywhere logging is not the point of the test.
     """
 
-    def record(self, event: DiagnosticEvent) -> None:  # noqa: D102 - Protocol impl
+    def record(self, event: LogEvent) -> None:  # noqa: D102 - Protocol impl
         return None
 
     def trace(self, step: str, **fields: object) -> None:  # noqa: D102 - Protocol impl
         return None
 
+    def content(self, kind: str, **texts: object) -> ContentRef:  # noqa: D102
+        return new_content_ref()
+
 
 __all__ = [
+    "ContentRef",
     "DiagnosticEvent",
     "DiagnosticsLog",
+    "EventLevel",
     "FrontendToolingError",
+    "Ident",
+    "LogEvent",
     "ModelCallFailed",
     "NullDiagnosticsLog",
     "ProposalItemDropped",
@@ -193,5 +380,8 @@ __all__ = [
     "RevisionConflict",
     "SummaryGenerationFailed",
     "WorldTrackingSettingUnavailable",
+    "new_content_ref",
+    "present",
     "ref_shape",
+    "safe_fields",
 ]

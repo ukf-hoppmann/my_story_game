@@ -9,16 +9,22 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 
-from story_game.application.diagnostics import DiagnosticEvent
+from story_game.application.diagnostics import ContentRef, LogEvent, new_content_ref
 
 
 @dataclass
 class FakeDiagnosticsLog:
-    recorded: list[DiagnosticEvent] = field(default_factory=list)
+    recorded: list[LogEvent] = field(default_factory=list)
     traced: list[tuple[str, dict[str, object]]] = field(default_factory=list)
+    contents: list[tuple[str, ContentRef, dict[str, object]]] = field(default_factory=list)
 
-    def record(self, event: DiagnosticEvent) -> None:
+    def record(self, event: LogEvent) -> None:
         self.recorded.append(event)
 
     def trace(self, step: str, **fields: object) -> None:
         self.traced.append((step, fields))
+
+    def content(self, kind: str, **texts: object) -> ContentRef:
+        ref = new_content_ref()
+        self.contents.append((kind, ref, texts))
+        return ref

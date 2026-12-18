@@ -834,11 +834,13 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
   - Summary: Textfreie Messung, worüber und wie lange das Modell denkt,
     damit die Ursache der abgebrochenen Extraktion sichtbar wird.
 
-- `NEW-bild-zoom` **Szenenbild in der Lightbox echt zoomen und verschieben**
+- `TASK-085` **Szenenbild in der Lightbox echt zoomen und verschieben**
+  - Uid: dc033d67-f703-4541-b159-6f8c0d8ae72f.
   - Type: Task.
   - Parent: `STORY-012`.
   - Required for parent: No.
   - Status: Awaiting confirmation.
+  - Created: 2026-12-18.
   - Priority: Normal.
   - Dependencies: None.
   - Goal: Neben dem Vergrößern lässt sich das Szenenbild in der Lightbox
@@ -852,11 +854,13 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
   - Summary: Echter Zoom mit Verschieben in der Bild-Lightbox, ohne neue
     Bibliothek.
 
-- `NEW-chat-hintergrund` **Szenenbild als Chat-Hintergrund mit Deckkraft-Schieber**
+- `TASK-086` **Szenenbild als Chat-Hintergrund mit Deckkraft-Schieber**
+  - Uid: 9172a41c-0f4b-49d3-b344-f80da8094964.
   - Type: Task.
   - Parent: `STORY-012`.
   - Required for parent: No.
   - Status: Awaiting confirmation.
+  - Created: 2026-12-18.
   - Priority: Normal.
   - Dependencies: None.
   - Goal: In der Chat-Ansicht legt ein Schalter in der Kopfzeile das jeweils
@@ -873,7 +877,8 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
   - Summary: Chat-Hintergrund aus dem Szenenbild, an- und ausschaltbar, mit
     Deckkraft-Schieber für die Chat-Elemente.
 
-- `NEW-extraktion-vergleich` **Extraktionsvarianten mit einem Vergleichs-Tool messen**
+- `STORY-020` **Extraktionsvarianten mit einem Vergleichs-Tool messen**
+  - Uid: 6cb8cca1-c548-422d-a14a-13d2b98b6227.
   - Type: Story.
   - Parent: `EPIC-002`.
   - Required for parent: No.

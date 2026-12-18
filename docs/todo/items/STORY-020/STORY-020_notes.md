@@ -1,4 +1,4 @@
-# NEW-extraktion-vergleich — Extraktionsvarianten mit einem Vergleichs-Tool messen
+# STORY-020 — Extraktionsvarianten mit einem Vergleichs-Tool messen
 
 ## State
 

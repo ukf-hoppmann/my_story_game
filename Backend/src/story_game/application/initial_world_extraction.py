@@ -151,7 +151,11 @@ class ExtractInitialWorldState:
         )
         built = _build_world(extracted.data, self._new_id)
         if isinstance(built, Failure):
-            self._diagnostics.record(ProposalRejected(reason=str(built.error)))
+            # A reference error's text quotes the model's reference: keep it out.
+            if built.error.kind is StoryInitializationErrorKind.INVALID_CANDIDATE_REFERENCE:
+                self._diagnostics.record(ProposalRejected(area="initial_world"))
+            else:
+                self._diagnostics.record(ProposalRejected(reason=str(built.error)))
             return built
         return Success(
             WorldExtractionResult(

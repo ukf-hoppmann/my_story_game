@@ -11,6 +11,8 @@ from story_game.application.diagnostics import (
     NullDiagnosticsLog,
     ProposalItemDropped,
     ProposalRejected,
+    RefShape,
+    ref_shape,
 )
 from story_game.application.extract_story_turn_changes import ExtractedTurnChanges
 from story_game.application.llm import (
@@ -70,7 +72,24 @@ _JustifiedOperation = tuple[StateOperation, "str | None"]
 
 
 class _UnknownReference(Exception):
-    """A handle or local reference the proposal cannot resolve."""
+    """A handle or local reference the proposal cannot resolve.
+
+    ``str(error)`` is the user-facing text and may contain the model's value;
+    the diagnostics only get ``area``, ``shape`` and ``reason`` (a domain text).
+    """
+
+    def __init__(
+        self,
+        message: str,
+        *,
+        shape: RefShape | None = None,
+        area: str | None = None,
+        reason: str | None = None,
+    ) -> None:
+        super().__init__(message)
+        self.shape = shape
+        self.area = area
+        self.reason = reason
 
 
 class ApproveStoryTurnChanges:
@@ -101,7 +120,9 @@ class ApproveStoryTurnChanges:
             entities = self._entity_references(candidate, projection)
             operations = self._operations(candidate, projection, entities, state)
         except _UnknownReference as error:
-            self._diagnostics.record(ProposalRejected(reason=str(error)))
+            self._diagnostics.record(
+                ProposalRejected(area=error.area, ref_shape=error.shape, reason=error.reason)
+            )
             return Failure(
                 StoryTurnError(
                     StoryTurnErrorKind.INVALID_CANDIDATE_REFERENCE, str(error)
@@ -153,7 +174,9 @@ class ApproveStoryTurnChanges:
         for item in candidate.new_entities:
             if item.local_ref in references:
                 raise _UnknownReference(
-                    f"Die lokale Referenz {item.local_ref!r} ist bereits vergeben."
+                    f"Die lokale Referenz {item.local_ref!r} ist bereits vergeben.",
+                    shape=ref_shape(item.local_ref),
+                    area="new_entities",
                 )
             references[item.local_ref] = self._new_id()
         return references
@@ -170,6 +193,7 @@ class ApproveStoryTurnChanges:
             *self._updated(candidate.entity_updates, entities, state),
             # Removals come first so a move does not briefly claim two places.
             *self._each(
+                "removed_links",
                 candidate.removed_links,
                 lambda item: (
                     RemoveLink(_resolve(item.handle, projection.link_handles)),
@@ -178,6 +202,7 @@ class ApproveStoryTurnChanges:
             ),
             *self._added_links(candidate.added_links, entities),
             *self._each(
+                "removed_facts",
                 candidate.removed_facts,
                 lambda item: (
                     RemoveFact(_resolve(item.handle, projection.fact_handles)),
@@ -187,6 +212,7 @@ class ApproveStoryTurnChanges:
             *self._added_facts(candidate.added_facts, entities),
         ]
         scene = self._each(
+            "scene",
             candidate.scene,
             lambda item: (_resolve(item.reference, entities), item.evidence),
         )
@@ -196,7 +222,7 @@ class ApproveStoryTurnChanges:
             )
         return tuple(operations)
 
-    def _each(self, items, build) -> tuple[_JustifiedOperation, ...]:
+    def _each(self, area: str, items, build) -> tuple[_JustifiedOperation, ...]:
         """Build one result per item, dropping those with an unknown reference.
 
         TEMPORARY (TASK-042): a weaker model regularly invents a handle or
@@ -209,7 +235,9 @@ class ApproveStoryTurnChanges:
             try:
                 built.append(build(item))
             except _UnknownReference as error:
-                self._diagnostics.record(ProposalItemDropped(reason=str(error)))
+                self._diagnostics.record(
+                    ProposalItemDropped(area=area, ref_shape=error.shape, reason=error.reason)
+                )
         return tuple(built)
 
     def _created(
@@ -243,7 +271,7 @@ class ApproveStoryTurnChanges:
             try:
                 current = state.world.entity(entity_id)
             except DomainError as error:
-                raise _UnknownReference(str(error)) from error
+                raise _UnknownReference(str(error), reason=str(error)) from error
             changes: dict[str, object] = {}
             if item.description is not None:
                 changes["description"] = item.description
@@ -256,12 +284,13 @@ class ApproveStoryTurnChanges:
                 changes["aliases"] = item.aliases
             return UpdateEntity(replace(current, **changes)), item.evidence
 
-        return self._each(items, update)
+        return self._each("entity_updates", items, update)
 
     def _added_links(
         self, items: tuple[CandidateLink, ...], entities: dict[str, StableId]
     ) -> tuple[_JustifiedOperation, ...]:
         return self._each(
+            "added_links",
             items,
             lambda item: (
                 AddLink(
@@ -282,6 +311,7 @@ class ApproveStoryTurnChanges:
         self, items: tuple[CandidateFact, ...], entities: dict[str, StableId]
     ) -> tuple[_JustifiedOperation, ...]:
         return self._each(
+            "added_facts",
             items,
             lambda item: (
                 AddFact(
@@ -304,4 +334,6 @@ def _resolve(reference: str, known: dict[str, StableId]) -> StableId:
     try:
         return known[reference]
     except KeyError as error:
-        raise _UnknownReference(f"Unbekannte Referenz: {reference!r}") from error
+        raise _UnknownReference(
+            f"Unbekannte Referenz: {reference!r}", shape=ref_shape(reference)
+        ) from error

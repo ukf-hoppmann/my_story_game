@@ -68,13 +68,23 @@ def _render(event: DiagnosticEvent) -> tuple[str, str, dict[str, object]]:
         return (
             "proposal_rejected",
             "warning",
-            {"reason": event.reason, "run_id": event.run_id},
+            {
+                "reason": event.reason,
+                "area": event.area,
+                "ref_shape": None if event.ref_shape is None else event.ref_shape.value,
+                "run_id": event.run_id,
+            },
         )
     if isinstance(event, ProposalItemDropped):
         return (
             "proposal_item_dropped",
             "warning",
-            {"reason": event.reason, "run_id": event.run_id},
+            {
+                "area": event.area,
+                "ref_shape": None if event.ref_shape is None else event.ref_shape.value,
+                "reason": event.reason,
+                "run_id": event.run_id,
+            },
         )
     if isinstance(event, RevisionConflict):
         return (

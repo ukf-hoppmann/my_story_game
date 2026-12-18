@@ -24,10 +24,36 @@ composition root decides how it is rendered and where it goes.
 
 from __future__ import annotations
 
+import re
 from dataclasses import dataclass
+from enum import StrEnum
 from typing import Protocol
 
 from story_game.application.llm.contracts import LLMError
+
+
+class RefShape(StrEnum):
+    """Form of a reference the model wrote — never its value."""
+
+    HANDLE = "handle"  # e3, l5, f13
+    LOCAL = "local"  # ne1: letters followed by digits, not a handle
+    NAME_LIKE = "name_like"  # only letters and spaces
+    OTHER = "other"
+
+
+_HANDLE = re.compile(r"[elf]\d+")
+_LOCAL = re.compile(r"[a-z]+\d+", re.IGNORECASE)
+
+
+def ref_shape(value: str) -> RefShape:
+    """Classify a model-written reference so the log needs not carry its value."""
+    if _HANDLE.fullmatch(value):
+        return RefShape.HANDLE
+    if _LOCAL.fullmatch(value):
+        return RefShape.LOCAL
+    if value.strip() and all(char.isalpha() or char.isspace() for char in value):
+        return RefShape.NAME_LIKE
+    return RefShape.OTHER
 
 
 @dataclass(frozen=True, slots=True)
@@ -56,11 +82,15 @@ class SummaryGenerationFailed:
 class ProposalRejected:
     """A turn or initialization proposal was discarded as a whole.
 
-    ``reason`` is a short, developer-authored category string (e.g. an
-    error kind or exception type name), never the proposal's own content.
+    ``reason`` is only ever a domain rejection text (``world.py``), which
+    contains no model text. A rejection caused by a model-written reference
+    carries ``area`` (e.g. ``new_entities``) and ``ref_shape`` instead, never
+    the reference itself.
     """
 
-    reason: str
+    reason: str | None = None
+    area: str | None = None
+    ref_shape: RefShape | None = None
     run_id: str | None = None
 
 
@@ -68,11 +98,15 @@ class ProposalRejected:
 class ProposalItemDropped:
     """One item of a turn proposal was dropped, the rest went on.
 
-    Temporary workaround (TASK-042) for models that invent references; the
-    ``reason`` names the unresolvable reference, never the proposal's content.
+    Temporary workaround (TASK-042) for models that invent references.
+    ``area`` names the proposal section and ``ref_shape`` the form of the
+    unresolvable reference, never its value. ``reason`` is only set for a
+    domain rejection text.
     """
 
-    reason: str
+    area: str
+    ref_shape: RefShape | None = None
+    reason: str | None = None
     run_id: str | None = None
 
 
@@ -155,7 +189,9 @@ __all__ = [
     "NullDiagnosticsLog",
     "ProposalItemDropped",
     "ProposalRejected",
+    "RefShape",
     "RevisionConflict",
     "SummaryGenerationFailed",
     "WorldTrackingSettingUnavailable",
+    "ref_shape",
 ]

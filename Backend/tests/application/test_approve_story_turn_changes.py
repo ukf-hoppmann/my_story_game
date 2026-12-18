@@ -22,7 +22,12 @@ from story_game.application.story_turn_context import (
     SelectStoryTurnContextRequest,
     build_story_turn_context_selection,
 )
-from story_game.application.diagnostics import ProposalItemDropped, ProposalRejected
+from story_game.application.diagnostics import (
+    ProposalItemDropped,
+    ProposalRejected,
+    RefShape,
+    ref_shape,
+)
 from story_game.application.story_turn_errors import StoryTurnErrorKind
 from story_game.domain import (
     AddFact,
@@ -335,3 +340,61 @@ def test_a_change_without_a_justification_is_still_approved() -> None:
 
     assert isinstance(result, Success), result
     assert result.data.proposed.changes[0].evidence.excerpt is None
+
+
+@pytest.mark.parametrize(
+    ("value", "shape"),
+    [
+        ("e3", RefShape.HANDLE),
+        ("l5", RefShape.HANDLE),
+        ("f13", RefShape.HANDLE),
+        ("ne1", RefShape.LOCAL),
+        ("wald2", RefShape.LOCAL),
+        ("Maren die Wirtin", RefShape.NAME_LIKE),
+        ("Wirt", RefShape.NAME_LIKE),
+        ("", RefShape.OTHER),
+        ("e3/x", RefShape.OTHER),
+        ("12", RefShape.OTHER),
+    ],
+)
+def test_ref_shape_classifies_without_keeping_the_value(value, shape) -> None:
+    assert ref_shape(value) is shape
+
+
+def test_a_dropped_item_logs_area_and_ref_shape_but_never_the_ref_value() -> None:
+    diagnostics = FakeDiagnosticsLog()
+
+    approve(
+        TurnChangeCandidate(
+            added_facts=(CandidateFact("Unbekannt.", "Geheimer Name"),),
+            scene=(CandidateSceneReference("e99"),),
+        ),
+        diagnostics,
+    )
+
+    dropped = diagnostics.recorded
+    assert [(e.area, e.ref_shape) for e in dropped] == [
+        ("added_facts", RefShape.NAME_LIKE),
+        ("scene", RefShape.HANDLE),
+    ]
+    assert "Geheimer Name" not in repr(dropped)
+    assert "e99" not in repr(dropped)
+
+
+def test_a_rejected_local_reference_logs_area_and_shape_only() -> None:
+    diagnostics = FakeDiagnosticsLog()
+
+    result = approve(
+        TurnChangeCandidate(
+            new_entities=(CandidateEntity(handle_of(w.MAREN), EntityKind.ITEM, "Fälschung"),)
+        ),
+        diagnostics,
+    )
+
+    assert isinstance(result, Failure)
+    (event,) = diagnostics.recorded
+    assert isinstance(event, ProposalRejected)
+    assert (event.area, event.ref_shape) == ("new_entities", RefShape.HANDLE)
+    assert handle_of(w.MAREN) not in repr(event)
+    # Der Fehlertext an den Nutzer bleibt unverändert.
+    assert handle_of(w.MAREN) in result.error.message

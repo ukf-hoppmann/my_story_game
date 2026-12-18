@@ -597,3 +597,34 @@ def test_invalid_model_response_remains_visible_without_retry() -> None:
     assert result.error.kind is StoryInitializationErrorKind.INVALID_MODEL_RESPONSE
     assert result.error.cause is cause
     assert extractor.call is not None
+
+
+def test_a_rejected_initial_reference_is_logged_without_the_ref_value() -> None:
+    from story_game.application.diagnostics import ProposalRejected
+    from tests.application.diagnostics_double import FakeDiagnosticsLog
+
+    diagnostics = FakeDiagnosticsLog()
+    extractor = RecordingExtractor(
+        Success(
+            WorldInitializationCandidate(
+                entities=(CandidateEntity("dungeon", EntityKind.LOCATION, "Dungeon"),),
+                scene_refs=("GeheimerOrt",),
+            )
+        )
+    )
+    values = iter(sid(f"id-{n}") for n in range(1, 20))
+    result = ExtractInitialWorldState(
+        InitialExtractionPromptSelectionResolver(FilePromptPackageCatalog(PROMPT_ROOT)),
+        FixedConfigurationResolver(),
+        extractor,
+        lambda: next(values),
+        diagnostics,
+    ).apply(
+        ExtractInitialWorldStateRequest(configuration(), story_state(), (player_character(),))
+    )
+
+    assert isinstance(result, Failure)
+    (event,) = diagnostics.recorded
+    assert isinstance(event, ProposalRejected)
+    assert event.area == "initial_world"
+    assert "GeheimerOrt" not in repr(event)

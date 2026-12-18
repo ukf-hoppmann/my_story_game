@@ -12,7 +12,9 @@ from story_game.application.diagnostics import (
     DiagnosticEvent,
     FrontendToolingError,
     ModelCallFailed,
+    ProposalItemDropped,
     ProposalRejected,
+    RefShape,
     RevisionConflict,
     SummaryGenerationFailed,
 )
@@ -45,6 +47,7 @@ def test_no_diagnostic_event_schema_carries_a_free_text_field() -> None:
         ModelCallFailed,
         SummaryGenerationFailed,
         ProposalRejected,
+        ProposalItemDropped,
         RevisionConflict,
         FrontendToolingError,
     ):
@@ -54,6 +57,7 @@ def test_no_diagnostic_event_schema_carries_a_free_text_field() -> None:
                 "str | None",
                 "bool",
                 "LLMError",
+                "RefShape | None",
             ), f"{event_type.__name__}.{field.name} sieht nach Rohdaten aus"
 
 
@@ -146,3 +150,18 @@ def test_event_without_run_id_keeps_run_and_input_id_from_context() -> None:
     assert capture.entries[0]["run_id"] == "run-ctx"
     assert capture.entries[0]["input_id"] == "input-ctx"
     assert capture.entries[1]["run_id"] == "run-own"
+
+
+def test_proposal_item_dropped_renders_typed_fields() -> None:
+    capture = _capture()
+    adapter = StructlogDiagnosticsLog(debug_enabled=False)
+
+    adapter.record(ProposalItemDropped(area="added_links", ref_shape=RefShape.NAME_LIKE))
+    adapter.record(ProposalRejected(area="new_entities", ref_shape=RefShape.HANDLE))
+
+    dropped, rejected = capture.entries
+    assert dropped["event"] == "proposal_item_dropped"
+    assert (dropped["area"], dropped["ref_shape"]) == ("added_links", "name_like")
+    assert "reason" not in dropped
+    assert (rejected["area"], rejected["ref_shape"]) == ("new_entities", "handle")
+    assert "reason" not in rejected

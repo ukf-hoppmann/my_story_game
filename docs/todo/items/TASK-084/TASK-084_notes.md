@@ -1,4 +1,4 @@
-# NEW-denken-messen — Denken der Modellaufrufe textfrei messen
+# TASK-084 — Denken der Modellaufrufe textfrei messen
 
 ## State
 
@@ -9,7 +9,7 @@
 - Decided:
   - Messung im Client vor dem Parsen, damit abgebrochene Aufrufe mitgemessen werden. (2026-12-18)
   - Nur Zahlen, Hashes, eigene Schema-Schlüssel, feste Marker und Handles; kein Text. (2026-12-18)
-- References: NEW-extraktion-befunde, STORY-019, TASK-076, TASK-078
+- References: TASK-083, STORY-019, TASK-076, TASK-078
 
 State confirmed after entry 2026-12-18 — Plan (479e433d057d)
 

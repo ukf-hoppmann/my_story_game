@@ -782,7 +782,8 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
   - Summary: Mini-Tool, das Prompts und Modellantworten aus der Debug-
     Inhaltsdatei lesbar formatiert.
 
-- `NEW-extraktion-befunde` **Extraktion zuverlässiger machen: Befunde sammeln und Lösung planen**
+- `TASK-083` **Extraktion zuverlässiger machen: Befunde sammeln und Lösung planen**
+  - Uid: a2e82c95-6417-401e-b50c-af37b8639d42.
   - Type: Task.
   - Parent: `EPIC-002`.
   - Required for parent: No.
@@ -806,7 +807,8 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
     Zug-Extraktion; erster Befund: das Modell denkt sich bis an die
     Token-Grenze und kommt nicht zur Antwort.
 
-- `NEW-denken-messen` **Denken der Modellaufrufe textfrei messen**
+- `TASK-084` **Denken der Modellaufrufe textfrei messen**
+  - Uid: 88188bc1-3cf2-4090-bedd-d41b63c54ebc.
   - Type: Task.
   - Parent: `STORY-019`.
   - Required for parent: No.
@@ -819,7 +821,7 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
     Wiederholungen, Verlauf, welche Teile der Aufgabe und welche Handles es
     wie oft erwähnt), ohne Text und ohne Namen, auch wenn der Aufruf am
     Limit abbricht. `tools/llm_log_report` fasst die Zeilen je Aufruftyp
-    zusammen. Liefert Befunde für `NEW-extraktion-befunde`.
+    zusammen. Liefert Befunde für `TASK-083`.
   - Completion criteria: 1. Jede Antwort mit Denktext erzeugt genau eine
     Zeile `llm.reasoning_shape` mit den Feldern der Spec, auch bei
     `finish_reason: length`.

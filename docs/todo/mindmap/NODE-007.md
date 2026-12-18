@@ -11,8 +11,8 @@ Items:
 - my_story_game:TASK-077
 - my_story_game:TASK-078
 - my_story_game:TASK-081
-- my_story_game:NEW-extraktion-befunde
-- my_story_game:NEW-denken-messen
 - my_story_game:TASK-082
+- my_story_game:TASK-083
+- my_story_game:TASK-084
 
 Debug-Log mit Analyse- und Inhaltsdatei, um Fehler der Welt-Extraktion gezielt zu finden.

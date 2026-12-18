@@ -1,11 +1,11 @@
-# NEW-denken-messen — Spezifikation
+# TASK-084 — Spezifikation
 
 ## Ziel
 
 Sichtbar machen, worüber und wie das Modell beim Denken grübelt, ohne den
 Denktext zu speichern. Anlass: Die Zug-Extraktion denkt sich bis an die
 Grenze von 8192 Token und kommt nicht zur Antwort (siehe
-`NEW-extraktion-befunde`).
+`TASK-083`).
 
 ## Ort
 

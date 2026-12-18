@@ -2,8 +2,8 @@
 
 ## State
 
-- Goal/Status: Umgesetzt und getestet, wartet auf Bestätigung des Owners (2026-12-18).
-- Next step: Owner bestätigt; Merge nach `main` und Tagesbericht folgen nach dessen Freigabe (2026-12-18).
+- Goal/Status: Abgeschlossen; vom Owner am 2026-12-18 bestätigt und auf `main` (2026-12-18).
+- Next step: Keiner (2026-12-18).
 - Open:
   - Keine (2026-12-18).
 - Decided:
@@ -13,7 +13,7 @@
   - Ein Playthrough übernimmt die Vorschläge seines Entwurfs (2026-12-18).
 - References: Spec TASK-073_spec.md; TASK-033, TASK-034, STORY-017
 
-State confirmed after entry 2026-12-18 — Umsetzung (ff2f43027109)
+State confirmed after entry 2026-12-18 — Abschluss (859f4f8564fe)
 
 ## 2026-12-18 — Ablage, Zurückspulen und Architektur
 
@@ -51,3 +51,9 @@ State confirmed after entry 2026-12-18 — Umsetzung (ff2f43027109)
 ### Open
 
 - Keine.
+
+## 2026-12-18 — Abschluss
+
+### Decided
+
+- Der Owner bestätigt `TASK-073` als abgeschlossen; Code und Doku sind auf `main` (Merge `649306c`).

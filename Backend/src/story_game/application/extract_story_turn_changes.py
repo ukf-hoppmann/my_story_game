@@ -10,6 +10,11 @@ from story_game.application.diagnostics import (
     ModelCallFailed,
     NullDiagnosticsLog,
 )
+from story_game.application.extraction_trace import (
+    trace_evidence,
+    trace_narration_mentions,
+    trace_projection,
+)
 from story_game.application.llm import (
     ExtractionPromptSelectionResolver,
     GenerationConfigurationResolver,
@@ -83,6 +88,8 @@ class ExtractStoryTurnChanges:
         self, request: ExtractStoryTurnChangesRequest
     ) -> OperationResult[ExtractedTurnChanges, StoryTurnError]:
         projection = extraction_projection(request.context)
+        trace_projection(self._diagnostics, projection)
+        trace_narration_mentions(self._diagnostics, projection, request.narration)
         self._diagnostics.trace(
             "extract_story_turn_changes.request",
             content=self._diagnostics.content(
@@ -141,6 +148,7 @@ class ExtractStoryTurnChanges:
                 ModelCallFailed(task="extraction", error=extracted.error)
             )
             return Failure(story_model_failure(extracted.error))
+        trace_evidence(self._diagnostics, extracted.data, request.narration)
         self._diagnostics.trace(
             "extract_story_turn_changes.result",
             content=self._diagnostics.content(

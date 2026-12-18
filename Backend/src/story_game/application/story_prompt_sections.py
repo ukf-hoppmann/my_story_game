@@ -11,15 +11,18 @@ step a workflow delegates to in a visible order.
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 
 from story_game.application.llm import StoryPromptSelection
 from story_game.application.story_turn_context_models import SelectedStoryTurnContext
 from story_game.domain import (
+    ActorRole,
+    EntityKind,
     EntityLink,
     Fact,
     Goal,
     KnowledgeEntry,
+    RelationKind,
     StableId,
     WorldEntity,
     WorldRule,
@@ -89,6 +92,32 @@ def story_state_text(context: SelectedStoryTurnContext) -> str:
 
 
 @dataclass(frozen=True, slots=True)
+class EntityShape:
+    """Structure of one projected entity: what the model saw behind a handle.
+
+    ``names`` (label and aliases) lets the Application match model-written
+    references and narration mentions; it is never logged.
+    """
+
+    kind: EntityKind
+    role: ActorRole | None
+    names: tuple[str, ...] = field(repr=False)
+
+    @property
+    def is_actor(self) -> bool:
+        return self.role is not None
+
+
+@dataclass(frozen=True, slots=True)
+class LinkShape:
+    """Structure of one projected link as handles; ``None`` if an end is outside."""
+
+    source: str | None
+    kind: RelationKind
+    target: str | None
+
+
+@dataclass(frozen=True, slots=True)
 class TurnExtractionProjection:
     """The comparison text plus the handles it hands out for this one turn.
 
@@ -103,6 +132,9 @@ class TurnExtractionProjection:
     entity_handles: dict[str, StableId]
     link_handles: dict[str, StableId]
     fact_handles: dict[str, StableId]
+    entity_shapes: dict[str, EntityShape] = field(default_factory=dict)
+    link_shapes: dict[str, LinkShape] = field(default_factory=dict)
+    truncated: bool = False
 
 
 def extraction_projection(
@@ -147,6 +179,31 @@ def extraction_projection(
         entity_handles=entity_handles,
         link_handles=link_handles,
         fact_handles=fact_handles,
+        entity_shapes={
+            handle: _entity_shape(_entity(context, entity_id))
+            for handle, entity_id in entity_handles.items()
+        },
+        link_shapes={
+            handle: _link_shape(_link(context, link_id), by_id)
+            for handle, link_id in link_handles.items()
+        },
+        truncated=context.truncated,
+    )
+
+
+def _entity_shape(entity: WorldEntity) -> EntityShape:
+    return EntityShape(
+        kind=entity.kind,
+        role=None if entity.actor is None else entity.actor.role,
+        names=(entity.label, *entity.aliases),
+    )
+
+
+def _link_shape(link: EntityLink, handles: dict[StableId, str]) -> LinkShape:
+    return LinkShape(
+        source=handles.get(link.source_id),
+        kind=link.kind,
+        target=handles.get(link.target_id),
     )
 
 
@@ -219,6 +276,8 @@ def _label(entity_id: StableId, labels: dict[StableId, str]) -> str:
 
 
 __all__ = [
+    "EntityShape",
+    "LinkShape",
     "TurnExtractionProjection",
     "configuration_text",
     "extraction_projection",

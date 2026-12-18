@@ -104,7 +104,7 @@ Every expected model failure is an `LLMError` (`Backend/src/story_game/applicati
 | `INVALID_RESPONSE` | The provider response is not valid JSON, lacks the expected structure or text content, is empty, or the structured output fails validation in the provider adapter | `False` |
 | `CONFIGURATION` | Unknown provider or unusable generation configuration; raised by routers, adapters, and the resolver, never by the transport | `False` |
 
-`Backend/src/story_game/infrastructure/llm/openai_compatible/error_mapping.py` maps the transport error to the `LLMError` of the same kind and copies `retryable` and `timeout_seconds`. `OpenAiCompatibleClient` sets `timeout_seconds` on the `TransportError` for a transport timeout and for HTTP 408/504 from the `timeout_seconds` of the provider settings it resolved for that call. The flag is informational: `StructlogDiagnosticsLog` logs retryable errors as warnings and others as errors, and nothing retries automatically.
+`Backend/src/story_game/infrastructure/llm/openai_compatible/error_mapping.py` maps the transport error to the `LLMError` of the same kind and copies `retryable` and `timeout_seconds`. `OpenAiCompatibleClient` sets `timeout_seconds` on the `TransportError` for a transport timeout and for HTTP 408/504 from the `timeout_seconds` of the provider settings it resolved for that call. The flag is informational: `ModelCallFailed` is logged as a warning for retryable errors and as an error for others, and nothing retries automatically.
 
 ### Story-turn pipeline
 

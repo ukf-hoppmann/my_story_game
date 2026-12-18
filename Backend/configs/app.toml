@@ -1,16 +1,28 @@
 # The single project-owned central application configuration.
 
 [logging]
-# "prod" or "debug". debug additionally logs raw prompts/provider responses
-# (LM Studio adapters) and every transformed intermediate value at each
-# operation boundary (Application trace()) — never do this against a real
-# player-facing deployment, only for local development.
+# "prod" or "debug". The mode selects the profile (not the level):
+#   prod  - operational lines to stdout (JSON) and file_path.
+#   debug - operational lines to stdout (readable) and file_path, plus an
+#           analysis file (IDs, counters, codes, hashes - never story text)
+#           and a content file (prompts, raw replies, prose, names, linked to
+#           the analysis lines by content_id). Never use debug against a real
+#           player-facing deployment, only for local development.
 mode = "prod"
-# Only relevant in "prod" mode; "debug" always forces DEBUG regardless.
+# Filters within a channel. Only relevant in "prod"; "debug" always uses DEBUG.
 level = "INFO"
+# Operational file (both modes).
 file_path = "logs/story-game.log"
 file_max_bytes = 10485760
 file_backup_count = 5
+# Analysis file (debug mode only). Leave out the path line to switch it off.
+analysis_file_path = "logs/story-game.debug.jsonl"
+analysis_file_max_bytes = 10485760
+analysis_file_backup_count = 5
+# Content file (debug mode only): the actual texts. Larger by design.
+content_file_path = "logs/story-game.content.jsonl"
+content_file_max_bytes = 52428800
+content_file_backup_count = 5
 
 [story_summary]
 # TASK-032: the summary is an append-only chain of immutable segments, never

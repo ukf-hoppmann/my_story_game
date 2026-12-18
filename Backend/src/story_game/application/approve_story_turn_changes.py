@@ -114,7 +114,12 @@ class ApproveStoryTurnChanges:
         state = request.game_state
         candidate = request.extracted.candidate
         projection = request.extracted.projection
-        self._diagnostics.trace("approve_story_turn_changes.candidate", candidate=candidate)
+        self._diagnostics.trace(
+            "approve_story_turn_changes.candidate",
+            content=self._diagnostics.content(
+                "approve_story_turn_changes.candidate", candidate=candidate
+            ),
+        )
 
         try:
             entities = self._entity_references(candidate, projection)
@@ -162,7 +167,10 @@ class ApproveStoryTurnChanges:
                 StoryTurnError(StoryTurnErrorKind.DOMAIN_REJECTION, str(error))
             )
         self._diagnostics.trace(
-            "approve_story_turn_changes.approved", approved=approved
+            "approve_story_turn_changes.approved",
+            content=self._diagnostics.content(
+                "approve_story_turn_changes.approved", approved=approved
+            ),
         )
         return Success(ApprovedTurnChanges(approved, proposed))
 

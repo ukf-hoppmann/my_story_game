@@ -124,9 +124,13 @@ class GenerateInitialStoryState:
 
         self._diagnostics.trace(
             "generate_initial_story_state.call",
-            system_prompts=call.request.system_prompts,
-            configuration=call.request.configuration,
-            initial_prompt=call.request.initial_prompt,
+            content=self._diagnostics.content(
+                "generate_initial_story_state.call",
+                system_prompts=call.request.system_prompts,
+                configuration=call.request.configuration,
+                initial_prompt=call.request.initial_prompt,
+            ),
+            system_prompt_count=len(call.request.system_prompts),
         )
         generated = self._generator.generate(call)
         if isinstance(generated, Failure):
@@ -140,7 +144,11 @@ class GenerateInitialStoryState:
                 )
             )
         self._diagnostics.trace(
-            "generate_initial_story_state.result", text=generated.data.text
+            "generate_initial_story_state.result",
+            content=self._diagnostics.content(
+                "generate_initial_story_state.result", text=generated.data.text
+            ),
+            text_chars=len(generated.data.text),
         )
 
         initialization = StoryInitialization(

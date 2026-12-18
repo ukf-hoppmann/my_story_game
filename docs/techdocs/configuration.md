@@ -37,11 +37,17 @@ Gesetzt in `compose.yaml`; Standardwerte gelten ohne Docker.
 
 | Einstellung | Typ | Standard | Pflicht | Wirkung |
 |---|---|---|---|---|
-| `[logging] mode` | `prod` / `debug` | `debug` im Repo | nein | `debug` loggt zusätzlich Rohprompts und Zwischenwerte, nie gegen reale Spieler-Umgebungen ([Logging](operations/logging.md)) |
+| `[logging] mode` | `prod` / `debug` | `debug` im Repo | nein | `debug` schreibt zusätzlich Analyse- und Inhaltsdatei, nie gegen reale Spieler-Umgebungen ([Logging](operations/logging.md)) |
 | `[logging] level` | Text | `INFO` | nein | Log-Level in `prod` |
 | `[logging] file_path` | Pfad | `logs/story-game.log` | nein | Logdatei |
 | `[logging] file_max_bytes` | Zahl | `10485760` | nein | Größe, ab der rotiert wird |
 | `[logging] file_backup_count` | Zahl | `5` | nein | Anzahl Backups |
+| `[logging] analysis_file_path` | Pfad | `logs/story-game.debug.jsonl` | nein | Analysedatei (nur `debug`) |
+| `[logging] analysis_file_max_bytes` | Zahl | `10485760` | nein | Größe, ab der die Analysedatei rotiert |
+| `[logging] analysis_file_backup_count` | Zahl | `5` | nein | Backups der Analysedatei |
+| `[logging] content_file_path` | Pfad | `logs/story-game.content.jsonl` | nein | Inhaltsdatei (nur `debug`) |
+| `[logging] content_file_max_bytes` | Zahl | `52428800` | nein | Größe, ab der die Inhaltsdatei rotiert |
+| `[logging] content_file_backup_count` | Zahl | `5` | nein | Backups der Inhaltsdatei |
 | `[story_summary] interval` | Zahl | `1` | nein | Wie viele Züge ein neues Zusammenfassungssegment abdeckt |
 | `[story_summary] context_segment_count` | Zahl | `2` | nein | Wie viele neueste Segmente in den Erzählkontext gehen |
 | `[scene_image] enabled` | Boolesch | im Code `false`, im Repo `true` | nein | Szenenbilder ein/aus; aus: Capability meldet `enabled: false`, andere Endpunkte 409 |

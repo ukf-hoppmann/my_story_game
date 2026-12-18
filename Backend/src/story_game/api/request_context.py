@@ -1,4 +1,4 @@
-"""Bindet je HTTP-Anfrage eine neue ``request_id`` an den structlog-Kontext.
+"""Bindet je HTTP-Anfrage eine neue ``request_id`` an den Log-Kontext.
 
 So lassen sich Logzeilen ohne Run (Spielstart: Vorschlag, Initial-Extraktion)
 einer Anfrage zuordnen. Hintergrund-Züge binden zusätzlich ``run_id`` und
@@ -10,8 +10,9 @@ from __future__ import annotations
 
 from uuid import uuid4
 
-import structlog
 from starlette.types import ASGIApp, Receive, Scope, Send
+
+from story_game.utils.logging import log_context
 
 
 class RequestContextMiddleware:
@@ -22,7 +23,7 @@ class RequestContextMiddleware:
         if scope["type"] != "http":
             await self._app(scope, receive, send)
             return
-        with structlog.contextvars.bound_contextvars(request_id=uuid4().hex):
+        with log_context.bind(request_id=uuid4().hex):
             await self._app(scope, receive, send)
 
 

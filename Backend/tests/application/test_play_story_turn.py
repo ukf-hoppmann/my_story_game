@@ -361,7 +361,7 @@ def test_an_identity_outside_the_run_cannot_play_a_turn() -> None:
 
     result = operation.apply(
         PlayStoryTurnRequest(
-            RUN_ID, RunInitiator("https://elsewhere.example", "stranger"), "Ich warte."
+            RUN_ID, RunInitiator("https://elsewhere.example", "stranger"), INPUT_ID
         )
     )
 

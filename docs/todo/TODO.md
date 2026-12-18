@@ -665,33 +665,6 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
     schreibt der Debug-Modus ein ausführliches, aber textfreies
     Analyse-Log plus eine getrennte Datei mit Prompts und Antworten.
 
-- `TASK-075` **Debug-Log in Analyse- und Inhaltsdatei trennen**
-  - Uid: 7b2737ac-7a18-4601-9656-5d747018cbd4.
-  - Type: Task.
-  - Parent: `STORY-019`.
-  - Required for parent: Yes.
-  - Status: Open.
-  - Created: 2026-12-18.
-  - Priority: Important.
-  - Dependencies: `TASK-074`.
-  - Goal: Im Modus `debug` schreibt die Anwendung eine Analysedatei
-    (nur IDs, Zähler, Typen, Codes, Hashes) und eine Inhaltsdatei (Prompts,
-    Roh-Antworten, Narration, Eingabe, Projektion, Ref-Werte, Belege), die
-    über `content_id` verknüpft sind.
-  - Completion criteria: 1. Der Port `DiagnosticsLog` hat eine eigene
-    Methode für Inhalte, die eine `content_id` liefert.
-    2. Bestehende `trace()`-Aufrufe mit Prosa und das Roh-Logging im
-    OpenAI-kompatiblen Client gehen in die Inhaltsdatei.
-    3. Pfade und Rotation beider Dateien sind in `[logging]` konfigurierbar.
-    4. Ein Wächtertest findet in der Analysedatei keine Prosa- oder
-    Namensmarker eines Fake-Spiels.
-    5. Das Logging ist als Baukasten aufgebaut: ein parametrisierter
-    Schreiber (Datei, Format, Rotation), ein Verteiler je Kanal, das Profil
-    wird im Logmodul aus diesen Bausteinen zusammengesteckt; im Code gibt es
-    keine `debug_enabled`-Abfragen und keine `isinstance`-Kette mehr.
-  - Summary: Der Debug-Modus schreibt zwei Dateien: eine harmlose zum
-    Auswerten und eine mit den eigentlichen Texten.
-
 - `TASK-076` **Prompt, Antwort und Vorschlag strukturell protokollieren**
   - Uid: 5c70267b-c7e9-4bc4-8657-98bcf07132cf.
   - Type: Task.

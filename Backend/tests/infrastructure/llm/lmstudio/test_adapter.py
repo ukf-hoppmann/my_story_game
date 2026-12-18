@@ -119,19 +119,12 @@ def test_adapter_rejects_malformed_structured_output() -> None:
 
 
 def test_invalid_answer_logs_a_fingerprint_without_any_model_text() -> None:
-    import logging
+    from tests.infrastructure.log_capture import CapturedLogs
 
-    import structlog
-    from structlog.testing import LogCapture
-
-    capture = LogCapture()
-    structlog.configure(
-        processors=[capture],
-        wrapper_class=structlog.make_filtering_bound_logger(logging.DEBUG),
-    )
+    capture = CapturedLogs()
     client = RecordingClient(ChatResponse('{"narration": "Geheimtext", "continuation_options": 5}', "stop"))
 
-    result = LmStudioStoryGenerationAdapter(client).generate(story_call())
+    result = LmStudioStoryGenerationAdapter(client, capture.router).generate(story_call())
 
     assert isinstance(result, Failure)
     (entry,) = [e for e in capture.entries if e["event"] == "llm.response_invalid"]
@@ -141,32 +134,27 @@ def test_invalid_answer_logs_a_fingerprint_without_any_model_text() -> None:
 
 
 def test_call_and_response_invalid_of_one_call_share_the_call_id() -> None:
-    import logging
-
     import httpx
-    import structlog
-    from structlog.testing import LogCapture
 
+    from tests.infrastructure.log_capture import CapturedLogs
     from story_game.infrastructure.llm.openai_compatible.client import (
         OpenAiCompatibleClient,
         OpenAiCompatibleSettings,
     )
 
-    capture = LogCapture()
-    structlog.configure(
-        processors=[capture],
-        wrapper_class=structlog.make_filtering_bound_logger(logging.DEBUG),
-    )
+    capture = CapturedLogs()
     body = {"choices": [{"message": {"content": "kein JSON"}, "finish_reason": "stop"}]}
     http_client = httpx.Client(
         transport=httpx.MockTransport(lambda incoming: httpx.Response(200, json=body)),
         base_url="http://provider.test/v1/",
     )
     client = OpenAiCompatibleClient(
-        OpenAiCompatibleSettings("http://provider.test/v1"), http_client=http_client
+        OpenAiCompatibleSettings("http://provider.test/v1"),
+        http_client=http_client,
+        router=capture.router,
     )
 
-    result = LmStudioStoryGenerationAdapter(client).generate(story_call())
+    result = LmStudioStoryGenerationAdapter(client, capture.router).generate(story_call())
 
     assert isinstance(result, Failure)
     (call,) = [e for e in capture.entries if e["event"] == "llm.call"]

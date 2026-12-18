@@ -1,10 +1,7 @@
 from __future__ import annotations
 
-import logging
 
-import structlog
-from structlog.testing import LogCapture
-
+from tests.infrastructure.log_capture import CapturedLogs
 from story_game.infrastructure.llm.openai_compatible.models import (
     ChatMessage,
     ChatRequest,
@@ -33,21 +30,16 @@ def _request(*, structured: bool = True) -> ChatRequest:
     )
 
 
-def _capture() -> LogCapture:
-    capture = LogCapture()
-    structlog.configure(
-        processors=[capture],
-        wrapper_class=structlog.make_filtering_bound_logger(logging.DEBUG),
-    )
-    return capture
+def _capture() -> CapturedLogs:
+    return CapturedLogs()
 
 
 def _log(text: str, error: Exception | None = None, *, structured: bool = True) -> dict:
     capture = _capture()
-    log_invalid_response(_request(structured=structured), text, error or ValueError("x"), call_id=None)
+    log_invalid_response(_request(structured=structured), text, error or ValueError("x"), call_id=None, router=capture.router)
     (entry,) = capture.entries
     assert entry["event"] == "llm.response_invalid"
-    assert entry["log_level"] == "warning"
+    assert entry["level"] == "warning"
     return entry
 
 
@@ -130,7 +122,7 @@ def test_empty_text() -> None:
 def test_invalid_response_carries_the_call_id_of_its_call() -> None:
     capture = _capture()
 
-    log_invalid_response(_request(), "kein JSON", ValueError("x"), call_id="call-42")
+    log_invalid_response(_request(), "kein JSON", ValueError("x"), call_id="call-42", router=capture.router)
 
     (entry,) = capture.entries
     assert entry["call_id"] == "call-42"

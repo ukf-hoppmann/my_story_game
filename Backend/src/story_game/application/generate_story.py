@@ -75,7 +75,9 @@ class GenerateStory:
     ) -> OperationResult[StoryGenerationData, StoryTurnError]:
         self._diagnostics.trace(
             "generate_story.request",
-            player_input=request.player_input,
+            content=self._diagnostics.content(
+                "generate_story.request", player_input=request.player_input
+            ),
         )
         try:
             selection = self._prompt_resolver.resolve(request.configuration)
@@ -108,15 +110,25 @@ class GenerateStory:
 
         self._diagnostics.trace(
             "generate_story.call",
-            system_prompts=call.request.system_prompts,
-            configuration=call.request.configuration,
-            world_state=call.request.world_state,
-            story_state=call.request.story_state,
-            user_prompt=call.request.user_prompt,
+            content=self._diagnostics.content(
+                "generate_story.call",
+                system_prompts=call.request.system_prompts,
+                configuration=call.request.configuration,
+                world_state=call.request.world_state,
+                story_state=call.request.story_state,
+                user_prompt=call.request.user_prompt,
+            ),
+            system_prompt_count=len(call.request.system_prompts),
         )
         generated = self._generator.generate(call)
         if isinstance(generated, Failure):
             self._diagnostics.record(ModelCallFailed(task="story", error=generated.error))
             return Failure(story_model_failure(generated.error))
-        self._diagnostics.trace("generate_story.result", text=generated.data.text)
+        self._diagnostics.trace(
+            "generate_story.result",
+            content=self._diagnostics.content(
+                "generate_story.result", text=generated.data.text
+            ),
+            text_chars=len(generated.data.text),
+        )
         return Success(generated.data)

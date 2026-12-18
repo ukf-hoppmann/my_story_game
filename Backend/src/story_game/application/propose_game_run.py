@@ -94,7 +94,7 @@ class ProposeGameRun:
                 continuation_options=initialized.data.continuation_options,
             ),
         )
-        self._diagnostics.trace("propose_game_run.done", proposal_id=str(proposal_id))
+        self._diagnostics.trace("propose_game_run.done", proposal_id=proposal_id)
         return Success(
             GameRunProposal(
                 proposal_id=proposal_id,

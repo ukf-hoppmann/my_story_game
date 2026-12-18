@@ -83,7 +83,7 @@ class GenerateSceneImage:
             self._writer.fail(job.record.image_id, error.message, self._now())
         except SceneImageStoreError:
             self._diagnostics.trace(
-                "generate_scene_image.failure_not_recorded", image_id=str(job.record.image_id)
+                "generate_scene_image.failure_not_recorded", image_id=job.record.image_id
             )
 
 

@@ -12,11 +12,10 @@ keeping the drop visible for later prompt tuning without failing the call.
 
 from __future__ import annotations
 
-import structlog
-
 from story_game.application.diagnostics import ref_shape
+from story_game.utils.logging.router import LogRouter
 
-_logger = structlog.get_logger("story_game.openai_compatible")
+from .log_events import LinkQuantityDropped, emit_operational
 
 _QUANTITY_ALLOWED_KINDS = frozenset({"possesses", "contains"})
 
@@ -28,6 +27,7 @@ def normalize_link_quantity(
     target_ref: str,
     *,
     call_id: str | None,
+    router: LogRouter,
 ) -> int | None:
     """Return ``quantity`` unchanged, or drop it for a non-possession link.
 
@@ -39,13 +39,15 @@ def normalize_link_quantity(
 
     if quantity is None or kind in _QUANTITY_ALLOWED_KINDS:
         return quantity
-    _logger.warning(
-        "openai_compatible.link_quantity_dropped",
-        kind=kind,
-        call_id=call_id,
-        source_ref_shape=ref_shape(source_ref).value,
-        target_ref_shape=ref_shape(target_ref).value,
-        quantity=quantity,
+    emit_operational(
+        router,
+        LinkQuantityDropped(
+            kind=kind,
+            call_id=call_id,
+            source_ref_shape=ref_shape(source_ref).value,
+            target_ref_shape=ref_shape(target_ref).value,
+            quantity=quantity,
+        ),
     )
     return None
 

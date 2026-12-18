@@ -28,31 +28,16 @@ Prompt gehören nicht in diese Story.
 - Kurze Namen werden nicht gehasht (rückrechenbar); Hashes nur über lange
   Prompt-Abschnitte.
 
-## Aufbau (Baukasten)
+## Aufbau (Baukasten, umgesetzt mit `TASK-075`)
 
-- **Aufruf in der App:** einheitlich über den Port `DiagnosticsLog` mit drei
-  Kanälen: `record(event)` (Betrieb), `trace(event)` (Analyse, nur
-  typisierte Events mit IDs, Zählern, Codes, Längen, Hashes) und
-  `content(kind, **texte) -> content_id` (Inhalt). Events liefern ihren Namen,
-  ihre Stufe und ihre Felder selbst; es gibt keine zentrale
-  `isinstance`-Kette.
-- **Schreiber (Leaf):** eine parametrisierte Klasse `JsonlFileSink(pfad,
-  max_bytes, backups)` auf Basis von `RotatingFileHandler`, dazu
-  `StdoutSink`. Für jede Datei wird dieselbe Klasse mit anderen Parametern
-  instanziiert, kein eigener Schreiber je Datei.
-- **Verteiler (Composite):** ordnet jedem Kanal eine Liste von Schreibern zu;
-  ein Kanal ohne Schreiber wird verworfen. Davor setzt ein Anreicherer
-  Zeitstempel, Stufe und die Korrelationsfelder aus Kontextvariablen.
-- **Profil (Composition Builder im Logmodul):** `prod` = Betrieb → stdout +
-  Betriebsdatei; `debug` = zusätzlich Analyse → Analysedatei, Inhalt →
-  Inhaltsdatei. Das Profil hängt am Logmodus, nicht am Loglevel (TASK-024);
-  das Level filtert nur innerhalb eines Kanals.
-- **Infrastruktur:** Auch der OpenAI-kompatible Client, `response_fingerprint`
-  und `wire_link` melden über den Port (Konstruktor-Injektion), nicht mehr
-  direkt über structlog. Fremd-Logs (httpx, uvicorn) laufen über die
-  Standardbibliothek in den Betriebskanal; httpx ab WARNING.
-- Im Code gibt es keine `debug_enabled`-Abfragen mehr; was geschrieben wird,
-  entscheidet allein der zusammengesteckte Graph.
+- **Ort:** Der technische Logger liegt unter `Backend/src/story_game/utils/logging/` (Architekturregel 11, Scope `utils`), damit API, Infrastruktur und Composition Root ihn nutzen können, ohne die Schichtregeln zu brechen. Der Adapter des Application-Ports (`RouterDiagnosticsLog`) bleibt in der Infrastruktur.
+- **Aufruf in der App:** einheitlich über den Port `DiagnosticsLog` mit drei Kanälen: `record(event)` (Betrieb; `LogEvent` liefert Namen, Stufe und Felder selbst), `trace(step, **sichere_felder)` (Analyse; nur `int`, `float`, `bool`, `None`, `StableId`/`UUID`, `Enum`, `Ident`, `ContentRef` und Tupel/Listen davon; ein normaler `str` ist ein `TypeError`) und `content(kind, **texte) -> ContentRef` (Inhalt).
+- **Schreiber (Leaf):** `JsonlFileSink(pfad, max_bytes, backups)` auf Basis von `RotatingFileHandler`, dazu `StdoutSink` (JSON oder Konsole) und `MemorySink` für Tests. Für jede Datei wird dieselbe Klasse mit anderen Parametern instanziiert.
+- **Verteiler (Composite):** `LogRouter` ordnet jedem Kanal (`OPERATIONAL`, `ANALYSIS`, `CONTENT`) eine Liste von Schreibern zu, ergänzt `event`, `level`, `timestamp` und die Kontext-IDs (`log_context`), filtert nach Mindest-Level; ein Kanal ohne Schreiber wird verworfen.
+- **Profil (Composition Builder):** `build_log_router(settings)`: `prod` = Betrieb → stdout (JSON) + `story-game.log`; `debug` = Betrieb → stdout (Konsole) + Datei, Analyse → Analysedatei, Inhalt → Inhaltsdatei. Das Profil hängt am Logmodus, nicht am Level (TASK-024); im Modus `debug` gilt immer `DEBUG`.
+- **Infrastruktur:** Der OpenAI-kompatible Client, `response_fingerprint`, `wire_link` und die 15 Provider-Adapter bekommen denselben `LogRouter` per Konstruktor. Ihre Zeilen (`llm.call`, `llm.response_invalid`, `openai_compatible.link_quantity_dropped`) sind typisierte Events mit unveränderten Namen und Feldern. Roh-Request und -Antwort gehen mit `call_id` in den Inhaltskanal; die Analyse bekommt nur den Verweis per `content_id`. Fremd-Logs (uvicorn, httpx ab WARNING) laufen über die Standardbibliothek in den Betriebskanal.
+- structlog wird nicht mehr verwendet; im Code gibt es keine `debug_enabled`-Abfragen.
+- **Wächtertest:** `Backend/tests/api/test_log_channel_separation.py` prüft für Zug und Spielstart, dass Marker in Prosa, Eingabe und Figurennamen weder in Betriebs- noch in Analysedatei stehen, jede `content_id` der Analysedatei in der Inhaltsdatei vorkommt und `prod` keine Debug-Datei schreibt.
 
 ## Korrelation
 

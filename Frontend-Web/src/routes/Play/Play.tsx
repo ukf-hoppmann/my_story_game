@@ -204,8 +204,8 @@ export function Play() {
 
   // A failed input has no turn: replaying it only reopens or replaces it.
   const failedReplayButton =
-    openPrompt?.status === "failed" && openInput?.status === "failed"
-      ? replayButton(openInput.input_id, openInput.text, 0)
+    openPrompt?.status === "failed" && known?.status === "failed"
+      ? replayButton(known.input_id, known.text, 0)
       : null;
 
   // Grow the field with its content; the CSS max-height caps it and lets the

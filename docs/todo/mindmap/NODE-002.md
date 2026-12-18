@@ -10,3 +10,4 @@ Items:
 - my_story_game:TASK-034
 - my_story_game:TASK-036
 - my_story_game:TASK-037
+- NEW-persist-continuation-options

@@ -847,29 +847,6 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
     schreibt der Debug-Modus ein ausführliches, aber textfreies
     Analyse-Log plus eine getrennte Datei mit Prompts und Antworten.
 
-- `TASK-074` **Logzeilen einem Zug und Modellaufruf zuordnen, prod-Lecks schließen**
-  - Uid: b423daa4-a492-46bb-82b3-4c7be98ece35.
-  - Type: Task.
-  - Parent: `STORY-019`.
-  - Required for parent: Yes.
-  - Status: Awaiting confirmation.
-  - Created: 2026-12-18.
-  - Priority: Important.
-  - Dependencies: None.
-  - Goal: Alle Logzeilen eines Zugs tragen `run_id` und `input_id`, jeder
-    Modellaufruf eine `call_id`, der Startfluss eine `proposal_id`; das
-    prod-Log gibt keine vom Modell geschriebenen Ref-Werte mehr aus und
-    httpx-Statuszeilen verschwinden.
-  - Completion criteria: 1. Diagnose-Events überschreiben die
-    Kontext-`run_id` nicht mehr mit `null` (Test).
-    2. `llm.call` und `llm.response_invalid` tragen eine eindeutige
-    `call_id` (Test).
-    3. `proposal_item_dropped` nennt die Form der Ref, nicht ihren Wert
-    (Test).
-    4. httpx loggt nur noch ab WARNING.
-  - Summary: Logzeilen lassen sich einem Zug und einem Modellaufruf
-    zuordnen; Namen aus der Geschichte landen nicht mehr im normalen Log.
-
 - `TASK-075` **Debug-Log in Analyse- und Inhaltsdatei trennen**
   - Uid: 7b2737ac-7a18-4601-9656-5d747018cbd4.
   - Type: Task.

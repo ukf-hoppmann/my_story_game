@@ -2,8 +2,8 @@
 
 ## State
 
-- Goal/Status: Story und fünf Tasks angelegt, Spec steht; `TASK-074` umgesetzt (Branch `claude/task-074-log-zuordnung`), Rest offen (2026-12-18)
-- Next step: `TASK-074` ist umgesetzt und wartet auf die Bestätigung des Owners; danach `TASK-075` (2026-12-18)
+- Goal/Status: `TASK-074` abgeschlossen und auf `main`; `TASK-075` bis `TASK-078` offen (2026-12-18)
+- Next step: `TASK-075` (Baukasten und zwei Dateien) planen und nach Freigabe umsetzen (2026-12-18)
 - Open:
   - Profilwahl über den Logmodus statt über das Loglevel; Empfehlung, Bestätigung offen (2026-12-18)
 - Decided:
@@ -16,7 +16,7 @@
   - Modell-Refs (auch Namen) stehen weder im prod-Log noch in der Analysedatei, dort nur ihre Form; der Wert nur in der Inhaltsdatei (`TASK-075`) (2026-12-18)
 - References: Spec STORY-019_spec.md; `TASK-074`, `TASK-075`, `TASK-076`, `TASK-077`, `TASK-078`; verwandt `TASK-024`, `TASK-042`
 
-State confirmed after entry 2026-12-18 — Ref-Werte im prod-Log (118c27d06aaa)
+State confirmed after entry 2026-12-18 — TASK-074 abgeschlossen (a1921ab10151)
 
 ## 2026-12-18 — Log-Analyse und Logging-Konzept
 
@@ -82,3 +82,17 @@ State confirmed after entry 2026-12-18 — Ref-Werte im prod-Log (118c27d06aaa)
 
 - Im prod-Log und in der Analysedatei steht von einer Modell-Ref nur ihre Form; der Wert nur in der Inhaltsdatei (`TASK-075`).
 - `link_quantity_dropped` loggt `source_ref_shape`/`target_ref_shape` und die `call_id` des Modellaufrufs (umgesetzt in `TASK-074`).
+
+## 2026-12-18 — TASK-074 abgeschlossen
+
+### Discussed
+
+- `TASK-074` ist auf `main` (Merge `9d02c66`), inklusive `link_quantity_dropped` nur mit Ref-Form und `call_id`.
+
+### Decided
+
+- Owner bestätigt `TASK-074` als abgeschlossen; Eintrag ins Archiv verschoben.
+
+### Open
+
+- Keine neuen Punkte.

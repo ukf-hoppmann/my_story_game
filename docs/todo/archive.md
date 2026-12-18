@@ -1761,3 +1761,30 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
   - Summary: Die Fortsetzungsvorschläge sollen ein Neuladen der Seite
     überleben, statt zu verschwinden.
   - Resolution: Bestätigt vom Projekt-Owner am 2026-12-18.
+
+- `TASK-074` **Logzeilen einem Zug und Modellaufruf zuordnen, prod-Lecks schließen**
+  - Uid: b423daa4-a492-46bb-82b3-4c7be98ece35.
+  - Type: Task.
+  - Parent: `STORY-019`.
+  - Required for parent: Yes.
+  - Status: Completed.
+  - Created: 2026-12-18.
+  - Priority: Important.
+  - Dependencies: None.
+  - Goal: Alle Logzeilen eines Zugs tragen `run_id` und `input_id`, jeder
+    Modellaufruf eine `call_id`, der Startfluss eine `proposal_id`; das
+    prod-Log gibt keine vom Modell geschriebenen Ref-Werte mehr aus und
+    httpx-Statuszeilen verschwinden.
+  - Completion criteria: 1. Diagnose-Events überschreiben die
+    Kontext-`run_id` nicht mehr mit `null` (Test).
+    2. `llm.call` und `llm.response_invalid` tragen eine eindeutige
+    `call_id` (Test).
+    3. `proposal_item_dropped` nennt die Form der Ref, nicht ihren Wert
+    (Test).
+    4. httpx loggt nur noch ab WARNING.
+  - Summary: Logzeilen lassen sich einem Zug und einem Modellaufruf
+    zuordnen; Namen aus der Geschichte landen nicht mehr im normalen Log.
+  - Resolution: Bestätigt vom Projekt-Owner am 2026-12-18. Statt einer
+    `proposal_id` ordnet eine `request_id` je HTTP-Anfrage die Zeilen des
+    Spielstarts zu (Plan); `link_quantity_dropped` loggt ebenfalls nur die
+    Ref-Form und die `call_id`.

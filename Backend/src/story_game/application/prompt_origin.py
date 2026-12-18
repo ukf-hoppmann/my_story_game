@@ -22,8 +22,13 @@ def trace_prompt_origin(
     prompt_ids: Iterable[str],
     directive_ids: Iterable[str],
     sections: dict[str, str],
+    flags: dict[str, bool] | None = None,
 ) -> None:
-    """Trace the origin of a prompt; ``sections`` maps a section name to its text."""
+    """Trace the origin of a prompt.
+
+    ``sections`` maps a section name to its text (only the length is traced);
+    ``flags`` are call options such as ``with_evidence``.
+    """
 
     lengths = {f"{name}_chars": len(text) for name, text in sections.items()}
     diagnostics.trace(
@@ -34,6 +39,7 @@ def trace_prompt_origin(
         prompt_ids=tuple(ident_or_hash(item) for item in prompt_ids),
         directive_ids=tuple(ident_or_hash(item) for item in directive_ids),
         **lengths,
+        **(flags or {}),
     )
 
 

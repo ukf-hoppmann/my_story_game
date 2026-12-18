@@ -194,3 +194,20 @@ State confirmed after entry 2026-12-18 — TASK-077 abgeschlossen (d34fe41e17bb)
 ### Open
 
 - Ob die Initial-Extraktion bei Domänen-Ablehnung ebenfalls Code und Item loggen soll.
+
+## 2026-12-18 — TASK-076 umgesetzt (Branch, nicht gemergt)
+
+### Discussed
+
+- Umgesetzt nach Plan in Abschnitten auf `claude/task-076-analysis-log`: Client-Zeilen `llm.request_shape`/`llm.response_shape`; `prompt_origin` in den fünf modellgestützten Aufrufen; Struktur der Weltprojektion (`TurnExtractionProjection` liefert `entity_shapes`, `link_shapes`, `truncated`); `proposal_item`/`proposal_summary` je Item; abgeleitete Prüfungen (Namenstreffer, Namensdublette, Beleg in der Erzählung, erwähnte Handles); Wächtertest um Marker in Namen, Aliasen und Belegen und den Fall „lotta“ erweitert.
+- Die Extraktion schlägt keine Rolle vor und `CreateEntity` legt neue Entitäten ohne Akteursprofil an: bei neuen Entitäten stehen `role=null` und `actor=false`. Das passt zu den Ablehnungen „Nur Akteure können Gegenstände besitzen“ und ist ein möglicher Ansatz für Prompt und Schema.
+
+### Decided
+
+- Abweichung vom Plan: Die Belegprüfung läuft als eigene Zeile `evidence_check` in der Extraktion (dort liegt die Erzählung vor), nicht als Feld von `proposal_item`.
+- Die Namen zusätzlicher Schlüssel einer Modellantwort stehen nicht in der Analyse, nur ihre Anzahl (`keys_extra_count`), weil sie Modelltext sind.
+- `with_evidence` steht zusätzlich in `prompt_origin` der Extraktion.
+
+### Open
+
+- Kein Lauf gegen echte Modelle; Bestätigung und Merge durch den Owner. `TASK-078` baut darauf auf.

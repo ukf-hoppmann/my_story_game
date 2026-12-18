@@ -132,6 +132,7 @@ def test_turn_extraction_traces_its_origin() -> None:
     assert origin["narration_chars"] == len(extract_support.NARRATION)
     assert origin["world_chars"] > 0
     assert len(origin["prompt_ids"]) == 2  # task + option
+    assert origin["with_evidence"] is True
 
 
 class _Summarizer:

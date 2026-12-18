@@ -141,6 +141,7 @@ class ExtractStoryTurnChanges:
                 "world": call.request.world_state,
                 "narration": call.request.narration,
             },
+            flags={"with_evidence": request.with_evidence},
         )
         extracted = self._extractor.extract(call)
         if isinstance(extracted, Failure):

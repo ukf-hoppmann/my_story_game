@@ -111,6 +111,42 @@ Zeilen eines einzelnen Zugs findet man über `run_id`/`input_id` (z. B. mit
 `grep <input_id> Backend/logs/story-game.log`), die Zeilen eines einzelnen
 Modellaufrufs über `call_id`.
 
+## Analysezeilen (nur Modus `debug`)
+
+Diese Zeilen stehen in `logs/story-game.debug.jsonl`. Sie tragen nur IDs,
+Zähler, Längen, Enums, Handles (`e3`, `l5`, `f13`) und kurze Hashes, **nie**
+Prompt-, Story- oder Modelltext, keine Namen und keine Referenzwerte. Hashes
+sind die ersten 12 Hex-Zeichen des SHA-256 und stehen nur für ganze Nachrichten
+bzw. das Schema, nie für Namen. Die Token-Schätzung ist Zeichen / 4, aufgerundet.
+
+| Zeile | Quelle | Felder |
+|---|---|---|
+| `llm.request_shape` | Client, je Aufruf | `call_id`, `model`, `temperature`, `max_tokens`, `schema_name`, `schema_hash`, `messages` (je Nachricht `role`, `chars`, `tokens_estimate`, `hash`) |
+| `llm.response_shape` | Client, nur bei erfolgreichem Aufruf | `call_id`; strukturiert: `keys_present`, `keys_missing`, `keys_extra_count`, `field_sizes` (Anzahl Einträge bzw. Länge je Schemafeld; Namen zusätzlicher Schlüssel stehen nicht drin) oder `json_error`/`json_error_pos`; Text: `chars` |
+| `prompt_origin` | Application, je Modellaufruf (`task`: `generate_story`, `story_initialization`, `initial_world_extraction`, `extract_story_turn_changes`, `summarize_story`) | `package_id`, `package_version`, `prompt_ids` (Aufgabe, bei der Extraktion zusätzlich Option), `directive_ids` (passt eine ID nicht auf `Ident`, steht `h-<hash>`), `with_evidence` (nur Extraktion), `<abschnitt>_chars` (`system`, `configuration`, `world`, `story`, `narration`, `turns`, `input`, je nach Aufruf) |
+| `turn_projection` | Zug-Extraktion | `entity_count`, `link_count`, `fact_count`, `truncated`, `entities` (je Handle: Entitätstyp, Rolle, Akteur-Kennzeichen), `links` (je Handle: Quell-Handle, Art, Ziel-Handle; `null`, wenn ein Ende nicht im Kontext liegt) |
+| `narration_mentions` | Zug-Extraktion | `narration_chars`, `handles` (Handles, deren Label oder Alias die Erzählung namentlich nennt) |
+| `evidence_check` | Zug-Extraktion, je Item | `area`, `index`, `has_evidence`, `in_narration` (Beleg steht wörtlich in der Erzählung; `null` ohne Beleg) |
+| `proposal_item` | Freigabe, je Item | `area`, `index`, Felder je Bereich (unten) |
+| `proposal_summary` | Freigabe | `total` und die Anzahl je Bereich |
+
+Vergleiche: Namen ohne Groß-/Kleinschreibung und ohne Randleerzeichen; Belege
+und Namensnennungen in der Erzählung mit vereinheitlichten Leerzeichen und ohne
+Groß-/Kleinschreibung.
+
+Felder von `proposal_item` je Bereich:
+
+| Bereich | Felder |
+|---|---|
+| `new_entities` | `kind`, `role` (immer `null`: die Extraktion schlägt keine Rolle vor), `actor` (immer `false`), `alias_count`, `local_ref_shape`, `same_name_count`, `same_name_as` (Handle der bestehenden Entität mit gleichem Namen, sonst `null`), `same_name_outside_context` |
+| `entity_updates` | `changed_fields` (`description`, `conditions`, `aliases`), Referenzfelder mit Präfix `handle` |
+| `added_links` | `kind`, `quantity`, `description_chars`, Referenzfelder mit Präfix `source` und `target` |
+| `removed_links`, `removed_facts` | `handle_ref_shape`, `handle_resolved` |
+| `added_facts` | `statement_chars`, Referenzfelder mit Präfix `subject` (nur mit Subjekt) |
+| `scene` | Referenzfelder mit Präfix `scene` |
+
+Referenzfelder (`<p>` = Präfix): `<p>_ref_shape` (`handle`, `local`, `name_like`, `other`), `<p>_resolved`, `<p>_kind`, `<p>_actor`, `<p>_new` (neu im Vorschlag) und, falls die Referenz nicht aufgelöst wurde, die Namensprüfung gegen die ganze Welt: `<p>_match_count`, `<p>_name_match` (Handle bei genau einem Treffer im Kontext), `<p>_matched_outside_context` (mindestens ein Treffer liegt nicht im Kontext).
+
 ## Diagnoseereignisse zu Änderungsvorschlägen
 
 Diese Ereignisse stehen auch im Profil `prod`. Sie enthalten **keine** vom

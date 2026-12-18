@@ -25,8 +25,8 @@ Prompt gehören nicht in diese Story.
 - Konfiguration in `Backend/configs/app.toml` `[logging]`: Pfade und Rotation
   je Datei (Inhalt größer, z. B. 50 MiB × 5). Umgebungsvariablen dürfen wie
   heute überschreiben.
-- Kurze Namen werden nicht gehasht (rückrechenbar); Hashes nur über lange
-  Prompt-Abschnitte.
+- Kurze Namen werden nicht gehasht (rückrechenbar); Hashes nur über ganze
+  Nachrichten bzw. Abschnitte, nie über Namen.
 
 ## Aufbau (Baukasten, umgesetzt mit `TASK-075`)
 
@@ -52,40 +52,54 @@ Prompt gehören nicht in diese Story.
   überschreiben.
 - httpx-Logger nur ab WARNING (heute dominieren `HTTP Request: …`-Zeilen).
 
-## Felder der Analysedatei
+## Felder der Analysedatei (umgesetzt mit `TASK-076`, Zugablauf folgt mit `TASK-078`)
 
-**Prompt (je Modellaufruf):** Task, Prompt-Paket-ID und -Version,
-Direktiven-IDs, Schemaname und Schema-Hash, Modell, `temperature`,
-`max_tokens`, `with_evidence`; je Abschnitt (System, Welt, Story, Eingabe)
-Zeichenzahl, Token-Schätzung und Hash. Weltprojektion als Struktur: Handles
-mit Entitätstyp, Rolle, Akteur-Kennzeichen; Links als Tripel
-`(Quelle-Handle, Art, Ziel-Handle)`; Anzahl Fakten; `truncated`.
+Alle Zeilen laufen über `trace()` bzw. in der Infrastruktur über den
+Analysekanal des `LogRouter`; Felder und Beispiele stehen in
+`docs/techdocs/operations/logging.md` („Analysezeilen“).
 
-**Antwort:** `finish_reason`, Token-Zahlen, Reasoning- und Inhaltslänge,
-`think`-Tags (wie `llm.call`), zusätzlich der Struktur-Fingerabdruck
-(`response_fingerprint`) auch bei Erfolg: Schlüssel, Anzahl Einträge je Feld.
+**Prompt (je Modellaufruf):**
+- `llm.request_shape` (Client): `call_id`, Modell, `temperature`, `max_tokens`,
+  Schemaname und -Hash, je Nachricht Rolle, Zeichen, Token-Schätzung
+  (Zeichen / 4, aufgerundet) und Hash (12 Hex-Zeichen SHA-256).
+- `prompt_origin` (Application): Paket-ID und -Version, Aufgaben- und
+  Direktiven-IDs (nicht passende IDs als Hash), Länge je Abschnitt (System,
+  Konfiguration, Welt, Story, Erzählung, Eingabe – je nach Aufruf).
+- `turn_projection` (Zug-Extraktion): Handles mit Entitätstyp, Rolle,
+  Akteur-Kennzeichen; Links als Tripel `(Handle, Quelle-Handle, Art,
+  Ziel-Handle)`; Anzahl Fakten; `truncated`.
 
-**Vorschlag (je Item):** Bereich (`new_entities`, `entity_updates`,
-`added_links`, `removed_links`, `added_facts`, `removed_facts`, `scene`),
-Index, Art; je Ref: Form (`handle` wie `e3`/`f13`, `local` wie `ne1`,
-`name_like`, `other`), aufgelöst ja/nein, Entitätstyp, Akteur-Kennzeichen,
-neu/bestehend. Neue Entitäten: lokale Ref, Typ, Rolle, Anzahl Aliase.
-Updates: Namen der geänderten Felder. Links: `quantity`, Beschreibung
-vorhanden/Länge. Fakten: Subjekt-Ref, Länge der Aussage.
+**Antwort:** `llm.call` und `llm.response_invalid` wie bisher; zusätzlich
+`llm.response_shape` bei Erfolg: bei strukturierter Antwort Schlüssel und Anzahl
+Einträge je Feld (Namen zusätzlicher Schlüssel stehen nicht drin, nur ihre
+Anzahl), bei Text die Länge.
 
-**Abgeleitete Prüfungen (Application, Freigabe):**
-- unbekannte Ref passt auf Name oder Alias einer bekannten Entität → deren
-  Handle (sonst `none`, bei Mehrdeutigkeit Anzahl);
-- neue Entität hat denselben Namen wie eine bestehende → deren Handle;
-- Belegzitat steht wörtlich in der Narration → ja/nein;
-- in der Narration namentlich erwähnte Handles; Länge der Narration.
+**Vorschlag:** `proposal_item` je Item und `proposal_summary` (Anzahl je
+Bereich). Je Referenz: Form (`handle`, `local`, `name_like`, `other`), aufgelöst
+ja/nein, Entitätstyp, Akteur-Kennzeichen, neu/bestehend. Neue Entitäten: Typ,
+Anzahl Aliase (Rolle immer `null`, weil die Extraktion keine Rolle vorschlägt
+und `CreateEntity` ohne Akteursprofil angelegt wird). Updates: Namen der
+geänderten Felder. Links: `quantity`, Länge der Beschreibung. Fakten: Subjekt-Ref,
+Länge der Aussage.
+
+**Abgeleitete Prüfungen (Application):**
+- unbekannte Ref passt auf Name oder Alias einer Entität der Welt → Handle,
+  falls im Kontext; sonst `matched_outside_context`; Anzahl der Treffer;
+- neue Entität hat denselben Namen wie eine bestehende → deren Handle bzw.
+  `same_name_outside_context`;
+- Belegzitat steht wörtlich in der Narration (`evidence_check`);
+- in der Narration namentlich erwähnte Handles und Länge der Narration
+  (`narration_mentions`).
+
+Vergleiche: Namen ohne Groß-/Kleinschreibung und ohne Randleerzeichen; Belege und
+Namensnennungen mit vereinheitlichten Leerzeichen und ohne Groß-/Kleinschreibung.
 
 **Ablehnung:** stabiler Code der verletzten Invariante, verursachendes Item
 (Bereich, Index), Art, Typen von Quelle und Ziel, neu/bestehend, Anzahl
-mitverworfener Items.
+mitverworfener Items (umgesetzt mit `TASK-077`, im Betriebskanal).
 
-**Zugablauf:** je Schritt (Kontextauswahl, Erzählung, Extraktion, Freigabe,
-Zusammenfassung, Commit) eine Zeile mit Dauer und Ergebnis;
+**Zugablauf (`TASK-078`):** je Schritt (Kontextauswahl, Erzählung, Extraktion,
+Freigabe, Zusammenfassung, Commit) eine Zeile mit Dauer und Ergebnis;
 Weltkennzahlen (Entitäten je Typ, Links je Art, Fakten).
 
 ## Domänen-Codes

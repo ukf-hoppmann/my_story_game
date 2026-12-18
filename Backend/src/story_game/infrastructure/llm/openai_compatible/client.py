@@ -25,6 +25,7 @@ from story_game.utils.logging.router import LogRouter
 from .errors import TransportError, TransportErrorKind
 from .log_events import LlmCall, emit_operational
 from .models import ChatRequest, ChatResponse
+from .reasoning_shape import trace_reasoning_shape
 from .request_shape import trace_request_shape, trace_response_shape
 
 _PROVIDER_ERROR_LIMIT = 500
@@ -240,6 +241,8 @@ class OpenAiCompatibleClient:
             raise failure from error
 
         metrics = _response_metrics(document)
+        # Before parsing: a call cut off at the limit still shows how it thought.
+        trace_reasoning_shape(self._router, request, document, call_id=call_id)
         try:
             parsed = _parse_response(document, call_id)
         except TransportError as failure:

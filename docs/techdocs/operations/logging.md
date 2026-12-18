@@ -105,7 +105,16 @@ Reasoning). Start im Repository-Root:
 ```bash
 python -m tools.llm_log_report                      # Backend/logs/story-game.log
 python -m tools.llm_log_report pfad/zur/story-game.log
+python -m tools.llm_log_report --analysis pfad/zur/story-game.debug.jsonl
 ```
+
+Zusätzlich liest das Skript die Analysedatei (Option `--analysis`, Standard
+`Backend/logs/story-game.debug.jsonl`, rotierte Dateien wie beim Betriebslog)
+und fasst `llm.reasoning_shape` je `schema_name` zusammen: Anzahl Zeilen,
+Mittelwerte von `chars`, `repeated_share`, `repeated_shingle_share`,
+`revision_markers` und `json_drafts`, die fünf häufigsten Schema-Schlüssel und
+den Verlauf von Wiederholungsanteil und Handles über die vier Viertel. Fehlt
+die Analysedatei (Modus `prod`), entfällt dieser Teil.
 
 Zeilen eines einzelnen Zugs findet man über `run_id`/`input_id` (z. B. mit
 `grep <input_id> Backend/logs/story-game.log`), die Zeilen eines einzelnen
@@ -148,6 +157,7 @@ bzw. das Schema, nie für Namen. Die Token-Schätzung ist Zeichen / 4, aufgerund
 |---|---|---|
 | `llm.request_shape` | Client, je Aufruf | `call_id`, `model`, `temperature`, `max_tokens`, `schema_name`, `schema_hash`, `messages` (je Nachricht `role`, `chars`, `tokens_estimate`, `hash`) |
 | `llm.response_shape` | Client, nur bei erfolgreichem Aufruf | `call_id`; strukturiert: `keys_present`, `keys_missing`, `keys_extra_count`, `field_sizes` (Anzahl Einträge bzw. Länge je Schemafeld; Namen zusätzlicher Schlüssel stehen nicht drin) oder `json_error`/`json_error_pos`; Text: `chars` |
+| `llm.reasoning_shape` | Client, je Antwort mit Denktext (`reasoning_content`, sonst `reasoning`), auch bei `finish_reason: length`; ohne Denktext keine Zeile | `call_id`, `schema_name`, `finish_reason`, `chars`, `tokens` (`reasoning_tokens`), `paragraphs`, `sentences`, `repeated_sentences`, `repeated_share`, `max_sentence_repeats`, `repeated_shingle_share` (wiederholte 8-Wort-Folgen), `quarters` (je Viertel `repeated_share`, `handles`), `schema_keys` (Vorkommen je Schemaschlüssel, nur > 0), `handles` (`e`, `l`, `f`, `total`, `distinct`), `revision_markers` (`total`, `by_word`; feste Wörter wie `wait`, `but`, `warte`, `aber`), `json_drafts` (Entwürfe der Antwort im Denken). Wiederholungen werden nur über Hashes erkannt, die nicht geloggt werden; kein Wort des Denktexts steht in der Zeile |
 | `prompt_origin` | Application, je Modellaufruf (`task`: `generate_story`, `story_initialization`, `initial_world_extraction`, `extract_story_turn_changes`, `summarize_story`) | `package_id`, `package_version`, `prompt_ids` (Aufgabe, bei der Extraktion zusätzlich Option), `directive_ids` (passt eine ID nicht auf `Ident`, steht `h-<hash>`), `with_evidence` (nur Extraktion), `<abschnitt>_chars` (`system`, `configuration`, `world`, `story`, `narration`, `turns`, `input`, je nach Aufruf) |
 | `turn_projection` | Zug-Extraktion | `entity_count`, `link_count`, `fact_count`, `truncated`, `entities` (je Handle: Entitätstyp, Rolle, Akteur-Kennzeichen), `links` (je Handle: Quell-Handle, Art, Ziel-Handle; `null`, wenn ein Ende nicht im Kontext liegt) |
 | `narration_mentions` | Zug-Extraktion | `narration_chars`, `handles` (Handles, deren Label oder Alias die Erzählung namentlich nennt) |

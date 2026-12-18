@@ -44,7 +44,7 @@ def _capture() -> LogCapture:
 
 def _log(text: str, error: Exception | None = None, *, structured: bool = True) -> dict:
     capture = _capture()
-    log_invalid_response(_request(structured=structured), text, error or ValueError("x"))
+    log_invalid_response(_request(structured=structured), text, error or ValueError("x"), call_id=None)
     (entry,) = capture.entries
     assert entry["event"] == "llm.response_invalid"
     assert entry["log_level"] == "warning"
@@ -125,3 +125,12 @@ def test_empty_text() -> None:
 
     assert entry["first_char"] == "none"
     assert entry["last_char"] == "none"
+
+
+def test_invalid_response_carries_the_call_id_of_its_call() -> None:
+    capture = _capture()
+
+    log_invalid_response(_request(), "kein JSON", ValueError("x"), call_id="call-42")
+
+    (entry,) = capture.entries
+    assert entry["call_id"] == "call-42"

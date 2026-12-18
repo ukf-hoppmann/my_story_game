@@ -25,10 +25,13 @@ _NAMES_LIMIT = 10
 _ERRORS_LIMIT = 20
 
 
-def log_invalid_response(request: ChatRequest, text: str, error: Exception) -> None:
+def log_invalid_response(
+    request: ChatRequest, text: str, error: Exception, *, call_id: str | None
+) -> None:
     """Log event ``llm.response_invalid`` for an answer the adapter rejected."""
 
     fields: dict[str, Any] = {
+        "call_id": call_id,
         "call_type": (
             request.response_format.name if request.response_format is not None else "unstructured"
         ),

@@ -138,3 +138,38 @@ def test_invalid_answer_logs_a_fingerprint_without_any_model_text() -> None:
     assert entry["call_type"] == "story_generation"
     assert entry["validation_errors"] == [{"path": "continuation_options", "type": "list_type"}]
     assert "Geheimtext" not in repr(entry)
+
+
+def test_call_and_response_invalid_of_one_call_share_the_call_id() -> None:
+    import logging
+
+    import httpx
+    import structlog
+    from structlog.testing import LogCapture
+
+    from story_game.infrastructure.llm.openai_compatible.client import (
+        OpenAiCompatibleClient,
+        OpenAiCompatibleSettings,
+    )
+
+    capture = LogCapture()
+    structlog.configure(
+        processors=[capture],
+        wrapper_class=structlog.make_filtering_bound_logger(logging.DEBUG),
+    )
+    body = {"choices": [{"message": {"content": "kein JSON"}, "finish_reason": "stop"}]}
+    http_client = httpx.Client(
+        transport=httpx.MockTransport(lambda incoming: httpx.Response(200, json=body)),
+        base_url="http://provider.test/v1/",
+    )
+    client = OpenAiCompatibleClient(
+        OpenAiCompatibleSettings("http://provider.test/v1"), http_client=http_client
+    )
+
+    result = LmStudioStoryGenerationAdapter(client).generate(story_call())
+
+    assert isinstance(result, Failure)
+    (call,) = [e for e in capture.entries if e["event"] == "llm.call"]
+    (invalid,) = [e for e in capture.entries if e["event"] == "llm.response_invalid"]
+    assert call["call_id"] and call["call_id"] == invalid["call_id"]
+    http_client.close()

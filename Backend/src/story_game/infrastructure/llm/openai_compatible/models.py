@@ -45,6 +45,7 @@ class ChatRequest:
 class ChatResponse:
     text: str
     finish_reason: str | None
+    call_id: str | None = None
 
 
 __all__ = ["ChatMessage", "ChatRequest", "ChatResponse", "JsonSchema"]

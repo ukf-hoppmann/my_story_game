@@ -45,7 +45,7 @@ class GroqStorySummaryAdapter(StorySummaryPort):
         try:
             return Success(parse_response(response))
         except ValueError as error:
-            log_invalid_response(request, response.text, error)
+            log_invalid_response(request, response.text, error, call_id=response.call_id)
             return Failure(
                 LLMError(
                     LLMErrorKind.INVALID_RESPONSE,

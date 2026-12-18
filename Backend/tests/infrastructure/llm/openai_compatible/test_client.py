@@ -457,3 +457,28 @@ def test_timeout_logs_a_failed_call_without_status() -> None:
     assert entry["error_kind"] == "timeout"
     assert entry["result"] == "error"
     http_client.close()
+
+
+def test_every_call_gets_its_own_call_id_in_log_and_response() -> None:
+    capture = _capture()
+    client, http_client = _client_for(_handler)
+
+    first = client.complete(request())
+    second = client.complete(request())
+
+    ids = [entry["call_id"] for entry in _calls(capture)]
+    assert ids == [first.call_id, second.call_id]
+    assert first.call_id and first.call_id != second.call_id
+    http_client.close()
+
+
+def test_call_id_is_logged_on_error_paths_too() -> None:
+    capture = _capture()
+    client, http_client = _client_for(lambda incoming: httpx.Response(429))
+
+    with pytest.raises(TransportError):
+        client.complete(request())
+
+    (entry,) = _calls(capture)
+    assert entry["call_id"]
+    http_client.close()

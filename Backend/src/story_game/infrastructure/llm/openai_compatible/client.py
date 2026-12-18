@@ -10,6 +10,7 @@ such as "Groq requires an api_token") and construct this one client with it.
 from __future__ import annotations
 
 import time
+import uuid
 from collections.abc import Callable
 from dataclasses import dataclass, field
 from typing import Any
@@ -84,6 +85,9 @@ class OpenAiCompatibleClient:
             self._http_client.close()
 
     def complete(self, request: ChatRequest) -> ChatResponse:
+        # Eine ID je Modellaufruf: verbindet llm.call, llm.response_invalid und
+        # die Debug-Zeilen dieses Aufrufs.
+        call_id = uuid.uuid4().hex
         try:
             settings = self._resolve_settings()
         except ValueError as error:
@@ -128,7 +132,7 @@ class OpenAiCompatibleClient:
             headers["Authorization"] = f"Bearer {settings.api_token}"
 
         if self._debug_enabled:
-            _logger.debug("openai_compatible.request", payload=payload)
+            _logger.debug("openai_compatible.request", call_id=call_id, payload=payload)
 
         call_type = (
             request.response_format.name if request.response_format is not None else "unstructured"
@@ -141,6 +145,7 @@ class OpenAiCompatibleClient:
             log = _logger.info if error is None else _logger.warning
             log(
                 "llm.call",
+                call_id=call_id,
                 call_type=call_type,
                 model=request.model,
                 duration_ms=round((time.perf_counter() - started) * 1000),
@@ -153,7 +158,7 @@ class OpenAiCompatibleClient:
             response = self._http_client.post("chat/completions", json=payload, headers=headers)
         except httpx.TimeoutException as error:
             if self._debug_enabled:
-                _logger.debug("openai_compatible.transport_error", kind="timeout")
+                _logger.debug("openai_compatible.transport_error", call_id=call_id, kind="timeout")
             failure = TransportError(
                 TransportErrorKind.TIMEOUT,
                 "Die Verbindung zum Provider hat das Zeitlimit überschritten.",
@@ -164,7 +169,9 @@ class OpenAiCompatibleClient:
             raise failure from error
         except httpx.HTTPError as error:
             if self._debug_enabled:
-                _logger.debug("openai_compatible.transport_error", kind="unavailable")
+                _logger.debug(
+                    "openai_compatible.transport_error", call_id=call_id, kind="unavailable"
+                )
             failure = TransportError(
                 TransportErrorKind.UNAVAILABLE,
                 "Der Provider ist nicht erreichbar.",
@@ -176,6 +183,7 @@ class OpenAiCompatibleClient:
         if self._debug_enabled:
             _logger.debug(
                 "openai_compatible.raw_response",
+                call_id=call_id,
                 status_code=response.status_code,
                 body=response.text,
             )
@@ -201,7 +209,7 @@ class OpenAiCompatibleClient:
 
         metrics = _response_metrics(document)
         try:
-            parsed = _parse_response(document)
+            parsed = _parse_response(document, call_id)
         except TransportError as failure:
             log_call(failure, http_status=response.status_code, **metrics)
             raise
@@ -294,7 +302,7 @@ def _response_metrics(document: object) -> dict[str, Any]:
     }
 
 
-def _parse_response(document: object) -> ChatResponse:
+def _parse_response(document: object, call_id: str) -> ChatResponse:
     if not isinstance(document, dict):
         raise TransportError(
             TransportErrorKind.INVALID_RESPONSE,
@@ -325,7 +333,7 @@ def _parse_response(document: object) -> ChatResponse:
             TransportErrorKind.INVALID_RESPONSE,
             "Der Provider hat eine leere Antwort geliefert.",
         )
-    return ChatResponse(text=text, finish_reason=finish_reason)
+    return ChatResponse(text=text, finish_reason=finish_reason, call_id=call_id)
 
 
 __all__ = ["OpenAiCompatibleClient", "OpenAiCompatibleSettings"]

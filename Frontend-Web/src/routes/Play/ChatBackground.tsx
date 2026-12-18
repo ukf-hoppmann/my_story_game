@@ -4,8 +4,7 @@ import { useSceneImages, versionsInEffectAt } from "./sceneImages";
 import { useImageObjectUrl } from "./useImageObjectUrl";
 import "./ChatBackground.css";
 
-/** The slider value at which the chat looks as it always did: nothing of the
- *  background shines through. */
+/** The slider value at which the boxes are solid; lower values fade them out. */
 export const DEFAULT_CHAT_OPACITY = 100;
 
 /** The scene picture in effect at `turn` (the newest one without a turn), laid
@@ -21,8 +20,8 @@ export function ChatBackgroundLayer({ runId, turn }: { runId: string; turn?: num
 }
 
 /** The chat header's background switch and, while it is on, the slider for
- *  how much of the chat (bubbles, text, panel) stays visible: 0 hides it, 100
- *  is the usual chat. Renders nothing while the run has no ready picture. */
+ *  how much of the bubbles (box and text) stays visible: 0 hides them, 100
+ *  is solid. Renders nothing while the run has no ready picture. */
 export function ChatBackgroundControls({
   runId,
   active,

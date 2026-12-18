@@ -90,9 +90,10 @@ wechselt per Doppelklick zwischen Einpassen und 2,5× und setzt es mit `0`
 zurück.
 
 In der Chat-Ansicht legt das Bild-Icon in der Kopfzeile das jeweils passende
-Bild (wie in der Fließtext-Ansicht beim Scrollen) hinter den Chat. Der Schieber
-daneben regelt die Deckkraft von Chat-Fläche, Blasen und Text: ganz links ist
-der Chat ausgeblendet, ganz rechts (Standard) sieht er aus wie ohne Hintergrund.
+Bild (wie in der Fließtext-Ansicht beim Scrollen) hinter den Chat. Das Bild
+füllt die Chat-Fläche und ist sofort sichtbar, die Blasen liegen deckend davor.
+Der Schieber daneben blendet die Blasen samt Text aus: ganz rechts (Standard)
+sind sie deckend, nach links werden sie transparenter, ganz links sind sie weg.
 Der Zustand wird nicht gespeichert und ist nach dem Neuladen zurückgesetzt.
 
 ## Was in den Bildprompt fließt

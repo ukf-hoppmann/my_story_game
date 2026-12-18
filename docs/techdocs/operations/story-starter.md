@@ -22,6 +22,7 @@ Der Aufruf ohne Subcommand bleibt aus Kompatibilitätsgründen ein Alias für
 ./story-starter check
 ./story-starter clean
 ./story-starter content-log
+./story-starter bench list
 ```
 
 `start` startet alle Services ohne Image-Neubau. `upgrade` baut das Backend-
@@ -112,3 +113,29 @@ Neben der Inhaltsdatei liest die Ansicht optional `story-game.log` und
 `story-game.debug.jsonl` (Status, Fehler, Hinweise je Versuch); `--log-file` und
 `--analysis-file` wählen andere Dateien. Fehlen sie, entfällt nur diese
 Information.
+
+## Extraktions-Vergleichstool (`bench`)
+
+`bench` startet [`tools/extraction_bench`](../../tools/extraction-bench.md) ohne
+venv-Aktivierung (auch in fish) und ohne DSN-/URL-Eingabe. Alle weiteren
+Argumente gehen unverändert an das Tool; `./story-starter bench --help` zeigt
+dessen Hilfe. Der Befehl braucht kein Docker-Compose, aber die Umgebung
+(`./story-starter start`) muss für `run` laufen:
+
+```bash
+./story-starter bench list
+./story-starter bench run --last 1 --variants V0,V1 --repeat 1
+./story-starter bench report --format markdown -o bench-report.md
+```
+
+- Gestartet wird `.venv/bin/python -m tools.extraction_bench` (Windows:
+  `.venv/Scripts/python.exe`) im Repository-Root; der Exit-Code wird
+  durchgereicht. Fehlt `.venv`, nennt die Fehlermeldung die Einrichtung
+  (`python3 -m venv .venv` und `.venv/bin/pip install -e Backend`).
+- `STORY_GAME_POSTGRES_DSN` wird für den Kindprozess gesetzt, falls nicht schon
+  gesetzt. Der Wert folgt `compose.yaml` (`POSTGRES_USER`, `POSTGRES_PASSWORD`,
+  `POSTGRES_HOST_PORT`, `POSTGRES_DB`; Quelle: Shell-Umgebung, dann
+  `--env-file`/`configs/docker/docker.env`, dann Standardwerte) mit Host
+  `localhost`. Das Passwort wird nicht ausgegeben.
+- Nur bei `run` wird `--lmstudio-url` ergänzt, wenn es nicht angegeben ist:
+  `STORY_GAME_BENCH_LMSTUDIO_URL` oder `http://localhost:1234/v1`.

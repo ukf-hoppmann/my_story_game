@@ -5,8 +5,10 @@ from __future__ import annotations
 import argparse
 from dataclasses import dataclass
 import os
+from pathlib import Path
+import subprocess
 import sys
-from typing import Sequence
+from typing import Mapping, Sequence
 
 from .compose import (
     KNOWN_SERVICES,
@@ -18,6 +20,8 @@ from .compose import (
     resolve_services,
 )
 from .health import backend_health, backend_port, wait_for_backend_health
+
+DEFAULT_BENCH_LMSTUDIO_URL = "http://localhost:1234/v1"
 
 
 @dataclass(frozen=True)
@@ -38,6 +42,7 @@ class Arguments:
     analysis_file: str | None = None
     port: int = 8765
     open_browser: bool = True
+    bench_args: tuple[str, ...] = ()
 
 
 def _service_argument(parser: argparse.ArgumentParser) -> None:
@@ -137,6 +142,14 @@ def build_parser() -> argparse.ArgumentParser:
         "--no-open", dest="open_browser", action="store_false", help="Browser nicht öffnen."
     )
     content_log.set_defaults(command="content-log")
+
+    bench = subparsers.add_parser(
+        "bench",
+        add_help=False,
+        help="Extraktions-Vergleichstool starten: bench list | run | report (alle Optionen werden durchgereicht).",
+    )
+    bench.add_argument("bench_args", nargs=argparse.REMAINDER, help=argparse.SUPPRESS)
+    bench.set_defaults(command="bench")
     return parser
 
 
@@ -156,6 +169,7 @@ def _arguments(namespace: argparse.Namespace) -> Arguments:
         analysis_file=getattr(namespace, "analysis_file", None),
         port=getattr(namespace, "port", 8765),
         open_browser=getattr(namespace, "open_browser", True),
+        bench_args=tuple(getattr(namespace, "bench_args", ())),
     )
 
 
@@ -262,9 +276,54 @@ def _content_log(arguments: Arguments) -> int:
     return content_log_web(argv)
 
 
+def _venv_python(repository_root: Path) -> Path:
+    scripts = repository_root / ".venv" / ("Scripts" if os.name == "nt" else "bin")
+    return scripts / ("python.exe" if os.name == "nt" else "python")
+
+
+def _bench_dsn(env: Mapping[str, str], file_values: Mapping[str, str]) -> str:
+    """Mirror the DSN pieces of compose.yaml (host side, published Postgres port)."""
+
+    def value(key: str, default: str) -> str:
+        return env.get(key) or file_values.get(key) or default
+
+    return (
+        f"postgresql://{value('POSTGRES_USER', 'story_game')}:{value('POSTGRES_PASSWORD', 'story_game_dev')}"
+        f"@localhost:{value('POSTGRES_HOST_PORT', '5433')}/{value('POSTGRES_DB', 'story_game')}"
+    )
+
+
+def _bench(arguments: Arguments) -> int:
+    # Independent tool: it needs the backend packages from .venv, not Docker.
+    config = ComposeConfig.from_arguments(arguments.compose_file, arguments.env_file, arguments.project_name)
+    root = config.repository_root
+    python = _venv_python(root)
+    if not python.is_file():
+        print(
+            "Fehler: Die virtuelle Umgebung .venv fehlt. Einmalig einrichten:\n"
+            "  python3 -m venv .venv\n"
+            "  .venv/bin/pip install -e Backend",
+            file=sys.stderr,
+        )
+        return 1
+    file_values = parse_env_file(config.env_file) if config.env_file and config.env_file.is_file() else {}
+    env = dict(os.environ)
+    env.setdefault("STORY_GAME_POSTGRES_DSN", _bench_dsn(os.environ, file_values))
+    bench_args = list(arguments.bench_args)
+    if bench_args[:1] == ["run"] and not any(
+        a == "--lmstudio-url" or a.startswith("--lmstudio-url=") for a in bench_args
+    ):
+        bench_args += ["--lmstudio-url", env.get("STORY_GAME_BENCH_LMSTUDIO_URL") or DEFAULT_BENCH_LMSTUDIO_URL]
+    return subprocess.run(
+        [str(python), "-m", "tools.extraction_bench", *bench_args], cwd=root, env=env
+    ).returncode
+
+
 def execute(arguments: Arguments) -> int:
     if arguments.command == "content-log":
         return _content_log(arguments)
+    if arguments.command == "bench":
+        return _bench(arguments)
     config = ComposeConfig.from_arguments(arguments.compose_file, arguments.env_file, arguments.project_name)
     if config.env_file:
         # Matches Docker Compose's own precedence for --env-file: an already
@@ -307,7 +366,13 @@ def main(argv: Sequence[str] | None = None) -> int:
         parsed_arguments = list(sys.argv[1:] if argv is None else argv)
         if not parsed_arguments:
             parsed_arguments = ["start"]
-        arguments = _arguments(parser.parse_args(parsed_arguments))
+        namespace, extra = parser.parse_known_args(parsed_arguments)
+        if namespace.command == "bench":
+            # A leading option (e.g. --help) is not captured by REMAINDER; hand it on unchanged.
+            namespace.bench_args = [*extra, *namespace.bench_args]
+        elif extra:
+            parser.error("unrecognized arguments: " + " ".join(extra))
+        arguments = _arguments(namespace)
         return execute(arguments)
     except (ComposeError, ValueError) as error:
         print(f"Fehler: {error}", file=sys.stderr)

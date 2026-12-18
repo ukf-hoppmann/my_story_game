@@ -34,6 +34,8 @@ class Arguments:
     timestamps: bool = False
     yes: bool = False
     log: str | None = None
+    log_file: str | None = None
+    analysis_file: str | None = None
     port: int = 8765
     open_browser: bool = True
 
@@ -122,6 +124,14 @@ def build_parser() -> argparse.ArgumentParser:
     content_log.add_argument(
         "--log", metavar="PATH", help="Inhaltsdatei (Standard: Backend/logs/story-game.content.jsonl)."
     )
+    content_log.add_argument(
+        "--log-file", metavar="PATH", help="Betriebslog (Standard: story-game.log neben der Inhaltsdatei)."
+    )
+    content_log.add_argument(
+        "--analysis-file",
+        metavar="PATH",
+        help="Analysedatei (Standard: story-game.debug.jsonl neben der Inhaltsdatei).",
+    )
     content_log.add_argument("--port", type=int, default=8765, help="Port (Standard: 8765).")
     content_log.add_argument(
         "--no-open", dest="open_browser", action="store_false", help="Browser nicht öffnen."
@@ -142,6 +152,8 @@ def _arguments(namespace: argparse.Namespace) -> Arguments:
         timestamps=getattr(namespace, "timestamps", False),
         yes=getattr(namespace, "yes", False),
         log=getattr(namespace, "log", None),
+        log_file=getattr(namespace, "log_file", None),
+        analysis_file=getattr(namespace, "analysis_file", None),
         port=getattr(namespace, "port", 8765),
         open_browser=getattr(namespace, "open_browser", True),
     )
@@ -241,6 +253,10 @@ def _content_log(arguments: Arguments) -> int:
     argv = ["--port", str(arguments.port)]
     if arguments.log:
         argv.insert(0, arguments.log)
+    if arguments.log_file:
+        argv += ["--log-file", arguments.log_file]
+    if arguments.analysis_file:
+        argv += ["--analysis-file", arguments.analysis_file]
     if arguments.open_browser:
         argv.append("--open")
     return content_log_web(argv)

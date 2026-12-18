@@ -1,0 +1,423 @@
+"""Group the debug logs into inputs, attempts and one-row model calls.
+
+Pure functions for ``tools.content_log_web``; independent of the backend and
+read-only. Three sources are combined for display only (nothing is stored):
+
+- content file entries (``story-game.content.jsonl``): the list itself, a model
+  call is its ``openai_compatible.request`` plus ``raw_response`` (same ``call_id``);
+- operational log (``story-game.log``): ``llm.call`` result, ``model_call_failed``,
+  ``proposal_rejected``, ``proposal_item_dropped``;
+- analysis file (``story-game.debug.jsonl``): ``llm.reasoning_shape``,
+  ``play_story_turn.start``/``.done``.
+
+Every source may be empty; the overview then simply has less information.
+"""
+
+from __future__ import annotations
+
+import json
+from bisect import bisect_right
+from collections import Counter
+from collections.abc import Iterable, Sequence
+from datetime import datetime
+
+REQUEST = "openai_compatible.request"
+RESPONSE = "openai_compatible.raw_response"
+ATTEMPT_START = "select_story_turn_context.request"
+SLOW_SECONDS = 60
+PAUSE_MIN_SECONDS = 5
+
+STEP_NAMES = {
+    "select_story_turn_context": "Kontext wählen",
+    "generate_story": "Story erzeugen",
+    "extract_story_turn_changes": "Extraktion",
+    "approve_story_turn_changes": "Freigabe",
+    "summarize_story": "Zusammenfassung",
+    "generate_initial_story_state": "Spielstart: Story",
+    "extract_initial_world_state": "Spielstart: Welt",
+    "generate_scene_image": "Szenenbild",
+}
+SCHEMA_NAMES = {
+    "story_generation": "Story erzeugen",
+    "turn_changes": "Extraktion",
+    "story_initialization": "Spielstart: Story",
+    "world_initialization": "Spielstart: Welt",
+}
+TASK_NAMES = {
+    "story": "Story erzeugen",
+    "story_initialization": "Spielstart: Story",
+    "initial_world_extraction": "Spielstart: Welt",
+    **STEP_NAMES,
+}
+
+Group = dict[str, object]
+
+
+def display_name(event: str) -> tuple[str, str]:
+    """Readable name and the small technical remainder of an event name."""
+
+    head, _, rest = event.partition(".")
+    if head in STEP_NAMES:
+        return STEP_NAMES[head], rest
+    return event, ""
+
+
+def parse_time(value: object) -> datetime | None:
+    if not isinstance(value, str):
+        return None
+    try:
+        return datetime.fromisoformat(value.replace("Z", "+00:00"))
+    except ValueError:
+        return None
+
+
+def seconds_between(start: datetime | None, end: datetime | None) -> float | None:
+    if start is None or end is None:
+        return None
+    return (end - start).total_seconds()
+
+
+def clock(value: object) -> str:
+    return value[11:19] if isinstance(value, str) and len(value) >= 19 else "?"
+
+
+def _schema_name(entry: dict[str, object]) -> str | None:
+    payload = entry.get("payload")
+    schema = payload.get("response_format") if isinstance(payload, dict) else None
+    info = schema.get("json_schema") if isinstance(schema, dict) else None
+    name = info.get("name") if isinstance(info, dict) else None
+    return name if isinstance(name, str) else None
+
+
+def _usage_from_body(entry: dict[str, object]) -> dict[str, object]:
+    body = entry.get("body")
+    try:
+        parsed = json.loads(body) if isinstance(body, str) else body
+    except json.JSONDecodeError:
+        return {}
+    usage = parsed.get("usage") if isinstance(parsed, dict) else None
+    return usage if isinstance(usage, dict) else {}
+
+
+def _int(value: object) -> int | None:
+    return value if isinstance(value, int) and not isinstance(value, bool) else None
+
+
+def _tokens(log: dict[str, object] | None, response: dict[str, object] | None) -> str:
+    source: dict[str, object] = {}
+    if response is not None:
+        usage = _usage_from_body(response)
+        details = usage.get("completion_tokens_details")
+        source = {
+            "prompt_tokens": usage.get("prompt_tokens"),
+            "completion_tokens": usage.get("completion_tokens"),
+            "reasoning_tokens": details.get("reasoning_tokens") if isinstance(details, dict) else None,
+        }
+    if log is not None:
+        source |= {k: log[k] for k in ("prompt_tokens", "completion_tokens", "reasoning_tokens")
+                   if _int(log.get(k)) is not None}
+    prompt, answer, thinking = (_int(source.get(k)) for k in
+                                ("prompt_tokens", "completion_tokens", "reasoning_tokens"))
+    if prompt is None and answer is None:
+        return ""
+    text = f"{prompt if prompt is not None else '?'} → {answer if answer is not None else '?'}"
+    return f"{text} (davon Denken {thinking})" if thinking else text
+
+
+def _is_limit(log: dict[str, object] | None) -> bool:
+    return bool(log) and log.get("error_kind") == "incomplete" and log.get("finish_reason") == "length"
+
+
+def _call_item(
+    call_id: str,
+    request: tuple[int, dict[str, object]],
+    response: tuple[int, dict[str, object]] | None,
+    log: dict[str, object] | None,
+    shape: dict[str, object] | None,
+) -> dict[str, object]:
+    req_index, req = request
+    schema = _schema_name(req)
+    call_type = schema or (log.get("call_type") if log else None)
+    call_type = call_type if isinstance(call_type, str) else None
+    known = SCHEMA_NAMES.get(call_type or "")
+    started, ended = parse_time(req.get("timestamp")), parse_time(
+        response[1].get("timestamp") if response else None)
+    duration_ms = _int(log.get("duration_ms")) if log else None
+    duration = duration_ms / 1000 if duration_ms is not None else seconds_between(started, ended)
+
+    http_status = _int(log.get("http_status")) if log else None
+    if http_status is None and response is not None:
+        http_status = _int(response[1].get("status_code"))
+    errored = (log is not None and log.get("result") == "error") or (
+        http_status is not None and http_status >= 400)
+    if errored:
+        status = "error"
+        if _is_limit(log):
+            badge = "Limit erreicht"
+        elif http_status is not None and http_status >= 400:
+            badge = f"HTTP {http_status}"
+        else:
+            badge = str((log or {}).get("error_kind") or "Fehler")
+    elif response is not None or log is not None:
+        status, badge = "ok", "ok"
+    else:
+        status, badge = "running", "läuft"  # settled by the caller once the position is known
+
+    info: list[str] = []
+    if log is not None:
+        parts = [f"Ergebnis {log.get('result')}"]
+        for key, label in (("error_kind", "Art"), ("finish_reason", "finish_reason"),
+                           ("http_status", "HTTP")):
+            if log.get(key) not in (None, ""):
+                parts.append(f"{label} {log[key]}")
+        info.append("story-game.log: " + " · ".join(parts))
+        if log.get("provider_error"):
+            info.append(f"Provider: {log['provider_error']}")
+    if shape is not None:
+        quarters = shape.get("quarters")
+        if isinstance(quarters, list) and quarters:
+            shares = " · ".join(
+                f"{round(100 * float(q.get('repeated_share', 0)))} %"
+                for q in quarters if isinstance(q, dict))
+            info.append(f"Denken, Wiederholungsanteil je Viertel: {shares}")
+        keys = shape.get("schema_keys")
+        if isinstance(keys, dict) and keys:
+            top = sorted(keys.items(), key=lambda kv: (-_int(kv[1]) if _int(kv[1]) else 0, kv[0]))[:3]
+            info.append("Häufigste Schemaschlüssel im Denken: "
+                        + ", ".join(f"{k} ×{v}" for k, v in top))
+
+    return {
+        "type": "call", "call_id": call_id, "request_index": req_index,
+        "response_index": response[0] if response else None,
+        "indexes": [req_index] + ([response[0]] if response else []),
+        "label": known or call_type or "Modellaufruf", "label_known": known is not None,
+        "tech": call_type or "", "time": clock(req.get("timestamp")),
+        "start": req.get("timestamp"), "end": (response[1] if response else req).get("timestamp"),
+        "duration_s": None if duration is None else round(duration, 1) if duration < 10 else round(duration),
+        "slow": duration is not None and duration > SLOW_SECONDS,
+        "tokens": _tokens(log, response[1] if response else None),
+        "status": status, "badge": badge, "failed": status == "error",
+        "info": info, "limit": _is_limit(log), "http_status": http_status,
+        "error_kind": (log or {}).get("error_kind"), "run_id": req.get("run_id"),
+    }
+
+
+def _step_item(index: int, entry: dict[str, object]) -> dict[str, object]:
+    event = str(entry.get("event", "?"))
+    label, tech = display_name(event)
+    return {
+        "type": "step", "index": index, "indexes": [index], "event": event, "label": label,
+        "tech": tech, "time": clock(entry.get("timestamp")), "start": entry.get("timestamp"),
+        "end": entry.get("timestamp"), "failed": False, "run_id": entry.get("run_id"),
+    }
+
+
+def _group_key(entry: dict[str, object]) -> tuple[str, str]:
+    for field, kind in (("input_id", "input"), ("request_id", "request")):
+        if entry.get(field):
+            return str(entry[field]), kind
+    return "", "none"
+
+
+def _by_call(events: Iterable[dict[str, object]], name: str) -> dict[str, dict[str, object]]:
+    return {str(e["call_id"]): e for e in events if e.get("event") == name and e.get("call_id")}
+
+
+def _items_by_group(
+    content: Sequence[dict[str, object]],
+    log: Sequence[dict[str, object]],
+    analysis: Sequence[dict[str, object]],
+) -> dict[tuple[str, str], list[dict[str, object]]]:
+    log_calls = _by_call(log, "llm.call")
+    shapes = _by_call(analysis, "llm.reasoning_shape")
+    requests: dict[str, tuple[int, dict[str, object]]] = {}
+    responses: dict[str, tuple[int, dict[str, object]]] = {}
+    for index, entry in enumerate(content):
+        call_id = entry.get("call_id")
+        if not call_id:
+            continue
+        if entry.get("event") == REQUEST:
+            requests.setdefault(str(call_id), (index, entry))
+        elif entry.get("event") == RESPONSE:
+            responses.setdefault(str(call_id), (index, entry))
+    groups: dict[tuple[str, str], list[dict[str, object]]] = {}
+    for index, entry in enumerate(content):
+        key = _group_key(entry)
+        call_id = str(entry.get("call_id") or "")
+        if entry.get("event") == RESPONSE and call_id in requests:
+            continue
+        if entry.get("event") == REQUEST and requests.get(call_id, (None,))[0] == index:
+            item = _call_item(call_id, requests[call_id], responses.get(call_id),
+                              log_calls.get(call_id), shapes.get(call_id))
+        else:
+            item = _step_item(index, entry)
+        groups.setdefault(key, []).append(item)
+    return groups
+
+
+def _attempt_bounds(
+    key: str, items: list[dict[str, object]], analysis: Sequence[dict[str, object]]
+) -> list[datetime]:
+    bounds = [t for i in items if i["type"] == "step" and i.get("event") == ATTEMPT_START
+              if (t := parse_time(i["start"])) is not None]
+    if not bounds:
+        bounds = [t for e in analysis if e.get("event") == "play_story_turn.start"
+                  and e.get("input_id") == key and (t := parse_time(e.get("timestamp")))]
+    return sorted(bounds)
+
+
+def _split_attempts(
+    items: list[dict[str, object]], bounds: list[datetime]
+) -> list[list[dict[str, object]]]:
+    buckets: list[list[dict[str, object]]] = [[] for _ in range(max(len(bounds), 1))]
+    current = 0
+    for item in items:
+        time = parse_time(item["start"])
+        if time is not None and bounds:
+            current = max(bisect_right(bounds, time) - 1, 0)
+        buckets[current].append(item)
+    return [bucket for bucket in buckets if bucket]
+
+
+def _hint_events(log: Sequence[dict[str, object]]) -> list[dict[str, object]]:
+    names = {"model_call_failed", "proposal_rejected", "proposal_item_dropped"}
+    return [e for e in log if e.get("event") in names]
+
+
+def _hints(events: list[dict[str, object]]) -> list[str]:
+    hints: list[str] = []
+    dropped: Counter[str] = Counter()
+    for event in events:
+        name = event.get("event")
+        if name == "model_call_failed":
+            kind = f" ({event['error_kind']})" if event.get("error_kind") else ""
+            hints.append(f"Modellaufruf fehlgeschlagen: {event.get('task', '?')}{kind}")
+        elif name == "proposal_rejected":
+            where = " ".join(str(event[k]) for k in ("area", "index") if k in event)
+            parts = [str(event[k]) for k in ("code", "reason") if event.get(k)]
+            hints.append("Vorschlag verworfen: " + ", ".join(parts + ([where] if where else [])))
+        elif name == "proposal_item_dropped":
+            dropped[str(event.get("area", "?"))] += 1
+    if dropped:
+        hints.append("Einträge verworfen: " + ", ".join(f"{a} ×{n}" for a, n in dropped.items()))
+    return hints
+
+
+def _settle_calls(items: list[dict[str, object]], last_of_group: bool) -> None:
+    for position, item in enumerate(items):
+        if item["type"] != "call" or item["status"] != "running":
+            continue
+        later = position < len(items) - 1 or not last_of_group
+        if later:
+            item["status"], item["badge"] = "noresponse", "keine Antwort"
+        if item["status"] == "noresponse":
+            item["failed"] = False
+
+
+def _name_unknown_calls(items: list[dict[str, object]]) -> None:
+    for position, item in enumerate(items):
+        if item["type"] == "call" and not item["label_known"] and not item["tech"] in SCHEMA_NAMES:
+            for later in items[position + 1:]:
+                if later["type"] == "step" and later["label"] != later["event"] \
+                        and later["event"].split(".")[0] != "select_story_turn_context":
+                    item["label"] = later["label"]
+                    break
+
+
+def _attempt_label(items: list[dict[str, object]], hints_failed: list[dict[str, object]]) -> str:
+    failed = next((i for i in items if i["type"] == "call" and i["failed"]), None)
+    if failed is not None:
+        if failed["limit"]:
+            return f"{failed['label']} abgebrochen (Limit)"
+        reason = f"HTTP {failed['http_status']}" if (failed["http_status"] or 0) >= 400 \
+            else str(failed["error_kind"] or "Fehler")
+        return f"{failed['label']}: {reason}"
+    if hints_failed:
+        task = str(hints_failed[0].get("task", "?"))
+        return f"Fehler: {TASK_NAMES.get(task, task)}"
+    return ""
+
+
+def build_overview(
+    content: Sequence[dict[str, object]],
+    log: Sequence[dict[str, object]] = (),
+    analysis: Sequence[dict[str, object]] = (),
+) -> list[Group]:
+    by_group = _items_by_group(content, log, analysis)
+    run_to_input = {str(e["run_id"]): str(e["input_id"]) for e in (*content, *analysis)
+                    if e.get("run_id") and e.get("input_id")}
+    done_times: dict[str, list[datetime]] = {}
+    for event in analysis:
+        if event.get("event") == "play_story_turn.done" and (t := parse_time(event.get("timestamp"))):
+            input_id = event.get("input_id") or run_to_input.get(str(event.get("run_id")))
+            done_times.setdefault(str(input_id), []).append(t)
+    hint_by_input: dict[str, list[dict[str, object]]] = {}
+    for event in _hint_events(log):
+        input_id = event.get("input_id") or run_to_input.get(str(event.get("run_id")))
+        if input_id:
+            hint_by_input.setdefault(str(input_id), []).append(event)
+
+    groups: list[Group] = []
+    for (key, kind), items in by_group.items():
+        bounds = _attempt_bounds(key, items, analysis) if kind == "input" else []
+        buckets = _split_attempts(items, bounds)
+        events = hint_by_input.get(key, []) if kind == "input" else []
+        attempts: list[dict[str, object]] = []
+        previous_end: datetime | None = None
+        for number, bucket in enumerate(buckets, start=1):
+            _settle_calls(bucket, number == len(buckets))
+            _name_unknown_calls(bucket)
+            start = parse_time(bucket[0]["start"])
+            end = max((t for i in bucket if (t := parse_time(i["end"]))), default=start)
+            lower = bounds[number - 1] if bounds and len(bounds) == len(buckets) else start
+            upper = bounds[number] if bounds and number < len(bounds) and len(bounds) == len(buckets) else None
+            mine = [e for e in events if (t := parse_time(e.get("timestamp"))) is None
+                    or ((lower is None or t >= lower) and (upper is None or t < upper))]
+            if number == 1 and bounds:
+                mine = [e for e in events if (t := parse_time(e.get("timestamp"))) is None
+                        or upper is None or t < upper]
+            failed_hints = [e for e in mine if e.get("event") == "model_call_failed"]
+            done = any((lower is None or t >= lower) and (upper is None or t < upper)
+                       for t in done_times.get(key, []))
+            label = _attempt_label(bucket, failed_hints)
+            if done:
+                status, label = "done", label or "fertig"
+            elif label:
+                status = "failed"
+            elif number == len(buckets) and kind != "none":
+                status, label = "running", "läuft"
+            else:
+                status, label = ("unknown", "") if kind == "none" else ("interrupted", "unterbrochen")
+            pause = seconds_between(previous_end, start)
+            attempts.append({
+                "number": number, "total": len(buckets), "start": bucket[0]["start"],
+                "duration_s": round(seconds_between(start, end) or 0),
+                "pause_s": round(pause) if pause is not None and pause > PAUSE_MIN_SECONDS else None,
+                "status": status, "label": label, "failed": status == "failed",
+                "hints": _hints(mine), "run_id": next((i["run_id"] for i in bucket if i["run_id"]), None),
+                "items": bucket,
+            })
+            previous_end = end
+        groups.append({"key": key, "kind": kind, "attempts": attempts})
+    return groups
+
+
+def filter_overview(
+    groups: list[Group], matching: set[int] | None = None, only_failures: bool = False
+) -> list[Group]:
+    """Copy of the overview with only matching entries and, optionally, failures."""
+
+    result: list[Group] = []
+    for group in groups:
+        attempts = []
+        for attempt in group["attempts"]:  # type: ignore[attr-defined]
+            if only_failures and not attempt["failed"]:
+                continue
+            items = [i for i in attempt["items"]
+                     if (matching is None or matching.intersection(i["indexes"]))
+                     and (not only_failures or i["failed"])]
+            if items:
+                attempts.append({**attempt, "items": items})
+        if attempts:
+            result.append({**group, "attempts": attempts})
+    return result

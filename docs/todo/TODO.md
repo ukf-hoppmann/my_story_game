@@ -887,7 +887,7 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
   - Type: Task.
   - Parent: `STORY-020`.
   - Required for parent: Yes.
-  - Status: In progress.
+  - Status: Awaiting confirmation.
   - Created: 2026-12-18.
   - Priority: Important.
   - Dependencies: `NEW-bench-grundgeruest`.

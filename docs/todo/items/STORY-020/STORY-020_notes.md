@@ -39,3 +39,21 @@ Beobachtungen:
 - V2 bekam praktisch dieselbe Welt wie V1 und lief trotzdem in die Zeitgrenze. Ursache offen: Streuung oder der Zusatztext.
 - Keine Spiel-Referenz für diesen Zug. Der Grund wird ab `v0.5.3` von `run` ausgegeben.
 - Folge: `--timeout` (v0.5.3). Nächster Lauf: V2,V3 mit `--timeout 1800 --max-tokens 20000`, danach mehrere Züge und Wiederholungen.
+
+## 2026-12-18 – Zweiter Zugversuch `7d50aa60` (736 Zeichen), mit und ohne Denken
+
+Gleiche Eingabe wie `508863c8`, im Spiel neu erzeugt und **nie festgeschrieben**, daher keine Spiel-Referenz. n = 1.
+
+| Variante | mit Denken (`--max-tokens 20000 --timeout 1800`) | ohne Denken (in LM Studio aus) |
+|---|---|---|
+| V0 | – (nicht gemessen) | 87 s, 24 Änderungen, angenommen |
+| V1 | – | 108 s, 26 Änderungen, abgelehnt (`possesses_source_not_actor`, vgl. TASK-081); mit V0 o. D.: 18 gleich / 7 / 5 |
+| V2 | 329 s, Denken 5333, 14 Änderungen, angenommen | 51 s, 15 Änderungen, angenommen; mit V0 o. D.: 12 / 2 / 11 |
+| V3 | 800 s, Denken 15426 (Schritt 1: 211 s/4212; Schritt 2: 588 s/11214), 14 Änderungen, angenommen | 99 s (24 s + 75 s), 13 Änderungen, abgelehnt (`located_in_duplicate`); mit V0 o. D.: 8 / 4 / 15 |
+
+Beobachtungen:
+- V2 mit Denken ist die bislang schnellste gültige Variante mit Denken. Auf `508863c8` lief sie aber in die 600-s-Grenze; Streuung oder Abhängigkeit von der Erzählung ist offen.
+- V3: Der kleine Schritt 2 (Prompt ca. 2.7k Token) denkt trotzdem 11k Token. Die Zweistufigkeit spart so kein Denken; Schritt 2 müsste anders gestellt werden.
+- V3 Schritt 1 mit Denken findet 9 Ereignisse (4 neu), ohne Denken 6 (0 neu); unbekannte Handles in beiden Fällen 0.
+- Ohne Denken ist V0 deutlich „übereifrig“: 24 statt etwa 14 Änderungen, viele Aktualisierungen und entfernte Beziehungen.
+- Ohne Referenz lässt sich „richtig“ nicht beurteilen. Nötig sind festgeschriebene Züge (neu gespielt, mit `base_revision` im Log) und ein Vergleich über Dateien hinweg (ohne Denken gegen mit Denken).

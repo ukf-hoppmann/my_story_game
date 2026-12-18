@@ -1,4 +1,4 @@
-# NEW-bild-umbau — Szenenbild-Erzeugung als Composite umbauen (verhaltensgleich)
+# TASK-064 — Szenenbild-Erzeugung als Composite umbauen (verhaltensgleich)
 
 ## State
 
@@ -8,7 +8,7 @@
 - Decided:
   - Reiner Umbau, keine Verhaltensänderung; Charakterisierungstests zuerst. (2026-12-17)
   - Kein neues Verhalten, damit spätere Tasks Leaves statt Verzweigungen ergänzen. (2026-12-17)
-- References: Story NEW-bild-steuerung (Notes und Spec), Spec dieses Tasks
+- References: Story STORY-018 (Notes und Spec), Spec dieses Tasks
 
 State confirmed after entry 2026-12-17 — Zuschnitt (05da4dc0844b)
 

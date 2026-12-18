@@ -1,6 +1,6 @@
 # Admin-Bildeinstellung — Spec
 
-Gemeinsame Verträge, Reihenfolge und Scopes: Spec der Story `NEW-bild-steuerung`.
+Gemeinsame Verträge, Reihenfolge und Scopes: Spec der Story `STORY-018`.
 
 ## Ziel
 
@@ -25,7 +25,7 @@ aktive Version), wie `llm_task_settings`. Ohne Version gilt der Fallback (siehe 
    `refine_strength` in `MIN_REFINE_STRENGTH..MAX_REFINE_STRENGTH`.
 6. Negativ-Prompts: getrimmt, leer wird `None`, höchstens 2000 Zeichen. Sie werden auch dann gespeichert,
    wenn das Modell sie nicht auswertet (Standard-Guidance nicht über 0), damit ein Modellwechsel sie nicht
-   verliert; ob sie wirken, entscheidet erst die Planauflösung (`NEW-bild-erzeugung`).
+   verliert; ob sie wirken, entscheidet erst die Planauflösung (`TASK-068`).
 Sensible LoRAs sind für den Admin zulässig; der Marker wird nur angezeigt.
 
 ## Operationen (`application/image_catalog/`, `apply` laut Operation Contract)
@@ -38,7 +38,7 @@ Sensible LoRAs sind für den Admin zulässig; der Marker wird nur angezeigt.
 - `ListImageGenerationSettingHistory.apply(...)` -> neueste zuerst.
 - Ports (anwendungseigen): `ImageGenerationSettingReader.active() / history()`,
   `ImageGenerationSettingWriter.append(new: NewImageGenerationSettingVersion)`; Fehler `ImageSettingStoreError`.
-- Zusammengefasst in `ImageCatalogOperations` (aus Task `NEW-bild-katalog`, hier um `get_setting`,
+- Zusammengefasst in `ImageCatalogOperations` (aus Task `TASK-065`, hier um `get_setting`,
   `update_setting`, `setting_history` erweitert).
 
 ## Persistenz
@@ -67,7 +67,7 @@ Fehlerabbildung über `api/errors.py` (typisierte Fehler, kein Provider-/DB-Text
 
 ## Nicht anfassen
 
-Szenenbild-Erzeugung (kommt in `NEW-bild-erzeugung`), Frontend, Prompt-Paket.
+Szenenbild-Erzeugung (kommt in `TASK-068`), Frontend, Prompt-Paket.
 
 ## Tests (Test zuerst)
 

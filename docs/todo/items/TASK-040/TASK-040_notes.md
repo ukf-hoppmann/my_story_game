@@ -2,12 +2,12 @@
 
 ## State
 
-- Goal/Status: Abgelehnt: der Inhalt ist von `NEW-bild-steuerung` abgedeckt.
+- Goal/Status: Abgelehnt: der Inhalt ist von `STORY-018` abgedeckt.
 - Next step: Keiner.
 - Open: Keine.
 - Decided:
   - Geprüft: Stil je Modell über `prompt_style`, Negativ-Prompt in der Admin-Einstellung (nur bei Guidance über 0), Wortlimit über die bestehende Konfiguration; abgelehnt (2026-12-17)
-- References: Story NEW-bild-steuerung (Notes und Spec)
+- References: Story STORY-018 (Notes und Spec)
 
 State confirmed after entry 2026-12-17 — Prüfung und Ablehnung (a0c6be9c7522)
 

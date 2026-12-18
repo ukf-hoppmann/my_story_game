@@ -1,4 +1,4 @@
-# NEW-bild-erzeugung — Bild nach Plan erzeugen: Prompt-Stil, Anweisungen, LoRAs und Refine aus der Admin-Einstellung
+# TASK-068 — Bild nach Plan erzeugen: Prompt-Stil, Anweisungen, LoRAs und Refine aus der Admin-Einstellung
 
 ## State
 
@@ -10,7 +10,7 @@
   - Spieler-Optionen und Modal-Modellliste entfallen (Breaking Change der API). (2026-12-17)
   - Trigger-Wörter nur im Hauptprompt; Refine-Prompt bei TAGS ohne zweiten LLM-Aufruf. (2026-12-17)
   - Negativ-Prompt (Haupt und Refine) nur im Plan, wenn die Standard-Guidance des jeweiligen Modells über 0 liegt. (2026-12-17)
-- References: Story NEW-bild-steuerung (Notes und Spec), Spec dieses Tasks
+- References: Story STORY-018 (Notes und Spec), Spec dieses Tasks
 
 State confirmed after entry 2026-12-17 — Rückmeldungen des Owners (04ad42a4b722)
 

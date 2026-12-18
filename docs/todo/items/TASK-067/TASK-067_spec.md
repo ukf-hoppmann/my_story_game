@@ -1,6 +1,6 @@
 # Bildprompt-Paket: Stil-Aufgaben, Zusatz-Prompt, Einschränkungen, Bildstil je Genre — Spec
 
-Gemeinsame Verträge, Reihenfolge und Scopes: Spec der Story `NEW-bild-steuerung`.
+Gemeinsame Verträge, Reihenfolge und Scopes: Spec der Story `STORY-018`.
 
 Scopes: `prompt-profile` und `llm-integration` (beide lesen vor der Umsetzung); Dateien unter
 `Backend/prompts/**`, `application/prompt_management/**`, `application/llm/prompt_selection.py`,
@@ -90,7 +90,7 @@ Konstanten (Wortlaut siehe Story-Spec). `CompactImagePromptRequest.system_prompt
 (sie validieren schon „mindestens ein Systemprompt“).
 
 Die alten Resolver-Rückgabewerte (`PromptTask`) werden ersetzt; Aufrufer (`generate_scene_image`) werden
-in `NEW-bild-erzeugung` angepasst. Bis dahin bleibt der Aufruf kompatibel: in diesem Task nutzt
+in `TASK-068` angepasst. Bis dahin bleibt der Aufruf kompatibel: in diesem Task nutzt
 `GenerateSceneImage` `selection.task` (Verhalten unverändert, `style = SENTENCES`).
 
 ## Nicht anfassen

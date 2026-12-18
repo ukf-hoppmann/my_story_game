@@ -1,9 +1,9 @@
 # Katalogeinträge archivieren, wiederherstellen und löschen — Spec
 
-Gemeinsame Verträge, Reihenfolge und Scopes: Spec der Story `NEW-bild-steuerung`.
+Gemeinsame Verträge, Reihenfolge und Scopes: Spec der Story `STORY-018`.
 
 Spätere Pflege nach Architektur Regel 10 (`aktiv, archiviert, gelöscht`). In
-`NEW-bild-steuerung` wird nichts entfernt; ein Import löscht nie.
+`STORY-018` wird nichts entfernt; ein Import löscht nie.
 
 ## Ziel
 
@@ -32,4 +32,4 @@ Je Leaf Erfolg, `in_use`, `not_archived`, `not_found`, Wiederholung; Composite j
 
 ## Dokumentation
 
-Kataloge und Techdoc wie in `NEW-bild-integration`.
+Kataloge und Techdoc wie in `TASK-070`.

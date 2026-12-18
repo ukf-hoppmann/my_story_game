@@ -15,21 +15,21 @@ Admin alles fest; der Spieler löst nur noch die Erzeugung aus. Modelle
 unterscheiden sich in **Daten** (`prompt_style`, `lora_kind`, Vorgaben), nicht in
 Code-Pfaden; der Ablauf ist für alle Modelle derselbe Composite.
 
-Nicht Teil: LLM-Auswahl der LoRAs (Task `NEW-bild-lora-llm`), Löschen von
-Katalogeinträgen (Task `NEW-bild-lebenszyklus`), Video- und LLM-Modelle, Auto-Erzeugung
+Nicht Teil: LLM-Auswahl der LoRAs (Task `TASK-072`), Löschen von
+Katalogeinträgen (Task `TASK-071`), Video- und LLM-Modelle, Auto-Erzeugung
 (`TASK-039`), WorldState im Bildprompt (`TASK-038`). `TASK-040` (Bildprompt-Stil je
 Modellprofil) wurde abgelehnt, weil diese Story ihn abdeckt.
 
 ## Reihenfolge
 
-1. `NEW-bild-umbau` (A) — unabhängig, zuerst (reiner Umbau).
-2. `NEW-bild-katalog` (B) — unabhängig.
-3. `NEW-bild-promptpaket` (D) — braucht A.
-4. `NEW-bild-einstellung` (C) — braucht B.
-5. `NEW-bild-erzeugung` (E) — braucht A, B, C, D.
-6. `NEW-bild-frontend` (F) — braucht C, D, E.
-7. `NEW-bild-integration` (G) — braucht E, F.
-Optional später: `NEW-bild-lebenszyklus` (H), `NEW-bild-lora-llm` (I).
+1. `TASK-064` (A) — unabhängig, zuerst (reiner Umbau).
+2. `TASK-065` (B) — unabhängig.
+3. `TASK-067` (D) — braucht A.
+4. `TASK-066` (C) — braucht B.
+5. `TASK-068` (E) — braucht A, B, C, D.
+6. `TASK-069` (F) — braucht C, D, E.
+7. `TASK-070` (G) — braucht E, F.
+Optional später: `TASK-071` (H), `TASK-072` (I).
 
 ## Struktur (Vokabular nach `docs/development/interfaces/application-composition.md`)
 
@@ -162,8 +162,8 @@ eine Beispieldatei mit erfundenen Einträgen. Tests nutzen erfundene Fixtures.
 
 - Root-Regeln 1 bis 6, 9; Scope `llm-integration` (Prompt-Anweisungen gehören der
   Application, der Adapter rendert nur), Scope `persistence`, Scope `prompt-profile`
-  (Task `NEW-bild-promptpaket`). Regel 10 (Lebenszyklus): in dieser Story wird nichts
-  gelöscht; das Entfernen von Katalogeinträgen ist Task `NEW-bild-lebenszyklus`.
+  (Task `TASK-067`). Regel 10 (Lebenszyklus): in dieser Story wird nichts
+  gelöscht; das Entfernen von Katalogeinträgen ist Task `TASK-071`.
 - Geheimnisse bleiben in `scene_image.secrets.toml`; der Katalog enthält keine.
 
 ## Tests

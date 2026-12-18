@@ -1,4 +1,4 @@
-# NEW-bild-promptpaket — Bildprompt-Paket: Stil-Aufgaben, Zusatz-Prompt, Einschränkungen und Bildstil je Genre
+# TASK-067 — Bildprompt-Paket: Stil-Aufgaben, Zusatz-Prompt, Einschränkungen und Bildstil je Genre
 
 ## State
 
@@ -11,7 +11,7 @@
   - Startwerte der Direktiven: Einschränkung „nur eindeutig Erwachsene, keine realen Personen“, Zusatz „keine zusätzlichen Wünsche“. (2026-12-17)
   - Direktiven dürfen leeren Text haben; `image_additions` und `image_restrictions` starten leer. (2026-12-17)
   - Änderung betrifft `PromptEntry`, die Prüfung in `system_prompts`, die Admin-Schemas und den Loader. (2026-12-17)
-- References: Story NEW-bild-steuerung (Notes und Spec), Spec dieses Tasks
+- References: Story STORY-018 (Notes und Spec), Spec dieses Tasks
 
 State confirmed after entry 2026-12-17 — Rückmeldungen des Owners (161b4006bb6f)
 

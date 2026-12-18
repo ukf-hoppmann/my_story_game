@@ -1,6 +1,6 @@
 # Bildkatalog: Typen, TOML-Parser, Persistenz und Import — Spec
 
-Gemeinsame Verträge, Reihenfolge und Scopes: Spec der Story `NEW-bild-steuerung`.
+Gemeinsame Verträge, Reihenfolge und Scopes: Spec der Story `STORY-018`.
 
 ## Ziel
 
@@ -76,7 +76,7 @@ Case zu `ImageCatalogError(STORE_UNAVAILABLE)`. Der Store wird in die bestehende
 - `ListImageCatalog.apply(ListImageCatalogRequest())` -> `ImageCatalogView(models, loras)`.
 - `SkippedCatalogEntry(kind: SkippedEntryKind (MODEL|LORA), key: str, reason: str)`.
 - `ImageCatalogOperations` (frozen Dataclass: `import_catalog`, `list`) wird in `ApiDependencies.image_catalog`
-  (Feld, Standard `None`) bereitgestellt. API-Endpunkte kommen in `NEW-bild-einstellung`.
+  (Feld, Standard `None`) bereitgestellt. API-Endpunkte kommen in `TASK-066`.
 - Fehler: `ImageCatalogError(kind: ImageCatalogErrorKind (INVALID_DOCUMENT|STORE_UNAVAILABLE), message: str)`.
 
 ## Dateien
@@ -102,7 +102,7 @@ Wiederholung. Architekturtest: `image_catalog` importiert weder `api` noch `infr
 
 `docs/development/interfaces/catalog-application.md` und `catalog-infrastructure.md` (neue Bausteine),
 `docs/techdocs/configuration.md` (Dateiformat, nicht eingecheckt), Beispiel-Datei und `.gitignore`
-folgen in `NEW-bild-integration`.
+folgen in `TASK-070`.
 
 ## Abbruch / Rückfrage
 

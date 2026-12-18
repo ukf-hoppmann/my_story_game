@@ -1,6 +1,6 @@
 # Frontend: Spieler-Knopf ohne Auswahl und Admin-Seite „Bilder“ — Spec
 
-Gemeinsame Verträge, Reihenfolge und Scopes: Spec der Story `NEW-bild-steuerung`.
+Gemeinsame Verträge, Reihenfolge und Scopes: Spec der Story `STORY-018`.
 
 ## Ziel
 
@@ -66,9 +66,9 @@ Speichern und 422-Anzeige; Verlauf. Prompt-Einstellungen: neue Direktiven und Bi
 ## Dokumentation
 
 `Frontend-Web/README.md` (Einstellungen), Techdoc-Hinweis zur Bedienung im Katalog-Kapitel von
-`NEW-bild-integration`.
+`TASK-070`.
 
 ## Abbruch / Rückfrage
 
-Wenn ein Backend-Feld fehlt, das die Seite braucht: stoppen und `NEW-bild-einstellung` oder
-`NEW-bild-erzeugung` ergänzen lassen, nicht im Frontend umgehen.
+Wenn ein Backend-Feld fehlt, das die Seite braucht: stoppen und `TASK-066` oder
+`TASK-068` ergänzen lassen, nicht im Frontend umgehen.

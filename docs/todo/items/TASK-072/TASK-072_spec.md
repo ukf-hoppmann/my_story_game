@@ -1,8 +1,8 @@
 # LoRA-Auswahl durch eine LLM — Spec
 
-Gemeinsame Verträge, Reihenfolge und Scopes: Spec der Story `NEW-bild-steuerung`.
+Gemeinsame Verträge, Reihenfolge und Scopes: Spec der Story `STORY-018`.
 
-Erweiterung nach `NEW-bild-erzeugung`. Der Rahmen ist dort schon vorbereitet: Katalogfeld
+Erweiterung nach `TASK-068`. Der Rahmen ist dort schon vorbereitet: Katalogfeld
 `assistant_notes`, Plan mit `loras`, `max_loras`, Sensibel-Marker.
 
 ## Ziel

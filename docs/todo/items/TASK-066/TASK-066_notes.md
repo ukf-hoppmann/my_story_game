@@ -1,4 +1,4 @@
-# NEW-bild-einstellung — Admin-Bildeinstellung: versionierte Auswahl, Prüfregeln und Admin-API
+# TASK-066 — Admin-Bildeinstellung: versionierte Auswahl, Prüfregeln und Admin-API
 
 ## State
 
@@ -10,7 +10,7 @@
   - Auswahlregeln serverseitig: Art und Modellzuordnung, Gewichtsgrenzen, Maximum, Refine nur mit Fähigkeit `sdxl_refine`. (2026-12-17)
   - Negativ-Prompts liegen in der Einstellung (Vorschlag). (2026-12-17)
   - Negativ-Prompts werden gespeichert, auch wenn das Modell sie nicht auswertet; die Wirkung entscheidet die Planauflösung. (2026-12-17)
-- References: Story NEW-bild-steuerung (Notes und Spec), Spec dieses Tasks
+- References: Story STORY-018 (Notes und Spec), Spec dieses Tasks
 
 State confirmed after entry 2026-12-17 — Rückmeldungen des Owners (3bc3d852448c)
 

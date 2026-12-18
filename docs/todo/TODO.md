@@ -530,11 +530,13 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
     Extraktion auf mehrere kleine Aufrufe je Bereich aufteilen statt eines
     großen.
 
-- `NEW-scene-image-trash` **Szenenbild-Papierkorb: Ansicht, Wiederherstellen und endgültiges Löschen planen**
+- `TASK-063` **Szenenbild-Papierkorb: Ansicht, Wiederherstellen und endgültiges Löschen planen**
+  - Uid: 93767526-f831-469f-b1fe-f808c47a45fb.
   - Type: Task.
   - Parent: `STORY-012`.
   - Required for parent: No.
   - Status: Open.
+  - Created: 2026-12-18.
   - Priority: Normal.
   - Dependencies: None.
   - Goal: Auf das Inaktivieren von Szenenbildern (Papierkorb-Icon am Bild,
@@ -551,7 +553,8 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
     Doku sind aktualisiert.
   - Summary: Folgearbeit zum Papierkorb für Szenenbilder: Ansicht der
     gelöschten Bilder, Wiederherstellen und endgültiges Löschen.
-- `NEW-bild-steuerung` **Bildmodell, LoRAs und Bildprompt vom Admin steuern**
+- `STORY-018` **Bildmodell, LoRAs und Bildprompt vom Admin steuern**
+  - Uid: 5274fbbf-f1c9-4009-9998-5e55d28c1e04.
   - Type: Story.
   - Parent: `EPIC-002`.
   - Required for parent: No.
@@ -590,9 +593,10 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
     Bildstil je Genre; der Katalog kommt aus einer lokalen Datei in die
     Datenbank, der Bildablauf wird zu einem lose gekoppelten Composite.
 
-- `NEW-bild-umbau` **Szenenbild-Erzeugung als Composite umbauen (verhaltensgleich)**
+- `TASK-064` **Szenenbild-Erzeugung als Composite umbauen (verhaltensgleich)**
+  - Uid: 783b2aed-a462-4364-8f33-a2cefbad4b8e.
   - Type: Task.
-  - Parent: `NEW-bild-steuerung`.
+  - Parent: `STORY-018`.
   - Required for parent: Yes.
   - Status: Open.
   - Created: 2026-12-17.
@@ -614,9 +618,10 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
   - Summary: Reiner Umbau des Bildablaufs in kleine Teile, damit alles Weitere
     sauber anschließt; das Verhalten bleibt gleich.
 
-- `NEW-bild-katalog` **Bildkatalog: Typen, TOML-Parser, Persistenz und Import**
+- `TASK-065` **Bildkatalog: Typen, TOML-Parser, Persistenz und Import**
+  - Uid: 255648a1-1223-4623-9d27-095d3291bdf9.
   - Type: Task.
-  - Parent: `NEW-bild-steuerung`.
+  - Parent: `STORY-018`.
   - Required for parent: Yes.
   - Status: Open.
   - Created: 2026-12-17.
@@ -640,14 +645,15 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
     5. Tests nutzen erfundene Fixtures, keine echten Katalogdaten.
   - Summary: Katalog der Bildmodelle und LoRAs: lesen, speichern, importieren.
 
-- `NEW-bild-einstellung` **Admin-Bildeinstellung: versionierte Auswahl, Prüfregeln und Admin-API**
+- `TASK-066` **Admin-Bildeinstellung: versionierte Auswahl, Prüfregeln und Admin-API**
+  - Uid: 6c31eea2-35cb-4a0c-b8ec-c022ea9bce17.
   - Type: Task.
-  - Parent: `NEW-bild-steuerung`.
+  - Parent: `STORY-018`.
   - Required for parent: Yes.
   - Status: Open.
   - Created: 2026-12-17.
   - Priority: Normal.
-  - Dependencies: `NEW-bild-katalog`.
+  - Dependencies: `TASK-065`.
   - Goal: Der Admin legt Bildmodell, LoRAs, Refine und Negativ-Prompts als
     versionierte Einstellung fest; die Auswahlregeln werden im Backend
     erzwungen und über Admin-Endpunkte (Katalog lesen, importieren,
@@ -664,14 +670,15 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
   - Summary: Admin-Seite im Backend: Katalog importieren und Bildmodell, LoRAs
     und Refine versioniert festlegen.
 
-- `NEW-bild-promptpaket` **Bildprompt-Paket: Stil-Aufgaben, Zusatz-Prompt, Einschränkungen und Bildstil je Genre**
+- `TASK-067` **Bildprompt-Paket: Stil-Aufgaben, Zusatz-Prompt, Einschränkungen und Bildstil je Genre**
+  - Uid: 08d2b0a5-1e98-47b0-884d-f5a6893285f5.
   - Type: Task.
-  - Parent: `NEW-bild-steuerung`.
+  - Parent: `STORY-018`.
   - Required for parent: Yes.
   - Status: Open.
   - Created: 2026-12-17.
   - Priority: Normal.
-  - Dependencies: `NEW-bild-umbau`.
+  - Dependencies: `TASK-064`.
   - Goal: Das Prompt-Paket kennt eine Aufgabe für Bildprompts aus kurzen
     Begriffen, zwei Admin-Direktiven (Zusatz-Prompt, Einschränkungen) und
     einen optionalen Bildstil je Genre-Option; alles ist versioniert und in
@@ -692,14 +699,15 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
   - Summary: Prompt-Paket um Tags-Aufgabe, Zusatz-Prompt, Einschränkungen und
     Bildstil je Genre erweitert.
 
-- `NEW-bild-erzeugung` **Bild nach Plan erzeugen: Prompt-Stil, Anweisungen, LoRAs und Refine aus der Admin-Einstellung**
+- `TASK-068` **Bild nach Plan erzeugen: Prompt-Stil, Anweisungen, LoRAs und Refine aus der Admin-Einstellung**
+  - Uid: 5f0b4d75-04bb-4774-b177-a45617b37692.
   - Type: Task.
-  - Parent: `NEW-bild-steuerung`.
+  - Parent: `STORY-018`.
   - Required for parent: Yes.
   - Status: Open.
   - Created: 2026-12-17.
   - Priority: Normal.
-  - Dependencies: `NEW-bild-umbau`, `NEW-bild-katalog`, `NEW-bild-einstellung`, `NEW-bild-promptpaket`.
+  - Dependencies: `TASK-064`, `TASK-065`, `TASK-066`, `TASK-067`.
   - Goal: `RequestSceneImage` löst die Admin-Einstellung zu einem
     unveränderlichen `ImageGenerationPlan` auf und speichert ihn am Bild; die
     Erzeugung folgt dem Plan: Prompt-Stil des Modells, Anweisungen der LLM,
@@ -720,14 +728,15 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
   - Summary: Die Bilderzeugung folgt dem Admin-Plan: Stil, Anweisungen, LoRAs
     und Refine; Spieler-Optionen entfallen.
 
-- `NEW-bild-frontend` **Frontend: Spieler-Knopf ohne Auswahl und Admin-Seite „Bilder“**
+- `TASK-069` **Frontend: Spieler-Knopf ohne Auswahl und Admin-Seite „Bilder“**
+  - Uid: 805a2692-833b-4b3b-a465-40cbd815657b.
   - Type: Task.
-  - Parent: `NEW-bild-steuerung`.
+  - Parent: `STORY-018`.
   - Required for parent: Yes.
   - Status: Open.
   - Created: 2026-12-17.
   - Priority: Normal.
-  - Dependencies: `NEW-bild-einstellung`, `NEW-bild-promptpaket`, `NEW-bild-erzeugung`.
+  - Dependencies: `TASK-066`, `TASK-067`, `TASK-068`.
   - Goal: Der Play-Screen erzeugt Bilder ohne Auswahlfelder; die Einstellungen
     bekommen für Admins den Bereich „Bilder“ (Katalogimport, Modell, LoRAs,
     Refine, Negativ-Prompts, Verlauf), und die Prompt-Einstellungen zeigen
@@ -744,14 +753,15 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
   - Summary: Weniger beim Spieler, mehr beim Admin: Oberfläche für die neue
     Bildsteuerung.
 
-- `NEW-bild-integration` **Bildsteuerung: Integrationstest, Doku und Betrieb**
+- `TASK-070` **Bildsteuerung: Integrationstest, Doku und Betrieb**
+  - Uid: 4023e5a3-4209-4d59-bd3a-edc33307a086.
   - Type: Task.
-  - Parent: `NEW-bild-steuerung`.
+  - Parent: `STORY-018`.
   - Required for parent: Yes.
   - Status: Open.
   - Created: 2026-12-17.
   - Priority: Normal.
-  - Dependencies: `NEW-bild-erzeugung`, `NEW-bild-frontend`.
+  - Dependencies: `TASK-068`, `TASK-069`.
   - Goal: Der ganze Ablauf vom Katalogimport bis zum Render-Aufruf mit LoRAs
     ist mit Fakes getestet, die Doku und die Interface-Kataloge sind aktuell,
     und die lokale Katalogdatei bleibt aus Git heraus.
@@ -765,14 +775,15 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
   - Summary: Abschluss der Bildsteuerung: Ende-zu-Ende-Test, Doku,
     `.gitignore` und Beispieldatei.
 
-- `NEW-bild-lebenszyklus` **Katalogeinträge archivieren, wiederherstellen und löschen (Bildmodelle und LoRAs)**
+- `TASK-071` **Katalogeinträge archivieren, wiederherstellen und löschen (Bildmodelle und LoRAs)**
+  - Uid: 40300613-45f0-4944-b58c-e92cab69cf2f.
   - Type: Task.
-  - Parent: `NEW-bild-steuerung`.
+  - Parent: `STORY-018`.
   - Required for parent: No.
   - Status: Open.
   - Created: 2026-12-17.
   - Priority: Prospective.
-  - Dependencies: `NEW-bild-katalog`, `NEW-bild-einstellung`.
+  - Dependencies: `TASK-065`, `TASK-066`.
   - Goal: Bildmodelle und LoRAs lassen sich nach Regel 10 (aktiv, archiviert,
     gelöscht) entfernen; Einträge in Gebrauch sind geschützt.
   - Completion criteria: 1. Archive, Restore und Purge sind getrennte Leaves
@@ -784,14 +795,15 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
   - Summary: Spätere Pflege: Katalogeinträge ablegen und löschen, mit Schutz
     für Genutztes.
 
-- `NEW-bild-lora-llm` **LoRA-Auswahl durch eine LLM (Erweiterung der Bildsteuerung)**
+- `TASK-072` **LoRA-Auswahl durch eine LLM (Erweiterung der Bildsteuerung)**
+  - Uid: fae138e4-c711-49b2-8c6c-d72f22237b8a.
   - Type: Task.
-  - Parent: `NEW-bild-steuerung`.
+  - Parent: `STORY-018`.
   - Required for parent: No.
   - Status: Open.
   - Created: 2026-12-17.
   - Priority: Prospective.
-  - Dependencies: `NEW-bild-erzeugung`.
+  - Dependencies: `TASK-068`.
   - Goal: Statt fester Auswahl wählt eine LLM aus den kompatiblen, aktiven
     LoRAs mit Kurzbeschreibung und Hinweisen die zur Szene passenden,
     innerhalb von `max_loras`; die Auswahl wird gegen den Katalog geprüft.

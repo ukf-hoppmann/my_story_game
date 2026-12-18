@@ -1,4 +1,4 @@
-# NEW-bild-lebenszyklus — Katalogeinträge archivieren, wiederherstellen und löschen (Bildmodelle und LoRAs)
+# TASK-071 — Katalogeinträge archivieren, wiederherstellen und löschen (Bildmodelle und LoRAs)
 
 ## State
 
@@ -8,7 +8,7 @@
 - Decided:
   - Eigener Task, weil in der Story nichts gelöscht wird (Regel 10). (2026-12-17)
   - Genutztes ist gesperrt (`in_use`). (2026-12-17)
-- References: Story NEW-bild-steuerung (Notes und Spec), Spec dieses Tasks
+- References: Story STORY-018 (Notes und Spec), Spec dieses Tasks
 
 State confirmed after entry 2026-12-17 — Zuschnitt (b99f6b58fde8)
 

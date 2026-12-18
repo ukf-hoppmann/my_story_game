@@ -1,6 +1,6 @@
 # Bild nach Plan erzeugen — Spec
 
-Gemeinsame Verträge, Reihenfolge und Scopes: Spec der Story `NEW-bild-steuerung`.
+Gemeinsame Verträge, Reihenfolge und Scopes: Spec der Story `STORY-018`.
 
 Scopes: `llm-integration`, `persistence`; Root-Regeln 1 bis 6.
 
@@ -42,7 +42,7 @@ Bestehende Zeilen behalten `NULL`/`[]` (Stil unbekannt wird als `SENTENCES` gele
 `PostgresSceneImageStore` (`postgres/scene_image_store.py`) schreibt/liest die Felder; die
 Reader-Methoden liefern sie im Record.
 
-## Erzeugen (`GenerateSceneImage` und Leaves aus `NEW-bild-umbau`)
+## Erzeugen (`GenerateSceneImage` und Leaves aus `TASK-064`)
 
 - `ComposeImagePrompt` ruft `WriteImagePrompt` auf: `SceneImagePromptResolver.resolve(package, version,
   style = record.prompt_style)`; `genre_style = SceneImageGenreStyleResolver.resolve(..., job.configuration.prompt_profile.genre)`;

@@ -1,4 +1,4 @@
-# NEW-bild-steuerung — Bildmodell, LoRAs und Bildprompt vom Admin steuern
+# STORY-018 — Bildmodell, LoRAs und Bildprompt vom Admin steuern
 
 ## State
 
@@ -14,14 +14,14 @@
   - Zusatz-Prompt und Einschränkungen als Admin-Direktiven, Bildstil je Genre als neuer Eintragstyp `image_style`; alles geht an die LLM, die den Bildprompt schreibt (2026-12-17)
   - Refine ist Admin-Entscheidung (an/aus, Modell, Stärke), Standard aus; kein Schalter für Spieler (2026-12-17)
   - Bis zu 6 LoRAs je Bild, im Admin änderbar (1 bis 10); Trigger-Wörter stehen im Hauptprompt (2026-12-17)
-  - Kein Löschen in dieser Story (Regel 10); eigener Task `NEW-bild-lebenszyklus` (2026-12-17)
-  - LLM-Auswahl der LoRAs später (`NEW-bild-lora-llm`), Rahmen ist vorbereitet (2026-12-17)
+  - Kein Löschen in dieser Story (Regel 10); eigener Task `TASK-071` (2026-12-17)
+  - LLM-Auswahl der LoRAs später (`TASK-072`), Rahmen ist vorbereitet (2026-12-17)
   - Reihenfolge: Umbau zuerst, dann Katalog, Prompt-Paket, Einstellung, Erzeugung, Frontend, Integration (2026-12-17)
   - Gewichtsgrenzen nur dort, wo die Beschreibungen sie nennen; sonst 0 bis 2 (2026-12-17)
   - `TASK-040` geprüft und abgelehnt (abgedeckt); `TASK-041` an die neue Steuerung angepasst (2026-12-17)
   - Direktiven `image_additions` und `image_restrictions` starten leer; Direktiven dürfen leer sein (nur Aufgaben, Optionen und Bildstil nicht) (2026-12-17)
   - Negativ-Prompts liegen in der Admin-Einstellung und wirken nur bei Modellen mit Standard-Guidance über 0 (2026-12-17)
-- References: Spec NEW-bild-steuerung_spec.md; Tasks NEW-bild-umbau, NEW-bild-katalog, NEW-bild-einstellung, NEW-bild-promptpaket, NEW-bild-erzeugung, NEW-bild-frontend, NEW-bild-integration, NEW-bild-lebenszyklus, NEW-bild-lora-llm; verwandt: STORY-012, TASK-040, TASK-041, STORY-013; Code image_refiner (cloud/lora.py, generator/server.py, src/refiner/modules/models/loras.py)
+- References: Spec STORY-018_spec.md; Tasks TASK-064, TASK-065, TASK-066, TASK-067, TASK-068, TASK-069, TASK-070, TASK-071, TASK-072; verwandt: STORY-012, TASK-040, TASK-041, STORY-013; Code image_refiner (cloud/lora.py, generator/server.py, src/refiner/modules/models/loras.py)
 
 State confirmed after entry 2026-12-17 — Entscheidungen des Owners zu den offenen Punkten (37a42e7ee255)
 
@@ -76,7 +76,7 @@ State confirmed after entry 2026-12-17 — Entscheidungen des Owners zu den offe
 ### Decided
 
 - Modelle unterscheiden sich in Daten (`prompt_style`, `lora_kind`); Ablauf = ein Composite mit Leaves; Austausch an Ports (Renderer, Prompt-Schreiber, Parser) und über den Prompt-Stil. Der Composition Builder verdrahtet nur.
-- Umbau ohne Verhaltensänderung kommt zuerst (Task `NEW-bild-umbau`), Features danach als Leaves und Daten.
+- Umbau ohne Verhaltensänderung kommt zuerst (Task `TASK-064`), Features danach als Leaves und Daten.
 
 ### Open
 
@@ -129,7 +129,7 @@ State confirmed after entry 2026-12-17 — Entscheidungen des Owners zu den offe
 ### Decided
 
 - `max_loras` Standard 6, im Admin 1 bis 10; Trigger-Wörter im Hauptprompt, nicht im Refine-Prompt.
-- Für die LLM-Auswahl wird nichts verbaut: `assistant_notes` im Katalog, Plan mit `loras`, eigener Task `NEW-bild-lora-llm` mit Port `ImageLoraSelector`.
+- Für die LLM-Auswahl wird nichts verbaut: `assistant_notes` im Katalog, Plan mit `loras`, eigener Task `TASK-072` mit Port `ImageLoraSelector`.
 
 ### Open
 
@@ -141,7 +141,7 @@ State confirmed after entry 2026-12-17 — Entscheidungen des Owners zu den offe
 
 - Neun Tasks: sieben Pflicht (Umbau, Katalog, Einstellung, Prompt-Paket, Erzeugung, Frontend, Integration) und zwei optional (Lebenszyklus, LLM-Auswahl). Specs alle mit gemeinsamem Vertrag, damit sie am Stück umsetzbar sind.
 - `TASK-040` überschneidet sich fast ganz; `TASK-041` nennt „Capabilities mit echter Modellliste“, die es nicht mehr gibt; `TASK-038` (WorldState im Bildprompt) und `TASK-039` (Auto-Erzeugung) bleiben davon unberührt.
-- Regel 10 (Lebenszyklus): Katalogeinträge sind entfernbare Daten; in dieser Story gibt es kein Entfernen, deshalb kein Verstoß; das Entfernen ist `NEW-bild-lebenszyklus`.
+- Regel 10 (Lebenszyklus): Katalogeinträge sind entfernbare Daten; in dieser Story gibt es kein Entfernen, deshalb kein Verstoß; das Entfernen ist `TASK-071`.
 
 ### Decided
 

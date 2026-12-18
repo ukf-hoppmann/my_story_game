@@ -3,7 +3,7 @@
 Completed and rejected work items, moved unchanged from `TODO.md` after the
 project owner's decision.
 
-Format: Claude_Harness backlog format version 2. The rules are defined in
+Format: Claude_Harness backlog format version 3. The rules are defined in
 `docs/techdocs/interfaces.md` of the ToDo Viewer.
 
 ## Work items
@@ -1703,6 +1703,10 @@ Format: Claude_Harness backlog format version 2. The rules are defined in
     3. Nach Bestätigung verschwinden die späteren Züge und der Zug läuft wie
     ein neuer Hintergrund-Zug.
     4. Frontend-Tests für unveränderten und geänderten Prompt.
+  - Summary: Im Singleplayer hat jeder Prompt einen Button „Ab hier neu
+    erzählen“. Er öffnet einen Dialog mit dem bisherigen Text, den man
+    ändern kann, und dem Hinweis, wie viele spätere Züge archiviert werden.
+    Nach der Bestätigung wird der Zug wie ein neuer Hintergrund-Zug erzählt.
   - Resolution: Umgesetzt, verifiziert und vom Projekteigentümer am
     2026-12-17 bestätigt.
 
@@ -1713,7 +1717,6 @@ Format: Claude_Harness backlog format version 2. The rules are defined in
   - Required for parent: No.
   - Status: Rejected.
   - Created: 2026-10-04.
-  - Area: LLM-Integration.
   - Priority: Normal.
   - Dependencies: None.
   - Goal: Wie lang und wie der Bildprompt geschrieben wird (lang für
@@ -1726,6 +1729,6 @@ Format: Claude_Harness backlog format version 2. The rules are defined in
   - Summary: Modellabhängiger Bildprompt-Stil statt fester
     Refine-Kurzprompt-Regel.
   - Resolution: Abgelehnt vom Projekt-Owner am 2026-12-17, weil die Story
-    `NEW-bild-steuerung` den Inhalt abdeckt (Prompt-Stil je Modell im
-    Katalog, Negativ-Prompt in der Admin-Einstellung nur für Modelle mit
-    Guidance über 0, Wortlimit über die bestehende Konfiguration).
+    `STORY-018` den Inhalt abdeckt (Prompt-Stil je Modell im Katalog,
+    Negativ-Prompt in der Admin-Einstellung nur für Modelle mit Guidance
+    über 0, Wortlimit über die bestehende Konfiguration).

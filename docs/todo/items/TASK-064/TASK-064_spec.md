@@ -1,6 +1,6 @@
 # Szenenbild-Erzeugung als Composite umbauen — Spec
 
-Gemeinsame Verträge, Reihenfolge und Scopes: Spec der Story `NEW-bild-steuerung`.
+Gemeinsame Verträge, Reihenfolge und Scopes: Spec der Story `STORY-018`.
 
 ## Was und warum
 

@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import {
@@ -24,6 +24,7 @@ import {
 } from "../../icons";
 import { ErrorBanner } from "../../components/ErrorBanner/ErrorBanner";
 import type { StoryTurn } from "../../api/types";
+import { ChatBackgroundControls, ChatBackgroundLayer, DEFAULT_CHAT_OPACITY } from "./ChatBackground";
 import { ChatFeed } from "./ChatFeed";
 import { PromptEntry, type OpenPrompt } from "./PromptEntry";
 import { SceneArt, SceneImageControls } from "./SceneArt";
@@ -88,6 +89,10 @@ export function Play() {
   // feed sits at its end, where the newest picture belongs.
   const [visibleTurn, setVisibleTurn] = useState<number | undefined>(undefined);
   const [activeOption, setActiveOption] = useState<string | null>(null);
+  // The scene picture behind the chat and how much of the chat stays visible
+  // over it. Deliberately not stored: a reload or leaving the page resets both.
+  const [chatBackground, setChatBackground] = useState(false);
+  const [chatOpacity, setChatOpacity] = useState(DEFAULT_CHAT_OPACITY);
 
   const { data: doc, isLoading, error, refetch } = useLoadRunQuery(runId, { skip: runId === "" });
   // Suggested next moves of the latest turn (TASK-034). The backend stores them
@@ -411,6 +416,15 @@ export function Play() {
             <div className="play-scene-header">
               <h1>{doc.game_run.name}</h1>
               <div className="play-scene-header-actions">
+                {viewMode === "chat" && activeTab === "story" && (
+                  <ChatBackgroundControls
+                    runId={runId}
+                    active={chatBackground}
+                    opacity={chatOpacity}
+                    onActiveChange={setChatBackground}
+                    onOpacityChange={setChatOpacity}
+                  />
+                )}
                 <Button variant="ghost" aria-pressed={viewMode === "chat"} onClick={handleToggleViewMode}>
                   {viewMode === "chat" ? t("play.viewMode.toText") : t("play.viewMode.toChat")}
                 </Button>
@@ -444,14 +458,20 @@ export function Play() {
 
             {activeTab === "story" && viewMode === "chat" && (
               <>
-                <div className="play-story-feed play-chat" ref={feedRef}>
-                  <ChatFeed
-                    runId={runId}
-                    story={doc.game_state.story}
-                    name={doc.game_run.name}
-                    turnActions={(turn) => canReplay && <div className="play-turn-actions">{turnReplayButton(turn)}</div>}
-                    tail={openPrompt && <PromptEntry prompt={openPrompt} variant="chat" actions={failedReplayButton} />}
-                  />
+                <div
+                  className={`play-chat-stage${chatBackground ? " play-chat-stage--background" : ""}`}
+                  style={{ "--chat-opacity": chatOpacity / 100 } as CSSProperties}
+                >
+                  {chatBackground && <ChatBackgroundLayer runId={runId} turn={visibleTurn} />}
+                  <div className="play-story-feed play-chat" ref={feedRef} onScroll={handleFeedScroll}>
+                    <ChatFeed
+                      runId={runId}
+                      story={doc.game_state.story}
+                      name={doc.game_run.name}
+                      turnActions={(turn) => canReplay && <div className="play-turn-actions">{turnReplayButton(turn)}</div>}
+                      tail={openPrompt && <PromptEntry prompt={openPrompt} variant="chat" actions={failedReplayButton} />}
+                    />
+                  </div>
                 </div>
                 <SceneImageControls runId={runId} />
               </>

@@ -84,6 +84,17 @@ die Fließtext-Ansicht beim Scrollen das Bild des gerade sichtbaren Zuges (oder
 das letzte davor), die Chat-Ansicht hängt es an die Antwort seines Zuges. Gibt
 es mehrere Versionen zu einem Zug, blättert man mit den Pfeilen am Bild.
 
+Ein Klick auf das Bild öffnet es groß. Dort zoomt man mit Mausrad, Pinch, den
+Tasten `+`/`-` oder den Buttons (1× bis 8×), verschiebt es durch Ziehen,
+wechselt per Doppelklick zwischen Einpassen und 2,5× und setzt es mit `0`
+zurück.
+
+In der Chat-Ansicht legt das Bild-Icon in der Kopfzeile das jeweils passende
+Bild (wie in der Fließtext-Ansicht beim Scrollen) hinter den Chat. Der Schieber
+daneben regelt die Deckkraft von Chat-Fläche, Blasen und Text: ganz links ist
+der Chat ausgeblendet, ganz rechts (Standard) sieht er aus wie ohne Hintergrund.
+Der Zustand wird nicht gespeichert und ist nach dem Neuladen zurückgesetzt.
+
 ## Was in den Bildprompt fließt
 
 Das Prompt-LLM bekommt, jeweils als eigener Abschnitt:

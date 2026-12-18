@@ -153,6 +153,12 @@
       "remove": "Szenenbild entfernen",
       "removeError": "Das Szenenbild konnte nicht entfernt werden.",
       "close": "Schließen",
+      "zoom": {
+        "group": "Zoom",
+        "in": "Vergrößern (+)",
+        "out": "Verkleinern (−)",
+        "reset": "Zoom zurücksetzen (0)"
+      },
       "debug": {
         "summary": "Prompt (Debug)",
         "prompt": "Prompt",
@@ -167,6 +173,10 @@
       "version": "Version {{current}} von {{total}}",
       "olderVersion": "Ältere Version",
       "newerVersion": "Neuere Version"
+    },
+    "chatBackground": {
+      "toggle": "Szenenbild als Hintergrund",
+      "opacity": "Deckkraft von Chat und Text"
     },
     "viewMode": {
       "toChat": "Chat-Ansicht",

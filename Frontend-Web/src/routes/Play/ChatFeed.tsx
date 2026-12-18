@@ -28,6 +28,7 @@ export function ChatFeed({
     <>
       {story.initialization && (
         <NarratorBubble
+          turn={0}
           runId={runId}
           name={name}
           text={story.initialization.narration}
@@ -35,7 +36,7 @@ export function ChatFeed({
         />
       )}
       {story.turns.map((turn) => (
-        <div className="chat-exchange" key={turn.id}>
+        <div className="chat-exchange" data-turn={turn.sequence} key={turn.id}>
           <div className="chat-row chat-row--player">
             <div className="chat-bubble chat-bubble--player">
               <Paragraphs text={turn.player_input} />
@@ -56,18 +57,21 @@ export function ChatFeed({
 }
 
 function NarratorBubble({
+  turn,
   runId,
   name,
   text,
   versions,
 }: {
+  /** Marks the bubble as the start of this turn, so the feed can tell which turn is on screen. */
+  turn?: number;
   runId: string;
   name: string;
   text: string;
   versions: ReturnType<typeof versionsForTurn>;
 }) {
   return (
-    <div className="chat-row chat-row--narrator">
+    <div className="chat-row chat-row--narrator" data-turn={turn}>
       <div className="chat-bubble chat-bubble--narrator">
         <SceneImageView
           runId={runId}

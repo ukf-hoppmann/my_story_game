@@ -25,6 +25,7 @@ from story_game.utils.logging.router import LogRouter
 from .errors import TransportError, TransportErrorKind
 from .log_events import LlmCall, emit_operational
 from .models import ChatRequest, ChatResponse
+from .request_shape import trace_request_shape, trace_response_shape
 
 _PROVIDER_ERROR_LIMIT = 500
 
@@ -146,6 +147,7 @@ class OpenAiCompatibleClient:
             message_count=len(request.messages),
         )
 
+        trace_request_shape(self._router, request, call_id=call_id)
         call_type = (
             request.response_format.name if request.response_format is not None else "unstructured"
         )
@@ -244,6 +246,7 @@ class OpenAiCompatibleClient:
             log_call(failure, http_status=response.status_code, **metrics)
             raise
         log_call(None, http_status=response.status_code, **metrics)
+        trace_response_shape(self._router, request, parsed.text, call_id=call_id)
         return parsed
 
 

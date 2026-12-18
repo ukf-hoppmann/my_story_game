@@ -56,6 +56,18 @@ def log_invalid_response(
     emit_operational(router, LlmResponseInvalid(fields))
 
 
+def json_shape(text: str, schema: dict[str, Any]) -> dict[str, Any]:
+    """Structure of a structured answer without any model-written key name.
+
+    Like the fingerprint of an invalid answer, but safe for the analysis
+    channel: extra keys are only counted, never named.
+    """
+
+    shape = _json_fingerprint(text, schema)
+    shape.pop("keys_extra", None)
+    return shape
+
+
 def _char_class(char: str) -> str:
     if not char:
         return "none"

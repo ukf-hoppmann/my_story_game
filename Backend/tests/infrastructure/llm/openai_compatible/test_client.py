@@ -483,3 +483,104 @@ def test_call_id_is_logged_on_error_paths_too() -> None:
     (entry,) = _calls(capture)
     assert entry["call_id"]
     http_client.close()
+
+
+def _shape_entries(capture: CapturedLogs, event: str) -> list[dict[str, object]]:
+    return [entry for entry in capture.analysis.entries if entry["event"] == event]
+
+
+def _digest(text: str) -> str:
+    import hashlib
+
+    return hashlib.sha256(text.encode("utf-8")).hexdigest()[:12]
+
+
+def test_request_shape_describes_the_prompt_without_any_text() -> None:
+    capture = _capture()
+    body = {"choices": [{"message": {"role": "assistant", "content": "{}"}, "finish_reason": "stop"}]}
+    client, http_client = _client_for(lambda incoming: httpx.Response(200, json=body), capture)
+    structured = ChatRequest(
+        model="local/story-model",
+        messages=(ChatMessage("system", "Geheim-System"), ChatMessage("user", "Geheim-Eingabe!!")),
+        temperature=0.5,
+        max_tokens=64,
+        response_format=request().response_format,
+    )
+
+    client.complete(structured)
+
+    (shape,) = _shape_entries(capture, "llm.request_shape")
+    (call,) = _calls(capture)
+    assert shape["call_id"] == call["call_id"]
+    assert shape["model"] == "local/story-model"
+    assert shape["temperature"] == 0.5
+    assert shape["max_tokens"] == 64
+    assert shape["schema_name"] == "answer"
+    assert shape["schema_hash"] == _digest(
+        json.dumps(structured.response_format.schema, sort_keys=True)  # type: ignore[union-attr]
+    )
+    assert shape["messages"] == [
+        {"role": "system", "chars": 13, "tokens_estimate": 4, "hash": _digest("Geheim-System")},
+        {"role": "user", "chars": 16, "tokens_estimate": 4, "hash": _digest("Geheim-Eingabe!!")},
+    ]
+    assert "Geheim" not in repr(capture.analysis.entries)
+    http_client.close()
+
+
+def test_response_shape_of_a_structured_answer_lists_keys_and_entry_counts() -> None:
+    capture = _capture()
+    schema = {
+        "type": "object",
+        "properties": {"items": {"type": "array"}, "note": {"type": "string"}, "gone": {}},
+    }
+    structured = ChatRequest(
+        model="m",
+        messages=(ChatMessage("user", "x"),),
+        temperature=None,
+        max_tokens=None,
+        response_format=JsonSchema(name="shape_test", strict=True, schema=schema),
+    )
+    answer = json.dumps({"items": ["a", "b"], "note": "Geheim", "invented_key": 1})
+    body = {"choices": [{"message": {"role": "assistant", "content": answer}, "finish_reason": "stop"}]}
+    client, http_client = _client_for(lambda incoming: httpx.Response(200, json=body), capture)
+
+    client.complete(structured)
+
+    (shape,) = _shape_entries(capture, "llm.response_shape")
+    assert shape["call_id"] == _calls(capture)[0]["call_id"]
+    assert shape["keys_present"] == ["items", "note"]
+    assert shape["keys_missing"] == ["gone"]
+    assert shape["keys_extra_count"] == 1
+    assert shape["field_sizes"] == {"items": 2, "note": 6}
+    assert "Geheim" not in repr(capture.analysis.entries)
+    assert "invented_key" not in repr(capture.analysis.entries)
+    http_client.close()
+
+
+def test_response_shape_of_a_text_answer_is_only_its_length() -> None:
+    capture = _capture()
+    body = {"choices": [{"message": {"role": "assistant", "content": "Geheime Antwort"}, "finish_reason": "stop"}]}
+    client, http_client = _client_for(lambda incoming: httpx.Response(200, json=body), capture)
+    unstructured = ChatRequest(
+        model="m", messages=(ChatMessage("user", "x"),), temperature=None, max_tokens=None
+    )
+
+    client.complete(unstructured)
+
+    (shape,) = _shape_entries(capture, "llm.response_shape")
+    assert shape["chars"] == len("Geheime Antwort")
+    assert "keys_present" not in shape
+    assert "Geheim" not in repr(capture.analysis.entries)
+    http_client.close()
+
+
+def test_no_response_shape_when_the_call_fails() -> None:
+    capture = _capture()
+    client, http_client = _client_for(lambda incoming: httpx.Response(500, text="boom"), capture)
+
+    with pytest.raises(TransportError):
+        client.complete(request())
+
+    assert _shape_entries(capture, "llm.response_shape") == []
+    assert len(_shape_entries(capture, "llm.request_shape")) == 1
+    http_client.close()

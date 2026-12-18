@@ -730,7 +730,8 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
   - Summary: Sammel-Task für Mängel am Story-Prompt; erster Befund ist, dass
     die Spielerfigur im Prompt nicht benannt wird und Sichtbarkeit fehlt.
 
-- `NEW-neue-figuren-akteure` **Neue Figuren aus der Zug-Extraktion als Akteure anlegen**
+- `TASK-081` **Neue Figuren aus der Zug-Extraktion als Akteure anlegen**
+  - Uid: 947efac5-8496-4587-9571-84d5580c74b4.
   - Type: Task.
   - Parent: `EPIC-002`.
   - Required for parent: No.

@@ -3,7 +3,7 @@
 ## State
 
 - Goal/Status: `TASK-074` bis `TASK-077` abgeschlossen und auf `main`; `TASK-078` offen (2026-12-18)
-- Next step: `TASK-078` planen; parallel `NEW-neue-figuren-akteure` (Befund aus `TASK-076`) (2026-12-18)
+- Next step: `TASK-078` planen; parallel `TASK-081` (Befund aus `TASK-076`) (2026-12-18)
 - Open:
   - `TASK-075` ist nicht gegen echte Modelle oder PostgreSQL gelaufen (2026-12-18)
   - Initial-Extraktion loggt bei Domänen-Ablehnung weiter nur `reason`, ohne `code`/Item; bei Bedarf Folgearbeit (2026-12-18)
@@ -222,7 +222,7 @@ State confirmed after entry 2026-12-18 — TASK-076 abgeschlossen, Befund Akteur
 ### Decided
 
 - Owner bestätigt `TASK-076`; archiviert.
-- Owner stimmt einer eigenen Task für den Befund zu: `NEW-neue-figuren-akteure` unter `EPIC-002` (nicht unter dieser Story, weil es um Verhalten geht, nicht um Logging).
+- Owner stimmt einer eigenen Task für den Befund zu: `TASK-081` unter `EPIC-002` (nicht unter dieser Story, weil es um Verhalten geht, nicht um Logging).
 
 ### Open
 

@@ -60,6 +60,7 @@ Prompt gehören nicht in diese Story.
   jeder Zeile eines Zugs; `proposal_id` im Startfluss.
 - `call_id` je Modellaufruf, in `llm.call`, `llm.response_invalid` und den
   Inhalts-Einträgen des Aufrufs.
+- Modell-Refs (auch Namen) erscheinen in prod-Log und Analysedatei nur als Form (`ref_shape`); der Wert steht nur in der Inhaltsdatei. Gilt auch für `link_quantity_dropped` (`source_ref_shape`, `target_ref_shape`, `call_id`).
 - Fehler heute: `ModelCallFailed`, `ProposalRejected` u. a. setzen
   `run_id=None` ausdrücklich und überschreiben damit die Kontext-`run_id`
   (`structlog.contextvars.merge_contextvars`). `None` darf Kontextwerte nicht

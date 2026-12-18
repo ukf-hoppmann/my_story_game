@@ -2,8 +2,8 @@
 
 ## State
 
-- Goal/Status: Story und fünf Tasks angelegt, Spec steht; noch nichts umgesetzt (2026-12-18)
-- Next step: `TASK-074` planen und nach Freigabe umsetzen (2026-12-18)
+- Goal/Status: Story und fünf Tasks angelegt, Spec steht; `TASK-074` umgesetzt (Branch `claude/task-074-log-zuordnung`), Rest offen (2026-12-18)
+- Next step: `TASK-074` ist umgesetzt und wartet auf die Bestätigung des Owners; danach `TASK-075` (2026-12-18)
 - Open:
   - Profilwahl über den Logmodus statt über das Loglevel; Empfehlung, Bestätigung offen (2026-12-18)
 - Decided:
@@ -13,9 +13,10 @@
   - Abgeleitete Prüfungen liefern nur Ja/Nein oder Handles, keine Namen oder Namens-Hashes (2026-12-18)
   - Logging wird Baukasten: einheitlicher Aufruf in der App, Logmodul steckt je Profil Composites zusammen, geschrieben wird über einen parametrisierten Schreiber; Umbau in `TASK-075`, Details in der Spec (2026-12-18)
   - Das Log vom 2026-12-17 stammt von einem Backend ohne `llm.call`; Update erst am 2026-12-18 (2026-12-18)
+  - Modell-Refs (auch Namen) stehen weder im prod-Log noch in der Analysedatei, dort nur ihre Form; der Wert nur in der Inhaltsdatei (`TASK-075`) (2026-12-18)
 - References: Spec STORY-019_spec.md; `TASK-074`, `TASK-075`, `TASK-076`, `TASK-077`, `TASK-078`; verwandt `TASK-024`, `TASK-042`
 
-State confirmed after entry 2026-12-18 — Baukasten bestätigt (83abf3327c39)
+State confirmed after entry 2026-12-18 — Ref-Werte im prod-Log (118c27d06aaa)
 
 ## 2026-12-18 — Log-Analyse und Logging-Konzept
 
@@ -69,3 +70,15 @@ State confirmed after entry 2026-12-18 — Baukasten bestätigt (83abf3327c39)
 ### Open
 
 - Bestätigung: Profilwahl über den Modus, nicht über das Level.
+
+## 2026-12-18 — Ref-Werte im prod-Log
+
+### Discussed
+
+- Frage des Owners: Ist ein einfacher Name im normalen Log ein Risiko? Anlass: `openai_compatible.link_quantity_dropped` loggte `source_ref`/`target_ref` im Klartext, nachdem `ProposalItemDropped` und `ProposalRejected` bereits auf die Form umgestellt waren (`TASK-074`).
+- Abwägung: Mit der neuen `run_id` lässt sich eine Logzeile einem Spiel und damit einem Spieler zuordnen, ein Name wird so personenbezogen. Der Analysewert liegt in der Form (`handle`, `local`, `name_like`, `other`), nicht im Wert. Dazu kommt Einheitlichkeit mit den übrigen Events.
+
+### Decided
+
+- Im prod-Log und in der Analysedatei steht von einer Modell-Ref nur ihre Form; der Wert nur in der Inhaltsdatei (`TASK-075`).
+- `link_quantity_dropped` loggt `source_ref_shape`/`target_ref_shape` und die `call_id` des Modellaufrufs (umgesetzt in `TASK-074`).

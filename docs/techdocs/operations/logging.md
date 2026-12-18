@@ -48,8 +48,7 @@ da und überschreibt keinen Kontextwert.
 | `request_id` | alle Zeilen innerhalb einer HTTP-Anfrage, z. B. beim Spielstart (Vorschlag, Initial-Extraktion), der keinen Run hat | die Middleware `RequestContextMiddleware` vergibt je Anfrage eine neue ID |
 | `call_id` | `llm.call` und `llm.response_invalid` desselben Modellaufrufs (auch bei Fehlern des Aufrufs) | der OpenAI-kompatible Client vergibt sie je `complete()`; die Debug-Zeilen `openai_compatible.request`, `openai_compatible.raw_response` und `openai_compatible.transport_error` tragen sie ebenfalls |
 
-Die Zeile `openai_compatible.link_quantity_dropped` trägt noch keine `call_id`:
-sie entsteht beim Parsen im Wire-Modul, dem die ID nicht vorliegt.
+Die Zeile `openai_compatible.link_quantity_dropped` (ein Modell hat eine Menge an eine Relation ohne Mengenbezug geschrieben, der Wert wird verworfen) trägt die `call_id` des Aufrufs und statt der Referenzen nur deren Form: `source_ref_shape`, `target_ref_shape` (Werte wie bei `ref_shape`, siehe unten), außerdem `kind` und `quantity`.
 
 | Ereignis | Stufe | Wann | Wichtige Felder |
 |---|---|---|---|

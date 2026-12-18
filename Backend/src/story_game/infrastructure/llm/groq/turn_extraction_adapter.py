@@ -45,7 +45,7 @@ class GroqTurnExtractionAdapter(TurnExtractionPort):
             return Failure(to_llm_error(error))
 
         try:
-            return Success(parse_response(call, response.text))
+            return Success(parse_response(call, response.text, call_id=response.call_id))
         except (PydanticError, ValueError) as error:
             log_invalid_response(request, response.text, error, call_id=response.call_id)
             return Failure(

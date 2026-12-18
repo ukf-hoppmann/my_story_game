@@ -14,18 +14,27 @@ from __future__ import annotations
 
 import structlog
 
+from story_game.application.diagnostics import ref_shape
+
 _logger = structlog.get_logger("story_game.openai_compatible")
 
 _QUANTITY_ALLOWED_KINDS = frozenset({"possesses", "contains"})
 
 
 def normalize_link_quantity(
-    kind: str, quantity: int | None, source_ref: str, target_ref: str
+    kind: str,
+    quantity: int | None,
+    source_ref: str,
+    target_ref: str,
+    *,
+    call_id: str | None,
 ) -> int | None:
     """Return ``quantity`` unchanged, or drop it for a non-possession link.
 
     Logs ``openai_compatible.link_quantity_dropped`` whenever a value is
     actually dropped, so recurring drops remain visible for prompt tuning.
+    The refs are model-written, so only their shape is logged, never the
+    value; ``call_id`` ties the line to its model call.
     """
 
     if quantity is None or kind in _QUANTITY_ALLOWED_KINDS:
@@ -33,8 +42,9 @@ def normalize_link_quantity(
     _logger.warning(
         "openai_compatible.link_quantity_dropped",
         kind=kind,
-        source_ref=source_ref,
-        target_ref=target_ref,
+        call_id=call_id,
+        source_ref_shape=ref_shape(source_ref).value,
+        target_ref_shape=ref_shape(target_ref).value,
         quantity=quantity,
     )
     return None

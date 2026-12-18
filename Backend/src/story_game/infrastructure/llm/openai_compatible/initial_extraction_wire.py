@@ -114,9 +114,9 @@ def build_request(call: LLMGenerationCall[InitialWorldExtractionRequest]) -> Cha
     )
 
 
-def parse_response(text: str) -> WorldInitializationCandidate:
+def parse_response(text: str, *, call_id: str | None) -> WorldInitializationCandidate:
     wire = _WireCandidate.model_validate_json(text)
-    return _candidate_from_wire(wire)
+    return _candidate_from_wire(wire, call_id)
 
 
 def _messages_for(
@@ -134,7 +134,9 @@ def _messages_for(
     )
 
 
-def _candidate_from_wire(wire: _WireCandidate) -> WorldInitializationCandidate:
+def _candidate_from_wire(
+    wire: _WireCandidate, call_id: str | None
+) -> WorldInitializationCandidate:
     return WorldInitializationCandidate(
         entities=tuple(
             CandidateEntity(
@@ -156,7 +158,11 @@ def _candidate_from_wire(wire: _WireCandidate) -> WorldInitializationCandidate:
                 item.target_ref,
                 RelationKind(item.kind),
                 normalize_link_quantity(
-                    item.kind, item.quantity, item.source_ref, item.target_ref
+                    item.kind,
+                    item.quantity,
+                    item.source_ref,
+                    item.target_ref,
+                    call_id=call_id,
                 ),
                 item.description,
             )

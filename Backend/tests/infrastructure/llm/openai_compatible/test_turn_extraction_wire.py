@@ -65,19 +65,23 @@ def test_a_stray_quantity_on_a_located_in_link_is_dropped_and_logged() -> None:
     call = _call(with_evidence=False)
 
     candidate = parse_response(
-        call, _candidate_json(link_kind="located_in", quantity=1)
+        call, _candidate_json(link_kind="located_in", quantity=1), call_id="call-9"
     )
 
     assert candidate.added_links[0].kind is RelationKind.LOCATED_IN
     assert candidate.added_links[0].quantity is None
-    events = [entry["event"] for entry in capture.entries]
-    assert "openai_compatible.link_quantity_dropped" in events
+    (dropped,) = [
+        e for e in capture.entries if e["event"] == "openai_compatible.link_quantity_dropped"
+    ]
+    assert dropped["call_id"] == "call-9"
 
 
 def test_quantity_is_kept_for_a_contains_link() -> None:
     call = _call(with_evidence=False)
 
-    candidate = parse_response(call, _candidate_json(link_kind="contains", quantity=3))
+    candidate = parse_response(
+        call, _candidate_json(link_kind="contains", quantity=3), call_id=None
+    )
 
     assert candidate.added_links[0].kind is RelationKind.CONTAINS
     assert candidate.added_links[0].quantity == 3

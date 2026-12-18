@@ -180,12 +180,14 @@ def build_request(call: LLMGenerationCall[TurnExtractionRequest]) -> ChatRequest
     )
 
 
-def parse_response(call: LLMGenerationCall[TurnExtractionRequest], text: str) -> TurnChangeCandidate:
+def parse_response(
+    call: LLMGenerationCall[TurnExtractionRequest], text: str, *, call_id: str | None
+) -> TurnChangeCandidate:
     wire_model = (
         _WireCandidateWithEvidence if call.request.with_evidence else _WireCandidate
     )
     wire = wire_model.model_validate_json(text)
-    return _candidate_from_wire(wire)
+    return _candidate_from_wire(wire, call_id)
 
 
 def _messages_for(request: TurnExtractionRequest) -> tuple[ChatMessage, ...]:
@@ -200,7 +202,9 @@ def _messages_for(request: TurnExtractionRequest) -> tuple[ChatMessage, ...]:
     )
 
 
-def _candidate_from_wire(wire: _WireCandidate) -> TurnChangeCandidate:
+def _candidate_from_wire(
+    wire: _WireCandidate, call_id: str | None
+) -> TurnChangeCandidate:
     return TurnChangeCandidate(
         new_entities=tuple(
             CandidateEntity(
@@ -230,7 +234,11 @@ def _candidate_from_wire(wire: _WireCandidate) -> TurnChangeCandidate:
                 item.target_ref,
                 RelationKind(item.kind),
                 normalize_link_quantity(
-                    item.kind, item.quantity, item.source_ref, item.target_ref
+                    item.kind,
+                    item.quantity,
+                    item.source_ref,
+                    item.target_ref,
+                    call_id=call_id,
                 ),
                 item.description,
                 _evidence(item),

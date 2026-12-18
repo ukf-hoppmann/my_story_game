@@ -3,7 +3,7 @@
 Eine Variante ist: Ausschnitt-Bau + Prompt + Aufruffolge. Sie bekommt den
 vorbereiteten Zug (Welt der Basisrevision, ausgewählter Kontext des Spiels) und
 liefert einen ``VariantOutcome``. Neue Varianten (V1–V3) kommen als weitere
-Klasse mit Eintrag in ``REGISTRY`` dazu; Messung, Freigabe-Prüfung, Vergleich,
+Klasse mit Eintrag in ``REGISTRY`` dazu (V3 ist zweistufig); Messung, Freigabe-Prüfung, Vergleich,
 Benchmarks und Report bleiben unverändert.
 
 Vereinbarung für Varianten mit zugeschnittenem Ausschnitt: Die Handles bleiben
@@ -31,6 +31,7 @@ from story_game.application.extract_story_turn_changes import (
 )
 from story_game.application.llm import (
     ExtractionPromptSelectionResolver,
+    LLMErrorKind,
     GenerationConfigurationResolver,
     GenerationTask,
     LLMGenerationCall,
@@ -44,9 +45,11 @@ from story_game.application.story_prompt_sections import (
 )
 from story_game.application.story_turn_context_models import SelectedStoryTurnContext
 from story_game.domain import GameState, StableId
+from story_game.infrastructure.llm.openai_compatible import to_llm_error
 
 from .excerpt import trim_excerpt
 from .model import CallRecord, MeasuringExtractionPort, ModelRunner
+from .register import Event, build_events_request, build_register, events_text, parse_events
 from .turns import StoredTurn
 
 
@@ -86,6 +89,19 @@ class EvidenceCheck:
     found: int = 0
 
 
+@dataclass(frozen=True, slots=True)
+class TwoStep:
+    """Zahlen des ersten Schritts von V3 (textfrei)."""
+
+    events: int
+    handles: int
+    """Verschiedene Handles, die Schritt 1 genannt hat."""
+    unknown_handles: int
+    """Davon solche, die nicht zum Register gehören (ignoriert)."""
+    new_events: int
+    register_entries: int
+
+
 @dataclass(slots=True)
 class VariantOutcome:
     calls: list[CallRecord]
@@ -95,6 +111,7 @@ class VariantOutcome:
     error: str | None = None
     evidence: EvidenceCheck = field(default_factory=EvidenceCheck)
     visible_handles: frozenset[str] = frozenset()
+    two_step: TwoStep | None = None
 
 
 class Variant(Protocol):
@@ -213,6 +230,22 @@ class _Reversed:
     def run(self, turn: TurnInput, services: Services) -> VariantOutcome:
         projection = extraction_projection(turn.context)
         text, excerpt, visible = self.excerpt(turn, projection)
+        return self.extract(turn, services, projection, text, excerpt, visible)
+
+    def extract(
+        self,
+        turn: TurnInput,
+        services: Services,
+        projection: TurnExtractionProjection,
+        text: str,
+        excerpt: Excerpt,
+        visible: frozenset[str],
+        earlier: list[CallRecord] | None = None,
+        two_step: TwoStep | None = None,
+    ) -> VariantOutcome:
+        """Der Aufruf mit dem Schema ``turn_changes``; ``earlier`` sind schon gemessene Aufrufe."""
+
+        before = list(earlier or [])
         narration = turn.turn.narration.strip()
         configuration = turn.state.configuration
         try:
@@ -220,10 +253,12 @@ class _Reversed:
                 configuration.prompt_package_id, configuration.prompt_package_version
             )
         except (KeyError, ValueError):
-            return VariantOutcome([], excerpt, error="invalid_configuration")
+            return VariantOutcome(before, excerpt, error="invalid_configuration", two_step=two_step)
         generation = services.resolver.resolve(GenerationTask.EXTRACTION)
         if isinstance(generation, Failure):
-            return VariantOutcome([], excerpt, error=generation.error.kind.value)
+            return VariantOutcome(
+                before, excerpt, error=generation.error.kind.value, two_step=two_step
+            )
         call = LLMGenerationCall(
             model_selection=generation.data.model_selection,
             generation_options=generation.data.generation_options,
@@ -239,14 +274,14 @@ class _Reversed:
             ),
         )
         result = MeasuringExtractionPort(services.runner).extract(call)
-        calls = services.runner.take()
+        calls = before + services.runner.take()
         if isinstance(result, Failure):
-            return VariantOutcome(calls, excerpt, error=result.error.kind.value)
+            return VariantOutcome(calls, excerpt, error=result.error.kind.value, two_step=two_step)
         capture = CaptureDiagnostics()
         trace_evidence(capture, result.data, narration)
         return VariantOutcome(
             calls, excerpt, result.data, projection,
-            evidence=evidence_of(capture), visible_handles=visible,
+            evidence=evidence_of(capture), visible_handles=visible, two_step=two_step,
         )
 
 
@@ -297,7 +332,90 @@ class V2(_Reversed):
         return trimmed.text, excerpt, trimmed.visible
 
 
-REGISTRY: dict[str, Variant] = {"V0": V0(), "V1": V1(), "V2": V2()}
+class V3(_Reversed):
+    """Zweistufig: Register → Ereignisse mit Handles → Nachschlagen (ohne Modell) → Änderungen.
+
+    Schritt 1 sieht nur das Register (Handle, Art, Name, Aliase). Das Nachschlagen
+    nimmt die genannten Handles als zusätzliche Startpunkte des Zuschnitts von V2;
+    unbekannte Handles werden ignoriert und gezählt. Schritt 2 ist V1/V2 mit der
+    Ereignisliste im Abschnitt ``[events]``. Scheitert Schritt 1, ist der Lauf
+    fehlgeschlagen, ohne Rückfall.
+    """
+
+    id = "V3"
+    description = "zweistufig (Register → Ereignisse → Nachschlagen → Änderungen), 2 Aufrufe"
+
+    def prompt(self) -> str:
+        return prompt_text("v1.md") + "\n\n" + prompt_text("v3_schritt2.md")
+
+    def step_one(
+        self, turn: TurnInput, services: Services, projection: TurnExtractionProjection
+    ) -> tuple[tuple[Event, ...] | None, str | None, list[CallRecord]]:
+        """Ereignisse, Fehlerart und der Aufruf-Datensatz von Schritt 1."""
+
+        generation = services.resolver.resolve(GenerationTask.EXTRACTION)
+        if isinstance(generation, Failure):
+            return None, generation.error.kind.value, []
+        register = build_register(projection)
+        narration = turn.turn.narration.strip()
+        language = turn.state.configuration.language
+        system = prompt_text("v3_schritt1.md")
+        request = build_events_request(
+            generation.data.model_selection.model_id,
+            generation.data.generation_options.temperature,
+            generation.data.generation_options.max_output_tokens,
+            system, register, narration, language,
+        )
+        prompt = {
+            "system_prompts": [system], "register": register, "narration": narration,
+            "language": language,
+        }
+        response, failure, record = services.runner.complete(
+            request, generation.data.model_selection.provider_id, "events", prompt
+        )
+        calls = services.runner.take()
+        if response is None:
+            if failure is None:
+                return None, LLMErrorKind.CONFIGURATION.value, calls
+            return None, to_llm_error(failure).kind.value, calls
+        try:
+            return parse_events(response.text), None, calls
+        except ValueError as error:
+            record.error_kind = "invalid_response"
+            record.error_message = str(error)[:2000]
+            return None, LLMErrorKind.INVALID_RESPONSE.value, calls
+
+    def run(self, turn: TurnInput, services: Services) -> VariantOutcome:
+        projection = extraction_projection(turn.context)
+        register_entries = len(projection.entity_handles)
+        nothing = Excerpt()
+        events, error, calls = self.step_one(turn, services, projection)
+        if events is None:
+            return VariantOutcome(
+                calls, nothing, error=error, two_step=TwoStep(0, 0, 0, 0, register_entries)
+            )
+        named = list(dict.fromkeys(handle for event in events for handle in event.handles))
+        known = [handle for handle in named if handle in projection.entity_handles]
+        two_step = TwoStep(
+            len(events), len(named), len(named) - len(known),
+            sum(1 for event in events if event.new), register_entries,
+        )
+        trimmed = trim_excerpt(
+            turn.context, projection, turn.state.world, turn.turn.narration.strip(),
+            extra_seeds=[projection.entity_handles[handle] for handle in known],
+        )
+        excerpt = Excerpt(
+            entities=len(trimmed.entities), links=len(trimmed.links), facts=len(trimmed.facts),
+            truncated=projection.truncated, name_hits=trimmed.name_hits,
+            name_list=len(trimmed.names),
+        )
+        text = trimmed.text + "\n\n" + events_text(events)
+        return self.extract(
+            turn, services, projection, text, excerpt, trimmed.visible, calls, two_step
+        )
+
+
+REGISTRY: dict[str, Variant] = {"V0": V0(), "V1": V1(), "V2": V2(), "V3": V3()}
 
 
 def variants_from(text: str) -> list[Variant]:
@@ -316,6 +434,6 @@ def variants_from(text: str) -> list[Variant]:
 
 
 __all__: list[Any] = [
-    "REGISTRY", "Services", "TurnInput", "Variant", "VariantOutcome", "V0", "V1", "V2",
+    "REGISTRY", "Services", "TurnInput", "Variant", "VariantOutcome", "V0", "V1", "V2", "V3",
     "variants_from",
 ]

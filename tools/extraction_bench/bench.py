@@ -188,7 +188,8 @@ def build_line(
         outside = changes.outside_excerpt(prepared.reference, outcome.visible_handles)
     evidence = outcome.evidence
     domain = check_domain(prepared, outcome)
-    return {
+    two_step = outcome.two_step
+    line = {
         "event": "bench.run",
         "timestamp": datetime.now(UTC).isoformat(timespec="seconds"),
         "bench_id": bench_id,
@@ -236,6 +237,15 @@ def build_line(
         },
         "changes": changes.to_json(tuples),
     }
+    if two_step is not None:
+        line["two_step"] = {
+            "events": two_step.events,
+            "new_events": two_step.new_events,
+            "handles": two_step.handles,
+            "unknown_handles": two_step.unknown_handles,
+            "register_entries": two_step.register_entries,
+        }
+    return line
 
 
 def build_content(bench_id: str, outcome: VariantOutcome, prepared: PreparedTurn) -> dict[str, Any]:
@@ -261,9 +271,15 @@ def summary(line: dict[str, Any]) -> str:
     thinking = sum(c.get("reasoning_tokens") or 0 for c in call_numbers)
     status = "gültig" if result["valid"] else f"Fehler ({result['error']})"
     approval = {True: "angenommen", False: f"verworfen ({result['rejection']})", None: "–"}[result["approved"]]
+    steps = ""
+    if len(call_numbers) > 1:
+        steps = " (" + ", ".join(
+            f"{c['step']} {c['duration_s']:.0f} s/{c.get('reasoning_tokens') or 0} Denken"
+            for c in call_numbers
+        ) + ")"
     return (
         f"{line['variant']} Wdh. {line['repeat']}: {status}, {line['duration_s']:.0f} s, "
-        f"Denken {thinking} Token, Freigabe {approval}"
+        f"Denken {thinking} Token{steps}, Freigabe {approval}"
     )
 
 

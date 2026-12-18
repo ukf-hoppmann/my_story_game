@@ -66,6 +66,42 @@ def _agreement(lines: list[dict[str, Any]], key: str) -> str:
     return f"{same} gleich / {only_variant} nur Variante / {only_reference} nur Referenz"
 
 
+def step_detail(group: list[dict[str, Any]]) -> list[str]:
+    """Teilaufrufe (Mittel je Lauf) und Kennzahlen des ersten Schritts, falls die Variante mehrstufig ist."""
+
+    steps: dict[str, list[dict[str, Any]]] = defaultdict(list)
+    for line in group:
+        for call in line.get("calls", []):
+            steps[call["step"]].append(call)
+    out: list[str] = []
+    if len(steps) > 1:
+        for name, calls in steps.items():
+            def mean(key: str) -> float:
+                return sum(call.get(key) or 0 for call in calls) / len(calls)
+
+            out.append(
+                f"  Teilschritt {name} (Ø): Prompt {mean('prompt_tokens'):.0f}, "
+                f"Antwort {mean('completion_tokens'):.0f}, Denken {mean('reasoning_tokens'):.0f} Token, "
+                f"{mean('duration_s'):.1f} s ({len(calls)} Aufrufe)"
+            )
+        total = len(group)
+        out.append(
+            f"  Summe je Lauf (Ø): Denken {sum(thinking(line) for line in group) / total:.0f} Token, "
+            f"{sum(line['duration_s'] for line in group) / total:.1f} s"
+        )
+    two = [line["two_step"] for line in group if line.get("two_step")]
+    if two:
+        def avg(key: str) -> float:
+            return sum(item[key] for item in two) / len(two)
+
+        out.append(
+            f"  Schritt 1 (Ø): {avg('events'):.1f} Ereignisse ({avg('new_events'):.1f} neu), "
+            f"{avg('handles'):.1f} Handles genannt, {avg('unknown_handles'):.1f} unbekannt, "
+            f"Register {avg('register_entries'):.1f} Einträge"
+        )
+    return out
+
+
 def by_variant(lines: list[dict[str, Any]], fmt: str) -> tuple[list[str], list[str]]:
     groups: dict[str, list[dict[str, Any]]] = defaultdict(list)
     for line in lines:
@@ -118,6 +154,7 @@ def by_variant(lines: list[dict[str, Any]], fmt: str) -> tuple[list[str], list[s
             "  Ablehnungen: "
             + (", ".join(f"{code} ×{n}" for code, n in rejections.most_common()) or "keine"),
         ]
+        detail += step_detail(group)
         outside = [
             (line.get("agreement") or {}).get("reference_outside_excerpt") for line in group
         ]

@@ -36,10 +36,25 @@ Fehlertext des Providers, **nie** Prompts, Story- oder Modelltext, auch keinen
 Auszug. Läuft der Aufruf in einem Hintergrund-Zug, tragen alle Zeilen
 zusätzlich `run_id` und `input_id`.
 
+## Korrelations-IDs
+
+Mit diesen Feldern lassen sich Zeilen einem Zug, einer Anfrage und einem
+Modellaufruf zuordnen. Fehlt ein Wert, fehlt das Feld; es steht nie als `null`
+da und überschreibt keinen Kontextwert.
+
+| Feld | Gilt für | Vergabe |
+|---|---|---|
+| `run_id`, `input_id` | alle Zeilen eines Hintergrund-Zugs (Modellaufrufe, Diagnoseereignisse) | der Zug-Worker bindet sie für die Dauer des Zugs |
+| `request_id` | alle Zeilen innerhalb einer HTTP-Anfrage, z. B. beim Spielstart (Vorschlag, Initial-Extraktion), der keinen Run hat | die Middleware `RequestContextMiddleware` vergibt je Anfrage eine neue ID |
+| `call_id` | `llm.call` und `llm.response_invalid` desselben Modellaufrufs (auch bei Fehlern des Aufrufs) | der OpenAI-kompatible Client vergibt sie je `complete()`; die Debug-Zeilen `openai_compatible.request`, `openai_compatible.raw_response` und `openai_compatible.transport_error` tragen sie ebenfalls |
+
+Die Zeile `openai_compatible.link_quantity_dropped` trägt noch keine `call_id`:
+sie entsteht beim Parsen im Wire-Modul, dem die ID nicht vorliegt.
+
 | Ereignis | Stufe | Wann | Wichtige Felder |
 |---|---|---|---|
-| `llm.call` | INFO bei Erfolg, WARNING bei Fehler | nach jedem Aufruf | `call_type` (Schemaname, z. B. `story_generation`, sonst `unstructured`), `model`, `duration_ms`, `http_status`, `finish_reason`, `prompt_tokens`, `completion_tokens`, `total_tokens`, `reasoning_tokens`, `content_chars`, `reasoning_chars`, `result` (`ok`/`error`), `error_kind`; bei HTTP ≥ 400 zusätzlich `provider_error` (Fehlertext des Providers, auf 500 Zeichen gekürzt) |
-| `llm.response_invalid` | WARNING | der Aufruf lieferte Text, den der Adapter verwarf | `call_type`, `model`, `error_class`, `chars`, `first_char`/`last_char` (Zeichenklasse, z. B. `open_brace`, `angle`, `backtick`, `letter`), `think_open_tags`, `think_close_tags`, `code_fences`, `json_error` + `json_error_pos` + `json_length` (nur Fehlerart und Position), `keys_present`/`keys_missing`/`keys_extra` (Schlüsselnamen der obersten Ebene, Extras gekürzt), `field_sizes` (Länge bzw. Anzahl Einträge je Schemafeld), `validation_errors` (nur Feldpfad und Fehlertyp, keine Werte) |
+| `llm.call` | INFO bei Erfolg, WARNING bei Fehler | nach jedem Aufruf | `call_id`, `call_type` (Schemaname, z. B. `story_generation`, sonst `unstructured`), `model`, `duration_ms`, `http_status`, `finish_reason`, `prompt_tokens`, `completion_tokens`, `total_tokens`, `reasoning_tokens`, `content_chars`, `reasoning_chars`, `result` (`ok`/`error`), `error_kind`; bei HTTP ≥ 400 zusätzlich `provider_error` (Fehlertext des Providers, auf 500 Zeichen gekürzt) |
+| `llm.response_invalid` | WARNING | der Aufruf lieferte Text, den der Adapter verwarf | `call_id`, `call_type`, `model`, `error_class`, `chars`, `first_char`/`last_char` (Zeichenklasse, z. B. `open_brace`, `angle`, `backtick`, `letter`), `think_open_tags`, `think_close_tags`, `code_fences`, `json_error` + `json_error_pos` + `json_length` (nur Fehlerart und Position), `keys_present`/`keys_missing`/`keys_extra` (Schlüsselnamen der obersten Ebene, Extras gekürzt), `field_sizes` (Länge bzw. Anzahl Einträge je Schemafeld), `validation_errors` (nur Feldpfad und Fehlertyp, keine Werte) |
 
 Ein Abschneiden am Ausgabelimit (`finish_reason=length`) wird als
 `error_kind=incomplete` gemeldet, auch wenn `content` leer ist, weil das Modell
@@ -68,7 +83,35 @@ python -m tools.llm_log_report pfad/zur/story-game.log
 ```
 
 Zeilen eines einzelnen Zugs findet man über `run_id`/`input_id` (z. B. mit
-`grep <input_id> Backend/logs/story-game.log`).
+`grep <input_id> Backend/logs/story-game.log`), die Zeilen eines einzelnen
+Modellaufrufs über `call_id`.
+
+## Diagnoseereignisse zu Änderungsvorschlägen
+
+Diese Ereignisse stehen auch im Profil `prod`. Sie enthalten **keine** vom
+Modell geschriebenen Referenzwerte, sondern nur den Bereich des Vorschlags und
+die Form der Referenz.
+
+| Ereignis | Stufe | Felder |
+|---|---|---|
+| `proposal_item_dropped` | WARNING | `area` (`new_entities`, `entity_updates`, `added_links`, `removed_links`, `added_facts`, `removed_facts`, `scene`), `ref_shape`; `reason` nur, wenn eine Domänen-Ablehnung (`world.py`, enthält keinen Modelltext) den Eintrag verwarf |
+| `proposal_rejected` | WARNING | der ganze Vorschlag wurde verworfen. Wegen einer Referenz (lokale Referenz bereits vergeben): `area`, `ref_shape`. Beim Initial-Aufbau der Welt mit ungültiger Referenz: `area=initial_world`. Bei einer Domänen-Ablehnung: `reason` (Domänentext) |
+
+`ref_shape` ist die Form der Referenz, nicht ihr Wert:
+
+| Wert | Bedeutung | Beispiel |
+|---|---|---|
+| `handle` | Handle der Weltprojektion | `e3`, `l5`, `f13` |
+| `local` | Buchstaben gefolgt von Ziffern, kein Handle | `ne1` |
+| `name_like` | nur Buchstaben und Leerzeichen | `Maren die Wirtin` |
+| `other` | alles andere, auch leer | `e3/x` |
+
+Der Fehlertext, den die Nutzerin oder der Nutzer sieht, bleibt unverändert.
+
+## httpx
+
+Der Logger `httpx` schreibt nur ab WARNING. Die Zeilen `HTTP Request: …`
+erscheinen nicht mehr; `llm.call` fasst jeden Aufruf zusammen.
 
 ## Ausgabe und Rotation
 

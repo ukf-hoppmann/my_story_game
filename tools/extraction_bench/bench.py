@@ -58,6 +58,8 @@ class PreparedTurn:
     reference: tuple[changes.ChangeTuple, ...] | None
     """Im Spiel freigegebene Änderungen; ``None``, wenn der Zug nicht festgeschrieben wurde."""
     full_handles: frozenset[str]
+    reference_note: str = ""
+    """Warum es keine Spiel-Referenz gibt (leer, wenn es eine gibt)."""
 
 
 def resolve_base(turn: StoredTurn, world: WorldSource) -> tuple[int, bool] | None:
@@ -88,7 +90,12 @@ def prepare_turn(turn: StoredTurn, world: WorldSource, *, summary_segments: int)
     projection = extraction_projection(selected.data)
     reference = None
     committed = world.committed_turn(turn.run_id, turn.input_id)
-    if committed is not None and committed.based_on == revision:
+    if committed is None:
+        note = "keine Spiel-Referenz: Eingabe wurde im Spiel nicht festgeschrieben"
+    elif committed.based_on != revision:
+        note = f"keine Spiel-Referenz: Spiel schrieb auf Revision {committed.based_on} fest"
+    else:
+        note = ""
         after = world.load_state(turn.run_id, committed.resulting)
         reference = changes.reference_tuples(state.world, after.world, projection)
     full = frozenset(
@@ -101,6 +108,7 @@ def prepare_turn(turn: StoredTurn, world: WorldSource, *, summary_segments: int)
         projection.text.strip() == turn.logged_world.strip(),
         reference,
         full,
+        note,
     )
 
 
@@ -325,6 +333,8 @@ def run_bench(
         marker = " (Revision geschätzt)" if prepared.estimated else ""
         match = "" if prepared.world_matches_log else ", Weltausschnitt weicht vom Log ab"
         print(f"{label}: Revision {prepared.base_revision}{marker}{match}", file=out)
+        if prepared.reference_note:
+            print(f"  {prepared.reference_note}", file=out)
         for number, variant in missing:
             outcome = variant.run(prepared.input, services)
             v0 = earlier_v0.get((turn.content_id, number, limit))

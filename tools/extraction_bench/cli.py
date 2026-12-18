@@ -61,6 +61,9 @@ def build_parser() -> argparse.ArgumentParser:
     run.add_argument("--llm-config", type=Path, default=DEFAULT_LLM_CONFIG)
     run.add_argument("--app-config", type=Path, default=DEFAULT_APP_CONFIG)
     run.add_argument("--lmstudio-url", help="Basis-URL von LM Studio statt der aus llm.toml")
+    run.add_argument(
+        "--timeout", type=float, help="Wartezeit je Modellaufruf in Sekunden statt der aus llm.toml (z. B. 1800)"
+    )
 
     report = commands.add_parser("report", help="Benchmarks auswerten")
     report.add_argument("--bench", type=Path, default=DEFAULT_BENCH)
@@ -100,8 +103,12 @@ def command_run(args: argparse.Namespace, deps: Dependencies, out: Any) -> int:
     except ValueError as error:
         print(error, file=sys.stderr)
         return 2
-    if args.repeat < 1 or (args.max_tokens is not None and args.max_tokens < 1):
-        print("--repeat und --max-tokens müssen positiv sein.", file=sys.stderr)
+    if (
+        args.repeat < 1
+        or (args.max_tokens is not None and args.max_tokens < 1)
+        or (args.timeout is not None and args.timeout <= 0)
+    ):
+        print("--repeat, --max-tokens und --timeout müssen positiv sein.", file=sys.stderr)
         return 2
     turns = select_turns(
         load_turns(args.content, args.analysis),
@@ -166,7 +173,7 @@ def real_dependencies() -> Dependencies:
             PostgresModelSettingsStore(source.connections),
             TomlModelSettingsSource(args.llm_config),
         )
-        runner, _ = build_runner(args.llm_config, lmstudio_url=args.lmstudio_url)
+        runner, _ = build_runner(args.llm_config, lmstudio_url=args.lmstudio_url, timeout_seconds=args.timeout)
         return Services(source.prompt_catalog(), LimitedResolver(resolver, args.max_tokens), runner)
 
     def generation(services: Services) -> dict[str, Any]:

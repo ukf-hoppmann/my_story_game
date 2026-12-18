@@ -241,8 +241,13 @@ class LimitedResolver(GenerationConfigurationResolver):
         return Success(GenerationConfiguration(resolved.data.model_selection, options))
 
 
-def build_runner(llm_config: Path, *, lmstudio_url: str | None = None) -> tuple[ModelRunner, ResponseRecorder]:
-    """Clients für alle Provider aus ``llm.toml`` (wie die Komposition des Spiels)."""
+def build_runner(
+    llm_config: Path, *, lmstudio_url: str | None = None, timeout_seconds: float | None = None
+) -> tuple[ModelRunner, ResponseRecorder]:
+    """Clients für alle Provider aus ``llm.toml`` (wie die Komposition des Spiels).
+
+    ``timeout_seconds`` ersetzt nur für die Messung die Wartezeit aus ``llm.toml``.
+    """
 
     recorder = ResponseRecorder()
     http_client = httpx.Client(event_hooks={"response": [recorder.hook]})
@@ -253,19 +258,19 @@ def build_runner(llm_config: Path, *, lmstudio_url: str | None = None) -> tuple[
     def lmstudio() -> OpenAiCompatibleSettings:
         provider = configuration().provider("lmstudio")
         return lmstudio_settings(
-            lmstudio_url or provider.base_url, timeout_seconds=provider.timeout_seconds
+            lmstudio_url or provider.base_url, timeout_seconds=timeout_seconds or provider.timeout_seconds
         )
 
     def groq() -> OpenAiCompatibleSettings:
         provider = configuration().provider("groq")
         return groq_settings(
-            provider.base_url, api_token=provider.api_key, timeout_seconds=provider.timeout_seconds
+            provider.base_url, api_token=provider.api_key, timeout_seconds=timeout_seconds or provider.timeout_seconds
         )
 
     def gemini() -> OpenAiCompatibleSettings:
         provider = configuration().provider("gemini")
         return gemini_settings(
-            provider.base_url, api_token=provider.api_key, timeout_seconds=provider.timeout_seconds
+            provider.base_url, api_token=provider.api_key, timeout_seconds=timeout_seconds or provider.timeout_seconds
         )
 
     clients = {

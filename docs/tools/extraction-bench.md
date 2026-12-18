@@ -52,7 +52,10 @@ python -m tools.extraction_bench report [--format markdown] [-o report.md]
   oder „–“). Filter `--last N`, `--run-id`, `--input-id` (Anfang der ID genügt).
 - `run`: je Zug × Variante × Wiederholung ein Modellaufruf. `--repeat N`
   (Standard 2), `--variants V0,…` (V0 läuft je Wiederholung zuerst und ist die
-  Vergleichsbasis), `--max-tokens` überschreibt das Limit des Spiels. Modell,
+  Vergleichsbasis), `--max-tokens` überschreibt das Limit des Spiels,
+  `--timeout SEKUNDEN` nur für die Messung die Wartezeit je Modellaufruf aus
+  `llm.toml` (z. B. `--timeout 1800` für lange Denkphasen; das Spiel bleibt
+  unberührt). Modell,
   Temperatur und Limit kommen wie im Spiel aus den gespeicherten
   Modelleinstellungen (Datenbank) und `llm.toml`; Prompts aus dem Prompt-Katalog
   der Datenbank. Bereits gemessene Läufe (Zug, Variante, Wiederholung, Limit)
@@ -316,7 +319,8 @@ Projektion `x<Kürzel>`. Verglichen wird als Mehrfachmenge. Der Vorschlag ist da
 Modellergebnis; die **Referenz „Spiel“** ist der Unterschied zwischen der Welt
 der Basisrevision und der Folgerevision des festgeschriebenen Zugs (die
 freigegebenen Änderungen selbst werden nicht gespeichert). Ohne festgeschriebenen
-Zug ist `with_game` leer. Eine wiederholte, unveränderte Szene zählt nicht als
+Zug ist `with_game` leer; `run` nennt dann den Grund (Eingabe im Spiel nicht
+festgeschrieben oder auf einer anderen Revision festgeschrieben). Eine wiederholte, unveränderte Szene zählt nicht als
 Änderung. Grenzen: Texte von Fakten und Beschreibungen werden nicht verglichen,
 und eine Aktualisierung, die nichts ändert, erscheint nur im Vorschlag.
 

@@ -123,6 +123,20 @@ def test_prepare_turn_flags_a_world_that_differs_from_the_log() -> None:
 
     assert not prepared.world_matches_log
     assert prepared.reference is None  # Zug nicht festgeschrieben
+    assert "nicht festgeschrieben" in prepared.reference_note
+
+
+def test_prepare_turn_names_a_different_base_as_reason_for_no_reference() -> None:
+    world = s.FakeWorld({1: s.state(1), 2: s.state(2, after_world())}, committed=CommittedTurn(2, 3))
+
+    prepared = prepare_turn(s.stored_turn(), world, summary_segments=2)
+
+    assert prepared.reference is None
+    assert prepared.reference_note == "keine Spiel-Referenz: Spiel schrieb auf Revision 2 fest"
+
+
+def test_prepare_turn_with_reference_has_no_note() -> None:
+    assert prepare_turn(s.stored_turn(), committed_world(), summary_segments=2).reference_note == ""
 
 
 # --- Tupel und Vergleich ------------------------------------------------------
@@ -511,6 +525,7 @@ def test_cli_rejects_bad_options_before_touching_anything(tmp_path: Path, capsys
 
     assert main(["run", "--content", str(content), "--variants", "V7"], dependencies=never) == 2
     assert main(["run", "--content", str(content), "--repeat", "0"], dependencies=never) == 2
+    assert main(["run", "--content", str(content), "--timeout", "0"], dependencies=never) == 2
     assert "Unbekannte Variante" in capsys.readouterr().err
 
 
@@ -552,3 +567,25 @@ def test_postgres_world_source_turns_logged_text_ids_into_stable_ids() -> None:
     assert seen == [
         StableId(UUID(run_id)), StableId(UUID(run_id)), StableId(UUID(input_id)), StableId(UUID(run_id))
     ]
+
+
+def test_timeout_option_replaces_the_wait_from_llm_toml_only_when_given(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    from tools.extraction_bench import model
+    from tools.extraction_bench.cli import DEFAULT_LLM_CONFIG
+
+    factories: dict[str, object] = {}
+
+    class Capture:
+        def __init__(self, factory: object, http_client: object) -> None:
+            factories[getattr(factory, "__name__", "")] = factory
+
+    monkeypatch.setattr(model, "OpenAiCompatibleClient", Capture)
+
+    model.build_runner(DEFAULT_LLM_CONFIG, timeout_seconds=1800)
+    assert factories["lmstudio"]().timeout_seconds == 1800  # type: ignore[operator]
+
+    model.build_runner(DEFAULT_LLM_CONFIG)
+    configured = model.TomlLlmConfigurationLoader().load(DEFAULT_LLM_CONFIG).provider("lmstudio")
+    assert factories["lmstudio"]().timeout_seconds == configured.timeout_seconds  # type: ignore[operator]

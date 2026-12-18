@@ -202,3 +202,16 @@ def test_reasoning_text_never_reaches_the_line() -> None:
     assert line["handles"]["distinct"] == 2
     assert "reasoning_shape" not in repr(capture.operational.entries)
     http_client.close()
+
+
+def test_without_analysis_sink_nothing_is_measured(monkeypatch: pytest.MonkeyPatch) -> None:
+    from story_game.infrastructure.llm.openai_compatible import reasoning_shape
+    from story_game.utils.logging.router import LogRouter
+
+    def fail(*_args: object, **_kwargs: object) -> dict[str, object]:
+        raise AssertionError("measured although no analysis sink exists")
+
+    monkeypatch.setattr(reasoning_shape, "measure_reasoning", fail)
+    document = {"choices": [{"message": {"reasoning_content": "Denken."}, "finish_reason": "stop"}]}
+
+    reasoning_shape.trace_reasoning_shape(LogRouter.silent(), _request(), document, call_id="c")

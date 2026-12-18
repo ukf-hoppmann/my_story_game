@@ -43,3 +43,11 @@ State confirmed after entry 2026-12-18 — Plan (479e433d057d)
 
 - Neu: `Backend/tests/infrastructure/llm/openai_compatible/test_reasoning_shape.py` (12: Zählung, Wiederholung, Schleife im letzten Viertel, Shingles, verschachteltes Schema, Handles, Marker, JSON-Entwurf, `length` mit leerem `content`, Fallback `reasoning` / keine Zeile, Wächtertest mit Namen), `tools/tests/test_llm_log_report.py` (+2).
 - Backend: 1370 bestanden, 111 übersprungen (PostgreSQL ohne DSN). Tools: 40 bestanden. Kein Lauf gegen ein echtes Modell.
+
+## 2026-12-18 — Prüfung und Merge
+
+### Done
+
+- Prüfung in der Hauptsession: Ergänzt, dass `trace_reasoning_shape` ohne Analyse-Schreiber (Profil `prod`) nichts misst; Test dazu. Backend 1371 bestanden, 111 übersprungen (PostgreSQL ohne DSN); `tools/tests` 40 bestanden.
+- Probelauf mit synthetischem Denktext mit Schleife: Zeile und Report zeigen die Schleife (Wiederholungsanteil je Viertel 0.50 → 1.00), kein Wort des Denktexts in der Zeile.
+- Nicht geprüft: echte Modellantworten; das folgt mit den nächsten Debug-Läufen des Owners.

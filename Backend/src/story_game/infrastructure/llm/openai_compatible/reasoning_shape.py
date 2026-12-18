@@ -194,6 +194,9 @@ def trace_reasoning_shape(
 ) -> None:
     """Write ``llm.reasoning_shape`` when the response carries thinking text."""
 
+    if not router.has_sinks(LogChannel.ANALYSIS):
+        # Profile ``prod``: nothing would be written, so nothing is measured.
+        return
     text, finish_reason, tokens = _reasoning_of(document)
     if text is None:
         return

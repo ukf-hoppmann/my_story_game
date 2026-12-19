@@ -81,8 +81,9 @@ NOW = datetime(2026, 10, 4, 12, tzinfo=UTC)
 
 
 class FakeGameStore:
-    def __init__(self, state) -> None:
+    def __init__(self, state, by_revision=None) -> None:
         self.state = state
+        self.by_revision = by_revision or {}
         self.run = GameRun(
             RUN_ID,
             "Marens Reise",
@@ -97,6 +98,8 @@ class FakeGameStore:
         return self.run
 
     def load_state(self, run_id, *, revision=None):
+        if revision is not None and revision in self.by_revision:
+            return self.by_revision[revision]
         return self.state
 
 
@@ -281,8 +284,12 @@ DEFAULTS = SceneImageDefaults(
 )
 
 
-def request_operation(state=None, store=None, defaults=DEFAULTS, setting=None, catalog=None):
-    game = FakeGameStore(state or w.game_state((w.TAVERN,), "eins", "zwei", "drei", "vier"))
+def request_operation(
+    state=None, store=None, defaults=DEFAULTS, setting=None, catalog=None, by_revision=None
+):
+    game = FakeGameStore(
+        state or w.game_state((w.TAVERN,), "eins", "zwei", "drei", "vier"), by_revision
+    )
     images = store or FakeImageStore()
     ids = iter(sid(f"image-{n}") for n in range(1, 50))
     return (
@@ -302,8 +309,8 @@ def request_operation(state=None, store=None, defaults=DEFAULTS, setting=None, c
     )
 
 
-def request(initiator=INITIATOR):
-    return RequestSceneImageRequest(RUN_ID, initiator)
+def request(initiator=INITIATOR, turn_sequence=None):
+    return RequestSceneImageRequest(RUN_ID, initiator, turn_sequence)
 
 
 def accepted(operation, **kwargs):
@@ -408,6 +415,69 @@ def test_a_run_without_any_story_cannot_get_an_image() -> None:
 
     assert isinstance(result, Failure)
     assert result.error.kind is SceneImageErrorKind.NO_STORY
+    assert store.records == {}
+
+
+def test_a_past_turn_is_the_end_of_the_window_and_its_sequence_is_stored() -> None:
+    operation, store = request_operation()
+
+    requested = accepted(operation, turn_sequence=3)
+
+    assert requested.record.turn_sequence == 3
+    assert [turn.narration for turn in requested.job.turns] == ["eins", "zwei", "drei"]
+    assert store.records[requested.record.image_id].turn_sequence == 3
+
+
+def test_a_past_turn_near_the_start_uses_the_turns_that_exist() -> None:
+    operation, _ = request_operation()
+
+    job = accepted(operation, turn_sequence=1).job
+
+    assert [turn.narration for turn in job.turns] == ["eins"]
+
+
+def test_a_past_turn_takes_the_world_of_its_own_revision() -> None:
+    state = w.game_state((w.TAVERN,), "eins", "Maren sieht Alma an.", "drei")
+    earlier = w.game_state((w.TAVERN,), "eins", "Maren sieht Alma an.")
+    # Turn 2 resulted in revision 3; only that snapshot has the tavern as scene.
+    operation, _ = request_operation(state, by_revision={StateRevision(3): earlier})
+
+    job = accepted(operation, turn_sequence=2).job
+
+    assert job.world.location.label == "Wirtshaus"
+    assert sorted(character.label for character in job.world.characters) == ["Alma", "Maren"]
+
+
+def test_the_latest_turn_given_explicitly_is_the_same_as_none() -> None:
+    operation, _ = request_operation()
+
+    assert accepted(operation, turn_sequence=4).record.turn_sequence == 4
+
+
+def test_the_opening_can_be_requested_while_turns_exist() -> None:
+    state = replace(
+        w.game_state((w.TAVERN,), "eins", "zwei"),
+        story=replace(
+            w.game_state((w.TAVERN,), "eins", "zwei").story,
+            initialization=StoryInitialization("Eine Taverne.", "Maren sitzt am Feuer.", NOW),
+        ),
+    )
+    operation, _ = request_operation(state)
+
+    requested = accepted(operation, turn_sequence=0)
+
+    assert requested.record.turn_sequence == 0
+    assert requested.job.turns[0].narration == "Maren sitzt am Feuer."
+
+
+def test_an_unknown_turn_sequence_is_not_found_and_stores_nothing() -> None:
+    operation, store = request_operation()
+
+    for sequence in (5, -1, 0):  # 0: no opening stored in this state
+        result = operation.apply(request(turn_sequence=sequence))
+
+        assert isinstance(result, Failure)
+        assert result.error.kind is SceneImageErrorKind.NOT_FOUND
     assert store.records == {}
 
 

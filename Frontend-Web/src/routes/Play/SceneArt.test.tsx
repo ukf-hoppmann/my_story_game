@@ -7,7 +7,7 @@ import { apiSlice } from "../../api/apiSlice";
 import * as client from "../../api/client";
 import { ApiError } from "../../api/client";
 import type { SceneImage, SceneImageCapabilities } from "../../api/types";
-import { SceneArt } from "./SceneArt";
+import { SceneArt, TurnImageButton } from "./SceneArt";
 
 const RUN_ID = "11111111-1111-1111-1111-111111111111";
 
@@ -249,5 +249,65 @@ describe("SceneArt", () => {
 
     expect(await screen.findByText(/Wird noch erzeugt\./)).toBeInTheDocument();
     expect(screen.getByRole("img", { name: "Szenenbild zu Zug 2" })).toBeInTheDocument();
+  });
+});
+
+
+function renderTurnButton(turn: number) {
+  const store = configureStore({
+    reducer: { [apiSlice.reducerPath]: apiSlice.reducer },
+    middleware: (getDefaultMiddleware) => getDefaultMiddleware().concat(apiSlice.middleware),
+  });
+  return render(
+    <Provider store={store}>
+      <TurnImageButton runId={RUN_ID} turn={turn} />
+    </Provider>,
+  );
+}
+
+describe("TurnImageButton", () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  it("generates a new image for exactly its turn, even if the turn already has one", async () => {
+    vi.spyOn(client, "fetchSceneImageCapabilities").mockResolvedValue(ENABLED);
+    vi.spyOn(client, "listSceneImages").mockResolvedValue({ images: [image({ turn_sequence: 2 })] });
+    const create = vi.spyOn(client, "createSceneImage").mockResolvedValue(image({ status: "pending" }));
+    renderTurnButton(2);
+
+    await userEvent.click(await screen.findByRole("button", { name: "Szenenbild zu diesem Abschnitt erzeugen" }));
+
+    expect(create).toHaveBeenCalledWith(RUN_ID, 2);
+  });
+
+  it("is disabled only while an image of its own turn is pending", async () => {
+    vi.spyOn(client, "fetchSceneImageCapabilities").mockResolvedValue(ENABLED);
+    vi.spyOn(client, "listSceneImages").mockResolvedValue({
+      images: [image({ status: "pending", completed_at: null, turn_sequence: 1 })],
+    });
+    renderTurnButton(1);
+    expect(await screen.findByRole("button", { name: /Bild wird erzeugt/ })).toBeDisabled();
+  });
+
+  it("stays enabled for a turn whose neighbour is pending", async () => {
+    vi.spyOn(client, "fetchSceneImageCapabilities").mockResolvedValue(ENABLED);
+    vi.spyOn(client, "listSceneImages").mockResolvedValue({
+      images: [image({ status: "pending", completed_at: null, turn_sequence: 1 })],
+    });
+    renderTurnButton(2);
+    expect(
+      await screen.findByRole("button", { name: "Szenenbild zu diesem Abschnitt erzeugen" }),
+    ).toBeEnabled();
+  });
+
+  it("renders nothing when the feature is disabled", async () => {
+    const capabilities = vi
+      .spyOn(client, "fetchSceneImageCapabilities")
+      .mockResolvedValue({ ...ENABLED, enabled: false });
+    renderTurnButton(1);
+
+    await waitFor(() => expect(capabilities).toHaveBeenCalled());
+    expect(screen.queryByRole("button")).not.toBeInTheDocument();
   });
 });

@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import type { StoryState, StoryTurn } from "../../api/types";
 import { Paragraphs } from "../../components/Paragraphs";
+import { TurnImageButton } from "./SceneArt";
 import { SceneImageView } from "./SceneImageView";
 import { useSceneImages, versionsForTurn } from "./sceneImages";
 import "./ChatFeed.css";
@@ -34,6 +35,11 @@ export function ChatFeed({
           text={story.initialization.narration}
           versions={versionsForTurn(images, 0)}
         />
+      )}
+      {story.initialization && (
+        <div className="play-turn-actions">
+          <TurnImageButton runId={runId} turn={0} />
+        </div>
       )}
       {story.turns.map((turn) => (
         <div className="chat-exchange" data-turn={turn.sequence} key={turn.id}>

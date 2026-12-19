@@ -14,6 +14,7 @@ from story_game.api.dependencies import (
 )
 from story_game.api.results import OperationFailed, unwrap
 from story_game.api.schemas.scene_images import (
+    CreateSceneImageModel,
     SceneImageCapabilitiesModel,
     SceneImageLoraModel,
     SceneImageListModel,
@@ -99,17 +100,21 @@ def scene_image_capabilities(
     "/api/v1/runs/{run_id}/scene-images",
     response_model=SceneImageModel,
     status_code=status.HTTP_202_ACCEPTED,
-    summary="Start generating a scene image for the run's latest turn",
+    summary="Start generating a scene image for a turn (default: the latest)",
 )
 def create_scene_image(
     run_id: Annotated[UUID, Path()],
     background_tasks: BackgroundTasks,
     dependencies: Annotated[ApiDependencies, Depends(get_api_dependencies)],
     initiator: Annotated[RunInitiator, Depends(get_current_initiator)],
+    body: CreateSceneImageModel | None = None,
 ) -> SceneImageModel:
     operations = _operations(dependencies)
+    turn_sequence = None if body is None else body.turn_sequence
     requested = unwrap(
-        operations.request.apply(RequestSceneImageRequest(StableId(run_id), initiator))
+        operations.request.apply(
+            RequestSceneImageRequest(StableId(run_id), initiator, turn_sequence)
+        )
     )
     if requested.job is not None:
         background_tasks.add_task(operations.generate.apply, requested.job)

@@ -2,6 +2,7 @@ import { useEffect } from "react";
 import { useTranslation } from "react-i18next";
 import { useCreateSceneImageMutation } from "../../api/apiSlice";
 import { Button } from "../../components/Button/Button";
+import { ImagePlaceholderIcon } from "../../icons";
 import { ErrorBanner } from "../../components/ErrorBanner/ErrorBanner";
 import { SceneImageView } from "./SceneImageView";
 import { useSceneImages, versionsInEffectAt } from "./sceneImages";
@@ -71,5 +72,41 @@ export function SceneImageControls({ runId }: { runId: string }) {
         </p>
       )}
     </div>
+  );
+}
+
+/** Icon under one story section: generates a new picture for exactly that
+ *  turn (0 = the opening). It always makes a new version, also when the turn
+ *  already has pictures; those are paged through at the section's picture.
+ *  Renders nothing where the feature is off. Does not poll — the
+ *  `SceneImageControls` of the screen do, as the list is shared. */
+export function TurnImageButton({ runId, turn }: { runId: string; turn: number }) {
+  const { t } = useTranslation();
+  const { enabled, images } = useSceneImages(runId);
+  const [createSceneImage, createState] = useCreateSceneImageMutation();
+  if (!enabled) {
+    return null;
+  }
+  const pending =
+    createState.isLoading ||
+    images.some((image) => image.turn_sequence === turn && image.status === "pending");
+  return (
+    <>
+      <button
+        type="button"
+        className="play-image-icon"
+        disabled={pending}
+        aria-label={pending ? t("play.sceneImage.generating") : t("play.sceneImage.generateForTurn")}
+        title={pending ? t("play.sceneImage.generating") : t("play.sceneImage.generateForTurn")}
+        onClick={() => void createSceneImage({ runId, turnSequence: turn })}
+      >
+        <ImagePlaceholderIcon aria-hidden="true" />
+      </button>
+      <ErrorBanner
+        error={createState.error}
+        fallbackKey="play.sceneImage.createError"
+        className="scene-art-error"
+      />
+    </>
   );
 }

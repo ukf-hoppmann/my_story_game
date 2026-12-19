@@ -196,9 +196,14 @@ export async function listSceneImages(runId: string): Promise<SceneImageList> {
   return request(`/api/v1/runs/${runId}/scene-images`);
 }
 
-/** Starts a generation; answers 202 at once with the still-pending image. */
-export async function createSceneImage(runId: string): Promise<SceneImage> {
-  return request(`/api/v1/runs/${runId}/scene-images`, { method: "POST" });
+/** Starts a generation; answers 202 at once with the still-pending image.
+ *  Without `turnSequence` the image is for the latest turn. */
+export async function createSceneImage(runId: string, turnSequence?: number): Promise<SceneImage> {
+  const url = `/api/v1/runs/${runId}/scene-images`;
+  if (turnSequence === undefined) {
+    return request(url, { method: "POST" });
+  }
+  return request(url, { method: "POST", body: JSON.stringify({ turn_sequence: turnSequence }) });
 }
 
 /** Moves one image to the trash (archives it); answers 204. */

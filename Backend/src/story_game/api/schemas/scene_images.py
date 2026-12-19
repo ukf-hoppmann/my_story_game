@@ -5,11 +5,27 @@ from __future__ import annotations
 from datetime import datetime
 from uuid import UUID
 
-from pydantic import Field
+from pydantic import BaseModel, ConfigDict, Field
 
 from story_game.application.scene_image import SceneImageStatus
 
 from .common import APIModel
+
+
+class CreateSceneImageModel(BaseModel):
+    """Optional body of the create request.
+
+    Only the turn can be chosen; every other field is ignored on purpose, the
+    image plan is the admin's decision and never the caller's.
+    """
+
+    model_config = ConfigDict(extra="ignore")
+
+    turn_sequence: int | None = Field(
+        default=None,
+        ge=0,
+        description="Turn the image is for (0 = opening); omitted: the latest turn.",
+    )
 
 
 class SceneImageLoraModel(APIModel):
@@ -51,6 +67,7 @@ class SceneImageCapabilitiesModel(APIModel):
 
 
 __all__ = [
+    "CreateSceneImageModel",
     "SceneImageCapabilitiesModel",
     "SceneImageLoraModel",
     "SceneImageListModel",

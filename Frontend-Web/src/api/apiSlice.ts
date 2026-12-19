@@ -445,10 +445,15 @@ export const apiSlice = createApi({
       },
       providesTags: (_result, _error, runId) => [{ type: "SceneImage", id: runId }],
     }),
-    createSceneImage: builder.mutation<SceneImage, { runId: string }>({
-      queryFn: async ({ runId }) => {
+    createSceneImage: builder.mutation<SceneImage, { runId: string; turnSequence?: number }>({
+      queryFn: async ({ runId, turnSequence }) => {
         try {
-          return { data: await createSceneImage(runId) };
+          return {
+            data:
+              turnSequence === undefined
+                ? await createSceneImage(runId)
+                : await createSceneImage(runId, turnSequence),
+          };
         } catch (error) {
           return { error: toQueryError(error, "apiSlice.createSceneImage") };
         }

@@ -202,6 +202,8 @@ class RenderedImage:
 class RequestSceneImageRequest:
     run_id: StableId
     initiator: RunInitiator
+    turn_sequence: int | None = None
+    """The turn the image is for; ``None`` means the latest turn."""
 
 
 __all__ = [

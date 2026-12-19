@@ -271,6 +271,32 @@ def test_an_image_is_generated_listed_and_downloaded(enabled_client: TestClient)
     assert content.content == b"\x89PNG-bytes"
 
 
+def test_an_image_can_be_requested_for_a_past_turn(enabled_client: TestClient) -> None:
+    run_id = active_run(enabled_client)
+    play_turn_and_wait(enabled_client, run_id)
+    play_turn_and_wait(enabled_client, run_id, "Ich gehe hinein.")
+
+    past = enabled_client.post(
+        f"/api/v1/runs/{run_id}/scene-images", json={"turn_sequence": 1}
+    )
+    latest = enabled_client.post(f"/api/v1/runs/{run_id}/scene-images")
+
+    assert past.status_code == 202
+    assert past.json()["turn_sequence"] == 1
+    assert latest.json()["turn_sequence"] == 2
+
+
+def test_an_unknown_turn_sequence_is_a_404(enabled_client: TestClient) -> None:
+    run_id = active_run(enabled_client)
+    play_turn_and_wait(enabled_client, run_id)
+
+    response = enabled_client.post(
+        f"/api/v1/runs/{run_id}/scene-images", json={"turn_sequence": 9}
+    )
+
+    assert response.status_code == 404
+
+
 def test_a_body_cannot_change_the_plan_and_the_response_describes_it(
     enabled_client: TestClient,
 ) -> None:

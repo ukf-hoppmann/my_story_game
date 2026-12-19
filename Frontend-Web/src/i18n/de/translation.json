@@ -144,6 +144,7 @@
     "sceneImage": {
       "generate": "Szenenbild erzeugen",
       "generating": "Bild wird erzeugt …",
+      "generateForTurn": "Szenenbild zu diesem Abschnitt erzeugen",
       "alt": "Szenenbild zu Zug {{turn}}",
       "failed": "Das Szenenbild konnte nicht erzeugt werden: {{message}}",
       "failedFallback": "Das Szenenbild konnte nicht erzeugt werden.",

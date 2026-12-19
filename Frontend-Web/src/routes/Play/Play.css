@@ -315,6 +315,41 @@
   margin-top: 8px;
 }
 
+.play-turn-actions:empty {
+  display: none;
+}
+
+/* Icon button "Szenenbild zu diesem Abschnitt erzeugen", same look as the replay icon. */
+.play-image-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  color: var(--ink);
+  background: transparent;
+  border: 1px solid var(--ink);
+  border-radius: var(--radius-md);
+  cursor: pointer;
+}
+
+.play-image-icon svg {
+  width: 18px;
+  height: 18px;
+}
+
+.play-image-icon:hover,
+.play-image-icon:focus-visible {
+  color: var(--wine);
+  border-color: var(--wine);
+}
+
+.play-image-icon:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
 /* Icon button "Ab hier neu erzählen" on the parchment: dark ink, wine on hover. */
 .play-replay-icon {
   display: inline-flex;

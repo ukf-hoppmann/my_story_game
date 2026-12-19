@@ -10,7 +10,7 @@ from story_game.application.contracts import Failure, OperationResult, Success
 from story_game.application.game_state import LoadGame, LoadGameRequest
 from story_game.application.game_state.errors import GameStateOperationError
 from story_game.application.llm import SummarizedTurn
-from story_game.domain import GameState, StableId
+from story_game.domain import GameState, StableId, StateRevision
 
 from .errors import SceneImageError, SceneImageErrorKind
 from .models import (
@@ -68,8 +68,15 @@ class RequestSceneImage:
         )
         if isinstance(loaded, Failure):
             return loaded
-        window = _turn_window(loaded.data.state, self._defaults.turn_window)
+        state = loaded.data.state
+        if request.turn_sequence is not None and not 0 <= request.turn_sequence <= (
+            state.story.current_turn_sequence
+        ):
+            return _turn_not_found()
+        window = _turn_window(state, self._defaults.turn_window, request.turn_sequence)
         if window is None:
+            if request.turn_sequence is not None:
+                return _turn_not_found()
             return Failure(
                 SceneImageError(
                     SceneImageErrorKind.NO_STORY,
@@ -77,11 +84,25 @@ class RequestSceneImage:
                 )
             )
         sequence, turns = window
+        world_state = loaded.data.state.world
+        revision = _world_revision(state, sequence)
+        if revision is not None:
+            past = self._load_game.apply(
+                LoadGameRequest(
+                    request.run_id,
+                    request.initiator.issuer,
+                    request.initiator.subject,
+                    revision,
+                )
+            )
+            if isinstance(past, Failure):
+                return past
+            world_state = past.data.state.world
         plan = self._resolve_plan.apply(ResolveImageGenerationPlanRequest(self._new_seed()))
         if isinstance(plan, Failure):
             return plan
         world = self._world_selection.apply(
-            SelectSceneImageWorldRequest(loaded.data.state.world, turns)
+            SelectSceneImageWorldRequest(world_state, turns)
         )
         if isinstance(world, Failure):
             return world
@@ -113,18 +134,43 @@ class RequestSceneImage:
 
 
 def _turn_window(
-    state: GameState, size: int
+    state: GameState, size: int, until: int | None = None
 ) -> tuple[int, tuple[SummarizedTurn, ...]] | None:
+    """The window ending at turn ``until`` (``None``: the latest turn).
+
+    Sequence 0 is the opening; it exists only if the story stored one.
+    """
     story = state.story
-    if story.turns:
-        window = story.turns[-size:]
-        return story.current_turn_sequence, tuple(
+    end = story.current_turn_sequence if until is None else until
+    if end >= 1:
+        window = story.turns[max(0, end - size) : end]
+        return end, tuple(
             SummarizedTurn(turn.player_input, turn.narration) for turn in window
         )
     if story.initialization is not None:
         opening = story.initialization
         return 0, (SummarizedTurn(opening.prompt, opening.narration),)
     return None
+
+
+def _world_revision(state: GameState, sequence: int) -> StateRevision | None:
+    """The revision whose world the image shows, or ``None`` for the loaded one.
+
+    Turn ``n`` resulted in a revision; the opening is the state its first turn
+    was based on. The latest turn is the head, which is already loaded.
+    """
+    turns = state.story.turns
+    if sequence >= state.story.current_turn_sequence:
+        return None
+    if sequence == 0:
+        return turns[0].based_on_revision
+    return turns[sequence - 1].resulting_revision
+
+
+def _turn_not_found() -> Failure[SceneImageError]:
+    return Failure(
+        SceneImageError(SceneImageErrorKind.NOT_FOUND, "Dieser Zug existiert nicht.")
+    )
 
 
 __all__ = ["RequestSceneImage"]

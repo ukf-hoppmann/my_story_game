@@ -84,6 +84,14 @@ die Fließtext-Ansicht beim Scrollen das Bild des gerade sichtbaren Zuges (oder
 das letzte davor), die Chat-Ansicht hängt es an die Antwort seines Zuges. Gibt
 es mehrere Versionen zu einem Zug, blättert man mit den Pfeilen am Bild.
 
+Unter jedem Abschnitt (Fließtext und Chat, auch unter der Eröffnung) sitzt ein
+Bild-Icon. Es erzeugt immer eine neue Version für genau diesen Abschnitt, auch
+wenn er schon Bilder hat, und auch für vergangene Züge. Der Bildprompt entsteht
+dann aus den `turn_window` Zügen bis zu diesem Abschnitt, und `[world]` kommt
+aus dem Weltzustand, den der Zug erzeugt hat (bei der Eröffnung der Stand vor
+dem ersten Zug), nicht aus dem aktuellen. Ein Hinweis oder ein Limit dafür
+gibt es nicht; jeder Klick kostet GPU-Zeit.
+
 Ein Klick auf das Bild öffnet es groß. Dort zoomt man mit Mausrad, Pinch, den
 Tasten `+`/`-` oder den Buttons (1× bis 8×), verschiebt es durch Ziehen,
 wechselt per Doppelklick zwischen Einpassen und 2,5× und setzt es mit `0`
@@ -159,7 +167,7 @@ Modal-Client, kontaktiert Modal nie, die Szenenbild-Endpunkte antworten 409
 
 ## Ablauf und Fehler
 
-1. Knopfdruck → Bild als `pending` gespeichert, 202.
+1. Knopfdruck (für den letzten oder einen gewählten Zug) → Bild als `pending` gespeichert, 202.
 2. Hintergrund: Bildprompt (LLM) → bei Refine Kurzprompt (LLM, ≤ 60 Wörter)
    → Modal `/generate` (Hauptmodell) → bei Refine zweiter `/generate`-Aufruf
    mit dem ersten Bild → Bild gespeichert (`ready`).

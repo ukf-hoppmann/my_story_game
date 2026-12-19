@@ -27,7 +27,7 @@ import type { StoryTurn } from "../../api/types";
 import { ChatBackgroundControls, ChatBackgroundLayer, DEFAULT_CHAT_OPACITY } from "./ChatBackground";
 import { ChatFeed } from "./ChatFeed";
 import { PromptEntry, type OpenPrompt } from "./PromptEntry";
-import { SceneArt, SceneImageControls } from "./SceneArt";
+import { SceneArt, SceneImageControls, TurnImageButton } from "./SceneArt";
 import { CharactersPanel, FactsPanel, GoalsPanel } from "./SidebarPanels";
 import { WorldView } from "./World/WorldView";
 import "./Play.css";
@@ -443,13 +443,19 @@ export function Play() {
                 {doc.game_state.story.initialization && (
                   <div className="play-turn" data-turn={0}>
                     <Paragraphs text={doc.game_state.story.initialization.narration} />
+                    <div className="play-turn-actions">
+                      <TurnImageButton runId={runId} turn={0} />
+                    </div>
                   </div>
                 )}
                 {doc.game_state.story.turns.map((turn) => (
                   <div className="play-turn" data-turn={turn.sequence} key={turn.id}>
                     <p className="play-turn-input">{t("play.turnInputPrefix", { input: turn.player_input })}</p>
                     <Paragraphs text={turn.narration} />
-                    {canReplay && <div className="play-turn-actions">{turnReplayButton(turn)}</div>}
+                    <div className="play-turn-actions">
+                      <TurnImageButton runId={runId} turn={turn.sequence} />
+                      {canReplay && turnReplayButton(turn)}
+                    </div>
                   </div>
                 ))}
                 {openPrompt && <PromptEntry prompt={openPrompt} variant="text" actions={failedReplayButton} />}
@@ -468,7 +474,12 @@ export function Play() {
                       runId={runId}
                       story={doc.game_state.story}
                       name={doc.game_run.name}
-                      turnActions={(turn) => canReplay && <div className="play-turn-actions">{turnReplayButton(turn)}</div>}
+                      turnActions={(turn) => (
+                        <div className="play-turn-actions">
+                          <TurnImageButton runId={runId} turn={turn.sequence} />
+                          {canReplay && turnReplayButton(turn)}
+                        </div>
+                      )}
                       tail={openPrompt && <PromptEntry prompt={openPrompt} variant="chat" actions={failedReplayButton} />}
                     />
                   </div>

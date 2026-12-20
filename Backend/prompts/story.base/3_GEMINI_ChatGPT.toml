@@ -1,6 +1,6 @@
 [package]
 id = "story.base"
-version = "3"
+version = "3_GEMINI_ChatGPT"
 
 [[tasks]]
 id = "story_initialization"

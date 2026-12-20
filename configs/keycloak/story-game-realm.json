@@ -105,6 +105,26 @@
           "temporary": false
         }
       ]
+    },
+    {
+      "id": "7b3e5c0a-4d21-5f96-9a18-e0c64b2d8f13",
+      "username": "admin",
+      "enabled": true,
+      "emailVerified": true,
+      "requiredActions": [],
+      "firstName": "Admin",
+      "lastName": "User",
+      "email": "admin@story-game.local",
+      "realmRoles": [
+        "admin"
+      ],
+      "credentials": [
+        {
+          "type": "password",
+          "value": "admin",
+          "temporary": false
+        }
+      ]
     }
   ]
 }

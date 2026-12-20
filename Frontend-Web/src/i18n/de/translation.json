@@ -417,8 +417,7 @@
     "resetKind": "Alle {{kind}} zurücksetzen",
     "promptSet": {
       "label": "Aktiver Prompt-Satz",
-      "incomplete": "{{label}} (unvollständig)",
-      "hint": "Gilt sofort für alle Spiele, auch laufende. Die Prompts unten gehören zum gewählten Satz.",
+      "hint": "Gilt sofort für alle Spiele, auch laufende. Was der Satz nicht ersetzt, kommt aus dem Original (default); Änderungen an Texten gehören zum gewählten Satz.",
       "loadError": "Die Prompt-Sätze konnten nicht geladen werden.",
       "switchError": "Der Prompt-Satz konnte nicht gewechselt werden."
     },

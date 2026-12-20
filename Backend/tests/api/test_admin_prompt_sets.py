@@ -86,7 +86,7 @@ def test_listing_starts_with_the_default_active(admin: TestClient) -> None:
     assert response.status_code == 200
     body = response.json()
     assert body["active"] == "default"
-    assert body["sets"][0] == {"label": "default", "is_active": True, "missing_options": []}
+    assert body["sets"][0] == {"label": "default", "is_active": True}
     assert {"gemini", "chatgpt"} <= {item["label"] for item in body["sets"]}
 
 

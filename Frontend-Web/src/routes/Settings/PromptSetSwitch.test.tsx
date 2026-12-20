@@ -19,9 +19,9 @@ function buildStore() {
 const overview: AdminPromptSetOverview = {
   active: "default",
   sets: [
-    { label: "default", is_active: true, missing_options: [] },
-    { label: "gemini", is_active: false, missing_options: [] },
-    { label: "kaputt", is_active: false, missing_options: ["tone/balanced"] },
+    { label: "default", is_active: true },
+    { label: "gemini", is_active: false },
+    { label: "chatgpt", is_active: false },
   ],
 };
 
@@ -48,17 +48,8 @@ describe("PromptSetSwitch", () => {
     expect(screen.getAllByRole("option").map((option) => option.textContent)).toEqual([
       "default",
       "gemini",
-      "kaputt (unvollständig)",
+      "chatgpt",
     ]);
-  });
-
-  it("does not offer a set that lacks options", async () => {
-    vi.spyOn(client, "listPromptSets").mockResolvedValue(overview);
-
-    renderSwitch();
-
-    await screen.findByRole("combobox", { name: "Aktiver Prompt-Satz" });
-    expect(screen.getByRole("option", { name: "kaputt (unvollständig)" })).toBeDisabled();
   });
 
   it("switches the set and shows the new one as active", async () => {
@@ -83,7 +74,7 @@ describe("PromptSetSwitch", () => {
   it("shows the backend's reason when the switch is refused", async () => {
     vi.spyOn(client, "listPromptSets").mockResolvedValue(overview);
     vi.spyOn(client, "selectPromptSet").mockRejectedValue(
-      new ApiError(409, { error: "prompt_set_incompatible", detail: "Dem Satz fehlen Optionen" }),
+      new ApiError(404, { error: "not_found", detail: "Der Prompt-Satz ist nicht vorhanden" }),
     );
     renderSwitch();
 
@@ -92,6 +83,6 @@ describe("PromptSetSwitch", () => {
       "gemini",
     );
 
-    expect(await screen.findByText(/Dem Satz fehlen Optionen/)).toBeInTheDocument();
+    expect(await screen.findByText(/Der Prompt-Satz ist nicht vorhanden/)).toBeInTheDocument();
   });
 });

@@ -190,10 +190,10 @@ A *set* is one prompt text of a package version (`Backend/prompts/<package>/sets
 
 | Request | Body | Response |
 |---|---|---|
-| `GET /api/v1/admin/prompt-sets` | – | `{active, sets[]}`; each set `{label, is_active, missing_options[]}`, `default` first. |
-| `PUT /api/v1/admin/prompt-sets` | `{label}` | The same overview with the new `active`. Unknown label: 404 `not_found`. A set lacking options of the default: 409 `prompt_set_incompatible`. |
+| `GET /api/v1/admin/prompt-sets` | – | `{active, sets[]}`; each set `{label, is_active}`, `default` first. |
+| `PUT /api/v1/admin/prompt-sets` | `{label}` | The same overview with the new `active`. Unknown label: 404 `not_found`. |
 
-`/api/v1/admin/prompts` (view, edit, reset) works on the active set.
+`/api/v1/admin/prompts` (view, edit, reset) works on the active set. A set overlays the default: an entry it lacks (for example an option added by hand) shows the default's. Text edits go to the active set; new options and archive, restore, purge of options act on the default, so every set shares the option list.
 
 Setting fields: `version_id`, `task`, `model_ref`, `temperature`, `max_output_tokens`, `source`, `created_at`, `created_by`, `is_active`, `is_modified`. Providers, URLs, secrets and the model catalog stay in `configs/llm.toml` / `configs/llm.secrets.toml` and are not editable through the API.
 

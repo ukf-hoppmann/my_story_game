@@ -253,7 +253,7 @@ def create_app(
             active_set = PostgresActivePromptSetStore(connections)
             prompt_sets = FilePromptSetCatalog(resolved_settings.prompt_root)
             scoped_reader = ActiveSetPromptReader(prompt_store, active_set)
-            scoped_writer = ActiveSetPromptWriter(prompt_store, active_set)
+            scoped_writer = ActiveSetPromptWriter(prompt_store, prompt_store, active_set)
             prompt_catalog = DbPromptPackageCatalog(scoped_reader)
             model_store = PostgresModelSettingsStore(connections)
             model_source = TomlModelSettingsSource(resolved_settings.llm_config_path)

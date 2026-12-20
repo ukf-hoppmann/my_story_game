@@ -8,7 +8,6 @@ from enum import StrEnum
 
 class PromptSetErrorKind(StrEnum):
     NOT_FOUND = "not_found"
-    INCOMPATIBLE = "incompatible"
     STORE_UNAVAILABLE = "store_unavailable"
 
 

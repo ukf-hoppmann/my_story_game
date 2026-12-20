@@ -463,8 +463,6 @@ export interface AdminModelCandidate {
 export interface AdminPromptSet {
   label: string;
   is_active: boolean;
-  /** Option keys of the default set this set lacks; any makes it unselectable. */
-  missing_options: string[];
 }
 
 export interface AdminPromptSetOverview {

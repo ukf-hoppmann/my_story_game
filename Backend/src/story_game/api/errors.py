@@ -128,7 +128,6 @@ _MODEL_SETTINGS_STATUS: dict[ModelSettingsErrorKind, tuple[int, str]] = {
 
 _PROMPT_SET_STATUS: dict[PromptSetErrorKind, tuple[int, str]] = {
     PromptSetErrorKind.NOT_FOUND: (404, "not_found"),
-    PromptSetErrorKind.INCOMPATIBLE: (409, "prompt_set_incompatible"),
     PromptSetErrorKind.STORE_UNAVAILABLE: (503, "persistence_unavailable"),
 }
 

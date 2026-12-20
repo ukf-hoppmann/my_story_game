@@ -37,12 +37,10 @@ class PromptSetReference:
 
 @dataclass(frozen=True, slots=True)
 class PromptSetInfo:
-    """A selectable set and whether it can be switched to."""
+    """A selectable set."""
 
     label: str
     is_active: bool
-    missing_options: tuple[str, ...]
-    """Option keys of the default set this set lacks; any makes it unselectable."""
 
 
 @dataclass(frozen=True, slots=True)

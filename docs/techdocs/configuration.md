@@ -74,8 +74,11 @@ nicht `default`). Beim Start wird jeder Satz einmal in die Datenbank
 importiert und danach nicht überschrieben. Der Admin wählt den aktiven Satz
 in den Einstellungen über die Auswahl „Aktiver Prompt-Satz“ oberhalb der Prompt-Reiter (Aufgaben, Optionen, Bildstil, Direktiven; API: `PUT /api/v1/admin/prompt-sets`); er gilt sofort für alle Spiele. Der
 Prompt-Editor bearbeitet den aktiven Satz, „zurücksetzen“ stellt dessen
-Datei-Original wieder her. `default` ist die Datei `<Version>.toml`. Ein Satz,
-dem Optionen des `default` fehlen, kann nicht gewählt werden.
+Datei-Original wieder her. `default` ist die Datei `<Version>.toml`. Ein Satz
+überlagert das `default`: Was er nicht enthält (zum Beispiel eine in der
+Oberfläche angelegte Option), kommt aus dem `default`. Textänderungen gehören
+zum aktiven Satz; neue Optionen sowie Papierkorb, Wiederherstellen und
+Löschen von Optionen wirken auf das `default` und damit in jedem Satz.
 
 ## Backend/configs/llm.toml
 

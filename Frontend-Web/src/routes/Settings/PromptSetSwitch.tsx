@@ -27,10 +27,8 @@ export function PromptSetSwitch() {
             onChange={(event) => void select(event.target.value)}
           >
             {data.sets.map((set) => (
-              <option key={set.label} value={set.label} disabled={set.missing_options.length > 0}>
-                {set.missing_options.length > 0
-                  ? t("settings.promptSet.incomplete", { label: set.label })
-                  : set.label}
+              <option key={set.label} value={set.label}>
+                {set.label}
               </option>
             ))}
           </select>

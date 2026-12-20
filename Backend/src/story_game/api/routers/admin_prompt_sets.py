@@ -37,11 +37,7 @@ def _to_model(overview: PromptSetOverview) -> PromptSetsOverviewModel:
     return PromptSetsOverviewModel(
         active=overview.active,
         sets=[
-            PromptSetModel(
-                label=item.label,
-                is_active=item.is_active,
-                missing_options=list(item.missing_options),
-            )
+            PromptSetModel(label=item.label, is_active=item.is_active)
             for item in overview.sets
         ],
     )

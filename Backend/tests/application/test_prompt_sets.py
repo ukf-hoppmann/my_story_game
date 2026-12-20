@@ -8,6 +8,10 @@ from pathlib import Path
 from story_game.application import Failure, Success
 from story_game.application.llm import PromptPackage
 from story_game.application.prompt_management import (
+    ArchivePromptOption,
+    ArchivePromptOptionRequest,
+    CreatePromptOption,
+    CreatePromptOptionRequest,
     ListPromptEntries,
     ListPromptEntriesRequest,
     PromptEntryKind,
@@ -81,7 +85,7 @@ class _World:
         self.raw = InMemoryPromptStore()
         self.active = _ActiveLabel()
         self.reader = ActiveSetPromptReader(self.raw, self.active)
-        self.writer = ActiveSetPromptWriter(self.raw, self.active)
+        self.writer = ActiveSetPromptWriter(self.raw, self.raw, self.active)
         self.source = ActiveSetPackageSource(self.files, self.sets, self.active)
         self.clock = _Clock()
         SeedPromptPackages(self.files, self.raw, self.raw, StableId.new, self.clock).apply(
@@ -109,6 +113,32 @@ class _World:
             for row in result.data
             if row.entry.kind is PromptEntryKind.TASK and row.entry.key == TASK
         )
+
+
+class _NoUsage:
+    """No game uses any option."""
+
+    def is_option_used(self, category_id: str, option_id: str) -> bool:
+        return False
+
+
+def _option_text(world: _World, key: str) -> str | None:
+    result = ListPromptEntries(world.reader).apply(ListPromptEntriesRequest(PACKAGE, VERSION))
+    assert isinstance(result, Success)
+    return next(
+        (
+            row.entry.text
+            for row in result.data
+            if row.entry.kind is PromptEntryKind.OPTION and row.entry.key == key
+        ),
+        None,
+    )
+
+
+def _create_option(world: _World, option_id: str, text: str):  # type: ignore[no-untyped-def]
+    return CreatePromptOption(world.reader, world.writer, StableId.new, world.clock).apply(
+        CreatePromptOptionRequest(PACKAGE, VERSION, "tone", option_id, text, ADMIN)
+    )
 
 
 def _default_text() -> str:
@@ -218,7 +248,6 @@ def test_listing_shows_the_default_the_seeded_sets_and_the_active_one() -> None:
     labels = [item.label for item in result.data.sets]
     assert labels[0] == DEFAULT_PROMPT_SET
     assert "gemini" in labels and "chatgpt" in labels
-    assert all(item.missing_options == () for item in result.data.sets)
 
 
 def test_selecting_an_unknown_set_is_refused_and_changes_nothing() -> None:
@@ -231,25 +260,86 @@ def test_selecting_an_unknown_set_is_refused_and_changes_nothing() -> None:
     assert world.active.label == DEFAULT_PROMPT_SET
 
 
-def test_a_set_that_lacks_options_of_the_default_cannot_be_selected() -> None:
+def test_an_option_added_under_the_default_is_visible_in_every_set_with_its_default_text() -> None:
     world = _World()
-    victim = next(
-        row
-        for row in world.raw.rows
-        if row.package_version == "1@gemini" and row.entry.kind is PromptEntryKind.OPTION
+    assert isinstance(_create_option(world, "eigen", "Mein Ton"), Success)
+
+    world.choose("gemini")
+
+    assert _option_text(world, "tone/eigen") == "Mein Ton"
+
+
+def test_an_option_the_set_has_shows_the_text_of_the_set_not_of_the_default() -> None:
+    world = _World()
+    shipped = "tone/balanced"
+    default_text = _option_text(world, shipped)
+
+    world.choose("gemini")
+    gemini_text = _option_text(world, shipped)
+
+    gemini_package = FilePromptSetCatalog(PROMPT_ROOT).load_set(PACKAGE, VERSION, "gemini")
+    expected = gemini_package.category("tone").option("balanced").description
+    assert gemini_text == expected
+    assert default_text == FilePromptPackageCatalog(PROMPT_ROOT).load(
+        PACKAGE, VERSION
+    ).category("tone").option("balanced").description
+
+
+def test_editing_a_fallback_option_under_a_set_changes_only_that_set() -> None:
+    world = _World()
+    _create_option(world, "eigen", "Mein Ton")
+    world.choose("gemini")
+
+    UpdatePromptText(world.reader, world.writer, StableId.new, world.clock).apply(
+        UpdatePromptTextRequest(PACKAGE, VERSION, PromptEntryKind.OPTION, "tone/eigen", "Anders", ADMIN)
     )
-    world.raw.rows.remove(victim)
 
-    result = world.choose("gemini")
+    assert _option_text(world, "tone/eigen") == "Anders"
+    world.choose("chatgpt")
+    assert _option_text(world, "tone/eigen") == "Mein Ton"
+    world.choose(DEFAULT_PROMPT_SET)
+    assert _option_text(world, "tone/eigen") == "Mein Ton"
 
-    assert isinstance(result, Failure)
-    assert result.error.kind is PromptSetErrorKind.INCOMPATIBLE
-    assert victim.entry.key in result.error.message
-    assert world.active.label == DEFAULT_PROMPT_SET
-    listed = world.list_sets.apply(ListPromptSetsRequest(PACKAGE, VERSION))
-    assert isinstance(listed, Success)
-    gemini = next(item for item in listed.data.sets if item.label == "gemini")
-    assert gemini.missing_options == (victim.entry.key,)
+
+def test_an_option_created_while_a_set_is_active_belongs_to_the_default_and_every_set() -> None:
+    world = _World()
+    world.choose("gemini")
+
+    assert isinstance(_create_option(world, "neu", "Neuer Ton"), Success)
+
+    assert _option_text(world, "tone/neu") == "Neuer Ton"
+    world.choose("chatgpt")
+    assert _option_text(world, "tone/neu") == "Neuer Ton"
+    world.choose(DEFAULT_PROMPT_SET)
+    assert _option_text(world, "tone/neu") == "Neuer Ton"
+
+
+def test_archiving_an_option_under_a_set_removes_it_everywhere() -> None:
+    world = _World()
+    _create_option(world, "eigen", "Mein Ton")
+    world.choose("gemini")
+    UpdatePromptText(world.reader, world.writer, StableId.new, world.clock).apply(
+        UpdatePromptTextRequest(PACKAGE, VERSION, PromptEntryKind.OPTION, "tone/eigen", "Anders", ADMIN)
+    )
+
+    archived = ArchivePromptOption(world.source, world.reader, world.writer, _NoUsage()).apply(
+        ArchivePromptOptionRequest(PACKAGE, VERSION, "tone", "eigen")
+    )
+
+    assert isinstance(archived, Success)
+    assert _option_text(world, "tone/eigen") is None
+    world.choose(DEFAULT_PROMPT_SET)
+    assert _option_text(world, "tone/eigen") is None
+
+
+def test_the_history_of_an_entry_falls_back_to_the_default_when_the_set_has_none() -> None:
+    world = _World()
+    _create_option(world, "eigen", "Mein Ton")
+    world.choose("gemini")
+
+    history = world.reader.list_history(PACKAGE, VERSION, PromptEntryKind.OPTION, "tone/eigen")
+
+    assert [row.entry.text for row in history] == ["Mein Ton"]
 
 
 def test_a_failing_label_store_becomes_a_typed_failure() -> None:

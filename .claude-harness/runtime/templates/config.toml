@@ -65,11 +65,22 @@ public_api = []
 # tags: true = a release also gets a Git tag (read as a release when it has a
 # higher version than the last release commit); false = no tags, the last
 # commit that changed the version file is the release (Release commit).
+# components: separately versioned parts of the project (e.g. frontend and
+# backend in one repository). Each has its own paths and sync, and one line
+# "<name>=MAJOR.MINOR.PATCH" in the version file; paths and sync at this level
+# are then not allowed. Example (instead of the empty table):
+#   [semver.components.frontend]
+#   paths = ["frontend"]
+#   sync = ["frontend/package.json"]
+#   [semver.components.backend]
+#   paths = ["backend"]
+#   sync = ["backend/pyproject.toml"]
 [semver]
 file = "VERSION"
 sync = []
 paths = ["."]
 tags = true
+components = {}
 
 # Cloud sessions (claude.ai/code) load the repository but not the plugin. With
 # export = true the project holds a copy of the plugin (skills, scripts, hooks)

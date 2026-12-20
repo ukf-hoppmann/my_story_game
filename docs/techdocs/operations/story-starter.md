@@ -21,6 +21,7 @@ Der Aufruf ohne Subcommand bleibt aus Kompatibilitätsgründen ein Alias für
 ./story-starter logs
 ./story-starter check
 ./story-starter clean
+./story-starter reset-auth
 ./story-starter content-log
 ./story-starter bench list
 ```
@@ -80,6 +81,24 @@ Alle lokal gespeicherten Story-Runs gehen dabei verloren:
 Ohne `--yes` verlangt der Befehl eine interaktive Bestätigung. `--yes` ist für
 Skripte und nicht-interaktive Aufrufe vorgesehen und sollte nur bewusst
 verwendet werden.
+
+## Keycloak zurücksetzen
+
+`reset-auth` löscht nur das Keycloak-Datenbank-Volume (Realm, Nutzer, Sessions)
+und startet Keycloak neu, sodass der Realm erneut aus
+`configs/keycloak/story-game-realm.json` importiert wird. Das ist nötig, wenn
+sich Nutzer oder Rollen in der Realm-Datei geändert haben, da ein bereits
+importierter Realm nicht überschrieben wird. Die Story-Datenbank bleibt
+unberührt:
+
+```bash
+./story-starter reset-auth
+./story-starter reset-auth --yes
+```
+
+Ohne `--yes` verlangt der Befehl eine interaktive Bestätigung; in
+nicht-interaktiven Aufrufen ist `--yes` Pflicht. Hintergrund:
+[Keycloak](keycloak.md).
 
 ## Globale Optionen
 

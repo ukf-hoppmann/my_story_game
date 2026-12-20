@@ -21,13 +21,14 @@ Ports und weitere Werte stehen in `configs/docker/docker.env`.
 
 ## Test-Nutzer
 
-Das lokale Keycloak importiert beim ersten Start drei Nutzer:
+Das lokale Keycloak importiert beim ersten Start vier Nutzer:
 
 | Benutzername | Passwort | Rolle |
 | --- | --- | --- |
 | `player-one` | `player-one` | Spieler |
 | `player-two` | `player-two` | Spieler |
 | `TestAdmin` | `TestAdmin` | `admin` (sieht zusätzlich die Einstellungsseite) |
+| `admin` | `admin` | `admin` (sieht zusätzlich die Einstellungsseite) |
 
 Mit zwei Browserfenstern (oder einem im Inkognito-Modus) lassen sich zwei
 Spieler parallel mit getrennten Spielständen ausprobieren. Mehr dazu unter
@@ -75,6 +76,7 @@ Weitere Befehle:
 | `./story-starter check` | Compose-Datei und Backend-Health prüfen |
 | `./story-starter bench list\|run\|report` | Extraktions-Vergleichstool (nutzt `.venv`) |
 | `./story-starter clean` | Story-Datenbank zurücksetzen |
+| `./story-starter reset-auth` | Keycloak zurücksetzen und den Realm neu importieren (Nutzer, Rollen) |
 
 Details: [Story-Starter](docs/techdocs/operations/story-starter.md).
 

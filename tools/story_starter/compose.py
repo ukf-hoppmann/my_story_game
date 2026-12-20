@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
+import json
 import os
 from pathlib import Path
 import subprocess
@@ -131,6 +132,33 @@ class ComposeRunner:
                 f"Docker Compose fehlgeschlagen (Exit-Code {result.returncode}){suffix}"
             )
         return result
+
+    def volume_name(self, volume: str) -> str:
+        """Resolve a Compose volume key to its real (project-prefixed) Docker name."""
+
+        result = self.run(["config", "--format", "json"], capture_output=True)
+        try:
+            return str(json.loads(result.stdout)["volumes"][volume]["name"])
+        except (ValueError, KeyError, TypeError) as error:
+            raise ComposeError(f"Volume nicht in der Compose-Konfiguration gefunden: {volume}") from error
+
+    def remove_volume(self, name: str) -> None:
+        """Remove a Docker volume; a volume that does not exist is not an error."""
+
+        try:
+            result = subprocess.run(
+                ["docker", "volume", "rm", name],
+                cwd=self.config.repository_root,
+                env=os.environ.copy(),
+                check=False,
+                text=True,
+                capture_output=True,
+            )
+        except FileNotFoundError as error:
+            raise ComposeError("Docker wurde nicht gefunden.") from error
+        detail = (result.stderr or result.stdout or "").strip()
+        if result.returncode != 0 and "no such volume" not in detail.lower():
+            raise ComposeError(f"Volume konnte nicht entfernt werden ({name}): {detail}")
 
     def ensure_available(self) -> None:
         """Fail early with a focused message when Docker Compose is unavailable."""

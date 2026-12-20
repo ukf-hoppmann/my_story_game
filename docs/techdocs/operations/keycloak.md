@@ -47,8 +47,15 @@ Um Keycloak wirklich wieder aus der Realm-Datei neu aufsetzen zu lassen
 um einen kaputten lokalen Zustand loszuwerden):
 
 ```bash
+./story-starter reset-auth
+```
+
+Der Befehl entfernt die Keycloak-Container und deren Datenbank-Volume und
+startet den Stack neu. Manuell entspricht das:
+
+```bash
 docker compose down keycloak keycloak-postgres
-docker volume rm story-game-keycloak-db-data
+docker volume rm story-game_story-game-keycloak-db-data
 docker compose up keycloak
 ```
 

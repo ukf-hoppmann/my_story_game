@@ -11,10 +11,11 @@
 - Decided:
   - Der Eintrag ist nur Sammelstelle, keine Umsetzung. (2026-12-18)
   - Verlieren von Gegenständen und Anwachsen der Welt sind als Wünsche aufgenommen (2026-12-20)
+  - Gegenstände: vorerst genügt die Besitzbeziehung; weitere Regeln können später kommen und dürfen nicht verbaut werden (2026-12-20)
   - Leeres Wissen in der Welt-Ansicht ist Umfang von `TASK-049`, hier nur als Wunsch notiert. (2026-12-18)
 - References: TASK-049, TASK-025, TASK-018, TASK-055, TASK-028
 
-State confirmed after entry 2026-12-20 — Verlieren von Wissen und Gegenständen (7f938414947d)
+State confirmed after entry 2026-12-20 — Gegenstände: Besitzbeziehung genügt vorerst (a5134bdb622e)
 
 ## 2026-12-18 — Start der Sammlung
 
@@ -71,3 +72,18 @@ State confirmed after entry 2026-12-20 — Verlieren von Wissen und Gegenstände
 
 - Ob zuerst eine Aufräum-Strategie geplant wird oder `TASK-049` (Vergessen) vorab einzeln umgesetzt wird.
 - Ob Gegenstände eigene Regeln brauchen (Verlust im Spiel, Ablegen, Verbrauch) oder ob die Besitzbeziehung genügt.
+
+## 2026-12-20 — Gegenstände: Besitzbeziehung genügt vorerst
+
+### Discussed
+
+- Rückfrage des Owners, was mit „Aufräumstrategie“ gemeint ist. Gemeint sind Wege, wie Wissen und Gegenstände aus dem aktiven Spiel verschwinden: (a) nichts löschen, nur aus dem Prompt ausblenden (heute schon durch das Budget), (b) als vergessen oder abgelegt markieren, aber behalten (`forgotten_at`, Besitzbeziehung beenden), (c) hart entfernen (`RemoveFact`, `RemoveLink`), (d) alte Fakten zu einer Zusammenfassung verdichten.
+- Gegenstände: Der Owner will zuerst die Besitzbeziehung nutzen. Mehr kann später kommen und darf nicht verbaut werden.
+
+### Decided
+
+- Gegenstände werden vorerst nur über die Besitzbeziehung behandelt: Verlieren heißt, die Beziehung zu beenden. Eigene Item-Regeln (Verbrauch, Verschleiß und Ähnliches) sind nicht Teil der ersten Umsetzung, die Lösung muss sie aber später zulassen (Owner, 2026-12-20).
+
+### Open
+
+- Welche der Wege (a) bis (d) für Fakten gelten und ob Verlust in der Historie nachvollziehbar bleiben soll.

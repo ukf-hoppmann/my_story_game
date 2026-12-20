@@ -7,12 +7,14 @@
 - Open:
   - Ob `TASK-049` vor oder innerhalb der Überarbeitung umgesetzt wird (2026-12-18)
   - Soll veraltetes Anfangswissen aus dem Prompt verschwinden, aus dem WorldState entfernt oder nur archiviert werden? (2026-12-18)
+  - Wie Gegenstände und die gesamte Welt nicht unbegrenzt anwachsen: Relevanzprüfung, Verfall nach Zügen oder Zusammenfassen alter Fakten (2026-12-20)
 - Decided:
   - Der Eintrag ist nur Sammelstelle, keine Umsetzung. (2026-12-18)
+  - Verlieren von Gegenständen und Anwachsen der Welt sind als Wünsche aufgenommen (2026-12-20)
   - Leeres Wissen in der Welt-Ansicht ist Umfang von `TASK-049`, hier nur als Wunsch notiert. (2026-12-18)
 - References: TASK-049, TASK-025, TASK-018, TASK-055, TASK-028
 
-State confirmed after entry 2026-12-18 — Wissen bleibt leer, Bezug zu TASK-049 (115f8fbf6b17)
+State confirmed after entry 2026-12-20 — Verlieren von Wissen und Gegenständen (7f938414947d)
 
 ## 2026-12-18 — Start der Sammlung
 
@@ -35,6 +37,7 @@ State confirmed after entry 2026-12-18 — Wissen bleibt leer, Bezug zu TASK-049
 
 - Veraltetes Anfangswissen soll nicht dauerhaft im Weltzustand bleiben, wenn es nicht mehr relevant ist (Owner, 2026-12-18).
 - Die Welt-Ansicht zeigt im Abschnitt „Wissen“ immer „0 gewusst · 0 vergessen“ / „Noch kein Wissen erfasst“, weil das Backend keine Wissenseinträge anlegt. Siehe `TASK-049` (Owner, 2026-12-18).
+- Weltwissen (Fakten) und Gegenstände sollen auch wieder verloren gehen können, weil sich mit der Zeit recht viel ansammelt (Owner, 2026-12-20).
 
 ## 2026-12-18 — Wissen bleibt leer, Bezug zu TASK-049
 
@@ -50,3 +53,21 @@ State confirmed after entry 2026-12-18 — Wissen bleibt leer, Bezug zu TASK-049
 ### Open
 
 - Ob `TASK-049` in die Überarbeitung des Weltwissens einfließt oder davor einzeln umgesetzt wird (nicht entschieden).
+
+## 2026-12-20 — Verlieren von Wissen und Gegenständen
+
+### Discussed
+
+- Frage des Owners: Ist schon angedacht oder umgesetzt, dass Weltwissen und Items wieder verloren gehen? Anlass: Es sammelt sich mit der Zeit recht viel an.
+- Stand im Backlog: `TASK-049` (Open) sieht eine Vergessen-Operation vor, die `forgotten_at` setzt; die Extraktion soll sie vorschlagen können. Das gehört dort zum Befüllen von Wissen und Sichtbarkeit, nicht zu einer Aufräum-Strategie.
+- Stand im Code: `forgotten_at` existiert an `KnowledgeEntry` in Domäne, Persistenz, API und Frontend, wird aber nirgends gesetzt. Entfernen geht nur über `RemoveFact` (Tatsache hart löschen) und `RemoveLink` (Beziehung entfernen). Inventar wird aus Besitzbeziehungen abgeleitet, Gegenstände verlieren heißt also eine Besitzbeziehung entfernen. Es gibt keine Regel, wann das geschieht.
+- Lücke: Es gibt keine Strategie gegen das Anwachsen der Welt, etwa Relevanzprüfung, Verfall nach Zügen oder Zusammenfassen alter Fakten. Auch `TASK-080` behandelt nur die Trennung von bekanntem und verborgenem Wissen im Prompt.
+
+### Decided
+
+- Das Verlieren von Weltwissen und Gegenständen wird hier als Wunsch gesammelt; umgesetzt wird nichts (Owner, 2026-12-20).
+
+### Open
+
+- Ob zuerst eine Aufräum-Strategie geplant wird oder `TASK-049` (Vergessen) vorab einzeln umgesetzt wird.
+- Ob Gegenstände eigene Regeln brauchen (Verlust im Spiel, Ablegen, Verbrauch) oder ob die Besitzbeziehung genügt.

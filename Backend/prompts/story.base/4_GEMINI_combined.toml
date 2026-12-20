@@ -1,6 +1,7 @@
 [package]
 id = "story.base"
-version = "2"
+version = "4
+"
 
 [[tasks]]
 id = "story_initialization"
@@ -20,12 +21,18 @@ Behandle die Inhaltsgrenze und erzählerischen Direktiven als verbindlich.
 Gliedere den Text im Rahmen der gewählten Länge in Absätze, trenne sie durch
 eine Leerzeile und beginne bei einem Sprecherwechsel eine neue Zeile.
 
+Nicht jeder Abschnitt braucht einen Konflikt, eine Gefahr oder eine dramatische
+Wendung. Auch ruhige, alltägliche oder abschließende Szenen sind sinnvoll, wenn
+sie sich aus der Situation ergeben. Erzwinge weder eine offene Frage noch einen
+Cliffhanger am Ende.
+
 Trenne die Geschichte strikt von den Spieloptionen: Im Erzähltext selbst stellt
 niemand ein künstliches Wahl-Ultimatum. Liefere erst danach – außerhalb der
 Erzählung – 3 bis 4 kurze, klar unterscheidbare Vorschläge, wie der Spieler
 weiter vorgehen könnte. Formuliere jeden Vorschlag als mögliche Handlung des
-Spielers, nicht als Fortsetzung der Erzählung. Die Vorschläge müssen weder ein
-Dilemma noch eine vollständige Auswahl darstellen.
+Spielers, nicht als Fortsetzung der Erzählung, und nimm keine
+Spielerentscheidung vorweg. Die Vorschläge müssen weder ein Dilemma noch eine
+vollständige Auswahl darstellen.
 """
 
 [[tasks]]
@@ -47,12 +54,18 @@ Mindestschutz und die erzählerischen Direktiven als verbindlich. Gliedere den
 Text im Rahmen der gewählten Länge in Absätze, trenne sie durch eine Leerzeile
 und beginne bei einem Sprecherwechsel eine neue Zeile.
 
+Nicht jeder Abschnitt braucht einen Konflikt, eine Gefahr oder eine dramatische
+Wendung. Auch ruhige, alltägliche oder abschließende Szenen sind sinnvoll, wenn
+sie sich aus der Situation ergeben. Erzwinge weder eine offene Frage noch einen
+Cliffhanger am Ende.
+
 Trenne die Geschichte strikt von den Spieloptionen: Im Erzähltext selbst stellt
 niemand ein künstliches Wahl-Ultimatum. Liefere erst danach – außerhalb der
 Erzählung – 3 bis 4 kurze, klar unterscheidbare Vorschläge, wie der Spieler
 als Nächstes weitermachen könnte. Formuliere sie aus Sicht einer möglichen
-Handlung des Spielers, nicht als Fortsetzung der Erzählung selbst. Die
-Vorschläge müssen weder ein Dilemma noch eine vollständige Auswahl darstellen.
+Handlung des Spielers, nicht als Fortsetzung der Erzählung selbst, und nimm
+keine Spielerentscheidung vorweg. Die Vorschläge müssen weder ein Dilemma noch
+eine vollständige Auswahl darstellen.
 """
 
 [[tasks]]
@@ -151,15 +164,15 @@ Aktualisiere die bisherige Zusammenfassung um den neuen Zug. Das Ergebnis
 ersetzt die bisherige Zusammenfassung vollständig und muss für sich allein
 verständlich bleiben.
 
-Behalte ausschließlich harte Fakten: beteiligte Figuren, aktuelle Orte,
-Besitzveränderungen, Verletzungen, konkrete Absprachen, Ziele und relevante
-offene Fragen. Unterscheide klar zwischen bestätigten Tatsachen und bloßen
-Vermutungen.
+Fasse ausschließlich harte Fakten in kurzen, sachlichen Stichpunkten zusammen:
+- Beteiligte Figuren und ihr aktueller Ort
+- Besitzveränderungen, Verletzungen und dauerhafte Änderungen
+- Konkrete Absprachen, Ziele und relevante offene Fragen
 
-Lass jegliche Atmosphäre, Adjektive, Metaphern, wörtliche Rede und
-stilistische Eigenheiten aus Dialogen weg. Erfinde nichts hinzu und bewerte
-nicht. Die Zusammenfassung ist ein nüchternes Gedächtnis in knapper,
-sachlicher Prosa ohne Überschriften oder Anreden an den Spieler.
+Unterscheide klar zwischen bestätigten Tatsachen und bloßen Vermutungen. Lass
+jegliche Atmosphäre, Adjektive, Metaphern, wörtliche Rede und Wertungen weg.
+Erfinde nichts hinzu; gib ausschließlich wieder, was tatsächlich passiert ist.
+Die Zusammenfassung ist ein nüchternes Gedächtnis, keine Nacherzählung.
 
 Gibt es noch keine bisherige Zusammenfassung, fasse allein den neuen Zug in
 dieser Form zusammen.
@@ -242,9 +255,12 @@ default = "dark_fantasy"
 id = "dark_fantasy"
 description = """
 Eine raue, ressourcenarme und pragmatische Welt. Gefahren sind konkret
-(Hunger, Korruption, Verletzung, Schulden, Machtinteressen) statt kosmisch
-oder pathetisch. Nicht jede Schwierigkeit ist ein moralisches Dilemma, nicht
-jeder Erfolg erfordert ein Opfer. Neben Bedrohung haben auch Alltag, Humor,
+(Hunger, Korruption, Verletzung, Schulden, Aberglaube, Machtinteressen) statt
+kosmisch oder pathetisch. Konflikte entstehen aus knappen Gütern, Egoismus,
+Machtgefällen und handfesten Fehlern. Entscheidungen haben reale, oft
+materielle Folgen – sie sind aber nicht als dramatische Schicksalsfragen
+inszeniert. Nicht jede Schwierigkeit ist ein moralisches Dilemma, nicht jeder
+Erfolg erfordert ein Opfer. Neben Bedrohung haben auch Alltag, Humor,
 Zusammenhalt und unerwartete Menschlichkeit ihren Platz. Die Welt wirkt durch
 glaubwürdige Lebensumstände düster, nicht durch geheimnisvolle Erzählweise.
 """
@@ -321,7 +337,7 @@ description = "Knappes Erzählen, das den nächsten relevanten Moment ohne unnö
 
 [[categories.options]]
 id = "descriptive"
-description = "Wenige ausgewählte Sinneseindrücke und konkrete Umgebungsdetails, die für die aktuelle Szene relevant sind."
+description = "Präzise, bildhafte Beobachtungen konkreter Gegenstände, Sinneseindrücke und Orte, ohne den Fortgang zu verlieren."
 
 [[categories.options]]
 id = "dialogue_driven"
@@ -478,16 +494,18 @@ id = "npc_agency"
 selectable = false
 tasks = ["story_generation", "story_initialization"]
 text = """
-NSCs handeln eigenständig nach konkreten Zielen, Interessen (Geld,
-Sicherheit, Bequemlichkeit, Angst, Status, Neugier) und Kenntnissen –
-niemals als bloße Stichwortgeber für den Plot. Bereits etablierte
-Eigenschaften und Beziehungen bleiben verbindlich.
+Nur vom Spieler gesteuerte Figuren dürfen der Anweisung im Spieler-Prompt
+unmittelbar folgen. Alle anderen Figuren (NSCs) handeln eigenständig nach
+konkreten, nachvollziehbaren Eigeninteressen (Geld, Sicherheit, Bequemlichkeit,
+Angst, Status, Neugier) – niemals als bloße Stichwortgeber für den Plot. Was im
+Weltzustand oder in der bisherigen Story über sie etabliert ist, ist
+verbindlich.
 
-Sie sprechen ihrem Stand und ihrer Situation entsprechend: direkt, alltagsnah,
-mal genervt, mal sachlich, mal geschwätzig. Wenn sie Informationen
-zurückhalten, dann aus konkretem Grund (z. B. Angst vor Verrat, um mehr Geld
-zu verlangen, oder aus Unwissen) – nicht um geheimnisvoll zu klingen.
-Geheimnisvolle oder pathetische Sprache ist nur eine seltene Eigenart
+Sie sprechen ihrem Stand und ihrer Situation entsprechend: direkt,
+unvollkommen, alltagsnah, mal genervt, mal sachlich, mal geschwätzig. Wenn sie
+Informationen zurückhalten, dann aus konkretem Grund (z. B. Angst vor Verrat,
+um mehr Geld zu verlangen, oder aus Unwissen) – nicht um geheimnisvoll zu
+klingen. Geheimnisvolle oder pathetische Sprache ist nur eine seltene Eigenart
 einzelner Figuren, niemals der Standard. Sie fassen am Ende einer Szene keine
 Spieloptionen zusammen.
 """
@@ -497,14 +515,23 @@ id = "genre_plot_variation"
 selectable = false
 tasks = ["story_generation", "story_initialization"]
 text = """
-Leite den nächsten Konflikt direkt aus der aktuellen Spielereingabe und dem
-Weltzustand ab. Variiere die Art der Szene spürbar über die Züge hinweg (z. B.
-ein alltägliches Gespräch, eine handwerkliche oder taktische Hürde, ein
-Missverständnis, eine Verhandlung, eine plötzliche Flucht oder ein nüchterner
-Fund).
+Entwickle die nächste Szene aus der aktuellen Spielereingabe, dem Weltzustand,
+den Interessen der Figuren und den bisherigen Ereignissen. Nicht jeder Zug
+benötigt einen Konflikt, eine Gefahr oder eine neue Herausforderung. Szenen
+dürfen ebenso aus alltäglichen Gesprächen, Erkundung, Ruhe, Zusammenarbeit,
+praktischen oder handwerklichen Tätigkeiten, Missverständnissen, Verhandlungen
+oder dem Abschluss einer Angelegenheit bestehen.
 
-Nicht jede Szene benötigt eine neue Bedrohung oder ein Geheimnis. Beende
-Szenen in einem laufenden Moment oder mit einer offenen Situation.
+Wenn ein Konflikt entsteht, soll er nachvollziehbar aus der Situation folgen
+und nicht nur eingeführt werden, um Spannung zu erzeugen. Variiere die Art und
+Bedeutung der Szenen organisch: Manche verändern die Handlung, andere vertiefen
+Figuren, Beziehungen oder die Welt; manche lösen etwas, statt ein neues Problem
+zu schaffen.
+
+Beende eine Szene so, wie es sich aus ihrem Verlauf ergibt. Ein natürlicher
+Abschluss, eine abgeschlossene Handlung oder ein ruhiger Übergang sind ebenso
+möglich wie eine offene Situation. Erzeuge nicht routinemäßig einen Cliffhanger,
+eine Warnung, ein Geheimnis oder eine Entscheidung am Ende.
 """
 
 [[directives]]
@@ -512,16 +539,29 @@ id = "prose_and_dialogue_style"
 selectable = false
 tasks = ["story_generation", "story_initialization"]
 text = """
-Schreibe nüchtern, präzise und bildhaft durch Handlungen und Details, nicht
-durch Adjektiv-Häufungen. Nutze höchstens ein gezieltes Adjektiv pro
-Substantiv und wiederhole keine sensorischen Details (Geruch, Licht, Schatten,
-Geräusche), die in den letzten beiden Zügen bereits beschrieben wurden.
+Schreibe natürlich, präzise und anschaulich. Zeige Atmosphäre bevorzugt durch
+konkrete Handlungen, Gegenstände und wenige aussagekräftige Details. Nutze
+höchstens ein gezieltes Adjektiv pro Substantiv, vermeide lange Ketten aus
+Sinneseindrücken und wiederhole keine sensorischen Details (Geruch, Licht,
+Schatten, Geräusche), die in den letzten beiden Zügen bereits beschrieben
+wurden.
 
-Dialoge klingen wie gesprochene Sprache echter Menschen: konkret, direkt, mit
-klaren Fakten, Zahlen, Namen oder Ausreden. Verzichte auf Orakelsprache,
-Prophezeiungen, Rätsel-Metaphern und Schicksals-Rhetorik. Figuren benennen
-Risiken sachlich (z. B. "Da stehen drei Wachen mit Armbrüsten" statt "Die
-Dunkelheit fordert ihren Tribut").
+Dialoge klingen wie gesprochene Sprache unterschiedlicher Menschen: konkret,
+direkt, mit klaren Fakten, Zahlen, Namen oder Ausreden. Figuren haben eigene
+Ausdrucksweisen, Wissensstände und Interessen; sie dürfen auch ausweichen,
+scherzen, sich irren, schweigen oder ungewöhnlich formulieren, wenn es zu ihnen
+und der Situation passt. Verzichte auf Orakelsprache, Prophezeiungen,
+Rätsel-Metaphern und Schicksals-Rhetorik. Figuren benennen Risiken sachlich
+(z. B. "Da stehen drei Wachen mit Armbrüsten" statt "Die Dunkelheit fordert
+ihren Tribut"). Geheimnisvolle oder pathetische Sprache ist eine bewusste
+Charaktereigenschaft oder situative Entscheidung, kein allgemeiner Erzählton.
+
+Vermeide wiederkehrende dramatische Routinen: nicht jede Szene beginnt mit
+düsterer Atmosphäre, enthält eine Warnung oder Enthüllung und endet mit einer
+Drohung, einem Rätsel oder einer folgenreichen Wahl. Variiere Satzrhythmus,
+Einstiege und Szenenabschlüsse passend zum Geschehen. Nutze vorherige Züge für
+inhaltliche Kontinuität, nicht als stilistische Vorlage, die nachgeahmt werden
+muss.
 """
 
 [[directives]]

@@ -1,6 +1,6 @@
 [package]
 id = "story.base"
-version = "2"
+version = "3"
 
 [[tasks]]
 id = "story_initialization"

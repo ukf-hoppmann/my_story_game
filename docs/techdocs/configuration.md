@@ -30,7 +30,7 @@ Gesetzt in `compose.yaml`; Standardwerte gelten ohne Docker.
 | `STORY_GAME_KEYCLOAK_JWKS_URI` | URL | `<issuer>/protocol/openid-connect/certs` | nein | Quelle der Signaturschlüssel, wenn Backend und Browser Keycloak unter verschiedenen Adressen erreichen |
 | `STORY_GAME_LOG_MODE` | `prod` oder `debug` | Wert aus `app.toml` | nein | Überschreibt `[logging] mode` |
 | `STORY_GAME_LOG_LEVEL` | Text | Wert aus `app.toml` | nein | Überschreibt `[logging] level` (nur `prod`) |
-| `STORY_GAME_API_TITLE`, `STORY_GAME_API_VERSION` | Text | `Story Game API`, `0.1.0` | nein | Titel und Version im OpenAPI-Schema |
+| `STORY_GAME_API_TITLE`, `STORY_GAME_API_VERSION` | Text | `Story Game API`, installierte Paketversion | nein | Titel und Version im OpenAPI-Schema und in `/health`; ohne Angabe die Version aus `Backend/pyproject.toml` zum Zeitpunkt der Installation |
 | `STORY_GAME_DEV_ISSUER`, `STORY_GAME_DEV_SUBJECT` | Text | `https://dev.story-game.local/realm`, `dev-user` | nein | Nur für Tests, die die Identität überschreiben |
 
 ## Backend/configs/app.toml

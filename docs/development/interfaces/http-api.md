@@ -18,7 +18,7 @@ REST/JSON API of the backend (FastAPI, prefix `/api/v1`). It covers the full run
 
 | Method | Path | Auth | Success | Purpose |
 |---|---|---|---|---|
-| GET | `/health` | none | 200 `{"status":"ok"}` | Liveness. |
+| GET | `/health` | none | 200 `{"status":"ok","version":"<x.y.z>"}` | Liveness and the version of the installed backend package (fixed at image build, not read at run time). |
 | GET | `/api/v1/prompt-profile` | none | 200 | Prompt catalog of the fixed package `story.base`/`1`; 500 if the package cannot be loaded. |
 | GET | `/api/v1/runs` | user | 200 `{runs: RunSummaryModel[]}` | Caller's `draft` templates and `active` playthroughs, ordered by `updated_at` descending. |
 | GET | `/api/v1/runs/{run_id}` | member | 200 `GameDocument` | Current state, or a historical one with `?revision=N` (N ≥ 1). |

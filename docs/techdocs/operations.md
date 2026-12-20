@@ -61,3 +61,16 @@ nutzt die Proxy-Adressen, nicht die direkt veröffentlichten Host-Ports.
 | 409 `scene_image_disabled` | Szenenbilder sind abgeschaltet | `enabled = true` in `[scene_image]` setzen und neu starten ([Szenenbilder](operations/szenenbilder.md)) |
 | Szenenbild bleibt `pending` oder wird `failed` | Der Server endete mitten in der Erzeugung, oder LLM, Modal oder Token schlugen fehl | Nach `2 × timeout_seconds + 120 s` gilt das Bild als verwaist; neu anstoßen ([Szenenbilder](operations/szenenbilder.md)) |
 | Frontend zeigt nach `npm`-Änderungen alte Abhängigkeiten | Der Container wurde nicht neu erzeugt | `./story-starter upgrade` |
+
+## Welche Version läuft
+
+Das Menü (Hamburger-Icon) zeigt unten `Frontend x.y.z · Backend x.y.z`. Beide Werte
+entstehen beim Start bzw. Bau und werden zur Laufzeit nicht neu gelesen: Das
+Frontend bettet die Version aus `Frontend-Web/package.json` beim Start des
+Dev-Servers oder beim Build ein (Vite startet den Dev-Server bei einer Änderung
+der Datei von selbst neu), das Backend meldet die Version des installierten
+Pakets (`Backend/pyproject.toml` beim Bauen des Images, auch über `GET /health`).
+Weichen die Zahlen ab, wurde ein Teil nach einem Release nicht neu gebaut oder
+gestartet. Bei einem editierbar installierten Backend (`pip install -e .`)
+gilt die Version vom Zeitpunkt der Installation. Zwischen zwei Releases ändert
+sich die Zahl nicht.

@@ -23,7 +23,7 @@ wiederverwendbaren Bausteine: [Index](../development/interfaces.md).
 
 | Bereich | Endpunkte | Zugriff |
 |---|---|---|
-| Erreichbarkeit | `GET /health` | öffentlich |
+| Erreichbarkeit und Backend-Version | `GET /health` (`status`, `version`) | öffentlich |
 | Promptprofil-Katalog | `GET /api/v1/prompt-profile` | öffentlich |
 | Spielläufe | `GET /api/v1/runs`, `GET /api/v1/runs/{run_id}`, `POST /api/v1/runs/proposals`, `POST /api/v1/runs`, `POST /api/v1/runs/{run_id}/playthroughs`, `PATCH /api/v1/runs/{run_id}/configuration`, `POST /api/v1/runs/{run_id}/turns`, `POST /api/v1/runs/{run_id}/inputs/{input_id}/replay`, `GET /api/v1/runs/{run_id}/inputs/{input_id}` | angemeldet, Mitglied des Laufs |
 | Szenenbilder | `GET /api/v1/scene-images/capabilities`, `POST` (optional `turn_sequence` für einen früheren Abschnitt) und `GET /api/v1/runs/{run_id}/scene-images`, `GET …/{image_id}`, `GET …/{image_id}/content`, `DELETE …/{image_id}` (in den Papierkorb legen) | angemeldet, Mitglied des Laufs; bei abgeschaltetem Feature 409 `scene_image_disabled`, beim Löschen eines noch laufenden Bildes 409 `scene_image_in_progress` |

@@ -495,7 +495,30 @@ def test_api_rejects_a_non_uuid_run_path(client: TestClient) -> None:
 
 
 def test_health_endpoint_is_independent_of_persistence(client: TestClient) -> None:
-    assert client.get("/health").json() == {"status": "ok"}
+    body = client.get("/health").json()
+
+    assert body["status"] == "ok"
+    assert body["version"] == client.app.version
+
+
+def test_the_version_is_the_installed_package_version(monkeypatch) -> None:
+    from story_game.api import config
+
+    monkeypatch.setattr(config, "_package_version", lambda name: "9.8.7")
+    assert config.installed_version() == "9.8.7"
+
+    def missing(name: str) -> str:
+        raise config.PackageNotFoundError(name)
+
+    monkeypatch.setattr(config, "_package_version", missing)
+    assert config.installed_version() == "unbekannt"
+
+
+def test_the_api_version_defaults_to_the_installed_version(monkeypatch) -> None:
+    from story_game.api import config
+
+    monkeypatch.delenv("STORY_GAME_API_VERSION", raising=False)
+    assert ApiSettings.from_environment().version == config.installed_version()
 
 
 def test_api_proposes_without_persisting_anything() -> None:

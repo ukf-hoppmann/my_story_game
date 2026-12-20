@@ -2,7 +2,8 @@
   "appHeader": {
     "brand": "Story Engine",
     "menu": "Menü",
-    "signOut": "Abmelden"
+    "signOut": "Abmelden",
+    "version": "Frontend {{frontend}} · Backend {{backend}}"
   },
   "common": {
     "next": "Weiter",

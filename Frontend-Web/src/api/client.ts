@@ -186,6 +186,12 @@ export async function fetchPlayerInput(
   return request(`/api/v1/runs/${runId}/inputs/${inputId}`);
 }
 
+/** Version of the running backend (its installed package); `/health` needs no login. */
+export async function fetchBackendVersion(): Promise<string> {
+  const health = await request<{ version: string }>("/health");
+  return health.version;
+}
+
 /** Whether scene images are enabled on this installation, and which models
  *  exist. Always answers 200 — a disabled feature is `enabled: false`. */
 export async function fetchSceneImageCapabilities(): Promise<SceneImageCapabilities> {

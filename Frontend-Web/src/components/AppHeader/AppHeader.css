@@ -103,3 +103,12 @@
   font-size: 0.78rem;
   color: var(--text-muted);
 }
+
+.header-menu-version {
+  padding: 10px 12px 4px;
+  margin-top: 4px;
+  border-top: 1px solid var(--surface-line);
+  font-family: var(--font-ui);
+  font-size: 0.72rem;
+  color: var(--text-muted);
+}

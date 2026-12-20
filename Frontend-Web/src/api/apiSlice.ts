@@ -12,6 +12,7 @@ import {
   createPromptOption,
   fetchPromptHistory,
   fetchPromptProfileCatalog,
+  fetchBackendVersion,
   fetchSceneImageCapabilities,
   listAdminModels,
   listAdminPrompts,
@@ -425,6 +426,15 @@ export const apiSlice = createApi({
       },
       providesTags: ["AdminImage"],
     }),
+    backendVersion: builder.query<string, void>({
+      queryFn: async () => {
+        try {
+          return { data: await fetchBackendVersion() };
+        } catch (error) {
+          return { error: toQueryError(error, "apiSlice.backendVersion") };
+        }
+      },
+    }),
     sceneImageCapabilities: builder.query<SceneImageCapabilities, void>({
       queryFn: async () => {
         try {
@@ -489,6 +499,7 @@ export const {
   useImageSettingQuery,
   useSaveImageSettingMutation,
   useImageSettingHistoryQuery,
+  useBackendVersionQuery,
   useSceneImageCapabilitiesQuery,
   useListSceneImagesQuery,
   useCreateSceneImageMutation,

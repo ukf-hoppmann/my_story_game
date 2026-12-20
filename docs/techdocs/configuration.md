@@ -72,7 +72,7 @@ Jede Datei hat den Aufbau von `<Version>.toml` (`package.id` und
 `package.version = "1"`); der Dateiname ist das Label (`a-z`, `0-9`, `_`,
 nicht `default`). Beim Start wird jeder Satz einmal in die Datenbank
 importiert und danach nicht überschrieben. Der Admin wählt den aktiven Satz
-über `PUT /api/v1/admin/prompt-sets`; er gilt sofort für alle Spiele. Der
+in den Einstellungen über die Auswahl „Aktiver Prompt-Satz“ oberhalb der Prompt-Reiter (Aufgaben, Optionen, Bildstil, Direktiven; API: `PUT /api/v1/admin/prompt-sets`); er gilt sofort für alle Spiele. Der
 Prompt-Editor bearbeitet den aktiven Satz, „zurücksetzen“ stellt dessen
 Datei-Original wieder her. `default` ist die Datei `<Version>.toml`. Ein Satz,
 dem Optionen des `default` fehlen, kann nicht gewählt werden.

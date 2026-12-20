@@ -65,6 +65,18 @@ Gesetzt in `compose.yaml`; Standardwerte gelten ohne Docker.
 
 Details: [Szenenbilder betreiben](operations/szenenbilder.md).
 
+## Prompt-Sätze (`Backend/prompts/<Paket>/sets/<label>.toml`)
+
+Testfunktion, um mehrere Prompt-Texte derselben Paketversion zu vergleichen.
+Jede Datei hat den Aufbau von `<Version>.toml` (`package.id` und
+`package.version = "1"`); der Dateiname ist das Label (`a-z`, `0-9`, `_`,
+nicht `default`). Beim Start wird jeder Satz einmal in die Datenbank
+importiert und danach nicht überschrieben. Der Admin wählt den aktiven Satz
+über `PUT /api/v1/admin/prompt-sets`; er gilt sofort für alle Spiele. Der
+Prompt-Editor bearbeitet den aktiven Satz, „zurücksetzen“ stellt dessen
+Datei-Original wieder her. `default` ist die Datei `<Version>.toml`. Ein Satz,
+dem Optionen des `default` fehlen, kann nicht gewählt werden.
+
 ## Backend/configs/llm.toml
 
 Provider, Modellkatalog und Vorgaben je Task. Provider, URLs und der Katalog

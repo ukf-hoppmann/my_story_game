@@ -73,6 +73,15 @@ from story_game.application.model_settings import (
     SeedModelSettingsRequest,
     UpdateModelSetting,
 )
+from story_game.application.prompt_sets import (
+    ActiveSetPackageSource,
+    ActiveSetPromptReader,
+    ActiveSetPromptWriter,
+    ListPromptSets,
+    PromptSetOperations,
+    PromptSetSeedSource,
+    SelectPromptSet,
+)
 from story_game.application.prompt_management import (
     CreatePromptOption,
     ListCustomPromptOptions,
@@ -80,6 +89,9 @@ from story_game.application.prompt_management import (
     ListPromptHistory,
     PromptManagementOperations,
     PromptOptionUsage,
+    PromptPackageSource,
+    PromptVersionReader,
+    PromptVersionWriter,
     RemovePromptOptions,
     RestorePromptOption,
     PurgePromptOption,
@@ -135,7 +147,7 @@ from story_game.infrastructure.configuration import (
     TomlLlmConfigurationLoader,
 )
 from story_game.infrastructure.diagnostics import RouterDiagnosticsLog
-from story_game.infrastructure.llm import FilePromptPackageCatalog
+from story_game.infrastructure.llm import FilePromptPackageCatalog, FilePromptSetCatalog
 from story_game.infrastructure.llm.gemini import (
     GeminiInitialWorldExtractionAdapter,
     GeminiStoryGenerationAdapter,
@@ -194,6 +206,7 @@ from story_game.infrastructure.persistence.postgres import (
     PostgresImageGenerationSettingStore,
     PostgresModelSettingsStore,
     PostgresPlayerInputStore,
+    PostgresActivePromptSetStore,
     PostgresPromptOptionUsage,
     PostgresPromptStore,
     PostgresSceneImageStore,
@@ -234,7 +247,14 @@ def create_app(
             store = PostgresGameStore(connections)
             prompt_store = PostgresPromptStore(connections)
             _seed_prompts(resolved_settings, prompt_store)
-            prompt_catalog = DbPromptPackageCatalog(prompt_store)
+            # Prompt sets (removable test feature): seed the shipped sets and let
+            # every prompt reader/writer below work on the active one.
+            _seed_prompt_sets(resolved_settings, prompt_store)
+            active_set = PostgresActivePromptSetStore(connections)
+            prompt_sets = FilePromptSetCatalog(resolved_settings.prompt_root)
+            scoped_reader = ActiveSetPromptReader(prompt_store, active_set)
+            scoped_writer = ActiveSetPromptWriter(prompt_store, active_set)
+            prompt_catalog = DbPromptPackageCatalog(scoped_reader)
             model_store = PostgresModelSettingsStore(connections)
             model_source = TomlModelSettingsSource(resolved_settings.llm_config_path)
             _seed_model_settings(model_source, model_store)
@@ -302,7 +322,18 @@ def create_app(
                 report_frontend_error=_compose_report_frontend_error(diagnostics),
                 scene_images=scene_images,
                 prompt_management=_compose_prompt_management(
-                    resolved_settings, prompt_store, PostgresPromptOptionUsage(connections)
+                    ActiveSetPackageSource(
+                        FilePromptPackageCatalog(resolved_settings.prompt_root),
+                        prompt_sets,
+                        active_set,
+                    ),
+                    scoped_reader,
+                    scoped_writer,
+                    PostgresPromptOptionUsage(connections),
+                ),
+                prompt_sets=PromptSetOperations(
+                    list=ListPromptSets(prompt_sets, prompt_store, active_set),
+                    select=SelectPromptSet(prompt_sets, prompt_store, active_set),
                 ),
                 model_settings=_compose_model_settings(model_source, model_store),
                 image_catalog=ImageCatalogOperations(
@@ -394,6 +425,21 @@ def _seed_prompts(settings: ApiSettings, prompt_store: PostgresPromptStore) -> N
         raise RuntimeError(f"Die Prompts konnten nicht initialisiert werden: {result.error.message}")
 
 
+def _seed_prompt_sets(settings: ApiSettings, prompt_store: PostgresPromptStore) -> None:
+    """Import the shipped prompt sets the database does not hold yet (same rules as the prompts)."""
+    result = SeedPromptPackages(
+        PromptSetSeedSource(FilePromptSetCatalog(settings.prompt_root)),
+        prompt_store,
+        prompt_store,
+        StableId.new,
+        lambda: datetime.now(UTC),
+    ).apply(SeedPromptPackagesRequest())
+    if isinstance(result, Failure):
+        raise RuntimeError(
+            f"Die Prompt-Sätze konnten nicht initialisiert werden: {result.error.message}"
+        )
+
+
 def _seed_model_settings(
     source: TomlModelSettingsSource, model_store: PostgresModelSettingsStore
 ) -> None:
@@ -424,26 +470,28 @@ def _compose_model_settings(
 
 
 def _compose_prompt_management(
-    settings: ApiSettings, prompt_store: PostgresPromptStore, option_usage: PromptOptionUsage
+    source: PromptPackageSource,
+    reader: PromptVersionReader,
+    writer: PromptVersionWriter,
+    option_usage: PromptOptionUsage,
 ) -> PromptManagementOperations:
-    source = FilePromptPackageCatalog(settings.prompt_root)
     clock = lambda: datetime.now(UTC)  # noqa: E731
-    archive = ArchivePromptOption(source, prompt_store, prompt_store, option_usage)
-    purge = PurgePromptOption(prompt_store, prompt_store)
-    archived = ListArchivedPromptOptions(prompt_store)
+    archive = ArchivePromptOption(source, reader, writer, option_usage)
+    purge = PurgePromptOption(reader, writer)
+    archived = ListArchivedPromptOptions(reader)
     return PromptManagementOperations(
-        entries=ListPromptEntries(prompt_store),
-        history=ListPromptHistory(prompt_store),
-        update=UpdatePromptText(prompt_store, prompt_store, StableId.new, clock),
-        reset=ResetPromptText(source, prompt_store, prompt_store, StableId.new, clock),
-        create_option=CreatePromptOption(prompt_store, prompt_store, StableId.new, clock),
-        custom_options=ListCustomPromptOptions(source, prompt_store),
+        entries=ListPromptEntries(reader),
+        history=ListPromptHistory(reader),
+        update=UpdatePromptText(reader, writer, StableId.new, clock),
+        reset=ResetPromptText(source, reader, writer, StableId.new, clock),
+        create_option=CreatePromptOption(reader, writer, StableId.new, clock),
+        custom_options=ListCustomPromptOptions(source, reader),
         archive_option=archive,
-        restore_option=RestorePromptOption(prompt_store, prompt_store),
+        restore_option=RestorePromptOption(reader, writer),
         purge_option=purge,
         archived_options=archived,
         remove_options=RemovePromptOptions(
-            archive, purge, ListCustomPromptOptions(source, prompt_store), archived
+            archive, purge, ListCustomPromptOptions(source, reader), archived
         ),
     )
 

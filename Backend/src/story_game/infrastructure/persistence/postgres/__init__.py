@@ -5,6 +5,7 @@ from .migrations import PostgresSchemaMigrator
 from .image_catalog_store import PostgresImageCatalogStore
 from .image_setting_store import PostgresImageGenerationSettingStore
 from .model_settings_store import PostgresModelSettingsStore
+from .prompt_set_store import PostgresActivePromptSetStore
 from .prompt_store import DbPromptPackageCatalog, PostgresPromptOptionUsage, PostgresPromptStore
 from .player_input_store import PostgresPlayerInputStore
 from .scene_image_store import PostgresSceneImageStore
@@ -13,6 +14,7 @@ from .world_tracking_store import PostgresWorldTrackingStore
 
 __all__ = [
     "DbPromptPackageCatalog",
+    "PostgresActivePromptSetStore",
     "PostgresConnectionFactory",
     "PostgresGameStore",
     "PostgresImageCatalogStore",

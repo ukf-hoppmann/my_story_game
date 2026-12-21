@@ -3,16 +3,17 @@
 ## State
 
 - Goal/Status: Planung begonnen; Befund zu Prompts und Messung erhoben, noch nichts umgesetzt. (2026-12-21)
-- Next step: Owner entscheidet Umfang der Prompt-Änderung (alle Sätze oder zuerst `story.base/1.toml`) und das Vorgehen bei der Messung. (2026-12-21)
+- Next step: Owner lässt Gemini und ChatGPT die Prompts schärfen (Auftrag liegt vor) und gibt die Ergebnisse zurück; danach Messung mit dem Vergleichs-Tool. (2026-12-21)
 - Open:
   - Welche Prompt-Dateien geändert werden: nur das aktive Paket `story.base/1.toml` oder auch alle Sätze in `sets/` und `others/` (2026-12-21)
   - Ob die Initial-Extraktion denselben Fakt-Filter bekommt wie die Zug-Extraktion (2026-12-21)
   - Ob das Schema ein Feld braucht, an dem die Messung Fakten erkennt, oder ob Zählen je Zug genügt (2026-12-21)
 - Decided:
+  - Prompts werden von Gemini und ChatGPT geschärft, Auftrag von Claude vorbereitet (Owner, 2026-12-21)
   - Definition: Ein Fakt gilt über die aktuelle Szene hinaus und kann spätere Handlung beeinflussen; Handlungen, Gesprochenes, Stimmungen und momentane Lage sind keine Fakten (Owner, 2026-12-21, aus `STORY-022`)
 - References: STORY-022, STORY-020, TASK-093, TASK-095
 
-State confirmed after entry 2026-12-21 — Planungsbefund (0b345684bf4f)
+State confirmed after entry 2026-12-21 — Vorgehen: Prompts von Gemini und ChatGPT schärfen lassen (07fa5997c5ab)
 
 ## 2026-12-21 — Planungsbefund
 
@@ -26,6 +27,23 @@ State confirmed after entry 2026-12-21 — Planungsbefund (0b345684bf4f)
 ### Decided
 
 - Noch nichts.
+
+### Open
+
+- Siehe Kopf.
+
+## 2026-12-21 — Vorgehen: Prompts von Gemini und ChatGPT schärfen lassen
+
+### Discussed
+
+- Owner: Die Extraktionsprompts sollen nur noch Elemente erfassen, die tendenziell später relevant sein könnten, nicht mehr fast alles (gilt für Entitäten, Beziehungen, Zustände und Fakten, nicht nur Fakten).
+- Gemini und ChatGPT schärfen Prompts besser. Sie bekommen einen Auftrag mit Problem, Definition, Wünschen, harten Randbedingungen und den beiden Originalen (`worldstate_initialization`, `worldstate_extraction` aus `story.base/1.toml`) und liefern je einen neuen Text samt Änderungsliste und Testfällen.
+- Der Owner gibt die Ergebnisse zurück; danach werden sie mit dem Vergleichs-Tool gegen das Original gemessen.
+
+### Decided
+
+- Prompt-Entwurf extern durch Gemini und ChatGPT; Auftrag von Claude vorbereitet (Owner, 2026-12-21).
+- Der Auftrag lässt Regeln zum Verlieren von Gegenständen weg; sie gehören zu `TASK-094`.
 
 ### Open
 

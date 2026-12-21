@@ -125,3 +125,66 @@ def test_overview_without_extra_files_and_explicit_paths(tmp_path: Path) -> None
     data = json.loads(get(serve(tmp_path / "c.jsonl", other / "l.log") + "/api/overview")[1])
     assert data["files"]["log"] is True
     assert data["groups"][0]["attempts"][0]["status"] == "failed"
+
+
+def insight_dir(tmp_path: Path, with_extras: bool = True) -> str:
+    ts = "2026-12-18T10:00:%02d+00:00"
+    ids = {"input_id": "in1", "run_id": "r"}
+    request = {"event": "openai_compatible.request", "timestamp": ts % 1, **ids, "call_id": "x",
+               "payload": {"model": "m", "messages": [{"role": "system", "content": "SYS"},
+                                                      {"role": "user", "content": "USR"}],
+                           "response_format": {"json_schema": {"name": "turn_changes"}}}}
+    answer = {"event": "openai_compatible.raw_response", "timestamp": ts % 5, **ids,
+              "call_id": "x", "status_code": 200,
+              "body": json.dumps({"choices": [{"message": {"content": "ANS"}}]})}
+    write(tmp_path / "story-game.content.jsonl", [
+        {"event": "select_story_turn_context.request", "timestamp": ts % 0, **ids},
+        request, answer,
+        {"event": "approve_story_turn_changes.dropped", "timestamp": ts % 6, **ids,
+         "content_id": "d1", "area": "added_links", "index": 0, "reason": "grund",
+         "item": {"kind": "possesses"}},
+    ])
+    if with_extras:
+        write(tmp_path / "story-game.log", [
+            {"event": "llm.call", "call_id": "x", "result": "ok", "http_status": 200,
+             "duration_ms": 4000, "prompt_tokens": 10, "completion_tokens": 4,
+             "reasoning_tokens": 2, "model": "m"},
+            {"event": "proposal_item_dropped", "timestamp": ts % 6, **ids, "area": "added_links",
+             "index": 0, "cause": "invariant", "code": "possesses_source_not_actor",
+             "content_id": "d1"},
+            {"event": "proposal_partially_approved", "timestamp": ts % 6, **ids,
+             "approved": 3, "dropped": 1}])
+    return serve(tmp_path / "story-game.content.jsonl")
+
+
+def test_insight_endpoints(tmp_path: Path) -> None:
+    url = insight_dir(tmp_path)
+    turns = json.loads(get(url + "/api/turns")[1])
+    assert turns["rows"][0]["turn"] == "in1:1" and turns["rows"][0]["dropped"] == 1
+    assert turns["kpis"]["approved"] == 3 and turns["files"] == {"log": True, "analysis": False}
+    dropped = json.loads(get(url + "/api/dropped?code=possesses_source_not_actor&turn=in1:1")[1])
+    assert dropped["rows"][0]["text"] == "kind: possesses" and dropped["rows"][0]["rule_help"]
+    assert json.loads(get(url + "/api/dropped?area=scene")[1])["rows"] == []
+    calls = json.loads(get(url + "/api/calls")[1])["rows"]
+    assert calls[0]["call_id"] == "x" and calls[0]["thinking_share"] == 0.5
+    grid = json.loads(get(url + "/api/texts?turn=in1&attempt=1")[1])
+    assert grid["steps"][0]["parts"]["system"]["text"] == "SYS"
+    assert grid["steps"][0]["parts"]["answer"]["text"] == "ANS"
+    assert json.loads(get(url + "/api/texts?turn=nope&attempt=1")[1])["steps"] == []
+    assert get(url + "/api/texts?turn=in1&attempt=x")[0] == 400
+    glossary = json.loads(get(url + "/api/glossary")[1])
+    assert "link_self_reference" in glossary["rules"] and glossary["causes"]
+
+
+def test_insight_endpoints_without_extra_files(tmp_path: Path) -> None:
+    url = insight_dir(tmp_path, with_extras=False)
+    turns = json.loads(get(url + "/api/turns")[1])
+    assert turns["files"] == {"log": False, "analysis": False}
+    assert turns["rows"][0]["dropped"] == 0 and turns["rows"][0]["approved"] is None
+    assert json.loads(get(url + "/api/dropped")[1])["rows"] == []
+    assert json.loads(get(url + "/api/calls")[1])["rows"][0]["duration_s"] == 4
+
+
+def test_insight_endpoints_reject_foreign_host(tmp_path: Path) -> None:
+    url = insight_dir(tmp_path)
+    assert get(url + "/api/turns", host="evil.example")[0] == 403

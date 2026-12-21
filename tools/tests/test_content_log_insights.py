@@ -79,6 +79,7 @@ def test_dropped_rows_filters_and_facets() -> None:
     assert row["cause_label"] == "Regelverstoß" and row["area_label"] == "Beziehungen"
     assert everything["codes"] == [{"code": "", "count": 1},
                                    {"code": "possesses_source_not_actor", "count": 1}]
+    assert [r["area"] for r in dropped_rows(g, code="_none")["rows"]] == ["added_facts"]
     only_code = dropped_rows(g, code="possesses_source_not_actor")["rows"]
     assert [r["area"] for r in only_code] == ["added_links"]
     assert [r["area"] for r in dropped_rows(g, area="added_facts")["rows"]] == ["added_facts"]

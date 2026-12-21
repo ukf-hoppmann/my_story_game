@@ -14,6 +14,7 @@ from tools.content_log_glossary import AREA_LABELS, CAUSE_LABELS, rule_help
 from tools.content_log_overview import STEP_NAMES, Group, display_name
 from tools.content_log_view import sections_for
 
+NO_CODE = "_none"  # filter value for items without a rule code (follow-up drops)
 PARTS = ["system", "user", "reasoning", "answer", "result"]
 STORY, EXTRACTION = STEP_NAMES["generate_story"], STEP_NAMES["extract_story_turn_changes"]
 
@@ -85,6 +86,7 @@ def dropped_rows(
 ) -> dict[str, object]:
     """All dropped items with filters; facets count the items of the chosen turn."""
 
+    code = "" if code == NO_CODE else code
     rows: list[dict[str, object]] = []
     for group, attempt in _attempts(groups):
         for item in attempt["dropped"]:

@@ -3,21 +3,23 @@
 ## State
 
 - Goal/Status: Story angelegt; Gesprächsstand aus `TASK-079` und `TASK-049` übertragen; Planung beginnt als Nächstes. (2026-12-21)
-- Next step: Owner beantwortet die Planungsfragen vom 2026-12-21 (wo stört die Menge, Abgrenzung der Fälle, Reihenfolge); danach Aufteilung in Tasks. (2026-12-21)
+- Next step: Zweck von Fakten und Mechanismus fürs Vergessen mit dem Owner klären, danach Aufteilung in Tasks. (2026-12-21)
 - Open:
-  - Vorschlag (b) für Fakten und Wissen (als vergessen markieren, behalten) ist vom Owner noch zu bestätigen (2026-12-21)
-  - Wann bei Gegenständen (b) und wann (c) gilt, etwa abgelegt und wieder aufhebbar gegenüber endgültig weg oder verbraucht (2026-12-21)
-  - Ob ein Verlust in der Historie nachvollziehbar bleiben soll, besonders bei (c) (2026-12-21)
+  - Zweck von Fakten und Kriterien, was aufgenommen wird (2026-12-21)
+  - Mechanismus für das Vergessen kurzlebiger Fakten (2026-12-21)
   - Verhältnis zu `TASK-049`: Kriterium 2 dort (Vergessen-Operation) überschneidet sich mit dieser Story; entweder dorthin verschieben oder dort belassen (2026-12-21)
   - Wie die Extraktion Vergessen und Verlieren zuverlässig vorschlägt (Prompt und Schema) (2026-12-20)
   - Ob später (d) alte Fakten verdichten ergänzt wird (2026-12-20)
 - Decided:
   - Gegenstände: vorerst genügt die Besitzbeziehung; weitere Regeln können später kommen und dürfen nicht verbaut werden (Owner, 2026-12-20)
   - Gegenstände werden als Mischung aus (b) und (c) behandelt (Owner, 2026-12-21)
+  - Weitergegeben oder abgelegt = (b); verbraucht oder zerstört = (c) (Owner, 2026-12-21)
+  - (c) markiert „nicht mehr vorhanden“: bleibt Historie, verschwindet aus allen Prompt-Eingaben (Owner, 2026-12-21)
+  - Irrelevante Fakten sollen schnell vergessen oder besser gar nicht aufgenommen werden (Owner, 2026-12-21)
   - Die Story liegt unter `EPIC-002`, optional für das Epic (Owner, 2026-12-21)
 - References: TASK-079, TASK-049, TASK-018, TASK-080, TASK-090, TASK-025, TASK-028
 
-State confirmed after entry 2026-12-21 — Planungsstart: Codebefund und Fälle (e101e70f260f)
+State confirmed after entry 2026-12-21 — Antworten des Owners: Fakten füllen sich mit Kurzlebigem (94d1afc6d74e)
 
 ## 2026-12-21 — Anlage und Übernahme aus TASK-079 und TASK-049
 
@@ -75,3 +77,23 @@ Vorgeschlagene Reihenfolge: zuerst Gegenstände (Fälle 1 und 2) und die Prompt-
 - Fall 2: Entität entfernen oder als „nicht mehr vorhanden“ markieren (berührt Regel 10 der Architektur, falls als Archivierung verstanden).
 - Fall 4: Gibt es überhaupt ein Mittel jenseits des Budgets (Markierung, Relevanzrang, Verdichten), oder reicht eine bessere Auswahl?
 - Ob Vorschlag (b) für Fakten damit hinfällig ist, weil Fakten keinen Vergessen-Zustand haben.
+
+## 2026-12-21 — Antworten des Owners: Fakten füllen sich mit Kurzlebigem
+
+### Discussed
+
+- Beobachtung des Owners (Welt-Ansicht, Figur Lotta, 13 Fakten): „Lotta ist neun Jahre alt“ ist wichtig und soll bleiben. „Lotta stochert mit Holz im Feuer“, „Lotta klagt, dass der Boden kalt ist“, „Lotta sagt vom Kamin her, sie wolle es auch wissen“ und ähnliche sind nach ein bis zwei Zügen bedeutungslos. Die Fakten sind eine Sammlung kurzlebiger Infos, die niemand braucht.
+- Der Holzstocher wurde weggelegt (Zustand „Liegt auf dem Kaminstein“, keine Beziehung). Er ist spätestens nach einem Szenenwechsel bedeutungslos.
+- Frage des Owners: Ist festgelegt, wofür Fakten da sind? Befund: nein. Domänenmodell: „a confirmed canonical statement about the story world“. Der Extraktions-Prompt verlangt nur in der Erzählung beobachtbare Änderungen mit wörtlichem Beleg; das lädt dazu ein, Handlungen und Aussagen als Fakten abzulegen. Dafür gibt es aber schon die letzten Züge und die Zusammenfassung im Story-Prompt.
+
+### Decided
+
+- Mengenproblem: Das Weltwissen füllt sich zu stark; Ziel ist, irrelevante Fakten schnell zu vergessen oder besser gar nicht erst aufzunehmen (Owner, 2026-12-21).
+- Gegenstände: weitergegeben oder abgelegt ist (b), verbraucht oder zerstört ist (c) (Owner, 2026-12-21).
+- Fall (c): Der Gegenstand wird als „nicht mehr vorhanden“ markiert, bleibt als Historie erhalten und verschwindet aus allen Eingaben für Prompts (Story, Extraktion usw.). Er dient nur noch dem Nachvollziehen (Owner, 2026-12-21, wichtig).
+- Wie Fakten gar nicht erst aufgenommen oder schnell vergessen werden, ist die Kernfrage der Planung (Owner, 2026-12-21).
+
+### Open
+
+- Zweck von Fakten festlegen und Kriterien, was aufgenommen wird.
+- Mechanismus für das Vergessen kurzlebiger Fakten (Lebensdauer, Szenenwechsel, Prüfung durch das Modell).

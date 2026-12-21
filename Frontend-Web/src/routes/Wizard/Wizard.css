@@ -186,6 +186,19 @@
   font-family: var(--font-body);
 }
 
+.wizard-form-foot-secondary {
+  display: flex;
+  gap: 10px;
+}
+
+.wizard-hint--above-foot {
+  margin: 22px 0 0;
+}
+
+.wizard-hint--above-foot + .wizard-form-foot {
+  margin-top: 10px;
+}
+
 .wizard-status {
   color: var(--text-muted);
   font-size: 0.85rem;

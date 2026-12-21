@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import pytest
 
-from story_game.application import Failure, Success
+from story_game.application import Success
 from story_game.application.approve_story_turn_changes import (
     ApproveStoryTurnChanges,
     ApproveStoryTurnChangesRequest,
@@ -24,17 +24,17 @@ from story_game.application.story_turn_context import (
 )
 from story_game.application.diagnostics import (
     ProposalItemDropped,
-    ProposalRejected,
+    ProposalPartiallyApproved,
     RefShape,
     ref_shape,
 )
-from story_game.application.story_turn_errors import StoryTurnErrorKind
 from story_game.domain import (
     ActorRole,
     AddFact,
     AddLink,
     CreateEntity,
     EntityKind,
+    InvariantCode,
     RelationKind,
     RemoveFact,
     RemoveLink,
@@ -50,21 +50,24 @@ def state():
     return w.game_state((w.TAVERN,), "Maren sitzt am Feuer.")
 
 
-def projection():
+WIDE_INPUT = "Ich rede mit Alma, Jonas und dem Wirt in der Hauptstadt am Schwarzwald, die Öllampe."
+
+
+def projection(wide: bool = False):
     result = build_story_turn_context_selection().apply(
-        SelectStoryTurnContextRequest(state(), (w.MAREN,), "Ich gehe hinaus.")
+        SelectStoryTurnContextRequest(state(), (w.MAREN,), WIDE_INPUT if wide else "Ich gehe hinaus.")
     )
     assert isinstance(result, Success), result
     return extraction_projection(result.data)
 
 
-def handle_of(entity_id) -> str:
-    found = projection().entity_handles
+def handle_of(entity_id, wide: bool = False) -> str:
+    found = projection(wide).entity_handles
     return next(handle for handle, value in found.items() if value == entity_id)
 
 
-def link_handle_of(link_id) -> str:
-    found = projection().link_handles
+def link_handle_of(link_id, wide: bool = False) -> str:
+    found = projection(wide).link_handles
     return next(handle for handle, value in found.items() if value == link_id)
 
 
@@ -73,7 +76,7 @@ def fact_handle_of(fact_id) -> str:
     return next(handle for handle, value in found.items() if value == fact_id)
 
 
-def approve(candidate: TurnChangeCandidate, diagnostics=None):
+def approve(candidate: TurnChangeCandidate, diagnostics=None, wide: bool = False):
     ids = iter(f"new-{number}" for number in range(1, 20))
     from tests.ids import sid
 
@@ -81,7 +84,7 @@ def approve(candidate: TurnChangeCandidate, diagnostics=None):
         lambda: sid(next(ids)), diagnostics or FakeDiagnosticsLog()
     ).apply(
         ApproveStoryTurnChangesRequest(
-            state(), ExtractedTurnChanges(candidate, projection())
+            state(), ExtractedTurnChanges(candidate, projection(wide))
         )
     )
 
@@ -219,25 +222,36 @@ def test_an_entity_update_changes_only_the_fields_it_names() -> None:
     assert updated.entity.aliases == ("der Wirt",)
 
 
-@pytest.mark.parametrize(
-    "candidate",
-    [
-        pytest.param(
-            TurnChangeCandidate(
-                new_entities=(
-                    CandidateEntity("wald", EntityKind.LOCATION, "Wald"),
-                    CandidateEntity("wald", EntityKind.LOCATION, "Anderer Wald"),
-                )
-            ),
-            id="duplicate_local_reference",
-        ),
-    ],
-)
-def test_bad_references_discard_the_whole_proposal(candidate) -> None:
-    result = approve(candidate)
+def test_a_duplicate_local_reference_drops_both_entities_and_what_points_at_them() -> None:
+    diagnostics = FakeDiagnosticsLog()
 
-    assert isinstance(result, Failure)
-    assert result.error.kind is StoryTurnErrorKind.INVALID_CANDIDATE_REFERENCE
+    result = approve(
+        TurnChangeCandidate(
+            new_entities=(
+                CandidateEntity("wald", EntityKind.LOCATION, "Wald"),
+                CandidateEntity("wald", EntityKind.LOCATION, "Anderer Wald"),
+                CandidateEntity("see", EntityKind.LOCATION, "See"),
+            ),
+            added_facts=(CandidateFact("Der Wald ist dunkel.", "wald"),),
+            scene=(CandidateSceneReference("wald"), CandidateSceneReference("see")),
+        ),
+        diagnostics,
+    )
+
+    assert isinstance(result, Success)
+    kinds = [type(change) for change in result.data.approved.changes]
+    assert kinds == [CreateEntity, SetSceneLocations]
+    dropped = _dropped(diagnostics)
+    assert [(e.area, e.index) for e in dropped] == [
+        ("new_entities", 0),
+        ("new_entities", 1),
+        ("added_facts", 0),
+        ("scene", 0),
+    ]
+
+
+def _dropped(diagnostics) -> list[ProposalItemDropped]:
+    return [e for e in diagnostics.recorded if isinstance(e, ProposalItemDropped)]
 
 
 @pytest.mark.parametrize(
@@ -268,14 +282,17 @@ def test_bad_references_discard_the_whole_proposal(candidate) -> None:
     ],
 )
 def test_an_unknown_reference_drops_only_that_item(candidate) -> None:
-    """TEMPORARY (TASK-042): the rest of the proposal still goes through."""
+    """Regular behavior (TASK-091): the rest of the proposal still goes through."""
     diagnostics = FakeDiagnosticsLog()
 
     result = approve(candidate, diagnostics)
 
     assert isinstance(result, Success)
     assert result.data.approved.changes == ()
-    assert [type(event) for event in diagnostics.recorded] == [ProposalItemDropped]
+    assert [type(event) for event in diagnostics.recorded] == [
+        ProposalItemDropped,
+        ProposalPartiallyApproved,
+    ]
 
 
 def test_valid_items_survive_next_to_an_item_with_an_unknown_reference() -> None:
@@ -299,50 +316,61 @@ def test_valid_items_survive_next_to_an_item_with_an_unknown_reference() -> None
 
 
 def test_a_local_reference_may_not_shadow_an_existing_handle() -> None:
+    shadow = handle_of(w.MAREN)
+
     result = approve(
         TurnChangeCandidate(
-            new_entities=(
-                CandidateEntity(handle_of(w.MAREN), EntityKind.ITEM, "Fälschung"),
-            )
+            new_entities=(CandidateEntity(shadow, EntityKind.ITEM, "Fälschung"),),
+            added_facts=(CandidateFact("Es regnet."), CandidateFact("Fälschung!", shadow)),
         )
     )
 
-    assert isinstance(result, Failure)
-    assert result.error.kind is StoryTurnErrorKind.INVALID_CANDIDATE_REFERENCE
+    assert isinstance(result, Success)
+    assert [type(change) for change in result.data.approved.changes] == [AddFact]
+    assert result.data.approved.changes[0].fact.statement == "Es regnet."
 
 
-def test_a_rejected_reference_is_recorded_as_a_diagnostic_event() -> None:
+def test_a_rejected_local_reference_logs_area_and_shape_only() -> None:
     diagnostics = FakeDiagnosticsLog()
 
-    result = approve(
+    approve(
         TurnChangeCandidate(
-            new_entities=(
-                CandidateEntity("wald", EntityKind.LOCATION, "Wald"),
-                CandidateEntity("wald", EntityKind.LOCATION, "Anderer Wald"),
-            )
+            new_entities=(CandidateEntity(handle_of(w.MAREN), EntityKind.ITEM, "Fälschung"),)
         ),
         diagnostics,
     )
 
-    assert isinstance(result, Failure)
-    assert len(diagnostics.recorded) == 1
-    assert isinstance(diagnostics.recorded[0], ProposalRejected)
+    (event,) = _dropped(diagnostics)
+    assert (event.area, event.index, event.ref_shape) == (
+        "new_entities",
+        0,
+        RefShape.HANDLE,
+    )
+    assert event.entity_kind is EntityKind.ITEM
+    assert handle_of(w.MAREN) not in repr(event)
+    assert "Fälschung" not in repr(event)
 
 
-def test_a_domain_violation_discards_the_whole_proposal() -> None:
+def test_a_domain_violation_drops_only_that_item() -> None:
     """A character is not a place, so it cannot be located in another character."""
+    diagnostics = FakeDiagnosticsLog()
+
     result = approve(
         TurnChangeCandidate(
             added_links=(
                 CandidateLink(
                     handle_of(w.MAREN), handle_of(w.WIRT), RelationKind.LOCATED_IN
                 ),
-            )
-        )
+            ),
+            added_facts=(CandidateFact("Es regnet."),),
+        ),
+        diagnostics,
     )
 
-    assert isinstance(result, Failure)
-    assert result.error.kind is StoryTurnErrorKind.DOMAIN_REJECTION
+    assert isinstance(result, Success)
+    assert [type(change) for change in result.data.approved.changes] == [AddFact]
+    (event,) = _dropped(diagnostics)
+    assert event.code is InvariantCode.LOCATED_IN_TARGET_NOT_LOCATION
 
 
 def test_the_approved_set_can_actually_be_applied_to_the_state() -> None:
@@ -414,7 +442,7 @@ def test_a_dropped_item_logs_area_and_ref_shape_but_never_the_ref_value() -> Non
         diagnostics,
     )
 
-    dropped = diagnostics.recorded
+    dropped = _dropped(diagnostics)
     assert [(e.area, e.ref_shape) for e in dropped] == [
         ("added_facts", RefShape.NAME_LIKE),
         ("scene", RefShape.HANDLE),
@@ -423,73 +451,49 @@ def test_a_dropped_item_logs_area_and_ref_shape_but_never_the_ref_value() -> Non
     assert "e99" not in repr(dropped)
 
 
-def test_a_rejected_local_reference_logs_area_and_shape_only() -> None:
+def test_a_self_referencing_link_is_dropped_not_raised() -> None:
     diagnostics = FakeDiagnosticsLog()
 
     result = approve(
         TurnChangeCandidate(
-            new_entities=(CandidateEntity(handle_of(w.MAREN), EntityKind.ITEM, "Fälschung"),)
+            added_links=(
+                CandidateLink(handle_of(w.MAREN), handle_of(w.MAREN), RelationKind.KNOWS),
+            )
         ),
         diagnostics,
     )
 
-    assert isinstance(result, Failure)
-    (event,) = diagnostics.recorded
-    assert isinstance(event, ProposalRejected)
-    assert (event.area, event.ref_shape) == ("new_entities", RefShape.HANDLE)
-    assert handle_of(w.MAREN) not in repr(event)
-    # Der Fehlertext an den Nutzer bleibt unverändert.
-    assert handle_of(w.MAREN) in result.error.message
+    assert isinstance(result, Success)
+    assert result.data.approved.changes == ()
+    (event,) = _dropped(diagnostics)
+    assert event.code is InvariantCode.LINK_SELF_REFERENCE
+    assert (event.area, event.index) == ("added_links", 0)
 
 
-def test_a_self_referencing_link_is_a_normal_rejection_not_an_exception() -> None:
-    result = approve(
-        TurnChangeCandidate(
-            added_links=(
-                CandidateLink(
-                    handle_of(w.MAREN), handle_of(w.MAREN), RelationKind.KNOWS
-                ),
-            )
-        )
-    )
-
-    assert isinstance(result, Failure)
-    assert result.error.kind is StoryTurnErrorKind.DOMAIN_REJECTION
-    assert result.error.message == "Eine Entitätsbeziehung darf nicht auf sich selbst zeigen"
-
-
-def test_a_forbidden_link_quantity_is_a_normal_rejection() -> None:
-    result = approve(
-        TurnChangeCandidate(
-            added_links=(
-                CandidateLink(
-                    handle_of(w.MAREN),
-                    handle_of(w.WIRT),
-                    RelationKind.KNOWS,
-                    quantity=2,
-                ),
-            )
-        )
-    )
-
-    assert isinstance(result, Failure)
-    assert result.error.kind is StoryTurnErrorKind.DOMAIN_REJECTION
-
-
-
-def _rejection(candidate: TurnChangeCandidate) -> ProposalRejected:
+def test_a_forbidden_link_quantity_is_dropped() -> None:
     diagnostics = FakeDiagnosticsLog()
-    result = approve(candidate, diagnostics)
-    assert isinstance(result, Failure)
-    (event,) = diagnostics.recorded
-    assert isinstance(event, ProposalRejected)
-    return event
+
+    result = approve(
+        TurnChangeCandidate(
+            added_links=(
+                CandidateLink(
+                    handle_of(w.MAREN), handle_of(w.WIRT), RelationKind.KNOWS, quantity=2
+                ),
+            )
+        ),
+        diagnostics,
+    )
+
+    assert isinstance(result, Success)
+    assert result.data.approved.changes == ()
+    (event,) = _dropped(diagnostics)
+    assert event.code is InvariantCode.LINK_QUANTITY_KIND
 
 
-def test_a_domain_rejection_names_code_item_and_kinds_of_the_link() -> None:
-    from story_game.domain import InvariantCode
+def test_a_domain_drop_names_code_item_and_kinds_of_the_link() -> None:
+    diagnostics = FakeDiagnosticsLog()
 
-    event = _rejection(
+    result = approve(
         TurnChangeCandidate(
             new_entities=(CandidateEntity("ne1", EntityKind.ITEM, "Fälschung"),),
             added_links=(
@@ -497,47 +501,42 @@ def test_a_domain_rejection_names_code_item_and_kinds_of_the_link() -> None:
                 CandidateLink(handle_of(w.SWORD), "ne1", RelationKind.POSSESSES),
             ),
             added_facts=(CandidateFact("Es regnet."),),
-        )
+        ),
+        diagnostics,
     )
 
+    assert isinstance(result, Success)
+    assert [type(c) for c in result.data.approved.changes] == [CreateEntity, AddLink, AddFact]
+    (event,) = _dropped(diagnostics)
     assert event.code is InvariantCode.POSSESSES_SOURCE_NOT_ACTOR
     assert (event.area, event.index) == ("added_links", 1)
     assert event.link_kind is RelationKind.POSSESSES
     assert (event.source_kind, event.target_kind) == (EntityKind.ITEM, EntityKind.ITEM)
     assert (event.source_new, event.target_new) == (False, True)
-    assert event.lost_items == 3  # 4 items in the proposal, one caused it
-    assert event.reason == "Nur Akteure können Gegenstände besitzen"
     fields = event.log_fields()
     assert fields["code"] == "possesses_source_not_actor"
     assert fields["link_kind"] == "possesses"
-    assert fields["source_kind"] == "item"
+    assert "content_id" in fields
     assert "Fälschung" not in repr(fields)
 
 
-def test_an_error_while_building_a_link_is_attributed_to_its_item() -> None:
-    from story_game.domain import InvariantCode
+def test_a_scene_item_that_is_no_location_is_dropped_and_the_previous_scene_stays() -> None:
+    diagnostics = FakeDiagnosticsLog()
 
-    event = _rejection(
-        TurnChangeCandidate(
-            added_facts=(CandidateFact("Es regnet."),),
-            added_links=(
-                CandidateLink(handle_of(w.MAREN), handle_of(w.MAREN), RelationKind.KNOWS),
-            ),
-        )
+    result = approve(
+        TurnChangeCandidate(scene=(CandidateSceneReference(handle_of(w.MAREN)),)),
+        diagnostics,
     )
 
-    assert event.code is InvariantCode.LINK_SELF_REFERENCE
-    assert (event.area, event.index) == ("added_links", 0)
-    assert event.link_kind is RelationKind.KNOWS
-    assert event.source_kind is event.target_kind is EntityKind.CHARACTER
-    assert event.source_new is event.target_new is False
-    assert event.lost_items == 1
+    assert isinstance(result, Success)
+    assert result.data.approved.changes == ()  # no SetSceneLocations: the old scene stays
+    (event,) = _dropped(diagnostics)
+    assert event.code is InvariantCode.SCENE_NOT_LOCATION
+    assert (event.area, event.index) == ("scene", 0)
 
 
-def test_a_scene_rejection_points_at_the_scene_item() -> None:
-    from story_game.domain import InvariantCode
-
-    event = _rejection(
+def test_the_valid_part_of_a_scene_is_kept() -> None:
+    changes = operations(
         TurnChangeCandidate(
             scene=(
                 CandidateSceneReference(handle_of(w.TAVERN)),
@@ -546,21 +545,240 @@ def test_a_scene_rejection_points_at_the_scene_item() -> None:
         )
     )
 
-    assert event.code is InvariantCode.SCENE_NOT_LOCATION
-    assert (event.area, event.index) == ("scene", 1)
-    assert event.link_kind is None
+    assert changes == (SetSceneLocations((w.TAVERN,)),)
 
 
-def test_a_new_entity_is_matched_to_the_fact_it_breaks() -> None:
-    from story_game.domain import InvariantCode
+def test_a_dropped_new_entity_takes_links_facts_and_scene_entries_with_it() -> None:
+    """A new entity whose local reference is unusable drags everything that names it."""
+    diagnostics = FakeDiagnosticsLog()
+    shadow = handle_of(w.WIRT, True)
 
-    event = _rejection(
+    result = approve(
         TurnChangeCandidate(
-            new_entities=(CandidateEntity("ne1", EntityKind.ITEM, "Fälschung"),),
-            added_links=(CandidateLink("ne1", handle_of(w.MAREN), RelationKind.KNOWS),),
+            new_entities=(
+                CandidateEntity(shadow, EntityKind.LOCATION, "Schatten"),
+                CandidateEntity("ok", EntityKind.LOCATION, "See"),
+            ),
+            entity_updates=(CandidateEntityUpdate(shadow, description="y"),),
+            added_links=(
+                CandidateLink(handle_of(w.ALMA, True), shadow, RelationKind.KNOWS),
+                CandidateLink(handle_of(w.MAREN, True), "ok", RelationKind.KNOWS),
+            ),
+            added_facts=(CandidateFact("Etwas.", shadow), CandidateFact("Anderes.", "ok")),
+            scene=(CandidateSceneReference(shadow), CandidateSceneReference("ok")),
+        ),
+        diagnostics,
+        wide=True,
+    )
+
+    assert isinstance(result, Success)
+    kinds = [type(c) for c in result.data.approved.changes]
+    # Only the unrelated new place, the fact about it and the scene entry stay;
+    # Maren knowing a place is rejected by the domain on its own.
+    assert kinds == [CreateEntity, AddFact, SetSceneLocations]
+    dropped = {(e.area, e.index): e for e in _dropped(diagnostics)}
+    assert set(dropped) == {
+        ("new_entities", 0),
+        ("entity_updates", 0),
+        ("added_links", 0),
+        ("added_links", 1),
+        ("added_facts", 0),
+        ("scene", 0),
+    }
+    for key in (("entity_updates", 0), ("added_links", 0), ("added_facts", 0), ("scene", 0)):
+        assert dropped[key].dependency == ("new_entities", 0)
+    assert dropped[("added_links", 1)].code is InvariantCode.KNOWS_REQUIRES_ACTORS
+
+
+def test_a_dropped_new_entity_keeps_unrelated_items() -> None:
+    result = approve(
+        TurnChangeCandidate(
+            new_entities=(CandidateEntity(handle_of(w.MAREN, True), EntityKind.ITEM, "Fälschung"),),
+            added_facts=(CandidateFact("Es regnet."),),
         )
     )
 
-    assert event.code is InvariantCode.KNOWS_REQUIRES_ACTORS
-    assert (event.area, event.index) == ("added_links", 0)
-    assert (event.source_new, event.target_new) == (True, False)
+    assert isinstance(result, Success)
+    assert [type(c) for c in result.data.approved.changes] == [AddFact]
+
+
+def test_a_move_pair_is_kept_when_both_halves_are_valid() -> None:
+    diagnostics = FakeDiagnosticsLog()
+
+    result = approve(
+        TurnChangeCandidate(
+            added_links=(
+                CandidateLink(handle_of(w.MAREN, True), handle_of(w.CAPITAL, True), RelationKind.LOCATED_IN),
+            ),
+            removed_links=(CandidateRemoval(link_handle_of(w.sid("l-maren-tavern"), True)),),
+        ),
+        diagnostics,
+        wide=True,
+    )
+
+    assert isinstance(result, Success)
+    assert [type(c) for c in result.data.approved.changes] == [RemoveLink, AddLink]
+    assert _dropped(diagnostics) == []
+
+
+def test_a_failing_new_place_leaves_the_old_one_in_place() -> None:
+    """The move is a pair: if the new located_in fails, the old one stays."""
+    diagnostics = FakeDiagnosticsLog()
+
+    result = approve(
+        TurnChangeCandidate(
+            added_links=(
+                CandidateLink(handle_of(w.MAREN, True), handle_of(w.WIRT, True), RelationKind.LOCATED_IN),
+            ),
+            removed_links=(CandidateRemoval(link_handle_of(w.sid("l-maren-tavern"), True)),),
+        ),
+        diagnostics,
+        wide=True,
+    )
+
+    assert isinstance(result, Success)
+    assert result.data.approved.changes == ()
+    dropped = {(e.area, e.index): e for e in _dropped(diagnostics)}
+    assert dropped[("added_links", 0)].code is InvariantCode.LOCATED_IN_TARGET_NOT_LOCATION
+    assert dropped[("removed_links", 0)].dependency == ("added_links", 0)
+
+
+def test_two_places_for_one_thing_in_one_proposal_drop_both() -> None:
+    diagnostics = FakeDiagnosticsLog()
+
+    result = approve(
+        TurnChangeCandidate(
+            new_entities=(CandidateEntity("a", EntityKind.LOCATION, "Ort A"),),
+            added_links=(
+                CandidateLink(handle_of(w.ALMA, True), "a", RelationKind.LOCATED_IN),
+                CandidateLink(handle_of(w.ALMA, True), handle_of(w.CAPITAL, True), RelationKind.LOCATED_IN),
+                CandidateLink(handle_of(w.BRUDER, True), "a", RelationKind.LOCATED_IN),
+            ),
+            removed_links=(
+                CandidateRemoval(link_handle_of(w.sid("l-alma-forest"), True)),
+                CandidateRemoval(link_handle_of(w.sid("l-bruder-capital"), True)),
+            ),
+        ),
+        diagnostics,
+        wide=True,
+    )
+
+    assert isinstance(result, Success)
+    # Alma's two contradicting moves are gone (with their removal); Bruder's stays.
+    changes = result.data.approved.changes
+    assert [type(c) for c in changes] == [CreateEntity, RemoveLink, AddLink]
+    assert changes[1].link_id == w.sid("l-bruder-capital")
+    dropped = {(e.area, e.index) for e in _dropped(diagnostics)}
+    assert dropped == {("added_links", 0), ("added_links", 1), ("removed_links", 0)}
+    assert {e.code for e in _dropped(diagnostics) if e.area == "added_links"} <= {
+        InvariantCode.LOCATED_IN_DUPLICATE
+    }
+
+
+def test_two_possessors_for_one_thing_in_one_proposal_drop_both() -> None:
+    diagnostics = FakeDiagnosticsLog()
+
+    result = approve(
+        TurnChangeCandidate(
+            added_links=(
+                CandidateLink(handle_of(w.ALMA, True), handle_of(w.LAMP, True), RelationKind.POSSESSES),
+                CandidateLink(handle_of(w.WIRT, True), handle_of(w.LAMP, True), RelationKind.POSSESSES),
+                CandidateLink(handle_of(w.WIRT, True), handle_of(w.SWORD, True), RelationKind.POSSESSES),
+            ),
+            removed_links=(CandidateRemoval(link_handle_of(w.sid("l-maren-sword"), True)),),
+        ),
+        diagnostics,
+        wide=True,
+    )
+
+    assert isinstance(result, Success)
+    kinds = [(type(c), getattr(getattr(c, "link", None), "target_id", None)) for c in result.data.approved.changes]
+    assert kinds == [(RemoveLink, None), (AddLink, w.SWORD)]
+    assert {(e.area, e.index) for e in _dropped(diagnostics)} == {
+        ("added_links", 0),
+        ("added_links", 1),
+    }
+
+
+def test_a_clash_with_the_existing_world_drops_only_the_new_item() -> None:
+    """A second place for Maren without removing the first conflicts with the world."""
+    diagnostics = FakeDiagnosticsLog()
+
+    result = approve(
+        TurnChangeCandidate(
+            added_links=(
+                CandidateLink(handle_of(w.MAREN, True), handle_of(w.CAPITAL, True), RelationKind.LOCATED_IN),
+                CandidateLink(handle_of(w.ALMA, True), handle_of(w.WIRT, True), RelationKind.KNOWS),
+            ),
+        ),
+        diagnostics,
+        wide=True,
+    )
+
+    assert isinstance(result, Success)
+    (event,) = _dropped(diagnostics)
+    assert event.code is InvariantCode.LOCATED_IN_DUPLICATE
+    assert [(e.area, e.index) for e in [event]] == [("added_links", 0)]
+
+
+def test_everything_invalid_is_still_a_success_with_an_empty_change_set() -> None:
+    diagnostics = FakeDiagnosticsLog()
+
+    result = approve(
+        TurnChangeCandidate(
+            added_links=(
+                CandidateLink(handle_of(w.MAREN, True), handle_of(w.MAREN, True), RelationKind.KNOWS),
+            ),
+            added_facts=(CandidateFact("Unbekannt.", "e99"),),
+            scene=(CandidateSceneReference(handle_of(w.MAREN, True)),),
+        ),
+        diagnostics,
+        wide=True,
+    )
+
+    assert isinstance(result, Success)
+    assert result.data.approved.changes == ()
+    assert len(_dropped(diagnostics)) == 3
+
+
+def test_a_summary_event_with_counts_is_recorded_only_when_something_was_dropped() -> None:
+    clean = FakeDiagnosticsLog()
+    approve(TurnChangeCandidate(added_facts=(CandidateFact("Es regnet."),)), clean)
+    assert clean.recorded == []
+
+    mixed = FakeDiagnosticsLog()
+    approve(
+        TurnChangeCandidate(
+            added_facts=(CandidateFact("Es regnet."), CandidateFact("Unbekannt.", "e99")),
+        ),
+        mixed,
+    )
+    (summary,) = [e for e in mixed.recorded if isinstance(e, ProposalPartiallyApproved)]
+    assert (summary.approved, summary.dropped) == (1, 1)
+    assert summary.log_name() == "proposal_partially_approved"
+    assert summary.log_fields() == {"approved": 1, "dropped": 1}
+
+
+def test_dropped_item_texts_go_only_to_the_content_log() -> None:
+    diagnostics = FakeDiagnosticsLog()
+
+    approve(
+        TurnChangeCandidate(
+            new_entities=(CandidateEntity("ne1", EntityKind.ITEM, "GEHEIMNAME"),),
+            added_links=(
+                CandidateLink(handle_of(w.SWORD, True), "ne1", RelationKind.POSSESSES),
+            ),
+            added_facts=(CandidateFact("GEHEIMTEXT", "Phantasiename"),),
+        ),
+        diagnostics,
+        wide=True,
+    )
+
+    events = repr(diagnostics.recorded) + repr(diagnostics.traced)
+    for secret in ("GEHEIMNAME", "GEHEIMTEXT", "Phantasiename"):
+        assert secret not in events
+    stored = [texts for kind, _, texts in diagnostics.contents if kind.endswith("dropped")]
+    assert "GEHEIMTEXT" in repr(stored)
+    ids = {e.content_id for e in _dropped(diagnostics) if e.content_id is not None}
+    assert ids <= {ref.content_id for _, ref, _ in diagnostics.contents}
+    assert all(e.content_id is not None for e in _dropped(diagnostics))

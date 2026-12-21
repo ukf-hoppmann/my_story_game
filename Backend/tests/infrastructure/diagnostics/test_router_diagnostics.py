@@ -9,6 +9,7 @@ from story_game.application.diagnostics import (
     Ident,
     ModelCallFailed,
     ProposalItemDropped,
+    ProposalPartiallyApproved,
     ProposalRejected,
     RefShape,
     RevisionConflict,
@@ -87,6 +88,7 @@ def test_no_diagnostic_event_schema_carries_a_free_text_field() -> None:
         SummaryGenerationFailed,
         ProposalRejected,
         ProposalItemDropped,
+        ProposalPartiallyApproved,
         RevisionConflict,
         FrontendToolingError,
     ):
@@ -103,6 +105,10 @@ def test_no_diagnostic_event_schema_carries_a_free_text_field() -> None:
                 "EntityKind | None",
                 "int | None",
                 "bool | None",
+                # TASK-091: closed enum, counts and the (area, position) pair.
+                "DropCause | None",
+                "tuple[str, int] | None",
+                "int",
             ), f"{event_type.__name__}.{field.name} sieht nach Rohdaten aus"
 
 

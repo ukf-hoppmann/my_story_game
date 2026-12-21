@@ -3,7 +3,7 @@
 ## State
 
 - Goal/Status: Planung abgeschlossen: Definition von Fakten steht, fünf Tasks angelegt; noch nichts umgesetzt. (2026-12-21)
-- Next step: Nach dem Sync mit `NEW-fakten-zweck` beginnen (Planung des Prompt-Umbaus). (2026-12-21)
+- Next step: Nach dem Sync mit `TASK-092` beginnen (Planung des Prompt-Umbaus). (2026-12-21)
 - Open:
   - Ob Ziel und Kriterien der Story an die Aufteilung angepasst werden (2026-12-21)
   - Verhältnis zu `TASK-049`: Kriterium 2 dort (Vergessen-Operation) überschneidet sich mit dieser Story; entweder dorthin verschieben oder dort belassen (2026-12-21)
@@ -111,7 +111,7 @@ Vorgeschlagene Reihenfolge: zuerst Gegenstände (Fälle 1 und 2) und die Prompt-
 ### Decided
 
 - Die Definition von Fakten gilt (Owner, 2026-12-21).
-- Fünf Tasks in dieser Reihenfolge: `NEW-fakten-zweck` (Prompt schärfen, mit dem Vergleichs-Tool gemessen), `NEW-nicht-mehr-aktiv` (Unterbau), `NEW-verlust-vorschlagen` (Gegenstände, nach dem Unterbau), `NEW-szene-lebensdauer` (nach dem Unterbau), `NEW-wissen-vergessen` (nach `TASK-049`) (Owner, 2026-12-21).
+- Fünf Tasks in dieser Reihenfolge: `TASK-092` (Prompt schärfen, mit dem Vergleichs-Tool gemessen), `TASK-093` (Unterbau), `TASK-094` (Gegenstände, nach dem Unterbau), `TASK-095` (nach dem Unterbau), `TASK-096` (nach `TASK-049`) (Owner, 2026-12-21).
 - Nachträgliches Ausmisten per Modellaufruf ist zurückgestellt.
 
 ### Open

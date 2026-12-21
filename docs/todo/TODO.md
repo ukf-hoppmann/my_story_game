@@ -1039,11 +1039,13 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
     betrifft. Die Kriterien sind ein erster Entwurf aus den bisherigen
     Gesprächen und werden in der Planung geschärft.
 
-- `NEW-fakten-zweck` **Zweck von Fakten festlegen und Extraktions-Prompt schärfen**
+- `TASK-092` **Zweck von Fakten festlegen und Extraktions-Prompt schärfen**
+  - Uid: 1855070c-f8be-410f-8d26-bff7782d564d.
   - Type: Task.
   - Parent: `STORY-022`.
   - Required for parent: Yes.
   - Status: Open.
+  - Created: 2026-12-21.
   - Priority: Normal.
   - Dependencies: None.
   - Goal: Die Extraktion nimmt nur noch Fakten auf, die über die aktuelle
@@ -1060,11 +1062,13 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
   - Summary: Die KI soll nur noch wichtige, dauerhafte Fakten speichern,
     nicht jede Handlung und jeden Satz.
 
-- `NEW-nicht-mehr-aktiv` **Status „nicht mehr aktiv“ für Fakten und Entitäten**
+- `TASK-093` **Status „nicht mehr aktiv“ für Fakten und Entitäten**
+  - Uid: f206cfa8-f001-4d5f-9249-156fd84b113c.
   - Type: Task.
   - Parent: `STORY-022`.
   - Required for parent: Yes.
   - Status: Open.
+  - Created: 2026-12-21.
   - Priority: Normal.
   - Dependencies: None.
   - Goal: Fakten und Entitäten können als nicht mehr aktiv markiert werden
@@ -1083,13 +1087,15 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
   - Summary: Grundlage dafür, dass Dinge aus der Geschichte verschwinden,
     aber zum Nachvollziehen erhalten bleiben.
 
-- `NEW-verlust-vorschlagen` **Verlust von Gegenständen durch die Extraktion vorschlagen**
+- `TASK-094` **Verlust von Gegenständen durch die Extraktion vorschlagen**
+  - Uid: 308c6f2b-6239-455d-a074-3b1ee4c82b55.
   - Type: Task.
   - Parent: `STORY-022`.
   - Required for parent: Yes.
   - Status: Open.
+  - Created: 2026-12-21.
   - Priority: Normal.
-  - Dependencies: `NEW-nicht-mehr-aktiv`.
+  - Dependencies: `TASK-093`.
   - Goal: Die Zug-Extraktion erkennt, wenn ein Gegenstand weitergegeben oder
     abgelegt wird (Besitz endet, Gegenstand bleibt bei einer anderen Figur
     oder an einem Ort) und wenn er verbraucht oder zerstört wird (Gegenstand
@@ -1105,13 +1111,15 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
   - Summary: Gegenstände können im Spiel den Besitzer wechseln, liegen
     bleiben oder ganz verschwinden.
 
-- `NEW-szene-lebensdauer` **Szenen-Fakten beim Szenenwechsel ablaufen lassen**
+- `TASK-095` **Szenen-Fakten beim Szenenwechsel ablaufen lassen**
+  - Uid: 208eb2d8-adef-4018-b77c-c64da799c45e.
   - Type: Task.
   - Parent: `STORY-022`.
   - Required for parent: Yes.
   - Status: Open.
+  - Created: 2026-12-21.
   - Priority: Normal.
-  - Dependencies: `NEW-nicht-mehr-aktiv`.
+  - Dependencies: `TASK-093`.
   - Goal: Die Extraktion ordnet jedem neuen Fakt eine Lebensdauer zu
     (dauerhaft oder Szene). Beim Szenenwechsel werden alle Szenen-Fakten
     nach einer festen Regel ohne Modellaufruf als nicht mehr aktiv markiert.
@@ -1123,11 +1131,13 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
   - Summary: Was nur für die aktuelle Szene zählt, verschwindet automatisch,
     sobald die Szene wechselt.
 
-- `NEW-wissen-vergessen` **Wissen einer Figur vergessen**
+- `TASK-096` **Wissen einer Figur vergessen**
+  - Uid: 9eb3baf9-3a7f-4f4e-9484-b91f440dad02.
   - Type: Task.
   - Parent: `STORY-022`.
   - Required for parent: Yes.
   - Status: Open.
+  - Created: 2026-12-21.
   - Priority: Normal.
   - Dependencies: `TASK-049`.
   - Goal: Eine Figur kann Wissen wieder vergessen: Der Wissenseintrag

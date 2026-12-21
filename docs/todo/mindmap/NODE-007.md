@@ -13,6 +13,7 @@ Items:
 - my_story_game:TASK-078
 - my_story_game:TASK-081
 - my_story_game:TASK-082
+- my_story_game:NEW-log-viewer-ausbau
 - my_story_game:TASK-083
 - my_story_game:TASK-084
 - my_story_game:TASK-087

@@ -918,6 +918,33 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
   - Summary: Vergleichs-Tool für Extraktionsvarianten auf gleicher Eingabe,
     damit die Entscheidung für eine schnellere Extraktion auf Zahlen beruht.
 
+
+- `NEW-log-viewer-ausbau` **Log-Viewer übersichtlich machen: gezielt finden statt durchlesen**
+  - Type: Story.
+  - Parent: `EPIC-002`.
+  - Required for parent: No.
+  - Status: Open.
+  - Created: 2026-12-21.
+  - Priority: Important.
+  - Dependencies: None.
+  - Goal: Der Log-Viewer (`./story-starter content-log`) ist die Stelle, an
+    der der Owner beim Entwickeln nachsieht, was in einem Zug schiefging. Er
+    soll so gestaltet sein, dass das Relevante schnell gefunden wird: neben
+    der chronologischen Ansicht gezielte Ansichten (z. B. alle abgelehnten
+    oder verworfenen Einträge, getrennt nach Beziehungen, Gegenständen,
+    Figuren, Orten, Fakten, Szene), Hovertexte zu Codes und Feldern und eine
+    deutlich ansprechendere Optik. Die verworfenen Einträge aus `TASK-091`
+    werden hier angezeigt.
+  - Completion criteria: 1. Eine Ansicht listet alle abgelehnten bzw.
+    verworfenen Einträge über alle Züge, filterbar nach Bereich und Regel,
+    jeweils mit Sprung zum Zug.
+    2. Regel-Codes, Felder und Kennzahlen haben verständliche Hovertexte.
+    3. Die chronologische Ansicht bleibt erhalten.
+    4. Die Gestaltung ist vom Owner abgenommen (Screenshot oder Live-Ansicht).
+    5. Das Tool bleibt eigenständig: das Spiel hängt nicht von ihm ab.
+  - Summary: Der Log-Viewer soll so werden, dass man gesuchte Fehler schnell
+    findet, statt lange Logs zu lesen; schöner, mit Erklärungen beim Drüberfahren
+    und gezielten Listen, z. B. aller abgelehnten Einträge.
 - `TASK-087` **Vergleichs-Tool: Basisrevision im Log, Laden, V0, Benchmarks und Report**
   - Uid: 820d157f-e59b-4588-bff8-6b32220ee1cf.
   - Type: Task.

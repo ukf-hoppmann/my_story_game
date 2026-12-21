@@ -8,14 +8,17 @@
   - Ob `TASK-049` vor oder innerhalb der Überarbeitung umgesetzt wird (2026-12-18)
   - Soll veraltetes Anfangswissen aus dem Prompt verschwinden, aus dem WorldState entfernt oder nur archiviert werden? (2026-12-18)
   - Wie Gegenstände und die gesamte Welt nicht unbegrenzt anwachsen: Relevanzprüfung, Verfall nach Zügen oder Zusammenfassen alter Fakten (2026-12-20)
+  - Vorschlag (b) für Fakten und Wissen: als vergessen markieren, aber behalten; offen ist die Bestätigung durch den Owner bei der Planung (2026-12-21)
+  - Gegenstände als Mischung aus (b) und (c): wann beenden, wann hart entfernen (2026-12-21)
 - Decided:
   - Der Eintrag ist nur Sammelstelle, keine Umsetzung. (2026-12-18)
   - Verlieren von Gegenständen und Anwachsen der Welt sind als Wünsche aufgenommen (2026-12-20)
   - Gegenstände: vorerst genügt die Besitzbeziehung; weitere Regeln können später kommen und dürfen nicht verbaut werden (2026-12-20)
+  - Gegenstände werden als Mischung aus (b) und (c) behandelt (Owner, 2026-12-21)
   - Leeres Wissen in der Welt-Ansicht ist Umfang von `TASK-049`, hier nur als Wunsch notiert. (2026-12-18)
 - References: TASK-049, TASK-025, TASK-018, TASK-055, TASK-028
 
-State confirmed after entry 2026-12-20 — Gegenstände: Besitzbeziehung genügt vorerst (a5134bdb622e)
+State confirmed after entry 2026-12-21 — Vorschlag (b) für Fakten, Mischung (b)/(c) für Gegenstände (412bc131e235)
 
 ## 2026-12-18 — Start der Sammlung
 
@@ -87,3 +90,21 @@ State confirmed after entry 2026-12-20 — Gegenstände: Besitzbeziehung genügt
 ### Open
 
 - Welche der Wege (a) bis (d) für Fakten gelten und ob Verlust in der Historie nachvollziehbar bleiben soll.
+
+## 2026-12-21 — Vorschlag (b) für Fakten, Mischung (b)/(c) für Gegenstände
+
+### Discussed
+
+- Wege wie am 2026-12-20: (a) ausblenden, (b) als vergessen oder abgelegt markieren und behalten, (c) hart entfernen, (d) verdichten.
+- Fakten und Wissen: (b) als Grundlage. Vorteile: nichts geht verloren, Verlust bleibt nachvollziehbar, `forgotten_at` ist im Modell, in der Persistenz, in der API und im Frontend schon vorgesehen. Nachteil: Der Bestand wächst weiter; ob das für den Prompt reicht, hängt vom Budget und der Auswahl ab. (d) kann später ergänzen.
+- Gegenstände: Der Owner sieht eine Mischung aus (b) und (c). Im Code ist (b) das Beenden der Besitzbeziehung und (c) das harte Entfernen mit `RemoveLink`; wann welcher Weg gilt, ist nicht festgelegt.
+
+### Decided
+
+- Für Fakten und Wissen wird (b) als Vorschlag festgehalten, nicht als endgültige Entscheidung (Owner, 2026-12-21).
+- Gegenstände werden als Mischung aus (b) und (c) behandelt (Owner, 2026-12-21).
+
+### Open
+
+- Wann bei Gegenständen (b) und wann (c) gilt, etwa abgelegt und wieder aufhebbar gegenüber endgültig weg oder verbraucht.
+- Ob Verlust in der Historie nachvollziehbar bleiben soll, besonders bei (c).

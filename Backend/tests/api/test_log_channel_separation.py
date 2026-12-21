@@ -35,6 +35,7 @@ from story_game.application.llm import (
 )
 from story_game.application.propose_game_run import ProposeGameRunRequest
 from story_game.application.run_initiator import RunInitiator
+from story_game.application.approve_initial_world import ApproveInitialWorld
 from story_game.application.seed_world_state import BuildSeedWorldState
 from story_game.application.story_initialization import GenerateInitialStoryState
 from story_game.domain import (
@@ -286,6 +287,7 @@ def _start_game(router: LogRouter) -> None:
             diagnostics=diagnostics,
         ),
         diagnostics,
+        approve_world=ApproveInitialWorld(diagnostics=diagnostics),
         seed_world=BuildSeedWorldState(),
         world_tracking=FixedWorldTrackingPolicy(True),
     )

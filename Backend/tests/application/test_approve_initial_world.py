@@ -297,3 +297,56 @@ def test_an_almost_entirely_invalid_candidate_still_yields_a_world() -> None:
 
     assert labels(world) == ["eva"]
     assert len(dropped(diagnostics)) == 3
+
+
+def test_a_self_referencing_link_is_dropped_without_an_exception() -> None:
+    world, diagnostics = approve(
+        WorldInitializationCandidate(
+            entities=(character("maren"),),
+            links=(CandidateLink("maren", "maren", RelationKind.KNOWS),),
+        )
+    )
+
+    assert labels(world) == ["maren"] and world.links == ()
+    (event,) = dropped(diagnostics)
+    assert (event.area, event.cause) == ("added_links", DropCause.INVARIANT)
+
+
+def test_a_reference_that_looks_like_the_old_reserved_word_is_ordinary() -> None:
+    world, diagnostics = approve(
+        WorldInitializationCandidate(
+            entities=(character("player_character", "Alma"),)
+        )
+    )
+
+    assert labels(world) == ["Alma"]
+    assert world.entities[0].actor.role is ActorRole.NEUTRAL
+    assert dropped(diagnostics) == []
+
+
+def test_an_alias_matching_a_seed_name_is_not_policed() -> None:
+    world, diagnostics = approve(
+        WorldInitializationCandidate(
+            entities=(
+                CandidateEntity("alma", EntityKind.CHARACTER, "Alma", aliases=("maren",)),
+            )
+        )
+    )
+
+    assert labels(world) == ["Alma"] and dropped(diagnostics) == []
+
+
+def test_a_duplicated_scene_reference_is_dropped_and_other_items_stay() -> None:
+    world, diagnostics = approve(
+        WorldInitializationCandidate(
+            entities=(location("dungeon"), character("eva")),
+            links=(CandidateLink("eva", "dungeon", RelationKind.LOCATED_IN),),
+            scene_refs=("dungeon", "Dungeon"),
+        )
+    )
+
+    assert len(world.links) == 1
+    assert world.scene_location_ids == ()
+    assert {(e.area, e.cause) for e in dropped(diagnostics)} == {
+        ("scene", DropCause.INVARIANT)
+    }

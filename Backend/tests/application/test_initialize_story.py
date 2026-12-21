@@ -12,7 +12,11 @@ from story_game.application.initialization_models import (
     ControllableCharacterSeed,
     InitializedStory,
 )
-from story_game.application.initial_world_extraction import WorldExtractionResult
+from story_game.application.initial_world_extraction import (
+    InitialWorldExtraction,
+    WorldExtractionResult,
+)
+from story_game.application.llm import WorldInitializationCandidate
 from story_game.application.initialize_story import InitializeStory, InitializeStoryRequest
 from story_game.application.story_initialization import GeneratedStoryOpening
 from tests.application.world_tracking_double import FixedWorldTrackingPolicy
@@ -56,10 +60,13 @@ def configuration() -> GameConfiguration:
     )
 
 
-def initializer(story_generation, world_extraction, seed_world=None, tracking=True):  # type: ignore[no-untyped-def]
+def initializer(  # type: ignore[no-untyped-def]
+    story_generation, world_extraction, seed_world=None, tracking=True, approve_world=None
+):
     return InitializeStory(
         story_generation,
         world_extraction,
+        approve_world=approve_world or RecordingOperation(Success(WorldState())),
         seed_world=seed_world or RecordingOperation(Success(WorldState())),
         world_tracking=FixedWorldTrackingPolicy(tracking),
     )
@@ -77,12 +84,16 @@ def test_orchestrates_story_then_world_and_returns_both_transient_states() -> No
     story_generation = RecordingOperation(
         Success(GeneratedStoryOpening(story, ("Weitergehen", "Umkehren")))
     )
+    candidate = WorldInitializationCandidate()
     world_extraction = RecordingOperation(
-        Success(WorldExtractionResult(world, "Der Dungeon"))
+        Success(InitialWorldExtraction(candidate, "Der Dungeon"))
     )
+    approve_world = RecordingOperation(Success(world))
     seed = ControllableCharacterSeed("Maren")
 
-    result = initializer(story_generation, world_extraction).apply(
+    result = initializer(
+        story_generation, world_extraction, approve_world=approve_world
+    ).apply(
         InitializeStoryRequest(
             configuration(), "Maren geht in den Dungeon.", (seed,)
         )
@@ -96,6 +107,7 @@ def test_orchestrates_story_then_world_and_returns_both_transient_states() -> No
     assert extraction_request.story_state is story
     assert extraction_request.controllable_characters == (seed,)
     assert not hasattr(extraction_request, "initial_prompt")
+    assert approve_world.requests[0].candidate is candidate
 
 
 def test_does_not_extract_when_story_generation_fails() -> None:
@@ -143,6 +155,59 @@ def test_returns_extraction_failure_without_a_partial_initialized_result() -> No
     assert result == Failure(error)
 
 
+def test_the_extraction_runs_before_the_approval() -> None:
+    story = StoryState(
+        initialization=StoryInitialization(
+            "Maren geht los.", "Maren geht los.", datetime(2026, 8, 10, tzinfo=UTC)
+        )
+    )
+    order: list[str] = []
+
+    class Step(RecordingOperation):
+        def __init__(self, name, result) -> None:
+            super().__init__(result)
+            self.name = name
+
+        def apply(self, request):
+            order.append(self.name)
+            return super().apply(request)
+
+    result = initializer(
+        Step("story", Success(GeneratedStoryOpening(story))),
+        Step(
+            "extraction",
+            Success(InitialWorldExtraction(WorldInitializationCandidate(), "Titel")),
+        ),
+        approve_world=Step("approval", Success(WorldState())),
+    ).apply(InitializeStoryRequest(configuration(), "Maren geht los."))
+
+    assert isinstance(result, Success)
+    assert order == ["story", "extraction", "approval"]
+
+
+def test_an_approval_failure_is_returned_without_a_partial_result() -> None:
+    story = StoryState(
+        initialization=StoryInitialization(
+            "Maren geht los.", "Maren geht los.", datetime(2026, 8, 10, tzinfo=UTC)
+        )
+    )
+    error = StoryInitializationError(
+        StoryInitializationErrorKind.DOMAIN_REJECTION,
+        StoryInitializationStage.WORLD_EXTRACTION,
+        "Freigabe nicht möglich.",
+    )
+
+    result = initializer(
+        RecordingOperation(Success(GeneratedStoryOpening(story))),
+        RecordingOperation(
+            Success(InitialWorldExtraction(WorldInitializationCandidate(), "Titel"))
+        ),
+        approve_world=RecordingOperation(Failure(error)),
+    ).apply(InitializeStoryRequest(configuration(), "Maren geht los."))
+
+    assert result == Failure(error)
+
+
 def test_without_world_tracking_the_seed_world_replaces_extraction() -> None:
     story = StoryState(
         initialization=StoryInitialization(
@@ -152,7 +217,8 @@ def test_without_world_tracking_the_seed_world_replaces_extraction() -> None:
         )
     )
     world = WorldState()
-    world_extraction = RecordingOperation(Success(WorldExtractionResult(world, "Egal")))
+    world_extraction = RecordingOperation(Success(WorldState()))
+    approve_world = RecordingOperation(Success(WorldState()))
     seed_world = RecordingOperation(
         Success(WorldExtractionResult(world, "Neue Geschichte"))
     )
@@ -163,8 +229,10 @@ def test_without_world_tracking_the_seed_world_replaces_extraction() -> None:
         world_extraction,
         seed_world=seed_world,
         tracking=False,
+        approve_world=approve_world,
     ).apply(InitializeStoryRequest(configuration(), "Maren geht los.", (seed,)))
 
     assert result == Success(InitializedStory(story, world, "Neue Geschichte", ("Los",)))
     assert world_extraction.requests == []
+    assert approve_world.requests == []
     assert seed_world.requests[0].controllable_characters == (seed,)

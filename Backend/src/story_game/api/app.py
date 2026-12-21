@@ -29,7 +29,9 @@ from story_game.application import (
     StartPlaythrough,
     SummarizeStory,
 )
+from story_game.application.approve_initial_world import ApproveInitialWorld
 from story_game.application.approve_story_turn_changes import ApproveStoryTurnChanges
+from story_game.application.approve_world_changes import ApproveWorldChanges
 from story_game.application.execute_story_turn import ExecuteStoryTurn
 from story_game.application.interrupt_pending_turns import (
     InterruptPendingTurns,
@@ -609,6 +611,10 @@ def _compose_propose_game_run(
             diagnostics=diagnostics,
         ),
         diagnostics,
+        approve_world=ApproveInitialWorld(
+            diagnostics=diagnostics,
+            approve_world_changes=ApproveWorldChanges(diagnostics=diagnostics),
+        ),
         seed_world=BuildSeedWorldState(),
         world_tracking=world_tracking,
     )
@@ -674,7 +680,10 @@ def _compose_turn_operations(
             ),
             diagnostics,
         ),
-        ApproveStoryTurnChanges(diagnostics=diagnostics),
+        ApproveStoryTurnChanges(
+            diagnostics=diagnostics,
+            approve_world_changes=ApproveWorldChanges(diagnostics=diagnostics),
+        ),
         SummarizeStory(
             SummaryPromptSelectionResolver(catalog),
             generation_config,

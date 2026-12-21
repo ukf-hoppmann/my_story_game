@@ -22,6 +22,12 @@ from .initial_world_extraction import (
     ExtractInitialWorldState,
     ExtractInitialWorldStateRequest,
 )
+from .approve_initial_world import ApproveInitialWorld, ApproveInitialWorldRequest
+from .approve_world_changes import (
+    ApproveWorldChanges,
+    ApproveWorldChangesRequest,
+    ApprovedWorldChanges,
+)
 from .approve_story_turn_changes import (
     ApproveStoryTurnChanges,
     ApproveStoryTurnChangesRequest,
@@ -115,7 +121,12 @@ __all__ = [
     "InitializeStoryRequest",
     "ContextSelectionError",
     "ContextSelectionErrorKind",
+    "ApproveInitialWorld",
+    "ApproveInitialWorldRequest",
     "ApproveStoryTurnChanges",
+    "ApproveWorldChanges",
+    "ApproveWorldChangesRequest",
+    "ApprovedWorldChanges",
     "ApproveStoryTurnChangesRequest",
     "ApprovedTurnChanges",
     "ExtractStoryTurnChanges",

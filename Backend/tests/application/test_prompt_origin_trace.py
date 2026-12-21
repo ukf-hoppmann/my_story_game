@@ -95,12 +95,10 @@ def test_story_initialization_traces_its_origin() -> None:
 def test_initial_world_extraction_traces_its_origin() -> None:
     diagnostics = FakeDiagnosticsLog()
     extractor = initial_support.RecordingExtractor(Success(WorldInitializationCandidate()))
-    ids = iter(sid(f"id-{n}") for n in range(1, 20))
     ExtractInitialWorldState(
         InitialExtractionPromptSelectionResolver(CATALOG),
         initial_support.FixedConfigurationResolver(),
         extractor,
-        lambda: next(ids),
         now=lambda: datetime(2026, 8, 19, tzinfo=UTC),
         diagnostics=diagnostics,
     ).apply(

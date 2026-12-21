@@ -22,8 +22,6 @@ from story_game.application.initialization_errors import (
     StoryInitializationStage,
 )
 from story_game.application.llm import (
-    CandidateEntity,
-    CandidateFact,
     CandidateLink,
     CandidateSceneReference,
     TurnChangeCandidate,
@@ -31,7 +29,6 @@ from story_game.application.llm import (
 )
 from story_game.domain import (
     DomainError,
-    EntityKind,
     RelationKind,
     StableId,
     WorldState,

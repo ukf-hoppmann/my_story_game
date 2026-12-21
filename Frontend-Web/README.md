@@ -64,7 +64,8 @@ Der Wizard arbeitet mit einem Review-Schritt und bestätigt einen transienten
 Vorschlag erst nach der Rollenentscheidung für Figuren. Die Play-Ansicht
 zeigt nach regulären Zügen die vom Backend gelieferten
 Fortsetzungsoptionen als zweistufige Chips: erster Klick übernimmt den Text,
-zweiter Klick sendet ihn ab; die freie Eingabe bleibt erhalten. Optionen aus
+zweiter Klick sendet ihn ab; die freie Eingabe bleibt erhalten. Über
+„Vorschläge (n)“ lassen sich die Chips wegklappen; der Browser merkt sich das. Optionen aus
 der Eröffnung werden aktuell noch nicht im Play-Screen angezeigt, weil sie
 `GameDocument` nicht enthält. Geschichte und Chronik zeigen den Story-Feed
 beziehungsweise die geordnete Summary-Segmentkette.

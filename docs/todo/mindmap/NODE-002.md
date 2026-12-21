@@ -5,6 +5,7 @@ Mark:
 Deleted:
 Items:
 - my_story_game:EPIC-002
+- my_story_game:STORY-022
 - my_story_game:TASK-032
 - my_story_game:TASK-033
 - my_story_game:TASK-034
@@ -12,5 +13,4 @@ Items:
 - my_story_game:TASK-037
 - my_story_game:TASK-073
 - my_story_game:TASK-079
-- my_story_game:NEW-vergessen
 - my_story_game:TASK-080

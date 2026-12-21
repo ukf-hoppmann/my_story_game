@@ -1009,11 +1009,13 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
     4. Die Prompt-Texte stehen in der Doku des Tools.
   - Summary: Das Nachschlagewerk des Owners als Vergleichsvariante.
 
-- `NEW-vergessen` **Vergessen und Verlieren: Wissen, Fakten und Gegenstände**
+- `STORY-022` **Vergessen und Verlieren: Wissen, Fakten und Gegenstände**
+  - Uid: 8f87e3c1-55ae-431f-90f1-b5510d7035dc.
   - Type: Story.
   - Parent: `EPIC-002`.
   - Required for parent: No.
   - Status: Open.
+  - Created: 2026-12-21.
   - Priority: Normal.
   - Dependencies: None.
   - Goal: Wissen, Fakten und Gegenstände können im Spiel wieder verloren

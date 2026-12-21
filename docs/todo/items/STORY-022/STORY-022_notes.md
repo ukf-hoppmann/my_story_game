@@ -1,4 +1,4 @@
-# NEW-vergessen — Vergessen und Verlieren: Wissen, Fakten und Gegenstände
+# STORY-022 — Vergessen und Verlieren: Wissen, Fakten und Gegenstände
 
 ## State
 

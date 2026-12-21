@@ -2,11 +2,11 @@
 
 ## State
 
-- Goal/Status: Planung begonnen; neun Entscheidungen getroffen, nichts umgesetzt. (2026-12-21)
-- Next step: Restfragen klären (Idempotenz, Zugnummer, API-Form), dann Plan zur Freigabe. (2026-12-21)
+- Goal/Status: Planung begonnen; zwölf Entscheidungen getroffen, nichts umgesetzt. (2026-12-21)
+- Next step: Plan zur Freigabe vorlegen, dann Umsetzung. (2026-12-21)
 - Open:
   - Klarstellender Satz in Architekturregel 10 (Weltdaten außerhalb des Archiv-Lebenszyklus) braucht das Ja des Owners nach Regel 8 (2026-12-21)
-  - Verhalten bei doppeltem Deaktivieren/Reaktivieren, Herkunft der Zugnummer, API-Form, Verhältnis zu `RemoveFact` (2026-12-21)
+  - Klarstellender Satz in Regel 10 (siehe oben); Implementierungsplan zur Freigabe (2026-12-21)
   - Verhältnis zu `TASK-049` (Vergessen-Operation) (2026-12-21)
 - Decided:
   - „Nicht mehr aktiv“ steht außerhalb von Regel 10: Zustand im Weltzustand per `StateOperation`, kein Purge, keine Archive-/Restore-Leaves (Owner, 2026-12-21)
@@ -19,9 +19,12 @@
   - Welt-Ansicht: eigener Abschnitt „Historie“ mit Zugnummer (Owner, 2026-12-21)
   - Vier schmale Operationen: `DeactivateFact`, `ReactivateFact`, `DeactivateEntity`, `ReactivateEntity` (Owner, 2026-12-21)
   - Invarianten: nur Orte in `scene_location_ids` dürfen nicht deaktiviert werden (typisierter Fehler); sonst bleiben Beziehungen, Besitz wird im Inventar ausgeblendet, Fakten mit `subject_id` auf eine nicht aktive Entität sind erlaubt und werden ausgeblendet (Owner, 2026-12-21)
+  - Doppeltes Deaktivieren oder Reaktivieren eines aktiven Eintrags ist ein typisierter Fehler bei der Freigabe; die ursprüngliche Zugnummer bleibt (Owner, 2026-12-21)
+  - `RemoveFact` bleibt unverändert („unwahr geworden“); Deaktivieren heißt „noch wahr, aber nicht mehr relevant“; wer was wann nutzt, klären `TASK-092`, `TASK-094`, `TASK-095` (Owner, 2026-12-21)
+  - Die Zugnummer ist Parameter der Operation (`inactive_at`), wie bei `GrantKnowledge(learned_at)`; die Freigabe setzt die Nummer des laufenden Zugs ein (Owner, 2026-12-21)
 - References: STORY-022, TASK-092, TASK-094, TASK-095, TASK-049
 
-State confirmed after entry 2026-12-21 — Operationen und Invarianten (c7a12b65cbd3)
+State confirmed after entry 2026-12-21 — Defaults bestätigt (79c80d5a1d5a)
 
 ## 2026-12-21 — Grundentscheidungen
 
@@ -77,6 +80,20 @@ State confirmed after entry 2026-12-21 — Operationen und Invarianten (c7a12b65
 
 - Vier schmale Operationen, analog zu `RemoveFact` und `RemoveLink` (Owner, 2026-12-21).
 - Nur Orte der Szene sind geschützt (Owner, 2026-12-21).
+
+### Open
+
+- Siehe Kopf.
+
+## 2026-12-21 — Defaults bestätigt
+
+### Discussed
+
+- Drei Detailfragen (doppeltes Deaktivieren, Verhältnis zu `RemoveFact`, Herkunft der Zugnummer) ergeben sich aus dem Design und dem bestehenden Muster; sie wurden als Vorschläge statt als Einzelfragen vorgelegt.
+
+### Decided
+
+- Alle drei wie im Kopf festgehalten (Owner, 2026-12-21).
 
 ### Open
 

@@ -58,10 +58,15 @@ Vorschläge müssen weder ein Dilemma noch eine vollständige Auswahl darstellen
 [[tasks]]
 id = "worldstate_initialization"
 text = """
-Extrahiere ausschließlich aus der Eröffnungsprosa die dort tatsächlich
-etablierten Entitäten, Beziehungen und Fakten. Die Erzählung ist der
-Goldstandard. Erfinde keine Angaben aus Genre, Ton, Erzählkonventionen oder
-typischer Fantasy-Logik.
+Extrahiere ausschließlich aus der Eröffnungsprosa die dort tatsächlich etablierten Entitäten, Beziehungen und Fakten, die voraussichtlich über die Eröffnung hinaus relevant bleiben. Die Erzählung ist der Goldstandard. Erfinde keine Angaben aus Genre, Ton, Erzählkonventionen oder typischer Fantasy-Logik.
+
+Relevanz-Filter: Nicht alles, was die Eröffnung erwähnt, gehört in den WorldState. Nimm nur auf, was du in drei Zügen noch brauchen würdest oder dessen Fehlen später zu einem Widerspruch führen könnte. Im Zweifel weglassen, aber dauerhafte Eigenschaften nicht verlieren. Leere Listen sind erlaubt.
+- Figuren und Orte: Nimm jede benannte oder handelnde Figur und jeden Ort auf, an dem die Eröffnung spielt, auch wenn sie unscheinbar wirken. Namenlose Statisten und austauschbare Kulisse nicht.
+- Gegenstände, Kreaturen, Fraktionen: Ein Gegenstand (item) ist ein eigenständiges, greifbares Ding, das jemand besitzen oder weitergeben kann. Körperteile und körperliche Merkmale (Haut, Haar, Schlüsselbein), Körperflüssigkeiten (Schweiß), Licht, Schatten, Geräusche und Gerüche sind keine Gegenstände; körperliche Merkmale gehören in die Beschreibung oder die Zustände der Figur. Nur mit erkennbarer Bedeutung, Gegenstände etwa wenn sie mitgeführt, erworben, versprochen oder gesucht werden. Benutzen, Berühren oder Nähe begründet kein possesses.
+- Beziehungen: Nur etablierte und bleibende, auch knows, allied_with, hostile_to und related_to.
+- Fakten: Ein Fakt ist eine Wahrheit über die Welt, die über die aktuelle Szene hinaus gilt und spätere Handlung beeinflussen kann, etwa Alter, Verwandtschaft, Herkunft, Schulden, Versprechen oder Geheimnisse. Keine Fakten sind einzelne Handlungen, Gesprochenes, Stimmungen oder die momentane Lage. Dauerhafter Inhalt zählt auch, wenn er im Gespräch fällt. Was Entitäten, Beziehungen oder Zustände schon sagen, ist kein eigener Fakt.
+- Zustände: Nur anhaltende, keine Körperhaltungen, Mimik oder momentanen Emotionen.
+Nicht aufnehmen (nicht kopieren): eine Geste, eine Dialogzeile, eine Stimmung, ein kurz benutztes Werkzeug. Bleiben muss: das Alter einer Figur, eine Schuld, ein Versprechen, eine eingestürzte Brücke.
 
 Extrahiere jede in der Eröffnung etablierte Figur als ganz normale Entität,
 ohne eine von ihnen als Spielerfigur zu markieren oder auszulassen — welche
@@ -108,12 +113,16 @@ Sichtbarkeit und stabile IDs gehören nicht in diese initiale Extraktion.
 [[tasks]]
 id = "worldstate_extraction"
 text = """
-Prüfe den erzeugten Storytext gegen den bereitgestellten aktuellen WorldState
-und schlage ausschließlich Änderungen vor, die in der Erzählung tatsächlich
-beobachtbar sind. Die Erzählung ist der Goldstandard. Erfinde nichts aus Genre,
-Ton oder typischer Fantasy-Logik und schreibe niemals kanonischen Zustand; alles
-bleibt ein unbestätigter Vorschlag. Ändert ein Zug nichts, gib überall leere
-Listen zurück.
+Prüfe den erzeugten Storytext gegen den bereitgestellten aktuellen WorldState und schlage ausschließlich Änderungen vor, die in der Erzählung belegbar sind und für den weiteren Verlauf relevant bleiben. Die Erzählung ist der Goldstandard. Erfinde nichts aus Genre, Ton oder typischer Fantasy-Logik und schreibe niemals kanonischen Zustand; alles bleibt ein unbestätigter Vorschlag. Ändert ein Zug nichts Bleibendes, gib überall leere Listen zurück.
+
+Relevanz-Filter: Nicht alles Beobachtbare gehört in den WorldState. Prüfe jede Änderung: Würde ich das in drei Zügen noch brauchen? Ist es bleibend oder nur Teil des aktuellen Szenenablaufs? Im Zweifel nicht aufnehmen, aber dauerhaft Relevantes nicht verlieren. Richtwert: meist wenige neue Entitäten und höchstens null bis drei Fakten je Zug.
+- Immer anlegen: den Ort, an dem der Zug nun spielt (scene braucht ihn), und jede benannte Figur, die im Zug handelt oder spricht. Statisten und Kulisse nicht.
+- Gegenstände: Ein Gegenstand (item) ist ein eigenständiges, greifbares Ding, das jemand besitzen oder weitergeben kann. Körperteile und körperliche Merkmale (Haut, Haar, Schlüsselbein), Körperflüssigkeiten (Schweiß), Licht, Schatten, Geräusche und Gerüche sind keine Gegenstände; körperliche Merkmale gehören in die Beschreibung oder die Zustände der Figur. Nur wenn sie mitgenommen, erworben, übergeben, versprochen, gesucht oder erkennbar wichtig werden. possesses braucht eine dauerhafte Zuordnung; Benutzen, Berühren, kurzes Halten oder Nähe sind kein Besitz.
+- Andere Beziehungen (knows, allied_with, hostile_to, related_to): nur bleibende.
+- entity_updates: Nur anhaltende Änderungen wie eine bleibende Verletzung, Fähigkeit oder Einschränkung, ein veränderter oder zerstörter Ort, ein etablierter Alias. Keine Gesten, Mimik, Körperhaltungen, momentanen Emotionen oder kurzlebigen Ablageorte.
+- Fakten: Ein Fakt ist eine Wahrheit über die Welt, die über die aktuelle Szene hinaus gilt und spätere Handlung beeinflussen kann, etwa Schulden, Versprechen, Geheimnisse oder bleibende Folgen eines Ereignisses. Keine Fakten sind einzelne Handlungen, Gesprochenes, Stimmungen oder die momentane Lage. Was gerade geschah, steht schon in den letzten Zügen und der Zusammenfassung. Dauerhafter Inhalt zählt auch, wenn er im Gespräch fällt. Was Entitäten, Beziehungen oder Zustände schon sagen, ist kein eigener Fakt.
+- Fehlende Erwähnung ist kein Beleg dafür, dass etwas nicht mehr gilt.
+Nicht aufnehmen (nicht kopieren): eine Geste, eine Dialogzeile, eine Stimmung, bloßes Benutzen eines Gegenstands. Bleiben muss: das Alter einer Figur, eine Schuld, ein Versprechen, eine eingestürzte Brücke.
 
 Bestehende Objekte sprichst du ausschließlich über die Handles an, die im
 Weltausschnitt vor jeder Zeile stehen: e für Entitäten, l für Beziehungen, f

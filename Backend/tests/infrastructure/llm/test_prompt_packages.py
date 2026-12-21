@@ -356,3 +356,28 @@ def test_turn_extraction_prompt_limits_scene_to_locations(source: Path, tmp_path
     ).text
 
     assert SCENE_SENTENCE in " ".join(text.split())
+
+
+@pytest.mark.parametrize(
+    "source",
+    [PROMPT_ROOT / "story.base" / "1.toml", *sorted((PROMPT_ROOT / "story.base" / "sets").glob("*.toml"))],
+    ids=lambda path: path.name,
+)
+@pytest.mark.parametrize("task_id", ["worldstate_initialization", "worldstate_extraction"])
+def test_extraction_prompts_filter_by_relevance(
+    source: Path, task_id: str, tmp_path: Path
+) -> None:
+    """Extraction keeps only what stays relevant and no body parts as items."""
+    (tmp_path / "story.base").mkdir()
+    (tmp_path / "story.base" / "1.toml").write_text(
+        source.read_text(encoding="utf-8"), encoding="utf-8"
+    )
+
+    text = " ".join(
+        FilePromptPackageCatalog(tmp_path).load("story.base", "1").task(task_id).text.split()
+    )
+
+    assert "Relevanz-Filter" in text
+    assert "in drei Zügen noch brauchen" in text
+    assert "Körperteile" in text
+    assert "Haut, Haar, Schlüsselbein" in text

@@ -2,19 +2,20 @@
 
 ## State
 
-- Goal/Status: Planung begonnen; Befund zu Prompts und Messung erhoben, noch nichts umgesetzt. (2026-12-21)
-- Next step: Owner entscheidet über Vorschlag (ChatGPT als Grundlage, gekürzt, mit zwei Korrekturen) und die fehlende Gemini-Zug-Extraktion; danach Varianten bauen und messen. (2026-12-21)
+- Goal/Status: Prompts geschärft und in `1.toml` und `sets/` übernommen, Tests grün; Messung steht aus. (2026-12-21)
+- Next step: Mit dem Vergleichs-Tool vorher und nachher messen (Original aus Git gegen neuen Stand); Ergebnis in die Notizen. (2026-12-21)
 - Open:
   - Welche Prompt-Dateien geändert werden: nur das aktive Paket `story.base/1.toml` oder auch alle Sätze in `sets/` und `others/` (2026-12-21)
   - Ob die Initial-Extraktion denselben Fakt-Filter bekommt wie die Zug-Extraktion (2026-12-21)
-  - Zug-Extraktion von Gemini fehlt noch (2026-12-21)
+  - Messung mit dem Vergleichs-Tool steht aus (2026-12-21)
   - Ob das Schema ein Feld braucht, an dem die Messung Fakten erkennt, oder ob Zählen je Zug genügt (2026-12-21)
 - Decided:
   - Prompts werden von Gemini und ChatGPT geschärft, Auftrag von Claude vorbereitet (Owner, 2026-12-21)
+  - Gestraffte Kombination aus beiden übernommen für `1.toml` und alle Sätze unter `sets/`; Körperteile sind keine Gegenstände (Owner, 2026-12-21)
   - Definition: Ein Fakt gilt über die aktuelle Szene hinaus und kann spätere Handlung beeinflussen; Handlungen, Gesprochenes, Stimmungen und momentane Lage sind keine Fakten (Owner, 2026-12-21, aus `STORY-022`)
 - References: STORY-022, STORY-020, TASK-093, TASK-095
 
-State confirmed after entry 2026-12-21 — Gemini: Zug-Extraktion bewertet (eb0cb0b2f107)
+State confirmed after entry 2026-12-21 — Übernahme der geschärften Prompts (186d9c09d1d2)
 
 ## 2026-12-21 — Planungsbefund
 
@@ -82,3 +83,22 @@ State confirmed after entry 2026-12-21 — Gemini: Zug-Extraktion bewertet (eb0c
 ### Open
 
 - Vorschlag: Gemini als Grundlage der Zug-Extraktion mit vier Korrekturen; Messung gegen Original und ChatGPT.
+
+## 2026-12-21 — Übernahme der geschärften Prompts
+
+### Discussed
+
+- Aus Gemini und ChatGPT wurde ein Relevanz-Block für beide Extraktions-Prompts gebaut: Original und alle technischen Absätze unverändert, davor eine neue erste Zeile und der Block (Prüffragen „in drei Zügen noch brauchen“, Regeln je Elementart, Fakten-Definition, Dialog-Klarstellung, „fehlende Erwähnung ist kein Beleg“, Ausschluss- und Gegenbeispiel). Die Initial-Extraktion behält alle benannten Figuren und die Orte der Szene; die Zug-Extraktion legt den Szenenort und handelnde benannte Figuren immer an.
+- Die Länge wuchs auf etwa das 1,6-fache (Initial) und 1,9-fache (Zug).
+- Befund des Owners: Die Extraktion legte Körperteile und -merkmale (Haar, Schweißperle, Schlüsselbein, Haut) als Gegenstände an. Der Block bekam deshalb die Regel, dass ein Gegenstand ein eigenständiges, greifbares Ding ist; Körperteile, Körperflüssigkeiten, Licht, Schatten, Geräusche und Gerüche gehören nicht dazu, körperliche Merkmale in die Beschreibung oder die Zustände.
+- Die Extraktions-Tasks sind in `1.toml` und in allen fünf Sätzen unter `sets/` textgleich gewesen und sind es wieder. `others/` wird vom Code nicht geladen (ältere Paketstände) und blieb unverändert.
+
+### Decided
+
+- Der Owner übernimmt die gestraffte Fassung für alle Sätze (2026-12-21).
+- Umsetzung: `1.toml` und die fünf Sätze unter `sets/`; ein parametrisierter Test prüft, dass beide Prompts in allen sechs Dateien den Relevanz-Filter und die Körperteil-Regel enthalten. Zweck von Fakten und Gegenstand stehen in der Domänenmodell-Doku.
+
+### Open
+
+- Messung mit dem Vergleichs-Tool (Kriterium 3): Fakten und neue Entitäten je Zug vorher und nachher, Stichprobe auf verlorene dauerhafte Fakten.
+- Ob die Länge des Prompts gestrafft werden soll, wenn die Messung nichts verschlechtert.

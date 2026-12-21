@@ -101,6 +101,8 @@ Not part of the stored configuration: provider URLs, credentials, raw prompts, r
 | `Goal` | `id`, `kind`, `title`, `description`, `status`, related entity ids | Related entities exist and are unique. No percentages, milestones or sub-goals. |
 | `scene_location_ids` | ordered list of location ids | Unique, existing, kind `location`. The first entry is the primary scene location. |
 
+**Purpose of facts.** A `Fact` is a truth about the world that holds beyond the current scene and can influence later action (age, kinship, debts, promises, secrets, lasting consequences). Single actions, spoken lines, moods and the momentary situation are not facts: the last turns and the summary already carry them, and links, conditions and entity descriptions already carry the state. An item (`EntityKind.ITEM`) is a self-contained, tangible thing someone can own or hand over; body parts and body features, bodily fluids, light, shadows, sounds and smells are not items. The extraction prompts (`worldstate_initialization`, `worldstate_extraction`) state both rules; the facts rule is enforced only by the prompt, not by the domain.
+
 Relation rules for links (`domain/world.py`):
 
 | Kind | Rule |

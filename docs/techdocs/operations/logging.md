@@ -237,8 +237,9 @@ Auch Fehler, die schon beim Zusammenbau eines Eintrags auftreten (z. B.
 Beziehung auf sich selbst, unerlaubte Menge), verwerfen nur diesen Eintrag.
 Scheitert die Szene, bleibt die bisherige Szene. Sind alle Einträge ungültig,
 ist der Zug trotzdem erzählt und gespeichert, mit leerer Änderungsmenge. Der
-Log-Viewer (`tools/content_log_web.py`) zeigt je Versuch den Abschnitt
-„Verworfen“ mit Regelcode, Bereich/Position, Grund und Text.
+Log-Viewer (`tools/content_log_web.py`) zeigt sie im Reiter „Verworfen“ mit Regelcode,
+Bereich/Position, Ursache und Text, filterbar nach Regel, Bereich und Ursache
+(`docs/tools/content-log-web.md`).
 
 Codes (`story_game.domain.InvariantCode`): `unclassified`, `duplicate_id`,
 `entity_alias_duplicate`, `entity_actor_kind`, `entity_kind_change`,

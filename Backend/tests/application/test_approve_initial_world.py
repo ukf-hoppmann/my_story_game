@@ -13,6 +13,7 @@ from story_game.application.approve_initial_world import (
 )
 from story_game.application.diagnostics import (
     DropCause,
+    ProposalApproved,
     ProposalItemDropped,
     ProposalOrigin,
     ProposalPartiallyApproved,
@@ -277,12 +278,14 @@ def test_two_places_for_one_entity_contradict_and_both_are_dropped() -> None:
     assert {e.cause for e in dropped(diagnostics)} == {DropCause.CONFLICT}
 
 
-def test_an_empty_candidate_yields_an_empty_world_and_no_events() -> None:
+def test_an_empty_candidate_yields_an_empty_world_and_only_the_counts() -> None:
     world, diagnostics = approve(WorldInitializationCandidate())
 
     assert world.entities == () and world.links == () and world.facts == ()
     assert world.scene_location_ids == ()
-    assert diagnostics.recorded == []
+    assert diagnostics.recorded == [
+        ProposalApproved(proposal=ProposalOrigin.INITIAL_WORLD, approved=0, dropped=0)
+    ]
 
 
 def test_an_almost_entirely_invalid_candidate_still_yields_a_world() -> None:

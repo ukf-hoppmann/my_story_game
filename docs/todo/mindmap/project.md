@@ -8,5 +8,6 @@ Kind: project
   - NODE-005
   - NODE-006
   - NODE-007
+  - NODE-008
 - NODE-003
 - NODE-004

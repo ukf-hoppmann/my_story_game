@@ -344,6 +344,33 @@ class ProposalItemDropped:
 
 
 @dataclass(frozen=True, slots=True)
+class ProposalApproved:
+    """Counts of one approved turn proposal (one per turn, always).
+
+    ``approved`` and ``dropped`` count proposal items. Counts only, no text.
+    """
+
+    approved: int
+    dropped: int
+    proposal: ProposalOrigin = ProposalOrigin.TURN
+    run_id: str | None = None
+
+    def log_name(self) -> str:
+        return "proposal_approved"
+
+    def log_level(self) -> EventLevel:
+        return EventLevel.INFO
+
+    def log_fields(self) -> Mapping[str, object]:
+        return present(
+            proposal=self.proposal.value,
+            approved=self.approved,
+            dropped=self.dropped,
+            run_id=self.run_id,
+        )
+
+
+@dataclass(frozen=True, slots=True)
 class ProposalPartiallyApproved:
     """Summary of a turn proposal of which items were dropped (one per turn).
 
@@ -441,6 +468,7 @@ DiagnosticEvent = (
     | SummaryGenerationFailed
     | ProposalRejected
     | ProposalItemDropped
+    | ProposalApproved
     | ProposalPartiallyApproved
     | RevisionConflict
     | WorldTrackingSettingUnavailable
@@ -492,6 +520,7 @@ __all__ = [
     "ModelCallFailed",
     "NullDiagnosticsLog",
     "ProposalItemDropped",
+    "ProposalApproved",
     "ProposalPartiallyApproved",
     "DropCause",
     "ProposalRejected",

@@ -58,7 +58,7 @@ AREA_LABELS = {
 }
 STATUS_HELP = {
     "done": "Der Zug wurde fertig erzählt und gespeichert.",
-    "failed": "Der Versuch ist gescheitert (Fehler oder Zeitlimit eines Modellaufrufs).",
+    "failed": "Der Versuch ist gescheitert (Fehler, Zeitüberschreitung oder Token-Limit eines Modellaufrufs).",
     "running": "Der Versuch läuft noch, oder es wurde noch kein Ende geloggt.",
     "interrupted": "Der Versuch endete ohne Fehler und ohne Abschluss, vermutlich Abbruch oder Neustart.",
     "unknown": "Kein Zug (z. B. Spielstart, Szenenbild).",

@@ -1018,23 +1018,139 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
   - Created: 2026-12-21.
   - Priority: Normal.
   - Dependencies: None.
-  - Goal: Wissen, Fakten und Gegenstände können im Spiel wieder verloren
-    gehen, damit sich nicht mit der Zeit alles ansammelt. Fakten und Wissen
-    werden als vergessen markiert, aber behalten; Gegenstände verlieren ihre
-    Besitzbeziehung (beenden oder hart entfernen). Die Extraktion kann beides
-    vorschlagen. Die Lösung bleibt erweiterbar, etwa um Verbrauch oder
-    Verschleiß von Gegenständen.
-  - Completion criteria: 1. Fakten und Wissenseinträge lassen sich als
-    vergessen markieren (`forgotten_at` mit Zugnummer); sie bleiben erhalten
-    und zählen nicht mehr zum aktiven Weltwissen im Story-Prompt.
-    2. Gegenstände können ihre Besitzbeziehung verlieren (beenden oder hart
-    entfernen); die Regel, wann was gilt, ist festgelegt und dokumentiert.
-    3. Die Extraktion kann Vergessen und Verlieren je Zug vorschlagen; die
-    Freigabe prüft und speichert es.
-    4. Weitere Regeln für Gegenstände lassen sich später ergänzen, ohne den
+  - Goal: Die Spielwelt sammelt nur, was zählt, und lässt Überholtes los:
+    Fakten gelten über die Szene hinaus und werden nur dann aufgenommen,
+    kurzlebige Fakten laufen ab. Gegenstände, die weitergegeben, abgelegt,
+    verbraucht oder zerstört werden, und Wissen, das eine Figur vergisst,
+    verschwinden aus den Eingaben für die Prompts, bleiben aber als Historie
+    nachvollziehbar. Die Lösung bleibt erweiterbar, etwa um weitere Regeln für
+    Gegenstände.
+  - Completion criteria: 1. Der Zweck von Fakten ist festgelegt und
+    dokumentiert; die Extraktion nimmt Handlungen, Gesprochenes, Stimmungen
+    und die momentane Lage nicht mehr als Fakten auf (`TASK-092`).
+    2. Fakten und Entitäten können als nicht mehr aktiv markiert werden; sie
+    fallen aus allen Prompt-Eingaben und bleiben als Historie sichtbar
+    (`TASK-093`).
+    3. Die Extraktion schlägt den Verlust von Gegenständen vor: weitergegeben
+    oder abgelegt, verbraucht oder zerstört (`TASK-094`).
+    4. Szenen-Fakten laufen beim Szenenwechsel ab (`TASK-095`).
+    5. Eine Figur kann Wissen vergessen (`TASK-096`).
+    6. Weitere Regeln für Gegenstände lassen sich später ergänzen, ohne den
     Aufbau zu ändern.
-    5. Die Welt-Ansicht zeigt Vergessenes und Verlorenes als solches.
-    6. Die Änderungen sind getestet und in den Techdocs beschrieben.
-  - Summary: Sammelt alles, was das Verlieren und Vergessen in der Spielwelt
-    betrifft. Die Kriterien sind ein erster Entwurf aus den bisherigen
-    Gesprächen und werden in der Planung geschärft.
+    7. Die Änderungen sind getestet und in den Techdocs beschrieben.
+  - Summary: Die Welt soll nicht mit Kurzlebigem volllaufen: nur wichtige
+    Fakten aufnehmen, Überholtes ausblenden, aber zum Nachvollziehen
+    behalten.
+
+- `TASK-092` **Zweck von Fakten festlegen und Extraktions-Prompt schärfen**
+  - Uid: 1855070c-f8be-410f-8d26-bff7782d564d.
+  - Type: Task.
+  - Parent: `STORY-022`.
+  - Required for parent: Yes.
+  - Status: Open.
+  - Created: 2026-12-21.
+  - Priority: Normal.
+  - Dependencies: None.
+  - Goal: Die Extraktion nimmt nur noch Fakten auf, die über die aktuelle
+    Szene hinaus gelten und spätere Handlung beeinflussen können.
+    Handlungen, Gesprochenes, Stimmungen und die momentane Lage werden nicht
+    mehr als Fakten abgelegt.
+  - Completion criteria: 1. Der Zweck von Fakten ist im Domänenmodell
+    (Interface-Doku) beschrieben.
+    2. Der Extraktions-Prompt (Initial und Zug, alle Prompt-Sätze) enthält
+    die Definition, eine Ausschlussliste und Beispiele.
+    3. Das Vergleichs-Tool zeigt für dieselben Züge weniger Fakten je Zug
+    als vorher, ohne dass dauerhafte Fakten wie das Alter einer Figur
+    fehlen; das Ergebnis ist in den Notizen festgehalten.
+  - Summary: Die KI soll nur noch wichtige, dauerhafte Fakten speichern,
+    nicht jede Handlung und jeden Satz.
+
+- `TASK-093` **Status „nicht mehr aktiv“ für Fakten und Entitäten**
+  - Uid: f206cfa8-f001-4d5f-9249-156fd84b113c.
+  - Type: Task.
+  - Parent: `STORY-022`.
+  - Required for parent: Yes.
+  - Status: Open.
+  - Created: 2026-12-21.
+  - Priority: Normal.
+  - Dependencies: None.
+  - Goal: Fakten und Entitäten können als nicht mehr aktiv markiert werden
+    (mit Zugnummer). Sie bleiben als Historie im Weltzustand, fallen aber aus
+    allen Eingaben für Prompts (Story, Extraktion und weitere) heraus. Die
+    Welt-Ansicht zeigt sie abgesetzt als Historie.
+  - Completion criteria: 1. Domänenoperationen markieren einen Fakt oder
+    eine Entität als nicht mehr aktiv; die Invarianten bleiben gewahrt.
+    2. Persistenz und API führen den Status mit Zugnummer.
+    3. Kontextauswahl und Extraktions-Projektion übergehen nicht mehr aktive
+    Einträge.
+    4. Die Welt-Ansicht zeigt sie getrennt als Historie.
+    5. Die Anwendung von Architekturregel 10 (Lebenszyklus) auf Weltdaten ist
+    mit dem Owner geklärt.
+    6. Tests und Techdocs sind aktualisiert.
+  - Summary: Grundlage dafür, dass Dinge aus der Geschichte verschwinden,
+    aber zum Nachvollziehen erhalten bleiben.
+
+- `TASK-094` **Verlust von Gegenständen durch die Extraktion vorschlagen**
+  - Uid: 308c6f2b-6239-455d-a074-3b1ee4c82b55.
+  - Type: Task.
+  - Parent: `STORY-022`.
+  - Required for parent: Yes.
+  - Status: Open.
+  - Created: 2026-12-21.
+  - Priority: Normal.
+  - Dependencies: `TASK-093`.
+  - Goal: Die Zug-Extraktion erkennt, wenn ein Gegenstand weitergegeben oder
+    abgelegt wird (Besitz endet, Gegenstand bleibt bei einer anderen Figur
+    oder an einem Ort) und wenn er verbraucht oder zerstört wird (Gegenstand
+    wird als nicht mehr aktiv markiert). Weitere Regeln für Gegenstände
+    bleiben später möglich.
+  - Completion criteria: 1. Der Extraktions-Prompt regelt Weitergeben,
+    Ablegen, Verbrauchen und Zerstören.
+    2. Das Schema der Zug-Extraktion kann eine Entität als nicht mehr aktiv
+    vorschlagen; die Freigabe prüft und übernimmt es.
+    3. Abgelegte Gegenstände erhalten einen Ort statt nur eines
+    Zustandstexts.
+    4. Tests decken beide Fälle ab.
+  - Summary: Gegenstände können im Spiel den Besitzer wechseln, liegen
+    bleiben oder ganz verschwinden.
+
+- `TASK-095` **Szenen-Fakten beim Szenenwechsel ablaufen lassen**
+  - Uid: 208eb2d8-adef-4018-b77c-c64da799c45e.
+  - Type: Task.
+  - Parent: `STORY-022`.
+  - Required for parent: Yes.
+  - Status: Open.
+  - Created: 2026-12-21.
+  - Priority: Normal.
+  - Dependencies: `TASK-093`.
+  - Goal: Die Extraktion ordnet jedem neuen Fakt eine Lebensdauer zu
+    (dauerhaft oder Szene). Beim Szenenwechsel werden alle Szenen-Fakten
+    nach einer festen Regel ohne Modellaufruf als nicht mehr aktiv markiert.
+  - Completion criteria: 1. Fakten tragen eine Lebensdauer.
+    2. Die Extraktion schlägt sie vor.
+    3. Ein Szenenwechsel markiert Szenen-Fakten als nicht mehr aktiv; die
+    Regel ist als eigene Policy umgesetzt und getestet.
+    4. Techdocs sind aktualisiert.
+  - Summary: Was nur für die aktuelle Szene zählt, verschwindet automatisch,
+    sobald die Szene wechselt.
+
+- `TASK-096` **Wissen einer Figur vergessen**
+  - Uid: 9eb3baf9-3a7f-4f4e-9484-b91f440dad02.
+  - Type: Task.
+  - Parent: `STORY-022`.
+  - Required for parent: Yes.
+  - Status: Open.
+  - Created: 2026-12-21.
+  - Priority: Normal.
+  - Dependencies: `TASK-049`.
+  - Goal: Eine Figur kann Wissen wieder vergessen: Der Wissenseintrag
+    erhält `forgotten_at` mit der Zugnummer, bleibt erhalten und zählt nicht
+    mehr als aktuelles Wissen der Figur.
+  - Completion criteria: 1. Eine Domänenoperation setzt `forgotten_at`.
+    2. Die Extraktion kann Vergessen vorschlagen; die Freigabe prüft und
+    speichert es.
+    3. Vergessenes Wissen fehlt in den Prompt-Eingaben und erscheint in der
+    Welt-Ansicht als vergessen.
+    4. Die Abgrenzung zu Kriterium 2 von `TASK-049` ist geklärt.
+  - Summary: Figuren können Dinge vergessen; setzt voraus, dass Wissen
+    überhaupt erfasst wird.

@@ -17,6 +17,7 @@ from story_game.application.diagnostics import (
     DiagnosticsLog,
     DropCause,
     NullDiagnosticsLog,
+    ProposalApproved,
     ProposalItemDropped,
     ProposalOrigin,
     ProposalPartiallyApproved,
@@ -232,6 +233,14 @@ class ApproveWorldChanges:
             operations.append(scene_ops)
 
         self._report_drops(request, entity_ids, folded.drops)
+        total = sum(len(getattr(request.candidate, area)) for area in _AREAS)
+        self._diagnostics.record(
+            ProposalApproved(
+                proposal=request.origin,
+                approved=total - len(folded.drops),
+                dropped=len(folded.drops),
+            )
+        )
         dropped = tuple(
             DroppedItem(key[0], key[1], drop.cause, drop.code)
             for key, drop in sorted(

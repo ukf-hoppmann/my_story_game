@@ -193,6 +193,7 @@ die Form der Referenz.
 | Ereignis | Stufe | Felder |
 |---|---|---|
 | `proposal_item_dropped` | WARNING | ein Eintrag eines Vorschlags (Zug oder Spielstart, Feld `proposal` = `turn` bzw. `initial_world`) wurde einzeln verworfen, der Rest ging weiter (Architektur `story-turn` Regel 4). Felder siehe „Felder eines verworfenen Eintrags“; kein Modelltext, der Text des Eintrags steht nur in der Inhaltsdatei unter `content_id` |
+| `proposal_approved` | INFO | eine Zeile je freigegebenem Vorschlag, immer: `proposal`, `approved` und `dropped` (Anzahl Einträge) |
 | `proposal_partially_approved` | WARNING | eine Zeile je Vorschlag, nur wenn mindestens ein Eintrag verworfen wurde: `proposal`, `approved` und `dropped` (Anzahl Einträge) |
 | `proposal_rejected` | WARNING | ein Vorschlag wurde als Ganzes verworfen. Das ist nur noch eine Absicherung, falls die Abschlussprüfung eines Zugs oder der Aufbau der Spielstart-Welt nach der Freigabe doch scheitert: `reason` (Domänentext) und `code`, soweit das verursachende Item bekannt ist `area`, `index`, bei einer Beziehung außerdem `link_kind`, `source_kind`, `target_kind`, `source_new`, `target_new`; `lost_items`. Normalerweise verwirft weder ein Zug noch der Spielstart den ganzen Vorschlag (siehe `proposal_item_dropped`) |
 
@@ -213,7 +214,8 @@ Die Freigabe eines Zugs oder des Spielstarts prüft jeden Eintrag des Vorschlags
 der sich nicht auflösen lässt oder eine Invariante der Domäne verletzt, fällt
 mit allem weg, was an ihm hängt; der Rest wird übernommen. Je verworfenem
 Eintrag entsteht eine Zeile `proposal_item_dropped`, je Zug (nur bei Verwurf)
-eine Zeile `proposal_partially_approved`. Alle Felder sind textfrei (Enums,
+eine Zeile `proposal_partially_approved` und je Zug immer eine Zeile
+`proposal_approved` mit den Zahlen. Alle Felder sind textfrei (Enums,
 Zahlen, Flags, IDs); die Kontext-IDs (`run_id`, `input_id`, …) kommen wie bei
 jeder Zeile über den Log-Kontext. Der Text des Eintrags und der Domänentext
 stehen nur in der Inhaltsdatei (`kind=approve_world_changes.dropped`),

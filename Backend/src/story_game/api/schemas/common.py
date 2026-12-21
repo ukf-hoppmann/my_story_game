@@ -46,6 +46,7 @@ class WorldEntityModel(APIModel):
     actor: ActorProfileModel | None = None
     conditions: list[ConditionModel] = Field(default_factory=list)
     aliases: list[str] = Field(default_factory=list)
+    inactive_at: int | None = Field(default=None, ge=1)
 
 
 class EntityLinkModel(APIModel):
@@ -63,6 +64,7 @@ class FactModel(APIModel):
     statement: str = Field(min_length=1)
     visibility: VisibilityModel
     subject_id: UUID | None = None
+    inactive_at: int | None = Field(default=None, ge=1)
 
 
 class KnowledgeEntryModel(APIModel):

@@ -423,6 +423,7 @@ def complete_state_document() -> dict[str, object]:
                         "actor": {"role": "player"},
                         "conditions": [],
                         "aliases": [],
+                        "inactive_at": None,
                     },
                     {
                         "id": uuid_text("dungeon"),
@@ -432,6 +433,7 @@ def complete_state_document() -> dict[str, object]:
                         "actor": None,
                         "conditions": [],
                         "aliases": [],
+                        "inactive_at": None,
                     },
                 ],
                 "links": [],
@@ -441,6 +443,7 @@ def complete_state_document() -> dict[str, object]:
                         "statement": "Der Dungeon ist geöffnet.",
                         "visibility": {"scope": "public", "actor_id": None},
                         "subject_id": None,
+                        "inactive_at": None,
                     }
                 ],
                 "knowledge": [],

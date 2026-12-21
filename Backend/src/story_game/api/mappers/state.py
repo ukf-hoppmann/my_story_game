@@ -224,6 +224,14 @@ def _visibility_to_api(value: Visibility) -> VisibilityModel:
     )
 
 
+def _sequence_from_api(value: int | None) -> StorySequence | None:
+    return None if value is None else StorySequence(value)
+
+
+def _sequence_to_api(sequence: StorySequence | None) -> int | None:
+    return None if sequence is None else sequence.value
+
+
 def _world_from_api(model: WorldStateModel) -> WorldState:
     return WorldState(
         entities=tuple(
@@ -235,6 +243,7 @@ def _world_from_api(model: WorldStateModel) -> WorldState:
                 None if item.actor is None else ActorProfile(item.actor.role),
                 tuple(Condition(value.name, value.description) for value in item.conditions),
                 tuple(item.aliases),
+                _sequence_from_api(item.inactive_at),
             )
             for item in model.entities
         ),
@@ -258,6 +267,7 @@ def _world_from_api(model: WorldStateModel) -> WorldState:
                 subject_id=(
                     None if item.subject_id is None else StableId(item.subject_id)
                 ),
+                inactive_at=_sequence_from_api(item.inactive_at),
             )
             for item in model.facts
         ),
@@ -313,6 +323,7 @@ def _world_to_api(world: WorldState) -> WorldStateModel:
                     for value in item.conditions
                 ],
                 aliases=list(item.aliases),
+                inactive_at=_sequence_to_api(item.inactive_at),
             )
             for item in world.entities
         ],
@@ -334,6 +345,7 @@ def _world_to_api(world: WorldState) -> WorldStateModel:
                 statement=item.statement,
                 visibility=_visibility_to_api(item.visibility),
                 subject_id=None if item.subject_id is None else item.subject_id.value,
+                inactive_at=_sequence_to_api(item.inactive_at),
             )
             for item in world.facts
         ],

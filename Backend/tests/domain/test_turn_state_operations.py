@@ -6,6 +6,8 @@ from story_game.domain import (
     ActorProfile,
     ActorRole,
     ApprovedChangeSet,
+    DeactivateEntity,
+    DeactivateFact,
     EntityKind,
     Fact,
     GameConfiguration,
@@ -13,6 +15,7 @@ from story_game.domain import (
     InvalidReferenceError,
     KnowledgeEntry,
     PromptProfile,
+    ReactivateFact,
     RemoveFact,
     SetSceneLocations,
     StateRevision,
@@ -140,3 +143,21 @@ def test_both_operations_advance_the_revision_like_any_other_change() -> None:
     assert result.revision == StateRevision(2)
     assert result.world.scene_location_ids == (FOREST,)
     assert result.world.knowledge == ()
+
+
+def test_a_fact_can_leave_the_active_world_and_come_back_in_one_revision() -> None:
+    result = apply(DeactivateFact(SECRET, StorySequence(2)))
+
+    assert result.world.fact(SECRET).inactive_at == StorySequence(2)
+    assert [fact.id for fact in result.world.active_facts] == [sid("f-other")]
+    assert result.revision == StateRevision(2)
+
+    again = result.apply(
+        ApprovedChangeSet(sid("proposal-2"), StateRevision(2), (ReactivateFact(SECRET),))
+    )
+    assert again.world.fact(SECRET).inactive_at is None
+
+
+def test_deactivating_the_scene_location_rejects_the_whole_change() -> None:
+    with pytest.raises(ValidationError):
+        apply(DeactivateFact(SECRET, StorySequence(2)), DeactivateEntity(TAVERN, StorySequence(2)))

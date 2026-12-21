@@ -332,3 +332,27 @@ def test_references_list_every_package_version_file_in_the_root(tmp_path: Path) 
 
 def test_references_of_a_missing_root_are_empty(tmp_path: Path) -> None:
     assert FilePromptPackageCatalog(tmp_path / "missing").references() == ()
+
+
+SCENE_SENTENCE = (
+    "scene benennt die Orte, an denen der Zug spielt, wichtigster zuerst – "
+    "nur Orte, niemals Figuren oder Gegenstände."
+)
+
+
+@pytest.mark.parametrize(
+    "source",
+    [PROMPT_ROOT / "story.base" / "1.toml", *sorted((PROMPT_ROOT / "story.base" / "sets").glob("*.toml"))],
+    ids=lambda path: path.name,
+)
+def test_turn_extraction_prompt_limits_scene_to_locations(source: Path, tmp_path: Path) -> None:
+    (tmp_path / "story.base").mkdir()
+    (tmp_path / "story.base" / "1.toml").write_text(
+        source.read_text(encoding="utf-8"), encoding="utf-8"
+    )
+
+    text = FilePromptPackageCatalog(tmp_path).load("story.base", "1").task(
+        "worldstate_extraction"
+    ).text
+
+    assert SCENE_SENTENCE in " ".join(text.split())

@@ -80,7 +80,11 @@ Extraktion und Freigabe: Der Start baut die Welt nur aus den eingegebenen
 Figuren, ein Zug speichert eine leere Änderungsmenge. Eine Policy liest die
 Einstellung bei jedem Start und Zug neu. Unbekannte Referenzen im Vorschlag verwerfen
 nur das betroffene Element (Übergangslösung, TASK-042); andere Verstöße
-verwerfen den Zug. Alle Modellaufrufe laufen über Ports; Modell, Temperatur und
+verwerfen den Zug. Neue Figuren, die die Freigabe eines Zugs anlegt, bekommen wie beim
+Spielstart die neutrale Akteursrolle (damit sie Gegenstände besitzen können);
+Orte, Gegenstände, Kreaturen und Fraktionen bleiben ohne Rolle. Bestehende
+Spielstände werden nicht migriert: Figuren aus früheren Zügen behalten ihre
+fehlende Rolle (Entscheidung des Owners, TASK-090). Alle Modellaufrufe laufen über Ports; Modell, Temperatur und
 Ausgabelänge je Task löst ein Resolver bei jedem Aufruf aus der Datenbank
 und dem Katalog in `llm.toml` auf. Szenenbilder laufen asynchron: die API
 antwortet mit 202, ein Hintergrundschritt erzeugt über das Modell den Bildprompt,

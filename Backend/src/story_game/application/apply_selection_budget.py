@@ -49,7 +49,9 @@ class ApplySelectionBudget:
         self, request: ApplySelectionBudgetRequest
     ) -> OperationResult[BudgetedSelection, ContextSelectionError]:
         world = request.world
-        order = {entity.id: index for index, entity in enumerate(world.entities)}
+        order = {
+            entity.id: index for index, entity in enumerate(world.active_entities)
+        }
         known = tuple(
             candidate
             for candidate in request.candidates
@@ -74,11 +76,11 @@ class ApplySelectionBudget:
 
         selected: set[StableId] = {item.entity_id for item in kept}
         entities = tuple(
-            entity for entity in world.entities if entity.id in selected
+            entity for entity in world.active_entities if entity.id in selected
         )
         links = tuple(
             link
-            for link in world.links
+            for link in world.active_links
             if link.source_id in selected and link.target_id in selected
         )
 

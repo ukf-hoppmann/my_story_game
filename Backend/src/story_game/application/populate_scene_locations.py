@@ -74,7 +74,7 @@ class PopulateSceneLocations:
 def _is_location(world: WorldState, entity_id: StableId) -> bool:
     return any(
         entity.id == entity_id and entity.kind is EntityKind.LOCATION
-        for entity in world.entities
+        for entity in world.active_entities
     )
 
 
@@ -88,11 +88,11 @@ def _at_location(
     # entity to its place, `contains` from the container to what is inside it.
     present = tuple(
         link.source_id
-        for link in world.links
+        for link in world.active_links
         if link.kind is RelationKind.LOCATED_IN and link.target_id == location_id
     ) + tuple(
         link.target_id
-        for link in world.links
+        for link in world.active_links
         if link.kind is RelationKind.CONTAINS and link.source_id == location_id
     )
     return (

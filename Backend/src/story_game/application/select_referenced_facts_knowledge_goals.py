@@ -38,13 +38,13 @@ class SelectReferencedFactsKnowledgeGoals:
 
         facts = tuple(
             fact
-            for fact in world.facts
+            for fact in world.active_facts
             if fact.subject_id is None or fact.subject_id in selected_ids
         )
         fact_ids = {fact.id for fact in facts}
         knowledge = tuple(
             entry
-            for entry in world.knowledge
+            for entry in world.active_knowledge
             if entry.actor_id in selected_ids and entry.fact_id in fact_ids
         )
 

@@ -67,7 +67,7 @@ class SelectSceneImageWorld:
             )
             assert isinstance(found, Success)
             mentioned = {candidate.entity_id for candidate in found.data}
-            for entity in world.entities:
+            for entity in world.active_entities:
                 if entity.id in mentioned and entity.id not in seen and _in_cast(entity):
                     seen.add(entity.id)
                     ranked.append(entity)

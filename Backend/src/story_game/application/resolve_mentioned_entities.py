@@ -84,7 +84,7 @@ def _matches(
     if not text.strip():
         return ()
     found: list[EntityCandidate] = []
-    for entity in world.entities:
+    for entity in world.active_entities:
         for name in (entity.label, *entity.aliases):
             if _mentions(text, name):
                 found.append(

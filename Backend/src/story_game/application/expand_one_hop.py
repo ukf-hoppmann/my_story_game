@@ -31,7 +31,7 @@ class ExpandOneHop:
     ) -> OperationResult[tuple[EntityCandidate, ...], ContextSelectionError]:
         seeds = {candidate.entity_id for candidate in request.selected}
         reached: dict[StableId, EntityCandidate] = {}
-        for link in request.world.links:
+        for link in request.world.active_links:
             for source_id, target_id in (
                 (link.source_id, link.target_id),
                 (link.target_id, link.source_id),

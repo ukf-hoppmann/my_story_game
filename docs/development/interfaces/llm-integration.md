@@ -35,13 +35,13 @@ The request carries the opening narration but no player seed. The wire schema is
 
 ### Turn extraction schema
 
-`TurnChangeCandidate` is the untrusted delta for one turn: `new_entities`, `entity_updates`, `added_links`, `removed_links`, `added_facts`, `removed_facts`, `scene`.
+`TurnChangeCandidate` is the untrusted delta for one turn: `new_entities`, `entity_updates`, `added_links`, `removed_links`, `added_facts`, `removed_facts`, `deactivated_entities`, `scene`. `deactivated_entities` lists items the narration used up or destroyed (`CandidateRemoval`: handle plus optional evidence); the approval turns each into `DeactivateEntity` stamped with the turn's sequence, drops entries that are not items (`deactivate_not_allowed`), and treats an item handover or put-down (removed `possesses`/`located_in` plus added `possesses`/`located_in` for the same item) like a move: kept or dropped as a pair.
 
 - Existing objects are addressed by handles from the projected world state, prefixed `e` (entity), `l` (link), `f` (fact), for example `e1`, `l3`, `f2` (`extraction_projection` in `Backend/src/story_game/application/story_prompt_sections.py`). Removals are `CandidateRemoval(handle, evidence)`; updates are `CandidateEntityUpdate(handle, description, conditions, aliases, evidence)` where `None` means unchanged.
 - New objects get a short `local_ref` chosen by the model; links and facts in the same candidate refer to them by that `local_ref`.
 - `scene` is a tuple of `CandidateSceneReference(reference, evidence)`, most relevant first, naming where the narration looks after the turn.
 - `TurnExtractionRequest.with_evidence` selects one of two wire schemas named `turn_changes` in `Backend/src/story_game/infrastructure/llm/openai_compatible/turn_extraction_wire.py`: with evidence every change carries a verbatim quote from the narration, without it the field is absent. Evidence is diagnostic only; it stays in `ProposedChange.evidence` and is never persisted.
-- On the wire the removal lists are named `removed_links` and `removed_facts` (each item `{handle}` or `{handle, evidence}`); the `worldstate_extraction` task text uses the same names. A test checks that every snake_case name in an extraction task text exists in the response schema of that task (`Backend/tests/infrastructure/llm/test_prompt_packages.py`).
+- On the wire the removal lists are named `removed_links`, `removed_facts` and `deactivated_entities` (each item `{handle}` or `{handle, evidence}`); the `worldstate_extraction` task text uses the same names. A test checks that every snake_case name in an extraction task text exists in the response schema of that task (`Backend/tests/infrastructure/llm/test_prompt_packages.py`).
 - The user message has the sections `[language]`, `[world_state]`, `[narration]`; the system message is the joined `system_prompts`. The request contains no player input.
 
 ### Prompt packages

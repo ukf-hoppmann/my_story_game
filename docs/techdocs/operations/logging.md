@@ -193,7 +193,7 @@ Felder von `proposal_item` je Bereich:
 | `new_entities` | `kind`, `role` (immer `null`: die Extraktion schlägt keine Rolle vor), `actor` (immer `false`), `alias_count`, `local_ref_shape`, `same_name_count`, `same_name_as` (Handle der bestehenden Entität mit gleichem Namen, sonst `null`), `same_name_outside_context` |
 | `entity_updates` | `changed_fields` (`description`, `conditions`, `aliases`), Referenzfelder mit Präfix `handle` |
 | `added_links` | `kind`, `quantity`, `description_chars`, Referenzfelder mit Präfix `source` und `target` |
-| `removed_links`, `removed_facts` | `handle_ref_shape`, `handle_resolved` |
+| `removed_links`, `removed_facts`, `deactivated_entities` | `handle_ref_shape`, `handle_resolved` |
 | `added_facts` | `statement_chars`, Referenzfelder mit Präfix `subject` (nur mit Subjekt) |
 | `scene` | Referenzfelder mit Präfix `scene` |
 
@@ -238,7 +238,7 @@ verknüpft über `content_id`.
 
 | Feld | Bedeutung |
 |---|---|
-| `area` | Bereich des Eintrags: `new_entities`, `entity_updates`, `added_links`, `removed_links`, `added_facts`, `removed_facts`, `scene` |
+| `area` | Bereich des Eintrags: `new_entities`, `entity_updates`, `added_links`, `removed_links`, `added_facts`, `removed_facts`, `deactivated_entities`, `scene` |
 | `proposal` | `turn` (Zug) oder `initial_world` (Spielstart) |
 | `index` | Position des Eintrags im Bereich (ab 0) |
 | `code` | Code der verletzten Invariante (`InvariantCode`, Liste unten); bei unbekannter Referenz `entity_unknown`, `link_unknown` oder `fact_unknown`; fehlt bei Folgeverwürfen |

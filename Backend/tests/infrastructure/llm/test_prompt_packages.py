@@ -381,3 +381,25 @@ def test_extraction_prompts_filter_by_relevance(
     assert "in drei Zügen noch brauchen" in text
     assert "Körperteile" in text
     assert "Haut, Haar, Schlüsselbein" in text
+
+
+@pytest.mark.parametrize(
+    "source",
+    [PROMPT_ROOT / "story.base" / "1.toml", *sorted((PROMPT_ROOT / "story.base" / "sets").glob("*.toml"))],
+    ids=lambda path: path.name,
+)
+def test_turn_extraction_prompt_regulates_losing_items(source: Path, tmp_path: Path) -> None:
+    """Handing over, putting down and using up an item each have their own rule."""
+    (tmp_path / "story.base").mkdir()
+    (tmp_path / "story.base" / "1.toml").write_text(
+        source.read_text(encoding="utf-8"), encoding="utf-8"
+    )
+
+    text = " ".join(
+        FilePromptPackageCatalog(tmp_path).load("story.base", "1").task("worldstate_extraction").text.split()
+    )
+
+    assert "weitergegeben" in text and "abgelegt" in text
+    assert "located_in-Beziehung auf den Ort" in text
+    assert "deactivated_entities" in text
+    assert "verbraucht oder zerstört" in text

@@ -921,3 +921,22 @@ def test_a_failing_new_owner_keeps_the_old_one() -> None:
     assert result.data.approved.changes == ()
     dropped = {(e.area, e.index): e for e in _dropped(diagnostics)}
     assert dropped[("removed_links", 0)].dependency == ("added_links", 0)
+
+
+def test_a_destroyed_item_is_gone_from_the_next_turns_context() -> None:
+    """Whole flow: approved turn, applied to the game, next prompt context."""
+    result = approve(
+        TurnChangeCandidate(
+            deactivated_entities=(CandidateRemoval(handle_of(w.SWORD), "Das Schwert zerbricht."),)
+        )
+    )
+    assert isinstance(result, Success)
+    after = state().apply(result.data.approved)
+
+    context = build_story_turn_context_selection().apply(
+        SelectStoryTurnContextRequest(after, (w.MAREN,), "Ich suche mein Silberschwert.")
+    )
+
+    assert isinstance(context, Success)
+    assert w.SWORD not in {item.id for item in context.data.entities}
+    assert after.world.entity(w.SWORD).inactive_at == StorySequence(2)

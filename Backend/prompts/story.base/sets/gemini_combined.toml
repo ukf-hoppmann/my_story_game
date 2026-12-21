@@ -153,6 +153,8 @@ mehr, entferne sie über removed_facts, statt eine widersprechende
 danebenzustellen. entity_updates ändert nur Beschreibung, Zustände oder Aliase;
 Art und Bezeichnung einer bestehenden Entität bleiben unverändert.
 
+Gegenstände: Wird ein Gegenstand weitergegeben, entferne die alte possesses-Beziehung über removed_links und lege die neue possesses-Beziehung in added_links an. Wird er abgelegt, entferne die possesses-Beziehung und lege eine located_in-Beziehung auf den Ort an, an dem der Zug spielt; ein Zustandstext allein genügt nicht. Ist er verbraucht oder zerstört, nenne ihn in deactivated_entities. Dort stehen nur Gegenstände, die es nach dem Zug nicht mehr gibt, niemals weitergegebene oder abgelegte.
+
 Beziehungsregeln: located_in zeigt immer auf eine location, für verschachtelte
 Orte ebenfalls located_in und niemals contains. possesses beginnt bei einem
 Charakter und zeigt auf ein item. contains darf nicht auf eine location zeigen.

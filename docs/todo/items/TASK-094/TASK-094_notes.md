@@ -2,10 +2,11 @@
 
 ## State
 
-- Goal/Status: Planung; sieben Entscheidungen getroffen, Plan wird zur Freigabe vorgelegt, nichts umgesetzt. (2026-12-21)
-- Next step: Plan und den Zusatz zur Architekturregel `story-turn` Nr. 4 (Gegenstands-Paar) vom Owner freigeben lassen, dann umsetzen. (2026-12-21)
+- Goal/Status: Umgesetzt (Schema, Freigabe, Prompts, Werkzeuge, Docs); Tests grün; Wirkung mit echtem Modell nicht gemessen; wartet auf Bestätigung des Owners. (2026-12-21)
+- Next step: Owner bestätigt; danach messen (Vergleichs-Tool mit echten Logs und Modell) und die Prompts bei Bedarf nachschärfen. (2026-12-21)
 - Open:
-  - Zusatz zu `story-turn` Regel 4: Weitergeben oder Ablegen eines Gegenstands gilt wie ein Ortswechsel als Paar; braucht das Ja des Owners nach Regel 8 (2026-12-21)
+  - Messung mit dem Vergleichs-Tool steht aus: Log leer, kein Modell erreichbar (2026-12-21)
+  - Die fünf älteren Varianten unter `prompts/story.base/others/` tragen die neue Regel nicht (wie bei `TASK-092`) (2026-12-21)
   - Ziele mit Bezug auf eine nicht aktive Entität und die Sperre der gesteuerten Figur (aus `TASK-093`) (2026-12-21)
 - Decided:
   - Neues Feld in der Zug-Ausgabe des Modells für verbrauchte oder zerstörte Gegenstände; die Freigabe prüft jeden Eintrag und führt ihn als `DeactivateEntity` aus (Owner, 2026-12-21)
@@ -15,9 +16,11 @@
   - Das neue Feld verlangt wie die anderen Entfernungen einen wörtlichen Beleg (Owner, 2026-12-21)
   - Wirkung wird mit dem Vergleichs-Tool vorher und nachher gemessen (Owner, 2026-12-21)
   - Ziele mit nicht aktiver Entität und Sperre der gesteuerten Figur bleiben vorerst offen (Owner, 2026-12-21)
+  - Zusatz zu `story-turn` Regel 4 und `llm-integration` §6: Weitergeben und Ablegen eines Gegenstands gelten wie ein Ortswechsel als Paar (Owner, 2026-12-21)
+  - Neuer Fehlercode `deactivate_not_allowed` für alles außer Gegenständen und für Aufrufe ohne Zugnummer (2026-12-21)
 - References: STORY-022, TASK-093, TASK-092, TASK-095
 
-State confirmed after entry 2026-12-21 — Vorschläge bestätigt, Plan (4a97c95f1bbf)
+State confirmed after entry 2026-12-21 — Umsetzung (2021649dd536)
 
 ## 2026-12-21 — Grundentscheidungen
 
@@ -47,6 +50,24 @@ State confirmed after entry 2026-12-21 — Vorschläge bestätigt, Plan (4a97c95
 
 - Befund beim Planen: Die Tools-Tests (`tools/tests`) prüfen, dass jeder `InvariantCode` eine deutsche Erklärung im Log-Viewer-Glossar hat. Bei `TASK-093` fehlten vier Erklärungen; nachgetragen (Branch), `main` hat den Test noch rot.
 - Die Paar-Regel steht in `story-turn` Regel 4 und `llm-integration` §6 nur für den Ortswechsel; für Gegenstände braucht sie einen Zusatz.
+
+### Open
+
+- Siehe Kopf.
+
+## 2026-12-21 — Umsetzung
+
+### Discussed
+
+- Neues Feld `deactivated_entities` (Handle und Beleg) im Kandidaten und im Draht-Schema, in Trace und Bereichsliste. Es ist wie die anderen Listen Pflicht im Schema; fehlt es in einer Modellantwort, gilt sie als ungültig (alle Test-JSONs angepasst).
+- Freigabe: `ApproveWorldChanges` bekommt die Zugnummer (`sequence`), macht aus jedem Eintrag `DeactivateEntity`, lässt nur Gegenstände zu und paart entfernte und neue `possesses`/`located_in`-Beziehungen desselben Gegenstands.
+- Prompts: neuer Absatz in `1.toml` und den fünf Sätzen unter `sets/`; Test über alle sechs Dateien.
+- Werkzeuge: Vergleichs-Tool zählt den neuen Bereich (Kandidat und Referenz), Log-Viewer-Glossar um den neuen Code und die Ursache „Paar“ ergänzt.
+- Tests: Backend 1520 bestanden (ohne PostgreSQL), Tools 173 bestanden.
+
+### Decided
+
+- Keine neuen Entscheidungen des Owners.
 
 ### Open
 

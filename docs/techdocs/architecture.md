@@ -81,8 +81,9 @@ Fakten an einer nicht aktiven Entität bleiben unverändert und werden
 mit ausgeblendet. Neue Bezüge auf einen nicht aktiven Eintrag lehnt die
 Domäne ab, ein Schauplatz der Szene lässt sich nicht deaktivieren. Die
 Markierung ist umkehrbar (eigene Operation zum Reaktivieren) und kein
-Löschen; „unwahr geworden“ bleibt `RemoveFact`. Das Modell löst die
-Markierung noch nicht aus, das folgt in TASK-094 und TASK-095. Fortsetzungsoptionen eines Zugs gehen nur an den Client und werden nicht
+Löschen; „unwahr geworden“ bleibt `RemoveFact`. Das Modell meldet verbrauchte oder zerstörte Gegenstände
+über das Feld `deactivated_entities` der Zug-Extraktion (nur Gegenstände, mit
+Beleg, TASK-094); Szenen-Fakten laufen erst mit TASK-095 ab. Fortsetzungsoptionen eines Zugs gehen nur an den Client und werden nicht
 gespeichert. Ist das globale Welt-Tracking aus (vorläufige
 Ausnahme für schwache lokale Modelle, Scope `llm-integration` §6c), entfallen
 Extraktion und Freigabe: Der Start baut die Welt nur aus den eingegebenen
@@ -90,7 +91,7 @@ Figuren, ein Zug speichert eine leere Änderungsmenge. Eine Policy liest die
 Einstellung bei jedem Start und Zug neu. Die Freigabe (`ApproveWorldChanges`, gemeinsam für Züge und den Spielstart) prüft jeden Eintrag
 des Vorschlags einzeln: Ein Eintrag mit unbekannter Referenz oder verletzter
 Domänenregel fällt mit allem weg, was an ihm hängt (Beziehungen, Fakten und
-Szene einer verworfenen neuen Entität); ein Ortswechsel gilt als Paar,
+Szene einer verworfenen neuen Entität); ein Ortswechsel gilt als Paar, ebenso das Weitergeben oder Ablegen eines Gegenstands (alter Besitz endet, neuer Besitz oder Ort entsteht),
 Widersprüche im selben Vorschlag verwerfen beide Einträge, alles Übrige wird
 übernommen (TASK-091). Der Spielstart nutzt dieselbe Freigabe als eigenen
 Schritt (`ApproveInitialWorld`) nach der Extraktion: Auch dort fallen nur die

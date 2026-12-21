@@ -27,9 +27,9 @@ mitgelesen. Fehlt die Datei, endet das Tool mit Exitcode 2. Beenden mit Strg+C.
 
 | Datei | Standard | Liefert |
 |---|---|---|
-| `story-game.content.jsonl` | Argument `log` | die Einträge der Liste, Prompts, Antworten, Reasoning (rotierte Dateien inklusive) |
+| `story-game.content.jsonl` | Argument `log` | die Einträge der Liste, Prompts, Antworten, Reasoning (rotierte Dateien inklusive); `game_run.name` (`run_id`, `name`) liefert den Spielnamen und erscheint nicht als Zeile |
 | `story-game.log` | `--log-file`, sonst neben der Inhaltsdatei | je Modellaufruf (`call_id`) Ergebnis, `error_kind`, `finish_reason`, HTTP-Status, Token, Dauer aus `llm.call`; Hinweise am Versuch aus `model_call_failed`, `proposal_rejected` (Code, Bereich), `proposal_item_dropped` |
-| `story-game.debug.jsonl` | `--analysis-file`, sonst neben der Inhaltsdatei | `llm.reasoning_shape` (Wiederholungsanteil je Viertel, häufigste Schemaschlüssel), `play_story_turn.start`/`.done` als Versuchsgrenze bzw. Abschluss |
+| `story-game.debug.jsonl` | `--analysis-file`, sonst neben der Inhaltsdatei | `llm.reasoning_shape` (Wiederholungsanteil je Viertel, häufigste Schemaschlüssel), `play_story_turn.start` (mit `turn_number`)/`.done` als Versuchsgrenze bzw. Abschluss; `propose_game_run.done`/`confirm_game_run_proposal.*` verbinden einen Spielstart mit seinem Lauf |
 
 Die beiden letzten Dateien sind optional (rotierte Dateien werden mitgelesen).
 Fehlen sie, fehlt nur die jeweilige Information; die Kopfzeile nennt dann
@@ -46,6 +46,12 @@ abschaltbar). Darunter fünf Reiter. Fast jede Überschrift, jeder Code, jedes
 Abzeichen und jede Kennzahl hat einen **Hovertext** (Erklärungen stehen
 gesammelt in `tools/content_log_glossary.py`).
 
+Wo das Log den Spielnamen kennt (Eintrag `game_run.name` der Inhaltsdatei,
+siehe unten), heißt ein Versuch in allen Reitern „<Spielname> · Zug <n> ·
+Versuch <k> von <m>“; Anfragen ohne Eingabe heißen „<Spielname> · Spielstart“
+bzw. „<Spielname> · Szenenbild“ (die Art folgt aus den Einträgen). Alte Logs
+ohne diese Einträge zeigen weiter die bisherigen ID-Bezeichnungen.
+
 ![Züge](content-log-web.png)
 
 - **Züge:** vier Kennzahlen (Ø Zugdauer, davon Extraktion in %, Übernommen,
@@ -54,6 +60,18 @@ gesammelt in `tools/content_log_glossary.py`).
   Story- und Extraktionsdauer (gelb ab 60 s), Denk-Tokens, Übernommen,
   Verworfen. Ein Klick auf die Verworfen-Zahl springt in den Reiter
   „Verworfen“, gefiltert auf diesen Zug.
+- **Zug-Detail:** Ein Klick auf eine Zeile in „Züge“ (oder auf die Zugangabe in
+  „Verworfen“ und „Modellaufrufe“, bzw. „Detail“ in „Chronologisch“) öffnet
+  die Detailseite des Versuchs: Kopf (Name, Zug, Versuch, Stand, Gesamt-/Story-/
+  Extraktionsdauer, Denk-Tokens, übernommen/verworfen), **Ablauf** (Schritte in
+  Reihenfolge mit Dauer und Ergebnis-Abzeichen), das Textraster mit dem Leser wie
+  in „Texte“ und die verworfenen Einträge des Versuchs mit den Regel-Hovertexten.
+  „← vorheriger Versuch“ / „nächster Versuch →“ blättern in der Liste, „← zurück
+  zur Liste“ schließt die Seite. Die Adresse trägt `#zug=<Zug>`; Neuladen und
+  Lesezeichen behalten den offenen Versuch.
+
+![Zug-Detail](content-log-web-zug.png)
+
 - **Verworfen:** Chips für Regel (Code, mit Anzahl), Bereich (Beziehungen, Neue
   Dinge, Fakten, Szene, Entfernte Beziehungen, …) und Ursache (Regelverstoß,
   Abhängigkeit, Widerspruch, Ortswechsel-Paar, Unbekannter Verweis); ein Klick
@@ -99,6 +117,18 @@ Die Screenshots entstanden mit **erfundenen** Logdateien, nicht mit echten.
 - **Limit erreicht** heißt: ein Aufruf endete mit `finish_reason=length`
   (Token-Limit, Antwort abgeschnitten); eine echte Zeitüberschreitung des Transports wird als
   „Fehlschlag“ gezeigt.
+- **Spielname und Zugnummer** stehen nur in der Inhaltsdatei (`game_run.name`)
+  bzw. als Zahl (`turn_number`) in der Analysedatei; Betriebslog und Analyse
+  enthalten nie einen Namen. Ein Spielstart kennt seinen Lauf erst beim
+  Bestätigen; die Zuordnung läuft über `proposal_id` der Analysedatei. Ein nie
+  bestätigter Spielstart behält die ID-Bezeichnung.
+- **Anfragen ohne Zug** (Spielstart, Szenenbild) haben keine Fertig-Marke: ihr
+  Stand folgt den Aufrufen (alle beantwortet: „fertig“; ein Fehler: „Fehlschlag“;
+  einer wartet noch: „läuft“).
+- **Dauerformat:** überall gleich; unter 60 s „N s“ (unter 10 s mit einer
+  Nachkommastelle und Komma, „5,0 s“), ab 60 s „M min SS s“
+  (`tools/content_log_format.py`, von der Seite gespiegelt, ein Test
+  vergleicht beide).
 - **Zugdauer** ist die Spanne vom ersten bis zum letzten Eintrag des Versuchs,
   nicht die gemessene Laufzeit des Zugs.
 - **Denk-Tokens**, Modell und Token je Aufruf kommen aus `llm.call` bzw. der
@@ -112,7 +142,7 @@ Die Screenshots entstanden mit **erfundenen** Logdateien, nicht mit echten.
 Nur lesende JSON-Endpunkte (`GET`), alle mit Host-Prüfung: `/api/turns`
 (Zeilen und Kennzahlen), `/api/dropped?code=&area=&cause=&turn=` (Filter
 `code=_none` für Folgeverwürfe), `/api/calls`, `/api/texts?turn=<input_id>&attempt=<n>`,
-`/api/glossary`, dazu `/api/overview`, `/api/entries`, `/api/entry/<n>`.
+`/api/glossary`, `/api/turn?turn=<input_id>:<n>` (Detailseite; 404 für einen unbekannten Versuch), dazu `/api/overview`, `/api/entries`, `/api/entry/<n>`.
 
 Die Auswertung liegt in `tools/content_log_insights.py` (Züge, verworfene
 Einträge, Aufrufe, Textraster) und `tools/content_log_overview.py`

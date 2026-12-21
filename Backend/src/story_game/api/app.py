@@ -777,6 +777,7 @@ def _compose_scene_images(
             now=lambda: datetime.now(UTC),
             active_window=active_window,
             world_selection=SelectSceneImageWorld(),
+            diagnostics=diagnostics,
         ),
         generate=GenerateSceneImage(
             ComposeImagePrompt(

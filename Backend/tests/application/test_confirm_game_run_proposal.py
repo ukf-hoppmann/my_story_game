@@ -229,6 +229,29 @@ def test_removed_item_and_its_links_are_dropped() -> None:
     assert world_state.links == ()
 
 
+def test_confirming_writes_the_run_name_only_to_the_content_channel() -> None:
+    from tests.application.diagnostics_double import FakeDiagnosticsLog
+
+    diagnostics = FakeDiagnosticsLog()
+    store = RecordingProposalStore(cached_proposal())
+    operation = ConfirmGameRunProposal(
+        store,
+        RecordingGameRunCreator(),
+        new_id=lambda: sid("run"),
+        now=lambda: FIXED_TIME,
+        diagnostics=diagnostics,
+    )
+
+    operation.apply(
+        request(character_decisions=(CharacterDecision(sid("maren"), "player"),))
+    )
+
+    assert [(k, t) for k, _, t in diagnostics.contents] == [
+        ("game_run.name", {"run_id": str(sid("run")), "name": "Marens Abenteuer"})
+    ]
+    assert "Marens Abenteuer" not in repr(diagnostics.traced + diagnostics.recorded)
+
+
 def test_omitted_run_name_falls_back_to_the_suggested_title() -> None:
     store = RecordingProposalStore(
         cached_proposal(suggested_title="Der alte Dungeon")

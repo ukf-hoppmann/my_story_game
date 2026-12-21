@@ -13,6 +13,11 @@ Szenenbilder. Ein editierbares Übersichtsdiagramm liegt als
 [Draw.io-Datei](architecture.drawio) vor: Tabs für Überblick, Domain,
 Application, den zeitlichen Ablauf eines Zugs und die LLM-Architektur.
 
+Die Zug-Extraktion läuft standardmäßig in drei gleichzeitigen Modellaufrufen
+(Entitäten, Beziehungen und Schauplatz, Fakten), deren Ergebnisse vor der
+Freigabe zusammengeführt werden (`[extraction] parts`, siehe
+[Konfiguration](configuration.md)).
+
 ## Leitgedanken
 
 Das Ziel ist kein möglichst kompliziertes Architekturmuster, sondern dass eine

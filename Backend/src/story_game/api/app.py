@@ -681,6 +681,9 @@ def _compose_turn_operations(
                 }
             ),
             diagnostics,
+            parts=TomlAppConfigurationLoader().load_extraction_parts(
+                settings.config_path
+            ),
         ),
         ApproveStoryTurnChanges(
             diagnostics=diagnostics,

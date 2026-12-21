@@ -6,7 +6,7 @@ nach und schreibt textfreie Benchmarks. Damit lässt sich auf **gleicher
 Eingabe** messen, welche Variante schneller ist und gleich gute Änderungen
 liefert (Anlass: `TASK-083`, Spec: `STORY-020`).
 
-Stand: Varianten **V0** bis **V3** (siehe [Varianten](#varianten)); Messung,
+Stand: Varianten **V0** bis **V4** (siehe [Varianten](#varianten)); Messung,
 Freigabe-Prüfung, Vergleich und Report sind für alle gleich.
 
 Das Tool ändert weder Spielstände noch das Prompt-Paket. Die Datenbank wird nur
@@ -88,7 +88,8 @@ python -m tools.extraction_bench report [--format markdown] [-o report.md]
 
 Alle Varianten liefern dasselbe Antwortschema `turn_changes`, nutzen dasselbe
 Modell, dieselbe Temperatur und dasselbe Limit; Handles und Belege folgen
-denselben Regeln. V0 bis V2 sind ein Modellaufruf, V3 sind zwei. Es
+denselben Regeln (V4 teilt das Schema auf). V0 bis V2 sind ein Modellaufruf,
+V3 sind zwei nacheinander, V4 sind drei gleichzeitige. Es
 unterscheiden sich Ausschnitt und Vorgehensweise.
 
 | ID | Weltausschnitt | Prompt |
@@ -97,6 +98,7 @@ unterscheiden sich Ausschnitt und Vorgehensweise.
 | V1 | wie V0 | [`prompts/v1.md`](../../tools/extraction_bench/prompts/v1.md): erst Ereignisse aus der Erzählung, dann nur dafür die Handles, dann die Antwort |
 | V2 | zugeschnitten (unten) | V1 plus [`prompts/v2_zusatz.md`](../../tools/extraction_bench/prompts/v2_zusatz.md) |
 | V3 | zweistufig: Register, dann Nachschlagen (unten) | Schritt 1 [`prompts/v3_schritt1.md`](../../tools/extraction_bench/prompts/v3_schritt1.md); Schritt 2 V1 plus [`prompts/v3_schritt2.md`](../../tools/extraction_bench/prompts/v3_schritt2.md) |
+| V4 | je Teil nur seine Abschnitte | wie im Spiel mit `[extraction] parts = 3`: die drei Aufgaben `worldstate_extraction_<Teil>`; `duration_s` ist die gemessene Gesamtzeit |
 
 V1 und V2 ersetzen nur den Aufgabentext. Die Prompt-Option `extraction.combined`
 und die Direktiven des Pakets bleiben wie im Spiel. Die inhaltlichen Regeln

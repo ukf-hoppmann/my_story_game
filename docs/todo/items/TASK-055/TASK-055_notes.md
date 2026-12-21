@@ -2,10 +2,11 @@
 
 ## State
 
-- Goal/Status: Spec für 1 bis 3 parallele Aufrufe steht, Regeln angepasst; nicht umgesetzt. (2026-12-21)
-- Next step: Owner gibt die Umsetzung frei. (2026-12-21)
+- Goal/Status: Umgesetzt und mit Test-Doppeln geprüft; noch nicht mit einem echten Modell. (2026-12-21)
+- Next step: Owner spielt Züge und misst V0 gegen V4 im Vergleichs-Tool. (2026-12-21)
 - Open:
-  - Gewinn mit dem Extraktionsmodell ist nicht gemessen. (2026-12-21)
+  - Gewinn und Qualität mit dem Extraktionsmodell sind nicht gemessen; ob 3 der Standard bleibt. (2026-12-21)
+  - Die Fehlermeldung an den Spieler nennt den gescheiterten Teil nicht, nur das Log. (2026-12-21)
 - Decided:
   - Aufteilung nach Fragen: Entitäten, Beziehungen und Szene, Fakten. (2026-12-21)
   - Anzahl flexibel, Standard 3. (2026-12-21)
@@ -13,7 +14,7 @@
   - Je gescheitertem Teil genau eine Wiederholung. (2026-12-21)
 - References: Spec TASK-055_spec.md; TASK-083, STORY-020
 
-State confirmed after entry 2026-12-21 — Freigabe der Regeln und der Wiederholung (4fbbcb31a650)
+State confirmed after entry 2026-12-21 — Umsetzung (d8c5804c9621)
 
 ## 2026-12-21 — Aufteilung und Messung
 
@@ -41,3 +42,16 @@ State confirmed after entry 2026-12-21 — Freigabe der Regeln und der Wiederhol
 ### Open
 
 - Umsetzung noch nicht freigegeben; Messung mit dem Extraktionsmodell.
+
+## 2026-12-21 — Umsetzung
+
+### Discussed
+
+- Umgesetzt nach Spec: `PART_GROUPS`, `MergeExtractionParts`, Teil-Schemata, `[extraction] parts`, Variante V4 im Vergleichs-Tool.
+- Abweichung von der Spec: Den gescheiterten Teil nennen nur die Logzeilen, nicht die Fehlermeldung des Zugs.
+- Tests: Backend 1546 bestanden, 115 übersprungen (PostgreSQL ohne DSN), Tools 176 bestanden. Der bekannte wacklige Test `test_a_rejected_local_reference_logs_area_and_shape_only` schlug in einem Lauf fehl.
+
+### Open
+
+- Messung und Spieltest mit echtem Modell durch den Owner.
+

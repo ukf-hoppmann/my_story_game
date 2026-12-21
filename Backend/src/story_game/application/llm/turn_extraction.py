@@ -11,6 +11,7 @@ validation does anything receive one.
 from __future__ import annotations
 
 from dataclasses import dataclass
+from enum import StrEnum
 
 from .initial_extraction import (
     CandidateCondition,
@@ -31,6 +32,25 @@ def _stripped_or_none(value: str | None) -> str | None:
     if value is None:
         return None
     return value.strip() or None
+
+
+class ExtractionPart(StrEnum):
+    """One question a turn extraction call may be asked."""
+
+    ENTITIES = "entities"
+    """Who and what: new, changed and used-up entities."""
+    RELATIONS = "relations"
+    """Where and with whom: links and the scene."""
+    FACTS = "facts"
+    """What holds now."""
+
+
+PART_AREAS: dict[ExtractionPart, tuple[str, ...]] = {
+    ExtractionPart.ENTITIES: ("new_entities", "entity_updates", "deactivated_entities"),
+    ExtractionPart.RELATIONS: ("added_links", "removed_links", "scene"),
+    ExtractionPart.FACTS: ("added_facts", "removed_facts"),
+}
+"""The areas of ``TurnChangeCandidate`` each part owns."""
 
 
 @dataclass(frozen=True, slots=True)
@@ -126,8 +146,12 @@ class TurnExtractionRequest:
     locally and the priciest against a paid API. Deciding to ask is an
     application concern; the adapter only renders the matching schema.
     """
+    parts: tuple[ExtractionPart, ...] = tuple(ExtractionPart)
+    """What this call is asked for; the other areas of its result stay empty."""
 
     def __post_init__(self) -> None:
+        if not self.parts:
+            raise ValueError("Mindestens ein Teil ist erforderlich")
         prompts = tuple(prompt.strip() for prompt in self.system_prompts if prompt.strip())
         if not prompts:
             raise ValueError("Mindestens ein Extraction-Systemprompt ist erforderlich")
@@ -144,6 +168,8 @@ __all__ = [
     "CandidateEntityUpdate",
     "CandidateRemoval",
     "CandidateSceneReference",
+    "ExtractionPart",
+    "PART_AREAS",
     "TurnChangeCandidate",
     "TurnExtractionRequest",
 ]

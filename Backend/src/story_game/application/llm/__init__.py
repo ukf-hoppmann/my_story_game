@@ -48,6 +48,8 @@ from .turn_extraction import (
     CandidateEntityUpdate,
     CandidateRemoval,
     CandidateSceneReference,
+    ExtractionPart,
+    PART_AREAS,
     TurnChangeCandidate,
     TurnExtractionRequest,
 )
@@ -106,6 +108,8 @@ __all__ = [
     "CandidateFact",
     "CandidateLink",
     "ExtractionPromptSelection",
+    "ExtractionPart",
+    "PART_AREAS",
     "ExtractionPromptSelectionResolver",
     "InitialExtractionPromptSelectionResolver",
     "LLMError",

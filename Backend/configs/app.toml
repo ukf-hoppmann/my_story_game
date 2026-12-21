@@ -38,6 +38,13 @@ interval = 1
 # every single turn's prompt.
 context_segment_count = 2
 
+[extraction]
+# TASK-055: a turn extraction runs as `parts` parallel model calls
+# (1 = one combined call, 2 = entities+relations / facts,
+# 3 = entities / relations+scene / facts). LM Studio needs
+# "Max Concurrent Predictions" >= parts and enough context for all of them.
+parts = 3
+
 [scene_image]
 # Scene images (a picture of the current scene, generated on request).
 # Without this section the feature is off; this repository switches it on.

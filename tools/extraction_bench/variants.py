@@ -14,6 +14,7 @@ nennt, welche davon die Variante gesehen hat.
 
 from __future__ import annotations
 
+import time
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Protocol
@@ -112,6 +113,8 @@ class VariantOutcome:
     evidence: EvidenceCheck = field(default_factory=EvidenceCheck)
     visible_handles: frozenset[str] = frozenset()
     two_step: TwoStep | None = None
+    wall_s: float | None = None
+    """Gemessene Gesamtdauer, wenn die Aufrufe gleichzeitig liefen."""
 
 
 class Variant(Protocol):
@@ -168,6 +171,7 @@ class V0:
 
     id = "V0"
     description = "wie heute (volle Projektion, Prompt des Spiels, 1 Aufruf)"
+    parts = 1
 
     def run(self, turn: TurnInput, services: Services) -> VariantOutcome:
         capture = CaptureDiagnostics()
@@ -176,16 +180,19 @@ class V0:
             services.resolver,
             MeasuringExtractionPort(services.runner),
             capture,
+            parts=self.parts,
         )
+        started = time.perf_counter()
         result = operation.apply(
             ExtractStoryTurnChangesRequest(
                 turn.context, turn.state.configuration, turn.turn.narration
             )
         )
+        wall_s = time.perf_counter() - started if self.parts > 1 else None
         calls = services.runner.take()
         excerpt = excerpt_of(capture)
         if isinstance(result, Failure):
-            return VariantOutcome(calls, excerpt, error=result.error.kind.value)
+            return VariantOutcome(calls, excerpt, error=result.error.kind.value, wall_s=wall_s)
         projection = result.data.projection
         visible = frozenset(
             (*projection.entity_handles, *projection.link_handles, *projection.fact_handles)
@@ -197,7 +204,16 @@ class V0:
             projection,
             evidence=evidence_of(capture),
             visible_handles=visible,
+            wall_s=wall_s,
         )
+
+
+class V4(V0):
+    """Die geteilte Extraktion des Spiels: drei gleichzeitige Aufrufe (TASK-055)."""
+
+    id = "V4"
+    description = "geteilt wie im Spiel (Entitäten, Beziehungen, Fakten; 3 Aufrufe parallel)"
+    parts = 3
 
 
 PROMPTS = Path(__file__).parent / "prompts"
@@ -415,7 +431,7 @@ class V3(_Reversed):
         )
 
 
-REGISTRY: dict[str, Variant] = {"V0": V0(), "V1": V1(), "V2": V2(), "V3": V3()}
+REGISTRY: dict[str, Variant] = {"V0": V0(), "V1": V1(), "V2": V2(), "V3": V3(), "V4": V4()}
 
 
 def variants_from(text: str) -> list[Variant]:

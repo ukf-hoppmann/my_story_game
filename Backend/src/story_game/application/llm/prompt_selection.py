@@ -9,6 +9,7 @@ from story_game.domain import GameConfiguration
 
 from .ports import PromptPackageCatalog
 from .prompts import PromptDirective, PromptOption, PromptPackageError, PromptTask
+from .turn_extraction import ExtractionPart
 
 
 @dataclass(frozen=True, slots=True)
@@ -94,6 +95,19 @@ class ExtractionPromptSelectionResolver:
         package = self.catalog.load(package_id, package_version)
         option = package.category("extraction").option("combined")
         task = package.task("worldstate_extraction")
+        return ExtractionPromptSelection(
+            task=task,
+            option=_resolved_option("extraction", "combined", option),
+            directives=package.directives_for(task.id),
+        )
+
+    def resolve_part(
+        self, package_id: str, package_version: str, part: ExtractionPart
+    ) -> ExtractionPromptSelection:
+        """The dedicated task of one part of a split Extraction."""
+        package = self.catalog.load(package_id, package_version)
+        option = package.category("extraction").option("combined")
+        task = package.task(f"worldstate_extraction_{part.value}")
         return ExtractionPromptSelection(
             task=task,
             option=_resolved_option("extraction", "combined", option),

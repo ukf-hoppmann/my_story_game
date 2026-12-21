@@ -7,6 +7,7 @@ from collections.abc import Callable
 from datetime import datetime, timedelta
 
 from story_game.application.contracts import Failure, OperationResult, Success
+from story_game.application.diagnostics import DiagnosticsLog, NullDiagnosticsLog
 from story_game.application.game_state import LoadGame, LoadGameRequest
 from story_game.application.game_state.errors import GameStateOperationError
 from story_game.application.llm import SummarizedTurn
@@ -47,6 +48,7 @@ class RequestSceneImage:
         active_window: timedelta,
         new_seed: Callable[[], int] = lambda: random.randint(0, _MAX_SEED),
         world_selection: SelectSceneImageWorld = SelectSceneImageWorld(),
+        diagnostics: DiagnosticsLog = NullDiagnosticsLog(),
     ) -> None:
         self._load_game = load_game
         self._writer = writer
@@ -57,6 +59,7 @@ class RequestSceneImage:
         self._active_window = active_window
         self._new_seed = new_seed
         self._world_selection = world_selection
+        self._diagnostics = diagnostics
 
     def apply(
         self, request: RequestSceneImageRequest
@@ -69,6 +72,10 @@ class RequestSceneImage:
         if isinstance(loaded, Failure):
             return loaded
         state = loaded.data.state
+        # The run name is user-written text: content channel only.
+        self._diagnostics.content(
+            "game_run.name", run_id=str(request.run_id), name=loaded.data.run.name
+        )
         if request.turn_sequence is not None and not 0 <= request.turn_sequence <= (
             state.story.current_turn_sequence
         ):

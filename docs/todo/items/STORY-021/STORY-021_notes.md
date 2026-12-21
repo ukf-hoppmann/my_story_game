@@ -2,16 +2,19 @@
 
 ## State
 
-- Goal/Status: Angelegt; Wünsche des Owners erfasst, Planung steht aus. (2026-12-21)
-- Next step: Ansichten und Gestaltung skizzieren (Mock-up/Screenshot) und mit dem Owner abstimmen; danach in Tasks zerlegen. (2026-12-21)
+- Goal/Status: Umgesetzt auf Branch `claude/story-021-log-viewer`; Mock-up vom Owner freigegeben; wartet auf Abnahme mit echten Logs. (2026-12-21)
+- Next step: Owner öffnet `./story-starter content-log` mit echten Daten und bestätigt die Gestaltung oder nennt Änderungen. (2026-12-21)
 - Open:
-  - Welche gezielten Ansichten zuerst (abgelehnt/verworfen, je Bereich, je Regel, je Modellaufruf, Dauer/Denken)? (2026-12-21)
+  - Abnahme der Gestaltung und der Zahlen mit echten Logs (2026-12-21)
+  - „Übernommen“ ist nur bei Zügen mit Verwurf als Zahl geloggt (2026-12-21)
 - Decided:
   - Der Log-Viewer ist die Stelle für Entwickler-Infos, nicht das Spiel. (2026-12-21)
   - Gewünscht: Hovertexte, gezielte Ansichten neben der chronologischen, deutlich schönere Optik, schnelles Finden. (2026-12-21)
-- References: `TASK-082` (Viewer), `TASK-091` (verworfene Einträge), `docs/tools/` (2026-12-21)
+  - Fünf Reiter: Züge, Verworfen, Modellaufrufe, Texte, Chronologisch (Mock-up freigegeben). (2026-12-21)
+  - Das Tool bleibt eigenständig (nur Standardbibliothek, read-only, 127.0.0.1); die Regel-Erklärungen stehen einmal in `tools/content_log_glossary.py`, ein Test sichert die Abdeckung aller `InvariantCode`. (2026-12-21)
+- References: `TASK-082` (Viewer), `TASK-091` (verworfene Einträge), `docs/tools/content-log-web.md` (2026-12-21)
 
-State confirmed after entry 2026-12-21 — Anlage aus TASK-091 (bfcb41e4abe0)
+State confirmed after entry 2026-12-21 — Umsetzung (Mock-up freigegeben) (8e5442943f06)
 
 ## 2026-12-21 — Anlage aus TASK-091
 
@@ -26,3 +29,24 @@ State confirmed after entry 2026-12-21 — Anlage aus TASK-091 (bfcb41e4abe0)
 ### Open
 
 - Reihenfolge der Ansichten und Gestaltung, siehe Head.
+
+## 2026-12-21 — Umsetzung (Mock-up freigegeben)
+
+### Discussed
+
+- Der Owner hat das Mock-up freigegeben und die Umsetzung beauftragt. Zerlegung in kleine, einzeln testbare Schritte:
+  1. Daten: Zahlen je Aufruf (Tokens, Modell) und je Versuch (übernommen, verworfen, Details der verworfenen Einträge) in `content_log_overview.py`, Test zuerst.
+  2. Erklärtexte (`content_log_glossary.py`) mit Test gegen `InvariantCode`.
+  3. Auswertungen (`content_log_insights.py`): Züge mit Kennzahlen, Verworfenes mit Filtern und Zählungen, Aufrufe, Textraster je Zug; Test zuerst.
+  4. JSON-Endpunkte in `content_log_web.py`, Test zuerst (auch ohne Betriebslog und Analysedatei).
+  5. Oberfläche in `content_log_web.html` (Reiter, Sprünge, Leser, Hovertexte), geprüft mit Playwright gegen erfundene Logs.
+  6. Doku `docs/tools/content-log-web.md`, neue Screenshots aus erfundenen Logs, Backlog.
+
+### Decided
+
+- Umgesetzt wie freigegeben. Die chronologische Ansicht bleibt als fünfter Reiter mit `j`/`k`, `/` und 3-s-Neuladen.
+- Nicht aus den Logs ableitbar, daher „–“ oder „alle“: die Zahl der übernommenen Änderungen bei Zügen ohne Verwurf (nur `proposal_partially_approved` trägt sie); eine echte Zeitüberschreitung (angezeigt wird „Zeitlimit“ nur bei `finish_reason=length`); die genaue Zugdauer (angezeigt wird die Spanne der Logeinträge).
+
+### Open
+
+- Abnahme durch den Owner mit echten Logs (Status Awaiting confirmation).

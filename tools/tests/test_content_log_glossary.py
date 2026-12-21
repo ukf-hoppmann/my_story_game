@@ -1,0 +1,26 @@
+from __future__ import annotations
+
+from story_game.domain import InvariantCode
+
+from tools.content_log_glossary import CAUSE_HELP, RULE_HELP, STATUS_HELP, rule_help
+
+
+def test_every_invariant_code_has_a_german_explanation() -> None:
+    missing = {c.value for c in InvariantCode} - set(RULE_HELP)
+    assert not missing, f"Erklärung fehlt für: {sorted(missing)}"
+    assert all(RULE_HELP[c.value].strip() for c in InvariantCode)
+
+
+def test_no_stale_codes_in_the_mapping() -> None:
+    # entity_unknown, link_unknown and fact_unknown are InvariantCode values too.
+    assert set(RULE_HELP) <= {c.value for c in InvariantCode}
+
+
+def test_unknown_code_gets_a_neutral_text() -> None:
+    assert "unbekannt" in rule_help("brand_new_code").lower()
+    assert rule_help("") != ""
+
+
+def test_causes_and_statuses_are_explained() -> None:
+    assert {"invariant", "unknown_reference", "dependency", "pair", "conflict"} <= set(CAUSE_HELP)
+    assert {"done", "failed", "running", "interrupted"} <= set(STATUS_HELP)

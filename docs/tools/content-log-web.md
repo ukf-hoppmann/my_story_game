@@ -39,39 +39,85 @@ zusammengeführt gespeichert, nur angezeigt. Alle drei Dateien werden bei
 
 ## Bedienung
 
-- **Links:** je Eingabe (`input_id`) ein Kopf, darunter die **Versuche**. Ein
-  neuer Versuch beginnt mit jedem `select_story_turn_context.request` (fehlt er,
-  mit `play_story_turn.start` aus der Analysedatei), so sind Wiederholungen
-  derselben Eingabe erkennbar („Versuch 2 von 5“, dazu „nach 6 min 12 s
-  Pause“). Der Kopf nennt den Stand: ✅ fertig, ❌ Fehlschlag (z. B.
-  „Extraktion abgebrochen (Limit)“, „Spielstart: Story: HTTP 400“), ⏳ läuft,
-  ⚪ unterbrochen, dazu die Dauer und gelbe Hinweise (verworfener Vorschlag,
-  verworfene Einträge, fehlgeschlagener Modellaufruf). Versuche sind
-  einklappbar, der neueste je Eingabe ist offen. Einträge ohne `input_id`
-  (Spielstart, Szenenbild) bilden eigene Gruppen je `request_id`.
-- **Ein Modellaufruf = eine Zeile:** `openai_compatible.request` und
-  `raw_response` mit gleicher `call_id` sind zusammengefasst: Schritt, Token
-  (Prompt → Antwort, davon Denken), Dauer und Badge (ok, Limit erreicht,
-  HTTP 400, Fehlerart, läuft, keine Antwort). Dauer grün, über 60 s gelb,
-  bei Fehlern rot. Zeiten stehen nur bei Aufrufen und Pausen, keine „+0.0 s“.
-- **Namen:** z. B. „Kontext wählen“, „Story erzeugen“, „Extraktion“, „Freigabe“,
-  „Zusammenfassung“, „Spielstart: Story“, „Spielstart: Welt“, „Szenenbild“;
-  der technische Name steht klein daneben. Unbekannte Arten behalten den
-  technischen Namen.
-- **Filter:** Volltextsuche (Enter), Art, Lauf, Eingabe und **nur Fehlschläge**
-  (nur fehlgeschlagene Versuche mit ihren fehlerhaften Aufrufen). Ein Klick auf
-  eine ID im Detail filtert auf genau diese ID.
-- **Rechts:** ein Klick auf einen Aufruf zeigt die Log-Infos und Anfrage UND
-  Antwort mit allen Abschnitten (System-/User-Prompt, Modellparameter,
-  JSON-Schema zugeklappt, Antwort, Reasoning, Usage, Rohdaten), jeweils mit
-  Größe und „Kopieren“.
-- **Tasten:** `j`/`k` oder Pfeile wechseln den Eintrag, `/` fokussiert die Suche.
-- **Automatisch:** lädt alle 3 s neu, solange das Spiel läuft.
+Kopfzeile (dunkel): Titel, Zahl der Einträge und Versuche (dazu „ohne
+story-game.log“ bzw. „ohne Analysedatei“, wenn eine Datei fehlt), Suchfeld,
+Neu-laden-Knopf und „live“ (lädt alle 3 s neu, solange das Spiel läuft;
+abschaltbar). Darunter fünf Reiter. Fast jede Überschrift, jeder Code, jedes
+Abzeichen und jede Kennzahl hat einen **Hovertext** (Erklärungen stehen
+gesammelt in `tools/content_log_glossary.py`).
 
-![Ansicht](content-log-web.png)
+![Züge](content-log-web.png)
 
-Die Gruppierung liegt in `tools/content_log_overview.py` (reine Funktionen,
-ebenfalls ohne Backend-Import).
+- **Züge:** vier Kennzahlen (Ø Zugdauer, davon Extraktion in %, Übernommen,
+  Verworfen) und eine Zeile je Versuch: Zug (Kurz-ID · Versuch, „Versuch 2 von
+  3“), Stand (fertig, Fehlschlag, Limit erreicht, läuft, unterbrochen), Gesamt-,
+  Story- und Extraktionsdauer (gelb ab 60 s), Denk-Tokens, Übernommen,
+  Verworfen. Ein Klick auf die Verworfen-Zahl springt in den Reiter
+  „Verworfen“, gefiltert auf diesen Zug.
+- **Verworfen:** Chips für Regel (Code, mit Anzahl), Bereich (Beziehungen, Neue
+  Dinge, Fakten, Szene, Entfernte Beziehungen, …) und Ursache (Regelverstoß,
+  Abhängigkeit, Widerspruch, Ortswechsel-Paar, Unbekannter Verweis); ein Klick
+  filtert, ein zweiter hebt auf. „ohne Regelcode“ sind Folgeverwürfe. Die
+  Tabelle zeigt Zug, Bereich und Position, Regelcode, Ursache und den
+  Eintragstext; ein Klick öffnet rechts Regelerklärung, Ursache, „hing an“,
+  Arten, Zug, den Text des Eintrags (aus der Inhaltsdatei über `content_id`)
+  und die Sprünge „Zum Zug springen“ und „Extraktions-Antwort öffnen“.
+- **Modellaufrufe:** alle Aufrufe nach Dauer absteigend: Schritt und Zug,
+  Modell, Dauer mit Balken (grün, gelb ab 60 s, rot bei Fehler), Tokens (Prompt
+  → Antwort), Anteil Denken, Ergebnis. Ein Klick öffnet die Texte des Aufrufs.
+- **Texte:** Zug wählen; das Raster zeigt je Modellaufruf eine Zeile und immer
+  in dieser Reihenfolge die Spalten 1 System-Prompt, 2 User-Prompt, 3 Denken,
+  4 Antwort, 5 Ergebnis (was das Programm daraus gemacht hat, z. B. „14
+  übernommen, 2 verworfen“). Jede Zelle nennt die Größe in Zeichen und öffnet
+  den Text, fehlende Teile sind gestrichelt. Darunter der Leser mit
+  Brotkrumen („Zug › Schritt › Teil“), der Abschnittsliste links, „zurück“ und
+  „weiter“ entlang der Rasterreihenfolge, „Kopieren“ und der `content_id`.
+
+![Texte](content-log-web-texte.png)
+
+![Verworfen](content-log-web-verworfen.png)
+
+- **Chronologisch:** die bisherige Ansicht (Eingaben, Versuche, ein
+  Modellaufruf = eine Zeile mit Schritt-Abzeichen) in Karten, mit den Filtern
+  Art, Lauf, Eingabe und „nur Fehlschläge“; rechts Anfrage und Antwort mit
+  allen Abschnitten. Ein Versuch beginnt mit jedem
+  `select_story_turn_context.request` (fehlt er: `play_story_turn.start`);
+  Einträge ohne `input_id` bilden Gruppen je `request_id`.
+- **Tasten:** `j`/`k` oder Pfeile wechseln die Zeile (im Reiter
+  „Chronologisch“ und in den Tabellen), `/` fokussiert die Suche. Die Suche
+  (Enter) durchsucht in „Chronologisch“ alle Einträge, in den anderen Reitern
+  filtert sie die Tabellenzeilen.
+
+Die Screenshots entstanden mit **erfundenen** Logdateien, nicht mit echten.
+
+### Was die Logs hergeben (und was nicht)
+
+- **Übernommen** kommt aus `proposal_approved` (eine Zeile je Zug, ab
+  Backend 0.5.10). Ältere Logs haben die Zahl nur bei Versuchen mit
+  verworfenen Einträgen (`proposal_partially_approved`); dort zeigt die
+  Tabelle ohne Verwurf „alle“.
+- **Limit erreicht** heißt: ein Aufruf endete mit `finish_reason=length`
+  (Token-Limit, Antwort abgeschnitten); eine echte Zeitüberschreitung des Transports wird als
+  „Fehlschlag“ gezeigt.
+- **Zugdauer** ist die Spanne vom ersten bis zum letzten Eintrag des Versuchs,
+  nicht die gemessene Laufzeit des Zugs.
+- **Denk-Tokens**, Modell und Token je Aufruf kommen aus `llm.call` bzw. der
+  Antwort; fehlen sie dort, bleibt „–“.
+- **Ergebnis** im Textraster: Extraktion aus `proposal_approved` bzw. `proposal_partially_approved`
+  (sonst Hinweis auf die Freigabe), andere Schritte aus dem folgenden
+  `<Schritt>.result`-Eintrag; fehlt er, ist die Zelle leer.
+
+## Schnittstellen der Seite
+
+Nur lesende JSON-Endpunkte (`GET`), alle mit Host-Prüfung: `/api/turns`
+(Zeilen und Kennzahlen), `/api/dropped?code=&area=&cause=&turn=` (Filter
+`code=_none` für Folgeverwürfe), `/api/calls`, `/api/texts?turn=<input_id>&attempt=<n>`,
+`/api/glossary`, dazu `/api/overview`, `/api/entries`, `/api/entry/<n>`.
+
+Die Auswertung liegt in `tools/content_log_insights.py` (Züge, verworfene
+Einträge, Aufrufe, Textraster) und `tools/content_log_overview.py`
+(Gruppierung); die Erklärtexte in `tools/content_log_glossary.py`. Alles sind
+reine Funktionen ohne Backend-Import.
 
 ## Sicherheit
 
@@ -81,5 +127,9 @@ bindet nur an `127.0.0.1` und weist fremde `Host`-Header ab.
 ## Tests
 
 ```bash
-python -m pytest tools/tests -q
+PYTHONPATH=Backend/src python -m pytest tools/tests -q
 ```
+
+Der Test `test_content_log_glossary.py` importiert `story_game.domain` (nur im
+Test) und prüft, dass jeder `InvariantCode` einen Erklärtext hat. Neuer Code in
+der Domäne braucht also einen Eintrag in `RULE_HELP`.

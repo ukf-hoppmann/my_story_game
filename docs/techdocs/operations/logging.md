@@ -193,6 +193,7 @@ die Form der Referenz.
 | Ereignis | Stufe | Felder |
 |---|---|---|
 | `proposal_item_dropped` | WARNING | ein Eintrag des Zug-Vorschlags wurde einzeln verworfen, der Rest ging weiter (Architektur `story-turn` Regel 4). Felder siehe „Felder eines verworfenen Eintrags“; kein Modelltext, der Text des Eintrags steht nur in der Inhaltsdatei unter `content_id` |
+| `proposal_approved` | INFO | eine Zeile je freigegebenem Zug, immer: `approved` und `dropped` (Anzahl Einträge) |
 | `proposal_partially_approved` | WARNING | eine Zeile je Zug, nur wenn mindestens ein Eintrag verworfen wurde: `approved` und `dropped` (Anzahl Einträge) |
 | `proposal_rejected` | WARNING | ein Vorschlag wurde als Ganzes verworfen. Das gilt nur noch für den Initial-Aufbau der Welt beim Spielstart (Alles-oder-nichts): bei ungültiger Referenz `area=initial_world`, bei einer Domänen-Ablehnung `reason` (Domänentext) und `code`, soweit das verursachende Item bekannt ist `area`, `index`, bei einer Beziehung außerdem `link_kind`, `source_kind`, `target_kind`, `source_new`, `target_new`; `lost_items`. Ein Zug verwirft nie mehr den ganzen Vorschlag (siehe `proposal_item_dropped`) |
 
@@ -213,7 +214,8 @@ Die Freigabe eines Zugs prüft jeden Eintrag des Vorschlags einzeln. Ein Eintrag
 der sich nicht auflösen lässt oder eine Invariante der Domäne verletzt, fällt
 mit allem weg, was an ihm hängt; der Rest wird übernommen. Je verworfenem
 Eintrag entsteht eine Zeile `proposal_item_dropped`, je Zug (nur bei Verwurf)
-eine Zeile `proposal_partially_approved`. Alle Felder sind textfrei (Enums,
+eine Zeile `proposal_partially_approved` und je Zug immer eine Zeile
+`proposal_approved` mit den Zahlen. Alle Felder sind textfrei (Enums,
 Zahlen, Flags, IDs); die Kontext-IDs (`run_id`, `input_id`, …) kommen wie bei
 jeder Zeile über den Log-Kontext. Der Text des Eintrags und der Domänentext
 stehen nur in der Inhaltsdatei (`kind=approve_story_turn_changes.dropped`),
@@ -237,8 +239,9 @@ Auch Fehler, die schon beim Zusammenbau eines Eintrags auftreten (z. B.
 Beziehung auf sich selbst, unerlaubte Menge), verwerfen nur diesen Eintrag.
 Scheitert die Szene, bleibt die bisherige Szene. Sind alle Einträge ungültig,
 ist der Zug trotzdem erzählt und gespeichert, mit leerer Änderungsmenge. Der
-Log-Viewer (`tools/content_log_web.py`) zeigt je Versuch den Abschnitt
-„Verworfen“ mit Regelcode, Bereich/Position, Grund und Text.
+Log-Viewer (`tools/content_log_web.py`) zeigt sie im Reiter „Verworfen“ mit Regelcode,
+Bereich/Position, Ursache und Text, filterbar nach Regel, Bereich und Ursache
+(`docs/tools/content-log-web.md`).
 
 Codes (`story_game.domain.InvariantCode`): `unclassified`, `duplicate_id`,
 `entity_alias_duplicate`, `entity_actor_kind`, `entity_kind_change`,

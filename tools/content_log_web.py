@@ -27,12 +27,23 @@ import json
 import sys
 import threading
 import webbrowser
-from collections.abc import Sequence
+from collections.abc import Callable, Sequence
 from http import HTTPStatus
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, urlparse
 
+from tools.content_log_glossary import (
+    AREA_LABELS,
+    CAUSE_HELP,
+    CAUSE_LABELS,
+    COLUMN_HELP,
+    KPI_HELP,
+    PART_HELP,
+    RULE_HELP,
+    STATUS_HELP,
+)
+from tools.content_log_insights import call_rows, dropped_rows, kpis, text_grid, turn_rows
 from tools.content_log_overview import build_overview, filter_overview
 from tools.content_log_view import DEFAULT_LOG, ID_FIELDS, read_entries, sections_for
 from tools.llm_log_report import log_files
@@ -93,6 +104,14 @@ class LogStore:
             self._refresh()
             return self._entries, self._haystacks
 
+    def insight(self, build: Callable[[list[dict[str, object]], list[dict[str, object]]], object]) -> dict[str, object]:
+        """Run a view function on the current overview and add the file notes."""
+
+        with self._lock:
+            self._refresh()
+            return {"files": dict(self._present), "entries": len(self._entries),
+                    **build(self._groups, self._entries)}  # type: ignore[arg-type]
+
     def overview(self, query: str, only_failures: bool) -> dict[str, object]:
         with self._lock:
             self._refresh()
@@ -129,6 +148,27 @@ def detail(index: int, entry: dict[str, object]) -> dict[str, object]:
     }
 
 
+def _turns(groups, content, one, number):  # noqa: ANN001, ARG001
+    rows = turn_rows(groups)
+    return {"rows": rows, "kpis": kpis(rows)}
+
+
+def _glossary(groups, content, one, number):  # noqa: ANN001, ARG001
+    return {"rules": RULE_HELP, "causes": CAUSE_HELP, "cause_labels": CAUSE_LABELS,
+            "area_labels": AREA_LABELS, "status": STATUS_HELP, "kpi": KPI_HELP,
+            "columns": COLUMN_HELP, "parts": PART_HELP}
+
+
+INSIGHTS: dict[str, Callable[..., dict[str, object]]] = {
+    "/api/turns": _turns,
+    "/api/dropped": lambda g, c, one, n: dropped_rows(
+        g, one("code"), one("area"), one("cause"), one("turn")),
+    "/api/calls": lambda g, c, one, n: {"rows": call_rows(g)},
+    "/api/texts": lambda g, c, one, n: text_grid(g, c, one("turn") or "", int(n or 1)),
+    "/api/glossary": _glossary,
+}
+
+
 class Handler(BaseHTTPRequestHandler):
     store: LogStore
 
@@ -162,12 +202,25 @@ class Handler(BaseHTTPRequestHandler):
                     params.get("q", [""])[0], params.get("failed", [""])[0] == "1"
                 )
             )
+        elif url.path.startswith("/api/") and url.path in INSIGHTS:
+            self._insight(url.path, parse_qs(url.query))
         elif url.path == "/api/entries":
             self._entries(parse_qs(url.query).get("q", [""])[0])
         elif url.path.startswith("/api/entry/"):
             self._entry(url.path.removeprefix("/api/entry/"))
         else:
             self._json({"error": "not found"}, HTTPStatus.NOT_FOUND)
+
+    def _insight(self, path: str, params: dict[str, list[str]]) -> None:
+        def one(name: str) -> str | None:
+            return params.get(name, [""])[0] or None
+
+        number = one("attempt")
+        if path == "/api/texts" and number is not None and not number.isdigit():
+            self._json({"error": "attempt must be a number"}, HTTPStatus.BAD_REQUEST)
+            return
+        self._json(self.store.insight(
+            lambda groups, content: INSIGHTS[path](groups, content, one, number)))
 
     def _entries(self, query: str) -> None:
         entries, haystacks = self.store.entries()

@@ -1,0 +1,96 @@
+"""German explanations for the log viewer (hover texts and the rule detail panel).
+
+One place for all texts. The tool does not import the backend; a tools test
+checks that ``RULE_HELP`` covers every ``story_game.domain.InvariantCode``.
+"""
+
+from __future__ import annotations
+
+RULE_HELP = {
+    "unclassified": "Allgemeine Regelverletzung ohne eigenen Code.",
+    "duplicate_id": "Die ID gibt es schon; jede Entität, Beziehung und jeder Fakt braucht eine eigene.",
+    "entity_alias_duplicate": "Ein Alias gehört schon zu einer anderen Entität.",
+    "entity_actor_kind": "Eine Entität dieser Art kann kein Akteur sein.",
+    "entity_kind_change": "Die Art einer bestehenden Entität darf sich nicht ändern.",
+    "entity_unknown": "Der Verweis zeigt auf eine Entität, die es weder im Spielstand noch im Vorschlag gibt.",
+    "link_unknown_entity": "Die Beziehung verweist auf eine unbekannte Entität.",
+    "link_self_reference": "Eine Beziehung darf nicht von einer Entität auf sich selbst zeigen.",
+    "link_quantity_not_positive": "Eine Menge an einer Beziehung muss größer als null sein.",
+    "link_quantity_kind": "Diese Beziehungsart kennt keine Menge, es wurde aber eine angegeben.",
+    "located_in_target_not_location": "„befindet sich in“ muss auf einen Ort zeigen.",
+    "located_in_duplicate": "Die Entität befindet sich schon an einem Ort; es gibt nur einen.",
+    "possesses_source_not_actor": "Nur Akteure (z. B. Personen) können etwas besitzen.",
+    "possesses_target_not_item": "Besitzen geht nur auf Gegenstände.",
+    "possesses_duplicate_owner": "Der Gegenstand hat schon einen Besitzer.",
+    "contains_location_in_item": "Ein Gegenstand kann keinen Ort enthalten.",
+    "member_of_target_not_faction": "„Mitglied von“ muss auf eine Gruppe zeigen.",
+    "knows_requires_actors": "„kennt“ verbindet nur Akteure miteinander.",
+    "fact_unknown_subject": "Der Fakt bezieht sich auf eine unbekannte Entität.",
+    "fact_unknown": "Der Verweis zeigt auf einen Fakt, den es nicht gibt.",
+    "knowledge_actor_invalid": "Nur Akteure können etwas wissen.",
+    "knowledge_unknown_fact": "Das Wissen verweist auf einen unbekannten Fakt.",
+    "knowledge_duplicate": "Der Akteur kennt diesen Fakt bereits.",
+    "knowledge_time_order": "Die Zeitangaben des Wissens sind widersprüchlich (Ende vor Beginn).",
+    "goal_unknown_entity": "Das Ziel verweist auf eine unbekannte Entität.",
+    "goal_reference_duplicate": "Das Ziel wird mehrfach auf dieselbe Entität bezogen.",
+    "goal_unknown": "Der Verweis zeigt auf ein Ziel, das es nicht gibt.",
+    "link_unknown": "Der Verweis zeigt auf eine Beziehung, die es nicht gibt (z. B. beim Entfernen).",
+    "scene_duplicate": "Die Szene wurde mehrfach gesetzt.",
+    "scene_unknown_entity": "Die Szene nennt eine unbekannte Entität.",
+    "scene_not_location": "Der Schauplatz der Szene muss ein Ort sein.",
+}
+
+CAUSE_HELP = {
+    "invariant": "Regelverstoß: der Eintrag verletzt eine Regel der Domäne.",
+    "unknown_reference": "Unbekannter Verweis: der Eintrag nennt etwas, das sich nicht auflösen lässt.",
+    "dependency": "Abhängigkeit: der Eintrag hing an einem verworfenen Eintrag (z. B. einer verworfenen neuen Entität).",
+    "pair": "Ortswechsel-Paar: eine Hälfte eines Ortswechsels fiel, deshalb auch diese.",
+    "conflict": "Widerspruch: der Eintrag widerspricht einem anderen Eintrag desselben Vorschlags; beide fallen.",
+}
+CAUSE_LABELS = {
+    "invariant": "Regelverstoß", "unknown_reference": "Unbekannter Verweis",
+    "dependency": "Abhängigkeit", "pair": "Ortswechsel-Paar", "conflict": "Widerspruch",
+}
+AREA_LABELS = {
+    "added_links": "Beziehungen", "new_entities": "Neue Dinge", "added_facts": "Fakten",
+    "scene": "Szene", "removed_links": "Entfernte Beziehungen",
+    "entity_updates": "Änderungen an Dingen", "removed_facts": "Entfernte Fakten",
+}
+STATUS_HELP = {
+    "done": "Der Zug wurde fertig erzählt und gespeichert.",
+    "failed": "Der Versuch ist gescheitert (Fehler, Zeitüberschreitung oder Token-Limit eines Modellaufrufs).",
+    "running": "Der Versuch läuft noch, oder es wurde noch kein Ende geloggt.",
+    "interrupted": "Der Versuch endete ohne Fehler und ohne Abschluss, vermutlich Abbruch oder Neustart.",
+    "unknown": "Kein Zug (z. B. Spielstart, Szenenbild).",
+}
+KPI_HELP = {
+    "avg_duration": "Mittlere Dauer eines fertigen Zugversuchs, vom Kontext bis zum letzten Eintrag.",
+    "extraction_share": "Anteil der Extraktion an der Gesamtdauer der fertigen Versuche.",
+    "approved": "Übernommene Änderungen aus Versuchen, bei denen die Zahl geloggt wurde (nur wenn etwas verworfen wurde).",
+    "dropped": "Einzeln verworfene Einträge aller Versuche.",
+}
+COLUMN_HELP = {
+    "turn": "Kurzform der Eingabe-ID und die Nummer des Versuchs.",
+    "state": "Stand des Versuchs.",
+    "total": "Dauer vom ersten bis zum letzten Eintrag des Versuchs.",
+    "story": "Dauer des Modellaufrufs „Story erzeugen“.",
+    "extraction": "Dauer des Modellaufrufs „Extraktion“ (Änderungen an der Welt herausziehen).",
+    "thinking": "Denk-Tokens (reasoning_tokens) aller Modellaufrufe des Versuchs.",
+    "approved": "Übernommene Änderungen. „alle“: nichts verworfen, die Zahl wird nicht geloggt.",
+    "dropped": "Einzeln verworfene Einträge; Klick zeigt sie im Reiter „Verworfen“.",
+    "tokens": "Prompt-Tokens → Antwort-Tokens (davon Denken).",
+    "thinking_share": "Anteil der Denk-Tokens an den Antwort-Tokens.",
+}
+PART_HELP = {
+    "system": "System-Prompt: Anweisungen an das Modell.",
+    "user": "User-Prompt: die eigentliche Anfrage mit Kontext.",
+    "reasoning": "Denken: der Gedankengang des Modells (reasoning).",
+    "answer": "Antwort: die rohe Antwort des Modells.",
+    "result": "Ergebnis: was das Programm daraus gemacht hat.",
+}
+
+
+def rule_help(code: str) -> str:
+    if not code:
+        return "Kein Regelcode: Folgeverwurf (hing an einem anderen Eintrag)."
+    return RULE_HELP.get(code, "Unbekannter Regelcode (nicht in der Erklärungsliste).")

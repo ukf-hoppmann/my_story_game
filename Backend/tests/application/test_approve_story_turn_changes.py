@@ -23,6 +23,7 @@ from story_game.application.story_turn_context import (
     build_story_turn_context_selection,
 )
 from story_game.application.diagnostics import (
+    ProposalApproved,
     ProposalItemDropped,
     ProposalPartiallyApproved,
     RefShape,
@@ -292,6 +293,7 @@ def test_an_unknown_reference_drops_only_that_item(candidate) -> None:
     assert [type(event) for event in diagnostics.recorded] == [
         ProposalItemDropped,
         ProposalPartiallyApproved,
+        ProposalApproved,
     ]
 
 
@@ -741,10 +743,10 @@ def test_everything_invalid_is_still_a_success_with_an_empty_change_set() -> Non
     assert len(_dropped(diagnostics)) == 3
 
 
-def test_a_summary_event_with_counts_is_recorded_only_when_something_was_dropped() -> None:
+def test_a_warning_with_counts_is_recorded_only_when_something_was_dropped() -> None:
     clean = FakeDiagnosticsLog()
     approve(TurnChangeCandidate(added_facts=(CandidateFact("Es regnet."),)), clean)
-    assert clean.recorded == []
+    assert not [e for e in clean.recorded if isinstance(e, ProposalPartiallyApproved)]
 
     mixed = FakeDiagnosticsLog()
     approve(
@@ -757,6 +759,28 @@ def test_a_summary_event_with_counts_is_recorded_only_when_something_was_dropped
     assert (summary.approved, summary.dropped) == (1, 1)
     assert summary.log_name() == "proposal_partially_approved"
     assert summary.log_fields() == {"approved": 1, "dropped": 1}
+
+
+def test_every_approved_turn_records_its_counts() -> None:
+    clean = FakeDiagnosticsLog()
+    approve(
+        TurnChangeCandidate(added_facts=(CandidateFact("Es regnet."), CandidateFact("Es donnert."))),
+        clean,
+    )
+    assert clean.recorded == [ProposalApproved(approved=2, dropped=0)]
+    assert clean.recorded[0].log_name() == "proposal_approved"
+    assert clean.recorded[0].log_level().value == "info"
+    assert clean.recorded[0].log_fields() == {"approved": 2, "dropped": 0}
+
+    mixed = FakeDiagnosticsLog()
+    approve(
+        TurnChangeCandidate(
+            added_facts=(CandidateFact("Es regnet."), CandidateFact("Unbekannt.", "e99")),
+        ),
+        mixed,
+    )
+    (counts,) = [e for e in mixed.recorded if isinstance(e, ProposalApproved)]
+    assert (counts.approved, counts.dropped) == (1, 1)
 
 
 def test_dropped_item_texts_go_only_to_the_content_log() -> None:

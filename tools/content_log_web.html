@@ -2,118 +2,192 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<title>Inhaltslog</title>
+<title>Log-Viewer</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <style>
   :root {
-    --bg: #f6f6f4; --panel: #fff; --ink: #1d1d1b; --muted: #6b6b66; --line: #dcdcd6;
-    --accent: #2b5fd9; --sel: #e6edfc; --code: #f1f1ed;
+    --bg: #f1f2f4; --card: #fff; --ink: #1c1f26; --muted: #646b78; --line: #e1e4ea;
+    --head: #1d2230; --head-ink: #e8ebf2; --accent: #2f5fd8; --sel: #e8eefc; --code: #f4f5f8;
+    --ok: #137a3d; --ok-bg: #dff4e6; --warn: #8f5a00; --warn-bg: #fdf0cf;
+    --bad: #b3261e; --bad-bg: #fbe3e1; --run: #1f5bd1; --run-bg: #e0eafc; --idle: #5b6270; --idle-bg: #e8eaee;
     --c-system: #8a5a00; --c-user: #14652b; --c-assistant: #5a2ba8;
-    --ok: #14652b; --bad: #c0392b; --warn-ink: #9a6a00;
+    --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
   }
   @media (prefers-color-scheme: dark) {
-    :root { --bg: #17181a; --panel: #1f2023; --ink: #e8e8e4; --muted: #9a9a94; --line: #34353a;
-      --accent: #7aa2ff; --sel: #26324f; --code: #26272b;
-      --c-system: #e0b252; --c-user: #6fcf8a; --c-assistant: #b79bff;
-      --ok: #6fcf8a; --bad: #ff7b6e; --warn-ink: #e0b252; }
+    :root { --bg: #14161a; --card: #1e2128; --ink: #e8eaee; --muted: #9aa1ae; --line: #323641;
+      --head: #0d0f13; --accent: #7ba2ff; --sel: #26324f; --code: #272a32;
+      --ok: #6fd18f; --ok-bg: #173a25; --warn: #e6b955; --warn-bg: #3c2f10;
+      --bad: #ff8a80; --bad-bg: #44201d; --run: #8db0ff; --run-bg: #1f2c4d; --idle: #aab0bc; --idle-bg: #2c2f37;
+      --c-system: #e0b252; --c-user: #6fcf8a; --c-assistant: #b79bff; }
   }
   * { box-sizing: border-box; }
-  body { margin: 0; height: 100vh; display: flex; flex-direction: column;
-    font: 14px/1.45 system-ui, sans-serif; background: var(--bg); color: var(--ink); }
-  header { display: flex; gap: 8px; align-items: center; padding: 8px 12px;
-    background: var(--panel); border-bottom: 1px solid var(--line); flex-wrap: wrap; }
-  header h1 { font-size: 15px; margin: 0 8px 0 0; }
-  input, select, button { font: inherit; color: inherit; background: var(--panel);
-    border: 1px solid var(--line); border-radius: 6px; padding: 4px 8px; }
-  button { cursor: pointer; }
-  button:hover { border-color: var(--accent); }
-  main { flex: 1; display: flex; min-height: 0; }
-  #list { width: 460px; min-width: 260px; overflow: auto; border-right: 1px solid var(--line);
-    background: var(--panel); resize: horizontal; }
-  #detail { flex: 1; overflow: auto; padding: 16px 20px; }
-  .group { position: sticky; top: 0; z-index: 2; background: var(--bg); padding: 6px 12px;
-    font-size: 12px; color: var(--muted); border-bottom: 1px solid var(--line);
-    border-top: 1px solid var(--line); }
-  details.attempt { border: 0; border-radius: 0; margin: 0; background: transparent;
-    border-bottom: 1px solid var(--line); }
-  details.attempt > summary { display: block; font-weight: 500; padding: 6px 12px;
-    background: var(--code); }
+  body { margin: 0; height: 100vh; display: flex; flex-direction: column; background: var(--bg); color: var(--ink);
+    font: 14px/1.45 Inter, system-ui, -apple-system, "Segoe UI", sans-serif; }
+  .mono, code { font-family: var(--mono); font-size: 12.5px; }
+  input, select, button { font: inherit; color: inherit; background: var(--card); border: 1px solid var(--line);
+    border-radius: 8px; padding: 4px 10px; }
+  button { cursor: pointer; } button:hover:not(:disabled) { border-color: var(--accent); }
+  button:disabled { opacity: .45; cursor: default; }
+
+  header { display: flex; gap: 14px; align-items: center; padding: 10px 20px; background: var(--head);
+    color: var(--head-ink); flex-wrap: wrap; }
+  header h1 { font-size: 16px; margin: 0; font-weight: 650; letter-spacing: .2px; }
+  header .info { color: #a9b1c3; font-size: 12.5px; }
+  header input[type=search] { background: #2a3043; border-color: #3a4259; color: var(--head-ink); min-width: 220px; }
+  header .live { margin-left: auto; display: flex; gap: 6px; align-items: center; font-size: 12.5px; cursor: pointer; color: #a9b1c3; }
+  .dot { width: 9px; height: 9px; border-radius: 50%; background: #6b7388; display: inline-block; }
+  .live.on .dot { background: #3ddc84; box-shadow: 0 0 0 3px rgba(61,220,132,.25); }
+  .live input { display: none; }
+  header button { background: #2a3043; border-color: #3a4259; color: var(--head-ink); padding: 3px 9px; }
+
+  nav { display: flex; gap: 2px; padding: 0 20px; background: var(--card); border-bottom: 1px solid var(--line); overflow-x: auto; }
+  nav button { border: 0; border-bottom: 3px solid transparent; border-radius: 0; background: none; padding: 10px 16px;
+    color: var(--muted); font-weight: 550; white-space: nowrap; }
+  nav button.on { color: var(--accent); border-bottom-color: var(--accent); }
+  nav .n { background: var(--code); border-radius: 10px; padding: 0 7px; font-size: 11.5px; margin-left: 6px; color: var(--muted); }
+
+  #views { flex: 1; min-height: 0; overflow: auto; padding: 18px 20px 30px; }
+  #views.chrono { padding: 14px 20px; overflow: hidden; }
+  .view { display: none; } .view.on { display: block; }
+  #v-chrono.on { height: 100%; display: flex; }
+
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; margin-bottom: 14px; overflow-x: auto; }
+  .card h3 { margin: 0 0 8px; font-size: 13px; color: var(--muted); font-weight: 600; }
+  .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; margin-bottom: 14px; }
+  .kpi { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; }
+  .kpi .l { color: var(--muted); font-size: 12.5px; } .kpi .v { font-size: 26px; font-weight: 650; margin-top: 2px; }
+  .kpi .s { color: var(--muted); font-size: 12px; }
+
+  table { width: 100%; border-collapse: collapse; }
+  th { text-align: left; font-size: 12px; color: var(--muted); font-weight: 600; padding: 6px 10px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+  td { padding: 8px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  tr:last-child td { border-bottom: 0; }
+  tbody tr[data-nav] { cursor: pointer; } tbody tr[data-nav]:hover { background: var(--code); }
+  tr.sel { background: var(--sel); }
+  td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  td .sub { color: var(--muted); font-size: 12px; }
+  td.text { max-width: 420px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--muted); font-family: var(--mono); font-size: 12px; }
+
+  .pill { display: inline-block; padding: 1px 9px; border-radius: 999px; font-size: 12px; font-weight: 600; white-space: nowrap; }
+  .p-ok { background: var(--ok-bg); color: var(--ok); } .p-warn { background: var(--warn-bg); color: var(--warn); }
+  .p-bad { background: var(--bad-bg); color: var(--bad); } .p-run { background: var(--run-bg); color: var(--run); }
+  .p-idle { background: var(--idle-bg); color: var(--idle); }
+  button.pill { border: 0; cursor: pointer; padding: 1px 9px; }
+  .chip { display: inline-flex; gap: 6px; align-items: center; padding: 3px 10px; border-radius: 999px; border: 1px solid var(--line);
+    background: var(--card); cursor: pointer; margin: 0 6px 6px 0; font-size: 12.5px; }
+  .chip .c { background: var(--code); border-radius: 10px; padding: 0 7px; font-size: 11.5px; color: var(--muted); }
+  .chip.on { border-color: var(--accent); background: var(--sel); color: var(--accent); }
+  .filters { display: flex; gap: 22px; flex-wrap: wrap; }
+  .filters .grp > b { display: block; font-size: 12px; color: var(--muted); margin-bottom: 4px; font-weight: 600; }
+
+  .split { display: grid; grid-template-columns: minmax(0, 1fr) 380px; gap: 14px; align-items: start; }
+  @media (max-width: 1100px) { .split { grid-template-columns: 1fr; } }
+  .panel dl { margin: 0; } .panel dt { color: var(--muted); font-size: 12px; margin-top: 10px; } .panel dd { margin: 2px 0 0; }
+  .panel .quote { background: var(--code); border-radius: 8px; padding: 8px 10px; white-space: pre-wrap; word-break: break-word;
+    font-family: var(--mono); font-size: 12px; max-height: 240px; overflow: auto; }
+  .lnk { color: var(--accent); cursor: pointer; display: inline-block; margin: 8px 14px 0 0; }
+  .lnk:hover { text-decoration: underline; }
+  .bar { height: 8px; border-radius: 4px; background: #2fa564; min-width: 2px; margin-top: 3px; }
+  .bar.warn { background: #d99a00; } .bar.bad { background: #d9453b; }
+  .empty { color: var(--muted); padding: 22px; text-align: center; }
+  .note { color: var(--muted); font-size: 12.5px; margin: 0 0 10px; }
+
+  .grid td.cell { padding: 5px 6px; }
+  .cell button { width: 100%; text-align: center; padding: 5px 4px; font-size: 12.5px; border-radius: 8px; }
+  .cell button.sel { background: var(--sel); border-color: var(--accent); color: var(--accent); font-weight: 600; }
+  .cell .missing { display: block; border: 1px dashed var(--line); border-radius: 8px; padding: 5px 4px; text-align: center; color: var(--muted); }
+  .reader { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 14px; }
+  .reader ul { list-style: none; margin: 0; padding: 0; }
+  .reader li { padding: 6px 10px; border-radius: 8px; cursor: pointer; display: flex; justify-content: space-between; gap: 8px; }
+  .reader li:hover { background: var(--code); } .reader li.on { background: var(--sel); color: var(--accent); font-weight: 600; }
+  .reader li.gone { color: var(--muted); cursor: default; } .reader li .sz { color: var(--muted); font-weight: 400; font-size: 12px; }
+  .crumb { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-bottom: 10px; }
+  .crumb .sp { margin-left: auto; display: flex; gap: 6px; align-items: center; }
+  pre.text { margin: 0; padding: 12px 14px; background: var(--code); border-radius: 8px; white-space: pre-wrap; word-break: break-word;
+    font: 13px/1.5 var(--mono); max-height: 60vh; overflow: auto; }
+  .toolbar { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-bottom: 10px; }
+
+  /* chronological tab */
+  #chronoWrap { display: flex; flex-direction: column; flex: 1; min-height: 0; min-width: 0; }
+  #chronoBody { display: flex; gap: 14px; flex: 1; min-height: 0; }
+  #list { width: 540px; min-width: 280px; overflow: auto; background: var(--card); border: 1px solid var(--line); border-radius: 12px; resize: horizontal; }
+  #detail { flex: 1; overflow: auto; background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 16px 20px; min-width: 0; }
+  .group { position: sticky; top: 0; z-index: 2; background: var(--code); padding: 6px 12px; font-size: 12px; color: var(--muted); border-bottom: 1px solid var(--line); }
+  details.attempt { border-bottom: 1px solid var(--line); }
+  details.attempt > summary { display: block; font-weight: 550; padding: 8px 12px; cursor: pointer; }
   summary .head { display: flex; gap: 8px; align-items: baseline; flex-wrap: wrap; }
-  summary .st-failed { color: var(--bad); font-weight: 600; }
-  summary .st-done { color: var(--ok); font-weight: 600; }
-  summary .st-running { color: var(--accent); font-weight: 600; }
   .pause { color: var(--muted); font-size: 12px; margin-left: auto; font-weight: 400; }
-  .dropped { font-size: 12px; padding: 4px 0 4px 12px; color: var(--warn-ink); }
+  .hints { font-size: 12px; color: var(--warn); padding: 2px 0 0 2px; font-weight: 400; }
+  .dropped { font-size: 12px; padding: 4px 12px; color: var(--warn); }
   .dropped summary { cursor: pointer; font-weight: 600; }
-  .drop { margin: 3px 0; }
-  .drop-text { color: var(--muted, inherit); white-space: pre-wrap; word-break: break-word; font-family: monospace; }
-  .hints { font-size: 12px; color: var(--warn-ink); padding: 2px 0 0 2px; font-weight: 400; }
-  .row { display: flex; gap: 8px; align-items: baseline; padding: 4px 12px 4px 20px; cursor: pointer;
-    border-top: 1px solid var(--line); }
-  .row:hover { background: var(--code); }
-  .row.sel { background: var(--sel); }
+  .drop { margin: 3px 0; } .drop-text { color: var(--muted); white-space: pre-wrap; word-break: break-word; font-family: var(--mono); }
+  .row { display: flex; gap: 8px; align-items: center; padding: 5px 12px 5px 20px; cursor: pointer; border-top: 1px solid var(--line); }
+  .row:hover { background: var(--code); } .row.sel { background: var(--sel); }
   .row .t { color: var(--muted); font-variant-numeric: tabular-nums; font-size: 12px; flex: none; }
   .row .e { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .row .e small, .tech { color: var(--muted); font-size: 11px; margin-left: 4px; }
   .row .tok { color: var(--muted); font-size: 12px; flex: none; }
   .row .d { color: var(--ok); font-size: 12px; flex: none; font-variant-numeric: tabular-nums; }
-  .row .d.slow { color: var(--warn-ink); font-weight: 600; }
-  .row.failed .d { color: var(--bad); }
-  .badge { flex: none; font-size: 11px; padding: 0 6px; border-radius: 10px; border: 1px solid; }
-  .badge.ok { color: var(--ok); } .badge.error { color: var(--bad); font-weight: 600; }
-  .badge.running { color: var(--accent); } .badge.noresponse { color: var(--warn-ink); }
-  .callbox { background: var(--code); border: 1px solid var(--line); border-radius: 8px;
-    padding: 8px 12px; margin-bottom: 10px; }
-  .callbox div { font-size: 13px; }
-  h3 { margin: 16px 0 6px; font-size: 14px; color: var(--muted); }
-  .pill { display: inline-block; padding: 0 6px; border-radius: 10px; font-size: 12px;
-    background: var(--code); border: 1px solid var(--line); margin: 0 4px 4px 0; }
-  .pill.link { cursor: pointer; color: var(--accent); }
-  h2 { margin: 0 0 4px; font-size: 18px; }
+  .row .d.slow { color: var(--warn); font-weight: 600; } .row.failed .d { color: var(--bad); }
+  .stepbadge { font-size: 11px; padding: 0 7px; border-radius: 999px; background: var(--code); color: var(--muted); border: 1px solid var(--line); flex: none; }
+  .callbox { background: var(--code); border-radius: 8px; padding: 8px 12px; margin-bottom: 10px; }
+  h2 { margin: 0 0 4px; font-size: 18px; } h3.s { margin: 16px 0 6px; font-size: 14px; color: var(--muted); }
   .meta { color: var(--muted); margin-bottom: 12px; }
-  details { background: var(--panel); border: 1px solid var(--line); border-radius: 8px;
-    margin-bottom: 10px; }
-  summary { cursor: pointer; padding: 8px 12px; font-weight: 600; display: flex; gap: 8px;
-    align-items: center; }
-  details.attempt > summary { display: block; }
+  .ipill { display: inline-block; padding: 0 8px; border-radius: 999px; font-size: 12px; background: var(--code); border: 1px solid var(--line); margin: 0 4px 4px 0;
+    cursor: pointer; color: var(--accent); font-family: var(--mono); }
+  details.sec { background: var(--card); border: 1px solid var(--line); border-radius: 8px; margin-bottom: 10px; }
+  details.sec > summary { cursor: pointer; padding: 8px 12px; font-weight: 600; display: flex; gap: 8px; align-items: center; }
   summary .n { color: var(--muted); font-weight: 400; font-size: 12px; margin-left: auto; }
-  summary.system { color: var(--c-system); } summary.user { color: var(--c-user); }
-  summary.assistant, summary.content { color: var(--c-assistant); }
-  pre { margin: 0; padding: 10px 14px; border-top: 1px solid var(--line); background: var(--code);
-    white-space: pre-wrap; word-break: break-word; font: 13px/1.5 ui-monospace, Menlo, monospace;
-    max-height: 70vh; overflow: auto; border-radius: 0 0 8px 8px; }
-  .tools { display: flex; gap: 6px; padding: 6px 12px; border-top: 1px solid var(--line); }
-  .tools button { font-size: 12px; padding: 1px 8px; }
+  summary.system { color: var(--c-system); } summary.user { color: var(--c-user); } summary.assistant, summary.content { color: var(--c-assistant); }
+  details.sec pre { margin: 0; padding: 10px 14px; border-top: 1px solid var(--line); background: var(--code); white-space: pre-wrap; word-break: break-word;
+    font: 13px/1.5 var(--mono); max-height: 70vh; overflow: auto; border-radius: 0 0 8px 8px; }
+  .tools { display: flex; gap: 6px; padding: 6px 12px; } .tools button { font-size: 12px; padding: 1px 8px; }
   mark { background: #ffe58a; color: #000; }
-  .empty { color: var(--muted); padding: 24px; }
-  .kb { color: var(--muted); font-size: 12px; margin-left: auto; }
+  .kb { color: var(--muted); font-size: 12px; }
 </style>
 </head>
 <body>
 <header>
-  <h1>Inhaltslog</h1>
-  <input id="q" type="search" placeholder="Volltextsuche (Enter)" size="26">
-  <select id="kind"><option value="">alle Arten</option></select>
-  <select id="run"><option value="">alle Läufe</option></select>
-  <select id="input"><option value="">alle Eingaben</option></select>
-  <label><input id="failed" type="checkbox"> nur Fehlschläge</label>
+  <h1>Log-Viewer</h1>
+  <span class="info" id="info"></span>
+  <input id="q" type="search" placeholder="Suche (Enter)  ·  /" size="26" title="Volltextsuche; in „Chronologisch“ über alle Einträge, sonst filtert sie die Tabelle.">
   <button id="reload" title="Neu laden">↻</button>
-  <label><input id="auto" type="checkbox"> automatisch</label>
-  <span id="count" class="meta" style="margin:0"></span>
-  <span class="kb">j/k oder ↑/↓ wechseln · / Suche</span>
+  <label class="live on" id="liveLabel" title="Lädt alle 3 Sekunden neu, solange das Spiel läuft."><input id="auto" type="checkbox" checked><span class="dot"></span> live</label>
 </header>
-<main>
-  <div id="list"></div>
-  <div id="detail"><div class="empty">Eintrag links auswählen.</div></div>
-</main>
+<nav id="tabs"></nav>
+<div id="views">
+  <section class="view" id="v-turns"></section>
+  <section class="view" id="v-dropped"></section>
+  <section class="view" id="v-calls"></section>
+  <section class="view" id="v-texts"></section>
+  <section class="view" id="v-chrono">
+    <div id="chronoWrap">
+      <div class="toolbar">
+        <select id="kind"><option value="">alle Arten</option></select>
+        <select id="run"><option value="">alle Läufe</option></select>
+        <select id="input"><option value="">alle Eingaben</option></select>
+        <label title="Nur fehlgeschlagene Versuche mit ihren fehlerhaften Aufrufen."><input id="failed" type="checkbox"> nur Fehlschläge</label>
+        <span class="kb">j/k oder ↑/↓ wechseln · / Suche</span>
+      </div>
+      <div id="chronoBody"><div id="list"></div><div id="detail"><div class="empty">Eintrag links auswählen.</div></div></div>
+    </div>
+  </section>
+</div>
 <script>
 "use strict";
 const $ = (id) => document.getElementById(id);
 const IDS = ["run_id", "input_id", "call_id", "request_id", "content_id"];
-let groups = [];    // overview from the server (grouped by input, attempt, model call)
-let selected = null; // key of the selected row ("s<index>" or "c<call_id>")
-let term = "";
-let notes = {};
+const TABS = [["turns", "Züge"], ["dropped", "Verworfen"], ["calls", "Modellaufrufe"], ["texts", "Texte"], ["chrono", "Chronologisch"]];
+const PARTS = [["system", "System-Prompt"], ["user", "User-Prompt"], ["reasoning", "Denken"], ["answer", "Antwort"], ["result", "Ergebnis"]];
+let tab = "turns", gloss = { rules: {}, causes: {}, cause_labels: {}, area_labels: {}, status: {}, kpi: {}, columns: {}, parts: {} };
+let turns = { rows: [], kpis: {}, files: {} };
+let dropped = { rows: [], codes: [], areas: [], causes: [], total: 0 };
+let calls = { rows: [] };
+let grid = { turn: "", parts: [], steps: [] };
+const dropFilter = { code: null, area: null, cause: null, turn: null };
+const textSel = { turn: null, step: null, part: null };
+let dropSel = null;
+let groups = [], selected = null, term = "", notes = {};
 const openState = new Map();
 
 async function api(path) {
@@ -121,43 +195,300 @@ async function api(path) {
   if (!r.ok) throw new Error(path + " → " + r.status);
   return r.json();
 }
-
 function el(tag, props = {}, ...kids) {
   const e = Object.assign(document.createElement(tag), props);
   for (const k of kids) e.append(k);
   return e;
 }
+const short = (id) => (id && id.length > 9 ? id.slice(0, 8) + "…" : id || "");
+const fmtDur = (s) => s === null || s === undefined ? "–" : s < 10 ? s.toFixed(1) + " s"
+  : s < 120 ? Math.round(s) + " s" : Math.floor(s / 60) + " min " + String(Math.round(s % 60)).padStart(2, "0") + " s";
+const num = (n) => n === null || n === undefined ? "–" : n.toLocaleString("de-DE");
+const pill = (cls, text, title) => el("span", { className: "pill " + cls, textContent: text, title: title || "" });
+const hasTerm = (obj) => !term || JSON.stringify(obj).toLowerCase().includes(term);
+const splitTurn = (turn) => { const i = turn.lastIndexOf(":"); return [turn.slice(0, i), turn.slice(i + 1)]; };
 
+function statusPill(row) {
+  const lim = /Limit/.test(row.label || "");
+  const map = { done: ["p-ok", "fertig"], failed: lim ? ["p-bad", "Limit erreicht"] : ["p-bad", "Fehlschlag"],
+    running: ["p-run", "läuft"], interrupted: ["p-idle", "unterbrochen"], unknown: ["p-idle", "–"] };
+  const [cls, text] = map[row.status] || ["p-idle", row.status];
+  const detail = row.label && row.label !== text ? " (" + row.label + ")" : "";
+  const why = lim ? " Ein Modellaufruf hat sein Token-Limit erreicht; die Antwort wurde abgeschnitten." : "";
+  return pill(cls, text, (gloss.status[row.status] || "") + why + detail);
+}
+function durCell(s) {
+  const td = el("td", { className: "num", textContent: fmtDur(s) });
+  if (s !== null && s !== undefined && s > 60) td.append(" ", pill("p-warn", ">60 s", "Länger als 60 Sekunden."));
+  return td;
+}
+const th = (text, key, cls) => el("th", { textContent: text, className: cls || "", title: gloss.columns[key] || "" });
+const table = (head, rows) => el("table", {}, el("thead", {}, el("tr", {}, ...head)), el("tbody", {}, ...rows));
+
+/* ---------------------------------------------------------------- loading */
+async function load() {
+  const [t, d, c, o] = await Promise.all([
+    api("/api/turns"), api("/api/dropped?" + dropQuery()), api("/api/calls"),
+    api("/api/overview?q=" + encodeURIComponent($("q").value) + ($("failed").checked ? "&failed=1" : ""))]);
+  turns = t; dropped = d; calls = c; groups = o.groups; notes = o.files;
+  if (tab === "texts") await loadGrid();
+  renderAll();
+}
+function dropQuery() {
+  const p = new URLSearchParams();
+  for (const [k, v] of Object.entries(dropFilter)) if (v) p.set(k, v);
+  return p.toString();
+}
+async function loadGrid() {
+  if (!textSel.turn) {
+    const first = [...turns.rows].reverse().find((r) => r.kind === "input" && r.calls);
+    textSel.turn = first ? first.turn : null;
+  }
+  if (!textSel.turn) { grid = { turn: "", parts: [], steps: [] }; return; }
+  const [input, number] = splitTurn(textSel.turn);
+  grid = await api("/api/texts?turn=" + encodeURIComponent(input) + "&attempt=" + number);
+}
+function go(next) {
+  tab = next.tab || tab;
+  if (next.dropTurn) { dropFilter.turn = next.dropTurn; dropFilter.code = dropFilter.area = dropFilter.cause = null; dropSel = null; }
+  if (next.textTurn) { textSel.turn = next.textTurn; textSel.step = next.stepLabel || null; textSel.part = next.part || null; }
+  show();
+  load();
+}
+function show() {
+  for (const [id] of TABS) $("v-" + id).classList.toggle("on", id === tab);
+  $("views").classList.toggle("chrono", tab === "chrono");
+  renderTabs();
+}
+function renderTabs() {
+  const counts = { turns: turns.rows.length, dropped: dropped.total, calls: calls.rows.length };
+  $("tabs").replaceChildren(...TABS.map(([id, name]) => {
+    const b = el("button", { className: id === tab ? "on" : "", textContent: name });
+    if (counts[id] !== undefined) b.append(el("span", { className: "n", textContent: counts[id] }));
+    b.onclick = () => { tab = id; show(); load(); };
+    return b;
+  }));
+}
+function renderAll() {
+  const nIn = turns.rows.filter((r) => r.kind === "input").length;
+  $("info").textContent = [
+    turns.files.log === false ? "ohne story-game.log" : null, turns.files.analysis === false ? "ohne Analysedatei" : null,
+    `${turns.entries ?? 0} Einträge · ${nIn} Versuche`].filter(Boolean).join(" · ");
+  renderTabs();
+  renderTurns(); renderDropped(); renderCalls(); renderTexts(); renderChrono();
+}
+
+/* ------------------------------------------------------------------- Züge */
+function kpi(label, value, sub, key) {
+  return el("div", { className: "kpi", title: gloss.kpi[key] || "" }, el("div", { className: "l", textContent: label }),
+    el("div", { className: "v", textContent: value }), el("div", { className: "s", textContent: sub || "" }));
+}
+function renderTurns() {
+  const v = $("v-turns"), k = turns.kpis || {};
+  const rows = turns.rows.filter(hasTerm);
+  v.replaceChildren(el("div", { className: "kpis" },
+    kpi("Ø Zugdauer", fmtDur(k.avg_duration_s), `aus ${k.finished || 0} fertigen Versuchen`, "avg_duration"),
+    kpi("davon Extraktion", k.extraction_share == null ? "–" : Math.round(k.extraction_share * 100) + " %", "der Gesamtdauer", "extraction_share"),
+    kpi("Übernommen", num(k.approved), "nur wo die Zahl geloggt wird", "approved"),
+    kpi("Verworfen", num(k.dropped), "Einträge einzeln verworfen", "dropped")));
+  if (!rows.length) { v.append(el("div", { className: "card empty", textContent: "Keine Züge gefunden." })); return; }
+  const body = rows.slice().reverse().map((r) => {
+    const cell = el("td", { className: "num" });
+    if (r.dropped) {
+      const b = el("button", { className: "pill p-warn", textContent: r.dropped, title: "Verworfene Einträge dieses Zugs anzeigen" });
+      b.onclick = () => go({ tab: "dropped", dropTurn: r.turn });
+      cell.append(b);
+    } else cell.textContent = "0";
+    return el("tr", {},
+      el("td", {}, el("div", { className: "mono", textContent: r.kind === "input" ? short(r.input) + " · " + r.number : "Anfrage " + short(r.input), title: r.input }),
+        el("div", { className: "sub", textContent: r.kind === "input" ? `Versuch ${r.number} von ${r.total}` : "ohne Zug" })),
+      el("td", {}, statusPill(r)), durCell(r.duration_s), durCell(r.story_s), durCell(r.extraction_s),
+      el("td", { className: "num", textContent: num(r.thinking_tokens) }),
+      el("td", { className: "num", textContent: r.approved !== null ? num(r.approved) : r.approved_all ? "alle" : "–",
+        title: r.approved_all ? "Nichts verworfen; die Zahl der Änderungen wird nicht geloggt." : "" }),
+      cell);
+  });
+  v.append(el("div", { className: "card" }, table([
+    th("Zug", "turn"), th("Stand", "state"), th("Gesamt", "total", "num"), th("Story", "story", "num"),
+    th("Extraktion", "extraction", "num"), th("Denk-Tokens", "thinking", "num"), th("Übernommen", "approved", "num"),
+    th("Verworfen", "dropped", "num")], body)));
+}
+
+/* -------------------------------------------------------------- Verworfen */
+function chipRow(label, items, key, nameOf, helpOf) {
+  const box = el("div", { className: "grp" }, el("b", { textContent: label }));
+  for (const it of items) {
+    const value = it[key];
+    const sendValue = key === "code" && value === "" ? "_none" : value;
+    const c = el("span", { className: "chip" + (dropFilter[key] === sendValue ? " on" : ""), title: helpOf(value) },
+      el("span", { className: key === "code" ? "mono" : "", textContent: nameOf(value) }), el("span", { className: "c", textContent: it.count }));
+    c.onclick = () => { dropFilter[key] = dropFilter[key] === sendValue ? null : sendValue; dropSel = null; load(); };
+    box.append(c);
+  }
+  return box;
+}
+function renderDropped() {
+  const v = $("v-dropped");
+  let turnNote = "";
+  if (dropFilter.turn) {
+    const [i, n] = splitTurn(dropFilter.turn);
+    turnNote = el("p", { className: "note" }, "Nur Zug ", el("span", { className: "mono", textContent: short(i) + " · " + n }), "  ",
+      el("span", { className: "lnk", textContent: "× alle Züge", onclick: () => { dropFilter.turn = null; load(); } }));
+  }
+  const rows = dropped.rows.filter(hasTerm);
+  if (!dropped.total) {
+    v.replaceChildren(turnNote, el("div", { className: "card empty", textContent: notes.log === false
+      ? "Ohne story-game.log lassen sich verworfene Einträge nicht ermitteln." : "Keine verworfenen Einträge." }));
+    return;
+  }
+  const chips = el("div", { className: "card" }, el("div", { className: "filters" },
+    chipRow("Regel", dropped.codes, "code", (c) => c || "ohne Regelcode", (c) => gloss.rules[c] || "Folgeverwurf: hing an einem anderen Eintrag, deshalb ohne eigenen Regelcode."),
+    chipRow("Bereich", dropped.areas, "area", (a) => gloss.area_labels[a] || a, (a) => "Bereich des Vorschlags: " + a),
+    chipRow("Ursache", dropped.causes, "cause", (c) => gloss.cause_labels[c] || c, (c) => gloss.causes[c] || c)));
+  const body = rows.map((r, i) => {
+    const key = r.turn + "/" + r.area + "/" + r.index + "/" + i;
+    const tr = el("tr", { className: dropSel === key ? "sel" : "" },
+      el("td", {}, el("div", { className: "mono", textContent: short(r.input) + " · " + r.number }), el("div", { className: "sub", textContent: `Versuch ${r.number} von ${r.total}` })),
+      el("td", {}, el("div", { textContent: r.area_label, title: r.area }), el("div", { className: "sub mono", textContent: "Position " + (r.index ?? "?") })),
+      el("td", { className: "mono", textContent: r.code || "–", title: r.rule_help }),
+      el("td", {}, pill(r.cause === "invariant" ? "p-bad" : "p-warn", r.cause_label, gloss.causes[r.cause] || "")),
+      el("td", { className: "text", textContent: r.text || "(Text nicht in der Inhaltsdatei)", title: r.text }));
+    tr.dataset.nav = "1";
+    tr.onclick = () => { dropSel = key; renderDropped(); };
+    tr._key = key;
+    return tr;
+  });
+  const left = el("div", { className: "card" }, rows.length ? table([th("Zug", "turn"), th("Bereich · Position"),
+    el("th", { textContent: "Regel", title: "Code der verletzten Regel" }), el("th", { textContent: "Ursache", title: "Warum der Eintrag verworfen wurde" }),
+    el("th", { textContent: "Eintrag", title: "Text des Eintrags aus der Inhaltsdatei" })], body)
+    : el("div", { className: "empty", textContent: "Kein Eintrag passt zu den Filtern." }));
+  const sel = rows.find((r, i) => r.turn + "/" + r.area + "/" + r.index + "/" + i === dropSel);
+  v.replaceChildren(turnNote, chips, el("div", { className: "split" }, left,
+    sel ? dropDetail(sel) : el("div", { className: "card empty", textContent: "Eintrag wählen für Details." })));
+}
+function dropDetail(r) {
+  const dl = el("dl", {});
+  const add = (t, ...c) => dl.append(el("dt", { textContent: t }), el("dd", {}, ...c));
+  add("Regel", el("span", { className: "mono", textContent: r.code || "ohne Regelcode" }), " – " + r.rule_help);
+  add("Ursache", gloss.causes[r.cause] || r.cause_label);
+  if (r.dependency_area) add("hing an", `${gloss.area_labels[r.dependency_area] || r.dependency_area}, Position ${r.dependency_index ?? "?"}`);
+  const kinds = Object.entries(r.kinds || {});
+  if (kinds.length) add("Arten", kinds.map(([k, x]) => `${k}: ${x}`).join(" · "));
+  add("Zug", el("span", { className: "mono", textContent: short(r.input) + " · Versuch " + r.number + " von " + r.total }));
+  add("Text des Eintrags", el("div", { className: "quote", textContent: r.text || "(nicht in der Inhaltsdatei)" }));
+  if (r.content_id) add("content_id", el("span", { className: "mono", textContent: r.content_id }));
+  const links = el("div", {},
+    el("span", { className: "lnk", textContent: "Zum Zug springen", onclick: () => { term = ""; $("q").value = ""; go({ tab: "turns" }); } }),
+    el("span", { className: "lnk", textContent: "Extraktions-Antwort öffnen", onclick: () => go({ tab: "texts", textTurn: r.turn, stepLabel: "Extraktion", part: "answer" }) }));
+  return el("div", { className: "card panel" }, el("h3", { textContent: "Details" }), dl, links);
+}
+
+/* ---------------------------------------------------------- Modellaufrufe */
+function renderCalls() {
+  const v = $("v-calls");
+  const rows = calls.rows.filter(hasTerm);
+  if (!rows.length) { v.replaceChildren(el("div", { className: "card empty", textContent: "Keine Modellaufrufe." })); return; }
+  const max = Math.max(...rows.map((r) => r.duration_s || 0), 1);
+  const body = rows.map((r) => {
+    const cls = r.failed ? "bad" : r.slow ? "warn" : "";
+    const tone = r.status === "ok" ? "p-ok" : r.status === "running" ? "p-run" : r.status === "error" ? "p-bad" : "p-warn";
+    const tr = el("tr", { title: "Texte dieses Aufrufs öffnen" },
+      el("td", {}, el("div", { textContent: r.label }), el("div", { className: "sub mono", textContent: short(r.input) + " · " + r.number, title: r.turn })),
+      el("td", { className: "mono", textContent: r.model || "–" }),
+      el("td", { style: "min-width:200px" }, el("div", { textContent: fmtDur(r.duration_s) }),
+        el("div", { className: "bar " + cls, style: `width:${Math.max(2, 100 * (r.duration_s || 0) / max)}%` })),
+      el("td", { className: "num", title: gloss.columns.tokens,
+        textContent: r.prompt_tokens === null && r.answer_tokens === null ? "–" : `${num(r.prompt_tokens)} → ${num(r.answer_tokens)}` }),
+      el("td", { className: "num", title: gloss.columns.thinking_share,
+        textContent: r.thinking_share === null ? "–" : Math.round(100 * r.thinking_share) + " %" + (r.thinking_tokens ? ` (${num(r.thinking_tokens)})` : "") }),
+      el("td", {}, pill(tone, r.badge, r.failed ? "Der Aufruf ist fehlgeschlagen." : "")));
+    tr.dataset.nav = "1";
+    tr.onclick = () => go({ tab: "texts", textTurn: r.turn, stepLabel: r.call_id, part: "answer" });
+    return tr;
+  });
+  v.replaceChildren(el("p", { className: "note", textContent: "Nach Dauer absteigend. Ein Klick öffnet die Texte des Aufrufs." }),
+    el("div", { className: "card" }, table([th("Schritt · Zug", "turn"), el("th", { textContent: "Modell", title: "Modellname aus dem Log" }),
+      el("th", { textContent: "Dauer", title: "Dauer des Aufrufs; grün, gelb ab 60 s, rot bei Fehler" }),
+      th("Tokens", "tokens", "num"), th("Denken", "thinking_share", "num"),
+      el("th", { textContent: "Ergebnis", title: "Ergebnis des Aufrufs laut story-game.log" })], body)));
+}
+
+/* ------------------------------------------------------------------ Texte */
+function cellsInOrder() {
+  const out = [];
+  grid.steps.forEach((s, si) => PARTS.forEach(([p]) => { if (s.parts[p]) out.push([si, p]); }));
+  return out;
+}
+function currentStepIndex() {
+  if (textSel.step === null) return -1;
+  const byId = grid.steps.findIndex((s) => s.id === textSel.step);
+  return byId >= 0 ? byId : grid.steps.findIndex((s) => s.label === textSel.step);
+}
+function renderTexts() {
+  const v = $("v-texts");
+  const options = turns.rows.filter((r) => r.kind !== "none" && r.calls);
+  if (!options.length) { v.replaceChildren(el("div", { className: "card empty", textContent: "Keine Modellaufrufe mit Texten." })); return; }
+  const picker = el("select", { title: "Zug (Versuch) wählen" });
+  for (const r of options.slice().reverse()) {
+    picker.append(el("option", { value: r.turn, selected: r.turn === textSel.turn,
+      textContent: `${short(r.input)} · Versuch ${r.number} von ${r.total} – ${r.label || r.status}` }));
+  }
+  picker.onchange = () => { textSel.turn = picker.value; textSel.step = textSel.part = null; load(); };
+  const si = currentStepIndex();
+  const body = grid.steps.map((s, i) => el("tr", {},
+    el("td", {}, el("div", { textContent: s.label }), el("div", { className: "sub", textContent: s.time + " · " + s.badge })),
+    ...PARTS.map(([p, name]) => {
+      const part = s.parts[p];
+      const td = el("td", { className: "cell" });
+      if (!part) { td.append(el("span", { className: "missing", textContent: "–", title: name + ": nicht vorhanden" })); return td; }
+      const b = el("button", { className: i === si && textSel.part === p ? "sel" : "", textContent: num(part.size), title: gloss.parts[p] + " (" + num(part.size) + " Zeichen) – öffnen" });
+      b.onclick = () => { textSel.step = s.id; textSel.part = p; renderTexts(); };
+      td.append(b);
+      return td;
+    })));
+  const gridCard = el("div", { className: "card" }, el("div", { className: "toolbar" }, el("b", { textContent: "Zug" }), picker,
+    el("span", { className: "kb", textContent: "Größe in Zeichen · gestrichelt = nicht vorhanden" })),
+    grid.steps.length ? el("div", { className: "grid" }, table([el("th", { textContent: "Schritt", title: "Modellaufruf dieses Zugs" }),
+      ...PARTS.map(([p, name], i) => el("th", { className: "num", textContent: (i + 1) + " " + name, title: gloss.parts[p] }))], body))
+      : el("div", { className: "empty", textContent: "Dieser Versuch hat keine Modellaufrufe." }));
+  v.replaceChildren(gridCard, reader(si));
+}
+function reader(si) {
+  const step = grid.steps[si];
+  if (!step || !textSel.part || !step.parts[textSel.part]) return el("div", { className: "card empty", textContent: "Eine Zelle im Raster wählen, um den Text zu lesen." });
+  const part = step.parts[textSel.part];
+  const order = cellsInOrder();
+  const at = order.findIndex(([i, p]) => i === si && p === textSel.part);
+  const move = (d) => { const n = order[at + d]; if (!n) return; textSel.step = grid.steps[n[0]].id; textSel.part = n[1]; renderTexts(); };
+  const partName = PARTS.find(([p]) => p === textSel.part)[1];
+  const prev = el("button", { textContent: "← zurück", disabled: at <= 0, title: "Vorheriger Abschnitt in Rasterreihenfolge" });
+  const next = el("button", { textContent: "weiter →", disabled: at >= order.length - 1, title: "Nächster Abschnitt in Rasterreihenfolge" });
+  prev.onclick = () => move(-1); next.onclick = () => move(1);
+  const copy = el("button", { textContent: "Kopieren" });
+  copy.onclick = async () => { await navigator.clipboard.writeText(part.text); copy.textContent = "Kopiert ✓"; setTimeout(() => (copy.textContent = "Kopieren"), 1200); };
+  const [input, number] = splitTurn(grid.turn);
+  const list = el("ul", {}, ...PARTS.map(([p, name], i) => {
+    const sec = step.parts[p];
+    const li = el("li", { className: (p === textSel.part ? "on " : "") + (sec ? "" : "gone"), title: gloss.parts[p] },
+      el("span", { textContent: (i + 1) + " " + name }), el("span", { className: "sz", textContent: sec ? num(sec.size) : "–" }));
+    if (sec) li.onclick = () => { textSel.part = p; renderTexts(); };
+    return li;
+  }));
+  const ids = step.content_ids.length ? el("span", { className: "mono kb", textContent: "content_id " + step.content_ids.join(", ") }) : "";
+  return el("div", { className: "card" },
+    el("div", { className: "crumb" }, el("b", { className: "mono", textContent: short(input) + " · " + number }), "›", el("b", { textContent: step.label }), "›", el("b", { textContent: partName }),
+      ids, el("span", { className: "sp" }, prev, next, copy)),
+    el("div", { className: "reader" }, list, el("pre", { className: "text", textContent: part.text })));
+}
+
+/* ----------------------------------------------------------- Chronologisch */
 function fillSelect(select, values, label) {
   const current = select.value;
   select.replaceChildren(el("option", { value: "", textContent: label }));
   for (const v of values) select.append(el("option", { value: v, textContent: v }));
   if (values.includes(current)) select.value = current;
 }
-
-const short = (id) => (id.length > 9 ? id.slice(0, 8) + "…" : id);
-const fmtDur = (s) => s === null || s === undefined ? "" : s < 10 ? s.toFixed(1) + " s"
-  : s < 120 ? Math.round(s) + " s" : Math.floor(s / 60) + " min " + String(Math.round(s % 60)).padStart(2, "0") + " s";
-const ICON = { failed: "❌", done: "✅", running: "⏳", interrupted: "⚪", unknown: "" };
-
-function allItems() {
-  return groups.flatMap((g) => g.attempts.flatMap((a) => a.items));
-}
-
-async function load() {
-  const data = await api("/api/overview?q=" + encodeURIComponent($("q").value)
-    + ($("failed").checked ? "&failed=1" : ""));
-  groups = data.groups;
-  notes = data.files;
-  const items = allItems();
-  fillSelect($("kind"), [...new Set(items.map((i) => i.label))].sort(), "alle Arten");
-  fillSelect($("run"), [...new Set(groups.flatMap((g) => g.attempts.map((a) => a.run_id)).filter(Boolean))], "alle Läufe");
-  fillSelect($("input"), groups.filter((g) => g.kind === "input").map((g) => g.key), "alle Eingaben");
-  renderList();
-}
-
-function applyFilters() { renderList(); }
-
+const allItems = () => groups.flatMap((g) => g.attempts.flatMap((a) => a.items));
 function visibleGroups() {
   const kind = $("kind").value, run = $("run").value, input = $("input").value;
   const out = [];
@@ -173,78 +504,66 @@ function visibleGroups() {
   }
   return out;
 }
-
-function itemKey(i) { return i.type === "call" ? "c" + i.call_id : "s" + i.index; }
-
+const itemKey = (i) => (i.type === "call" ? "c" + i.call_id : "s" + i.index);
 function rowFor(i) {
   const row = el("div", { className: "row" + (itemKey(i) === selected ? " sel" : "") + (i.failed ? " failed" : "") });
   row.dataset.key = itemKey(i);
   const name = el("span", { className: "e", title: i.tech || "" }, i.label);
   if (i.tech && !(i.type === "call" && i.label_known)) name.append(el("small", { textContent: i.tech }));
-  row.append(el("span", { className: "t", textContent: i.time }), name);
+  row.append(el("span", { className: "t", textContent: i.time }),
+    el("span", { className: "stepbadge", textContent: i.type === "call" ? "Aufruf" : "Schritt", title: i.type === "call" ? "Ein Modellaufruf (Anfrage und Antwort)" : "Ein Eintrag der Inhaltsdatei" }), name);
   if (i.type === "call") {
-    if (i.tokens) row.append(el("span", { className: "tok", textContent: i.tokens }));
+    if (i.tokens) row.append(el("span", { className: "tok", textContent: i.tokens, title: "Prompt-Tokens → Antwort-Tokens (davon Denken)" }));
     if (i.duration_s !== null) row.append(el("span", { className: "d" + (i.slow ? " slow" : ""), textContent: fmtDur(i.duration_s) }));
-    row.append(el("span", { className: "badge " + i.status, textContent: i.badge }));
+    const cls = { ok: "p-ok", error: "p-bad", running: "p-run", noresponse: "p-warn" }[i.status] || "p-idle";
+    row.append(pill(cls, i.badge));
   }
   row.onclick = () => select(i);
   return row;
 }
-
 function droppedEl(rows) {
-  const box = el("details", { className: "dropped" },
-    el("summary", { textContent: `Verworfen (${rows.length})` }));
+  const box = el("details", { className: "dropped" }, el("summary", { textContent: `Verworfen (${rows.length})` }));
   box.open = true;
   for (const r of rows) {
     const where = r.area + (r.index === null || r.index === undefined ? "" : " " + r.index);
-    const line = el("div", { className: "drop" },
-      el("b", { textContent: r.code || "–" }), " · " + where + " · " + r.reason
-        + (r.dependency ? " (zu " + r.dependency + ")" : ""));
+    const line = el("div", { className: "drop" }, el("b", { textContent: r.code || "–", title: gloss.rules[r.code] || "" }),
+      " · " + where + " · " + r.reason + (r.dependency ? " (zu " + r.dependency + ")" : ""));
     if (r.text) line.append(el("div", { className: "drop-text", textContent: r.text }));
     box.append(line);
   }
   return box;
 }
-
 function attemptEl(g, a, last) {
   const key = g.key + ":" + a.number;
   const open = openState.has(key) ? openState.get(key) : last;
   const head = el("div", { className: "head" },
     el("span", { textContent: g.kind === "input" ? `Versuch ${a.number} von ${a.total}` : "Ablauf" }),
-    el("span", { className: "st-" + a.status, textContent: (ICON[a.status] ? ICON[a.status] + " " : "") + (a.label || "") }),
-    el("span", { className: "tech", textContent: a.duration_s ? fmtDur(a.duration_s) : "" }));
+    statusPill(a), el("span", { className: "tech", textContent: a.duration_s ? fmtDur(a.duration_s) : "" }));
   if (a.pause_s) head.append(el("span", { className: "pause", textContent: "nach " + fmtDur(a.pause_s) + " Pause" }));
   const summary = el("summary", {}, head);
   for (const h of a.hints) summary.append(el("div", { className: "hints", textContent: "⚠ " + h }));
   const d = el("details", { className: "attempt" }, summary);
-  d.open = open;
-  d.ontoggle = () => openState.set(key, d.open);
+  d.open = open; d.ontoggle = () => openState.set(key, d.open);
   if (a.dropped && a.dropped.length) d.append(droppedEl(a.dropped));
   for (const i of a.items) d.append(rowFor(i));
   return d;
 }
-
-function renderList() {
-  const list = $("list");
-  const top = list.scrollTop;
+function renderChrono() {
+  const items = allItems();
+  fillSelect($("kind"), [...new Set(items.map((i) => i.label))].sort(), "alle Arten");
+  fillSelect($("run"), [...new Set(groups.flatMap((g) => g.attempts.map((a) => a.run_id)).filter(Boolean))], "alle Läufe");
+  fillSelect($("input"), groups.filter((g) => g.kind === "input").map((g) => g.key), "alle Eingaben");
+  const list = $("list"), top = list.scrollTop;
   list.replaceChildren();
   const shown = visibleGroups();
-  const calls = shown.flatMap((g) => g.attempts.flatMap((a) => a.items)).filter((i) => i.type === "call");
-  const attempts = shown.reduce((n, g) => n + g.attempts.length, 0);
-  $("count").textContent = `${attempts} Versuche · ${calls.length} Modellaufrufe`
-    + (notes.log === false ? " · ohne story-game.log" : "")
-    + (notes.analysis === false ? " · ohne Analysedatei" : "");
   if (!shown.length) { list.append(el("div", { className: "empty", textContent: "Keine Einträge." })); return; }
   for (const g of shown) {
-    list.append(el("div", { className: "group",
-      textContent: g.kind === "input" ? "Eingabe " + short(g.key)
-        : g.kind === "request" ? "Anfrage " + short(g.key) : "(ohne Eingabe)",
-      title: g.key }));
+    list.append(el("div", { className: "group", title: g.key,
+      textContent: g.kind === "input" ? "Eingabe " + short(g.key) : g.kind === "request" ? "Anfrage " + short(g.key) : "(ohne Eingabe)" }));
     g.attempts.forEach((a, n) => list.append(attemptEl(g, a, n === g.attempts.length - 1)));
   }
   list.scrollTop = top;
 }
-
 function highlight(text) {
   const frag = document.createDocumentFragment();
   if (!term) { frag.append(text); return frag; }
@@ -257,51 +576,40 @@ function highlight(text) {
   frag.append(text.slice(pos));
   return frag;
 }
-
 function section(s, open) {
-  const isSchema = s.title.startsWith("Schema: ");
   const body = s.body || "";
-  const pre = el("pre");
-  pre.append(highlight(body));
-  const d = el("details", {}, el("summary", { className: s.title.split(" ")[0].toLowerCase() },
-    s.title, el("span", { className: "n", textContent: body.length + " Zeichen, " +
-      (body ? body.split("\n").length : 0) + " Zeilen" })));
-  d.open = open && !isSchema;
+  const pre = el("pre"); pre.append(highlight(body));
+  const d = el("details", { className: "sec" }, el("summary", { className: s.title.split(" ")[0].toLowerCase() }, s.title,
+    el("span", { className: "n", textContent: body.length + " Zeichen, " + (body ? body.split("\n").length : 0) + " Zeilen" })));
+  d.open = open && !s.title.startsWith("Schema: ");
   const copy = el("button", { textContent: "Kopieren" });
-  copy.onclick = async () => { await navigator.clipboard.writeText(body); copy.textContent = "Kopiert ✓";
-    setTimeout(() => (copy.textContent = "Kopieren"), 1200); };
+  copy.onclick = async () => { await navigator.clipboard.writeText(body); copy.textContent = "Kopiert ✓"; setTimeout(() => (copy.textContent = "Kopieren"), 1200); };
   d.append(el("div", { className: "tools" }, copy), pre);
   return d;
 }
-
 function pills(entry, into) {
   for (const k of IDS) if (entry[k]) {
-    const p = el("span", { className: "pill link", textContent: k + " = " + entry[k],
-      title: "Auf diese ID filtern" });
+    const p = el("span", { className: "ipill", textContent: k + " = " + entry[k], title: "Auf diese ID filtern" });
     p.onclick = () => { $("q").value = entry[k]; term = entry[k].toLowerCase(); load(); };
     into.append(p);
   }
 }
-
 function entryBlock(d, title, e) {
-  d.append(el("h3", { textContent: title + " · " + e.event + " · " + e.timestamp }));
+  d.append(el("h3", { className: "s", textContent: title + " · " + e.event + " · " + e.timestamp }));
   e.sections.forEach((s) => d.append(section(s, true)));
   d.append(section({ title: "Rohdaten (JSON)", body: JSON.stringify(e.raw, null, 2) }, false));
 }
-
 async function select(item) {
   selected = itemKey(item);
   for (const r of $("list").querySelectorAll(".row")) r.classList.toggle("sel", r.dataset.key === selected);
   const d = $("detail");
   if (item.type === "step") {
     const e = await api("/api/entry/" + item.index);
-    d.replaceChildren(el("h2", { textContent: item.label }),
-      el("div", { className: "meta", textContent: e.event + "  ·  " + e.timestamp + "  ·  " + e.level }));
+    d.replaceChildren(el("h2", { textContent: item.label }), el("div", { className: "meta", textContent: e.event + "  ·  " + e.timestamp + "  ·  " + e.level }));
     const p = el("div", { className: "meta" }); pills(e, p); d.append(p);
     e.sections.forEach((s) => d.append(section(s, true)));
     d.append(section({ title: "Rohdaten (JSON)", body: JSON.stringify(e.raw, null, 2) }, false));
-    d.scrollTop = 0;
-    return;
+    d.scrollTop = 0; return;
   }
   const request = await api("/api/entry/" + item.request_index);
   const response = item.response_index === null ? null : await api("/api/entry/" + item.response_index);
@@ -310,32 +618,35 @@ async function select(item) {
   const p = el("div", { className: "meta" }); pills(request, p); d.append(p);
   if (item.info.length) d.append(el("div", { className: "callbox" }, ...item.info.map((t) => el("div", { textContent: t }))));
   entryBlock(d, "Anfrage", request);
-  if (response) entryBlock(d, "Antwort", response);
-  else d.append(el("h3", { textContent: "Antwort · " + item.badge }));
+  if (response) entryBlock(d, "Antwort", response); else d.append(el("h3", { className: "s", textContent: "Antwort · " + item.badge }));
   d.scrollTop = 0;
 }
 
+/* ------------------------------------------------------------------ events */
 function step(delta) {
-  const rows = [...$("list").querySelectorAll(".row")].filter((r) => r.offsetParent !== null);
+  const scope = tab === "chrono" ? "#list .row" : "#v-" + tab + " tr[data-nav]";
+  const rows = [...document.querySelectorAll(scope)].filter((r) => r.offsetParent !== null);
   if (!rows.length) return;
-  const at = rows.findIndex((r) => r.dataset.key === selected);
+  const at = rows.findIndex((r) => r.classList.contains("sel"));
   const next = rows[Math.min(Math.max(at + delta, 0), rows.length - 1)];
   next.click();
-  next.scrollIntoView({ block: "nearest" });
+  const again = tab === "chrono" ? next : document.querySelector("#v-" + tab + " tr.sel") || next;
+  again.scrollIntoView({ block: "nearest" });
 }
-
 $("q").addEventListener("keydown", (ev) => { if (ev.key === "Enter") { term = $("q").value.trim().toLowerCase(); load(); } });
-for (const id of ["kind", "run", "input"]) $(id).onchange = applyFilters;
+$("q").addEventListener("input", () => { if (!$("q").value && term) { term = ""; load(); } });
+for (const id of ["kind", "run", "input"]) $(id).onchange = renderChrono;
 $("failed").onchange = () => load();
 $("reload").onclick = () => load();
+$("auto").onchange = () => $("liveLabel").classList.toggle("on", $("auto").checked);
 document.addEventListener("keydown", (ev) => {
-  if (ev.target.matches("input, select")) return;
+  if (ev.target.matches("input, select, textarea")) return;
   if (ev.key === "j" || ev.key === "ArrowDown") { ev.preventDefault(); step(1); }
   else if (ev.key === "k" || ev.key === "ArrowUp") { ev.preventDefault(); step(-1); }
   else if (ev.key === "/") { ev.preventDefault(); $("q").focus(); }
 });
-setInterval(() => { if ($("auto").checked) load(); }, 3000);
-load();
+setInterval(() => { if ($("auto").checked) load().catch(() => {}); }, 3000);
+api("/api/glossary").then((g) => { gloss = g; }).catch(() => {}).finally(() => { show(); load(); });
 </script>
 </body>
 </html>

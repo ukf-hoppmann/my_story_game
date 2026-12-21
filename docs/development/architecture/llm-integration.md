@@ -182,8 +182,9 @@ contract remains binding together with this scope.
   including one that narratively matches a caller-provided seed. Every
   extracted character MUST be assigned the neutral actor role by the
   Application at this stage; no character is created, altered, or excluded by
-  the Application on the model's behalf here. Promoting a character to the
-  player role is exclusively a §6b confirmation decision.
+  the Application on the model's behalf here, except by the seed
+  reconciliation of §6a-2. Promoting a character to the player role is
+  exclusively a §6b confirmation decision.
 - The adapter MUST perform provider JSON mapping and strict structural schema
   validation. Approval is a separate step after the extraction call: the
   Application MUST resolve local references, create stable IDs, and approve the
@@ -196,6 +197,31 @@ contract remains binding together with this scope.
 - Initial extraction MUST NOT retry automatically or persist any result. The
   initial orchestration MAY return StoryState and WorldState only after both
   task-specific operations have succeeded.
+
+## 6a-2. Seed reconciliation
+
+- With player control and exactly one caller-provided controllable-character
+  seed, the Application MUST reconcile that seed with the approved initial
+  WorldState after §6a approval and before the proposal is cached (§6b), so the
+  caller's character always exists in the proposal under the caller's name. In
+  first- and second-person narration the model usually names the narrator only
+  by pronoun and never by the caller's name.
+- Reconciliation MUST be deterministic and MUST NOT call a model. It is its own
+  operation and the workflow decides by policy when it runs (root rule 4).
+  Director control and a missing seed are left untouched.
+- The seed is matched in this order: (1) a character whose label or alias equals
+  the seed name (case-insensitive) is kept and takes the seed description when
+  that is not blank; (2) in first- and second-person narration, a character
+  labelled with a narrator pronoun (`Ich`, `Du`, `I`, `You`, `Me`) is merged: it
+  takes the seed name, the seed description when not blank, and its former
+  label as an alias, and keeps its links and facts; (3) otherwise the seed
+  becomes a new character. The caller removes a resulting duplicate at
+  confirmation.
+- A reconciled or created character MUST carry the neutral actor role. It
+  becomes the player only through the §6b confirmation. The result MUST satisfy
+  all Domain invariants; a violation returns a typed failure.
+- Reconciliation MUST NOT run while world tracking is disabled (§6c): that
+  world is already built solely from the seeds.
 
 ## 6b. Run-proposal confirmation
 
@@ -287,6 +313,11 @@ scope remains binding unchanged.
   dropped new entity, a move as a pair, contradicting items, an invalid scene
   keeping the previous scene, an entirely invalid proposal yielding an empty
   change set, and that dropped items are logged without model text.
+- Seed-reconciliation tests MUST cover the three match cases (name or alias
+  match, narrator-pronoun merge keeping links and facts, new character), the
+  narrator merge only in first and second person, no change for director
+  control or without a seed, the neutral actor role, and that the workflow runs
+  it after approval and not while world tracking is disabled.
 - Run-proposal-confirmation tests MUST cover role assignment per confirmed
   character, cascading removal of dependent links and facts, the "exactly one
   confirmed player-character" invariant for player control, rejection of an

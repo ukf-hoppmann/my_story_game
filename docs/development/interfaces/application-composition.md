@@ -63,6 +63,7 @@ Composition Root (api/app.py: create_app / lifespan)
             ├── Leaf: ExtractInitialWorldState       (world_extraction; world tracking on)
             ├── Leaf: ApproveInitialWorld            (approve_world; world tracking on, after extraction)
             │   └── Leaf: ApproveWorldChanges        (shared with ApproveStoryTurnChanges)
+            ├── Leaf: ReconcileSeedCharacter         (reconcile_seed; world tracking on, after approval)
             └── Leaf: BuildSeedWorldState            (seed_world; world tracking off)
 ```
 
@@ -76,6 +77,7 @@ ProposeGameRun.apply(...)
 │   ├── delegates to GenerateInitialStoryState.apply(...)
 │   ├── delegates to ExtractInitialWorldState.apply(...)     if WorldTrackingPolicy.extraction_enabled()
 │   │   then to ApproveInitialWorld.apply(...)
+│   │   then to ReconcileSeedCharacter.apply(...)
 │   └── or BuildSeedWorldState.apply(...)                    otherwise
 └── saves the owner-bound proposal transiently (InitialProposalStore.save)
 ```

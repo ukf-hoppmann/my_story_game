@@ -95,7 +95,14 @@ Widersprüche im selben Vorschlag verwerfen beide Einträge, alles Übrige wird
 übernommen (TASK-091). Der Spielstart nutzt dieselbe Freigabe als eigenen
 Schritt (`ApproveInitialWorld`) nach der Extraktion: Auch dort fallen nur die
 unbrauchbaren Einträge weg, zum Beispiel zwei Besitzer desselben Gegenstands;
-eine Mindestmenge gibt es nicht. Neue Figuren, die die Freigabe eines Zugs anlegt, bekommen wie beim
+eine Mindestmenge gibt es nicht. Danach gleicht `ReconcileSeedCharacter` die im
+Wizard angelegte Figur (Player Mode) mit der Welt ab: Gibt es schon eine Figur
+mit diesem Namen oder Alias, bleibt sie und übernimmt die Beschreibung. In
+Ich- und Du-Perspektive wird sonst die vom Modell erzeugte Erzählerfigur
+(„Ich“, „Du“) zusammengeführt: Sie trägt dann den Namen der angelegten Figur,
+das alte Label wird Alias, Beziehungen und Fakten bleiben. Sonst wird die Figur
+neu angelegt; ein Duplikat entfernt man bei der Bestätigung. Auch diese Figur
+bleibt neutral, bis sie bei der Bestätigung zur Spielerfigur wird. Neue Figuren, die die Freigabe eines Zugs anlegt, bekommen wie beim
 Spielstart die neutrale Akteursrolle (damit sie Gegenstände besitzen können);
 Orte, Gegenstände, Kreaturen und Fraktionen bleiben ohne Rolle. Bestehende
 Spielstände werden nicht migriert: Figuren aus früheren Zügen behalten ihre

@@ -11,6 +11,16 @@ from .initialization_errors import (
 )
 from .initialization_models import ControllableCharacterSeed
 
+def seed_reconciliation_applies(
+    configuration: GameConfiguration,
+    controllable_characters: tuple[ControllableCharacterSeed, ...],
+) -> bool:
+    """Whether the caller's seed is reconciled with the world (llm-integration §6a-2)."""
+    return (
+        configuration.prompt_profile.control_mode == "player"
+        and len(controllable_characters) == 1
+    )
+
 
 def validate_initialization_choices(
     configuration: GameConfiguration,

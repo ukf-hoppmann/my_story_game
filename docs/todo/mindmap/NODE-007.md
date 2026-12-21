@@ -6,6 +6,7 @@ Deleted:
 Items:
 - my_story_game:STORY-019
 - my_story_game:STORY-020
+- my_story_game:STORY-021
 - my_story_game:TASK-074
 - my_story_game:TASK-075
 - my_story_game:TASK-076
@@ -13,7 +14,6 @@ Items:
 - my_story_game:TASK-078
 - my_story_game:TASK-081
 - my_story_game:TASK-082
-- my_story_game:NEW-log-viewer-ausbau
 - my_story_game:TASK-083
 - my_story_game:TASK-084
 - my_story_game:TASK-087

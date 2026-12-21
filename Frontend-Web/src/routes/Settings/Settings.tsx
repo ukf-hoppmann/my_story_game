@@ -22,6 +22,7 @@ import { GameSettings } from "./GameSettings";
 import { ImageSettings } from "./ImageSettings";
 import { ModelSettings } from "./ModelSettings";
 import { NewOptionForm } from "./NewOptionForm";
+import { PromptSetSwitch } from "./PromptSetSwitch";
 import "./Settings.css";
 
 
@@ -439,6 +440,7 @@ function PromptTab({ kind }: { kind: AdminPromptKind }) {
 
   return (
     <section className="settings-section">
+      <PromptSetSwitch />
       <div className="settings-section-head">
         <h2>{t(`settings.kind.${kind}`)}</h2>
         {kind === "option" ? (

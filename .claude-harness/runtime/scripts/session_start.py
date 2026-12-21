@@ -23,7 +23,7 @@ from harness_config import (
     project_root,
 )
 from projects import Project, ProjectSet, load_projects
-from semver import status as semver_status
+from semver import component_statuses
 from worktree import base_ref_setting, is_git_repo
 
 MAX_REPORTED = 5
@@ -288,16 +288,19 @@ def _project_problems(projects: ProjectSet, project: Project) -> list[str]:
 
 
 def _semver_summary(projects: ProjectSet, project: Project, show: Show) -> str:
-    result = semver_status(projects, project)
-    if result.version_text is None:
-        state = "missing"
-    elif result.version is None:
-        state = "invalid"
-    elif result.last_release is None:
-        state = f"{result.version_text}; no release yet"
-    else:
-        state = f"{result.version_text}; {len(result.unreleased or [])} unreleased commit(s) since {result.last_release}"
-    return f"{show(result.version_file)} ({state})"
+    results = component_statuses(projects, project)
+    states = []
+    for result in results:
+        if result.version_text is None:
+            state = "missing"
+        elif result.version is None:
+            state = "invalid"
+        elif result.last_release is None:
+            state = f"{result.version_text}; no release yet"
+        else:
+            state = f"{result.version_text}; {len(result.unreleased or [])} unreleased commit(s) since {result.last_release}"
+        states.append(f"{result.component} {state}" if result.component else state)
+    return f"{show(results[0].version_file)} ({', '.join(states)})"
 
 
 def _shown_in(project: Project) -> Show:

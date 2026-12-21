@@ -25,6 +25,15 @@
   color: var(--text);
 }
 
+.settings-promptset {
+  margin-bottom: 22px;
+}
+
+.settings-promptset-field {
+  max-width: 320px;
+  margin-bottom: 8px;
+}
+
 .settings-group {
   margin-top: 26px;
 }

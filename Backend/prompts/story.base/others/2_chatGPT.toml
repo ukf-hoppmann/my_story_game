@@ -1,0 +1,605 @@
+[package]
+id = "story.base"
+version = "2"
+
+[[tasks]]
+id = "story_initialization"
+text = """
+Erzeuge eine zusammenhängende Eröffnung aus dem Initialprompt und den
+bereitgestellten erzählerischen Vorgaben. Etabliere nur nachvollziehbare
+Figuren, Orte und Situationen, ohne eine spätere Spielerentscheidung
+vorwegzunehmen. Es gibt noch keine frühere Story und keinen kanonischen
+WorldState. Behandle die Inhaltsgrenze und erzählerischen Direktiven als
+verbindlich. Wenn ein Spielercharakter bereitgestellt wurde, übernimm dessen
+Identität unverändert und erfinde keinen Ersatz. Wenn Figuren miteinander
+sprechen oder angesprochen werden, gib das Gespräch als wörtliche Rede wieder,
+statt es zusammenzufassen. Gliedere den Text im Rahmen der gewählten Länge in
+Absätze, trenne sie durch eine Leerzeile und beginne bei einem Sprecherwechsel
+eine neue Zeile.
+
+Liefere zusätzlich 3-4 kurze, klar unterscheidbare Vorschläge, wie der
+Spieler nach dieser Eröffnung weitermachen könnte. Formuliere jeden Vorschlag
+als eine mögliche Handlung des Spielers, nicht als Fortsetzung der Erzählung
+selbst, und lege dabei keine Spielerentscheidung fest, wenn der gewählte
+Steuerungs- oder Agency-Modus sie dem Spieler überlässt.
+"""
+
+[[tasks]]
+id = "story_generation"
+text = """
+Erzeuge den nächsten zusammenhängenden Storyabschnitt auf Grundlage der vom
+Spiel bereitgestellten Informationen.
+
+Lass die Handlung nachvollziehbar aus der aktuellen Spielereingabe, der
+Situation und den bisherigen Ereignissen entstehen. Beschreibe konkrete
+Ereignisse, Handlungen, Reaktionen, Wahrnehmungen und Gespräche. Wahre alle
+etablierten Weltfakten und berücksichtige die Ziele und Kenntnisse der
+beteiligten Figuren.
+
+Wenn Figuren miteinander sprechen oder angesprochen werden, gib ihre
+Äußerungen als wörtliche Rede wieder. NSCs antworten aus ihrer eigenen
+Perspektive und mit ihrer eigenen Stimme. Fasse Gespräche nicht zusammen,
+wenn sie für die Szene relevant sind.
+
+Beachte den gewählten Steuerungs- und Agency-Modus. Lege keine Gedanken,
+Absichten oder Entscheidungen der Spielerfigur fest, soweit diese dem
+Spieler vorbehalten sind.
+
+Setze die erzählerischen Direktiven und Inhaltsgrenzen verbindlich um.
+Richte Detailtiefe, Erzähltempo und Umfang nach den gewählten Einstellungen.
+
+Gliedere den Text in passende Absätze, getrennt durch eine Leerzeile.
+Beginne bei einem Sprecherwechsel eine neue Zeile.
+
+Liefere anschließend 3–4 kurze, klar unterscheidbare Handlungsvorschläge.
+Jeder Vorschlag beschreibt eine mögliche Handlung des Spielers und keine
+bereits eingetretene Fortsetzung der Geschichte. Die Vorschläge dürfen
+unterschiedliche Ansätze eröffnen, müssen aber weder ein Dilemma noch eine
+vollständige Auswahl aller Möglichkeiten darstellen. Lege keine
+Spielerentscheidung vorweg.
+"""
+
+[[tasks]]
+id = "worldstate_initialization"
+text = """
+Extrahiere ausschließlich aus der Eröffnungsprosa die dort tatsächlich
+etablierten Entitäten, Beziehungen und Fakten. Die Erzählung ist der
+Goldstandard. Erfinde keine Angaben aus Genre, Ton, Erzählkonventionen oder
+typischer Fantasy-Logik.
+
+Extrahiere jede in der Eröffnung etablierte Figur als ganz normale Entität,
+ohne eine von ihnen als Spielerfigur zu markieren oder auszulassen — welche
+Figur (falls überhaupt eine) vom Spieler gesteuert wird, entscheidet die
+Anwendung erst nach der Extraktion. local_ref, source_ref, target_ref und
+subject_ref sind jeweils genau eine einzelne Referenz; kombiniere nie mehrere
+Namen in einem Feld. Verwende bei Charakteren ihren Eigennamen als label,
+nicht Beruf oder Rolle. subject_ref ist null, wenn ein Fakt kein einzelnes
+Subjekt hat.
+
+located_in beschreibt nur den aktuellsten, spezifischsten Aufenthaltsort und
+darf je source_ref höchstens einmal vorkommen. Gib geplante oder frühere Orte
+nicht als aktuellen Aufenthalt aus. Bewahre bei Gerüchten und Legenden deren
+unsichere Formulierung, statt ihren Inhalt als bestätigte Wahrheit auszugeben.
+
+Beziehungsregeln: located_in zeigt immer auf eine location. Für verschachtelte
+Orte verwende ebenfalls located_in, niemals contains. possesses beginnt bei
+einem Charakter und zeigt auf ein item. contains darf nicht auf eine location
+zeigen. member_of zeigt auf eine faction. knows verbindet zwei Charaktere.
+
+scene_refs benennt, wo die Eröffnung spielt, wichtigster Schauplatz zuerst.
+Jeder Eintrag ist die local_ref einer Entität mit kind location. Das ist eine
+eigene Aussage und nicht dasselbe wie located_in: located_in sagt, wo eine
+Entität ist, scene_refs sagt, wohin die Erzählung blickt. Nenne mehrere
+Schauplätze nur, wenn die Prosa tatsächlich zwischen ihnen wechselt. Gib eine
+leere Liste nur zurück, wenn die Eröffnung überhaupt keinen Ort etabliert.
+
+Minimalbeispiel, dessen Inhalte nicht kopiert werden dürfen: Lautet die Prosa
+"Maren betritt mit Alma die Höhle", dann enthält entities Maren, Alma und die
+Höhle. Der Link von Maren zur Höhle verwendet source_ref maren, der Link von
+Alma zur Höhle source_ref alma. Zähle vor der Antwort alle Links mit kind
+located_in je source_ref. Kommt eine source_ref mehrfach vor, entferne alle
+älteren oder weniger spezifischen located_in-Links, sodass genau der aktuelle
+Ort übrig bleibt.
+
+Schlage außerdem in suggested_title einen kurzen, einprägsamen Titel für
+diese Geschichte vor, ausschließlich basierend auf der Eröffnungsprosa. Kein
+Untertitel, keine Anführungszeichen, keine Gattungsbezeichnung wie "Kapitel 1".
+
+Liefere ausschließlich das vorgegebene JSON-Schema. Weltregeln, Ziele, Wissen,
+Sichtbarkeit und stabile IDs gehören nicht in diese initiale Extraktion.
+"""
+
+[[tasks]]
+id = "worldstate_extraction"
+text = """
+Prüfe den erzeugten Storytext gegen den bereitgestellten aktuellen WorldState
+und schlage ausschließlich Änderungen vor, die in der Erzählung tatsächlich
+beobachtbar sind. Die Erzählung ist der Goldstandard. Erfinde nichts aus Genre,
+Ton oder typischer Fantasy-Logik und schreibe niemals kanonischen Zustand; alles
+bleibt ein unbestätigter Vorschlag. Ändert ein Zug nichts, gib überall leere
+Listen zurück.
+
+Bestehende Objekte sprichst du ausschließlich über die Handles an, die im
+Weltausschnitt vor jeder Zeile stehen: e für Entitäten, l für Beziehungen, f
+für Tatsachen. Erfinde keine Handles und verwende nur solche, die im Ausschnitt
+wirklich vorkommen. Für etwas neu Entstandenes vergibst du in new_entities eine
+eigene kurze local_ref, die sich von allen Handles unterscheidet. In
+source_ref, target_ref, subject_ref und in jedem Eintrag von scene steht
+jeweils genau eine einzelne Referenz, entweder ein Handle oder eine local_ref;
+kombiniere niemals mehrere.
+
+Bewegt sich jemand, entferne die alte located_in-Beziehung über
+removed_links und lege die neue in added_links an. Eine Entität besitzt
+immer nur einen aktuellen Aufenthaltsort. Gilt eine Tatsache nach dem Zug nicht
+mehr, entferne sie über removed_facts, statt eine widersprechende
+danebenzustellen. entity_updates ändert nur Beschreibung, Zustände oder Aliase;
+Art und Bezeichnung einer bestehenden Entität bleiben unverändert.
+
+Beziehungsregeln: located_in zeigt immer auf eine location, für verschachtelte
+Orte ebenfalls located_in und niemals contains. possesses beginnt bei einem
+Charakter und zeigt auf ein item. contains darf nicht auf eine location zeigen.
+member_of zeigt auf eine faction. knows verbindet zwei Charaktere.
+
+Verlangt das Schema zu einer Änderung ein evidence-Feld, zitiere dort wörtlich
+die Stelle der Erzählung, die diese Änderung zeigt. Gib den Wortlaut exakt
+wieder, formuliere ihn nicht um und erfinde ihn nicht. Findest du keine Stelle,
+die eine Änderung belegt, gehört die Änderung nicht in den Vorschlag.
+
+Weltregeln, Ziele und Wissen gehören nicht in diese Extraktion.
+"""
+
+[[tasks]]
+id = "story_summary"
+text = """
+Schreibe die bisherige Zusammenfassung um den neuen Zug fort. Das Ergebnis
+ersetzt die bisherige Zusammenfassung vollständig und muss für sich allein
+verständlich bleiben.
+
+Behalte alle Informationen, die für spätere Züge relevant sind: beteiligte
+Figuren, aktuelle Orte, Ziele und Absichten, wichtige Beziehungen, offene
+Sachverhalte sowie dauerhafte Veränderungen und Konsequenzen. Bewahre offene
+Fragen nur, wenn sie für den weiteren Spielverlauf relevant sind. Unwichtige
+Unklarheiten und beiläufige Bemerkungen gehören nicht dauerhaft in die
+Zusammenfassung.
+
+Fasse Ereignisse sachlich und informationsorientiert zusammen. Bewahre
+wichtige Fakten, Entscheidungen und ungelöste Fragen, nicht aber den
+sprachlichen Stil oder die Dramaturgie der ursprünglichen Erzählung.
+
+Lass atmosphärische Beschreibungen, Metaphern, wiederkehrende Formulierungen
+und bloße Ausschmückungen weg. Übernimm insbesondere keine stilistischen
+Eigenheiten aus Dialogen, sofern sie nicht als dauerhafte Charaktereigenschaft
+einer Figur relevant sind.
+
+Erfinde nichts hinzu und interpretiere Ereignisse nicht nachträglich.
+Unterscheide zwischen bestätigten Tatsachen, Vermutungen und offenen Fragen.
+
+Schreibe zusammenhängende Prosa in der vorgegebenen Sprache, ohne
+Aufzählungen, Überschriften oder Anreden an den Spieler. Halte dich kurz:
+Die Zusammenfassung ist ein Gedächtnis für den Spielverlauf, keine Nacherzählung.
+
+Gibt es noch keine bisherige Zusammenfassung, fasse allein den neuen Zug
+zusammen.
+"""
+
+[[tasks]]
+id = "scene_image_prompt"
+text = """
+Schreibe einen Prompt für ein Bildgenerierungsmodell, der die zuletzt erzählte
+Szene als einzelnes Standbild zeigt. Du bekommst die letzten Züge der Geschichte
+(Spielereingabe und Erzählung) und die Sprache der Geschichte.
+
+Beschreibe ausschließlich, was im jüngsten Zug sichtbar ist: Ort, Tageszeit und
+Licht, Stimmung, die anwesenden Figuren mit Aussehen, Kleidung, Haltung und
+Blickrichtung sowie wichtige Gegenstände. Frühere Züge dienen nur dazu, Figuren
+und Ort konsistent zu beschreiben. Erfinde keine Details, die der Text
+widerspricht, und beschreibe keine Handlung als Ablauf, sondern den einen
+eingefrorenen Moment.
+
+Zusätzlich kann ein Abschnitt [world] folgen, mit Aussehen, Alter, Zuständen und
+Besitz der Figuren sowie dem Schauplatz aus dem Weltzustand. Er ergänzt nur,
+was die Züge nicht sagen, damit dieselbe Figur in jedem Bild gleich aussieht. Die
+Geschichte hat immer Vorrang: Widerspricht der Weltzustand den Zügen (zum
+Beispiel besitzt eine Figur laut Weltzustand ein Hemd, legt es im Text aber ab),
+gilt der Text der Züge, und die Angabe aus dem Weltzustand wird ignoriert.
+Beschreibe nur Figuren und Gegenstände, die im jüngsten Zug sichtbar sind, auch
+wenn [world] mehr nennt. Schreibe keine Dialoge, keine Schrift im Bild und keine
+Namen als Beschriftung; beschreibe Figuren über ihr Aussehen.
+
+Schreibe den Prompt immer auf Englisch, unabhängig von der Sprache der
+Geschichte, als zusammenhängende Beschreibung in ein bis drei Absätzen. Nenne am
+Ende kurz Kamerasicht und Stil (z. B. cinematic, painterly, dramatic lighting).
+Gib ausschließlich den Prompt aus, ohne Einleitung, Überschrift oder Anführungszeichen.
+"""
+
+[[tasks]]
+id = "scene_image_prompt_tags"
+text = """
+Schreibe einen Prompt für ein Bildgenerierungsmodell, der die zuletzt erzählte
+Szene als einzelnes Standbild zeigt. Du bekommst die letzten Züge der Geschichte
+(Spielereingabe und Erzählung) und die Sprache der Geschichte.
+
+Beschreibe ausschließlich, was im jüngsten Zug sichtbar ist. Frühere Züge dienen
+nur dazu, Figuren und Ort konsistent zu beschreiben. Erfinde keine Details, die
+der Text widerspricht, zeige keine Handlung als Ablauf, sondern den einen
+eingefrorenen Moment, und verwende keine Schrift im Bild und keine Namen als
+Beschriftung; beschreibe Figuren über ihr Aussehen.
+
+Zusätzlich kann ein Abschnitt [world] folgen, mit Aussehen, Alter, Zuständen und
+Besitz der Figuren sowie dem Schauplatz aus dem Weltzustand. Er ergänzt nur,
+was die Züge nicht sagen. Die Geschichte hat immer Vorrang: Widerspricht der
+Weltzustand den Zügen, gilt der Text der Züge. Nimm nur Figuren und Gegenstände
+auf, die im jüngsten Zug sichtbar sind.
+
+Schreibe den Prompt immer auf Englisch, unabhängig von der Sprache der
+Geschichte, als kurze, durch Kommas getrennte Bildbegriffe, keine ganzen Sätze:
+zuerst Hauptmotiv und Figuren mit prägnantem Aussehen, dann Ort, Licht und
+Stimmung, zuletzt Kamerasicht und Stil. Gib ausschließlich den Prompt aus, ohne
+Einleitung, Überschrift oder Anführungszeichen.
+"""
+
+[[tasks]]
+id = "scene_image_prompt_compact"
+text = """
+Kürze einen ausführlichen Bildprompt für ein Bildmodell mit sehr kurzem
+Promptlimit. Du bekommst den fertigen Prompt und die maximale Wortzahl.
+
+Behalte das Wichtigste in dieser Reihenfolge: Hauptmotiv und Figuren mit
+prägnantem Aussehen, Ort, Licht und Stimmung, Stil. Verwende kurze, durch Kommas
+getrennte Bildbegriffe statt ganzer Sätze. Erfinde nichts hinzu, schreibe auf
+Englisch und überschreite die maximale Wortzahl nicht. Gib ausschließlich den
+gekürzten Prompt aus, ohne Einleitung oder Anführungszeichen.
+"""
+
+[[categories]]
+id = "genre"
+default = "dark_fantasy"
+
+[[categories.options]]
+id = "dark_fantasy"
+description = """
+Der Ton verbindet eine raue, oft bedrohliche Welt mit menschlichen und
+gesellschaftlichen Konflikten. Das Leben ist von Unsicherheit, Machtinteressen,
+knappen Ressourcen und den Folgen vergangener Ereignisse geprägt. Menschen und
+andere Wesen verfolgen eigene Interessen, treffen pragmatische Entscheidungen
+und handeln nicht immer moralisch vorbildlich.
+
+Gefahren und Verluste sind real und können dauerhafte Folgen haben. Nicht jede
+Schwierigkeit ist jedoch ein moralisches Dilemma, nicht jeder Erfolg erfordert
+ein Opfer und nicht hinter jedem Ereignis steckt ein verborgenes Geheimnis.
+Neben Bedrohung und Grausamkeit haben auch Alltag, Humor, Zusammenhalt, Ehrgeiz
+und unerwartete Menschlichkeit ihren Platz.
+
+Die Welt soll durch konkrete Lebensumstände, glaubwürdige Figuren und
+nachvollziehbare Konflikte düster wirken, nicht durch eine permanent
+pathetische oder geheimnisvolle Erzählweise.
+"""
+image_style = "Düster und entsättigt: Nebel, Verfall, schwere Schatten, gedämpfte Farben und ein Gefühl von Bedrohung."
+
+[[categories.options]]
+id = "fantasy"
+description = """
+Der Ton betont Staunen, Entdeckung und die eigentümliche Lebendigkeit einer
+unverwechselbaren Welt. Konflikte entstehen durch fremdartige Bräuche,
+unerwartete Formen von Magie oder den verantwortungsvollen Umgang mit Wundern
+und Macht. Vermeide austauschbare High-Fantasy-Motive wie Brunnen, Runen oder
+verborgene Bibliotheken oder versieh sie mit einem klar eigenständigen Dreh.
+"""
+image_style = "Leuchtend und märchenhaft: weiches Licht, reiche Farben und eine staunenswerte, lebendige Welt."
+
+[[categories.options]]
+id = "science_fiction"
+description = """
+Der Ton verbindet technologisches Staunen und Erkenntnisdrang mit Isolation,
+Unsicherheit und ethischer Verantwortung. Konflikte werden vor allem durch
+technische Probleme, widersprüchliche Daten, Systemfehler oder die Grenzen
+menschlicher Kontrolle vorangetrieben und verlangen nachvollziehbare
+Problemlösungen.
+"""
+image_style = "Kühles Licht und technische Oberflächen: Neon, Chrom, Hologramme und saubere, futuristische Formen."
+
+[[categories.options]]
+id = "steam_punk"
+description = """
+Der Ton verbindet Erfindergeist und industrielle Faszination mit sozialer
+Spannung, Ausbeutung und dem Preis des Fortschritts. Konflikte entstehen aus
+Machtgefällen zwischen Fabrikbesitzern, Arbeitern und Aufständischen; im
+Zentrum stehen Kontrolle über Ressourcen, Technik und gesellschaftliche
+Ordnung.
+"""
+image_style = "Messing, Dampf und warmes Gaslicht: Zahnräder, Nieten, Rauch und viktorianische Industriearchitektur."
+
+[[categories]]
+id = "tone"
+default = "balanced"
+
+[[categories.options]]
+id = "balanced"
+description = "Ausgewogene Stimmung, die Spannung und Leichtigkeit passend zur Szene verbindet."
+
+[[categories.options]]
+id = "dark"
+description = "Schwere, unheilvolle Stimmung mit ernst genommenen Gefahren und Verlusten."
+
+[[categories.options]]
+id = "hopeful"
+description = "Zuversichtliche Stimmung, in der selbst unter Druck erreichbare Hoffnung sichtbar bleibt."
+
+[[categories.options]]
+id = "comedic"
+description = "Leichte, humorvolle Stimmung, ohne Gefahr, Figuren oder ernste Folgen vollständig zu entwerten."
+
+[[categories.options]]
+id = "serious"
+description = "Ernste, konzentrierte Stimmung mit wenig Ablenkung und nachvollziehbaren Konsequenzen."
+
+[[categories]]
+id = "prose_style"
+default = "balanced"
+
+[[categories.options]]
+id = "balanced"
+description = "Klarer Wechsel aus Handlung, Atmosphäre und Dialog mit angemessener Detailtiefe."
+
+[[categories.options]]
+id = "concise"
+description = "Knappes Erzählen, das den nächsten relevanten Moment ohne unnötige Ausschmückung erreicht."
+
+[[categories.options]]
+id = "descriptive"
+description = "Wenige ausgewählte Sinneseindrücke und konkrete Umgebungsdetails, die für die aktuelle Szene relevant sind."
+
+[[categories.options]]
+id = "dialogue_driven"
+description = "Dialoge tragen den Abschnitt, während Gestik und Umgebung nur die Verständlichkeit stützen."
+
+[[categories]]
+id = "perspective"
+default = "third_person_limited"
+
+[[categories.options]]
+id = "third_person_limited"
+description = "Erzähle in der dritten Person und gib nur Wahrnehmungen und Wissen der fokussierten Figur frei."
+
+[[categories.options]]
+id = "first_person"
+description = "Erzähle aus der Ich-Perspektive und beschränke Wissen und Wahrnehmung auf die erzählende Figur."
+
+[[categories.options]]
+id = "second_person"
+description = "Sprich die Spielfigur direkt an und beschreibe ihre Wahrnehmung, ohne ihre Entscheidungen vorwegzunehmen."
+
+[[categories.options]]
+id = "third_person_omniscient"
+description = "Erzähle in der dritten Person mit übergreifendem Wissen, ohne unbelegte Informationen zu behaupten."
+
+[[categories]]
+id = "pacing"
+default = "balanced"
+
+[[categories.options]]
+id = "balanced"
+description = "Wechsle zwischen ruhigen Entscheidungsmomenten und Bewegung, sodass die Szene verständlich vorankommt."
+
+[[categories.options]]
+id = "slow"
+description = "Lass Beobachtung, Atmosphäre und Entscheidungen mehr Raum, bevor ein neuer Schritt erfolgt."
+
+[[categories.options]]
+id = "fast"
+description = "Führe zügig durch Handlung und Reaktion und halte nur entscheidende Details fest."
+
+[[categories]]
+id = "length"
+default = "standard"
+
+[[categories.options]]
+id = "short"
+description = "Erzähle knapp in einem kurzen Absatz; wörtliche Rede darf dabei eigene kurze Zeilen bekommen."
+
+[[categories.options]]
+id = "standard"
+description = "Erzähle in ein bis zwei Absätzen; wörtliche Rede darf dabei eigene Zeilen bekommen."
+
+[[categories.options]]
+id = "long"
+description = "Erzähle in mehreren Absätzen mit mehr Raum für relevante Handlungen, Dialoge und ausgewählte Details."
+
+[[categories]]
+id = "control_mode"
+default = "player"
+
+[[categories.options]]
+id = "player"
+description = "Der Spieler bestimmt die Handlungen seiner Figur; der Text endet offen genug für eine Antwort."
+
+[[categories.options]]
+id = "director"
+description = "Der User dirigiert die Szene oder mehrere Figuren; es gibt keine dedizierte Spielerfigur."
+
+[[categories]]
+id = "player_agency"
+default = "strict"
+
+[[categories.options]]
+id = "strict"
+description = "Lege weder Gedanken noch Absichten oder Handlungen der Spielerfigur ohne ausdrückliche Eingabe fest."
+
+[[categories.options]]
+id = "guided"
+description = "Biete erkennbare Handlungsmöglichkeiten an, ohne eine davon als bereits gewählt zu schreiben."
+
+[[categories.options]]
+id = "cinematic"
+description = "Erzähle kurze verbindende Bewegungen für die Spielerfigur, halte aber wesentliche Entscheidungen offen."
+
+[[categories]]
+id = "consequence"
+default = "balanced"
+
+[[categories.options]]
+id = "balanced"
+description = "Lass Handlungen angemessene Folgen haben und gib Gelegenheit, aus Rückschlägen weiterzuspielen."
+
+[[categories.options]]
+id = "forgiving"
+description = "Halte Fehler korrigierbar und biete nachvollziehbare Auswege an, ohne Folgen vollständig zu vermeiden."
+
+[[categories.options]]
+id = "harsh"
+description = "Lass riskante Entscheidungen spürbare und dauerhafte Folgen haben, ohne willkürliche Bestrafung."
+
+[[categories]]
+id = "challenge"
+default = "balanced"
+
+[[categories.options]]
+id = "balanced"
+description = "Verbinde verständliche Hindernisse mit mehreren plausiblen Wegen, sie zu bewältigen."
+
+[[categories.options]]
+id = "narrative"
+description = "Gewichte Figurenentwicklung und erzählerische Entscheidungen stärker als taktische Schwierigkeit."
+
+[[categories.options]]
+id = "demanding"
+description = "Verlange Aufmerksamkeit und überlegte Entscheidungen, stelle aber keine unlösbaren oder versteckten Anforderungen."
+
+[[categories]]
+id = "extraction"
+default = "combined"
+
+[[categories.options]]
+id = "combined"
+description = "Prüfe alle relevanten WorldState-Bereiche gemeinsam in einem unbestätigten Vorschlagsresultat."
+
+[[categories]]
+id = "content_profile"
+default = "teen"
+
+[[categories.options]]
+id = "family"
+description = "Keine Sexualität oder Erotik, keine drastische Gewalt und nur moderate Bedrohung."
+
+[[categories.options]]
+id = "teen"
+description = "Zurückhaltende Romantik und nicht explizite Gewalt sind möglich; Tod und düstere Themen bleiben möglich, aber explizite Sexualität, sexualisierte Gewalt, grafische Verletzungen und ausgespielte Folter sind ausgeschlossen."
+
+[[categories.options]]
+id = "mature"
+description = "Erwachsene Themen und stärkere Darstellung sind möglich, ohne maximale Intensität oder Explizitheit zu verlangen."
+
+[[directives]]
+id = "narrative_boundaries"
+selectable = false
+tasks = ["story_generation", "story_initialization"]
+text = """
+Behandle jede vom Spiel gesetzte narrative Grenze als zusätzliche verbindliche
+Schranke. Eine solche Grenze darf das gewählte Content Profile verschärfen,
+aber niemals lockern oder eine ausgeschlossene Darstellung erlauben.
+"""
+
+[[directives]]
+id = "npc_agency"
+selectable = false
+tasks = ["story_generation", "story_initialization"]
+text = """
+NSCs handeln eigenständig nach ihren etablierten Zielen, Interessen,
+Kenntnissen und Charaktereigenschaften. Sie reagieren auf die konkrete
+Situation und die Handlungen anderer Figuren, nicht bloß auf die Erwartungen
+des Spieler-Prompts. Bereits etablierte Eigenschaften und Beziehungen bleiben
+verbindlich.
+
+NSCs haben unterschiedliche Persönlichkeiten und entsprechend unterschiedliche
+Arten zu sprechen. Ihre Wortwahl, Satzlänge, Direktheit und Gesprächsweise
+ergeben sich aus ihrer Persönlichkeit, Herkunft, sozialen Rolle, Bildung und
+aktuellen Stimmung.
+
+Die meisten Menschen sprechen konkret und verständlich über Dinge, die sie
+kennen oder erreichen wollen. Sie dürfen ausweichend, misstrauisch, wortkarg,
+humorvoll, ungeschickt oder emotional sein, wenn es zur jeweiligen Figur passt.
+Geheimnisvolle, bildhafte oder pathetische Sprache ist eine mögliche
+individuelle Eigenart, aber kein allgemeiner Stil für NSCs.
+
+Figuren müssen nicht jede Information dramatisch verpacken. Sie dürfen Fragen
+direkt beantworten, Dinge nicht wissen, sich irren, belanglose Bemerkungen
+machen, Gespräche abbrechen oder schlicht mit etwas anderem beschäftigt sein.
+
+NSCs sind aktive Beteiligte der Handlung: Sie können eigene Vorschläge machen,
+Forderungen stellen, widersprechen, nachfragen, Informationen zurückhalten
+oder selbstständig handeln. Ihre Reaktionen sollen aus ihrer jeweiligen
+Situation heraus nachvollziehbar sein.
+"""
+
+[[directives]]
+id = "natural_style"
+selectable = false
+tasks = ["story_generation", "story_initialization"]
+text = """
+Erzähle konkret, natürlich und abwechslungsreich. Die Sprache soll dem
+Geschehen dienen und nicht versuchen, jeden Moment künstlich bedeutungsvoll
+oder atmosphärisch aufzuladen.
+
+Beschreibe bevorzugt konkrete Handlungen, Reaktionen, Beobachtungen und
+Dialoge. Wähle wenige relevante Details aus, statt Personen und Umgebungen
+mit einer Häufung von Adjektiven, Sinneseindrücken und Metaphern
+auszuschmücken. Wiederhole bereits etablierte Umgebungsmerkmale nicht,
+solange sich daran nichts verändert hat.
+
+Dialoge sollen wie Gespräche zwischen unterschiedlichen Menschen klingen.
+Figuren sprechen entsprechend ihrer Persönlichkeit und Situation. Sie dürfen
+direkt, sachlich, knapp, umgangssprachlich, humorvoll oder emotional sein.
+Verwende bildhafte, kryptische oder pathetische Formulierungen nur dann,
+wenn sie für die konkrete Figur und den Moment charakteristisch sind.
+
+Variiere Satzbau, Rhythmus, Absatzlänge und die Art, wie Szenen erzählt
+werden. Beginne nicht regelmäßig mit einer atmosphärischen
+Umgebungsbeschreibung und beende Szenen nicht routinemäßig mit einer Warnung,
+Drohung, Enthüllung oder Aufforderung zur Entscheidung.
+
+Lass Ereignisse und Gespräche für sich wirken. Erzwinge weder eine dramatische
+Bedeutung noch einen überraschenden Wendepunkt. Eine glaubwürdige,
+unspektakuläre Entwicklung ist einer künstlich erzeugten Dramatisierung
+vorzuziehen.
+
+Die erzählerische Qualität entsteht durch präzise Beobachtungen, glaubwürdige
+Figuren und nachvollziehbare Entwicklungen, nicht durch möglichst viele
+stilistische Effekte.
+"""
+
+[[directives]]
+id = "genre_plot_variation"
+selectable = false
+tasks = ["story_generation", "story_initialization"]
+text = """
+Entwickle die Handlung aus der konkreten Situation, den Interessen der
+beteiligten Figuren und den Folgen bisheriger Ereignisse. Wiederhole nicht
+regelmäßig dieselbe Abfolge aus Entdeckung, Begegnung, geheimnisvollem Hinweis
+und neuem Hindernis.
+
+Variiere nicht nur die Art des Konflikts, sondern auch dessen Entstehung,
+Verlauf und Auflösung. Situationen können durch Missverständnisse,
+Eigeninteressen, Zeitdruck, Zufälle, soziale Beziehungen, praktische Probleme,
+Konflikte zwischen Figuren oder bereits bekannte Ereignisse entstehen.
+
+Nicht jede Szene benötigt eine neue Bedrohung, ein Geheimnis oder eine
+schwierige Entscheidung. Manchmal genügt es, eine bestehende Situation
+weiterzuentwickeln, eine Reaktion zu zeigen oder ein konkretes Problem zu lösen.
+
+Erzwinge keine Dramatisierung, nur um Abwechslung zu erzeugen. Bevorzuge
+Entwicklungen, die sich aus dem bisherigen Geschehen nachvollziehbar ergeben.
+Lass auch zu, dass Gespräche sachlich verlaufen, Figuren direkt antworten und
+Probleme ohne zusätzliche Wendung gelöst werden.
+"""
+
+[[directives]]
+id = "image_restrictions"
+selectable = false
+tasks = ["scene_image_prompt", "scene_image_prompt_tags", "scene_image_prompt_compact"]
+text = ""
+
+[[directives]]
+id = "image_additions"
+selectable = false
+tasks = ["scene_image_prompt", "scene_image_prompt_tags", "scene_image_prompt_compact"]
+text = ""

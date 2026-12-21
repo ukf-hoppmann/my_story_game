@@ -15,6 +15,7 @@ import {
   fetchBackendVersion,
   fetchSceneImageCapabilities,
   listAdminModels,
+  listPromptSets,
   listAdminPrompts,
   listRuns,
   listSceneImages,
@@ -22,6 +23,7 @@ import {
   fetchPlayerInput,
   proposeRun,
   resetModelSettings,
+  selectPromptSet,
   archivePromptOption,
   listArchivedPromptOptions,
   purgePromptOption,
@@ -40,6 +42,7 @@ import {
 import { toQueryError, type QueryError } from "./queryError";
 import type {
   AdminModelOverview,
+  AdminPromptSetOverview,
   ImageCatalog,
   ImageCatalogImportResult,
   ImageSettingFields,
@@ -87,7 +90,15 @@ import type {
 export const apiSlice = createApi({
   reducerPath: "api",
   baseQuery: fakeBaseQuery<QueryError>(),
-  tagTypes: ["Run", "SceneImage", "AdminPrompt", "AdminModel", "AdminImage", "WorldTracking"],
+  tagTypes: [
+    "Run",
+    "SceneImage",
+    "AdminPrompt",
+    "AdminPromptSet",
+    "AdminModel",
+    "AdminImage",
+    "WorldTracking",
+  ],
   endpoints: (builder) => ({
     listAdminPrompts: builder.query<AdminPromptList, void>({
       queryFn: async () => {
@@ -98,6 +109,27 @@ export const apiSlice = createApi({
         }
       },
       providesTags: ["AdminPrompt"],
+    }),
+    listPromptSets: builder.query<AdminPromptSetOverview, void>({
+      queryFn: async () => {
+        try {
+          return { data: await listPromptSets() };
+        } catch (error) {
+          return { error: toQueryError(error, "apiSlice.listPromptSets") };
+        }
+      },
+      providesTags: ["AdminPromptSet"],
+    }),
+    selectPromptSet: builder.mutation<AdminPromptSetOverview, string>({
+      queryFn: async (label) => {
+        try {
+          return { data: await selectPromptSet(label) };
+        } catch (error) {
+          return { error: toQueryError(error, "apiSlice.selectPromptSet") };
+        }
+      },
+      // The prompt entries and their history now come from another set.
+      invalidatesTags: ["AdminPromptSet", "AdminPrompt"],
     }),
     listAdminModels: builder.query<AdminModelOverview, void>({
       queryFn: async () => {
@@ -485,6 +517,8 @@ export const apiSlice = createApi({
 });
 
 export const {
+  useListPromptSetsQuery,
+  useSelectPromptSetMutation,
   useListRunsQuery,
   usePromptProfileCatalogQuery,
   useLoadRunQuery,

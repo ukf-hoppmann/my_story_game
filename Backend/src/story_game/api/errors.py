@@ -29,6 +29,7 @@ from story_game.application.image_catalog import (
     ImageSettingErrorKind,
 )
 from story_game.application.model_settings import ModelSettingsError, ModelSettingsErrorKind
+from story_game.application.prompt_sets import PromptSetError, PromptSetErrorKind
 from story_game.application.prompt_management import (
     PromptManagementError,
     PromptManagementErrorKind,
@@ -125,6 +126,11 @@ _MODEL_SETTINGS_STATUS: dict[ModelSettingsErrorKind, tuple[int, str]] = {
     ModelSettingsErrorKind.STORE_UNAVAILABLE: (503, "persistence_unavailable"),
 }
 
+_PROMPT_SET_STATUS: dict[PromptSetErrorKind, tuple[int, str]] = {
+    PromptSetErrorKind.NOT_FOUND: (404, "not_found"),
+    PromptSetErrorKind.STORE_UNAVAILABLE: (503, "persistence_unavailable"),
+}
+
 _IMAGE_CATALOG_STATUS: dict[ImageCatalogErrorKind, tuple[int, str]] = {
     ImageCatalogErrorKind.INVALID_DOCUMENT: (422, "invalid_image_catalog"),
     ImageCatalogErrorKind.STORE_UNAVAILABLE: (503, "persistence_unavailable"),
@@ -188,6 +194,9 @@ async def _operation_failed(request: Request, exc: Exception) -> JSONResponse:
         return _error_response(status_code, code, error.message)
     if isinstance(error, ModelSettingsError):
         status_code, code = _MODEL_SETTINGS_STATUS[error.kind]
+        return _error_response(status_code, code, error.message)
+    if isinstance(error, PromptSetError):
+        status_code, code = _PROMPT_SET_STATUS[error.kind]
         return _error_response(status_code, code, error.message)
     if isinstance(error, ImageCatalogError):
         status_code, code = _IMAGE_CATALOG_STATUS[error.kind]

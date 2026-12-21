@@ -61,6 +61,18 @@ provider_id = "lmstudio"
 model_id = "qwen4-35b-a3b-abliterated"
 
 [[models]]
+id = "model.story.gemma_hauhau"
+task = "story"
+provider_id = "lmstudio"
+model_id = "gemma-4-e4b-uncensored-hauhaucs-aggressive"
+
+[[models]]
+id = "model.story.gemma_heretic"
+task = "story"
+provider_id = "lmstudio"
+model_id = "gemma-4-e4b-it-ultra-uncensored-heretic"
+
+[[models]]
 id = "model.story.groq"
 task = "story"
 provider_id = "groq"
@@ -83,6 +95,18 @@ id = "model.extraction.qwen4"
 task = "extraction"
 provider_id = "lmstudio"
 model_id = "qwen4-35b-a3b-abliterated"
+
+[[models]]
+id = "model.extraction.gemma_hauhau"
+task = "extraction"
+provider_id = "lmstudio"
+model_id = "gemma-4-e4b-uncensored-hauhaucs-aggressive"
+
+[[models]]
+id = "model.extraction.gemma_heretic"
+task = "extraction"
+provider_id = "lmstudio"
+model_id = "gemma-4-e4b-it-ultra-uncensored-heretic"
 
 [[models]]
 id = "model.extraction.groq"
@@ -115,6 +139,18 @@ provider_id = "lmstudio"
 model_id = "qwen4-35b-a3b-abliterated"
 
 [[models]]
+id = "model.summary.gemma_hauhau"
+task = "summary"
+provider_id = "lmstudio"
+model_id = "gemma-4-e4b-uncensored-hauhaucs-aggressive"
+
+[[models]]
+id = "model.summary.gemma_heretic"
+task = "summary"
+provider_id = "lmstudio"
+model_id = "gemma-4-e4b-it-ultra-uncensored-heretic"
+
+[[models]]
 id = "model.summary.gemini"
 task = "summary"
 provider_id = "gemini"
@@ -138,6 +174,18 @@ id = "model.scene_image.qwen4"
 task = "scene_image"
 provider_id = "lmstudio"
 model_id = "qwen4-35b-a3b-abliterated"
+
+[[models]]
+id = "model.scene_image.gemma_hauhau"
+task = "scene_image"
+provider_id = "lmstudio"
+model_id = "gemma-4-e4b-uncensored-hauhaucs-aggressive"
+
+[[models]]
+id = "model.scene_image.gemma_heretic"
+task = "scene_image"
+provider_id = "lmstudio"
+model_id = "gemma-4-e4b-it-ultra-uncensored-heretic"
 
 [[models]]
 id = "model.scene_image.gemini"

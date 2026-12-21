@@ -7,12 +7,13 @@
 - Open:
   - Ob `TASK-049` vor oder innerhalb der Überarbeitung umgesetzt wird (2026-12-18)
   - Soll veraltetes Anfangswissen aus dem Prompt verschwinden, aus dem WorldState entfernt oder nur archiviert werden? (2026-12-18)
+  - Wie stellt man sicher, dass nur relevante Dinge in die Welt kommen (wichtige Fakten, Orte, Gegenstände mit Zukunft), nicht alles Erwähnte? (2026-12-21)
 - Decided:
   - Der Eintrag ist nur Sammelstelle, keine Umsetzung. (2026-12-18)
   - Leeres Wissen in der Welt-Ansicht ist Umfang von `TASK-049`, hier nur als Wunsch notiert. (2026-12-18)
 - References: TASK-049, TASK-025, TASK-018, TASK-055, TASK-028
 
-State confirmed after entry 2026-12-18 — Wissen bleibt leer, Bezug zu TASK-049 (115f8fbf6b17)
+State confirmed after entry 2026-12-21 — Nur Relevantes extrahieren (bf9d82bc8f45)
 
 ## 2026-12-18 — Start der Sammlung
 
@@ -50,3 +51,18 @@ State confirmed after entry 2026-12-18 — Wissen bleibt leer, Bezug zu TASK-049
 ### Open
 
 - Ob `TASK-049` in die Überarbeitung des Weltwissens einfließt oder davor einzeln umgesetzt wird (nicht entschieden).
+
+## 2026-12-21 — Nur Relevantes extrahieren
+
+### Discussed
+
+- Beobachtung des Owners bei der Klärung von `TASK-090`: Die Extraktion erfasst zu viel. Beispiel: Wer sich mit einem Brotmesser ein Brot schmiert, besitzt das Messer deshalb nicht, solange er es nicht einpackt. In den Logs vom 2026-12-21 legte das Modell etwa ein Hakenmesser einer Händlerin als Besitz an.
+- Gewünscht: nur wichtige Fakten, Orte und Gegenstände, die später tatsächlich eine Rolle spielen können.
+
+### Decided
+
+- Owner: Gehört nicht in `TASK-090`, sondern hier in die Sammlung.
+
+### Open
+
+- Wie man Relevanz bestimmt (Prompt-Regeln, Kriterien wie „mitgenommen, erworben, wiederkehrend“, zweiter Prüfschritt). Kandidat für eine Variante im Vergleichs-Tool (`STORY-020`).

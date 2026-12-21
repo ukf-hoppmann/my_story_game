@@ -773,10 +773,11 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
     Gegenstand besitzt und eine bekannte Figur kennt, wird angenommen.
     2. Neue Orte, Gegenstände, Kreaturen und Fraktionen bleiben ohne
     Akteursrolle (Kreaturen und Fraktionen folgen in `TASK-081`).
-    3. Der Extraktions-Prompt beschreibt `scene` als den Ort, an dem die
-    Spielfigur am Ende des Zugs ist; Figuren gehören nicht in `scene`.
-    4. Bestehende Spielstände mit solchen Figuren sind geprüft und bei Bedarf
-    nachgezogen (Migration oder bewusste Entscheidung, dokumentiert).
+    3. Der Extraktions-Prompt (Original und alle Prompt-Sätze) beschreibt
+    `scene` wie beim Spielstart: die Orte, an denen der Zug spielt,
+    wichtigster zuerst; nur Orte, niemals Figuren oder Gegenstände.
+    4. Bestehende Spielstände werden nicht nachgezogen (Entscheidung des
+    Owners, nur ein Testlauf vorhanden); das ist in der Doku vermerkt.
     5. Das Verhalten ist in `llm-integration.md` bzw. der Doku festgehalten.
   - Summary: Ein neuer Händler im Zug soll seine Ware besitzen dürfen; heute
     scheitert daran fast jeder Zug, der neue Figuren einführt. Dazu wird klar

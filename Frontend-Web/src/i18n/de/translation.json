@@ -363,6 +363,7 @@
     "proposeError": "Der Vorschlag konnte nicht erstellt werden. Bitte versuche es erneut.",
     "creatingProposal": "Erstelle Vorschlag …",
     "createProposal": "Vorschlag erstellen",
+    "regenerate": "Neu generieren",
     "rolePlayer": "Spieler",
     "roleNpc": "NPC",
     "noPlayerSelected": "Wähle eine Figur als Spieler, bevor du beginnst.",

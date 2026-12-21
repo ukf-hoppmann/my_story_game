@@ -71,6 +71,7 @@ from story_game.application.ports import (
 )
 from story_game.application.replay_story_input import ReplayStoryInput
 from story_game.application.rewind_story_to_input import RewindStoryToInput
+from story_game.application.approve_initial_world import ApproveInitialWorld
 from story_game.application.seed_world_state import BuildSeedWorldState
 from story_game.application.story_initialization import GenerateInitialStoryState
 from story_game.application.story_turn_context import build_story_turn_context_selection
@@ -252,6 +253,7 @@ def build_dependencies(
                 generation_config,
                 extraction_port or FakeInitialWorldExtractionPort(),
             ),
+            approve_world=ApproveInitialWorld(),
             seed_world=BuildSeedWorldState(),
             world_tracking=FixedWorldTrackingPolicy(True),
         ),

@@ -145,6 +145,21 @@ Backend importiert es nicht.
 **Hinweis:** Die Ausgabe enthält Prompts und Story-Texte. Sie ist nur für den
 Eigentümer gedacht und soll nicht weitergegeben werden.
 
+### Zugnummer und Spielname
+
+Die Zeile `play_story_turn.start` (Analyse) trägt `turn_number`: die laufende
+Nummer des Zugs, den die Eingabe erzeugt (`current_turn_sequence + 1`), als
+einfache Zahl. Sie ist keine Namens- oder Textangabe und darf in jeder Datei
+stehen. Im Log-Kontext liegt sie nicht, weil die Application `utils.logging`
+nicht importieren darf (Architektur Regel 11).
+
+Der Spielname (`GameRun.name`, vom Spieler oder Modell geschrieben) steht
+**nur** in der Inhaltsdatei, als eigener Eintrag `game_run.name` mit den Feldern
+`run_id` und `name`. Er entsteht je Zugstart (`PlayStoryTurn`), beim Bestätigen
+des Spielstarts (`ConfirmGameRunProposal`, dort mit `request_id`) und bei jeder
+Szenenbild-Anfrage (`RequestSceneImage`). Betriebslog und Analysedatei tragen
+ihn nie; der Log-Viewer ordnet ihn über `run_id` zu.
+
 ## Analysezeilen (nur Modus `debug`)
 
 Diese Zeilen stehen in `logs/story-game.debug.jsonl`. Sie tragen nur IDs,
@@ -192,10 +207,10 @@ die Form der Referenz.
 
 | Ereignis | Stufe | Felder |
 |---|---|---|
-| `proposal_item_dropped` | WARNING | ein Eintrag des Zug-Vorschlags wurde einzeln verworfen, der Rest ging weiter (Architektur `story-turn` Regel 4). Felder siehe „Felder eines verworfenen Eintrags“; kein Modelltext, der Text des Eintrags steht nur in der Inhaltsdatei unter `content_id` |
-| `proposal_approved` | INFO | eine Zeile je freigegebenem Zug, immer: `approved` und `dropped` (Anzahl Einträge) |
-| `proposal_partially_approved` | WARNING | eine Zeile je Zug, nur wenn mindestens ein Eintrag verworfen wurde: `approved` und `dropped` (Anzahl Einträge) |
-| `proposal_rejected` | WARNING | ein Vorschlag wurde als Ganzes verworfen. Das gilt nur noch für den Initial-Aufbau der Welt beim Spielstart (Alles-oder-nichts): bei ungültiger Referenz `area=initial_world`, bei einer Domänen-Ablehnung `reason` (Domänentext) und `code`, soweit das verursachende Item bekannt ist `area`, `index`, bei einer Beziehung außerdem `link_kind`, `source_kind`, `target_kind`, `source_new`, `target_new`; `lost_items`. Ein Zug verwirft nie mehr den ganzen Vorschlag (siehe `proposal_item_dropped`) |
+| `proposal_item_dropped` | WARNING | ein Eintrag eines Vorschlags (Zug oder Spielstart, Feld `proposal` = `turn` bzw. `initial_world`) wurde einzeln verworfen, der Rest ging weiter (Architektur `story-turn` Regel 4). Felder siehe „Felder eines verworfenen Eintrags“; kein Modelltext, der Text des Eintrags steht nur in der Inhaltsdatei unter `content_id` |
+| `proposal_approved` | INFO | eine Zeile je freigegebenem Vorschlag, immer: `proposal`, `approved` und `dropped` (Anzahl Einträge) |
+| `proposal_partially_approved` | WARNING | eine Zeile je Vorschlag, nur wenn mindestens ein Eintrag verworfen wurde: `proposal`, `approved` und `dropped` (Anzahl Einträge) |
+| `proposal_rejected` | WARNING | ein Vorschlag wurde als Ganzes verworfen. Das ist nur noch eine Absicherung, falls die Abschlussprüfung eines Zugs oder der Aufbau der Spielstart-Welt nach der Freigabe doch scheitert: `reason` (Domänentext) und `code`, soweit das verursachende Item bekannt ist `area`, `index`, bei einer Beziehung außerdem `link_kind`, `source_kind`, `target_kind`, `source_new`, `target_new`; `lost_items`. Normalerweise verwirft weder ein Zug noch der Spielstart den ganzen Vorschlag (siehe `proposal_item_dropped`) |
 
 `ref_shape` ist die Form der Referenz, nicht ihr Wert:
 
@@ -210,7 +225,7 @@ Der Fehlertext, den die Nutzerin oder der Nutzer sieht, bleibt unverändert.
 
 ### Felder eines verworfenen Eintrags
 
-Die Freigabe eines Zugs prüft jeden Eintrag des Vorschlags einzeln. Ein Eintrag,
+Die Freigabe eines Zugs oder des Spielstarts prüft jeden Eintrag des Vorschlags einzeln. Ein Eintrag,
 der sich nicht auflösen lässt oder eine Invariante der Domäne verletzt, fällt
 mit allem weg, was an ihm hängt; der Rest wird übernommen. Je verworfenem
 Eintrag entsteht eine Zeile `proposal_item_dropped`, je Zug (nur bei Verwurf)
@@ -218,12 +233,13 @@ eine Zeile `proposal_partially_approved` und je Zug immer eine Zeile
 `proposal_approved` mit den Zahlen. Alle Felder sind textfrei (Enums,
 Zahlen, Flags, IDs); die Kontext-IDs (`run_id`, `input_id`, …) kommen wie bei
 jeder Zeile über den Log-Kontext. Der Text des Eintrags und der Domänentext
-stehen nur in der Inhaltsdatei (`kind=approve_story_turn_changes.dropped`),
+stehen nur in der Inhaltsdatei (`kind=approve_world_changes.dropped`),
 verknüpft über `content_id`.
 
 | Feld | Bedeutung |
 |---|---|
 | `area` | Bereich des Eintrags: `new_entities`, `entity_updates`, `added_links`, `removed_links`, `added_facts`, `removed_facts`, `scene` |
+| `proposal` | `turn` (Zug) oder `initial_world` (Spielstart) |
 | `index` | Position des Eintrags im Bereich (ab 0) |
 | `code` | Code der verletzten Invariante (`InvariantCode`, Liste unten); bei unbekannter Referenz `entity_unknown`, `link_unknown` oder `fact_unknown`; fehlt bei Folgeverwürfen |
 | `cause` | `invariant` (Regel verletzt), `unknown_reference`, `dependency` (hing an einem verworfenen Eintrag, z. B. an einer verworfenen neuen Entität), `pair` (Hälfte eines Ortswechsels, die andere fiel), `conflict` (widerspricht einem anderen Eintrag desselben Vorschlags, beide fallen) |

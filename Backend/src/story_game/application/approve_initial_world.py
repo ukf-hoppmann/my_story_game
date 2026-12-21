@@ -1,0 +1,150 @@
+"""Approve the initial extraction at game start, item by item."""
+
+from __future__ import annotations
+
+from dataclasses import dataclass, replace
+from typing import Callable
+
+from story_game.application.approve_world_changes import (
+    ApproveWorldChanges,
+    ApproveWorldChangesRequest,
+)
+from story_game.application.contracts import Failure, OperationResult, Success
+from story_game.application.diagnostics import (
+    DiagnosticsLog,
+    NullDiagnosticsLog,
+    ProposalOrigin,
+    ProposalRejected,
+)
+from story_game.application.initialization_errors import (
+    StoryInitializationError,
+    StoryInitializationErrorKind,
+    StoryInitializationStage,
+)
+from story_game.application.llm import (
+    CandidateLink,
+    CandidateSceneReference,
+    TurnChangeCandidate,
+    WorldInitializationCandidate,
+)
+from story_game.domain import (
+    DomainError,
+    RelationKind,
+    StableId,
+    WorldState,
+)
+
+
+@dataclass(frozen=True, slots=True)
+class ApproveInitialWorldRequest:
+    candidate: WorldInitializationCandidate
+
+
+class ApproveInitialWorld:
+    """Turn the untrusted initial extraction into a canonical WorldState.
+
+    The candidate runs through the shared ``ApproveWorldChanges`` funnel
+    against an empty world, so an unusable item is dropped with what depends on
+    it instead of rejecting the whole start. Every extracted character gets the
+    neutral actor role there; promoting one to the player is a confirmation
+    decision. There is no minimum: even a candidate that is dropped almost
+    entirely yields a (possibly empty) world.
+    """
+
+    def __init__(
+        self,
+        new_id: Callable[[], StableId] = StableId.new,
+        diagnostics: DiagnosticsLog = NullDiagnosticsLog(),
+        approve_world_changes: ApproveWorldChanges | None = None,
+    ) -> None:
+        self._diagnostics = diagnostics
+        self._approve_world_changes = approve_world_changes or ApproveWorldChanges(
+            new_id, diagnostics
+        )
+
+    def apply(
+        self, request: ApproveInitialWorldRequest
+    ) -> OperationResult[WorldState, StoryInitializationError]:
+        candidate = _as_turn_candidate(request.candidate)
+        approved = self._approve_world_changes.apply(
+            ApproveWorldChangesRequest(
+                world=WorldState(),
+                candidate=candidate,
+                origin=ProposalOrigin.INITIAL_WORLD,
+            )
+        )
+        world = WorldState()
+        try:
+            for item in approved.data.operations:
+                world = world.apply_operation(item.operation)
+        except DomainError as error:  # pragma: no cover - the funnel validated it
+            self._diagnostics.record(ProposalRejected(reason=str(error)))
+            return Failure(
+                StoryInitializationError(
+                    StoryInitializationErrorKind.DOMAIN_REJECTION,
+                    StoryInitializationStage.WORLD_EXTRACTION,
+                    str(error),
+                )
+            )
+        return Success(world)
+
+
+def _as_turn_candidate(candidate: WorldInitializationCandidate) -> TurnChangeCandidate:
+    """Normalize local references and phrase the candidate as a delta on nothing."""
+    return TurnChangeCandidate(
+        new_entities=tuple(
+            replace(item, local_ref=_reference_key(item.local_ref))
+            for item in candidate.entities
+        ),
+        added_links=tuple(
+            replace(
+                item,
+                source_ref=_reference_key(item.source_ref),
+                target_ref=_reference_key(item.target_ref),
+            )
+            for item in _deduplicated_links(candidate.links)
+        ),
+        added_facts=tuple(
+            replace(
+                item,
+                subject_ref=(
+                    None if item.subject_ref is None else _reference_key(item.subject_ref)
+                ),
+            )
+            for item in candidate.facts
+        ),
+        scene=tuple(
+            CandidateSceneReference(_reference_key(reference))
+            for reference in candidate.scene_refs
+        ),
+    )
+
+
+def _reference_key(value: str) -> str:
+    return value.strip().casefold()
+
+
+def _deduplicated_links(links: tuple[CandidateLink, ...]) -> tuple[CandidateLink, ...]:
+    """Collapse exact-duplicate links, keeping the first occurrence.
+
+    A model occasionally repeats the exact same relation (identical source,
+    target, kind, quantity and description). That carries no information, and
+    left in, two identical ``possesses`` links would drop each other as
+    contradicting. Two genuinely different targets for the same source and
+    kind stay a real conflict.
+    """
+    seen: set[tuple[str, str, RelationKind, int | None, str]] = set()
+    deduplicated: list[CandidateLink] = []
+    for item in links:
+        key = (
+            _reference_key(item.source_ref),
+            _reference_key(item.target_ref),
+            item.kind,
+            item.quantity,
+            item.description,
+        )
+        if key in seen:
+            continue
+        seen.add(key)
+        deduplicated.append(item)
+    return tuple(deduplicated)

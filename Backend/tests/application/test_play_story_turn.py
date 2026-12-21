@@ -256,6 +256,37 @@ def test_the_extraction_line_carries_the_revision_the_turn_was_based_on() -> Non
     assert traced["base_revision"] == 1
 
 
+def test_the_turn_start_carries_the_number_of_the_turn_it_produces() -> None:
+    from tests.application.diagnostics_double import FakeDiagnosticsLog
+
+    diagnostics = FakeDiagnosticsLog()
+    operation, store = workflow(diagnostics=diagnostics)
+    operation._diagnostics = diagnostics
+    expected = store.state.story.current_turn_sequence + 1
+
+    result = operation.apply(request())
+
+    assert isinstance(result, Success), result
+    (started,) = [f for s, f in diagnostics.traced if s == "play_story_turn.start"]
+    assert started["turn_number"] == expected
+    assert isinstance(started["turn_number"], int)
+
+
+def test_the_run_name_goes_only_to_the_content_channel_once_per_turn() -> None:
+    from tests.application.diagnostics_double import FakeDiagnosticsLog
+
+    diagnostics = FakeDiagnosticsLog()
+    operation, _ = workflow(diagnostics=diagnostics)
+    operation._diagnostics = diagnostics
+
+    operation.apply(request())
+
+    names = [t for kind, _, t in diagnostics.contents if kind == "game_run.name"]
+    assert names == [{"run_id": str(RUN_ID), "name": "Marens Reise"}]
+    assert "Marens Reise" not in repr(diagnostics.traced)
+    assert "Marens Reise" not in repr(diagnostics.recorded)
+
+
 def test_the_extraction_sees_the_freshly_generated_prose() -> None:
     extraction_port = FakeExtractionPort()
     operation, _ = workflow(extraction_port=extraction_port)

@@ -35,6 +35,7 @@ from story_game.application.llm import (
 )
 from story_game.application.propose_game_run import ProposeGameRunRequest
 from story_game.application.run_initiator import RunInitiator
+from story_game.application.approve_initial_world import ApproveInitialWorld
 from story_game.application.seed_world_state import BuildSeedWorldState
 from story_game.application.story_initialization import GenerateInitialStoryState
 from story_game.domain import (
@@ -286,6 +287,7 @@ def _start_game(router: LogRouter) -> None:
             diagnostics=diagnostics,
         ),
         diagnostics,
+        approve_world=ApproveInitialWorld(diagnostics=diagnostics),
         seed_world=BuildSeedWorldState(),
         world_tracking=FixedWorldTrackingPolicy(True),
     )
@@ -352,6 +354,31 @@ def test_a_game_start_keeps_story_text_out_of_operational_and_analysis_files(
         entry.get("request_id") == "req-1"
         for entry in _lines(tmp_path / "story-game.debug.jsonl")
     )
+
+
+def test_the_run_name_reaches_only_the_content_file(tmp_path: Path) -> None:
+    router = build_log_router(_settings(tmp_path, LoggingMode.DEBUG), install_bridge=False)
+    run_name = "ZEBRASPIELNAME"
+    state = w.game_state((w.TAVERN,), "Maren sitzt am Feuer.")
+    base = run_with()
+
+    _play_turn(router, store=FakeStore(state, replace(base, name=run_name)))
+
+    operational = (tmp_path / "story-game.log").read_text(encoding="utf-8")
+    analysis = (tmp_path / "story-game.debug.jsonl").read_text(encoding="utf-8")
+    assert run_name not in operational
+    assert run_name not in analysis
+    named = [
+        e
+        for e in _lines(tmp_path / "story-game.content.jsonl")
+        if e["event"] == "game_run.name"
+    ]
+    assert [(e["run_id"], e["name"]) for e in named] == [(str(sid("run")), run_name)]
+    started = [
+        e for e in _lines(tmp_path / "story-game.debug.jsonl")
+        if e["event"] == "play_story_turn.start"
+    ]
+    assert started and all(isinstance(e["turn_number"], int) for e in started)
 
 
 def test_prod_writes_neither_analysis_nor_content_file(tmp_path: Path) -> None:

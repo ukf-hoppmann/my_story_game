@@ -589,11 +589,31 @@ export function Wizard() {
                 className="wizard-error"
               />
 
+              <ErrorBanner error={proposeState.error} fallbackKey="wizard.proposeError" className="wizard-error" />
+
+              <p className="wizard-hint wizard-hint--above-foot">{t("wizard.laterHint")}</p>
               <div className="wizard-form-foot">
-                <span className="wizard-hint">{t("wizard.laterHint")}</span>
+                <div className="wizard-form-foot-secondary">
+                  <Button
+                    variant="ghost"
+                    disabled={proposeState.isLoading}
+                    onClick={() => dispatch(stepChanged("stil"))}
+                  >
+                    {t("common.back")}
+                  </Button>
+                  <Button
+                    variant="ghost"
+                    disabled={proposeState.isLoading || confirmState.isLoading || startState.isLoading}
+                    onClick={handleCreateProposal}
+                  >
+                    {proposeState.isLoading ? t("wizard.creatingProposal") : t("wizard.regenerate")}
+                  </Button>
+                </div>
                 <Button
                   icon={<ArrowRightIcon />}
-                  disabled={!canStart || confirmState.isLoading || startState.isLoading}
+                  disabled={
+                    !canStart || proposeState.isLoading || confirmState.isLoading || startState.isLoading
+                  }
                   onClick={handleConfirmAndStart}
                 >
                   {confirmState.isLoading || startState.isLoading

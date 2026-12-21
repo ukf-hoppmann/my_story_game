@@ -3,8 +3,14 @@
 from __future__ import annotations
 
 from dataclasses import dataclass, field, replace
+from typing import TYPE_CHECKING
 
-from .errors import InvalidReferenceError, InvariantCode, ValidationError
+from .errors import (
+    ChangeRejectedError,
+    InvalidReferenceError,
+    InvariantCode,
+    ValidationError,
+)
 from .value_objects import (
     ActorRole,
     EntityKind,
@@ -15,6 +21,9 @@ from .value_objects import (
     StorySequence,
     Visibility,
 )
+
+if TYPE_CHECKING:
+    from .changes import StateOperation
 
 
 def _require_text(value: str, field_name: str) -> str:
@@ -507,3 +516,41 @@ class WorldState:
             if link.kind is RelationKind.LOCATED_IN and link.source_id == entity_id:
                 return link.target_id
         return None
+
+    def apply_operation(self, operation: StateOperation) -> WorldState:
+        """Apply one approved world operation and return the new world."""
+        # Imported here: ``changes`` imports this module for its value types.
+        from .changes import (
+            AddFact,
+            AddGoal,
+            AddLink,
+            CreateEntity,
+            GrantKnowledge,
+            RemoveFact,
+            RemoveLink,
+            SetSceneLocations,
+            UpdateEntity,
+            UpdateGoal,
+        )
+
+        if isinstance(operation, CreateEntity):
+            return self.add_entity(operation.entity)
+        if isinstance(operation, UpdateEntity):
+            return self.update_entity(operation.entity)
+        if isinstance(operation, AddLink):
+            return self.add_link(operation.link)
+        if isinstance(operation, RemoveLink):
+            return self.remove_link(operation.link_id)
+        if isinstance(operation, AddFact):
+            return self.add_fact(operation.fact)
+        if isinstance(operation, RemoveFact):
+            return self.remove_fact(operation.fact_id)
+        if isinstance(operation, SetSceneLocations):
+            return self.set_scene_locations(operation.location_ids)
+        if isinstance(operation, GrantKnowledge):
+            return self.add_knowledge(operation.entry)
+        if isinstance(operation, AddGoal):
+            return self.add_goal(operation.goal)
+        if isinstance(operation, UpdateGoal):
+            return self.update_goal(operation.goal)
+        raise ChangeRejectedError(f"Nicht unterstützte Zustandsoperation: {operation!r}")

@@ -365,6 +365,100 @@ describe("Wizard", () => {
     expect(screen.getByRole("button", { name: "Geschichte beginnen" })).toBeEnabled();
   });
 
+  it("Bestätigen: 'Zurück' returns to Stil so the options can be adjusted", async () => {
+    vi.spyOn(client, "fetchPromptProfileCatalog").mockResolvedValue(catalog);
+    vi.spyOn(client, "proposeRun").mockResolvedValue(proposal);
+
+    const user = userEvent.setup();
+    renderWizard();
+    await screen.findByRole("button", { name: "Dark Fantasy" });
+    await fillWeltStep(user);
+    await fillFigurStep(user);
+    await user.click(screen.getByRole("button", { name: "Vorschlag erstellen" }));
+    await screen.findByRole("heading", { name: "Geschichte bestätigen" });
+
+    await user.click(screen.getByRole("button", { name: "Zurück" }));
+
+    expect(await screen.findByRole("heading", { name: "Erzählstil" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Vorschlag erstellen" })).toBeInTheDocument();
+  });
+
+  it("Bestätigen: 'Neu generieren' replaces the proposal with a new one and resets the decisions", async () => {
+    const secondProposal: RunProposal = {
+      ...proposal,
+      proposal_id: "44444444-4444-4444-4444-444444444444",
+      continuation: { narration: "Ein ganz anderer Anfang.", options: [] },
+      suggested_title: "Der zweite Versuch",
+    };
+    vi.spyOn(client, "fetchPromptProfileCatalog").mockResolvedValue(catalog);
+    const proposeRun = vi
+      .spyOn(client, "proposeRun")
+      .mockResolvedValueOnce(proposal)
+      .mockResolvedValueOnce(secondProposal);
+
+    const user = userEvent.setup();
+    renderWizard();
+    await screen.findByRole("button", { name: "Dark Fantasy" });
+    await fillWeltStep(user);
+    await fillFigurStep(user);
+    await user.click(screen.getByRole("button", { name: "Vorschlag erstellen" }));
+    await screen.findByRole("heading", { name: "Geschichte bestätigen" });
+
+    await user.click(screen.getByRole("button", { name: "Neu generieren" }));
+
+    expect(await screen.findByText("Ein ganz anderer Anfang.")).toBeInTheDocument();
+    expect(screen.queryByText("Der Regen hatte die Spuren fast fortgespült.")).not.toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Geschichte bestätigen" })).toBeInTheDocument();
+    expect(screen.getByDisplayValue("Der zweite Versuch")).toBeInTheDocument();
+    expect(proposeRun).toHaveBeenCalledTimes(2);
+    expect(proposeRun.mock.calls[1][0]).toEqual(proposeRun.mock.calls[0][0]);
+  });
+
+  it("Bestätigen: 'Neu generieren' blocks starting while the new proposal is loading", async () => {
+    vi.spyOn(client, "fetchPromptProfileCatalog").mockResolvedValue(catalog);
+    let resolveSecond: (value: RunProposal) => void = () => {};
+    vi.spyOn(client, "proposeRun")
+      .mockResolvedValueOnce(proposal)
+      .mockReturnValueOnce(new Promise<RunProposal>((resolve) => (resolveSecond = resolve)));
+
+    const user = userEvent.setup();
+    renderWizard();
+    await screen.findByRole("button", { name: "Dark Fantasy" });
+    await fillWeltStep(user);
+    await fillFigurStep(user);
+    await user.click(screen.getByRole("button", { name: "Vorschlag erstellen" }));
+    await screen.findByRole("heading", { name: "Geschichte bestätigen" });
+
+    await user.click(screen.getByRole("button", { name: "Neu generieren" }));
+
+    expect(await screen.findByRole("button", { name: "Erstelle Vorschlag …" })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "Geschichte beginnen" })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "Zurück" })).toBeDisabled();
+
+    resolveSecond(proposal);
+    expect(await screen.findByRole("button", { name: "Neu generieren" })).toBeEnabled();
+  });
+
+  it("Bestätigen: shows the error and keeps the current proposal when 'Neu generieren' fails", async () => {
+    vi.spyOn(client, "fetchPromptProfileCatalog").mockResolvedValue(catalog);
+    vi.spyOn(client, "proposeRun")
+      .mockResolvedValueOnce(proposal)
+      .mockRejectedValueOnce(new ApiError(502, { error: "llm_failed", detail: "Modell nicht erreichbar." }));
+
+    const user = userEvent.setup();
+    renderWizard();
+    await screen.findByRole("button", { name: "Dark Fantasy" });
+    await fillWeltStep(user);
+    await fillFigurStep(user);
+    await user.click(screen.getByRole("button", { name: "Vorschlag erstellen" }));
+    await screen.findByRole("heading", { name: "Geschichte bestätigen" });
+
+    await user.click(screen.getByRole("button", { name: "Neu generieren" }));
+
+    expect(await screen.findByText("Fehler: Modell nicht erreichbar.")).toBeInTheDocument();
+    expect(screen.getByText("Der Regen hatte die Spuren fast fortgespült.")).toBeInTheDocument();
+  });
+
   it("shows the tooling-error message and stays on Stil when creating the proposal fails for a non-backend reason", async () => {
     vi.spyOn(client, "fetchPromptProfileCatalog").mockResolvedValue(catalog);
     vi.spyOn(client, "proposeRun").mockRejectedValue(new Error("boom"));

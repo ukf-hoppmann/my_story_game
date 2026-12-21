@@ -4,20 +4,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass, replace
 
-from .changes import (
-    AddFact,
-    AddGoal,
-    AddLink,
-    ApprovedChangeSet,
-    CreateEntity,
-    GrantKnowledge,
-    RemoveFact,
-    RemoveLink,
-    SetSceneLocations,
-    StateOperation,
-    UpdateEntity,
-    UpdateGoal,
-)
+from .changes import ApprovedChangeSet, StateOperation
 from .configuration import GameConfiguration
 from .errors import ChangeRejectedError, InvalidReferenceError, RevisionConflictError
 from .game_run import GameRunMember
@@ -133,26 +120,4 @@ class GameState:
         return current
 
     def _apply_operation(self, operation: StateOperation) -> GameState:
-        if isinstance(operation, CreateEntity):
-            return replace(self, world=self.world.add_entity(operation.entity))
-        if isinstance(operation, UpdateEntity):
-            return replace(self, world=self.world.update_entity(operation.entity))
-        if isinstance(operation, AddLink):
-            return replace(self, world=self.world.add_link(operation.link))
-        if isinstance(operation, RemoveLink):
-            return replace(self, world=self.world.remove_link(operation.link_id))
-        if isinstance(operation, AddFact):
-            return replace(self, world=self.world.add_fact(operation.fact))
-        if isinstance(operation, RemoveFact):
-            return replace(self, world=self.world.remove_fact(operation.fact_id))
-        if isinstance(operation, SetSceneLocations):
-            return replace(
-                self, world=self.world.set_scene_locations(operation.location_ids)
-            )
-        if isinstance(operation, GrantKnowledge):
-            return replace(self, world=self.world.add_knowledge(operation.entry))
-        if isinstance(operation, AddGoal):
-            return replace(self, world=self.world.add_goal(operation.goal))
-        if isinstance(operation, UpdateGoal):
-            return replace(self, world=self.world.update_goal(operation.goal))
-        raise ChangeRejectedError(f"Nicht unterstützte Zustandsoperation: {operation!r}")
+        return replace(self, world=self.world.apply_operation(operation))

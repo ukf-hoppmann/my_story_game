@@ -48,6 +48,8 @@ def turn_rows(groups: list[Group]) -> list[dict[str, object]]:
         approved = attempt.get("approved")
         rows.append({
             "turn": turn_id(group, attempt), "input": group["key"], "kind": group["kind"],
+            "title": attempt["title"], "name": attempt["name"],
+            "turn_number": attempt["turn_number"], "request_kind": attempt["request_kind"],
             "number": attempt["number"], "total": attempt["total"], "start": attempt["start"],
             "status": attempt["status"], "label": attempt["label"],
             "duration_s": attempt["duration_s"],
@@ -92,7 +94,7 @@ def dropped_rows(
         for item in attempt["dropped"]:
             rows.append({
                 **item, "turn": turn_id(group, attempt), "input": group["key"],
-                "number": attempt["number"], "total": attempt["total"],
+                "title": attempt["title"], "number": attempt["number"], "total": attempt["total"],
                 "rule_help": rule_help(str(item["code"])),
                 "cause_label": CAUSE_LABELS.get(str(item["cause"]), str(item["cause"])),
                 "area_label": AREA_LABELS.get(str(item["area"]), str(item["area"])),
@@ -121,6 +123,7 @@ def call_rows(groups: list[Group]) -> list[dict[str, object]]:
                                         "answer_tokens", "thinking_tokens", "time")},
                 "thinking_share": round(thinking / answer, 2) if answer and thinking is not None else None,
                 "turn": turn_id(group, attempt), "input": group["key"],
+                "title": attempt["title"],
                 "number": attempt["number"], "total": attempt["total"],
             })
     rows.sort(key=lambda r: -(r["duration_s"] if r["duration_s"] is not None else -1))
@@ -166,9 +169,11 @@ def text_grid(
     """Rows = model calls of one attempt, columns = the five text parts in fixed order."""
 
     steps: list[dict[str, object]] = []
+    title = None
     for group, attempt in _attempts(groups):
         if group["key"] != input_id or attempt["number"] != number:
             continue
+        title = attempt["title"]
         for position, item in enumerate(attempt["items"]):  # type: ignore[attr-defined]
             if item["type"] != "call":
                 continue
@@ -187,4 +192,44 @@ def text_grid(
                 },
                 "content_ids": [c for e in (request, answer) if e and (c := e.get("content_id"))],
             })
-    return {"turn": f"{input_id}:{number}", "parts": PARTS, "steps": steps}
+    return {"turn": f"{input_id}:{number}", "title": title, "parts": PARTS, "steps": steps}
+
+
+def _flow(attempt: dict[str, object]) -> list[dict[str, object]]:
+    """The attempt's steps in order: model calls with duration and result badge,
+    plus the named workflow steps (time only)."""
+
+    flow: list[dict[str, object]] = []
+    for item in attempt["items"]:  # type: ignore[attr-defined]
+        if item["type"] == "call":
+            flow.append({k: item[k] for k in ("type", "label", "tech", "time", "duration_s", "slow",
+                                              "status", "badge", "failed", "call_id", "model",
+                                              "tokens")})
+        elif item["label"] != item["event"] and item["tech"] not in ("request",):
+            flow.append({"type": "step", "label": item["label"], "tech": item["tech"],
+                         "time": item["time"], "duration_s": None, "slow": False,
+                         "status": None, "badge": None, "failed": False,
+                         "call_id": None, "model": "", "tokens": ""})
+    return flow
+
+
+def turn_detail(
+    groups: list[Group], content: Sequence[dict[str, object]], turn: str
+) -> dict[str, object] | None:
+    """Everything for the detail page of one attempt, or ``None`` if it is unknown."""
+
+    rows = turn_rows(groups)
+    ids = [str(r["turn"]) for r in rows]
+    if turn not in ids:
+        return None
+    at = ids.index(turn)
+    row = rows[at]
+    input_id, _, number = turn.rpartition(":")
+    attempt = next(a for g, a in _attempts(groups) if turn_id(g, a) == turn)
+    dropped = dropped_rows(groups, turn=turn)["rows"]
+    return {
+        **row, "dropped_count": row["dropped"], "steps": _flow(attempt),
+        "grid": text_grid(groups, content, input_id, int(number)), "dropped": dropped,
+        "prev": ids[at - 1] if at > 0 else None,
+        "next": ids[at + 1] if at + 1 < len(ids) else None,
+    }

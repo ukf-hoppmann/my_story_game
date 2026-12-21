@@ -758,7 +758,7 @@ def test_a_warning_with_counts_is_recorded_only_when_something_was_dropped() -> 
     (summary,) = [e for e in mixed.recorded if isinstance(e, ProposalPartiallyApproved)]
     assert (summary.approved, summary.dropped) == (1, 1)
     assert summary.log_name() == "proposal_partially_approved"
-    assert summary.log_fields() == {"approved": 1, "dropped": 1}
+    assert summary.log_fields() == {"proposal": "turn", "approved": 1, "dropped": 1}
 
 
 def test_every_approved_turn_records_its_counts() -> None:
@@ -770,7 +770,7 @@ def test_every_approved_turn_records_its_counts() -> None:
     assert clean.recorded == [ProposalApproved(approved=2, dropped=0)]
     assert clean.recorded[0].log_name() == "proposal_approved"
     assert clean.recorded[0].log_level().value == "info"
-    assert clean.recorded[0].log_fields() == {"approved": 2, "dropped": 0}
+    assert clean.recorded[0].log_fields() == {"proposal": "turn", "approved": 2, "dropped": 0}
 
     mixed = FakeDiagnosticsLog()
     approve(

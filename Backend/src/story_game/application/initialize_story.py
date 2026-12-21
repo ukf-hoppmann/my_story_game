@@ -4,6 +4,10 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
+from story_game.application.approve_initial_world import (
+    ApproveInitialWorld,
+    ApproveInitialWorldRequest,
+)
 from story_game.application.contracts import Failure, OperationResult, Success
 from story_game.application.diagnostics import DiagnosticsLog, NullDiagnosticsLog
 from story_game.application.initial_world_extraction import (
@@ -43,9 +47,10 @@ class InitializeStoryRequest:
 
 
 class InitializeStory:
-    """Run opening generation and initial extraction as two ordered processes.
+    """Run opening generation, initial extraction and its approval in order.
 
-    While world tracking is disabled (llm-integration §6c), the seed-only
+    The extraction only yields an untrusted candidate; ``ApproveInitialWorld``
+    turns it into the world item by item. While world tracking is disabled (llm-integration §6c), the seed-only
     world replaces initial extraction.
     """
 
@@ -55,11 +60,13 @@ class InitializeStory:
         world_extraction: ExtractInitialWorldState,
         diagnostics: DiagnosticsLog = NullDiagnosticsLog(),
         *,
+        approve_world: ApproveInitialWorld,
         seed_world: BuildSeedWorldState,
         world_tracking: WorldTrackingPolicy,
     ) -> None:
         self._story_generation = story_generation
         self._world_extraction = world_extraction
+        self._approve_world = approve_world
         self._diagnostics = diagnostics
         self._seed_world = seed_world
         self._world_tracking = world_tracking
@@ -86,21 +93,33 @@ class InitializeStory:
                     request.controllable_characters,
                 )
             )
+            if isinstance(extracted, Failure):
+                return extracted
+            self._diagnostics.trace("initialize_story.world_approval.start")
+            approved = self._approve_world.apply(
+                ApproveInitialWorldRequest(extracted.data.candidate)
+            )
+            if isinstance(approved, Failure):
+                return approved
+            world_state = approved.data
+            suggested_title = extracted.data.suggested_title
         else:
             self._diagnostics.trace("initialize_story.seed_world.start")
-            extracted = self._seed_world.apply(
+            seeded = self._seed_world.apply(
                 BuildSeedWorldStateRequest(
                     request.configuration, request.controllable_characters
                 )
             )
-        if isinstance(extracted, Failure):
-            return extracted
+            if isinstance(seeded, Failure):
+                return seeded
+            world_state = seeded.data.world_state
+            suggested_title = seeded.data.suggested_title
         self._diagnostics.trace("initialize_story.done")
         return Success(
             InitializedStory(
                 generated.data.story_state,
-                extracted.data.world_state,
-                extracted.data.suggested_title,
+                world_state,
+                suggested_title,
                 generated.data.continuation_options,
             )
         )

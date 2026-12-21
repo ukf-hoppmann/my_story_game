@@ -1,4 +1,4 @@
-# NEW-log-viewer-ausbau — Log-Viewer übersichtlich machen: gezielt finden statt durchlesen
+# STORY-021 — Log-Viewer übersichtlich machen: gezielt finden statt durchlesen
 
 ## State
 

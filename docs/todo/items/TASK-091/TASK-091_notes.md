@@ -12,8 +12,8 @@
   - Ortswechsel (alten Aufenthalt entfernen, neuen anlegen) werden als Paar behandelt. (2026-12-21)
   - Widersprechen sich zwei Einträge, fallen beide weg. (2026-12-21)
   - Keine Grenze: immer das Gültige übernehmen; scheitert die Szene, bleibt die alte. (2026-12-21)
-  - Entwickler-Anzeige: im Log-Viewer (Abschnitt „Verworfen“ je Zug) und eine Warnzeile mit Anzahl im Betriebslog; nichts im Spiel. Ausbau des Viewers in eigener Story `NEW-log-viewer-ausbau`. (2026-12-21)
-- References: `TASK-081` (Befund Lauf `0973acad`), `TASK-090`, `NEW-log-viewer-ausbau` (2026-12-21)
+  - Entwickler-Anzeige: im Log-Viewer (Abschnitt „Verworfen“ je Zug) und eine Warnzeile mit Anzahl im Betriebslog; nichts im Spiel. Ausbau des Viewers in eigener Story `STORY-021`. (2026-12-21)
+- References: `TASK-081` (Befund Lauf `0973acad`), `TASK-090`, `STORY-021` (2026-12-21)
 
 State confirmed after entry 2026-12-21 — Grenze und Entwickler-Anzeige (ffb58d4b7e87)
 
@@ -60,7 +60,7 @@ State confirmed after entry 2026-12-21 — Grenze und Entwickler-Anzeige (ffb58d
 ### Decided
 
 - Owner: Keine Grenze, passt so.
-- Owner: (a) Log-Viewer. Der Viewer soll dafür insgesamt verbessert werden; dazu eine eigene Story `NEW-log-viewer-ausbau`. Für diesen Task reicht der Abschnitt „Verworfen“ je Zug und die Warnzeile.
+- Owner: (a) Log-Viewer. Der Viewer soll dafür insgesamt verbessert werden; dazu eine eigene Story `STORY-021`. Für diesen Task reicht der Abschnitt „Verworfen“ je Zug und die Warnzeile.
 
 ### Open
 

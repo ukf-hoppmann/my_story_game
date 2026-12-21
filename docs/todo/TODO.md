@@ -919,7 +919,8 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
     damit die Entscheidung für eine schnellere Extraktion auf Zahlen beruht.
 
 
-- `NEW-log-viewer-ausbau` **Log-Viewer übersichtlich machen: gezielt finden statt durchlesen**
+- `STORY-021` **Log-Viewer übersichtlich machen: gezielt finden statt durchlesen**
+  - Uid: 2c10c49a-e8cc-4b97-8ab4-b0359bf52961.
   - Type: Story.
   - Parent: `EPIC-002`.
   - Required for parent: No.

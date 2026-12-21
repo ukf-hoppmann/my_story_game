@@ -1,7 +1,6 @@
 import { useEffect } from "react";
 import { useTranslation } from "react-i18next";
 import { useCreateSceneImageMutation } from "../../api/apiSlice";
-import { Button } from "../../components/Button/Button";
 import { ImagePlaceholderIcon } from "../../icons";
 import { ErrorBanner } from "../../components/ErrorBanner/ErrorBanner";
 import { SceneImageView } from "./SceneImageView";
@@ -12,7 +11,7 @@ const POLL_MS = 2000;
 
 /** The scene picture in the flowing-text view: the picture that is in effect
  *  at `turn` (the newest one without a turn), or a placeholder, plus the
- *  controls to generate a new one. */
+ *  state of the newest generation. */
 export function SceneArt({ runId, name, turn }: { runId: string; name: string; turn?: number }) {
   const { images } = useSceneImages(runId);
   return (
@@ -23,17 +22,18 @@ export function SceneArt({ runId, name, turn }: { runId: string; name: string; t
         fallbackAlt={name}
         className="play-scene-art"
       />
-      <SceneImageControls runId={runId} />
+      <SceneImageStatus runId={runId} />
     </>
   );
 }
 
-/** Generating controls — rendered only where the backend reports the feature
- *  as enabled; a disabled or unreachable feature leaves nothing. Also polls
- *  while an image is pending, so it must be mounted exactly once per screen. */
-export function SceneImageControls({ runId }: { runId: string }) {
+/** What is going on with the newest picture: being generated, or why that
+ *  failed; nothing otherwise. Generating itself is started per story section
+ *  (`TurnImageButton`). Also polls while an image is pending, so it must be
+ *  mounted exactly once per screen. */
+export function SceneImageStatus({ runId }: { runId: string }) {
   const { t } = useTranslation();
-  const { capabilities, enabled, images, refetch } = useSceneImages(runId);
+  const { enabled, images, refetch } = useSceneImages(runId);
   const latest = images[0];
   const latestPending = latest?.status === "pending";
   useEffect(() => {
@@ -44,27 +44,15 @@ export function SceneImageControls({ runId }: { runId: string }) {
     return () => clearInterval(timer);
   }, [latestPending, refetch]);
 
-  const [createSceneImage, createState] = useCreateSceneImageMutation();
-  if (!enabled || !capabilities) {
+  if (!enabled || (!latestPending && latest?.status !== "failed")) {
     return null;
   }
 
-  const pending = createState.isLoading || latestPending;
-  function handleGenerate() {
-    void createSceneImage({ runId });
-  }
-
   return (
-    <div className="scene-art-controls">
-      <Button variant="ghost" disabled={pending} onClick={handleGenerate}>
-        {pending ? t("play.sceneImage.generating") : t("play.sceneImage.generate")}
-      </Button>
-      <ErrorBanner
-        error={createState.error}
-        fallbackKey="play.sceneImage.createError"
-        className="scene-art-error"
-      />
-      {latest?.status === "failed" && (
+    <div className="scene-art-status">
+      {latestPending ? (
+        <p role="status">{t("play.sceneImage.generating")}</p>
+      ) : (
         <p className="scene-art-error">
           {latest.error_message
             ? t("play.sceneImage.failed", { message: latest.error_message })
@@ -79,7 +67,7 @@ export function SceneImageControls({ runId }: { runId: string }) {
  *  turn (0 = the opening). It always makes a new version, also when the turn
  *  already has pictures; those are paged through at the section's picture.
  *  Renders nothing where the feature is off. Does not poll — the
- *  `SceneImageControls` of the screen do, as the list is shared. */
+ *  `SceneImageStatus` of the screen does, as the list is shared. */
 export function TurnImageButton({ runId, turn }: { runId: string; turn: number }) {
   const { t } = useTranslation();
   const { enabled, images } = useSceneImages(runId);

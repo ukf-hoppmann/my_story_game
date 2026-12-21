@@ -168,11 +168,35 @@
   margin-top: 12px;
 }
 
+.play-continuation {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+/* A slim line, so that folded away the suggestions take next to no room. */
+.play-continuation-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  font-size: 0.78rem;
+}
+
+.play-continuation-toggle svg {
+  width: 14px;
+  height: 14px;
+}
+
+.play-continuation-toggle[aria-expanded="false"] svg {
+  transform: rotate(-90deg);
+}
+
 .play-continuation-chips {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
-  margin-bottom: 12px;
 }
 
 .play-action-row {

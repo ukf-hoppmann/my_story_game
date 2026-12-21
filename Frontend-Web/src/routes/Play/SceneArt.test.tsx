@@ -84,34 +84,17 @@ describe("SceneArt", () => {
     expect(screen.queryByRole("button", { name: /Szenenbild erzeugen/ })).not.toBeInTheDocument();
   });
 
-  it("starts a generation without any choice from the player", async () => {
+  it("offers no generate button of its own; the sections carry it", async () => {
     vi.spyOn(client, "fetchSceneImageCapabilities").mockResolvedValue(ENABLED);
-    vi.spyOn(client, "listSceneImages").mockResolvedValue({ images: [] });
-    const create = vi
-      .spyOn(client, "createSceneImage")
-      .mockResolvedValue(image({ status: "pending" }));
+    const list = vi.spyOn(client, "listSceneImages").mockResolvedValue({ images: [] });
     renderArt();
 
-    await userEvent.click(await screen.findByRole("button", { name: /Szenenbild erzeugen/ }));
-
-    expect(create).toHaveBeenCalledWith(RUN_ID);
-    expect(screen.queryByText("Bildoptionen")).not.toBeInTheDocument();
-    expect(screen.queryByLabelText("Mit Verfeinerung")).not.toBeInTheDocument();
-    expect(screen.queryByLabelText("Bildmodell")).not.toBeInTheDocument();
+    await waitFor(() => expect(list).toHaveBeenCalled());
+    expect(screen.queryByRole("button", { name: /Szenenbild erzeugen/ })).not.toBeInTheDocument();
+    expect(screen.queryByRole("status")).not.toBeInTheDocument();
   });
 
-  it("disables the button and says so while an image is pending", async () => {
-    vi.spyOn(client, "fetchSceneImageCapabilities").mockResolvedValue(ENABLED);
-    vi.spyOn(client, "listSceneImages").mockResolvedValue({
-      images: [image({ status: "pending", completed_at: null })],
-    });
-    renderArt();
-
-    const button = await screen.findByRole("button", { name: /Bild wird erzeugt/ });
-    expect(button).toBeDisabled();
-  });
-
-  it("polls while an image is pending and shows it once it is ready", async () => {
+  it("polls while an image is pending, says so, and shows it once it is ready", async () => {
     vi.spyOn(client, "fetchSceneImageCapabilities").mockResolvedValue(ENABLED);
     const list = vi
       .spyOn(client, "listSceneImages")
@@ -119,11 +102,11 @@ describe("SceneArt", () => {
       .mockResolvedValue({ images: [image()] });
     vi.spyOn(client, "fetchSceneImageBlob").mockResolvedValue(new Blob(["png"]));
     renderArt();
-    await screen.findByRole("button", { name: /Bild wird erzeugt/ });
+    expect(await screen.findByRole("status")).toHaveTextContent("Bild wird erzeugt");
 
     expect(await screen.findByRole("img", { name: "Szenenbild zu Zug 2" }, { timeout: 4000 })).toBeInTheDocument();
     expect(list.mock.calls.length).toBeGreaterThanOrEqual(2);
-    expect(screen.getByRole("button", { name: /Szenenbild erzeugen/ })).toBeEnabled();
+    expect(screen.queryByRole("status")).not.toBeInTheDocument();
   });
 
   it("shows the latest finished image, loaded with the auth header", async () => {
@@ -152,18 +135,6 @@ describe("SceneArt", () => {
     ).toBeInTheDocument();
   });
 
-  it("shows the backend's message when starting a generation fails", async () => {
-    vi.spyOn(client, "fetchSceneImageCapabilities").mockResolvedValue(ENABLED);
-    vi.spyOn(client, "listSceneImages").mockResolvedValue({ images: [] });
-    vi.spyOn(client, "createSceneImage").mockRejectedValue(
-      new ApiError(422, { error: "scene_image_configuration", detail: "Bild-Einstellung ungültig." }),
-    );
-    renderArt();
-
-    await userEvent.click(await screen.findByRole("button", { name: /Szenenbild erzeugen/ }));
-
-    expect(await screen.findByText(/Bild-Einstellung ungültig\./)).toBeInTheDocument();
-  });
   it("opens the image enlarged on click, with the collapsed prompt details, and closes it again", async () => {
     vi.spyOn(client, "fetchSceneImageCapabilities").mockResolvedValue(ENABLED);
     vi.spyOn(client, "listSceneImages").mockResolvedValue({
@@ -191,7 +162,7 @@ describe("SceneArt", () => {
     vi.spyOn(client, "listSceneImages").mockResolvedValue({ images: [] });
     renderArt();
 
-    await screen.findByRole("button", { name: /Szenenbild erzeugen/ });
+    expect(await screen.findByText("Platzhalter · Szenenbild folgt")).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: /Szenenbild vergrößern/ })).not.toBeInTheDocument();
   });
 
@@ -299,6 +270,19 @@ describe("TurnImageButton", () => {
     expect(
       await screen.findByRole("button", { name: "Szenenbild zu diesem Abschnitt erzeugen" }),
     ).toBeEnabled();
+  });
+
+  it("shows the backend's message when starting a generation fails", async () => {
+    vi.spyOn(client, "fetchSceneImageCapabilities").mockResolvedValue(ENABLED);
+    vi.spyOn(client, "listSceneImages").mockResolvedValue({ images: [] });
+    vi.spyOn(client, "createSceneImage").mockRejectedValue(
+      new ApiError(422, { error: "scene_image_configuration", detail: "Bild-Einstellung ungültig." }),
+    );
+    renderTurnButton(1);
+
+    await userEvent.click(await screen.findByRole("button", { name: "Szenenbild zu diesem Abschnitt erzeugen" }));
+
+    expect(await screen.findByText(/Bild-Einstellung ungültig\./)).toBeInTheDocument();
   });
 
   it("renders nothing when the feature is disabled", async () => {

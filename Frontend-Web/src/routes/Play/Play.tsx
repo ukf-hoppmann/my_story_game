@@ -16,6 +16,7 @@ import { Chip } from "../../components/Chip/Chip";
 import {
   ArrowRightIcon,
   BookIcon,
+  ChevronDownIcon,
   CompassIcon,
   GlobeIcon,
   RewindIcon,
@@ -27,7 +28,7 @@ import type { StoryTurn } from "../../api/types";
 import { ChatBackgroundControls, ChatBackgroundLayer, DEFAULT_CHAT_OPACITY } from "./ChatBackground";
 import { ChatFeed } from "./ChatFeed";
 import { PromptEntry, type OpenPrompt } from "./PromptEntry";
-import { SceneArt, SceneImageControls, TurnImageButton } from "./SceneArt";
+import { SceneArt, SceneImageStatus, TurnImageButton } from "./SceneArt";
 import { CharactersPanel, FactsPanel, GoalsPanel } from "./SidebarPanels";
 import { WorldView } from "./World/WorldView";
 import { activeFacts } from "./World/worldModel";
@@ -47,6 +48,24 @@ function loadViewMode(): ViewMode {
 function saveViewMode(mode: ViewMode) {
   try {
     localStorage.setItem(VIEW_MODE_KEY, mode);
+  } catch {
+    // Storage may be blocked; the choice then only lasts for this visit.
+  }
+}
+
+const OPTIONS_HIDDEN_KEY = "play.continuationOptionsHidden";
+
+function loadOptionsHidden(): boolean {
+  try {
+    return localStorage.getItem(OPTIONS_HIDDEN_KEY) === "true";
+  } catch {
+    return false;
+  }
+}
+
+function saveOptionsHidden(hidden: boolean) {
+  try {
+    localStorage.setItem(OPTIONS_HIDDEN_KEY, String(hidden));
   } catch {
     // Storage may be blocked; the choice then only lasts for this visit.
   }
@@ -90,6 +109,8 @@ export function Play() {
   // feed sits at its end, where the newest picture belongs.
   const [visibleTurn, setVisibleTurn] = useState<number | undefined>(undefined);
   const [activeOption, setActiveOption] = useState<string | null>(null);
+  // Folding the suggestions away leaves more room for the story; remembered.
+  const [optionsHidden, setOptionsHidden] = useState(loadOptionsHidden);
   // The scene picture behind the chat and how much of the chat stays visible
   // over it. Deliberately not stored: a reload or leaving the page resets both.
   const [chatBackground, setChatBackground] = useState(false);
@@ -299,6 +320,11 @@ export function Play() {
     setActiveOption(option);
   }
 
+  function handleToggleOptions() {
+    setOptionsHidden(!optionsHidden);
+    saveOptionsHidden(!optionsHidden);
+  }
+
   async function handleStartPlaythrough() {
     try {
       const active = await startPlaythrough(runId).unwrap();
@@ -485,7 +511,7 @@ export function Play() {
                     />
                   </div>
                 </div>
-                <SceneImageControls runId={runId} />
+                <SceneImageStatus runId={runId} />
               </>
             )}
 
@@ -515,12 +541,25 @@ export function Play() {
             )}
 
             {continuationOptions.length > 0 && !turnRunning && (
-              <div className="play-continuation-chips">
-                {continuationOptions.map((option) => (
-                  <Chip key={option} selected={option === activeOption} onClick={() => handleOptionClick(option)}>
-                    {option}
-                  </Chip>
-                ))}
+              <div className="play-continuation">
+                <Button
+                  variant="ghost"
+                  className="play-continuation-toggle"
+                  aria-expanded={!optionsHidden}
+                  icon={<ChevronDownIcon aria-hidden="true" />}
+                  onClick={handleToggleOptions}
+                >
+                  {t("play.continuationToggle", { count: continuationOptions.length })}
+                </Button>
+                {!optionsHidden && (
+                  <div className="play-continuation-chips">
+                    {continuationOptions.map((option) => (
+                      <Chip key={option} selected={option === activeOption} onClick={() => handleOptionClick(option)}>
+                        {option}
+                      </Chip>
+                    ))}
+                  </div>
+                )}
               </div>
             )}
 

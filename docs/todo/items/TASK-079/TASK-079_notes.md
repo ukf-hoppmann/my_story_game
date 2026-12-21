@@ -7,19 +7,16 @@
 - Open:
   - Ob `TASK-049` vor oder innerhalb der Überarbeitung umgesetzt wird (2026-12-18)
   - Soll veraltetes Anfangswissen aus dem Prompt verschwinden, aus dem WorldState entfernt oder nur archiviert werden? (2026-12-18)
-  - Wie Gegenstände und die gesamte Welt nicht unbegrenzt anwachsen: Relevanzprüfung, Verfall nach Zügen oder Zusammenfassen alter Fakten (2026-12-20)
-  - Vorschlag (b) für Fakten und Wissen: als vergessen markieren, aber behalten; offen ist die Bestätigung durch den Owner bei der Planung (2026-12-21)
-  - Gegenstände als Mischung aus (b) und (c): wann beenden, wann hart entfernen (2026-12-21)
+  - Vergessen und Verlieren (Fakten, Wissen, Gegenstände) sind nach `NEW-vergessen` verschoben; dort stehen auch die offenen Fragen dazu (2026-12-21)
   - Wie stellt man sicher, dass nur relevante Dinge in die Welt kommen (wichtige Fakten, Orte, Gegenstände mit Zukunft), nicht alles Erwähnte? (2026-12-21)
 - Decided:
   - Der Eintrag ist nur Sammelstelle, keine Umsetzung. (2026-12-18)
   - Verlieren von Gegenständen und Anwachsen der Welt sind als Wünsche aufgenommen (2026-12-20)
-  - Gegenstände: vorerst genügt die Besitzbeziehung; weitere Regeln können später kommen und dürfen nicht verbaut werden (2026-12-20)
-  - Gegenstände werden als Mischung aus (b) und (c) behandelt (Owner, 2026-12-21)
+  - Der Owner legt für das Vergessen eine eigene Story an: `NEW-vergessen` übernimmt die Entscheidungen zu Gegenständen und den Vorschlag (b) für Fakten (2026-12-21)
   - Leeres Wissen in der Welt-Ansicht ist Umfang von `TASK-049`, hier nur als Wunsch notiert. (2026-12-18)
-- References: TASK-049, TASK-025, TASK-018, TASK-055, TASK-028, TASK-090, STORY-020
+- References: NEW-vergessen, TASK-049, TASK-025, TASK-018, TASK-055, TASK-028, TASK-090, STORY-020
 
-State confirmed after entry 2026-12-21 — Nur Relevantes extrahieren (aa244979d027)
+State confirmed after entry 2026-12-21 — Vergessen und Verlieren nach NEW-vergessen verschoben (b6f6c58524c7)
 
 ## 2026-12-18 — Start der Sammlung
 
@@ -124,3 +121,19 @@ State confirmed after entry 2026-12-21 — Nur Relevantes extrahieren (aa244979d
 ### Open
 
 - Wie man Relevanz bestimmt (Prompt-Regeln, Kriterien wie „mitgenommen, erworben, wiederkehrend“, zweiter Prüfschritt). Kandidat für eine Variante im Vergleichs-Tool (`STORY-020`).
+
+## 2026-12-21 — Vergessen und Verlieren nach NEW-vergessen verschoben
+
+### Discussed
+
+- Der Owner will das Vergessen angehen und legt dafür die Story `NEW-vergessen` unter `EPIC-002` an.
+- Übertragen sind die Einträge vom 2026-12-20 und 2026-12-21 zum Verlieren von Wissen und Gegenständen, zur Besitzbeziehung, zu den Wegen (a) bis (d) und zum Vorschlag (b) samt Mischung (b)/(c) für Gegenstände.
+
+### Decided
+
+- Das Vergessen und Verlieren wird in `NEW-vergessen` geplant und umgesetzt, nicht mehr hier. Die älteren Einträge bleiben als Verlauf stehen (Owner, 2026-12-21).
+- Hier bleiben die Wünsche zum Hineinkommen: nur Relevantes extrahieren (Eintrag „Nur Relevantes extrahieren“) und veraltetes Anfangswissen im Prompt (Eintrag vom 2026-12-18, soweit nicht Vergessen).
+
+### Open
+
+- Ob die verbleibenden Wünsche zum Hineinkommen eine eigene Story brauchen oder in `STORY-020` (Vergleichs-Tool) mitgeklärt werden.

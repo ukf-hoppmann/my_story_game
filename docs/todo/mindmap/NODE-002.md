@@ -12,4 +12,5 @@ Items:
 - my_story_game:TASK-037
 - my_story_game:TASK-073
 - my_story_game:TASK-079
+- my_story_game:NEW-vergessen
 - my_story_game:TASK-080

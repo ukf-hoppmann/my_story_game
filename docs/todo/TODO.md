@@ -1007,3 +1007,31 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
     3. Benchmarks zeigen beide Teilaufrufe und die Summe.
     4. Die Prompt-Texte stehen in der Doku des Tools.
   - Summary: Das Nachschlagewerk des Owners als Vergleichsvariante.
+
+- `NEW-vergessen` **Vergessen und Verlieren: Wissen, Fakten und Gegenstände**
+  - Type: Story.
+  - Parent: `EPIC-002`.
+  - Required for parent: No.
+  - Status: Open.
+  - Priority: Normal.
+  - Dependencies: None.
+  - Goal: Wissen, Fakten und Gegenstände können im Spiel wieder verloren
+    gehen, damit sich nicht mit der Zeit alles ansammelt. Fakten und Wissen
+    werden als vergessen markiert, aber behalten; Gegenstände verlieren ihre
+    Besitzbeziehung (beenden oder hart entfernen). Die Extraktion kann beides
+    vorschlagen. Die Lösung bleibt erweiterbar, etwa um Verbrauch oder
+    Verschleiß von Gegenständen.
+  - Completion criteria: 1. Fakten und Wissenseinträge lassen sich als
+    vergessen markieren (`forgotten_at` mit Zugnummer); sie bleiben erhalten
+    und zählen nicht mehr zum aktiven Weltwissen im Story-Prompt.
+    2. Gegenstände können ihre Besitzbeziehung verlieren (beenden oder hart
+    entfernen); die Regel, wann was gilt, ist festgelegt und dokumentiert.
+    3. Die Extraktion kann Vergessen und Verlieren je Zug vorschlagen; die
+    Freigabe prüft und speichert es.
+    4. Weitere Regeln für Gegenstände lassen sich später ergänzen, ohne den
+    Aufbau zu ändern.
+    5. Die Welt-Ansicht zeigt Vergessenes und Verlorenes als solches.
+    6. Die Änderungen sind getestet und in den Techdocs beschrieben.
+  - Summary: Sammelt alles, was das Verlieren und Vergessen in der Spielwelt
+    betrifft. Die Kriterien sind ein erster Entwurf aus den bisherigen
+    Gesprächen und werden in der Planung geschärft.

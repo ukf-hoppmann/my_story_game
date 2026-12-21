@@ -2100,3 +2100,30 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
   - Summary: Chat-Hintergrund aus dem Szenenbild, an- und ausschaltbar, mit
     Deckkraft-Schieber für die Chat-Elemente.
   - Resolution: Bestätigt vom Projekt-Owner am 2026-12-18.
+
+- `TASK-093` **Status „nicht mehr aktiv“ für Fakten und Entitäten**
+  - Uid: f206cfa8-f001-4d5f-9249-156fd84b113c.
+  - Type: Task.
+  - Parent: `STORY-022`.
+  - Required for parent: Yes.
+  - Status: Completed.
+  - Created: 2026-12-21.
+  - Priority: Normal.
+  - Dependencies: None.
+  - Goal: Fakten und Entitäten können als nicht mehr aktiv markiert werden
+    (mit Zugnummer). Sie bleiben als Historie im Weltzustand, fallen aber aus
+    allen Eingaben für Prompts (Story, Extraktion und weitere) heraus. Die
+    Welt-Ansicht zeigt sie abgesetzt als Historie.
+  - Completion criteria: 1. Domänenoperationen markieren einen Fakt oder
+    eine Entität als nicht mehr aktiv; die Invarianten bleiben gewahrt.
+    2. Persistenz und API führen den Status mit Zugnummer.
+    3. Kontextauswahl und Extraktions-Projektion übergehen nicht mehr aktive
+    Einträge.
+    4. Die Welt-Ansicht zeigt sie getrennt als Historie.
+    5. Die Anwendung von Architekturregel 10 (Lebenszyklus) auf Weltdaten ist
+    mit dem Owner geklärt.
+    6. Tests und Techdocs sind aktualisiert.
+  - Summary: Grundlage dafür, dass Dinge aus der Geschichte verschwinden,
+    aber zum Nachvollziehen erhalten bleiben.
+  - Resolution: Implemented, verified and confirmed by the project owner on
+    2026-12-21.

@@ -28,11 +28,7 @@ addition to architecture.md and architecture/llm-integration.md. -->
    later request projection, not of selection.
 3. Turn Extraction MUST NOT receive the player's input. The narration is the
    source of truth for what happened, not what the player attempted.
-4. Turn approval is one all-or-nothing funnel shared by every extraction
-   variant. It resolves handles and local references, orders removals before
-   additions, and checks the Domain invariants before anything is written. A
-   rejected proposal is discarded as a whole. Unknown references are the one
-   transitional exception: only the offending item is dropped and reported.
+4. Turn approval is one funnel shared by every extraction variant. It resolves handles and local references, orders removals before additions, and checks the Domain invariants item by item before anything is written. An item that cannot be resolved or violates an invariant is dropped together with everything that depends on it (links, facts and scene entries of a dropped new entity). A move (removing the old `located_in` and adding the new one) is kept or dropped as a pair. When two items of the same proposal contradict each other, both are dropped. Everything else is approved; there is no threshold. If the scene is dropped, the previous scene stays. Every dropped item is reported with area, position and invariant code, free of model text; its text goes only to the content log.
 5. A failed summary MUST NOT abort or discard the turn. It is reported as a
    transient `summary_failure` next to the committed turn.
 6. All model calls of a turn (story, extraction, summary) MUST complete before

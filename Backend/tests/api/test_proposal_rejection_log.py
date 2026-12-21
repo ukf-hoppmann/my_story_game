@@ -1,8 +1,8 @@
-"""Ein häufiger Modellfehler im Fake-Zug: die Ablehnung steht textfrei im Log (TASK-077).
+"""Ein häufiger Modellfehler im Fake-Zug: der verworfene Eintrag steht textfrei im Log (TASK-077, TASK-091).
 
 Das Modell lässt einen Gegenstand einen anderen besitzen („Nur Akteure können
-Gegenstände besitzen“). Erwartet: genau eine ``proposal_rejected``-Zeile mit
-Code, Bereich und Typen, ohne Prosa oder Namen.
+Gegenstände besitzen“). Erwartet: genau eine ``proposal_item_dropped``-Zeile mit
+Code, Bereich und Typen, ohne Prosa oder Namen; der Rest des Zugs wird übernommen.
 """
 
 from __future__ import annotations
@@ -99,7 +99,7 @@ def _fake_model(incoming: httpx.Request) -> httpx.Response:
     )
 
 
-def test_a_rejected_possession_is_logged_with_code_and_item_but_no_text() -> None:
+def test_a_dropped_possession_is_logged_with_code_and_item_but_no_text() -> None:
     capture = CapturedLogs()
     http_client = httpx.Client(
         transport=httpx.MockTransport(_fake_model), base_url="http://provider.test/v1/"
@@ -122,14 +122,18 @@ def test_a_rejected_possession_is_logged_with_code_and_item_but_no_text() -> Non
     runner.shutdown()
     http_client.close()
 
-    (rejected,) = [e for e in capture.entries if e["event"] == "proposal_rejected"]
-    assert rejected["code"] == "possesses_source_not_actor"
-    assert (rejected["area"], rejected["index"]) == ("added_links", 0)
-    assert rejected["link_kind"] == "possesses"
-    assert (rejected["source_kind"], rejected["target_kind"]) == ("item", "item")
-    assert (rejected["source_new"], rejected["target_new"]) == (False, True)
-    assert rejected["lost_items"] == 2
-    assert rejected["run_id"] == str(RUN_ID)
-    assert rejected["input_id"] == str(INPUT_ID)
+    (dropped,) = [e for e in capture.entries if e["event"] == "proposal_item_dropped"]
+    assert dropped["code"] == "possesses_source_not_actor"
+    assert dropped["cause"] == "invariant"
+    assert (dropped["area"], dropped["index"]) == ("added_links", 0)
+    assert dropped["link_kind"] == "possesses"
+    assert (dropped["source_kind"], dropped["target_kind"]) == ("item", "item")
+    assert (dropped["source_new"], dropped["target_new"]) == (False, True)
+    assert dropped["content_id"]
+    assert dropped["run_id"] == str(RUN_ID)
+    assert dropped["input_id"] == str(INPUT_ID)
+    (summary,) = [e for e in capture.entries if e["event"] == "proposal_partially_approved"]
+    assert (summary["approved"], summary["dropped"]) == (2, 1)
+    assert not [e for e in capture.entries if e["event"] == "proposal_rejected"]
     assert PROSE_MARKER not in repr(capture.entries)
     assert NAME_MARKER not in repr(capture.entries)

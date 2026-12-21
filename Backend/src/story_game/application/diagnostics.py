@@ -268,19 +268,44 @@ class ProposalRejected:
         )
 
 
+class DropCause(StrEnum):
+    """Why a proposal item was left out of an approved turn."""
+
+    UNKNOWN_REFERENCE = "unknown_reference"
+    INVARIANT = "invariant"
+    DEPENDENCY = "dependency"
+    PAIR = "pair"
+    CONFLICT = "conflict"
+
+
 @dataclass(frozen=True, slots=True)
 class ProposalItemDropped:
     """One item of a turn proposal was dropped, the rest went on.
 
-    Temporary workaround (TASK-042) for models that invent references.
-    ``area`` names the proposal section and ``ref_shape`` the form of the
-    unresolvable reference, never its value. ``reason`` is only set for a
-    domain rejection text.
+    ``area`` and ``index`` name the item in the proposal, ``code`` the violated
+    invariant (for an unknown reference the matching ``*_unknown`` code) and
+    ``cause`` why it was dropped. ``dependency`` is the (area, index) of the
+    item it fell with: the new entity it referred to, the other half of a move
+    or the contradicting item. For an entity item ``entity_kind``, for a link
+    item ``link_kind``, the kinds of source and target and whether each is new.
+    ``ref_shape`` is the form of an unresolvable reference, never its value.
+    ``content_id`` points to the item's text in the content file. Everything
+    else is free of model text.
     """
 
     area: str
+    index: int | None = None
+    code: InvariantCode | None = None
+    cause: DropCause | None = None
     ref_shape: RefShape | None = None
-    reason: str | None = None
+    dependency: tuple[str, int] | None = None
+    entity_kind: EntityKind | None = None
+    link_kind: RelationKind | None = None
+    source_kind: EntityKind | None = None
+    target_kind: EntityKind | None = None
+    source_new: bool | None = None
+    target_new: bool | None = None
+    content_id: str | None = None
     run_id: str | None = None
 
     def log_name(self) -> str:
@@ -292,10 +317,42 @@ class ProposalItemDropped:
     def log_fields(self) -> Mapping[str, object]:
         return present(
             area=self.area,
+            index=self.index,
+            code=None if self.code is None else self.code.value,
+            cause=None if self.cause is None else self.cause.value,
             ref_shape=None if self.ref_shape is None else self.ref_shape.value,
-            reason=self.reason,
+            dependency_area=None if self.dependency is None else self.dependency[0],
+            dependency_index=None if self.dependency is None else self.dependency[1],
+            entity_kind=None if self.entity_kind is None else self.entity_kind.value,
+            link_kind=None if self.link_kind is None else self.link_kind.value,
+            source_kind=None if self.source_kind is None else self.source_kind.value,
+            target_kind=None if self.target_kind is None else self.target_kind.value,
+            source_new=self.source_new,
+            target_new=self.target_new,
+            content_id=self.content_id,
             run_id=self.run_id,
         )
+
+
+@dataclass(frozen=True, slots=True)
+class ProposalPartiallyApproved:
+    """Summary of a turn proposal of which items were dropped (one per turn).
+
+    Recorded only when something was dropped. Counts only.
+    """
+
+    approved: int
+    dropped: int
+    run_id: str | None = None
+
+    def log_name(self) -> str:
+        return "proposal_partially_approved"
+
+    def log_level(self) -> EventLevel:
+        return EventLevel.WARNING
+
+    def log_fields(self) -> Mapping[str, object]:
+        return present(approved=self.approved, dropped=self.dropped, run_id=self.run_id)
 
 
 @dataclass(frozen=True, slots=True)
@@ -369,6 +426,7 @@ DiagnosticEvent = (
     | SummaryGenerationFailed
     | ProposalRejected
     | ProposalItemDropped
+    | ProposalPartiallyApproved
     | RevisionConflict
     | WorldTrackingSettingUnavailable
     | FrontendToolingError
@@ -419,6 +477,8 @@ __all__ = [
     "ModelCallFailed",
     "NullDiagnosticsLog",
     "ProposalItemDropped",
+    "ProposalPartiallyApproved",
+    "DropCause",
     "ProposalRejected",
     "RefShape",
     "RevisionConflict",

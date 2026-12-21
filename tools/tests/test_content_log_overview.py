@@ -194,3 +194,46 @@ def test_display_names() -> None:
     assert display_name("extract_initial_world_state.candidate")[0] == "Spielstart: Welt"
     assert display_name("generate_scene_image.render")[0] == "Szenenbild"
     assert display_name("brand_new.thing") == ("brand_new.thing", "")
+
+
+def test_dropped_items_are_listed_per_attempt_with_rule_position_reason_and_text() -> None:
+    texts = [
+        content("approve_story_turn_changes.dropped", at(9, 41), content_id="c1",
+                area="added_links", index=1, reason="Nur Akteure können Gegenstände besitzen",
+                item={"source_ref": "e4", "target_ref": "ne1", "kind": "possesses",
+                      "quantity": None, "description": ""}),
+        content("approve_story_turn_changes.dropped", at(9, 41), content_id="c2",
+                area="added_facts", index=0, reason=None,
+                item={"statement": "Der Wald ist dunkel.", "subject_ref": "wald"}),
+    ]
+    log = [
+        {"event": "proposal_item_dropped", "timestamp": at(9, 41), "run_id": "run1",
+         "input_id": "in1", "area": "added_links", "index": 1, "cause": "invariant",
+         "code": "possesses_source_not_actor", "content_id": "c1"},
+        {"event": "proposal_item_dropped", "timestamp": at(9, 41), "run_id": "run1",
+         "input_id": "in1", "area": "added_facts", "index": 0, "cause": "dependency",
+         "dependency_area": "new_entities", "dependency_index": 0, "content_id": "c2"},
+        {"event": "proposal_partially_approved", "timestamp": at(9, 41), "run_id": "run1",
+         "input_id": "in1", "approved": 3, "dropped": 2},
+    ]
+
+    attempts = build_overview([*CONTENT, *texts], log, ANALYSIS)[0]["attempts"]
+
+    dropped = attempts[1]["dropped"]
+    assert [(d["area"], d["index"], d["code"]) for d in dropped] == [
+        ("added_links", 1, "possesses_source_not_actor"),
+        ("added_facts", 0, ""),
+    ]
+    assert dropped[0]["reason"] == "Regel verletzt: Nur Akteure können Gegenstände besitzen"
+    assert "source_ref: e4" in dropped[0]["text"] and "kind: possesses" in dropped[0]["text"]
+    assert dropped[1]["reason"] == "hängt an einem verworfenen Eintrag"
+    assert dropped[1]["dependency"] == "new_entities 0"
+    assert dropped[1]["text"].startswith("statement: Der Wald ist dunkel.")
+    assert attempts[0]["dropped"] == []
+
+
+def test_a_dropped_item_without_a_content_entry_still_shows_rule_and_position() -> None:
+    attempts = overview()[0]["attempts"]
+
+    (row,) = attempts[1]["dropped"]
+    assert (row["area"], row["code"], row["text"]) == ("added_links", "", "")

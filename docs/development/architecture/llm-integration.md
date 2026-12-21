@@ -133,9 +133,10 @@ contract remains binding together with this scope.
   model MUST address existing objects only through those handles. Labels are
   not sufficient because equally named entities are allowed. Stable IDs MUST
   NOT be used for this: they cost far more tokens, and a single mistyped
-  identifier would discard an entire turn. Genuinely new objects keep using
-  local references. The Application MUST resolve both forms and MUST reject a
-  local reference that shadows a handle.
+  identifier would cost the proposal an item. Genuinely new objects keep using
+  local references. The Application MUST resolve both forms; a local reference
+  that shadows a handle or is used twice is unusable, so the new entities with
+  it and everything naming it are dropped (scope `story-turn`, rule 4).
 - Specialized partial results MAY remain transient while failed calls are
   handled, but they MUST enter the root architecture's canonical-state boundary
   only as one complete, validated turn result.
@@ -145,8 +146,12 @@ contract remains binding together with this scope.
   be copied into canonical state merely because a model produced it.
 - Every character newly created by the approval of a story turn MUST be
   assigned the neutral actor role, as in §6a; entities of other kinds MUST NOT
-  receive an actor role. Without the role a turn proposal in which a new
-  character possesses an item would fail as a whole under the Domain invariant.
+  receive an actor role. Without the role the link in which a new character
+  possesses an item would be dropped under the Domain invariant.
+- A turn proposal is approved item by item (scope `story-turn`, rule 4): an
+  item that cannot be resolved or violates a Domain invariant is dropped with
+  its dependents, not the whole turn. Only the initial extraction at game start
+  stays all-or-nothing (§6a).
 
 ## 6a. Initial WorldState extraction
 
@@ -276,7 +281,11 @@ scope remains binding unchanged.
   unknown, duplicated, or point at a non-location.
 - Turn-approval tests MUST cover that a new character created by a turn gets
   the neutral actor role (so it can possess a new item in the same proposal)
-  and that new entities of other kinds get no actor role.
+  and that new entities of other kinds get no actor role. They MUST also cover
+  dropping a single invalid item with the rest approved, dependents of a
+  dropped new entity, a move as a pair, contradicting items, an invalid scene
+  keeping the previous scene, an entirely invalid proposal yielding an empty
+  change set, and that dropped items are logged without model text.
 - Run-proposal-confirmation tests MUST cover role assignment per confirmed
   character, cascading removal of dependent links and facts, the "exactly one
   confirmed player-character" invariant for player control, rejection of an

@@ -192,8 +192,9 @@ die Form der Referenz.
 
 | Ereignis | Stufe | Felder |
 |---|---|---|
-| `proposal_item_dropped` | WARNING | `area` (`new_entities`, `entity_updates`, `added_links`, `removed_links`, `added_facts`, `removed_facts`, `scene`), `ref_shape`; `reason` nur, wenn eine Domänen-Ablehnung (`world.py`, enthält keinen Modelltext) den Eintrag verwarf |
-| `proposal_rejected` | WARNING | der ganze Vorschlag wurde verworfen. Wegen einer Referenz (lokale Referenz bereits vergeben): `area`, `ref_shape`. Beim Initial-Aufbau der Welt mit ungültiger Referenz: `area=initial_world`. Bei einer Domänen-Ablehnung im Zug: `reason` (Domänentext), `code` (siehe unten) und, soweit das verursachende Item bekannt ist, `area`, `index`, bei einer Beziehung außerdem `link_kind`, `source_kind`, `target_kind`, `source_new`, `target_new`; `lost_items` |
+| `proposal_item_dropped` | WARNING | ein Eintrag des Zug-Vorschlags wurde einzeln verworfen, der Rest ging weiter (Architektur `story-turn` Regel 4). Felder siehe „Felder eines verworfenen Eintrags“; kein Modelltext, der Text des Eintrags steht nur in der Inhaltsdatei unter `content_id` |
+| `proposal_partially_approved` | WARNING | eine Zeile je Zug, nur wenn mindestens ein Eintrag verworfen wurde: `approved` und `dropped` (Anzahl Einträge) |
+| `proposal_rejected` | WARNING | ein Vorschlag wurde als Ganzes verworfen. Das gilt nur noch für den Initial-Aufbau der Welt beim Spielstart (Alles-oder-nichts): bei ungültiger Referenz `area=initial_world`, bei einer Domänen-Ablehnung `reason` (Domänentext) und `code`, soweit das verursachende Item bekannt ist `area`, `index`, bei einer Beziehung außerdem `link_kind`, `source_kind`, `target_kind`, `source_new`, `target_new`; `lost_items`. Ein Zug verwirft nie mehr den ganzen Vorschlag (siehe `proposal_item_dropped`) |
 
 `ref_shape` ist die Form der Referenz, nicht ihr Wert:
 
@@ -206,26 +207,38 @@ die Form der Referenz.
 
 Der Fehlertext, den die Nutzerin oder der Nutzer sieht, bleibt unverändert.
 
-### Felder einer Domänen-Ablehnung
+### Felder eines verworfenen Eintrags
 
-Die Freigabe merkt sich zu jeder vergebenen ID, aus welchem Item des Vorschlags
-sie stammt. Alle Felder sind textfrei (Enums, Zahlen, Flags); die Kontext-IDs
-(`run_id`, `input_id`, …) kommen wie bei jeder Zeile über den Log-Kontext.
+Die Freigabe eines Zugs prüft jeden Eintrag des Vorschlags einzeln. Ein Eintrag,
+der sich nicht auflösen lässt oder eine Invariante der Domäne verletzt, fällt
+mit allem weg, was an ihm hängt; der Rest wird übernommen. Je verworfenem
+Eintrag entsteht eine Zeile `proposal_item_dropped`, je Zug (nur bei Verwurf)
+eine Zeile `proposal_partially_approved`. Alle Felder sind textfrei (Enums,
+Zahlen, Flags, IDs); die Kontext-IDs (`run_id`, `input_id`, …) kommen wie bei
+jeder Zeile über den Log-Kontext. Der Text des Eintrags und der Domänentext
+stehen nur in der Inhaltsdatei (`kind=approve_story_turn_changes.dropped`),
+verknüpft über `content_id`.
 
 | Feld | Bedeutung |
 |---|---|
-| `code` | stabiler Code der verletzten Invariante (`InvariantCode`, Liste unten) |
-| `area` | Bereich des verursachenden Items: `new_entities`, `entity_updates`, `added_links`, `removed_links`, `added_facts`, `removed_facts`, `scene` |
-| `index` | Position des Items im Bereich (ab 0) |
+| `area` | Bereich des Eintrags: `new_entities`, `entity_updates`, `added_links`, `removed_links`, `added_facts`, `removed_facts`, `scene` |
+| `index` | Position des Eintrags im Bereich (ab 0) |
+| `code` | Code der verletzten Invariante (`InvariantCode`, Liste unten); bei unbekannter Referenz `entity_unknown`, `link_unknown` oder `fact_unknown`; fehlt bei Folgeverwürfen |
+| `cause` | `invariant` (Regel verletzt), `unknown_reference`, `dependency` (hing an einem verworfenen Eintrag, z. B. an einer verworfenen neuen Entität), `pair` (Hälfte eines Ortswechsels, die andere fiel), `conflict` (widerspricht einem anderen Eintrag desselben Vorschlags, beide fallen) |
+| `dependency_area`, `dependency_index` | der Eintrag, an dem dieser hing bzw. mit dem er sich widersprach |
+| `ref_shape` | Form einer nicht auflösbaren Referenz (Wert nie) |
+| `entity_kind` | `EntityKind` einer neuen Entität |
 | `link_kind` | Art der Beziehung (`RelationKind`-Wert), nur bei `added_links` |
-| `source_kind`, `target_kind` | `EntityKind`-Wert von Quelle und Ziel, nur bei `added_links` |
+| `source_kind`, `target_kind` | `EntityKind` von Quelle und Ziel, nur bei `added_links` |
 | `source_new`, `target_new` | `true`, wenn die Entität im selben Vorschlag neu angelegt wird |
-| `lost_items` | Anzahl der übrigen Items des Vorschlags, die mit verworfen wurden (ohne das verursachende Item; ist es unbekannt, alle Items) |
+| `content_id` | Verweis auf den Eintrag (Text, Grund) in `story-game.content.jsonl` |
 
-Ist das Item nicht bestimmbar (z. B. `SCENE_DUPLICATE`), fehlen `area`/`index`.
-Auch Fehler, die schon beim Zusammenbau einer Operation auftreten (z. B.
-Beziehung auf sich selbst, unerlaubte Menge), sind normale Ablehnungen mit
-diesen Feldern und kein Absturz des Zugs.
+Auch Fehler, die schon beim Zusammenbau eines Eintrags auftreten (z. B.
+Beziehung auf sich selbst, unerlaubte Menge), verwerfen nur diesen Eintrag.
+Scheitert die Szene, bleibt die bisherige Szene. Sind alle Einträge ungültig,
+ist der Zug trotzdem erzählt und gespeichert, mit leerer Änderungsmenge. Der
+Log-Viewer (`tools/content_log_web.py`) zeigt je Versuch den Abschnitt
+„Verworfen“ mit Regelcode, Bereich/Position, Grund und Text.
 
 Codes (`story_game.domain.InvariantCode`): `unclassified`, `duplicate_id`,
 `entity_alias_duplicate`, `entity_actor_kind`, `entity_kind_change`,

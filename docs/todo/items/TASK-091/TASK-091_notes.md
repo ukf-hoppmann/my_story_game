@@ -2,8 +2,8 @@
 
 ## State
 
-- Goal/Status: Alle Fragen geklärt; Architekturänderung und Plan stehen aus. (2026-12-21)
-- Next step: Text der Architekturänderung (`story-turn` Nr. 4) und Plan zur Freigabe vorlegen. (2026-12-21)
+- Goal/Status: Umgesetzt auf Branch `claude/task-091-teilfreigabe`; wartet auf Bestätigung des Owners. (2026-12-21)
+- Next step: Owner prüft und bestätigt; danach Merge, Version und Tagesbericht durch den Owner-Ablauf. (2026-12-21)
 - Open:
 - Decided:
   - Ein ungültiger Eintrag verwirft nicht mehr den ganzen Zug; verworfene Einträge kommen ins Log. (2026-12-21)
@@ -15,7 +15,8 @@
   - Entwickler-Anzeige: im Log-Viewer (Abschnitt „Verworfen“ je Zug) und eine Warnzeile mit Anzahl im Betriebslog; nichts im Spiel. Ausbau des Viewers in eigener Story `STORY-021`. (2026-12-21)
 - References: `TASK-081` (Befund Lauf `0973acad`), `TASK-090`, `STORY-021` (2026-12-21)
 
-State confirmed after entry 2026-12-21 — Grenze und Entwickler-Anzeige (ffb58d4b7e87)
+State confirmed after entry 2026-12-21 — Umsetzung (cf12cb5bdbca)
+
 
 ## 2026-12-21 — Anlage
 
@@ -65,3 +66,21 @@ State confirmed after entry 2026-12-21 — Grenze und Entwickler-Anzeige (ffb58d
 ### Open
 
 - Keine.
+
+## 2026-12-21 — Umsetzung
+
+### Discussed
+
+- Architekturregel `story-turn` Nr. 4 ist auf Einzelfreigabe umgestellt (Wortlaut vom Owner freigegeben); Folgetexte in `llm-integration` (§6, §8), Interface-Doku, Katalog und Techdocs angepasst. Spielstart (Initial-Welt) bleibt Alles-oder-nichts.
+- `ApproveStoryTurnChanges` baut Einheiten (neue Entität mit Abhängigen, Ortswechsel als Paar, Einzeleinträge), wendet sie der Reihe nach auf eine Arbeitskopie des `GameState` an und verwirft Fehlschläge samt Abhängigen. Ein Widerspruch zu einem Eintrag desselben Vorschlags (zwei Orte, zwei Besitzer) verwirft beide, danach läuft die Faltung neu (begrenzt). Die Szene gilt zuletzt; bleibt nichts übrig, bleibt die alte Szene.
+- Eine unbrauchbare lokale Referenz (doppelt oder gleich einem Handle) verwirft alle neuen Entitäten damit und alles, was sie nennt. Ein Vorschlag, der ganz ungültig ist, ergibt `Success` mit leerer Änderungsmenge; der Zug wird erzählt und gespeichert.
+- Logging: `ProposalItemDropped` mit `code`, `index`, `cause`, Abhängigkeit, Arten und `content_id`; je Zug eine WARNING-Zeile `proposal_partially_approved` mit Zählern. Texte nur in der Inhaltsdatei.
+- Log-Viewer: Abschnitt „Verworfen“ je Versuch. Bench: `dropped`/`dropped_codes` je Lauf, Bericht zeigt teilweise freigegebene Züge.
+
+### Decided
+
+- Nur `located_in`-Ortswechsel sind Paare (wie beschlossen); ein Besitzwechsel (alter Besitz entfernt, neuer scheitert) wird nicht gepaart. Das könnte eine Folgeentscheidung sein.
+
+### Open
+
+- Besitzwechsel als Paar behandeln? Nicht beschlossen, daher nicht umgesetzt.

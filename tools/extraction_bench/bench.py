@@ -23,7 +23,11 @@ from story_game.application.approve_story_turn_changes import (
     ApproveStoryTurnChangesRequest,
 )
 from story_game.application.contracts import Failure
-from story_game.application.diagnostics import ProposalRejected
+from story_game.application.diagnostics import (
+    ProposalItemDropped,
+    ProposalPartiallyApproved,
+    ProposalRejected,
+)
 from story_game.application.extract_story_turn_changes import ExtractedTurnChanges
 from story_game.application.llm import GenerationTask
 from story_game.application.story_prompt_sections import extraction_projection
@@ -207,10 +211,14 @@ def rejection_of(capture: CaptureDiagnostics, kind: str) -> str:
 
 
 def check_domain(prepared: PreparedTurn, outcome: VariantOutcome) -> dict[str, Any]:
-    """Freigabe-Prüfung des Backends, ohne zu speichern."""
+    """Freigabe-Prüfung des Backends, ohne zu speichern.
+
+    Seit TASK-091 verwirft die Freigabe ungültige Einträge einzeln; ``dropped``
+    zählt sie, ``dropped_codes`` nennt je Regelcode (oder Ursache) die Anzahl.
+    """
 
     if outcome.candidate is None or outcome.projection is None:
-        return {"approved": None, "rejection": None}
+        return {"approved": None, "rejection": None, "dropped": None, "dropped_codes": None}
     capture = CaptureDiagnostics()
     approved = ApproveStoryTurnChanges(StableId.new, capture).apply(
         ApproveStoryTurnChangesRequest(
@@ -218,8 +226,24 @@ def check_domain(prepared: PreparedTurn, outcome: VariantOutcome) -> dict[str, A
         )
     )
     if isinstance(approved, Failure):
-        return {"approved": False, "rejection": rejection_of(capture, approved.error.kind.value)}
-    return {"approved": True, "rejection": None}
+        return {
+            "approved": False,
+            "rejection": rejection_of(capture, approved.error.kind.value),
+            "dropped": None,
+            "dropped_codes": None,
+        }
+    codes: dict[str, int] = {}
+    for event in capture.recorded:
+        if isinstance(event, ProposalItemDropped):
+            name = event.code.value if event.code is not None else event.cause.value
+            codes[name] = codes.get(name, 0) + 1
+    dropped = sum(codes.values())
+    return {
+        "approved": True,
+        "rejection": None,
+        "dropped": dropped,
+        "dropped_codes": dict(sorted(codes.items())),
+    }
 
 
 def build_line(
@@ -298,6 +322,8 @@ def build_line(
             },
             "approved": domain["approved"],
             "rejection": domain["rejection"],
+            "dropped": domain["dropped"],
+            "dropped_codes": domain["dropped_codes"],
         },
         "agreement": {
             "with_v0": with_v0,
@@ -339,7 +365,12 @@ def summary(line: dict[str, Any]) -> str:
     result, call_numbers = line["result"], line["calls"]
     thinking = sum(c.get("reasoning_tokens") or 0 for c in call_numbers)
     status = "gültig" if result["valid"] else f"Fehler ({result['error']})"
-    approval = {True: "angenommen", False: f"verworfen ({result['rejection']})", None: "–"}[result["approved"]]
+    dropped = result.get("dropped")
+    approval = {
+        True: "angenommen" + (f", {dropped} Einträge verworfen" if dropped else ""),
+        False: f"verworfen ({result['rejection']})",
+        None: "–",
+    }[result["approved"]]
     steps = ""
     if len(call_numbers) > 1:
         steps = " (" + ", ".join(

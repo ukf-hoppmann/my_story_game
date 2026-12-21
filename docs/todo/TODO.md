@@ -730,7 +730,7 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
   - Summary: Sammel-Task für Mängel am Story-Prompt; erster Befund ist, dass
     die Spielerfigur im Prompt nicht benannt wird und Sichtbarkeit fehlt.
 
-- `TASK-081` **Neue Figuren aus der Zug-Extraktion als Akteure anlegen**
+- `TASK-081` **Neue Kreaturen und Fraktionen aus der Zug-Extraktion als Akteure anlegen**
   - Uid: 947efac5-8496-4587-9571-84d5580c74b4.
   - Type: Task.
   - Parent: `EPIC-002`.
@@ -738,22 +738,75 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
   - Status: Open.
   - Created: 2026-12-18.
   - Priority: Important.
+  - Dependencies: `NEW-figuren-als-akteure`.
+  - Goal: Kreaturen und Fraktionen, die ein Zug neu einführt, bekommen eine
+    Akteursrolle, damit sie Dinge besitzen und andere kennen können. Beim
+    Spielstart und im Zug gilt dieselbe Regel; dafür ist auch der Spielstart
+    anzupassen, der heute nur Figuren zu Akteuren macht. Neue Figuren
+    behandelt `NEW-figuren-als-akteure`.
+  - Completion criteria: 1. Ein Testzug mit einer neuen Kreatur und einer
+    neuen Fraktion, die je einen Gegenstand besitzen, wird angenommen.
+    2. Spielstart und Zug vergeben die Akteursrolle für dieselben Typen.
+    3. Orte und Gegenstände bleiben ohne Akteursrolle.
+    4. Bestehende Spielstände sind geprüft und bei Bedarf nachgezogen
+    (Migration oder bewusste Entscheidung, dokumentiert).
+    5. Das Verhalten ist in `llm-integration.md` bzw. der Doku festgehalten.
+  - Summary: Ein im Spiel auftauchender Wolf oder eine Gilde soll später auch
+    etwas besitzen und jemanden kennen können; Figuren kommen zuerst in einem
+    eigenen Task.
+
+- `NEW-figuren-als-akteure` **Neue Figuren im Zug als Akteure anlegen; Szene nur als Ort**
+  - Type: Task.
+  - Parent: `EPIC-002`.
+  - Required for parent: No.
+  - Status: Open.
+  - Created: 2026-12-21.
+  - Priority: Important.
   - Dependencies: None.
-  - Goal: Figuren, Kreaturen und Fraktionen, die ein Zug neu einführt,
-    bekommen wie beim Spielstart die neutrale Akteursrolle. Heute legt die
-    Freigabe sie ohne Akteursprofil an; Besitz (`possesses`) und Bekanntschaft
-    (`knows`) mit ihnen werden deshalb immer abgelehnt und verwerfen den
-    ganzen Zug.
+  - Goal: Figuren, die ein Zug neu einführt, bekommen wie beim Spielstart die
+    neutrale Akteursrolle. So können sie Gegenstände besitzen (`possesses`)
+    und andere kennen (`knows`); heute wird das abgelehnt und verwirft den
+    ganzen Zug. Zusätzlich sagt der Extraktions-Prompt eindeutig, dass die
+    Szene ein Ort ist und keine Figur.
   - Completion criteria: 1. Ein Testzug mit einer neuen Figur, die einen
     Gegenstand besitzt und eine bekannte Figur kennt, wird angenommen.
-    2. Neue Entitäten anderer Typen (Ort, Gegenstand) bleiben ohne
-    Akteursrolle.
-    3. Bestehende Spielstände mit solchen Figuren sind geprüft und bei Bedarf
+    2. Neue Orte, Gegenstände, Kreaturen und Fraktionen bleiben ohne
+    Akteursrolle (Kreaturen und Fraktionen folgen in `TASK-081`).
+    3. Der Extraktions-Prompt beschreibt `scene` als den Ort, an dem die
+    Spielfigur am Ende des Zugs ist; Figuren gehören nicht in `scene`.
+    4. Bestehende Spielstände mit solchen Figuren sind geprüft und bei Bedarf
     nachgezogen (Migration oder bewusste Entscheidung, dokumentiert).
-    4. Das Verhalten ist in `llm-integration.md` bzw. der Doku festgehalten.
-  - Summary: Im Spiel neu auftauchende Figuren können heute nichts besitzen
-    und niemanden kennen; das ist wohl die Hauptursache der häufigsten
-    Ablehnungen.
+    5. Das Verhalten ist in `llm-integration.md` bzw. der Doku festgehalten.
+  - Summary: Ein neuer Händler im Zug soll seine Ware besitzen dürfen; heute
+    scheitert daran fast jeder Zug, der neue Figuren einführt. Dazu wird klar
+    gesagt, dass die Szene ein Ort ist.
+
+- `NEW-teilfreigabe` **Ungültige Einträge einzeln verwerfen und protokollieren statt den ganzen Zug**
+  - Type: Task.
+  - Parent: `EPIC-002`.
+  - Required for parent: No.
+  - Status: Open.
+  - Created: 2026-12-21.
+  - Priority: Important.
+  - Dependencies: None.
+  - Goal: Verletzt ein Eintrag des Änderungsvorschlags eine Regel, wird nur
+    dieser Eintrag verworfen (samt Einträgen, die von ihm abhängen), der Rest
+    des Zugs wird übernommen. Jeder verworfene Eintrag landet im Log: Bereich,
+    Position, Regel-Code textfrei in der Analysedatei, der Text des Eintrags
+    nur in der Inhaltsdatei. So bleibt nachvollziehbar, was schiefging.
+  - Completion criteria: 1. Ein Testzug mit einem ungültigen und mehreren
+    gültigen Einträgen: Die gültigen werden festgeschrieben, der ungültige
+    nicht.
+    2. Hängt ein Eintrag an einem verworfenen (z. B. Beziehung zu einer
+    verworfenen neuen Entität), wird er mit verworfen und ebenfalls geloggt.
+    3. Je verworfenem Eintrag eine textfreie Analysezeile mit Bereich,
+    Position und Regel-Code und eine Inhaltszeile mit dem Eintrag, über eine
+    ID verknüpft.
+    4. Die Architekturregeln der Freigabe sind geprüft; eine nötige Änderung
+    ist vom Owner freigegeben und eingetragen.
+    5. Das Verhalten ist in der Doku festgehalten.
+  - Summary: Heute kippt ein einziger falscher Eintrag den ganzen Zug; künftig
+    fällt nur der falsche Eintrag weg und steht im Log.
 
 - `TASK-082` **Lesbare Anzeige der Inhaltsdatei (Mini-Tool)**
   - Uid: 63cd08c0-5b88-4d4b-9e9b-230d9fad52bd.

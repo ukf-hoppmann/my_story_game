@@ -12,6 +12,8 @@ Items:
 - my_story_game:TASK-077
 - my_story_game:TASK-078
 - my_story_game:TASK-081
+- my_story_game:NEW-figuren-als-akteure
+- my_story_game:NEW-teilfreigabe
 - my_story_game:TASK-082
 - my_story_game:TASK-083
 - my_story_game:TASK-084

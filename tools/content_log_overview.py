@@ -303,6 +303,49 @@ def _hints(events: list[dict[str, object]]) -> list[str]:
     return hints
 
 
+DROP_CAUSES = {
+    "unknown_reference": "Unbekannte Referenz",
+    "invariant": "Regel verletzt",
+    "dependency": "hängt an einem verworfenen Eintrag",
+    "pair": "Teil eines Ortswechsels, dessen andere Hälfte fiel",
+    "conflict": "widerspricht einem anderen Eintrag",
+}
+
+
+def _item_text(item: object) -> str:
+    """Readable text of a dropped proposal item as the content file stored it."""
+
+    if not isinstance(item, dict):
+        return "" if item is None else str(item)
+    return "; ".join(f"{k}: {v}" for k, v in item.items() if v not in (None, "", [], ()))
+
+
+def _dropped_items(
+    events: list[dict[str, object]], texts: dict[str, dict[str, object]]
+) -> list[dict[str, object]]:
+    """Dropped proposal items of one attempt with rule, position, reason and text."""
+
+    rows: list[dict[str, object]] = []
+    for event in events:
+        if event.get("event") != "proposal_item_dropped":
+            continue
+        entry = texts.get(str(event.get("content_id")), {})
+        cause = str(event.get("cause") or "")
+        reason = DROP_CAUSES.get(cause, cause)
+        domain_reason = entry.get("reason")
+        if isinstance(domain_reason, str) and domain_reason:
+            reason = f"{reason}: {domain_reason}"
+        dependency = ""
+        if event.get("dependency_area") is not None:
+            dependency = f"{event['dependency_area']} {event.get('dependency_index', '?')}"
+        rows.append({
+            "code": event.get("code") or "", "area": event.get("area", "?"),
+            "index": event.get("index"), "reason": reason, "dependency": dependency,
+            "text": _item_text(entry.get("item")),
+        })
+    return rows
+
+
 def _settle_calls(items: list[dict[str, object]], last_of_group: bool) -> None:
     for position, item in enumerate(items):
         if item["type"] != "call" or item["status"] != "running":
@@ -357,6 +400,7 @@ def build_overview(
         if input_id:
             hint_by_input.setdefault(str(input_id), []).append(event)
 
+    texts = {str(e["content_id"]): e for e in content if e.get("content_id")}
     groups: list[Group] = []
     for (key, kind), items in by_group.items():
         bounds = _attempt_bounds(key, items, analysis) if kind == "input" else []
@@ -394,7 +438,7 @@ def build_overview(
                 "duration_s": round(seconds_between(start, end) or 0),
                 "pause_s": round(pause) if pause is not None and pause > PAUSE_MIN_SECONDS else None,
                 "status": status, "label": label, "failed": status == "failed",
-                "hints": _hints(mine), "run_id": next((i["run_id"] for i in bucket if i["run_id"]), None),
+                "hints": _hints(mine), "dropped": _dropped_items(mine, texts), "run_id": next((i["run_id"] for i in bucket if i["run_id"]), None),
                 "items": bucket,
             })
             previous_end = end

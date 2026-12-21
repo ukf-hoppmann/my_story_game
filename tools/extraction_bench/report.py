@@ -125,6 +125,10 @@ def by_variant(lines: list[dict[str, Any]], fmt: str) -> tuple[list[str], list[s
         rejections = Counter(
             line["result"]["rejection"] for line in approved if not line["result"]["approved"]
         )
+        dropped_codes: Counter[str] = Counter()
+        for line in approved:
+            dropped_codes.update(line["result"].get("dropped_codes") or {})
+        partial = sum(1 for line in approved if line["result"].get("dropped"))
         rows.append(
             (
                 label,
@@ -158,6 +162,14 @@ def by_variant(lines: list[dict[str, Any]], fmt: str) -> tuple[list[str], list[s
             f"  Übereinstimmung mit Spiel: {_agreement(group, 'with_game')}",
             "  Ablehnungen: "
             + (", ".join(f"{code} ×{n}" for code, n in rejections.most_common()) or "keine"),
+            f"  Teilweise freigegeben: {partial} von {len(approved)} Zügen; verworfene Einträge: "
+            + (
+                f"{sum(dropped_codes.values())} ("
+                + ", ".join(f"{code} ×{n}" for code, n in dropped_codes.most_common())
+                + ")"
+                if dropped_codes
+                else "keine"
+            ),
         ]
         detail += step_detail(group)
         outside = [

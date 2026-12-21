@@ -300,16 +300,19 @@ def test_a_run_cut_off_at_the_limit_is_a_failed_result_with_its_numbers(tmp_path
     assert line["limit_override"] == 8192
 
 
-def test_a_proposal_the_domain_refuses_is_reported_with_its_code(tmp_path: Path) -> None:
-    # Eine Szene muss ein Ort sein, keine Figur.
+def test_a_proposal_with_a_refused_item_is_partially_approved_with_the_dropped_code(
+    tmp_path: Path,
+) -> None:
+    # Eine Szene muss ein Ort sein, keine Figur: der Eintrag fällt weg, der Zug bleibt.
     refused = s.answer(scene=[{"reference": s.handle("Maren"), "evidence": s.QUOTE}])
 
     bench, _, _, _ = run_once(tmp_path, [refused])
 
     (line,) = lines(bench)
-    assert line["result"]["valid"] is True and line["result"]["approved"] is False
-    assert re.fullmatch(r"[a-z_.]+", line["result"]["rejection"])
-    assert line["result"]["rejection"] == "scene_not_location"  # Code der verletzten Regel
+    assert line["result"]["valid"] is True and line["result"]["approved"] is True
+    assert line["result"]["rejection"] is None
+    assert line["result"]["dropped"] == 1
+    assert line["result"]["dropped_codes"] == {"scene_not_location": 1}
 
 
 def test_an_unknown_handle_is_dropped_by_the_game_and_still_approved(tmp_path: Path) -> None:
@@ -320,7 +323,7 @@ def test_an_unknown_handle_is_dropped_by_the_game_and_still_approved(tmp_path: P
     bench, _, _, _ = run_once(tmp_path, [dropped])
 
     (line,) = lines(bench)
-    assert line["result"]["approved"] is True  # Übergangsregel des Backends (story-turn Regel 4)
+    assert line["result"]["approved"] is True  # Regel 4 von story-turn: einzeln verworfen
 
 
 def test_repeat_and_skipping_finished_runs(tmp_path: Path) -> None:
@@ -470,6 +473,18 @@ def test_report_per_variant_and_per_turn_as_text(tmp_path: Path) -> None:
     assert "außerhalb des Ausschnitts (Summe): 1" in text
     assert "11111111/22222222" in text and "5*" in text  # je Zug eine Zeile je Variante
     assert "Basisrevision geschätzt" in text
+
+
+def test_report_shows_partially_approved_turns_with_dropped_codes(tmp_path: Path) -> None:
+    first, second = sample("V0", 1, 1000, 10.0), sample("V0", 2, 1000, 10.0)
+    first["result"].update(dropped=2, dropped_codes={"scene_not_location": 1, "located_in_duplicate": 1})
+    second["result"].update(dropped=0, dropped_codes={})
+    path = s.write_jsonl(tmp_path / "bench.jsonl", [first, second])
+
+    text = render(path)
+
+    assert "Teilweise freigegeben: 1 von 2 Zügen" in text
+    assert "verworfene Einträge: 2 (" in text and "scene_not_location ×1" in text
 
 
 def test_report_as_markdown_and_empty_file(tmp_path: Path) -> None:

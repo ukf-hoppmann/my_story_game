@@ -43,6 +43,10 @@
   summary .st-done { color: var(--ok); font-weight: 600; }
   summary .st-running { color: var(--accent); font-weight: 600; }
   .pause { color: var(--muted); font-size: 12px; margin-left: auto; font-weight: 400; }
+  .dropped { font-size: 12px; padding: 4px 0 4px 12px; color: var(--warn-ink); }
+  .dropped summary { cursor: pointer; font-weight: 600; }
+  .drop { margin: 3px 0; }
+  .drop-text { color: var(--muted, inherit); white-space: pre-wrap; word-break: break-word; font-family: monospace; }
   .hints { font-size: 12px; color: var(--warn-ink); padding: 2px 0 0 2px; font-weight: 400; }
   .row { display: flex; gap: 8px; align-items: baseline; padding: 4px 12px 4px 20px; cursor: pointer;
     border-top: 1px solid var(--line); }
@@ -187,6 +191,21 @@ function rowFor(i) {
   return row;
 }
 
+function droppedEl(rows) {
+  const box = el("details", { className: "dropped" },
+    el("summary", { textContent: `Verworfen (${rows.length})` }));
+  box.open = true;
+  for (const r of rows) {
+    const where = r.area + (r.index === null || r.index === undefined ? "" : " " + r.index);
+    const line = el("div", { className: "drop" },
+      el("b", { textContent: r.code || "–" }), " · " + where + " · " + r.reason
+        + (r.dependency ? " (zu " + r.dependency + ")" : ""));
+    if (r.text) line.append(el("div", { className: "drop-text", textContent: r.text }));
+    box.append(line);
+  }
+  return box;
+}
+
 function attemptEl(g, a, last) {
   const key = g.key + ":" + a.number;
   const open = openState.has(key) ? openState.get(key) : last;
@@ -200,6 +219,7 @@ function attemptEl(g, a, last) {
   const d = el("details", { className: "attempt" }, summary);
   d.open = open;
   d.ontoggle = () => openState.set(key, d.open);
+  if (a.dropped && a.dropped.length) d.append(droppedEl(a.dropped));
   for (const i of a.items) d.append(rowFor(i));
   return d;
 }

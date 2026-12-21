@@ -348,7 +348,7 @@ def test_an_extraction_failure_leaves_the_state_untouched() -> None:
     assert store.committed is None
 
 
-def test_a_rejected_proposal_leaves_the_state_untouched() -> None:
+def test_an_unusable_proposal_still_commits_the_narrated_turn_without_world_changes() -> None:
     extraction_port = FakeExtractionPort(
         Success(
             TurnChangeCandidate(
@@ -363,9 +363,10 @@ def test_a_rejected_proposal_leaves_the_state_untouched() -> None:
 
     result = operation.apply(request())
 
-    assert isinstance(result, Failure)
-    assert result.error.kind is StoryTurnErrorKind.INVALID_CANDIDATE_REFERENCE
-    assert store.committed is None
+    assert isinstance(result, Success)
+    assert store.committed is not None
+    assert store.committed.turn.narration == NARRATION
+    assert store.committed.changes.changes == ()
 
 
 def test_an_identity_outside_the_run_cannot_play_a_turn() -> None:

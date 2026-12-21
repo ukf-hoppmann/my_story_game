@@ -2,22 +2,24 @@
 
 ## State
 
-- Goal/Status: Story angelegt; Gesprächsstand aus `TASK-079` und `TASK-049` übertragen; Planung beginnt als Nächstes. (2026-12-21)
-- Next step: Planung mit dem Owner: Aufteilung in Tasks, Abgrenzung zu `TASK-049`, Regel für (b)/(c) bei Gegenständen. (2026-12-21)
+- Goal/Status: Aufteilung steht (`TASK-092` bis `TASK-096`), Ziel und Kriterien angepasst; Planung der Tasks beginnt, nichts umgesetzt. (2026-12-21)
+- Next step: Nach dem Sync mit `TASK-092` beginnen (Planung des Prompt-Umbaus). (2026-12-21)
 - Open:
-  - Vorschlag (b) für Fakten und Wissen (als vergessen markieren, behalten) ist vom Owner noch zu bestätigen (2026-12-21)
-  - Wann bei Gegenständen (b) und wann (c) gilt, etwa abgelegt und wieder aufhebbar gegenüber endgültig weg oder verbraucht (2026-12-21)
-  - Ob ein Verlust in der Historie nachvollziehbar bleiben soll, besonders bei (c) (2026-12-21)
   - Verhältnis zu `TASK-049`: Kriterium 2 dort (Vergessen-Operation) überschneidet sich mit dieser Story; entweder dorthin verschieben oder dort belassen (2026-12-21)
   - Wie die Extraktion Vergessen und Verlieren zuverlässig vorschlägt (Prompt und Schema) (2026-12-20)
   - Ob später (d) alte Fakten verdichten ergänzt wird (2026-12-20)
 - Decided:
   - Gegenstände: vorerst genügt die Besitzbeziehung; weitere Regeln können später kommen und dürfen nicht verbaut werden (Owner, 2026-12-20)
   - Gegenstände werden als Mischung aus (b) und (c) behandelt (Owner, 2026-12-21)
+  - Weitergegeben oder abgelegt = (b); verbraucht oder zerstört = (c) (Owner, 2026-12-21)
+  - (c) markiert „nicht mehr vorhanden“: bleibt Historie, verschwindet aus allen Prompt-Eingaben (Owner, 2026-12-21)
+  - Irrelevante Fakten sollen schnell vergessen oder besser gar nicht aufgenommen werden (Owner, 2026-12-21)
   - Die Story liegt unter `EPIC-002`, optional für das Epic (Owner, 2026-12-21)
+  - Definition: Ein Fakt gilt über die aktuelle Szene hinaus und kann spätere Handlung beeinflussen; Handlungen, Gesprochenes, Stimmungen und momentane Lage sind keine Fakten (Owner, 2026-12-21)
+  - Fünf Tasks: Prompt schärfen, Status „nicht mehr aktiv“, Verlust vorschlagen, Lebensdauer Szene, Wissen vergessen (Owner, 2026-12-21)
 - References: TASK-079, TASK-049, TASK-018, TASK-080, TASK-090, TASK-025, TASK-028
 
-State confirmed after entry 2026-12-21 — Anlage und Übernahme aus TASK-079 und TASK-049 (fbd2e0f49535)
+State confirmed after entry 2026-12-21 — Ziel und Kriterien an die Aufteilung angepasst (2a4d830aac2e)
 
 ## 2026-12-21 — Anlage und Übernahme aus TASK-079 und TASK-049
 
@@ -41,6 +43,89 @@ State confirmed after entry 2026-12-21 — Anlage und Übernahme aus TASK-079 un
 - Der Owner legt für das Vergessen eine eigene Story an und überträgt das bisher Besprochene dorthin (2026-12-21).
 - Gegenstände: Besitzbeziehung genügt vorerst; Mischung aus (b) und (c); später erweiterbar (siehe Kopf).
 - Fakten und Wissen: (b) ist ein Vorschlag, noch keine Entscheidung.
+
+### Open
+
+- Siehe Kopf.
+
+## 2026-12-21 — Planungsstart: Codebefund und Fälle
+
+### Discussed
+
+Codebefund:
+
+- Fakten selbst haben keinen Vergessen-Zustand. `forgotten_at` hängt nur am `KnowledgeEntry` (eine Figur weiß einen Fakt). „Vergessen“ betrifft also das Wissen einer Figur; ein Fakt der Welt kann nur unwahr werden (`RemoveFact`) oder bedeutungslos.
+- Die Zug-Extraktion kann schon `removed_links` und `removed_facts` vorschlagen. Der Prompt `story.base/1.toml` regelt Ortswechsel und „Tatsache gilt nicht mehr“, aber nicht den Verlust von Besitz (weggeben, ablegen, verbrauchen, zerstören).
+- Entitäten werden nie entfernt (kein `RemoveEntity`). Ein verbrauchter oder zerstörter Gegenstand bleibt als Entität ohne Besitzer in der Welt.
+- Jede Revision ist ein vollständiger Snapshot, alte Revisionen bleiben erhalten. Auch hart Entferntes bleibt in der Historie nachvollziehbar; die Frage „nachvollziehbar“ ist damit weitgehend beantwortet.
+- Story-Prompt und Extraktion bekommen denselben budgetierten Ausschnitt (15 Entitäten, 20 Fakten, 10 Ziele). Über dem Budget wird in Listenreihenfolge gekappt (Befund aus `TASK-080`). Mehr Altlast heißt also: Relevantes kann aus dem Ausschnitt fallen, und die Welt-Ansicht wird voll.
+- Wissenseinträge werden heute gar nicht angelegt (`TASK-049`); Wissen vergessen setzt voraus, dass es erst entsteht.
+
+Vorgeschlagene Fälle:
+
+1. Gegenstand wechselt den Besitz oder wird abgelegt: Besitzbeziehung entfernen, Gegenstand bleibt in der Welt (neuer Besitzer oder `located_in` an einem Ort). Entspricht (b). Technisch vorhanden, fehlt nur im Prompt.
+2. Gegenstand hört auf zu existieren (verbraucht, zerstört): Entität verlässt den aktuellen Zustand, bleibt in der Historie. Entspricht (c). Braucht eine neue Domänenoperation.
+3. Fakt wird unwahr: `RemoveFact`, vorhanden.
+4. Fakt ist noch wahr, aber nicht mehr relevant: heute kein Mittel außer dem Budget (a).
+5. Figur vergisst Wissen: `forgotten_at`, setzt `TASK-049` voraus.
+
+Vorgeschlagene Reihenfolge: zuerst Gegenstände (Fälle 1 und 2) und die Prompt-Regel dazu, weil das ohne `TASK-049` geht und die Ansammlung direkt verringert; danach Fall 4; Fall 5 mit oder nach `TASK-049`.
+
+### Open
+
+- Wo stört die Menge am meisten: Welt-Ansicht, Qualität der Erzählung, Extraktion?
+- Fall 2: Entität entfernen oder als „nicht mehr vorhanden“ markieren (berührt Regel 10 der Architektur, falls als Archivierung verstanden).
+- Fall 4: Gibt es überhaupt ein Mittel jenseits des Budgets (Markierung, Relevanzrang, Verdichten), oder reicht eine bessere Auswahl?
+- Ob Vorschlag (b) für Fakten damit hinfällig ist, weil Fakten keinen Vergessen-Zustand haben.
+
+## 2026-12-21 — Antworten des Owners: Fakten füllen sich mit Kurzlebigem
+
+### Discussed
+
+- Beobachtung des Owners (Welt-Ansicht, Figur Lotta, 13 Fakten): „Lotta ist neun Jahre alt“ ist wichtig und soll bleiben. „Lotta stochert mit Holz im Feuer“, „Lotta klagt, dass der Boden kalt ist“, „Lotta sagt vom Kamin her, sie wolle es auch wissen“ und ähnliche sind nach ein bis zwei Zügen bedeutungslos. Die Fakten sind eine Sammlung kurzlebiger Infos, die niemand braucht.
+- Der Holzstocher wurde weggelegt (Zustand „Liegt auf dem Kaminstein“, keine Beziehung). Er ist spätestens nach einem Szenenwechsel bedeutungslos.
+- Frage des Owners: Ist festgelegt, wofür Fakten da sind? Befund: nein. Domänenmodell: „a confirmed canonical statement about the story world“. Der Extraktions-Prompt verlangt nur in der Erzählung beobachtbare Änderungen mit wörtlichem Beleg; das lädt dazu ein, Handlungen und Aussagen als Fakten abzulegen. Dafür gibt es aber schon die letzten Züge und die Zusammenfassung im Story-Prompt.
+
+### Decided
+
+- Mengenproblem: Das Weltwissen füllt sich zu stark; Ziel ist, irrelevante Fakten schnell zu vergessen oder besser gar nicht erst aufzunehmen (Owner, 2026-12-21).
+- Gegenstände: weitergegeben oder abgelegt ist (b), verbraucht oder zerstört ist (c) (Owner, 2026-12-21).
+- Fall (c): Der Gegenstand wird als „nicht mehr vorhanden“ markiert, bleibt als Historie erhalten und verschwindet aus allen Eingaben für Prompts (Story, Extraktion usw.). Er dient nur noch dem Nachvollziehen (Owner, 2026-12-21, wichtig).
+- Wie Fakten gar nicht erst aufgenommen oder schnell vergessen werden, ist die Kernfrage der Planung (Owner, 2026-12-21).
+
+### Open
+
+- Zweck von Fakten festlegen und Kriterien, was aufgenommen wird.
+- Mechanismus für das Vergessen kurzlebiger Fakten (Lebensdauer, Szenenwechsel, Prüfung durch das Modell).
+
+## 2026-12-21 — Definition von Fakten und Aufteilung in fünf Tasks
+
+### Discussed
+
+- Definition: Ein Fakt ist eine Wahrheit über die Welt, die über die aktuelle Szene hinaus gilt und spätere Handlung beeinflussen kann (z. B. „Lotta ist neun“, „Die Brücke ist eingestürzt“). Keine Fakten: Handlungen, Gesprochenes, Stimmungen, momentane Lage (gehört in Beziehungen oder Zustände). Was gerade geschah, steht schon in den letzten Zügen und der Zusammenfassung.
+- Hebel: (1) gar nicht erst aufnehmen (Prompt), (2) Lebensdauer dauerhaft/Szene mit Ablauf beim Szenenwechsel, (3) nachträgliches Ausmisten per Modellaufruf. (3) wird zurückgestellt, bis (1) und (2) gemessen sind.
+- Gemeinsamer Unterbau: Status „nicht mehr aktiv“ mit Zugnummer für Fakten und Entitäten; nicht aktive Einträge fallen aus allen Prompt-Eingaben, bleiben als Historie und erscheinen abgesetzt in der Welt-Ansicht.
+- Architekturregel 10 (Lebenszyklus `active → archived → purged`) ist für entfernbare Anwendungsdaten geschrieben; ob und wie sie für Weltdaten gilt, wird im Task zum Unterbau geklärt.
+
+### Decided
+
+- Die Definition von Fakten gilt (Owner, 2026-12-21).
+- Fünf Tasks in dieser Reihenfolge: `TASK-092` (Prompt schärfen, mit dem Vergleichs-Tool gemessen), `TASK-093` (Unterbau), `TASK-094` (Gegenstände, nach dem Unterbau), `TASK-095` (nach dem Unterbau), `TASK-096` (nach `TASK-049`) (Owner, 2026-12-21).
+- Nachträgliches Ausmisten per Modellaufruf ist zurückgestellt.
+
+### Open
+
+- Ob Ziel und Kriterien der Story an die Aufteilung angepasst werden (z. B. Kriterium „irrelevante Fakten werden nicht aufgenommen“).
+
+## 2026-12-21 — Ziel und Kriterien an die Aufteilung angepasst
+
+### Discussed
+
+- Nach dem Sync tragen die Tasks die Nummern `TASK-092` bis `TASK-096`. Ziel und Kriterien der Story folgten noch dem ersten Entwurf (Vergessen als Markierung, Besitz beenden oder entfernen).
+
+### Decided
+
+- Ziel und Kriterien neu gefasst nach der Aufteilung: Zweck von Fakten, Status „nicht mehr aktiv“, Verlust von Gegenständen, Ablauf von Szenen-Fakten, Vergessen von Wissen, Erweiterbarkeit, Tests und Techdocs. Jedes Kriterium nennt seinen Task (Owner, 2026-12-21).
 
 ### Open
 

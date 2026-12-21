@@ -549,7 +549,9 @@ def test_migration_011_keeps_existing_rows_active_and_gives_segments_a_key(
     source = Path(PostgresSchemaMigrator(scoped).migration_directory)
     try:
         for path in source.glob("*.sql"):
-            if int(path.name.split("_", 1)[0]) < 11:
+            # 018 only adds world columns the store always writes.
+            version = int(path.name.split("_", 1)[0])
+            if version < 11 or version == 18:
                 shutil.copy(path, old / path.name)
         PostgresSchemaMigrator(scoped, old).migrate()
         run_id = sid(f"legacy-{uuid4()}")

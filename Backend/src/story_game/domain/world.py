@@ -76,6 +76,8 @@ class WorldEntity:
     actor: ActorProfile | None = None
     conditions: tuple[Condition, ...] = ()
     aliases: tuple[str, ...] = ()
+    inactive_at: StorySequence | None = None
+    """Story sequence from which the entity is history only; ``None`` = active."""
 
     def __post_init__(self) -> None:
         object.__setattr__(self, "label", _require_text(self.label, "Die Bezeichnung"))
@@ -147,6 +149,8 @@ class Fact:
     statement: str
     visibility: Visibility = field(default_factory=Visibility.public)
     subject_id: StableId | None = None
+    inactive_at: StorySequence | None = None
+    """Story sequence from which the fact is history only; ``None`` = active."""
 
     def __post_init__(self) -> None:
         object.__setattr__(
@@ -421,6 +425,115 @@ class WorldState:
             subject_id=fact_id,
         )
 
+    def _require_active_entity(self, entity_id: StableId) -> None:
+        if self.entity(entity_id).inactive_at is not None:
+            raise ValidationError(
+                f"Die Entität ist nicht mehr aktiv: {entity_id}",
+                code=InvariantCode.INACTIVE_REFERENCED,
+                subject_id=entity_id,
+            )
+
+    def _require_active_fact(self, fact_id: StableId) -> None:
+        if self.fact(fact_id).inactive_at is not None:
+            raise ValidationError(
+                f"Die Tatsache ist nicht mehr aktiv: {fact_id}",
+                code=InvariantCode.INACTIVE_REFERENCED,
+                subject_id=fact_id,
+            )
+
+    @property
+    def active_entities(self) -> tuple[WorldEntity, ...]:
+        return tuple(item for item in self.entities if item.inactive_at is None)
+
+    @property
+    def active_facts(self) -> tuple[Fact, ...]:
+        """Facts that still count; a fact on an inactive entity is hidden too."""
+        inactive = {item.id for item in self.entities if item.inactive_at is not None}
+        return tuple(
+            item
+            for item in self.facts
+            if item.inactive_at is None and item.subject_id not in inactive
+        )
+
+    @property
+    def active_links(self) -> tuple[EntityLink, ...]:
+        inactive = {item.id for item in self.entities if item.inactive_at is not None}
+        return tuple(
+            link
+            for link in self.links
+            if link.source_id not in inactive and link.target_id not in inactive
+        )
+
+    @property
+    def active_knowledge(self) -> tuple[KnowledgeEntry, ...]:
+        facts = {item.id for item in self.active_facts}
+        actors = {item.id for item in self.active_entities}
+        return tuple(
+            entry
+            for entry in self.knowledge
+            if entry.fact_id in facts and entry.actor_id in actors
+        )
+
+    def deactivate_fact(self, fact_id: StableId, at: StorySequence) -> WorldState:
+        fact = self.fact(fact_id)
+        if fact.inactive_at is not None:
+            raise ValidationError(
+                f"Die Tatsache ist bereits nicht mehr aktiv: {fact_id}",
+                code=InvariantCode.ALREADY_INACTIVE,
+                subject_id=fact_id,
+            )
+        return self._replace_fact(replace(fact, inactive_at=at))
+
+    def reactivate_fact(self, fact_id: StableId) -> WorldState:
+        fact = self.fact(fact_id)
+        if fact.inactive_at is None:
+            raise ValidationError(
+                f"Die Tatsache ist nicht inaktiv: {fact_id}",
+                code=InvariantCode.NOT_INACTIVE,
+                subject_id=fact_id,
+            )
+        return self._replace_fact(replace(fact, inactive_at=None))
+
+    def deactivate_entity(self, entity_id: StableId, at: StorySequence) -> WorldState:
+        entity = self.entity(entity_id)
+        if entity.inactive_at is not None:
+            raise ValidationError(
+                f"Die Entität ist bereits nicht mehr aktiv: {entity_id}",
+                code=InvariantCode.ALREADY_INACTIVE,
+                subject_id=entity_id,
+            )
+        if entity_id in self.scene_location_ids:
+            raise ValidationError(
+                "Ein Schauplatz der Szene kann nicht deaktiviert werden",
+                code=InvariantCode.SCENE_LOCATION_INACTIVE,
+                subject_id=entity_id,
+            )
+        return self._replace_entity(replace(entity, inactive_at=at))
+
+    def reactivate_entity(self, entity_id: StableId) -> WorldState:
+        entity = self.entity(entity_id)
+        if entity.inactive_at is None:
+            raise ValidationError(
+                f"Die Entität ist nicht inaktiv: {entity_id}",
+                code=InvariantCode.NOT_INACTIVE,
+                subject_id=entity_id,
+            )
+        return self._replace_entity(replace(entity, inactive_at=None))
+
+    def _replace_fact(self, fact: Fact) -> WorldState:
+        return replace(
+            self,
+            facts=tuple(fact if item.id == fact.id else item for item in self.facts),
+        )
+
+    def _replace_entity(self, entity: WorldEntity) -> WorldState:
+        return replace(
+            self,
+            entities=tuple(
+                entity if item.id == entity.id else item for item in self.entities
+            ),
+        )
+
     def add_entity(self, entity: WorldEntity) -> WorldState:
         if any(existing.id == entity.id for existing in self.entities):
             raise ValidationError(
@@ -432,6 +545,7 @@ class WorldState:
 
     def update_entity(self, entity: WorldEntity) -> WorldState:
         current = self.entity(entity.id)
+        self._require_active_entity(entity.id)
         if current.kind is not entity.kind:
             raise ValidationError(
                 "Der Typ einer stabilen Entität darf nicht wechseln",
@@ -444,6 +558,8 @@ class WorldState:
         return replace(self, entities=entities)
 
     def add_link(self, link: EntityLink) -> WorldState:
+        self._require_active_entity(link.source_id)
+        self._require_active_entity(link.target_id)
         if any(existing.id == link.id for existing in self.links):
             raise ValidationError(
                 f"Die Beziehungs-ID existiert bereits: {link.id}",
@@ -464,6 +580,8 @@ class WorldState:
         )
 
     def add_fact(self, fact: Fact) -> WorldState:
+        if fact.subject_id is not None:
+            self._require_active_entity(fact.subject_id)
         if any(existing.id == fact.id for existing in self.facts):
             raise ValidationError(
                 f"Die Fakten-ID existiert bereits: {fact.id}",
@@ -494,9 +612,19 @@ class WorldState:
 
     def set_scene_locations(self, location_ids: tuple[StableId, ...]) -> WorldState:
         """Point the narration at other locations, or at none at all."""
+        inactive = {item.id for item in self.entities if item.inactive_at is not None}
+        for location_id in location_ids:
+            if location_id in inactive:
+                raise ValidationError(
+                    "Ein Schauplatz der Szene muss aktiv sein",
+                    code=InvariantCode.SCENE_LOCATION_INACTIVE,
+                    subject_id=location_id,
+                )
         return replace(self, scene_location_ids=location_ids)
 
     def add_knowledge(self, entry: KnowledgeEntry) -> WorldState:
+        self._require_active_fact(entry.fact_id)
+        self._require_active_entity(entry.actor_id)
         return replace(self, knowledge=(*self.knowledge, entry))
 
     def inventory(self, owner_id: StableId) -> tuple[WorldEntity, ...]:
@@ -508,7 +636,11 @@ class WorldState:
             for link in self.links
             if link.kind is RelationKind.POSSESSES and link.source_id == owner_id
         }
-        return tuple(entity for entity in self.entities if entity.id in item_ids)
+        return tuple(
+            entity
+            for entity in self.entities
+            if entity.id in item_ids and entity.inactive_at is None
+        )
 
     def location_of(self, entity_id: StableId) -> StableId | None:
         self.entity(entity_id)
@@ -525,7 +657,11 @@ class WorldState:
             AddGoal,
             AddLink,
             CreateEntity,
+            DeactivateEntity,
+            DeactivateFact,
             GrantKnowledge,
+            ReactivateEntity,
+            ReactivateFact,
             RemoveFact,
             RemoveLink,
             SetSceneLocations,
@@ -545,6 +681,14 @@ class WorldState:
             return self.add_fact(operation.fact)
         if isinstance(operation, RemoveFact):
             return self.remove_fact(operation.fact_id)
+        if isinstance(operation, DeactivateFact):
+            return self.deactivate_fact(operation.fact_id, operation.inactive_at)
+        if isinstance(operation, ReactivateFact):
+            return self.reactivate_fact(operation.fact_id)
+        if isinstance(operation, DeactivateEntity):
+            return self.deactivate_entity(operation.entity_id, operation.inactive_at)
+        if isinstance(operation, ReactivateEntity):
+            return self.reactivate_entity(operation.entity_id)
         if isinstance(operation, SetSceneLocations):
             return self.set_scene_locations(operation.location_ids)
         if isinstance(operation, GrantKnowledge):

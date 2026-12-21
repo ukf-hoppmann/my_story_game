@@ -5,7 +5,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import TypeAlias
 
-from .value_objects import StableId, StateRevision
+from .value_objects import StableId, StateRevision, StorySequence
 from .world import EntityLink, Fact, Goal, KnowledgeEntry, WorldEntity
 
 
@@ -46,6 +46,40 @@ class RemoveFact:
 
 
 @dataclass(frozen=True, slots=True)
+class DeactivateFact:
+    """Keep a statement as history: still true, but no longer relevant.
+
+    Distinct from ``RemoveFact``, which retires a statement the story made
+    untrue. An inactive fact stays in the world and leaves every prompt input.
+    """
+
+    fact_id: StableId
+    inactive_at: StorySequence
+
+
+@dataclass(frozen=True, slots=True)
+class ReactivateFact:
+    fact_id: StableId
+
+
+@dataclass(frozen=True, slots=True)
+class DeactivateEntity:
+    """Keep an entity as history, e.g. a consumed or destroyed item.
+
+    Links, facts and knowledge hanging on it stay unchanged and are hidden
+    through the active views of the world.
+    """
+
+    entity_id: StableId
+    inactive_at: StorySequence
+
+
+@dataclass(frozen=True, slots=True)
+class ReactivateEntity:
+    entity_id: StableId
+
+
+@dataclass(frozen=True, slots=True)
 class SetSceneLocations:
     """Move where the narration looks, most relevant location first.
 
@@ -78,6 +112,10 @@ StateOperation: TypeAlias = (
     | RemoveLink
     | AddFact
     | RemoveFact
+    | DeactivateFact
+    | ReactivateFact
+    | DeactivateEntity
+    | ReactivateEntity
     | GrantKnowledge
     | AddGoal
     | UpdateGoal

@@ -121,6 +121,7 @@ def entity_values(
             ]
         ),
         "aliases": jsonb(list(entity.aliases)),
+        "inactive_at": _sequence_value(entity.inactive_at),
     }
 
 
@@ -143,6 +144,7 @@ def entity_from_row(row: Mapping[str, Any]) -> WorldEntity:
             _value_text(item, "alias")
             for item in _json_list(row.get("aliases"), "aliases")
         ),
+        _optional_sequence(row),
     )
 
 
@@ -187,6 +189,7 @@ def fact_values(
         "statement": fact.statement,
         "subject_id": None if fact.subject_id is None else fact.subject_id.value,
         **visibility_values(fact.visibility),
+        "inactive_at": _sequence_value(fact.inactive_at),
     }
 
 
@@ -199,6 +202,7 @@ def fact_from_row(row: Mapping[str, Any]) -> Fact:
         subject_id=(
             None if subject_id is None else stable_id_from_row(row, "subject_id")
         ),
+        inactive_at=_optional_sequence(row),
     )
 
 
@@ -273,6 +277,15 @@ def goal_from_row(
         GoalStatus(_text(row, "status")),
         related_entity_ids,
     )
+
+
+def _sequence_value(sequence: StorySequence | None) -> int | None:
+    return None if sequence is None else sequence.value
+
+
+def _optional_sequence(row: Mapping[str, Any]) -> StorySequence | None:
+    value = row.get("inactive_at")
+    return None if value is None else StorySequence(int(value))
 
 
 def stable_id_from_row(row: Mapping[str, Any], key: str) -> StableId:

@@ -566,6 +566,38 @@ def test_goal_entity_references_are_relational_not_json(
     assert relation_table["table_name"] == "world_goal_related_entities"
 
 
+def test_inactive_facts_and_entities_roundtrip_as_history(
+    postgres_store: tuple[PostgresGameStore, PostgresConnectionFactory],
+) -> None:
+    store, connections = postgres_store
+    run_id = sid(f"integration-{uuid4()}")
+    run, state = initial(run_id)
+    lamp = WorldEntity(
+        sid("lamp"), EntityKind.ITEM, "Lampe", inactive_at=StorySequence(4)
+    )
+    fact = Fact(sid("f-lamp"), "Die Lampe ist zerbrochen.", inactive_at=StorySequence(4))
+    world = replace(
+        state.world,
+        entities=(*state.world.entities, lamp),
+        facts=(*state.world.facts, fact),
+    )
+
+    try:
+        store.create(run, replace(state, world=world))
+        loaded = store.load_state(run_id).world
+
+        assert loaded.entity(lamp.id).inactive_at == StorySequence(4)
+        assert loaded.fact(fact.id).inactive_at == StorySequence(4)
+        assert lamp.id not in {item.id for item in loaded.active_entities}
+        assert all(
+            item.inactive_at is None
+            for item in loaded.entities
+            if item.id != lamp.id
+        )
+    finally:
+        _delete_run(connections, run_id)
+
+
 def test_scene_locations_are_ordered_and_bound_to_their_revision(
     postgres_store: tuple[PostgresGameStore, PostgresConnectionFactory],
 ) -> None:

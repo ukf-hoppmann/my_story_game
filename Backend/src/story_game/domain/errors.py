@@ -46,6 +46,10 @@ class InvariantCode(StrEnum):
     SCENE_DUPLICATE = "scene_duplicate"
     SCENE_UNKNOWN_ENTITY = "scene_unknown_entity"
     SCENE_NOT_LOCATION = "scene_not_location"
+    ALREADY_INACTIVE = "already_inactive"
+    NOT_INACTIVE = "not_inactive"
+    INACTIVE_REFERENCED = "inactive_referenced"
+    SCENE_LOCATION_INACTIVE = "scene_location_inactive"
 
 
 class DomainError(Exception):

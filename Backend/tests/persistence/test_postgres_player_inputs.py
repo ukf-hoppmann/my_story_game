@@ -263,7 +263,9 @@ def test_migration_010_turns_existing_turns_into_done_inputs(
     source = Path(PostgresSchemaMigrator(scoped).migration_directory)
     try:
         for path in source.glob("*.sql"):
-            if int(path.name.split("_", 1)[0]) < 10:
+            # 018 only adds world columns the store always writes.
+            version = int(path.name.split("_", 1)[0])
+            if version < 10 or version == 18:
                 shutil.copy(path, old / path.name)
         PostgresSchemaMigrator(scoped, old).migrate()
 

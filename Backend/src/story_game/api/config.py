@@ -4,12 +4,27 @@ from __future__ import annotations
 
 import os
 from dataclasses import dataclass
+from importlib.metadata import PackageNotFoundError, version as _package_version
+
+PACKAGE_NAME = "story-game"
+
+
+def installed_version() -> str:
+    """Version of the installed backend package, fixed when the image was built.
+
+    Not read from any file at run time: a running process keeps the version it
+    was installed with, so a stale backend shows its old number.
+    """
+    try:
+        return _package_version(PACKAGE_NAME)
+    except PackageNotFoundError:
+        return "unbekannt"
 
 
 @dataclass(frozen=True, slots=True)
 class ApiSettings:
     title: str = "Story Game API"
-    version: str = "0.1.0"
+    version: str = installed_version()
     postgres_dsn: str = (
         "postgresql://story_game:story_game_dev@localhost:5433/story_game"
     )

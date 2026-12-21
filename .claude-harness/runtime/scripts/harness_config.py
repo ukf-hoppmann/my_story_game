@@ -47,7 +47,7 @@ TABLE_KEYS = {
     "techdocs": {"path", "documents"},
     "development": {"path", "tests", "public_api", *DEVELOPMENT_PARTS},
     "harness": {"repo"},
-    "semver": {"file", "sync", "paths", "tags"},
+    "semver": {"file", "sync", "paths", "tags", "components"},
     "cloud": {"export", "sync"},
     "branch_cleanup": {"remote", "base", "coding_patterns", "protected"},
 }
@@ -59,6 +59,9 @@ _LANGUAGE_PATTERN = re.compile(r"[a-z]{2}")
 _URL_PATTERN = re.compile(r"https?://\S+")
 PROJECT_NAME = re.compile(r"[A-Za-z][A-Za-z0-9_-]*")
 ROOT_PROJECT = "root"
+# Name of a semver component; it becomes part of the tag prefix ("<name>-v").
+COMPONENT_NAME = re.compile(r"[a-z][a-z0-9-]*")
+_COMPONENT_KEYS = {"paths", "sync"}
 
 
 class ConfigError(ValueError):
@@ -124,6 +127,16 @@ def migrate_data(data: dict[str, Any]) -> dict[str, Any]:
 
 
 @dataclass(frozen=True)
+class SemverComponent:
+    """A separately versioned part of one project (e.g. frontend, backend); its version is one line of the version file."""
+
+    name: str
+    # What belongs to the component, and its mirrored files; both relative to the project root.
+    paths: tuple[PurePosixPath, ...]
+    sync: tuple[PurePosixPath, ...] = ()
+
+
+@dataclass(frozen=True)
 class HarnessConfig:
     modules: dict[str, bool]
     docs_root: PurePosixPath
@@ -147,6 +160,8 @@ class HarnessConfig:
     semver_paths: tuple[PurePosixPath, ...] = (PurePosixPath("."),)
     # Whether release tags are read as releases (the release commit of the version file always counts).
     semver_tags: bool = True
+    # Separately versioned parts of the project; empty = the project has one version.
+    semver_components: tuple[SemverComponent, ...] = ()
     todo_backend: str = DEFAULT_TODO_BACKEND
     todo_api_url: str = DEFAULT_TODO_API_URL
     # Why todo_backend differs from the config file ("cloud session; config.toml says api"); empty when it does not.
@@ -365,6 +380,7 @@ def parse_config(data: dict[str, Any], *, subproject: bool = False) -> HarnessCo
     if not isinstance(semver_tags, bool):
         errors.append("semver.tags must be true or false")
         semver_tags = True
+    semver_components = _semver_components(raw_semver, errors)
 
     if errors:
         raise ConfigError(
@@ -387,6 +403,7 @@ def parse_config(data: dict[str, Any], *, subproject: bool = False) -> HarnessCo
         semver_sync=semver_sync,
         semver_paths=semver_paths,
         semver_tags=semver_tags,
+        semver_components=semver_components,
         todo_backend=todo_backend,
         todo_api_url=_api_base(todo_api_url),
         cloud_export=cloud_export,
@@ -421,6 +438,37 @@ def _projects(value: Any, errors: list[str]) -> tuple[tuple[str, PurePosixPath],
             if path.is_relative_to(other_path) or other_path.is_relative_to(path):
                 errors.append(f"projects.{name} and projects.{other} overlap; nested projects are not supported")
     return tuple(projects)
+
+
+def _semver_components(raw_semver: dict[str, Any], errors: list[str]) -> tuple[SemverComponent, ...]:
+    if "components" not in raw_semver:
+        return ()
+    value = raw_semver["components"]
+    if not isinstance(value, dict):
+        errors.append("semver.components must be a table")
+        return ()
+    if not value:
+        return ()
+    for key in ("paths", "sync"):
+        if key in raw_semver:
+            errors.append(f"semver.{key} must not be set together with semver.components (set it per component)")
+    components: list[SemverComponent] = []
+    for name, raw in value.items():
+        where = f"semver.components.{name}"
+        if not COMPONENT_NAME.fullmatch(name):
+            errors.append(f"invalid component name {name!r} (lowercase letters, digits, '-'; starts with a letter)")
+            continue
+        if not isinstance(raw, dict):
+            errors.append(f"{where} must be a table")
+            continue
+        unknown = sorted(set(raw) - _COMPONENT_KEYS)
+        if unknown:
+            errors.append(f"unknown keys in [{where}]: {', '.join(unknown)}")
+        paths = _path_list(raw, "paths", where, (), errors)
+        if not paths:
+            errors.append(f"{where}.paths must not be empty")
+        components.append(SemverComponent(name, paths, _path_list(raw, "sync", where, (), errors)))
+    return tuple(components)
 
 
 def _check_branch_cleanup(table: dict[str, Any], errors: list[str]) -> None:

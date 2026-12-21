@@ -68,24 +68,29 @@ class FilePromptPackageCatalog(PromptPackageCatalog):
             raise PromptPackageNotFoundError(
                 f"Das Prompt-Paket {package_id!r} in Version {version!r} wurde nicht gefunden"
             )
-        try:
-            raw_document = tomllib.loads(path.read_text(encoding="utf-8"))
-        except tomllib.TOMLDecodeError as error:
-            raise InvalidPromptPackageError(
-                f"{path}: Das Prompt-Paket ist kein gültiges TOML"
-            ) from error
-        except (OSError, UnicodeError) as error:
-            raise InvalidPromptPackageError(
-                f"{path}: Das Prompt-Paket konnte nicht gelesen werden"
-            ) from error
-        try:
-            return _parse_package(raw_document, package_id, version, path)
-        except InvalidPromptPackageError:
-            raise
-        except (TypeError, ValueError, KeyError) as error:
-            raise InvalidPromptPackageError(
-                f"{path}: Das Prompt-Paket ist strukturell ungültig"
-            ) from error
+        return load_package_file(path, package_id, version)
+
+
+def load_package_file(path: Path, package_id: str, version: str) -> PromptPackage:
+    """Parse one package file with the fail-closed checks; shared by every file catalog."""
+    try:
+        raw_document = tomllib.loads(path.read_text(encoding="utf-8"))
+    except tomllib.TOMLDecodeError as error:
+        raise InvalidPromptPackageError(
+            f"{path}: Das Prompt-Paket ist kein gültiges TOML"
+        ) from error
+    except (OSError, UnicodeError) as error:
+        raise InvalidPromptPackageError(
+            f"{path}: Das Prompt-Paket konnte nicht gelesen werden"
+        ) from error
+    try:
+        return _parse_package(raw_document, package_id, version, path)
+    except InvalidPromptPackageError:
+        raise
+    except (TypeError, ValueError, KeyError) as error:
+        raise InvalidPromptPackageError(
+            f"{path}: Das Prompt-Paket ist strukturell ungültig"
+        ) from error
 
 
 def _parse_package(

@@ -2,7 +2,8 @@
   "appHeader": {
     "brand": "Story Engine",
     "menu": "Menü",
-    "signOut": "Abmelden"
+    "signOut": "Abmelden",
+    "version": "Frontend {{frontend}} · Backend {{backend}}"
   },
   "common": {
     "next": "Weiter",
@@ -415,6 +416,12 @@
     "save": "Speichern",
     "reset": "Auf Original zurücksetzen",
     "resetKind": "Alle {{kind}} zurücksetzen",
+    "promptSet": {
+      "label": "Aktiver Prompt-Satz",
+      "hint": "Gilt sofort für alle Spiele, auch laufende. Was der Satz nicht ersetzt, kommt aus dem Original (default); Änderungen an Texten gehören zum gewählten Satz.",
+      "loadError": "Die Prompt-Sätze konnten nicht geladen werden.",
+      "switchError": "Der Prompt-Satz konnte nicht gewechselt werden."
+    },
     "tab": {
       "models": "Modelle",
       "task": "Aufgaben",

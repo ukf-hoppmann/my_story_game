@@ -6,7 +6,7 @@ from dataclasses import replace
 from typing import Annotated
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, Path, Query, status
+from fastapi import APIRouter, Depends, Path, Query, Request, status
 
 from story_game.api.default_configuration import DEFAULT_GAME_CONFIGURATION
 from story_game.api.dependencies import (
@@ -70,8 +70,8 @@ runs_router = APIRouter(prefix="/api/v1/runs", tags=["runs"])
 
 
 @router.get("/health", tags=["system"], summary="Check API availability")
-def health() -> dict[str, str]:
-    return {"status": "ok"}
+def health(request: Request) -> dict[str, str]:
+    return {"status": "ok", "version": request.app.version}
 
 
 @runs_router.get(

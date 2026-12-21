@@ -10,15 +10,16 @@
   - Wie Gegenstände und die gesamte Welt nicht unbegrenzt anwachsen: Relevanzprüfung, Verfall nach Zügen oder Zusammenfassen alter Fakten (2026-12-20)
   - Vorschlag (b) für Fakten und Wissen: als vergessen markieren, aber behalten; offen ist die Bestätigung durch den Owner bei der Planung (2026-12-21)
   - Gegenstände als Mischung aus (b) und (c): wann beenden, wann hart entfernen (2026-12-21)
+  - Wie stellt man sicher, dass nur relevante Dinge in die Welt kommen (wichtige Fakten, Orte, Gegenstände mit Zukunft), nicht alles Erwähnte? (2026-12-21)
 - Decided:
   - Der Eintrag ist nur Sammelstelle, keine Umsetzung. (2026-12-18)
   - Verlieren von Gegenständen und Anwachsen der Welt sind als Wünsche aufgenommen (2026-12-20)
   - Gegenstände: vorerst genügt die Besitzbeziehung; weitere Regeln können später kommen und dürfen nicht verbaut werden (2026-12-20)
   - Gegenstände werden als Mischung aus (b) und (c) behandelt (Owner, 2026-12-21)
   - Leeres Wissen in der Welt-Ansicht ist Umfang von `TASK-049`, hier nur als Wunsch notiert. (2026-12-18)
-- References: TASK-049, TASK-025, TASK-018, TASK-055, TASK-028
+- References: TASK-049, TASK-025, TASK-018, TASK-055, TASK-028, TASK-090, STORY-020
 
-State confirmed after entry 2026-12-21 — Vorschlag (b) für Fakten, Mischung (b)/(c) für Gegenstände (412bc131e235)
+State confirmed after entry 2026-12-21 — Nur Relevantes extrahieren (aa244979d027)
 
 ## 2026-12-18 — Start der Sammlung
 
@@ -108,3 +109,18 @@ State confirmed after entry 2026-12-21 — Vorschlag (b) für Fakten, Mischung (
 
 - Wann bei Gegenständen (b) und wann (c) gilt, etwa abgelegt und wieder aufhebbar gegenüber endgültig weg oder verbraucht.
 - Ob Verlust in der Historie nachvollziehbar bleiben soll, besonders bei (c).
+
+## 2026-12-21 — Nur Relevantes extrahieren
+
+### Discussed
+
+- Beobachtung des Owners bei der Klärung von `TASK-090`: Die Extraktion erfasst zu viel. Beispiel: Wer sich mit einem Brotmesser ein Brot schmiert, besitzt das Messer deshalb nicht, solange er es nicht einpackt. In den Logs vom 2026-12-21 legte das Modell etwa ein Hakenmesser einer Händlerin als Besitz an.
+- Gewünscht: nur wichtige Fakten, Orte und Gegenstände, die später tatsächlich eine Rolle spielen können.
+
+### Decided
+
+- Owner: Gehört nicht in `TASK-090`, sondern hier in die Sammlung.
+
+### Open
+
+- Wie man Relevanz bestimmt (Prompt-Regeln, Kriterien wie „mitgenommen, erworben, wiederkehrend“, zweiter Prüfschritt). Kandidat für eine Variante im Vergleichs-Tool (`STORY-020`).

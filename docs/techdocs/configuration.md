@@ -30,7 +30,7 @@ Gesetzt in `compose.yaml`; Standardwerte gelten ohne Docker.
 | `STORY_GAME_KEYCLOAK_JWKS_URI` | URL | `<issuer>/protocol/openid-connect/certs` | nein | Quelle der Signaturschlüssel, wenn Backend und Browser Keycloak unter verschiedenen Adressen erreichen |
 | `STORY_GAME_LOG_MODE` | `prod` oder `debug` | Wert aus `app.toml` | nein | Überschreibt `[logging] mode` |
 | `STORY_GAME_LOG_LEVEL` | Text | Wert aus `app.toml` | nein | Überschreibt `[logging] level` (nur `prod`) |
-| `STORY_GAME_API_TITLE`, `STORY_GAME_API_VERSION` | Text | `Story Game API`, `0.1.0` | nein | Titel und Version im OpenAPI-Schema |
+| `STORY_GAME_API_TITLE`, `STORY_GAME_API_VERSION` | Text | `Story Game API`, installierte Paketversion | nein | Titel und Version im OpenAPI-Schema und in `/health`; ohne Angabe die Version aus `Backend/pyproject.toml` zum Zeitpunkt der Installation |
 | `STORY_GAME_DEV_ISSUER`, `STORY_GAME_DEV_SUBJECT` | Text | `https://dev.story-game.local/realm`, `dev-user` | nein | Nur für Tests, die die Identität überschreiben |
 
 ## Backend/configs/app.toml
@@ -64,6 +64,21 @@ Gesetzt in `compose.yaml`; Standardwerte gelten ohne Docker.
 | `[scene_image.modal] negative_prompt`, `refine_negative_prompt` | Text | leer | nein | Negativprompts |
 
 Details: [Szenenbilder betreiben](operations/szenenbilder.md).
+
+## Prompt-Sätze (`Backend/prompts/<Paket>/sets/<label>.toml`)
+
+Testfunktion, um mehrere Prompt-Texte derselben Paketversion zu vergleichen.
+Jede Datei hat den Aufbau von `<Version>.toml` (`package.id` und
+`package.version = "1"`); der Dateiname ist das Label (`a-z`, `0-9`, `_`,
+nicht `default`). Beim Start wird jeder Satz einmal in die Datenbank
+importiert und danach nicht überschrieben. Der Admin wählt den aktiven Satz
+in den Einstellungen über die Auswahl „Aktiver Prompt-Satz“ oberhalb der Prompt-Reiter (Aufgaben, Optionen, Bildstil, Direktiven; API: `PUT /api/v1/admin/prompt-sets`); er gilt sofort für alle Spiele. Der
+Prompt-Editor bearbeitet den aktiven Satz, „zurücksetzen“ stellt dessen
+Datei-Original wieder her. `default` ist die Datei `<Version>.toml`. Ein Satz
+überlagert das `default`: Was er nicht enthält (zum Beispiel eine in der
+Oberfläche angelegte Option), kommt aus dem `default`. Textänderungen gehören
+zum aktiven Satz; neue Optionen sowie Papierkorb, Wiederherstellen und
+Löschen von Optionen wirken auf das `default` und damit in jedem Satz.
 
 ## Backend/configs/llm.toml
 

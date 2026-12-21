@@ -14,7 +14,9 @@ description: Rules for release versions (SemVer) with a version file, mirrored f
 2. Run `python3 ".claude-harness/runtime/scripts/semver.py" status` (with
    subprojects add `--project <name>`). It prints the version file, the last
    release tag, the allowed next versions, findings, and the unreleased
-   commits under `semver.paths`.
+   commits under `semver.paths`. With `semver.components` (e.g. `frontend`
+   and `backend` in one repository) it prints this for every component;
+   everything below then applies to each component separately.
 
 ## Why
 
@@ -22,7 +24,11 @@ Every finished change gets at most one version step, and never more than it
 needs. A release is the commit that changes the version file; a Git tag on it
 is optional (`semver.tags`) and only a label for people and tools. Steps and experiments inside one change are bundled. The version file
 has one format everywhere, so a script can check it; the project's own files
-(`package.json`, `Cargo.toml`, …) mirror it for their tools.
+(`package.json`, `Cargo.toml`, …) mirror it for their tools. Components are
+separately versioned parts of one project: each has one line
+`<name>=MAJOR.MINOR.PATCH` in the version file, its own `paths` and `sync`
+files, and its own releases. Only versioning is split; backlog, architecture,
+and the other modules still see the whole project.
 
 ## When to release
 
@@ -38,7 +44,9 @@ has one format everywhere, so a script can check it; the project's own files
 ## Classify
 
 Read the unreleased commits and their diff
-(`git diff <last tag>..HEAD -- <semver.paths>`). The largest effect on users
+(`git diff <last tag>..HEAD -- <semver.paths>`; per component: its `paths`).
+A change that touches several components is classified for each of them
+separately; a component without unreleased commits gets no release. The largest effect on users
 of the project decides:
 
 - **major:** an incompatible change of a public contract (API, CLI, file
@@ -66,12 +74,14 @@ without questions.
 
 1. On the branch the change was merged into, where the merge happened (the
    main checkout, or the change's worktree), write the new version into the
-   version file (only `MAJOR.MINOR.PATCH` and a newline) and into every file
-   in `semver.sync`, in that file's own format.
+   version file (only `MAJOR.MINOR.PATCH` and a newline; with components only
+   the value of that component's line `<name>=…`) and into every file in
+   `semver.sync` (the component's `sync`), in that file's own format.
 2. Rerun `status`: it must report no findings.
 3. Commit only these files: `Release <tag>` (`<tag>` = `<tag prefix><version>`
    as `status` shows it, also when tags are off; `status` finds the release by
-   this commit).
+   this commit). With several components released together, make one commit
+   per component, so each can be reverted on its own.
 4. If `semver.tags` is `true`, create an annotated tag on that commit:
    `git tag -a <tag> -m "<tag>: <one-line reason>"`. With `tags = false`,
    create none.
@@ -106,9 +116,11 @@ When the module is switched on for a project:
 1. Ask which of the project's files carry the version (e.g.
    `package.json`, `Cargo.toml`, `pyproject.toml`) and add them to
    `semver.sync`; ask what belongs to the released product and set
-   `semver.paths` (default: the whole project).
+   `semver.paths` (default: the whole project). If parts of the project are
+   versioned separately (e.g. frontend and backend), define one
+   `[semver.components.<name>]` per part with its `paths` and `sync` instead.
 2. Create the version file with the version found in those files, else
-   `0.1.0`.
+   `0.1.0` (with components one line `<name>=<version>` each).
 3. Ask whether releases get Git tags (`semver.tags`, default `true`; `false`
    for projects that only go by files). Commit the version file: it is the
    starting release. With tags, offer to tag that commit

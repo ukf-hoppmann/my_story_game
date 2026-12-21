@@ -18,7 +18,7 @@ REST/JSON API of the backend (FastAPI, prefix `/api/v1`). It covers the full run
 
 | Method | Path | Auth | Success | Purpose |
 |---|---|---|---|---|
-| GET | `/health` | none | 200 `{"status":"ok"}` | Liveness. |
+| GET | `/health` | none | 200 `{"status":"ok","version":"<x.y.z>"}` | Liveness and the version of the installed backend package (fixed at image build, not read at run time). |
 | GET | `/api/v1/prompt-profile` | none | 200 | Prompt catalog of the fixed package `story.base`/`1`; 500 if the package cannot be loaded. |
 | GET | `/api/v1/runs` | user | 200 `{runs: RunSummaryModel[]}` | Caller's `draft` templates and `active` playthroughs, ordered by `updated_at` descending. |
 | GET | `/api/v1/runs/{run_id}` | member | 200 `GameDocument` | Current state, or a historical one with `?revision=N` (N ≥ 1). |
@@ -39,6 +39,7 @@ REST/JSON API of the backend (FastAPI, prefix `/api/v1`). It covers the full run
 | GET / PUT | `/api/v1/admin/settings/world-tracking` | admin | 200 `{enabled, updated_at, updated_by}` | Read / switch world tracking for all games. PUT body `{enabled: bool}`. |
 | GET / PUT / POST | `/api/v1/admin/prompts`, `…/history`, `…/reset`, `…/options`, `…/options/**` | admin | see [Admin: prompts](#admin-prompts) | Manage system prompts and prompt options. |
 | GET / PUT / POST | `/api/v1/admin/models`, `…/history`, `…/reset` | admin | see [Admin: models](#admin-models) | Manage the model choice per task. |
+| GET / PUT | `/api/v1/admin/prompt-sets` | admin | see [Admin: prompt sets](#admin-prompt-sets) | List and switch the active prompt set (test feature). |
 | GET / POST / PUT | `/api/v1/admin/image/catalog`, `…/catalog/import`, `…/setting`, `…/setting/history` | admin | see [Admin: image](#admin-image) | Image catalog and the image-generation setting. |
 | POST | `/api/v1/diagnostics/frontend-errors` | user | 204 | Report a frontend tooling error. |
 
@@ -182,6 +183,17 @@ Tasks: `story`, `extraction`, `summary`, `scene_image`. A change applies from th
 | `GET /api/v1/admin/models/history` | `?task=` | `{versions[]}`, newest first |
 | `PUT /api/v1/admin/models` | `{task, model_ref, temperature?, max_output_tokens?}` | New active version; unchanged values create nothing. Model not a candidate of the task: 422 `invalid_model_selection`. Temperature must be finite and in 0..2, tokens > 0: else 422 `invalid_generation_options`. Missing options mean provider default. |
 | `POST /api/v1/admin/models/reset` | `{task?}` | Re-applies the `llm.toml` defaults for one or all deviating tasks as `toml_reset` versions. |
+
+### Admin: prompt sets
+
+A *set* is one prompt text of a package version (`Backend/prompts/<package>/sets/<label>.toml`, same structure as `<version>.toml`). The admin picks one set that applies to every game, also running ones; the original text of the version is the set `default`. Test feature, built to be removed.
+
+| Request | Body | Response |
+|---|---|---|
+| `GET /api/v1/admin/prompt-sets` | – | `{active, sets[]}`; each set `{label, is_active}`, `default` first. |
+| `PUT /api/v1/admin/prompt-sets` | `{label}` | The same overview with the new `active`. Unknown label: 404 `not_found`. |
+
+`/api/v1/admin/prompts` (view, edit, reset) works on the active set. A set overlays the default: an entry it lacks (for example an option added by hand) shows the default's. Text edits go to the active set; new options and archive, restore, purge of options act on the default, so every set shares the option list.
 
 Setting fields: `version_id`, `task`, `model_ref`, `temperature`, `max_output_tokens`, `source`, `created_at`, `created_by`, `is_active`, `is_modified`. Providers, URLs, secrets and the model catalog stay in `configs/llm.toml` / `configs/llm.secrets.toml` and are not editable through the API.
 

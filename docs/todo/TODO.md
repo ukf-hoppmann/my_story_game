@@ -730,7 +730,7 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
   - Summary: Sammel-Task für Mängel am Story-Prompt; erster Befund ist, dass
     die Spielerfigur im Prompt nicht benannt wird und Sichtbarkeit fehlt.
 
-- `TASK-081` **Neue Figuren aus der Zug-Extraktion als Akteure anlegen**
+- `TASK-081` **Neue Kreaturen und Fraktionen aus der Zug-Extraktion als Akteure anlegen**
   - Uid: 947efac5-8496-4587-9571-84d5580c74b4.
   - Type: Task.
   - Parent: `EPIC-002`.
@@ -738,22 +738,78 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
   - Status: Open.
   - Created: 2026-12-18.
   - Priority: Important.
+  - Dependencies: `TASK-090`.
+  - Goal: Kreaturen und Fraktionen, die ein Zug neu einführt, bekommen eine
+    Akteursrolle, damit sie Dinge besitzen und andere kennen können. Beim
+    Spielstart und im Zug gilt dieselbe Regel; dafür ist auch der Spielstart
+    anzupassen, der heute nur Figuren zu Akteuren macht. Neue Figuren
+    behandelt `TASK-090`.
+  - Completion criteria: 1. Ein Testzug mit einer neuen Kreatur und einer
+    neuen Fraktion, die je einen Gegenstand besitzen, wird angenommen.
+    2. Spielstart und Zug vergeben die Akteursrolle für dieselben Typen.
+    3. Orte und Gegenstände bleiben ohne Akteursrolle.
+    4. Bestehende Spielstände sind geprüft und bei Bedarf nachgezogen
+    (Migration oder bewusste Entscheidung, dokumentiert).
+    5. Das Verhalten ist in `llm-integration.md` bzw. der Doku festgehalten.
+  - Summary: Ein im Spiel auftauchender Wolf oder eine Gilde soll später auch
+    etwas besitzen und jemanden kennen können; Figuren kommen zuerst in einem
+    eigenen Task.
+
+- `TASK-090` **Neue Figuren im Zug als Akteure anlegen; Szene nur als Ort**
+  - Uid: 22b60799-c2df-49ec-a796-ea97ad8df8bb.
+  - Type: Task.
+  - Parent: `EPIC-002`.
+  - Required for parent: No.
+  - Status: Open.
+  - Created: 2026-12-21.
+  - Priority: Important.
   - Dependencies: None.
-  - Goal: Figuren, Kreaturen und Fraktionen, die ein Zug neu einführt,
-    bekommen wie beim Spielstart die neutrale Akteursrolle. Heute legt die
-    Freigabe sie ohne Akteursprofil an; Besitz (`possesses`) und Bekanntschaft
-    (`knows`) mit ihnen werden deshalb immer abgelehnt und verwerfen den
-    ganzen Zug.
+  - Goal: Figuren, die ein Zug neu einführt, bekommen wie beim Spielstart die
+    neutrale Akteursrolle. So können sie Gegenstände besitzen (`possesses`)
+    und andere kennen (`knows`); heute wird das abgelehnt und verwirft den
+    ganzen Zug. Zusätzlich sagt der Extraktions-Prompt eindeutig, dass die
+    Szene ein Ort ist und keine Figur.
   - Completion criteria: 1. Ein Testzug mit einer neuen Figur, die einen
     Gegenstand besitzt und eine bekannte Figur kennt, wird angenommen.
-    2. Neue Entitäten anderer Typen (Ort, Gegenstand) bleiben ohne
-    Akteursrolle.
-    3. Bestehende Spielstände mit solchen Figuren sind geprüft und bei Bedarf
-    nachgezogen (Migration oder bewusste Entscheidung, dokumentiert).
-    4. Das Verhalten ist in `llm-integration.md` bzw. der Doku festgehalten.
-  - Summary: Im Spiel neu auftauchende Figuren können heute nichts besitzen
-    und niemanden kennen; das ist wohl die Hauptursache der häufigsten
-    Ablehnungen.
+    2. Neue Orte, Gegenstände, Kreaturen und Fraktionen bleiben ohne
+    Akteursrolle (Kreaturen und Fraktionen folgen in `TASK-081`).
+    3. Der Extraktions-Prompt (Original und alle Prompt-Sätze) beschreibt
+    `scene` wie beim Spielstart: die Orte, an denen der Zug spielt,
+    wichtigster zuerst; nur Orte, niemals Figuren oder Gegenstände.
+    4. Bestehende Spielstände werden nicht nachgezogen (Entscheidung des
+    Owners, nur ein Testlauf vorhanden); das ist in der Doku vermerkt.
+    5. Das Verhalten ist in `llm-integration.md` bzw. der Doku festgehalten.
+  - Summary: Ein neuer Händler im Zug soll seine Ware besitzen dürfen; heute
+    scheitert daran fast jeder Zug, der neue Figuren einführt. Dazu wird klar
+    gesagt, dass die Szene ein Ort ist.
+
+- `TASK-091` **Ungültige Einträge einzeln verwerfen und protokollieren statt den ganzen Zug**
+  - Uid: 1db8d1ab-4e67-4e08-adc3-f6460430f84a.
+  - Type: Task.
+  - Parent: `EPIC-002`.
+  - Required for parent: No.
+  - Status: Open.
+  - Created: 2026-12-21.
+  - Priority: Important.
+  - Dependencies: None.
+  - Goal: Verletzt ein Eintrag des Änderungsvorschlags eine Regel, wird nur
+    dieser Eintrag verworfen (samt Einträgen, die von ihm abhängen), der Rest
+    des Zugs wird übernommen. Jeder verworfene Eintrag landet im Log: Bereich,
+    Position, Regel-Code textfrei in der Analysedatei, der Text des Eintrags
+    nur in der Inhaltsdatei. So bleibt nachvollziehbar, was schiefging.
+  - Completion criteria: 1. Ein Testzug mit einem ungültigen und mehreren
+    gültigen Einträgen: Die gültigen werden festgeschrieben, der ungültige
+    nicht.
+    2. Hängt ein Eintrag an einem verworfenen (z. B. Beziehung zu einer
+    verworfenen neuen Entität), wird er mit verworfen und ebenfalls geloggt.
+    3. Je verworfenem Eintrag eine textfreie Analysezeile mit Bereich,
+    Position und Regel-Code und eine Inhaltszeile mit dem Eintrag, über eine
+    ID verknüpft.
+    4. Die Architekturregeln der Freigabe sind geprüft; eine nötige Änderung
+    ist vom Owner freigegeben und eingetragen.
+    5. Das Verhalten ist in der Doku festgehalten.
+  - Summary: Heute kippt ein einziger falscher Eintrag den ganzen Zug; künftig
+    fällt nur der falsche Eintrag weg und steht im Log.
 
 - `TASK-082` **Lesbare Anzeige der Inhaltsdatei (Mini-Tool)**
   - Uid: 63cd08c0-5b88-4d4b-9e9b-230d9fad52bd.
@@ -862,6 +918,33 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
   - Summary: Vergleichs-Tool für Extraktionsvarianten auf gleicher Eingabe,
     damit die Entscheidung für eine schnellere Extraktion auf Zahlen beruht.
 
+
+- `NEW-log-viewer-ausbau` **Log-Viewer übersichtlich machen: gezielt finden statt durchlesen**
+  - Type: Story.
+  - Parent: `EPIC-002`.
+  - Required for parent: No.
+  - Status: Open.
+  - Created: 2026-12-21.
+  - Priority: Important.
+  - Dependencies: None.
+  - Goal: Der Log-Viewer (`./story-starter content-log`) ist die Stelle, an
+    der der Owner beim Entwickeln nachsieht, was in einem Zug schiefging. Er
+    soll so gestaltet sein, dass das Relevante schnell gefunden wird: neben
+    der chronologischen Ansicht gezielte Ansichten (z. B. alle abgelehnten
+    oder verworfenen Einträge, getrennt nach Beziehungen, Gegenständen,
+    Figuren, Orten, Fakten, Szene), Hovertexte zu Codes und Feldern und eine
+    deutlich ansprechendere Optik. Die verworfenen Einträge aus `TASK-091`
+    werden hier angezeigt.
+  - Completion criteria: 1. Eine Ansicht listet alle abgelehnten bzw.
+    verworfenen Einträge über alle Züge, filterbar nach Bereich und Regel,
+    jeweils mit Sprung zum Zug.
+    2. Regel-Codes, Felder und Kennzahlen haben verständliche Hovertexte.
+    3. Die chronologische Ansicht bleibt erhalten.
+    4. Die Gestaltung ist vom Owner abgenommen (Screenshot oder Live-Ansicht).
+    5. Das Tool bleibt eigenständig: das Spiel hängt nicht von ihm ab.
+  - Summary: Der Log-Viewer soll so werden, dass man gesuchte Fehler schnell
+    findet, statt lange Logs zu lesen; schöner, mit Erklärungen beim Drüberfahren
+    und gezielten Listen, z. B. aller abgelehnten Einträge.
 - `TASK-087` **Vergleichs-Tool: Basisrevision im Log, Laden, V0, Benchmarks und Report**
   - Uid: 820d157f-e59b-4588-bff8-6b32220ee1cf.
   - Type: Task.

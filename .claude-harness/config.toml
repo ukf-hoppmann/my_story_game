@@ -67,9 +67,15 @@ public_api = ["Backend/src/story_game/api/routers/**", "Backend/src/story_game/a
 # commit that changed the version file is the release (Release commit).
 [semver]
 file = "VERSION"
-sync = ["Backend/pyproject.toml", "Frontend-Web/package.json"]
-paths = ["."]
-tags = true
+tags = false
+
+[semver.components.backend]
+paths = ["Backend"]
+sync = ["Backend/pyproject.toml"]
+
+[semver.components.frontend]
+paths = ["Frontend-Web"]
+sync = ["Frontend-Web/package.json"]
 
 # Cloud sessions (claude.ai/code) load the repository but not the plugin. With
 # export = true the project holds a copy of the plugin (skills, scripts, hooks)

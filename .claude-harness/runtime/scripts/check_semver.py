@@ -6,7 +6,7 @@ from pathlib import Path
 
 from harness_config import ConfigError, project_root
 from projects import load_projects
-from semver import is_git_repo, status
+from semver import component_statuses, is_git_repo
 from state import semver_reported_file
 
 SEMVER_SCRIPT = Path(__file__).resolve().parent / "semver.py"
@@ -37,12 +37,14 @@ def main() -> int:
     reported = _load_reported(session_id)
     due = []
     for project in with_semver:
-        findings = status(projects, project).findings
-        # Report a state once per session so that a deliberately kept state does not block every turn.
-        key = "\x1f".join([project.name, *findings])
-        if findings and key not in reported:
-            due.append((project, findings))
-            reported.add(key)
+        for result in component_statuses(projects, project):
+            # With components, each finding starts with the component's name.
+            findings = [f"{result.component}: {f}" if result.component else f for f in result.findings]
+            # Report a state once per session so that a deliberately kept state does not block every turn.
+            key = "\x1f".join([project.name, *findings])
+            if findings and key not in reported:
+                due.append((project, findings))
+                reported.add(key)
     if not due:
         return 0
     path = semver_reported_file(session_id)
@@ -50,7 +52,7 @@ def main() -> int:
     path.write_text(json.dumps(sorted(reported)))
     if projects.has_subprojects():
         details = " ".join(f"{p.name} ({p.path}): {'; '.join(f)}." for p, f in due)
-        start = "; ".join(f'python3 "{SEMVER_SCRIPT}" status --project {p.name}' for p, _ in due)
+        start = "; ".join(sorted({f'python3 "{SEMVER_SCRIPT}" status --project {p.name}' for p, _ in due}))
     else:
         details = "; ".join(due[0][1]) + "."
         start = f'python3 "{SEMVER_SCRIPT}" status'

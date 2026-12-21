@@ -4,6 +4,7 @@ from fastapi import APIRouter
 
 from .admin_image import router as admin_image_router
 from .admin_models import router as admin_models_router
+from .admin_prompt_sets import router as admin_prompt_sets_router
 from .admin_prompts import router as admin_prompts_router
 from .admin_settings import router as admin_settings_router
 from .diagnostics import router as diagnostics_router
@@ -19,6 +20,7 @@ router.include_router(diagnostics_router)
 router.include_router(scene_images_router)
 router.include_router(admin_prompts_router)
 router.include_router(admin_models_router)
+router.include_router(admin_prompt_sets_router)
 router.include_router(admin_image_router)
 router.include_router(admin_settings_router)
 router.include_router(settings_router)

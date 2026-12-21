@@ -47,8 +47,15 @@ Um Keycloak wirklich wieder aus der Realm-Datei neu aufsetzen zu lassen
 um einen kaputten lokalen Zustand loszuwerden):
 
 ```bash
+./story-starter reset-auth
+```
+
+Der Befehl entfernt die Keycloak-Container und deren Datenbank-Volume und
+startet den Stack neu. Manuell entspricht das:
+
+```bash
 docker compose down keycloak keycloak-postgres
-docker volume rm story-game-keycloak-db-data
+docker volume rm story-game_story-game-keycloak-db-data
 docker compose up keycloak
 ```
 
@@ -77,6 +84,7 @@ Inkognito-Modus), zwei Logins, zwei unabhängige Spielstände, sowie `TestAdmin`
 | `player-one` | `player-one` |
 | `player-two` | `player-two` |
 | `TestAdmin` | `TestAdmin` (Rolle `admin`) |
+| `admin` | `admin` (Rolle `admin`) |
 
 ## Rolle `admin`
 
@@ -85,8 +93,8 @@ Nutzer mit der Realm-Rolle `admin` ändern. Das Backend liest die Rolle aus
 dem Claim `realm_access.roles` des Access-Tokens und antwortet ohne sie mit
 HTTP 403; das Frontend blendet den Menüpunkt nur zusätzlich aus.
 
-- Das importierte Realm enthält die Rolle und den Test-Nutzer `TestAdmin`
-  (Passwort `TestAdmin`), der sie trägt. Keycloak speichert Benutzernamen
+- Das importierte Realm enthält die Rolle und die Test-Nutzer `TestAdmin`
+  (Passwort `TestAdmin`) und `admin` (Passwort `admin`), die sie tragen. Keycloak speichert Benutzernamen
   kleingeschrieben (`testadmin`); die Anmeldung ignoriert die Schreibweise.
 - Ein bereits importiertes Realm wird nicht erneut importiert. Dort die Rolle
   einmalig in der Admin-Konsole anlegen (*Realm roles → Create role*, Name

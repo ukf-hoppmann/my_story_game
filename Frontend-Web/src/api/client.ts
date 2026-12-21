@@ -1,5 +1,6 @@
 import type {
   AdminModelOverview,
+  AdminPromptSetOverview,
   AdminModelSetting,
   AdminModelSettingList,
   AdminModelTask,
@@ -186,6 +187,12 @@ export async function fetchPlayerInput(
   return request(`/api/v1/runs/${runId}/inputs/${inputId}`);
 }
 
+/** Version of the running backend (its installed package); `/health` needs no login. */
+export async function fetchBackendVersion(): Promise<string> {
+  const health = await request<{ version: string }>("/health");
+  return health.version;
+}
+
 /** Whether scene images are enabled on this installation, and which models
  *  exist. Always answers 200 — a disabled feature is `enabled: false`. */
 export async function fetchSceneImageCapabilities(): Promise<SceneImageCapabilities> {
@@ -336,6 +343,19 @@ export async function resetPrompts(
  *  selectable for each. */
 export async function listAdminModels(): Promise<AdminModelOverview> {
   return request("/api/v1/admin/models");
+}
+
+/** Admin only: the prompt sets of the package version and the active one. */
+export async function listPromptSets(): Promise<AdminPromptSetOverview> {
+  return request("/api/v1/admin/prompt-sets");
+}
+
+/** Admin only: makes one prompt set the active one for every game. */
+export async function selectPromptSet(label: string): Promise<AdminPromptSetOverview> {
+  return request("/api/v1/admin/prompt-sets", {
+    method: "PUT",
+    body: JSON.stringify({ label }),
+  });
 }
 
 /** Admin only: the imported image models and LoRAs. */

@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
+import { useBackendVersionQuery } from "../../api/apiSlice";
+import { APP_VERSION } from "../../appVersion";
 import { MenuIcon } from "../../icons";
 
 export interface HeaderMenuProps {
@@ -18,6 +20,7 @@ export function HeaderMenu({ username, admin }: HeaderMenuProps) {
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
+  const backendVersion = useBackendVersionQuery(undefined, { skip: !open });
 
   useEffect(() => {
     if (!open) {
@@ -69,6 +72,12 @@ export function HeaderMenu({ username, admin }: HeaderMenuProps) {
               {t("library.settings")}
             </Link>
           )}
+          <div className="header-menu-version">
+            {t("appHeader.version", {
+              frontend: APP_VERSION,
+              backend: backendVersion.data ?? "–",
+            })}
+          </div>
         </nav>
       )}
     </div>

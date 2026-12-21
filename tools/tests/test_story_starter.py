@@ -121,6 +121,56 @@ def test_confirmed_clean_removes_volumes_then_starts_without_build() -> None:
     ]
 
 
+def test_reset_auth_requires_confirmation_before_removing_anything() -> None:
+    fake_runner = _FakeRunner()
+
+    with patch("tools.story_starter.cli.ComposeRunner", return_value=fake_runner), patch(
+        "tools.story_starter.cli.sys.stdin.isatty", return_value=True
+    ), patch("builtins.input", return_value="n"):
+        with pytest.raises(ComposeError, match="abgebrochen"):
+            execute(Arguments("reset-auth"))
+
+    assert fake_runner.commands == []
+    assert fake_runner.removed_volumes == []
+
+
+def test_reset_auth_without_tty_requires_yes() -> None:
+    fake_runner = _FakeRunner()
+
+    with patch("tools.story_starter.cli.ComposeRunner", return_value=fake_runner), patch(
+        "tools.story_starter.cli.sys.stdin.isatty", return_value=False
+    ):
+        with pytest.raises(ComposeError, match="--yes"):
+            execute(Arguments("reset-auth"))
+
+    assert fake_runner.removed_volumes == []
+
+
+def test_confirmed_reset_auth_removes_only_the_keycloak_volume_then_starts() -> None:
+    fake_runner = _FakeRunner()
+
+    with patch("tools.story_starter.cli.ComposeRunner", return_value=fake_runner):
+        assert execute(Arguments("reset-auth", yes=True)) == 0
+
+    assert fake_runner.removed_volumes == ["story-game_story-game-keycloak-db-data"]
+    assert fake_runner.commands == [
+        ["rm", "--stop", "--force", "keycloak", "keycloak-postgres"],
+        ["up", "--detach", "--wait", "backend", "postgres", "frontend", "nginx", "keycloak"],
+    ]
+
+
+def test_volume_name_reads_the_resolved_name_from_compose_config() -> None:
+    runner = ComposeRunner(ComposeConfig(Path("."), Path("compose.yaml"), None, None))
+    completed = type(
+        "Completed", (), {"stdout": '{"volumes": {"v": {"name": "proj_v"}}}', "stderr": ""}
+    )()
+
+    with patch.object(ComposeRunner, "run", return_value=completed):
+        assert runner.volume_name("v") == "proj_v"
+        with pytest.raises(ComposeError, match="nicht in der Compose-Konfiguration"):
+            runner.volume_name("missing")
+
+
 def test_execute_loads_the_resolved_env_file_into_the_process_environment(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
@@ -162,9 +212,16 @@ def test_execute_does_not_override_an_already_exported_variable(
 class _FakeRunner:
     def __init__(self) -> None:
         self.commands: list[list[str]] = []
+        self.removed_volumes: list[str] = []
 
     def ensure_available(self) -> None:
         return None
+
+    def volume_name(self, volume: str) -> str:
+        return f"story-game_{volume}"
+
+    def remove_volume(self, name: str) -> None:
+        self.removed_volumes.append(name)
 
     def run(self, arguments: list[str], *, capture_output: bool = False):
         self.commands.append(arguments)

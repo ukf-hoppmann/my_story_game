@@ -122,6 +122,17 @@ def build_parser() -> argparse.ArgumentParser:
     )
     clean.set_defaults(command="clean")
 
+    reset_auth = subparsers.add_parser(
+        "reset-auth",
+        help="Keycloak-Daten löschen und den Realm neu aus der Realm-Datei importieren.",
+    )
+    reset_auth.add_argument(
+        "--yes",
+        action="store_true",
+        help="Keycloak-Reset ohne interaktive Sicherheitsabfrage bestätigen.",
+    )
+    reset_auth.set_defaults(command="reset-auth")
+
     content_log = subparsers.add_parser(
         "content-log",
         help="Inhaltslog im Browser ansehen (eigenständiges Tool, braucht kein Docker).",
@@ -240,16 +251,23 @@ def _check(runner: ComposeRunner) -> int:
     return 1
 
 
-def _confirm_clean(confirmed: bool) -> None:
+def _confirm(confirmed: bool, *, command: str, warning: str, aborted: str) -> None:
     if confirmed:
         return
     if not sys.stdin.isatty():
-        raise ComposeError("clean benötigt in nicht-interaktiven Aufrufen die Option --yes.")
-    answer = input(
-        "WARNUNG: Alle lokalen Story-Game-Daten werden gelöscht. Fortfahren? [y/N] "
-    )
+        raise ComposeError(f"{command} benötigt in nicht-interaktiven Aufrufen die Option --yes.")
+    answer = input(f"WARNUNG: {warning} Fortfahren? [y/N] ")
     if answer.strip().lower() not in {"y", "yes", "j", "ja"}:
-        raise ComposeError("Datenbank-Reset abgebrochen.")
+        raise ComposeError(aborted)
+
+
+def _confirm_clean(confirmed: bool) -> None:
+    _confirm(
+        confirmed,
+        command="clean",
+        warning="Alle lokalen Story-Game-Daten werden gelöscht.",
+        aborted="Datenbank-Reset abgebrochen.",
+    )
 
 
 def _clean(runner: ComposeRunner, *, confirmed: bool) -> None:
@@ -258,6 +276,25 @@ def _clean(runner: ComposeRunner, *, confirmed: bool) -> None:
     runner.run(["down", "--volumes"])
     _start(runner, build=False)
     print("Datenbank wurde zurückgesetzt und das Schema neu initialisiert.")
+
+
+KEYCLOAK_SERVICES = ("keycloak", "keycloak-postgres")
+KEYCLOAK_DB_VOLUME = "story-game-keycloak-db-data"
+
+
+def _reset_auth(runner: ComposeRunner, *, confirmed: bool) -> None:
+    backend_port()
+    _confirm(
+        confirmed,
+        command="reset-auth",
+        warning="Alle Keycloak-Daten (Realm, Nutzer, Sessions) werden gelöscht und neu importiert.",
+        aborted="Keycloak-Reset abgebrochen.",
+    )
+    volume = runner.volume_name(KEYCLOAK_DB_VOLUME)
+    runner.run(["rm", "--stop", "--force", *KEYCLOAK_SERVICES])
+    runner.remove_volume(volume)
+    _start(runner, build=False)
+    print("Keycloak wurde zurückgesetzt und der Realm neu importiert.")
 
 
 def _content_log(arguments: Arguments) -> int:
@@ -355,6 +392,8 @@ def execute(arguments: Arguments) -> int:
         return _check(runner)
     elif arguments.command == "clean":
         _clean(runner, confirmed=arguments.yes)
+    elif arguments.command == "reset-auth":
+        _reset_auth(runner, confirmed=arguments.yes)
     else:  # pragma: no cover - argparse restricts this branch
         raise ComposeError(f"Unbekannter Befehl: {arguments.command}")
     return 0

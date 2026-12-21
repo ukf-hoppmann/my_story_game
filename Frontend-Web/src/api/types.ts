@@ -460,6 +460,16 @@ export interface AdminModelCandidate {
   model_id: string;
 }
 
+export interface AdminPromptSet {
+  label: string;
+  is_active: boolean;
+}
+
+export interface AdminPromptSetOverview {
+  active: string;
+  sets: AdminPromptSet[];
+}
+
 export interface AdminModelOverview {
   settings: AdminModelSetting[];
   candidates: AdminModelCandidate[];

@@ -2,8 +2,8 @@
 
 ## State
 
-- Goal/Status: Offene Fragen geklärt, Kriterien angepasst; Plan steht aus. (2026-12-21)
-- Next step: Plan zur Freigabe vorlegen, mit Satz für die Architekturregel (neutrale Rolle auch im Zug). (2026-12-21)
+- Goal/Status: Umgesetzt und getestet, wartet auf Bestätigung des Owners. (2026-12-21)
+- Next step: Owner bestätigt; danach Merge und Versionierung durch die koordinierende Sitzung. (2026-12-21)
 - Open:
 - Decided:
   - Nur Figuren bekommen die neutrale Akteursrolle, wie beim Spielstart; Kreaturen und Fraktionen folgen in `TASK-081`. (2026-12-21)
@@ -13,7 +13,7 @@
   - Szene im Zug wie beim Spielstart: Orte, an denen der Zug spielt, wichtigster zuerst; nur Orte. (2026-12-21)
 - References: `TASK-081` (Befund Lauf `0973acad`), `TASK-091`, `TASK-079` (Relevanz der Extraktion) (2026-12-21)
 
-State confirmed after entry 2026-12-21 — Offene Fragen geklärt (b751cb67aeaf)
+State confirmed after entry 2026-12-21 — Umsetzung (cd9fa6f699b7)
 
 ## 2026-12-21 — Anlage aus TASK-081
 
@@ -44,6 +44,24 @@ State confirmed after entry 2026-12-21 — Offene Fragen geklärt (b751cb67aeaf)
 - Owner: Satz in alle Dateien; er kümmert sich lokal darum und kann zurücksetzen, noch nicht produktiv.
 - Owner: Szene wie beim Spielstart, nur Orte.
 - Owner: Dass zu viel extrahiert wird (z. B. ein nur benutztes Brotmesser wird zum Besitz), ist ein eigenes Thema und gehört in `TASK-079`, nicht hierher.
+
+### Open
+
+- Keine.
+
+## 2026-12-21 — Umsetzung
+
+### Discussed
+
+- `_created()` in `approve_story_turn_changes.py` setzt für neue Figuren `ActorProfile(ActorRole.NEUTRAL)`, andere Arten bleiben ohne Rolle (wie in `initial_world_extraction.py`).
+- Neue Tests: neue Figur besitzt neuen Gegenstand und kennt eine bestehende Figur (Zug wird angenommen, Rolle neutral); neue Orte, Gegenstände, Kreaturen und Fraktionen ohne Rolle. Der bestehende Test zu `POSSESSES_SOURCE_NOT_ACTOR` nutzt bereits einen Gegenstand als Quelle und blieb unverändert, ebenso `test_proposal_rejection_log.py`.
+- Der Szenen-Satz steht im `worldstate_extraction`-Text von `story.base/1.toml` und den fünf Dateien unter `sets/` (nicht unter `others/`); ein Test lädt alle sechs.
+- Architektur: neue Regel in `llm-integration.md` §6, Prüfzeile in §8. Techdoc `docs/techdocs/architecture.md` beschreibt das Verhalten und vermerkt, dass bestehende Spielstände nicht migriert werden.
+- Backend-Tests: 1430 bestanden, 113 übersprungen (PostgreSQL ohne DSN).
+
+### Decided
+
+- Keine neuen Entscheidungen; die Umsetzung folgt den bisherigen.
 
 ### Open
 

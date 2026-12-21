@@ -143,6 +143,10 @@ contract remains binding together with this scope.
   Extraction MUST NOT be completed until canonical Fact and WorldRule values no
   longer require or persist that evidence, and model-produced evidence MUST NOT
   be copied into canonical state merely because a model produced it.
+- Every character newly created by the approval of a story turn MUST be
+  assigned the neutral actor role, as in §6a; entities of other kinds MUST NOT
+  receive an actor role. Without the role a turn proposal in which a new
+  character possesses an item would fail as a whole under the Domain invariant.
 
 ## 6a. Initial WorldState extraction
 
@@ -270,6 +274,9 @@ scope remains binding unchanged.
   duplicate local-reference rejection, other local-reference failures, Domain
   rejection, empty knowledge, rules, and goals, and scene references that are
   unknown, duplicated, or point at a non-location.
+- Turn-approval tests MUST cover that a new character created by a turn gets
+  the neutral actor role (so it can possess a new item in the same proposal)
+  and that new entities of other kinds get no actor role.
 - Run-proposal-confirmation tests MUST cover role assignment per confirmed
   character, cascading removal of dependent links and facts, the "exactly one
   confirmed player-character" invariant for player control, rejection of an

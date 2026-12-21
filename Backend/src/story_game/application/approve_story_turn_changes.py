@@ -29,12 +29,15 @@ from story_game.application.proposals import (
 )
 from story_game.application.story_turn_errors import StoryTurnError, StoryTurnErrorKind
 from story_game.domain import (
+    ActorProfile,
+    ActorRole,
     AddFact,
     AddLink,
     ApprovedChangeSet,
     Condition,
     CreateEntity,
     DomainError,
+    EntityKind,
     EntityLink,
     Fact,
     GameState,
@@ -388,6 +391,11 @@ class ApproveStoryTurnChanges:
                     kind=item.kind,
                     label=item.label,
                     description=item.description,
+                    actor=(
+                        ActorProfile(ActorRole.NEUTRAL)
+                        if item.kind is EntityKind.CHARACTER
+                        else None
+                    ),
                     conditions=tuple(
                         Condition(condition.name, condition.description)
                         for condition in item.conditions

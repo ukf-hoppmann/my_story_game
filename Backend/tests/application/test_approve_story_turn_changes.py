@@ -30,6 +30,7 @@ from story_game.application.diagnostics import (
 )
 from story_game.application.story_turn_errors import StoryTurnErrorKind
 from story_game.domain import (
+    ActorRole,
     AddFact,
     AddLink,
     CreateEntity,
@@ -109,6 +110,47 @@ def test_a_new_entity_becomes_a_create_operation_with_a_fresh_id() -> None:
     assert len(changes) == 1
     assert isinstance(changes[0], CreateEntity)
     assert changes[0].entity.label == "Schwarzwald"
+
+
+def test_a_new_character_with_a_new_item_and_a_known_acquaintance_is_accepted() -> None:
+    changes = operations(
+        TurnChangeCandidate(
+            new_entities=(
+                CandidateEntity("haendler", EntityKind.CHARACTER, "Händler"),
+                CandidateEntity("ware", EntityKind.ITEM, "Ware"),
+            ),
+            added_links=(
+                CandidateLink("haendler", "ware", RelationKind.POSSESSES),
+                CandidateLink("haendler", handle_of(w.MAREN), RelationKind.KNOWS),
+            ),
+        )
+    )
+
+    created = {c.entity.kind: c.entity for c in changes if isinstance(c, CreateEntity)}
+    assert created[EntityKind.CHARACTER].actor is not None
+    assert created[EntityKind.CHARACTER].actor.role is ActorRole.NEUTRAL
+    assert created[EntityKind.ITEM].actor is None
+
+
+def test_new_entities_of_other_kinds_get_no_actor() -> None:
+    changes = operations(
+        TurnChangeCandidate(
+            new_entities=tuple(
+                CandidateEntity(f"neu{index}", kind, f"Ding {index}")
+                for index, kind in enumerate(
+                    (
+                        EntityKind.LOCATION,
+                        EntityKind.ITEM,
+                        EntityKind.CREATURE,
+                        EntityKind.FACTION,
+                    )
+                )
+            )
+        )
+    )
+
+    assert len(changes) == 4
+    assert all(isinstance(c, CreateEntity) and c.entity.actor is None for c in changes)
 
 
 def test_a_handle_resolves_to_the_entity_it_stood_for() -> None:

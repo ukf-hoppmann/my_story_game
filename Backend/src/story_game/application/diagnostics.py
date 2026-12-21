@@ -278,6 +278,13 @@ class DropCause(StrEnum):
     CONFLICT = "conflict"
 
 
+class ProposalOrigin(StrEnum):
+    """Which kind of proposal a world-change approval handled."""
+
+    TURN = "turn"
+    INITIAL_WORLD = "initial_world"
+
+
 @dataclass(frozen=True, slots=True)
 class ProposalItemDropped:
     """One item of a turn proposal was dropped, the rest went on.
@@ -295,6 +302,7 @@ class ProposalItemDropped:
 
     area: str
     index: int | None = None
+    proposal: ProposalOrigin = ProposalOrigin.TURN
     code: InvariantCode | None = None
     cause: DropCause | None = None
     ref_shape: RefShape | None = None
@@ -316,6 +324,7 @@ class ProposalItemDropped:
 
     def log_fields(self) -> Mapping[str, object]:
         return present(
+            proposal=self.proposal.value,
             area=self.area,
             index=self.index,
             code=None if self.code is None else self.code.value,
@@ -343,6 +352,7 @@ class ProposalPartiallyApproved:
 
     approved: int
     dropped: int
+    proposal: ProposalOrigin = ProposalOrigin.TURN
     run_id: str | None = None
 
     def log_name(self) -> str:
@@ -352,7 +362,12 @@ class ProposalPartiallyApproved:
         return EventLevel.WARNING
 
     def log_fields(self) -> Mapping[str, object]:
-        return present(approved=self.approved, dropped=self.dropped, run_id=self.run_id)
+        return present(
+            proposal=self.proposal.value,
+            approved=self.approved,
+            dropped=self.dropped,
+            run_id=self.run_id,
+        )
 
 
 @dataclass(frozen=True, slots=True)

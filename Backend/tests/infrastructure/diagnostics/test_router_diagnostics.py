@@ -9,6 +9,7 @@ from story_game.application.diagnostics import (
     Ident,
     ModelCallFailed,
     ProposalItemDropped,
+    ProposalOrigin,
     ProposalPartiallyApproved,
     ProposalRejected,
     RefShape,
@@ -109,7 +110,24 @@ def test_no_diagnostic_event_schema_carries_a_free_text_field() -> None:
                 "DropCause | None",
                 "tuple[str, int] | None",
                 "int",
+                # Which kind of proposal was approved; a closed enum.
+                "ProposalOrigin",
             ), f"{event_type.__name__}.{field.name} sieht nach Rohdaten aus"
+
+
+def test_proposal_events_name_the_proposal_they_belong_to() -> None:
+    dropped = ProposalItemDropped(area="added_links", index=0)
+    partial = ProposalPartiallyApproved(approved=1, dropped=1)
+
+    assert dropped.log_fields()["proposal"] == "turn"
+    assert partial.log_fields()["proposal"] == "turn"
+    initial = ProposalOrigin.INITIAL_WORLD
+    assert ProposalItemDropped(
+        proposal=initial, area="added_links", index=0
+    ).log_fields()["proposal"] == "initial_world"
+    assert ProposalPartiallyApproved(
+        proposal=initial, approved=1, dropped=1
+    ).log_fields()["proposal"] == "initial_world"
 
 
 def test_frontend_tooling_error_renders_as_warning_with_its_fields() -> None:

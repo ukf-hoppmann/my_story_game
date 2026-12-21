@@ -756,7 +756,7 @@ def test_a_summary_event_with_counts_is_recorded_only_when_something_was_dropped
     (summary,) = [e for e in mixed.recorded if isinstance(e, ProposalPartiallyApproved)]
     assert (summary.approved, summary.dropped) == (1, 1)
     assert summary.log_name() == "proposal_partially_approved"
-    assert summary.log_fields() == {"approved": 1, "dropped": 1}
+    assert summary.log_fields() == {"proposal": "turn", "approved": 1, "dropped": 1}
 
 
 def test_dropped_item_texts_go_only_to_the_content_log() -> None:

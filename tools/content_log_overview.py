@@ -103,7 +103,11 @@ def _int(value: object) -> int | None:
     return value if isinstance(value, int) and not isinstance(value, bool) else None
 
 
-def _tokens(log: dict[str, object] | None, response: dict[str, object] | None) -> str:
+def _token_numbers(
+    log: dict[str, object] | None, response: dict[str, object] | None
+) -> tuple[int | None, int | None, int | None]:
+    """Prompt, answer and thinking tokens; the operational log wins over the body."""
+
     source: dict[str, object] = {}
     if response is not None:
         usage = _usage_from_body(response)
@@ -118,6 +122,11 @@ def _tokens(log: dict[str, object] | None, response: dict[str, object] | None) -
                    if _int(log.get(k)) is not None}
     prompt, answer, thinking = (_int(source.get(k)) for k in
                                 ("prompt_tokens", "completion_tokens", "reasoning_tokens"))
+    return prompt, answer, thinking
+
+
+def _tokens(log: dict[str, object] | None, response: dict[str, object] | None) -> str:
+    prompt, answer, thinking = _token_numbers(log, response)
     if prompt is None and answer is None:
         return ""
     text = f"{prompt if prompt is not None else '?'} → {answer if answer is not None else '?'}"
@@ -163,6 +172,11 @@ def _call_item(
     else:
         status, badge = "running", "läuft"  # settled by the caller once the position is known
 
+    prompt_tokens, answer_tokens, thinking_tokens = _token_numbers(
+        log, response[1] if response else None)
+    payload = req.get("payload")
+    model = (log or {}).get("model") or (payload.get("model") if isinstance(payload, dict) else None)
+
     info: list[str] = []
     if log is not None:
         parts = [f"Ergebnis {log.get('result')}"]
@@ -197,6 +211,8 @@ def _call_item(
         "slow": duration is not None and duration > SLOW_SECONDS,
         "tokens": _tokens(log, response[1] if response else None),
         "status": status, "badge": badge, "failed": status == "error",
+        "prompt_tokens": prompt_tokens, "answer_tokens": answer_tokens,
+        "thinking_tokens": thinking_tokens, "model": model if isinstance(model, str) else "",
         "info": info, "limit": _is_limit(log), "http_status": http_status,
         "error_kind": (log or {}).get("error_kind"), "run_id": req.get("run_id"),
     }
@@ -280,7 +296,8 @@ def _split_attempts(
 
 
 def _hint_events(log: Sequence[dict[str, object]]) -> list[dict[str, object]]:
-    names = {"model_call_failed", "proposal_rejected", "proposal_item_dropped"}
+    names = {"model_call_failed", "proposal_rejected", "proposal_item_dropped",
+             "proposal_partially_approved"}
     return [e for e in log if e.get("event") in names]
 
 
@@ -312,6 +329,9 @@ DROP_CAUSES = {
 }
 
 
+_KIND_FIELDS = ("entity_kind", "link_kind", "source_kind", "target_kind", "source_new", "target_new")
+
+
 def _item_text(item: object) -> str:
     """Readable text of a dropped proposal item as the content file stored it."""
 
@@ -338,12 +358,24 @@ def _dropped_items(
         dependency = ""
         if event.get("dependency_area") is not None:
             dependency = f"{event['dependency_area']} {event.get('dependency_index', '?')}"
+        kinds = {k: event[k] for k in _KIND_FIELDS if event.get(k) not in (None, "")}
         rows.append({
             "code": event.get("code") or "", "area": event.get("area", "?"),
             "index": event.get("index"), "reason": reason, "dependency": dependency,
-            "text": _item_text(entry.get("item")),
+            "text": _item_text(entry.get("item")), "cause": cause,
+            "dependency_area": event.get("dependency_area"),
+            "dependency_index": event.get("dependency_index"),
+            "kinds": kinds, "content_id": event.get("content_id") or "",
+            "time": event.get("timestamp"),
         })
     return rows
+
+
+def _approval_seen(items: list[dict[str, object]]) -> bool:
+    """True when the attempt reached the approval step (the count is not logged then)."""
+
+    return any(i["type"] == "step" and i.get("event", "").startswith("approve_story_turn_changes.")
+               for i in items)
 
 
 def _settle_calls(items: list[dict[str, object]], last_of_group: bool) -> None:
@@ -432,13 +464,18 @@ def build_overview(
                 status, label = "running", "läuft"
             else:
                 status, label = ("unknown", "") if kind == "none" else ("interrupted", "unterbrochen")
+            partial = [e for e in mine if e.get("event") == "proposal_partially_approved"]
+            approved_count = sum(_int(e.get("approved")) or 0 for e in partial) if partial else None
+            dropped_logged = sum(_int(e.get("dropped")) or 0 for e in partial) if partial else None
             pause = seconds_between(previous_end, start)
             attempts.append({
                 "number": number, "total": len(buckets), "start": bucket[0]["start"],
                 "duration_s": round(seconds_between(start, end) or 0),
                 "pause_s": round(pause) if pause is not None and pause > PAUSE_MIN_SECONDS else None,
                 "status": status, "label": label, "failed": status == "failed",
-                "hints": _hints(mine), "dropped": _dropped_items(mine, texts), "run_id": next((i["run_id"] for i in bucket if i["run_id"]), None),
+                "hints": _hints(mine), "dropped": _dropped_items(mine, texts),
+                "approved": approved_count, "dropped_logged": dropped_logged, "approval_seen": _approval_seen(bucket),
+                "run_id": next((i["run_id"] for i in bucket if i["run_id"]), None),
                 "items": bucket,
             })
             previous_end = end

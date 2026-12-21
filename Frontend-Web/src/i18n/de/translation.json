@@ -93,6 +93,7 @@
     "turnBadge": "Zug {{turn}}",
     "sceneArtPlaceholder": "Platzhalter · Szenenbild folgt",
     "turnInputPrefix": "Du: {{input}}",
+    "continuationToggle": "Vorschläge ({{count}})",
     "errors": {
       "runNotActive": "Diese Geschichte läuft nicht mehr. Lade sie neu, um den aktuellen Stand zu sehen.",
       "revisionConflict": "Es gab zwischenzeitlich eine neue Aktualisierung. Lade die Geschichte neu.",
@@ -143,7 +144,6 @@
       "empty": "Noch keine Zusammenfassung verfügbar."
     },
     "sceneImage": {
-      "generate": "Szenenbild erzeugen",
       "generating": "Bild wird erzeugt …",
       "generateForTurn": "Szenenbild zu diesem Abschnitt erzeugen",
       "alt": "Szenenbild zu Zug {{turn}}",

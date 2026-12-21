@@ -7,12 +7,10 @@
   cursor: zoom-in;
 }
 
-.scene-art-controls {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-start;
-  gap: 8px 16px;
+.scene-art-status {
   margin-top: -8px;
+  color: var(--text-muted);
+  font-size: 0.82rem;
 }
 
 .scene-art-error {

@@ -1,5 +1,5 @@
 import { configureStore } from "@reduxjs/toolkit";
-import { render, screen, waitFor } from "@testing-library/react";
+import { cleanup, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { Provider } from "react-redux";
 import { createMemoryRouter, RouterProvider } from "react-router-dom";
@@ -332,6 +332,7 @@ describe("Play", () => {
 
     await screen.findByPlaceholderText("Was tust du?");
     expect(document.querySelector(".play-continuation-chips")).toBeNull();
+    expect(screen.queryByRole("button", { name: /Vorschläge/ })).not.toBeInTheDocument();
   });
 
   it("shows the stored continuation chips of a freshly loaded run (TASK-073)", async () => {
@@ -340,6 +341,25 @@ describe("Play", () => {
 
     expect(await screen.findByRole("button", { name: "Weitergehen" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Rasten" })).toBeInTheDocument();
+  });
+
+  it("folds the continuation options away and remembers that", async () => {
+    vi.spyOn(client, "loadRun").mockResolvedValue(buildDocumentWithTurn(["Weitergehen", "Rasten"]));
+    renderPlay();
+
+    const toggle = await screen.findByRole("button", { name: "Vorschläge (2)" });
+    expect(toggle).toHaveAttribute("aria-expanded", "true");
+    await userEvent.click(toggle);
+
+    expect(toggle).toHaveAttribute("aria-expanded", "false");
+    expect(screen.queryByRole("button", { name: "Weitergehen" })).not.toBeInTheDocument();
+
+    cleanup();
+    renderPlay();
+    const again = await screen.findByRole("button", { name: "Vorschläge (2)" });
+    expect(again).toHaveAttribute("aria-expanded", "false");
+    await userEvent.click(again);
+    expect(screen.getByRole("button", { name: "Weitergehen" })).toBeInTheDocument();
   });
 
   describe("background turn", () => {

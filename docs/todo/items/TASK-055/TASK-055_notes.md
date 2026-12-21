@@ -2,18 +2,18 @@
 
 ## State
 
-- Goal/Status: Spec für 1 bis 3 parallele Aufrufe steht; nicht umgesetzt. (2026-12-21)
-- Next step: Owner prüft die Spec, die zwei Regeländerungen und die offenen Punkte. (2026-12-21)
+- Goal/Status: Spec für 1 bis 3 parallele Aufrufe steht, Regeln angepasst; nicht umgesetzt. (2026-12-21)
+- Next step: Owner gibt die Umsetzung frei. (2026-12-21)
 - Open:
-  - Freigabe für `prompt-profile` Regel 4 und `llm-integration` §6. (2026-12-21)
-  - Genau eine Wiederholung je gescheitertem Teil ist ein Vorschlag. (2026-12-21)
   - Gewinn mit dem Extraktionsmodell ist nicht gemessen. (2026-12-21)
 - Decided:
   - Aufteilung nach Fragen: Entitäten, Beziehungen und Szene, Fakten. (2026-12-21)
   - Anzahl flexibel, Standard 3. (2026-12-21)
+  - Regeländerungen `prompt-profile` 4 und `llm-integration` §6 freigegeben. (2026-12-21)
+  - Je gescheitertem Teil genau eine Wiederholung. (2026-12-21)
 - References: Spec TASK-055_spec.md; TASK-083, STORY-020
 
-State confirmed after entry 2026-12-21 — Aufteilung und Messung (76ccc296f228)
+State confirmed after entry 2026-12-21 — Freigabe der Regeln und der Wiederholung (4fbbcb31a650)
 
 ## 2026-12-21 — Aufteilung und Messung
 
@@ -31,3 +31,13 @@ State confirmed after entry 2026-12-21 — Aufteilung und Messung (76ccc296f228)
 ### Open
 
 - Regeländerungen, Wiederholung je Teil, Messung mit dem Extraktionsmodell.
+
+## 2026-12-21 — Freigabe der Regeln und der Wiederholung
+
+### Decided
+
+- Der Owner hat beide Regeländerungen und die eine Wiederholung je Teil freigegeben. Offen from 2026-12-21 (Regeländerungen, Wiederholung je Teil) resolved.
+
+### Open
+
+- Umsetzung noch nicht freigegeben; Messung mit dem Extraktionsmodell.

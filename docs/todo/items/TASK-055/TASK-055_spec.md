@@ -48,7 +48,7 @@ B und C kennen die neuen Entitäten aus A nicht, weil alle gleichzeitig laufen.
   Freigabe verwirft wie heute nur diesen Eintrag und seine Abhängigen.
 - Ein Name, der eine bestehende Entität meint, wird nicht aufgelöst.
 
-## Architekturänderungen (Freigabe des Owners nötig)
+## Architekturänderungen (freigegeben und eingetragen)
 
 1. `prompt-profile` Regel 4: Die Extraktion darf neben `worldstate_extraction`
    je Teil eine eigene Aufgabe nutzen; `extraction.combined` gilt für alle.

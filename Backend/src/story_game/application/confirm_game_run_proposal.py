@@ -142,6 +142,10 @@ class ConfirmGameRunProposal:
         except (DomainError, ValueError) as error:
             return Failure(StateRejected(str(error)))
 
+        # The run name is user-written text: content channel only.
+        self._diagnostics.content(
+            "game_run.name", run_id=str(run_id), name=run_name
+        )
         created = self._game_run_creator.apply(
             CreateGameRunRequest(run, state, cached.continuation_options)
         )

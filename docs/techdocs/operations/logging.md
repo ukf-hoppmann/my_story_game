@@ -145,6 +145,21 @@ Backend importiert es nicht.
 **Hinweis:** Die Ausgabe enthält Prompts und Story-Texte. Sie ist nur für den
 Eigentümer gedacht und soll nicht weitergegeben werden.
 
+### Zugnummer und Spielname
+
+Die Zeile `play_story_turn.start` (Analyse) trägt `turn_number`: die laufende
+Nummer des Zugs, den die Eingabe erzeugt (`current_turn_sequence + 1`), als
+einfache Zahl. Sie ist keine Namens- oder Textangabe und darf in jeder Datei
+stehen. Im Log-Kontext liegt sie nicht, weil die Application `utils.logging`
+nicht importieren darf (Architektur Regel 11).
+
+Der Spielname (`GameRun.name`, vom Spieler oder Modell geschrieben) steht
+**nur** in der Inhaltsdatei, als eigener Eintrag `game_run.name` mit den Feldern
+`run_id` und `name`. Er entsteht je Zugstart (`PlayStoryTurn`), beim Bestätigen
+des Spielstarts (`ConfirmGameRunProposal`, dort mit `request_id`) und bei jeder
+Szenenbild-Anfrage (`RequestSceneImage`). Betriebslog und Analysedatei tragen
+ihn nie; der Log-Viewer ordnet ihn über `run_id` zu.
+
 ## Analysezeilen (nur Modus `debug`)
 
 Diese Zeilen stehen in `logs/story-game.debug.jsonl`. Sie tragen nur IDs,

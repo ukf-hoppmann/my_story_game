@@ -309,6 +309,22 @@ def request_operation(
     )
 
 
+def test_requesting_an_image_writes_the_run_name_only_to_the_content_channel():
+    from tests.application.diagnostics_double import FakeDiagnosticsLog
+
+    diagnostics = FakeDiagnosticsLog()
+    operation, _ = request_operation()
+    operation._diagnostics = diagnostics
+
+    accepted(operation)
+
+    assert [(k, t["run_id"]) for k, _, t in diagnostics.contents] == [
+        ("game_run.name", str(RUN_ID))
+    ]
+    assert diagnostics.contents[0][2]["name"]
+    assert diagnostics.traced == [] and diagnostics.recorded == []
+
+
 def request(initiator=INITIATOR, turn_sequence=None):
     return RequestSceneImageRequest(RUN_ID, initiator, turn_sequence)
 

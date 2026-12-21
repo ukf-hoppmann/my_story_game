@@ -50,3 +50,20 @@ State confirmed after entry 2026-12-21 — Umsetzung (Mock-up freigegeben) (8e54
 ### Open
 
 - Abnahme durch den Owner mit echten Logs (Status Awaiting confirmation).
+
+## 2026-12-21 — Namen, Zugnummer und Zug-Detailseite
+
+### Discussed
+
+- Owner-Freigabe für Teil A (Backend-Log) und Teil B (Viewer). Bindende Logregel: Prompts, Story- und Modelltexte sowie Namen nie in Betriebslog oder Analysedatei, nur in die Inhaltsdatei.
+
+### Decided
+
+- `turn_number` (`current_turn_sequence + 1`) steht als Zahl in `play_story_turn.start`; im Log-Kontext nicht, weil die Application `utils.logging` nicht importieren darf (Architektur Regel 11). Der Start-Trace läuft jetzt nach dem Laden des Spiels, damit die Zahl bekannt ist.
+- Der Spielname steht nur als Inhaltseintrag `game_run.name` (`run_id`, `name`): je Zugstart, beim Bestätigen des Spielstarts und je Szenenbild-Anfrage. Test belegt: nie im Betriebs-/Analysekanal.
+- Viewer: Namen-Labels in allen Reitern (Fallback auf ID-Labels für alte Logs), Zug-Detailseite mit `#zug=`-Hash, Status von Spielstart/Szenenbild aus den Aufrufen, deutsches Dezimalkomma, ein Dauerformat.
+- Ein Spielstart hat beim Aufruf noch keinen Lauf; er wird über `proposal_id` der Analysedatei mit der Bestätigung verknüpft, ein nie bestätigter behält die ID-Bezeichnung.
+
+### Open
+
+- Abnahme durch den Owner mit echten Logs (Status bleibt Awaiting confirmation).

@@ -143,11 +143,6 @@ class PlayStoryTurn:
     def apply(
         self, request: PlayStoryTurnRequest
     ) -> OperationResult[PlayedStoryTurn, StoryTurnWorkflowError]:
-        self._diagnostics.trace(
-            "play_story_turn.start",
-            run_id=request.run_id,
-            input_id=request.input_id,
-        )
         loaded = self._load_game.apply(
             LoadGameRequest(
                 request.run_id, request.initiator.issuer, request.initiator.subject
@@ -156,6 +151,16 @@ class PlayStoryTurn:
         if isinstance(loaded, Failure):
             return loaded
         run, state = loaded.data.run, loaded.data.state
+        self._diagnostics.trace(
+            "play_story_turn.start",
+            run_id=request.run_id,
+            input_id=request.input_id,
+            turn_number=state.story.current_turn_sequence + 1,
+        )
+        # The run name is user-written text: content channel only (TASK-075).
+        self._diagnostics.content(
+            "game_run.name", run_id=str(run.id), name=run.name
+        )
 
         if run.status is not GameRunStatus.ACTIVE:
             return Failure(

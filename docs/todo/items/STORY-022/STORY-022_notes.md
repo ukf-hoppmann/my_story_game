@@ -2,11 +2,10 @@
 
 ## State
 
-- Goal/Status: Story angelegt; Gesprächsstand aus `TASK-079` und `TASK-049` übertragen; Planung beginnt als Nächstes. (2026-12-21)
-- Next step: Zweck von Fakten und Mechanismus fürs Vergessen mit dem Owner klären, danach Aufteilung in Tasks. (2026-12-21)
+- Goal/Status: Planung abgeschlossen: Definition von Fakten steht, fünf Tasks angelegt; noch nichts umgesetzt. (2026-12-21)
+- Next step: Nach dem Sync mit `NEW-fakten-zweck` beginnen (Planung des Prompt-Umbaus). (2026-12-21)
 - Open:
-  - Zweck von Fakten und Kriterien, was aufgenommen wird (2026-12-21)
-  - Mechanismus für das Vergessen kurzlebiger Fakten (2026-12-21)
+  - Ob Ziel und Kriterien der Story an die Aufteilung angepasst werden (2026-12-21)
   - Verhältnis zu `TASK-049`: Kriterium 2 dort (Vergessen-Operation) überschneidet sich mit dieser Story; entweder dorthin verschieben oder dort belassen (2026-12-21)
   - Wie die Extraktion Vergessen und Verlieren zuverlässig vorschlägt (Prompt und Schema) (2026-12-20)
   - Ob später (d) alte Fakten verdichten ergänzt wird (2026-12-20)
@@ -17,9 +16,11 @@
   - (c) markiert „nicht mehr vorhanden“: bleibt Historie, verschwindet aus allen Prompt-Eingaben (Owner, 2026-12-21)
   - Irrelevante Fakten sollen schnell vergessen oder besser gar nicht aufgenommen werden (Owner, 2026-12-21)
   - Die Story liegt unter `EPIC-002`, optional für das Epic (Owner, 2026-12-21)
+  - Definition: Ein Fakt gilt über die aktuelle Szene hinaus und kann spätere Handlung beeinflussen; Handlungen, Gesprochenes, Stimmungen und momentane Lage sind keine Fakten (Owner, 2026-12-21)
+  - Fünf Tasks: Prompt schärfen, Status „nicht mehr aktiv“, Verlust vorschlagen, Lebensdauer Szene, Wissen vergessen (Owner, 2026-12-21)
 - References: TASK-079, TASK-049, TASK-018, TASK-080, TASK-090, TASK-025, TASK-028
 
-State confirmed after entry 2026-12-21 — Antworten des Owners: Fakten füllen sich mit Kurzlebigem (94d1afc6d74e)
+State confirmed after entry 2026-12-21 — Definition von Fakten und Aufteilung in fünf Tasks (54250e9720b7)
 
 ## 2026-12-21 — Anlage und Übernahme aus TASK-079 und TASK-049
 
@@ -97,3 +98,22 @@ Vorgeschlagene Reihenfolge: zuerst Gegenstände (Fälle 1 und 2) und die Prompt-
 
 - Zweck von Fakten festlegen und Kriterien, was aufgenommen wird.
 - Mechanismus für das Vergessen kurzlebiger Fakten (Lebensdauer, Szenenwechsel, Prüfung durch das Modell).
+
+## 2026-12-21 — Definition von Fakten und Aufteilung in fünf Tasks
+
+### Discussed
+
+- Definition: Ein Fakt ist eine Wahrheit über die Welt, die über die aktuelle Szene hinaus gilt und spätere Handlung beeinflussen kann (z. B. „Lotta ist neun“, „Die Brücke ist eingestürzt“). Keine Fakten: Handlungen, Gesprochenes, Stimmungen, momentane Lage (gehört in Beziehungen oder Zustände). Was gerade geschah, steht schon in den letzten Zügen und der Zusammenfassung.
+- Hebel: (1) gar nicht erst aufnehmen (Prompt), (2) Lebensdauer dauerhaft/Szene mit Ablauf beim Szenenwechsel, (3) nachträgliches Ausmisten per Modellaufruf. (3) wird zurückgestellt, bis (1) und (2) gemessen sind.
+- Gemeinsamer Unterbau: Status „nicht mehr aktiv“ mit Zugnummer für Fakten und Entitäten; nicht aktive Einträge fallen aus allen Prompt-Eingaben, bleiben als Historie und erscheinen abgesetzt in der Welt-Ansicht.
+- Architekturregel 10 (Lebenszyklus `active → archived → purged`) ist für entfernbare Anwendungsdaten geschrieben; ob und wie sie für Weltdaten gilt, wird im Task zum Unterbau geklärt.
+
+### Decided
+
+- Die Definition von Fakten gilt (Owner, 2026-12-21).
+- Fünf Tasks in dieser Reihenfolge: `NEW-fakten-zweck` (Prompt schärfen, mit dem Vergleichs-Tool gemessen), `NEW-nicht-mehr-aktiv` (Unterbau), `NEW-verlust-vorschlagen` (Gegenstände, nach dem Unterbau), `NEW-szene-lebensdauer` (nach dem Unterbau), `NEW-wissen-vergessen` (nach `TASK-049`) (Owner, 2026-12-21).
+- Nachträgliches Ausmisten per Modellaufruf ist zurückgestellt.
+
+### Open
+
+- Ob Ziel und Kriterien der Story an die Aufteilung angepasst werden (z. B. Kriterium „irrelevante Fakten werden nicht aufgenommen“).

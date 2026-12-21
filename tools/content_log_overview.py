@@ -297,7 +297,7 @@ def _split_attempts(
 
 def _hint_events(log: Sequence[dict[str, object]]) -> list[dict[str, object]]:
     names = {"model_call_failed", "proposal_rejected", "proposal_item_dropped",
-             "proposal_partially_approved"}
+             "proposal_partially_approved", "proposal_approved"}
     return [e for e in log if e.get("event") in names]
 
 
@@ -464,7 +464,11 @@ def build_overview(
                 status, label = "running", "läuft"
             else:
                 status, label = ("unknown", "") if kind == "none" else ("interrupted", "unterbrochen")
-            partial = [e for e in mine if e.get("event") == "proposal_partially_approved"]
+            # ``proposal_approved`` comes with every turn (since backend 0.5.10);
+            # older logs only have the warning ``proposal_partially_approved``.
+            partial = [e for e in mine if e.get("event") == "proposal_approved"] or [
+                e for e in mine if e.get("event") == "proposal_partially_approved"
+            ]
             approved_count = sum(_int(e.get("approved")) or 0 for e in partial) if partial else None
             dropped_logged = sum(_int(e.get("dropped")) or 0 for e in partial) if partial else None
             pause = seconds_between(previous_end, start)

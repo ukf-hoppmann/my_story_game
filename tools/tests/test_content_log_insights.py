@@ -157,3 +157,24 @@ def test_text_grid_unknown_turn_is_empty() -> None:
 
 def test_llm_call_builder_still_importable() -> None:
     assert llm_call("x", at(0))["call_id"] == "x"
+
+
+def test_counts_come_from_proposal_approved_without_double_counting() -> None:
+    both = [*DROP_LOG, {"event": "proposal_approved", "timestamp": at(9, 41), "run_id": "run1",
+                        "input_id": "in1", "approved": 14, "dropped": 2}]
+    overview = build_overview(
+        [*CONTENT, *DROPS],
+        [e for e in LOG if e["event"] != "proposal_item_dropped"] + both,
+        [*ANALYSIS, *DONE])
+    second = [r for r in turn_rows(overview) if r["kind"] == "input"][1]
+    assert (second["approved"], second["dropped"]) == (14, 2)
+
+
+def test_a_turn_without_drops_still_shows_its_approved_count() -> None:
+    clean = [{"event": "proposal_approved", "timestamp": at(9, 41), "run_id": "run1",
+              "input_id": "in1", "approved": 9, "dropped": 0}]
+    overview = build_overview(
+        CONTENT, [e for e in LOG if e["event"] != "proposal_item_dropped"] + clean,
+        [*ANALYSIS, *DONE])
+    second = [r for r in turn_rows(overview) if r["kind"] == "input"][1]
+    assert (second["approved"], second["dropped"]) == (9, 0)

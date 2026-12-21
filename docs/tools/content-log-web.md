@@ -92,9 +92,10 @@ Die Screenshots entstanden mit **erfundenen** Logdateien, nicht mit echten.
 
 ### Was die Logs hergeben (und was nicht)
 
-- **Übernommen** steht nur bei Versuchen mit verworfenen Einträgen
-  (`proposal_partially_approved`); ohne Verwurf zeigt die Tabelle „alle“, die
-  Zahl wird nicht geloggt. Die Kennzahl „Übernommen“ summiert nur bekannte Zahlen.
+- **Übernommen** kommt aus `proposal_approved` (eine Zeile je Zug, ab
+  Backend 0.5.10). Ältere Logs haben die Zahl nur bei Versuchen mit
+  verworfenen Einträgen (`proposal_partially_approved`); dort zeigt die
+  Tabelle ohne Verwurf „alle“.
 - **Zeitlimit** heißt: ein Aufruf endete mit `finish_reason=length` (Limit
   erreicht); eine echte Zeitüberschreitung des Transports wird als
   „Fehlschlag“ gezeigt.
@@ -102,7 +103,7 @@ Die Screenshots entstanden mit **erfundenen** Logdateien, nicht mit echten.
   nicht die gemessene Laufzeit des Zugs.
 - **Denk-Tokens**, Modell und Token je Aufruf kommen aus `llm.call` bzw. der
   Antwort; fehlen sie dort, bleibt „–“.
-- **Ergebnis** im Textraster: Extraktion aus `proposal_partially_approved`
+- **Ergebnis** im Textraster: Extraktion aus `proposal_approved` bzw. `proposal_partially_approved`
   (sonst Hinweis auf die Freigabe), andere Schritte aus dem folgenden
   `<Schritt>.result`-Eintrag; fehlt er, ist die Zelle leer.
 

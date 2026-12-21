@@ -11,6 +11,7 @@ from story_game.application.diagnostics import (
     NullDiagnosticsLog,
     DropCause,
     ProposalItemDropped,
+    ProposalApproved,
     ProposalPartiallyApproved,
     ProposalRejected,
     RefShape,
@@ -226,6 +227,10 @@ class ApproveStoryTurnChanges:
             operations.append(scene_ops)
 
         self._report_drops(candidate, state, entity_ids, folded.drops)
+        total = sum(len(getattr(candidate, area)) for area in _AREAS)
+        self._diagnostics.record(
+            ProposalApproved(approved=total - len(folded.drops), dropped=len(folded.drops))
+        )
 
         proposed = ProposedChangeSet(
             id=self._new_id(),

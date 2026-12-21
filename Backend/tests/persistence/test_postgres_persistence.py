@@ -598,6 +598,45 @@ def test_inactive_facts_and_entities_roundtrip_as_history(
         _delete_run(connections, run_id)
 
 
+def test_inactive_entries_are_stored_loaded_and_missing_from_the_turn_context(
+    postgres_store: tuple[PostgresGameStore, PostgresConnectionFactory],
+) -> None:
+    """Whole flow: store, load, select the prompt context, map to the API."""
+    from story_game.api.mappers.state import game_state_to_api
+    from story_game.application import Success
+    from story_game.application.story_turn_context import (
+        SelectStoryTurnContextRequest,
+        build_story_turn_context_selection,
+    )
+    from story_game.application.story_turn_context_models import SelectionBudget
+    from story_game.domain import DeactivateEntity, DeactivateFact
+
+    store, connections = postgres_store
+    run_id = sid(f"integration-{uuid4()}")
+    run, state = initial(run_id)
+    lamp = WorldEntity(sid("lamp"), EntityKind.ITEM, "Lampe")
+    world = replace(state.world, entities=(*state.world.entities, lamp))
+    world = world.apply_operation(DeactivateEntity(lamp.id, StorySequence(2)))
+    world = world.apply_operation(DeactivateFact(sid("dungeon-open"), StorySequence(2)))
+
+    try:
+        store.create(run, replace(state, world=world))
+        loaded = store.load_state(run_id)
+
+        selected = build_story_turn_context_selection(SelectionBudget()).apply(
+            SelectStoryTurnContextRequest(loaded, (sid("almas"),), "Ich nehme die Lampe.")
+        )
+        assert isinstance(selected, Success)
+        assert lamp.id not in {item.id for item in selected.data.entities}
+        assert selected.data.facts == ()
+
+        document = game_state_to_api(loaded).world
+        assert {item.label: item.inactive_at for item in document.entities}["Lampe"] == 2
+        assert document.facts[0].inactive_at == 2
+    finally:
+        _delete_run(connections, run_id)
+
+
 def test_scene_locations_are_ordered_and_bound_to_their_revision(
     postgres_store: tuple[PostgresGameStore, PostgresConnectionFactory],
 ) -> None:

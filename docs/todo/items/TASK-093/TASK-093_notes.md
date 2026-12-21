@@ -2,11 +2,11 @@
 
 ## State
 
-- Goal/Status: Planung begonnen; zwölf Entscheidungen getroffen, nichts umgesetzt. (2026-12-21)
-- Next step: Plan zur Freigabe vorlegen, dann Umsetzung. (2026-12-21)
+- Goal/Status: Umgesetzt (Domäne, Persistenz, Auswahl, API, Welt-Ansicht, Docs), Tests grün; wartet auf Bestätigung des Owners. (2026-12-21)
+- Next step: Owner bestätigt oder entscheidet die offenen Randpunkte; Auslöser kommen mit `TASK-094` und `TASK-095`. (2026-12-21)
 - Open:
   - Klarstellender Satz in Architekturregel 10 (Weltdaten außerhalb des Archiv-Lebenszyklus) braucht das Ja des Owners nach Regel 8 (2026-12-21)
-  - Klarstellender Satz in Regel 10 (siehe oben); Implementierungsplan zur Freigabe (2026-12-21)
+  - Ziele (`goals`) mit Bezug auf eine nicht aktive Entität bleiben im Kontext (nicht im Plan); eine gesteuerte Spielerfigur lässt sich deaktivieren (keine Sperre) (2026-12-21)
   - Verhältnis zu `TASK-049` (Vergessen-Operation) (2026-12-21)
 - Decided:
   - „Nicht mehr aktiv“ steht außerhalb von Regel 10: Zustand im Weltzustand per `StateOperation`, kein Purge, keine Archive-/Restore-Leaves (Owner, 2026-12-21)
@@ -24,7 +24,7 @@
   - Die Zugnummer ist Parameter der Operation (`inactive_at`), wie bei `GrantKnowledge(learned_at)`; die Freigabe setzt die Nummer des laufenden Zugs ein (Owner, 2026-12-21)
 - References: STORY-022, TASK-092, TASK-094, TASK-095, TASK-049
 
-State confirmed after entry 2026-12-21 — Defaults bestätigt (79c80d5a1d5a)
+State confirmed after entry 2026-12-21 — Umsetzung (ee3cb82a1a66)
 
 ## 2026-12-21 — Grundentscheidungen
 
@@ -98,3 +98,20 @@ State confirmed after entry 2026-12-21 — Defaults bestätigt (79c80d5a1d5a)
 ### Open
 
 - Siehe Kopf.
+
+## 2026-12-21 — Umsetzung
+
+### Discussed
+
+- Der Owner gab den Satz zu Regel 10 und den Plan frei; umgesetzt in neun Abschnitten (Domäne, Operationen, aktive Sichten, Migration 018 und Abbildung, Kontextauswahl, API, Welt-Ansicht, Docs, Ablauftest). Die Freigabe-Strecke brauchte keinen eigenen Code, ein Test belegt sie.
+- Die zwei Migrationstests (010, 011) bauen ein altes Schema und schreiben mit dem aktuellen Store; sie nehmen jetzt Migration 018 mit auf.
+- Das Frontend-Feld `inactive_at` ist optional (fehlt = aktiv), damit die vielen Testdaten unverändert bleiben.
+- Backend 1595 Tests bestanden (mit lokaler PostgreSQL), Frontend 317.
+
+### Decided
+
+- Keine neuen Entscheidungen.
+
+### Open
+
+- Ziele mit Bezug auf eine nicht aktive Entität werden nicht ausgeblendet; gesteuerte Figuren sind nicht gesperrt.

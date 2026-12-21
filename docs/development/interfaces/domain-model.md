@@ -93,9 +93,9 @@ Not part of the stored configuration: provider URLs, credentials, raw prompts, r
 
 | Element | Fields | Invariants |
 |---|---|---|
-| `WorldEntity` | `id`, `kind`, `label`, `description`, `actor` (`ActorProfile(role)`), `conditions` (`Condition(name, description)`), `aliases` | `actor` is allowed only for `character`, `creature`, `faction`. The kind of an existing entity cannot change (`UpdateEntity`). |
+| `WorldEntity` | `id`, `kind`, `label`, `description`, `actor` (`ActorProfile(role)`), `conditions` (`Condition(name, description)`), `aliases`, optional `inactive_at` (`StorySequence`) | `actor` is allowed only for `character`, `creature`, `faction`. The kind of an existing entity cannot change (`UpdateEntity`). `inactive_at` set = history only (see below). |
 | `EntityLink` | `id`, `source_id`, `target_id`, `kind`, `visibility`, optional `quantity`, `description` | Both ends exist, no self-link. `quantity` ≥ 1 and only for `possesses`/`contains`. Relation rules below. |
-| `Fact` | `id`, `statement`, `visibility`, optional `subject_id` | `subject_id` must be an existing entity. `visibility.scope = actor_known` requires `actor_id`; every other scope forbids it. |
+| `Fact` | `id`, `statement`, `visibility`, optional `subject_id`, optional `inactive_at` (`StorySequence`) | `subject_id` must be an existing entity. `visibility.scope = actor_known` requires `actor_id`; every other scope forbids it. |
 | `KnowledgeEntry` | `actor_id`, `fact_id`, `learned_at`, optional `forgotten_at` (both `StorySequence` turn numbers) | Actor must be an actor entity, fact must exist, one entry per (actor, fact), `forgotten_at >= learned_at`. |
 | `WorldRule` | `id`, `statement`, `visibility` | Unique id. |
 | `Goal` | `id`, `kind`, `title`, `description`, `status`, related entity ids | Related entities exist and are unique. No percentages, milestones or sub-goals. |
@@ -141,11 +141,14 @@ An LLM never changes state directly. An unapproved proposed change set is a tran
 | `CreateEntity`, `UpdateEntity` | Add an entity; replace an existing entity by id with a new value (kind is immutable). |
 | `AddLink`, `RemoveLink` | Add or remove a link. |
 | `AddFact`, `RemoveFact` | Add a fact; remove a fact together with the knowledge entries about it. |
+| `DeactivateFact`, `ReactivateFact`, `DeactivateEntity`, `ReactivateEntity` | Set or clear `inactive_at` (a `StorySequence`) on a fact or entity: it stays in the world as history but leaves every prompt input. |
 | `GrantKnowledge` | Record that an actor knows a fact. |
 | `AddGoal`, `UpdateGoal` | Create or update a goal. |
 | `SetSceneLocations` | Replace the scene pointer; an empty tuple clears it. |
 
 There is no operation to remove an entity or a goal, and none to add a rule.
+
+**Inactive facts and entities.** `inactive_at = None` means active. `RemoveFact` says "no longer true" and deletes the fact from the current state; deactivating says "still true, no longer relevant" and keeps it as history. Rules: deactivating or reactivating twice is rejected (`ALREADY_INACTIVE`, `NOT_INACTIVE`); an entity in `scene_location_ids` cannot be deactivated and a scene cannot point at an inactive location (`SCENE_LOCATION_INACTIVE`); new links, facts about, updates of or knowledge about an inactive entity or fact are rejected (`INACTIVE_REFERENCED`). Existing links, facts and knowledge on an inactive entity stay unchanged and are hidden by the active views `WorldState.active_entities`, `active_facts` (also hides facts about inactive entities), `active_links` (both ends active) and `active_knowledge`; `inventory` lists active items only. Every prompt input (context selection, extraction projection, scene image) reads only these views. Architecture rule 10 does not apply to world data: inactivity is state in the `WorldState` changed by `StateOperation`, with no purge.
 
 `GameState` entry points:
 

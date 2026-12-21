@@ -73,7 +73,16 @@ Zusammenfassungssegment erzeugen. Die Eingabe wird vorher gespeichert
 HTTP-Request. Das Frontend fragt den Status der Eingabe ab. An jedem Prompt eines Laufs mit genau einem Mitglied (außer solange eine Eingabe läuft) bietet es „Ab hier neu erzählen“ an: ein Icon-Button, der den Prompt in das normale Eingabefeld schreibt (bearbeitbar, mit Hinweis, wie viele spätere Züge archiviert werden, und Abbrechen); beim Absenden ruft das Frontend den Replay-Endpunkt statt eines neuen Zugs auf, danach lädt es den Lauf neu und fragt die zurückgegebene Eingabe wie bei einem neuen Zug ab. Der Kontext enthält Fakten, Wissen und Ziele
 ohne Filter nach Sichtbarkeit; verdeckte Fakten gehen derzeit unmarkiert in den
 Prompt (Kennzeichnung offen, TASK-018). Die vorgeschlagenen
-Fortsetzungsoptionen eines Zugs gehen nur an den Client und werden nicht
+Fakten und Entitäten können als nicht mehr aktiv markiert werden
+(`inactive_at`, die Zugnummer; `NULL` = aktiv, TASK-093). Sie bleiben im
+Weltzustand als Historie, fallen aber aus allen Eingaben für Prompts
+heraus (Kontextauswahl, Extraktions-Projektion, Szenenbild); Beziehungen und
+Fakten an einer nicht aktiven Entität bleiben unverändert und werden
+mit ausgeblendet. Neue Bezüge auf einen nicht aktiven Eintrag lehnt die
+Domäne ab, ein Schauplatz der Szene lässt sich nicht deaktivieren. Die
+Markierung ist umkehrbar (eigene Operation zum Reaktivieren) und kein
+Löschen; „unwahr geworden“ bleibt `RemoveFact`. Das Modell löst die
+Markierung noch nicht aus, das folgt in TASK-094 und TASK-095. Fortsetzungsoptionen eines Zugs gehen nur an den Client und werden nicht
 gespeichert. Ist das globale Welt-Tracking aus (vorläufige
 Ausnahme für schwache lokale Modelle, Scope `llm-integration` §6c), entfallen
 Extraktion und Freigabe: Der Start baut die Welt nur aus den eingegebenen

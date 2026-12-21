@@ -143,6 +143,10 @@ section makes its use discoverable from the binding architecture contract.
 - Persistence ports MUST expose archive, restore, and purge as separate narrow
   capabilities. A generic `delete(anything)` port MUST NOT be introduced
   (rule 3).
+- World data (`WorldState`: facts and entities) is not removable application
+  data in this sense. Its "no longer active" is a state inside the
+  `WorldState`, changed by approved `StateOperation`s (rule 5). There is no
+  purge and there are no separate archive or restore `Leaf` types for it.
 
 ## 11. Utils (technical building blocks)
 

@@ -788,33 +788,6 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
     damit die Entscheidung für eine schnellere Extraktion auf Zahlen beruht.
 
 
-- `STORY-021` **Log-Viewer übersichtlich machen: gezielt finden statt durchlesen**
-  - Uid: 2c10c49a-e8cc-4b97-8ab4-b0359bf52961.
-  - Type: Story.
-  - Parent: `EPIC-002`.
-  - Required for parent: No.
-  - Status: Awaiting confirmation.
-  - Created: 2026-12-21.
-  - Priority: Important.
-  - Dependencies: None.
-  - Goal: Der Log-Viewer (`./story-starter content-log`) ist die Stelle, an
-    der der Owner beim Entwickeln nachsieht, was in einem Zug schiefging. Er
-    soll so gestaltet sein, dass das Relevante schnell gefunden wird: neben
-    der chronologischen Ansicht gezielte Ansichten (z. B. alle abgelehnten
-    oder verworfenen Einträge, getrennt nach Beziehungen, Gegenständen,
-    Figuren, Orten, Fakten, Szene), Hovertexte zu Codes und Feldern und eine
-    deutlich ansprechendere Optik. Die verworfenen Einträge aus `TASK-091`
-    werden hier angezeigt.
-  - Completion criteria: 1. Eine Ansicht listet alle abgelehnten bzw.
-    verworfenen Einträge über alle Züge, filterbar nach Bereich und Regel,
-    jeweils mit Sprung zum Zug.
-    2. Regel-Codes, Felder und Kennzahlen haben verständliche Hovertexte.
-    3. Die chronologische Ansicht bleibt erhalten.
-    4. Die Gestaltung ist vom Owner abgenommen (Screenshot oder Live-Ansicht).
-    5. Das Tool bleibt eigenständig: das Spiel hängt nicht von ihm ab.
-  - Summary: Der Log-Viewer soll so werden, dass man gesuchte Fehler schnell
-    findet, statt lange Logs zu lesen; schöner, mit Erklärungen beim Drüberfahren
-    und gezielten Listen, z. B. aller abgelehnten Einträge.
 - `STORY-022` **Vergessen und Verlieren: Wissen, Fakten und Gegenstände**
   - Uid: 8f87e3c1-55ae-431f-90f1-b5510d7035dc.
   - Type: Story.

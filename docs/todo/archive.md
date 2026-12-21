@@ -1703,10 +1703,10 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
     3. Nach Bestätigung verschwinden die späteren Züge und der Zug läuft wie
     ein neuer Hintergrund-Zug.
     4. Frontend-Tests für unveränderten und geänderten Prompt.
-  - Summary: Im Singleplayer hat jeder Prompt einen Button „Ab hier neu
-    erzählen“. Er öffnet einen Dialog mit dem bisherigen Text, den man
-    ändern kann, und dem Hinweis, wie viele spätere Züge archiviert werden.
-    Nach der Bestätigung wird der Zug wie ein neuer Hintergrund-Zug erzählt.
+  - Summary: Jeder Prompt im Singleplayer hat einen Icon-Button „Ab hier neu
+    erzählen“. Ein Klick übernimmt den alten Prompt in das Eingabefeld, zeigt,
+    wie viele spätere Züge archiviert werden, und erzählt nach dem Absenden
+    als Hintergrund-Zug neu; der geänderte Text ersetzt den alten.
   - Resolution: Umgesetzt, verifiziert und vom Projekteigentümer am
     2026-12-17 bestätigt.
 

@@ -14,7 +14,7 @@
   - Definition: Ein Fakt gilt über die aktuelle Szene hinaus und kann spätere Handlung beeinflussen; Handlungen, Gesprochenes, Stimmungen und momentane Lage sind keine Fakten (Owner, 2026-12-21, aus `STORY-022`)
 - References: STORY-022, STORY-020, TASK-093, TASK-095
 
-State confirmed after entry 2026-12-21 — Erste Ergebnisse von Gemini und ChatGPT: Bewertung (2bf1c481f2da)
+State confirmed after entry 2026-12-21 — Gemini: Zug-Extraktion bewertet (eb0cb0b2f107)
 
 ## 2026-12-21 — Planungsbefund
 
@@ -67,3 +67,18 @@ State confirmed after entry 2026-12-21 — Erste Ergebnisse von Gemini und ChatG
 
 - Zug-Extraktion von Gemini nachreichen oder weglassen.
 - Vorschlag: ChatGPT als Grundlage, gekürzt und um die beiden Risiken ergänzt, gegen Original und Gemini (Initial) messen.
+
+## 2026-12-21 — Gemini: Zug-Extraktion bewertet
+
+### Discussed
+
+- Gemini hat die Zug-Extraktion nachgereicht. Sie ist kompakt, behält alle technischen Regeln des Originals und ersetzt die Beispiele aus den Testzügen durch allgemeine. Relevanzfilter, Testfrage „drei Züge“, Gegenbeispiel und das Mengenziel („meist 0 neue Entitäten, höchstens 0 bis 3 Fakten je Zug“) sind drin.
+- Schwächen: (1) Der Filter „mitgenommen, erworben, versprochen, wiederkehrend, plotrelevant“ gilt für alle neuen Entitäten, passt aber nur auf Gegenstände. Ein neuer Ort, an den der Zug wechselt, und eine neue benannte Figur, die im Zug handelt, müssen angelegt werden, sonst kann `scene` nicht auf den Ort zeigen. (2) „Keine Äußerungen und Dialogzeilen“ kollidiert mit Schulden und Versprechen, die im Gespräch entstehen. (3) Das Mengenziel als harte Grenze kann einen ereignisreichen Zug beschneiden. (4) Beziehungen außer `possesses` (knows, allied_with, hostile_to) sind nicht gefiltert.
+
+### Decided
+
+- Noch nichts.
+
+### Open
+
+- Vorschlag: Gemini als Grundlage der Zug-Extraktion mit vier Korrekturen; Messung gegen Original und ChatGPT.

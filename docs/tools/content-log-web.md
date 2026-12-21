@@ -50,7 +50,7 @@ gesammelt in `tools/content_log_glossary.py`).
 
 - **Züge:** vier Kennzahlen (Ø Zugdauer, davon Extraktion in %, Übernommen,
   Verworfen) und eine Zeile je Versuch: Zug (Kurz-ID · Versuch, „Versuch 2 von
-  3“), Stand (fertig, Fehlschlag, Zeitlimit, läuft, unterbrochen), Gesamt-,
+  3“), Stand (fertig, Fehlschlag, Limit erreicht, läuft, unterbrochen), Gesamt-,
   Story- und Extraktionsdauer (gelb ab 60 s), Denk-Tokens, Übernommen,
   Verworfen. Ein Klick auf die Verworfen-Zahl springt in den Reiter
   „Verworfen“, gefiltert auf diesen Zug.
@@ -96,8 +96,8 @@ Die Screenshots entstanden mit **erfundenen** Logdateien, nicht mit echten.
   Backend 0.5.10). Ältere Logs haben die Zahl nur bei Versuchen mit
   verworfenen Einträgen (`proposal_partially_approved`); dort zeigt die
   Tabelle ohne Verwurf „alle“.
-- **Zeitlimit** heißt: ein Aufruf endete mit `finish_reason=length` (Limit
-  erreicht); eine echte Zeitüberschreitung des Transports wird als
+- **Limit erreicht** heißt: ein Aufruf endete mit `finish_reason=length`
+  (Token-Limit, Antwort abgeschnitten); eine echte Zeitüberschreitung des Transports wird als
   „Fehlschlag“ gezeigt.
 - **Zugdauer** ist die Spanne vom ersten bis zum letzten Eintrag des Versuchs,
   nicht die gemessene Laufzeit des Zugs.

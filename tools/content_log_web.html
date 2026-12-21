@@ -210,11 +210,12 @@ const splitTurn = (turn) => { const i = turn.lastIndexOf(":"); return [turn.slic
 
 function statusPill(row) {
   const lim = /Limit/.test(row.label || "");
-  const map = { done: ["p-ok", "fertig"], failed: lim ? ["p-bad", "Zeitlimit"] : ["p-bad", "Fehlschlag"],
+  const map = { done: ["p-ok", "fertig"], failed: lim ? ["p-bad", "Limit erreicht"] : ["p-bad", "Fehlschlag"],
     running: ["p-run", "läuft"], interrupted: ["p-idle", "unterbrochen"], unknown: ["p-idle", "–"] };
   const [cls, text] = map[row.status] || ["p-idle", row.status];
   const detail = row.label && row.label !== text ? " (" + row.label + ")" : "";
-  return pill(cls, text, (gloss.status[row.status] || "") + detail);
+  const why = lim ? " Ein Modellaufruf hat sein Token-Limit erreicht; die Antwort wurde abgeschnitten." : "";
+  return pill(cls, text, (gloss.status[row.status] || "") + why + detail);
 }
 function durCell(s) {
   const td = el("td", { className: "num", textContent: fmtDur(s) });

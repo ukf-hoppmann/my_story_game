@@ -19,6 +19,10 @@ from story_game.application.initialization_models import (
     ControllableCharacterSeed,
     InitializedStory,
 )
+from story_game.application.reconcile_seed_character import (
+    ReconcileSeedCharacter,
+    ReconcileSeedCharacterRequest,
+)
 from story_game.application.seed_world_state import (
     BuildSeedWorldState,
     BuildSeedWorldStateRequest,
@@ -50,8 +54,9 @@ class InitializeStory:
     """Run opening generation, initial extraction and its approval in order.
 
     The extraction only yields an untrusted candidate; ``ApproveInitialWorld``
-    turns it into the world item by item. While world tracking is disabled (llm-integration §6c), the seed-only
-    world replaces initial extraction.
+    turns it into the world item by item, then ``ReconcileSeedCharacter`` brings
+    the caller's character into it (llm-integration §6a-2). While world tracking
+    is disabled (llm-integration §6c), the seed-only world replaces both.
     """
 
     def __init__(
@@ -63,6 +68,7 @@ class InitializeStory:
         approve_world: ApproveInitialWorld,
         seed_world: BuildSeedWorldState,
         world_tracking: WorldTrackingPolicy,
+        reconcile_seed: ReconcileSeedCharacter | None = None,
     ) -> None:
         self._story_generation = story_generation
         self._world_extraction = world_extraction
@@ -70,6 +76,7 @@ class InitializeStory:
         self._diagnostics = diagnostics
         self._seed_world = seed_world
         self._world_tracking = world_tracking
+        self._reconcile_seed = reconcile_seed or ReconcileSeedCharacter()
 
     def apply(
         self, request: InitializeStoryRequest
@@ -101,7 +108,17 @@ class InitializeStory:
             )
             if isinstance(approved, Failure):
                 return approved
-            world_state = approved.data
+            self._diagnostics.trace("initialize_story.seed_reconciliation.start")
+            reconciled = self._reconcile_seed.apply(
+                ReconcileSeedCharacterRequest(
+                    request.configuration,
+                    approved.data,
+                    request.controllable_characters,
+                )
+            )
+            if isinstance(reconciled, Failure):
+                return reconciled
+            world_state = reconciled.data
             suggested_title = extracted.data.suggested_title
         else:
             self._diagnostics.trace("initialize_story.seed_world.start")

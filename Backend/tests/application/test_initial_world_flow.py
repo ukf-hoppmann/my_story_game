@@ -147,3 +147,55 @@ def test_a_start_with_two_owners_of_one_item_still_yields_a_proposal() -> None:
     events = [e for e in diagnostics.recorded if isinstance(e, ProposalItemDropped)]
     assert len(events) == 2
     assert {e.proposal for e in events} == {ProposalOrigin.INITIAL_WORLD}
+
+
+def test_first_person_seed_replaces_the_model_narrator_in_the_proposal() -> None:
+    from story_game.application.initialization_models import ControllableCharacterSeed
+
+    candidate = WorldInitializationCandidate(
+        entities=(
+            CandidateEntity(
+                "Ich", EntityKind.CHARACTER, "Ich", "Der Erzähler/Beobachter der Szene."
+            ),
+            CandidateEntity("Wohnzimmer", EntityKind.LOCATION, "Wohnzimmer"),
+        ),
+        links=(CandidateLink("Ich", "Wohnzimmer", RelationKind.LOCATED_IN),),
+        scene_refs=("Wohnzimmer",),
+        suggested_title="Ein Abend",
+    )
+    numbers = count(1)
+    new_id = lambda: sid(f"seed-{next(numbers)}")  # noqa: E731
+    initializer = InitializeStory(
+        FixedOpening(),
+        ExtractInitialWorldState(
+            InitialExtractionPromptSelectionResolver(
+                FilePromptPackageCatalog(support.PROMPT_ROOT)
+            ),
+            support.FixedConfigurationResolver(),
+            support.RecordingExtractor(Success(candidate)),
+        ),
+        approve_world=ApproveInitialWorld(
+            approve_world_changes=ApproveWorldChanges(new_id)
+        ),
+        seed_world=UnusedSeedWorld(),
+        world_tracking=FixedWorldTrackingPolicy(True),
+    )
+
+    result = ProposeGameRun(initializer, RecordingProposalStore()).apply(
+        ProposeGameRunRequest(
+            support.configuration("first_person", "player"),
+            "Ich sitze im Wohnzimmer.",
+            RunInitiator("https://identity.example/story", "user-1"),
+            (ControllableCharacterSeed("Maren", "Eine Reisende."),),
+        )
+    )
+
+    assert isinstance(result, Success)
+    proposal = result.data
+    characters = [e for e in proposal.world_state.entities if e.kind is EntityKind.CHARACTER]
+    assert [(e.label, e.description, e.aliases) for e in characters] == [
+        ("Maren", "Eine Reisende.", ("Ich",))
+    ]
+    assert characters[0].actor.role is ActorRole.NEUTRAL
+    assert proposal.suggested_player_entity_ids == (characters[0].id,)
+    assert [link.kind for link in proposal.world_state.links] == [RelationKind.LOCATED_IN]

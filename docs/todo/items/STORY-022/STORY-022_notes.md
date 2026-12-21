@@ -2,10 +2,9 @@
 
 ## State
 
-- Goal/Status: Planung abgeschlossen: Definition von Fakten steht, fünf Tasks angelegt; noch nichts umgesetzt. (2026-12-21)
+- Goal/Status: Aufteilung steht (`TASK-092` bis `TASK-096`), Ziel und Kriterien angepasst; Planung der Tasks beginnt, nichts umgesetzt. (2026-12-21)
 - Next step: Nach dem Sync mit `TASK-092` beginnen (Planung des Prompt-Umbaus). (2026-12-21)
 - Open:
-  - Ob Ziel und Kriterien der Story an die Aufteilung angepasst werden (2026-12-21)
   - Verhältnis zu `TASK-049`: Kriterium 2 dort (Vergessen-Operation) überschneidet sich mit dieser Story; entweder dorthin verschieben oder dort belassen (2026-12-21)
   - Wie die Extraktion Vergessen und Verlieren zuverlässig vorschlägt (Prompt und Schema) (2026-12-20)
   - Ob später (d) alte Fakten verdichten ergänzt wird (2026-12-20)
@@ -20,7 +19,7 @@
   - Fünf Tasks: Prompt schärfen, Status „nicht mehr aktiv“, Verlust vorschlagen, Lebensdauer Szene, Wissen vergessen (Owner, 2026-12-21)
 - References: TASK-079, TASK-049, TASK-018, TASK-080, TASK-090, TASK-025, TASK-028
 
-State confirmed after entry 2026-12-21 — Definition von Fakten und Aufteilung in fünf Tasks (54250e9720b7)
+State confirmed after entry 2026-12-21 — Ziel und Kriterien an die Aufteilung angepasst (2a4d830aac2e)
 
 ## 2026-12-21 — Anlage und Übernahme aus TASK-079 und TASK-049
 
@@ -117,3 +116,17 @@ Vorgeschlagene Reihenfolge: zuerst Gegenstände (Fälle 1 und 2) und die Prompt-
 ### Open
 
 - Ob Ziel und Kriterien der Story an die Aufteilung angepasst werden (z. B. Kriterium „irrelevante Fakten werden nicht aufgenommen“).
+
+## 2026-12-21 — Ziel und Kriterien an die Aufteilung angepasst
+
+### Discussed
+
+- Nach dem Sync tragen die Tasks die Nummern `TASK-092` bis `TASK-096`. Ziel und Kriterien der Story folgten noch dem ersten Entwurf (Vergessen als Markierung, Besitz beenden oder entfernen).
+
+### Decided
+
+- Ziel und Kriterien neu gefasst nach der Aufteilung: Zweck von Fakten, Status „nicht mehr aktiv“, Verlust von Gegenständen, Ablauf von Szenen-Fakten, Vergessen von Wissen, Erweiterbarkeit, Tests und Techdocs. Jedes Kriterium nennt seinen Task (Owner, 2026-12-21).
+
+### Open
+
+- Siehe Kopf.

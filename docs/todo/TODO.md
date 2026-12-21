@@ -1018,26 +1018,29 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
   - Created: 2026-12-21.
   - Priority: Normal.
   - Dependencies: None.
-  - Goal: Wissen, Fakten und Gegenstände können im Spiel wieder verloren
-    gehen, damit sich nicht mit der Zeit alles ansammelt. Fakten und Wissen
-    werden als vergessen markiert, aber behalten; Gegenstände verlieren ihre
-    Besitzbeziehung (beenden oder hart entfernen). Die Extraktion kann beides
-    vorschlagen. Die Lösung bleibt erweiterbar, etwa um Verbrauch oder
-    Verschleiß von Gegenständen.
-  - Completion criteria: 1. Fakten und Wissenseinträge lassen sich als
-    vergessen markieren (`forgotten_at` mit Zugnummer); sie bleiben erhalten
-    und zählen nicht mehr zum aktiven Weltwissen im Story-Prompt.
-    2. Gegenstände können ihre Besitzbeziehung verlieren (beenden oder hart
-    entfernen); die Regel, wann was gilt, ist festgelegt und dokumentiert.
-    3. Die Extraktion kann Vergessen und Verlieren je Zug vorschlagen; die
-    Freigabe prüft und speichert es.
-    4. Weitere Regeln für Gegenstände lassen sich später ergänzen, ohne den
+  - Goal: Die Spielwelt sammelt nur, was zählt, und lässt Überholtes los:
+    Fakten gelten über die Szene hinaus und werden nur dann aufgenommen,
+    kurzlebige Fakten laufen ab. Gegenstände, die weitergegeben, abgelegt,
+    verbraucht oder zerstört werden, und Wissen, das eine Figur vergisst,
+    verschwinden aus den Eingaben für die Prompts, bleiben aber als Historie
+    nachvollziehbar. Die Lösung bleibt erweiterbar, etwa um weitere Regeln für
+    Gegenstände.
+  - Completion criteria: 1. Der Zweck von Fakten ist festgelegt und
+    dokumentiert; die Extraktion nimmt Handlungen, Gesprochenes, Stimmungen
+    und die momentane Lage nicht mehr als Fakten auf (`TASK-092`).
+    2. Fakten und Entitäten können als nicht mehr aktiv markiert werden; sie
+    fallen aus allen Prompt-Eingaben und bleiben als Historie sichtbar
+    (`TASK-093`).
+    3. Die Extraktion schlägt den Verlust von Gegenständen vor: weitergegeben
+    oder abgelegt, verbraucht oder zerstört (`TASK-094`).
+    4. Szenen-Fakten laufen beim Szenenwechsel ab (`TASK-095`).
+    5. Eine Figur kann Wissen vergessen (`TASK-096`).
+    6. Weitere Regeln für Gegenstände lassen sich später ergänzen, ohne den
     Aufbau zu ändern.
-    5. Die Welt-Ansicht zeigt Vergessenes und Verlorenes als solches.
-    6. Die Änderungen sind getestet und in den Techdocs beschrieben.
-  - Summary: Sammelt alles, was das Verlieren und Vergessen in der Spielwelt
-    betrifft. Die Kriterien sind ein erster Entwurf aus den bisherigen
-    Gesprächen und werden in der Planung geschärft.
+    7. Die Änderungen sind getestet und in den Techdocs beschrieben.
+  - Summary: Die Welt soll nicht mit Kurzlebigem volllaufen: nur wichtige
+    Fakten aufnehmen, Überholtes ausblenden, aber zum Nachvollziehen
+    behalten.
 
 - `TASK-092` **Zweck von Fakten festlegen und Extraktions-Prompt schärfen**
   - Uid: 1855070c-f8be-410f-8d26-bff7782d564d.

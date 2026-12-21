@@ -48,7 +48,8 @@ def get(url: str, host: str | None = None) -> tuple[int, str]:
 
 
 def test_page_and_list(base: str) -> None:
-    assert get(base + "/")[0] == 200
+    status, page = get(base + "/")
+    assert status == 200 and "Verworfen" in page  # Abschnitt der verworfenen Einträge (TASK-091)
     entries = json.loads(get(base + "/api/entries")[1])
     assert [e["event"] for e in entries] == ["openai_compatible.request", "generate_story.result"]
 

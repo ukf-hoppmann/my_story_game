@@ -78,9 +78,13 @@ gespeichert. Ist das globale Welt-Tracking aus (vorläufige
 Ausnahme für schwache lokale Modelle, Scope `llm-integration` §6c), entfallen
 Extraktion und Freigabe: Der Start baut die Welt nur aus den eingegebenen
 Figuren, ein Zug speichert eine leere Änderungsmenge. Eine Policy liest die
-Einstellung bei jedem Start und Zug neu. Unbekannte Referenzen im Vorschlag verwerfen
-nur das betroffene Element (Übergangslösung, TASK-042); andere Verstöße
-verwerfen den Zug. Neue Figuren, die die Freigabe eines Zugs anlegt, bekommen wie beim
+Einstellung bei jedem Start und Zug neu. Die Freigabe eines Zugs prüft jeden Eintrag
+des Vorschlags einzeln: Ein Eintrag mit unbekannter Referenz oder verletzter
+Domänenregel fällt mit allem weg, was an ihm hängt (Beziehungen, Fakten und
+Szene einer verworfenen neuen Entität); ein Ortswechsel gilt als Paar,
+Widersprüche im selben Vorschlag verwerfen beide Einträge, alles Übrige wird
+übernommen (TASK-091). Der Spielstart (Initial-Aufbau der Welt) bleibt
+Alles-oder-nichts. Neue Figuren, die die Freigabe eines Zugs anlegt, bekommen wie beim
 Spielstart die neutrale Akteursrolle (damit sie Gegenstände besitzen können);
 Orte, Gegenstände, Kreaturen und Fraktionen bleiben ohne Rolle. Bestehende
 Spielstände werden nicht migriert: Figuren aus früheren Zügen behalten ihre

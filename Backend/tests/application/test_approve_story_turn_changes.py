@@ -34,6 +34,7 @@ from story_game.domain import (
     AddFact,
     AddLink,
     CreateEntity,
+    DeactivateEntity,
     EntityKind,
     InvariantCode,
     RelationKind,
@@ -41,6 +42,7 @@ from story_game.domain import (
     RemoveLink,
     SetSceneLocations,
     StateRevision,
+    StorySequence,
     UpdateEntity,
 )
 from tests.application import turn_context_world as w
@@ -806,3 +808,116 @@ def test_dropped_item_texts_go_only_to_the_content_log() -> None:
     ids = {e.content_id for e in _dropped(diagnostics) if e.content_id is not None}
     assert ids <= {ref.content_id for _, ref, _ in diagnostics.contents}
     assert all(e.content_id is not None for e in _dropped(diagnostics))
+
+
+def test_a_consumed_item_is_deactivated_in_the_turn_that_consumed_it() -> None:
+    changes = operations(
+        TurnChangeCandidate(
+            deactivated_entities=(CandidateRemoval(handle_of(w.SWORD), "Das Schwert zerbricht."),)
+        )
+    )
+
+    assert changes == (DeactivateEntity(w.SWORD, StorySequence(2)),)
+
+
+def test_only_items_can_be_deactivated_by_a_turn() -> None:
+    diagnostics = FakeDiagnosticsLog()
+
+    result = approve(
+        TurnChangeCandidate(
+            deactivated_entities=(
+                CandidateRemoval(handle_of(w.WIRT)),
+                CandidateRemoval(handle_of(w.SWORD)),
+            )
+        ),
+        diagnostics,
+    )
+
+    assert isinstance(result, Success)
+    assert result.data.approved.changes == (DeactivateEntity(w.SWORD, StorySequence(2)),)
+    dropped = {(e.area, e.index): e for e in _dropped(diagnostics)}
+    assert dropped[("deactivated_entities", 0)].code is InvariantCode.DEACTIVATE_NOT_ALLOWED
+
+
+def test_an_unknown_handle_for_a_deactivation_is_dropped() -> None:
+    diagnostics = FakeDiagnosticsLog()
+
+    result = approve(
+        TurnChangeCandidate(deactivated_entities=(CandidateRemoval("e999"),)), diagnostics
+    )
+
+    assert isinstance(result, Success)
+    assert result.data.approved.changes == ()
+    assert [(e.area, e.code) for e in _dropped(diagnostics)] == [
+        ("deactivated_entities", InvariantCode.ENTITY_UNKNOWN)
+    ]
+
+
+def test_putting_an_item_down_is_kept_as_a_pair() -> None:
+    diagnostics = FakeDiagnosticsLog()
+
+    result = approve(
+        TurnChangeCandidate(
+            added_links=(CandidateLink(handle_of(w.SWORD), handle_of(w.TAVERN), RelationKind.LOCATED_IN),),
+            removed_links=(CandidateRemoval(link_handle_of(w.sid("l-maren-sword"))),),
+        ),
+        diagnostics,
+    )
+
+    assert isinstance(result, Success)
+    assert [type(c) for c in result.data.approved.changes] == [RemoveLink, AddLink]
+    assert _dropped(diagnostics) == []
+
+
+def test_a_failing_place_keeps_the_item_with_its_owner() -> None:
+    """The put-down is a pair: if the new place fails, the owner keeps the item."""
+    diagnostics = FakeDiagnosticsLog()
+
+    result = approve(
+        TurnChangeCandidate(
+            added_links=(CandidateLink(handle_of(w.SWORD), handle_of(w.WIRT), RelationKind.LOCATED_IN),),
+            removed_links=(CandidateRemoval(link_handle_of(w.sid("l-maren-sword"))),),
+        ),
+        diagnostics,
+    )
+
+    assert isinstance(result, Success)
+    assert result.data.approved.changes == ()
+    dropped = {(e.area, e.index): e for e in _dropped(diagnostics)}
+    assert dropped[("added_links", 0)].code is InvariantCode.LOCATED_IN_TARGET_NOT_LOCATION
+    assert dropped[("removed_links", 0)].dependency == ("added_links", 0)
+
+
+def test_handing_an_item_over_is_kept_as_a_pair() -> None:
+    result = approve(
+        TurnChangeCandidate(
+            added_links=(
+                CandidateLink(handle_of(w.ALMA, True), handle_of(w.SWORD, True), RelationKind.POSSESSES),
+            ),
+            removed_links=(CandidateRemoval(link_handle_of(w.sid("l-maren-sword"), True)),),
+        ),
+        wide=True,
+    )
+
+    assert isinstance(result, Success)
+    assert [type(c) for c in result.data.approved.changes] == [RemoveLink, AddLink]
+
+
+def test_a_failing_new_owner_keeps_the_old_one() -> None:
+    diagnostics = FakeDiagnosticsLog()
+
+    result = approve(
+        TurnChangeCandidate(
+            added_links=(
+                CandidateLink(handle_of(w.TAVERN, True), handle_of(w.SWORD, True), RelationKind.POSSESSES),
+            ),
+            removed_links=(CandidateRemoval(link_handle_of(w.sid("l-maren-sword"), True)),),
+        ),
+        diagnostics,
+        wide=True,
+    )
+
+    assert isinstance(result, Success)
+    assert result.data.approved.changes == ()
+    dropped = {(e.area, e.index): e for e in _dropped(diagnostics)}
+    assert dropped[("removed_links", 0)].dependency == ("added_links", 0)

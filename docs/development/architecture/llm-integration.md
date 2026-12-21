@@ -310,7 +310,8 @@ scope remains binding unchanged.
   the neutral actor role (so it can possess a new item in the same proposal)
   and that new entities of other kinds get no actor role. They MUST also cover
   dropping a single invalid item with the rest approved, dependents of a
-  dropped new entity, a move as a pair, contradicting items, an invalid scene
+  dropped new entity, a move and an item handover or put-down as a pair,
+  contradicting items, an invalid scene
   keeping the previous scene, an entirely invalid proposal yielding an empty
   change set, and that dropped items are logged without model text.
 - Seed-reconciliation tests MUST cover the three match cases (name or alias

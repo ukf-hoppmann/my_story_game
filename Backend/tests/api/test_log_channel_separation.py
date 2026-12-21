@@ -155,6 +155,7 @@ def _fake_model(incoming: httpx.Request) -> httpx.Response:
                 {"statement": f"{MARKER_PROSE} dunkel.", "subject_ref": SECRET_REF}
             ],
             "removed_facts": [],
+            "deactivated_entities": [],
             "scene": [],
         }
     )
@@ -216,6 +217,7 @@ def _lotta_model(incoming: httpx.Request) -> httpx.Response:
                 }
             ],
             "removed_facts": [],
+            "deactivated_entities": [],
             "scene": [],
         }
     )

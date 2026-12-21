@@ -146,6 +146,8 @@ def _item_fields(area, item, refs: _RefDescriber, projection) -> dict[str, objec
         return _removal(item.handle, projection.link_handles)
     if area == "removed_facts":
         return _removal(item.handle, projection.fact_handles)
+    if area == "deactivated_entities":
+        return _removal(item.handle, projection.entity_handles)
     return refs.describe("scene", item.reference)
 
 

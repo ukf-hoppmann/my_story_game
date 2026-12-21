@@ -104,6 +104,8 @@ class TurnChangeCandidate:
     removed_links: tuple[CandidateRemoval, ...] = ()
     added_facts: tuple[CandidateFact, ...] = ()
     removed_facts: tuple[CandidateRemoval, ...] = ()
+    deactivated_entities: tuple[CandidateRemoval, ...] = ()
+    """Items the narration used up or destroyed; they stay as history."""
     scene: tuple[CandidateSceneReference, ...] = ()
     """Where the narration looks after this turn, most relevant first."""
 

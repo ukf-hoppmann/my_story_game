@@ -54,6 +54,7 @@ def empty_payload(**overrides) -> str:
         "removed_links": [],
         "added_facts": [],
         "removed_facts": [],
+        "deactivated_entities": [],
         "scene": [],
     }
     payload.update(overrides)
@@ -194,9 +195,9 @@ def test_a_wrong_provider_is_refused_before_any_call() -> None:
     [
         "not-json",
         "{}",
-        '{"new_entities": [], "entity_updates": [], "added_links": [], "removed_links": [], "added_facts": [], "removed_facts": [], "scene": [], "evidence": []}',
-        '{"new_entities": [{"local_ref": "x", "kind": "unknown", "label": "X", "description": "", "conditions": [], "aliases": []}], "entity_updates": [], "added_links": [], "removed_links": [], "added_facts": [], "removed_facts": [], "scene": []}',
-        '{"new_entities": [], "entity_updates": [], "added_links": [], "removed_links": [{"handle": ""}], "added_facts": [], "removed_facts": [], "scene": []}',
+        '{"new_entities": [], "entity_updates": [], "added_links": [], "removed_links": [], "added_facts": [], "removed_facts": [], "deactivated_entities": [], "scene": [], "evidence": []}',
+        '{"new_entities": [{"local_ref": "x", "kind": "unknown", "label": "X", "description": "", "conditions": [], "aliases": []}], "entity_updates": [], "added_links": [], "removed_links": [], "added_facts": [], "removed_facts": [], "deactivated_entities": [], "scene": []}',
+        '{"new_entities": [], "entity_updates": [], "added_links": [], "removed_links": [{"handle": ""}], "added_facts": [], "removed_facts": [], "deactivated_entities": [], "scene": []}',
     ],
 )
 def test_adapter_rejects_malformed_or_nonconforming_json(response_text: str) -> None:

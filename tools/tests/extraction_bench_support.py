@@ -191,7 +191,7 @@ def answer(**areas: Any) -> str:
 
     body: dict[str, Any] = {
         "new_entities": [], "entity_updates": [], "added_links": [],
-        "removed_links": [], "added_facts": [], "removed_facts": [], "scene": [],
+        "removed_links": [], "added_facts": [], "removed_facts": [], "deactivated_entities": [], "scene": [],
     }
     body.update(areas)
     return json.dumps(body, ensure_ascii=False)

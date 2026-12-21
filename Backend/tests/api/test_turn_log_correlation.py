@@ -53,6 +53,7 @@ def _fake_model(incoming: httpx.Request, *, evidence: bool = True) -> httpx.Resp
                     | ({"evidence": "dunkel"} if evidence else {})
                 ],
                 "removed_facts": [],
+                "deactivated_entities": [],
                 "scene": [],
             }
         )

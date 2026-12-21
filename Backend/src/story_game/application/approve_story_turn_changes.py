@@ -30,6 +30,7 @@ from story_game.domain import (
     GameState,
     InvariantCode,
     StableId,
+    StorySequence,
     Visibility,
 )
 
@@ -97,6 +98,7 @@ class ApproveStoryTurnChanges:
                 entity_handles=projection.entity_handles,
                 link_handles=projection.link_handles,
                 fact_handles=projection.fact_handles,
+                sequence=StorySequence(state.story.current_turn_sequence + 1),
             )
         )
         proposed = ProposedChangeSet(

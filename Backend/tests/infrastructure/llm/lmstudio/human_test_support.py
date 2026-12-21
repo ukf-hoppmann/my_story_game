@@ -352,6 +352,10 @@ def _turn_candidate_document(candidate) -> dict[str, object]:
             {"handle": item.handle, "evidence": item.evidence}
             for item in candidate.removed_facts
         ],
+        "deactivated_entities": [
+            {"handle": item.handle, "evidence": item.evidence}
+            for item in candidate.deactivated_entities
+        ],
         "scene": [
             {"reference": item.reference, "evidence": item.evidence}
             for item in candidate.scene

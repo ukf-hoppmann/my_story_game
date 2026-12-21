@@ -12,10 +12,11 @@ from story_game.application.llm import (
     CandidateEntity,
     CandidateFact,
     CandidateLink,
+    CandidateRemoval,
     TurnChangeCandidate,
 )
 from story_game.application.llm.turn_extraction import CandidateSceneReference
-from story_game.domain import EntityKind, EntityLink, RelationKind, WorldEntity
+from story_game.domain import EntityKind, EntityLink, RelationKind, StorySequence, WorldEntity
 
 from tools.extraction_bench import changes
 from tools.extraction_bench.bench import done_keys, prepare_turn, resolve_base, run_bench
@@ -191,6 +192,28 @@ def test_reference_tuples_come_from_the_difference_of_two_worlds() -> None:
         ("removed_links", "remove", (s.link_handle(s.MAREN, s.SWORD),), False),
         ("removed_facts", "remove", ("f1",), False),
         ("scene", "set", (s.handle("Schwarzwald"),), False),
+    )
+
+
+def test_a_deactivated_item_is_its_own_change_in_candidate_and_reference() -> None:
+    sword = s.handle("Silberschwert")
+    proposed = TurnChangeCandidate(deactivated_entities=(CandidateRemoval(sword, None),))
+    assert changes.candidate_tuples(proposed, s.projection(), s.world()) == (
+        ("deactivated_entities", "remove", (sword,), False),
+    )
+
+    before = s.world()
+    after = type(before)(
+        entities=tuple(
+            replace(e, inactive_at=StorySequence(2)) if e.id == s.SWORD else e
+            for e in before.entities
+        ),
+        links=before.links,
+        facts=before.facts,
+        scene_location_ids=before.scene_location_ids,
+    )
+    assert changes.reference_tuples(before, after, s.projection()) == (
+        ("deactivated_entities", "remove", (sword,), False),
     )
 
 

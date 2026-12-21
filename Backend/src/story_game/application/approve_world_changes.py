@@ -32,6 +32,7 @@ from story_game.domain import (
     AddLink,
     Condition,
     CreateEntity,
+    DeactivateEntity,
     DomainError,
     EntityKind,
     EntityLink,
@@ -43,7 +44,9 @@ from story_game.domain import (
     SetSceneLocations,
     StableId,
     StateOperation,
+    StorySequence,
     UpdateEntity,
+    ValidationError,
     WorldEntity,
     WorldState,
 )
@@ -63,6 +66,9 @@ class ApproveWorldChangesRequest:
     entity_handles: Mapping[str, StableId] = None  # type: ignore[assignment]
     link_handles: Mapping[str, StableId] = None  # type: ignore[assignment]
     fact_handles: Mapping[str, StableId] = None  # type: ignore[assignment]
+    sequence: StorySequence | None = None
+    """Number of the turn the changes belong to; stamps a deactivation. Without
+    one (game start) a deactivation is dropped."""
 
     def __post_init__(self) -> None:
         for name in ("entity_handles", "link_handles", "fact_handles"):
@@ -106,6 +112,7 @@ _AREAS = (
     "added_links",
     "removed_facts",
     "added_facts",
+    "deactivated_entities",
     "scene",
 )
 
@@ -354,7 +361,7 @@ class ApproveWorldChanges:
                 link_id = self._new_id()
                 source = refs.entity(item.source_ref)
                 target = refs.entity(item.target_ref)
-                built.attempt(key, source, item.kind)
+                built.attempt(key, source, item.kind, target)
                 return AddLink(
                     EntityLink(
                         id=link_id,
@@ -388,6 +395,22 @@ class ApproveWorldChanges:
                 unknown=InvariantCode.ENTITY_UNKNOWN,
             )
 
+        for index, item in enumerate(candidate.deactivated_entities):
+            def deactivate(item=item) -> StateOperation:
+                entity_id = _resolve(item.handle, request.entity_handles)
+                if request.sequence is None or world.entity(entity_id).kind is not EntityKind.ITEM:
+                    raise ValidationError(
+                        "Nur Gegenstände können in einem Zug stillgelegt werden",
+                        code=InvariantCode.DEACTIVATE_NOT_ALLOWED,
+                        subject_id=entity_id,
+                    )
+                return DeactivateEntity(entity_id, request.sequence)
+
+            built.item(
+                ("deactivated_entities", index), refs, deactivate, item.evidence,
+                unknown=InvariantCode.ENTITY_UNKNOWN,
+            )
+
         for index, item in enumerate(candidate.scene):
             built.scene_item(("scene", index), refs, item.reference, item.evidence)
 
@@ -398,7 +421,9 @@ class ApproveWorldChanges:
 
         A move is a removed ``located_in`` link plus an added one for the same
         source; kept or dropped as a pair, so a failing new place leaves the
-        old one in place.
+        old one in place. An item that is handed over or put down works the
+        same way: its removed ``possesses`` (or ``located_in``) link and the
+        added ``possesses`` or ``located_in`` link for the same item are a pair.
         """
         by_area: dict[str, list[_Item]] = {}
         for item in built.items:
@@ -408,10 +433,13 @@ class ApproveWorldChanges:
         pairs: dict[ItemKey, ItemKey] = {}  # removal key -> addition key
         for removal in by_area.get("removed_links", []):
             old = world_links.get(removal.operation.link_id)
-            if old is None or old.kind is not RelationKind.LOCATED_IN:
+            if old is None or old.kind not in _PLACEMENT:
                 continue
-            for key, (source, kind) in built.attempts.items():
-                if key in paired or kind is not RelationKind.LOCATED_IN or source != old.source_id:
+            thing = _thing(old.kind, old.source_id, old.target_id)
+            for key, (source, kind, target) in built.attempts.items():
+                if key in paired or kind not in _PLACEMENT:
+                    continue
+                if _thing(kind, source, target) != thing:
                     continue
                 paired.add(key)
                 pairs[removal.key] = key
@@ -433,6 +461,8 @@ class ApproveWorldChanges:
             if item.key not in paired:
                 units.append(_Unit((item,)))
         for item in by_area.get("removed_facts", []) + by_area.get("added_facts", []):
+            units.append(_Unit((item,)))
+        for item in by_area.get("deactivated_entities", []):
             units.append(_Unit((item,)))
         return tuple(units)
 
@@ -661,11 +691,13 @@ class _Built:
         self.drops = drops
         self.items: list[_Item] = []
         self.scene: list[tuple[StableId, _Item]] = []
-        self.attempts: dict[ItemKey, tuple[StableId, RelationKind]] = {}
+        self.attempts: dict[ItemKey, tuple[StableId, RelationKind, StableId]] = {}
 
-    def attempt(self, key: ItemKey, source: StableId, kind: RelationKind) -> None:
-        """Remember an added link by source, so a move can be paired even if it fails."""
-        self.attempts[key] = (source, kind)
+    def attempt(
+        self, key: ItemKey, source: StableId, kind: RelationKind, target: StableId
+    ) -> None:
+        """Remember an added link by its ends, so a move or handover can be paired even if it fails."""
+        self.attempts[key] = (source, kind, target)
 
     def item(self, key: ItemKey, refs, build, evidence, *, unknown: InvariantCode) -> None:
         refs.take_needs()
@@ -700,6 +732,15 @@ class _Built:
             self.scene.append(
                 (location, _Item(key, SetSceneLocations((location,)), evidence, refs.take_needs()))
             )
+
+
+_PLACEMENT = (RelationKind.LOCATED_IN, RelationKind.POSSESSES)
+"""Links that say where a thing is or who has it; changing one is a move."""
+
+
+def _thing(kind: RelationKind, source: StableId, target: StableId) -> StableId:
+    """The thing a placement link is about: the item for ``possesses``, else the source."""
+    return target if kind is RelationKind.POSSESSES else source
 
 
 def _resolve(reference: str, known: dict[str, StableId]) -> StableId:

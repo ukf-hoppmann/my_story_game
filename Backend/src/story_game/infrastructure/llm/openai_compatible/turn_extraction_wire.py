@@ -146,6 +146,12 @@ class _WireCandidate(_WireModel):
     removed_facts: list[_WireRemoval] = Field(
         description="Facts the narration made untrue."
     )
+    deactivated_entities: list[_WireRemoval] = Field(
+        description=(
+            "Items the narration used up or destroyed, so they no longer exist. "
+            "Not for items that were only handed over or put down."
+        )
+    )
     scene: list[_WireSceneReference] = Field(
         description=(
             "Where the narration looks after this turn, most relevant first. "
@@ -162,6 +168,7 @@ class _WireCandidateWithEvidence(_WireCandidate):
     removed_links: list[_WireRemovalWithEvidence]
     added_facts: list[_WireFactWithEvidence]
     removed_facts: list[_WireRemovalWithEvidence]
+    deactivated_entities: list[_WireRemovalWithEvidence]
     scene: list[_WireSceneReferenceWithEvidence]
 
 
@@ -258,6 +265,7 @@ def _candidate_from_wire(
             for item in wire.added_facts
         ),
         removed_facts=_removals(wire.removed_facts),
+        deactivated_entities=_removals(wire.deactivated_entities),
         scene=tuple(
             CandidateSceneReference(item.reference, _evidence(item))
             for item in wire.scene

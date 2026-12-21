@@ -24,6 +24,7 @@ PROPOSAL_AREAS = (
     "removed_links",
     "added_facts",
     "removed_facts",
+    "deactivated_entities",
     "scene",
 )
 

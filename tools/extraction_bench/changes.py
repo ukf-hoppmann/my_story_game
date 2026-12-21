@@ -12,7 +12,7 @@ from __future__ import annotations
 
 import re
 from collections import Counter
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 
 from story_game.application.llm import TurnChangeCandidate
 from story_game.application.story_prompt_sections import TurnExtractionProjection
@@ -25,6 +25,7 @@ AREAS = (
     "removed_links",
     "added_facts",
     "removed_facts",
+    "deactivated_entities",
     "scene",
 )
 
@@ -79,6 +80,10 @@ def candidate_tuples(
         ("removed_facts", "remove", (item.handle,), False)
         for item in candidate.removed_facts
     ]
+    found += [
+        ("deactivated_entities", "remove", (item.handle,), False)
+        for item in candidate.deactivated_entities
+    ]
     if candidate.scene:
         scene = tuple(ref(item.reference)[0] for item in candidate.scene)
         current = _inverse(projection.entity_handles)
@@ -118,7 +123,11 @@ def reference_tuples(
     ]
     for item in after.entities:
         previous = old_entities.get(item.id)
-        if previous is not None and previous != item:
+        if previous is None:
+            continue
+        if previous.inactive_at is None and item.inactive_at is not None:
+            found.append(("deactivated_entities", "remove", (entity_ref(item.id)[0],), False))
+        if replace(previous, inactive_at=None) != replace(item, inactive_at=None):
             found.append(("entity_updates", "update", (entity_ref(item.id)[0],), False))
     old_links = {item.id for item in before.links}
     new_links = {item.id for item in after.links}

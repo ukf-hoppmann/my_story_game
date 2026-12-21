@@ -93,6 +93,7 @@ def _fake_model(incoming: httpx.Request) -> httpx.Response:
                 "removed_links": [],
                 "added_facts": [{"statement": f"{PROSE_MARKER} dunkel.", "evidence": "Maren geht"}],
                 "removed_facts": [],
+                "deactivated_entities": [],
                 "scene": [],
             }
         )

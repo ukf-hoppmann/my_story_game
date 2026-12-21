@@ -41,6 +41,7 @@ RULE_HELP = {
     "already_inactive": "Der Eintrag ist schon nicht mehr aktiv und kann nicht noch einmal stillgelegt werden.",
     "not_inactive": "Der Eintrag ist noch aktiv und kann deshalb nicht wieder aktiviert werden.",
     "inactive_referenced": "Der Eintrag bezieht sich auf etwas, das nicht mehr aktiv ist.",
+    "deactivate_not_allowed": "Ein Zug darf nur Gegenstände als verbraucht oder zerstört (nicht mehr aktiv) melden.",
     "scene_location_inactive": "Ein Schauplatz der Szene ist oder wäre nicht mehr aktiv; ein Schauplatz muss aktiv bleiben.",
 }
 
@@ -48,12 +49,12 @@ CAUSE_HELP = {
     "invariant": "Regelverstoß: der Eintrag verletzt eine Regel der Domäne.",
     "unknown_reference": "Unbekannter Verweis: der Eintrag nennt etwas, das sich nicht auflösen lässt.",
     "dependency": "Abhängigkeit: der Eintrag hing an einem verworfenen Eintrag (z. B. einer verworfenen neuen Entität).",
-    "pair": "Ortswechsel-Paar: eine Hälfte eines Ortswechsels fiel, deshalb auch diese.",
+    "pair": "Paar: eine Hälfte eines Ortswechsels oder einer Weitergabe/Ablage eines Gegenstands fiel, deshalb auch diese.",
     "conflict": "Widerspruch: der Eintrag widerspricht einem anderen Eintrag desselben Vorschlags; beide fallen.",
 }
 CAUSE_LABELS = {
     "invariant": "Regelverstoß", "unknown_reference": "Unbekannter Verweis",
-    "dependency": "Abhängigkeit", "pair": "Ortswechsel-Paar", "conflict": "Widerspruch",
+    "dependency": "Abhängigkeit", "pair": "Paar (Ortswechsel, Gegenstand)", "conflict": "Widerspruch",
 }
 AREA_LABELS = {
     "added_links": "Beziehungen", "new_entities": "Neue Dinge", "added_facts": "Fakten",

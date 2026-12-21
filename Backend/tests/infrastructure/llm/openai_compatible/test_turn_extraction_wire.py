@@ -48,6 +48,7 @@ def _candidate_json(*, link_kind: str, quantity: int | None) -> str:
             "removed_links": [],
             "added_facts": [],
             "removed_facts": [],
+            "deactivated_entities": [],
             "scene": [],
         }
     )

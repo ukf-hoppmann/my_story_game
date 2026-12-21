@@ -738,12 +738,12 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
   - Status: Open.
   - Created: 2026-12-18.
   - Priority: Important.
-  - Dependencies: `NEW-figuren-als-akteure`.
+  - Dependencies: `TASK-090`.
   - Goal: Kreaturen und Fraktionen, die ein Zug neu einführt, bekommen eine
     Akteursrolle, damit sie Dinge besitzen und andere kennen können. Beim
     Spielstart und im Zug gilt dieselbe Regel; dafür ist auch der Spielstart
     anzupassen, der heute nur Figuren zu Akteuren macht. Neue Figuren
-    behandelt `NEW-figuren-als-akteure`.
+    behandelt `TASK-090`.
   - Completion criteria: 1. Ein Testzug mit einer neuen Kreatur und einer
     neuen Fraktion, die je einen Gegenstand besitzen, wird angenommen.
     2. Spielstart und Zug vergeben die Akteursrolle für dieselben Typen.
@@ -755,7 +755,8 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
     etwas besitzen und jemanden kennen können; Figuren kommen zuerst in einem
     eigenen Task.
 
-- `NEW-figuren-als-akteure` **Neue Figuren im Zug als Akteure anlegen; Szene nur als Ort**
+- `TASK-090` **Neue Figuren im Zug als Akteure anlegen; Szene nur als Ort**
+  - Uid: 22b60799-c2df-49ec-a796-ea97ad8df8bb.
   - Type: Task.
   - Parent: `EPIC-002`.
   - Required for parent: No.
@@ -781,7 +782,8 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
     scheitert daran fast jeder Zug, der neue Figuren einführt. Dazu wird klar
     gesagt, dass die Szene ein Ort ist.
 
-- `NEW-teilfreigabe` **Ungültige Einträge einzeln verwerfen und protokollieren statt den ganzen Zug**
+- `TASK-091` **Ungültige Einträge einzeln verwerfen und protokollieren statt den ganzen Zug**
+  - Uid: 1db8d1ab-4e67-4e08-adc3-f6460430f84a.
   - Type: Task.
   - Parent: `EPIC-002`.
   - Required for parent: No.

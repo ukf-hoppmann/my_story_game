@@ -1,4 +1,4 @@
-# NEW-figuren-als-akteure — Neue Figuren im Zug als Akteure anlegen; Szene nur als Ort
+# TASK-090 — Neue Figuren im Zug als Akteure anlegen; Szene nur als Ort
 
 ## State
 
@@ -9,7 +9,7 @@
 - Decided:
   - Nur Figuren bekommen die neutrale Akteursrolle, wie beim Spielstart; Kreaturen und Fraktionen folgen in `TASK-081`. (2026-12-21)
   - Die Szenen-Regel (Szene = Ort, keine Figuren) gehört in diesen Task. (2026-12-21)
-- References: `TASK-081` (Befund Lauf `0973acad`), `NEW-teilfreigabe` (2026-12-21)
+- References: `TASK-081` (Befund Lauf `0973acad`), `TASK-091` (2026-12-21)
 
 State confirmed after entry 2026-12-21 — Anlage aus TASK-081 (fbcd7d4b690a)
 

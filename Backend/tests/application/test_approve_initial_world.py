@@ -1,0 +1,299 @@
+"""Approval of the initial extraction at game start, item by item."""
+
+from __future__ import annotations
+
+from itertools import count
+
+import pytest
+
+from story_game.application import Success
+from story_game.application.approve_initial_world import (
+    ApproveInitialWorld,
+    ApproveInitialWorldRequest,
+)
+from story_game.application.diagnostics import (
+    DropCause,
+    ProposalItemDropped,
+    ProposalOrigin,
+    ProposalPartiallyApproved,
+)
+from story_game.application.llm import (
+    CandidateEntity,
+    CandidateFact,
+    CandidateLink,
+    WorldInitializationCandidate,
+)
+from story_game.domain import (
+    ActorRole,
+    EntityKind,
+    InvariantCode,
+    RelationKind,
+)
+from tests.application.diagnostics_double import FakeDiagnosticsLog
+from tests.ids import sid
+
+
+def approve(candidate: WorldInitializationCandidate, diagnostics=None):
+    numbers = count(1)
+    diagnostics = diagnostics or FakeDiagnosticsLog()
+    result = ApproveInitialWorld(
+        lambda: sid(f"id-{next(numbers)}"), diagnostics
+    ).apply(ApproveInitialWorldRequest(candidate))
+    assert isinstance(result, Success)
+    return result.data, diagnostics
+
+
+def character(ref: str, label: str | None = None) -> CandidateEntity:
+    return CandidateEntity(ref, EntityKind.CHARACTER, label or ref)
+
+
+def location(ref: str, label: str | None = None) -> CandidateEntity:
+    return CandidateEntity(ref, EntityKind.LOCATION, label or ref)
+
+
+def item(ref: str, label: str | None = None) -> CandidateEntity:
+    return CandidateEntity(ref, EntityKind.ITEM, label or ref)
+
+
+def dropped(diagnostics) -> list[ProposalItemDropped]:
+    return [e for e in diagnostics.recorded if isinstance(e, ProposalItemDropped)]
+
+
+def labels(world) -> list[str]:
+    return [entity.label for entity in world.entities]
+
+
+def test_two_owners_of_one_item_drop_both_links_and_keep_the_rest() -> None:
+    world, diagnostics = approve(
+        WorldInitializationCandidate(
+            entities=(
+                character("Eva"),
+                character("Lora"),
+                character("Narrator"),
+                location("Wohnzimmer"),
+                location("Couch"),
+                item("Stoffgewebe"),
+            ),
+            links=(
+                CandidateLink("Eva", "Couch", RelationKind.LOCATED_IN),
+                CandidateLink("Lora", "Couch", RelationKind.LOCATED_IN),
+                CandidateLink("Narrator", "Wohnzimmer", RelationKind.LOCATED_IN),
+                CandidateLink(
+                    "Eva", "Stoffgewebe", RelationKind.POSSESSES, 1,
+                    "Eva trägt das Stoffgewebe.",
+                ),
+                CandidateLink(
+                    "Lora", "Stoffgewebe", RelationKind.POSSESSES, 1,
+                    "Lora trägt das Stoffgewebe.",
+                ),
+            ),
+            facts=(
+                CandidateFact(
+                    "Die Luft im Wohnzimmer ist kühl und staubig nach dem Nachmittag.",
+                    "Wohnzimmer",
+                ),
+                CandidateFact(
+                    "Eva und Lora sitzen dicht nebeneinander auf der Couch.", "Eva"
+                ),
+            ),
+            scene_refs=("Wohnzimmer",),
+        )
+    )
+
+    assert labels(world) == [
+        "Eva", "Lora", "Narrator", "Wohnzimmer", "Couch", "Stoffgewebe",
+    ]
+    assert [link.kind for link in world.links] == [RelationKind.LOCATED_IN] * 3
+    assert len(world.facts) == 2
+    assert world.scene_location_ids == (world.entities[3].id,)
+    events = dropped(diagnostics)
+    assert [(e.area, e.index, e.cause, e.code, e.proposal) for e in events] == [
+        (
+            "added_links", 3, DropCause.CONFLICT,
+            InvariantCode.POSSESSES_DUPLICATE_OWNER, ProposalOrigin.INITIAL_WORLD,
+        ),
+        (
+            "added_links", 4, DropCause.CONFLICT,
+            InvariantCode.POSSESSES_DUPLICATE_OWNER, ProposalOrigin.INITIAL_WORLD,
+        ),
+    ]
+    (summary,) = [
+        e for e in diagnostics.recorded if isinstance(e, ProposalPartiallyApproved)
+    ]
+    assert (summary.proposal, summary.approved, summary.dropped) == (
+        ProposalOrigin.INITIAL_WORLD, 12, 2,
+    )
+
+
+def test_every_character_gets_the_neutral_role_and_other_kinds_none() -> None:
+    world, _ = approve(
+        WorldInitializationCandidate(
+            entities=(character("maren"), location("dungeon"), item("lampe")),
+            links=(CandidateLink("maren", "lampe", RelationKind.POSSESSES, 1),),
+        )
+    )
+
+    maren, dungeon, lampe = world.entities
+    assert maren.actor is not None and maren.actor.role is ActorRole.NEUTRAL
+    assert dungeon.actor is None and lampe.actor is None
+    assert len(world.links) == 1
+    assert world.knowledge == () and world.rules == () and world.goals == ()
+
+
+def test_references_match_regardless_of_case_and_surrounding_whitespace() -> None:
+    world, diagnostics = approve(
+        WorldInitializationCandidate(
+            entities=(character(" Maren "), location("Dungeon")),
+            links=(CandidateLink("MAREN", "dungeon ", RelationKind.LOCATED_IN),),
+            facts=(CandidateFact("Maren friert.", "maren"),),
+            scene_refs=(" DUNGEON",),
+        )
+    )
+
+    assert len(world.links) == 1 and len(world.facts) == 1
+    assert world.facts[0].subject_id == world.entities[0].id
+    assert world.scene_location_ids == (world.entities[1].id,)
+    assert dropped(diagnostics) == []
+
+
+def test_exact_duplicate_links_are_merged_and_do_not_drop_each_other() -> None:
+    world, diagnostics = approve(
+        WorldInitializationCandidate(
+            entities=(character("eva"), item("tuch")),
+            links=(
+                CandidateLink("eva", "tuch", RelationKind.POSSESSES, 1, "trägt es"),
+                CandidateLink("EVA", " tuch", RelationKind.POSSESSES, 1, "trägt es"),
+            ),
+        )
+    )
+
+    assert len(world.links) == 1
+    assert dropped(diagnostics) == []
+
+
+def test_a_duplicate_local_reference_drops_its_entities_and_dependents() -> None:
+    world, diagnostics = approve(
+        WorldInitializationCandidate(
+            entities=(
+                character("eva"),
+                location("raum"),
+                location("RAUM", "Anderer Raum"),
+            ),
+            links=(
+                CandidateLink("eva", "raum", RelationKind.LOCATED_IN),
+            ),
+            facts=(CandidateFact("Es ist kalt.", "raum"),),
+            scene_refs=("raum",),
+        )
+    )
+
+    assert labels(world) == ["eva"]
+    assert world.links == () and world.facts == ()
+    assert world.scene_location_ids == ()
+    causes = {(e.area, e.cause) for e in dropped(diagnostics)}
+    assert ("new_entities", DropCause.INVARIANT) in causes
+    assert ("added_links", DropCause.DEPENDENCY) in causes
+    assert ("added_facts", DropCause.DEPENDENCY) in causes
+    assert ("scene", DropCause.DEPENDENCY) in causes
+
+
+def test_an_unknown_reference_drops_only_the_item_naming_it() -> None:
+    world, diagnostics = approve(
+        WorldInitializationCandidate(
+            entities=(character("eva"), location("raum")),
+            links=(
+                CandidateLink("eva", "raum", RelationKind.LOCATED_IN),
+                CandidateLink("eva", "keller", RelationKind.LOCATED_IN),
+            ),
+            facts=(CandidateFact("Eva friert.", "eva"), CandidateFact("X.", "niemand")),
+        )
+    )
+
+    assert len(world.links) == 1 and len(world.facts) == 1
+    assert [(e.area, e.index, e.cause) for e in dropped(diagnostics)] == [
+        ("added_links", 1, DropCause.UNKNOWN_REFERENCE),
+        ("added_facts", 1, DropCause.UNKNOWN_REFERENCE),
+    ]
+
+
+def test_an_unknown_scene_location_is_dropped_and_the_rest_kept() -> None:
+    world, diagnostics = approve(
+        WorldInitializationCandidate(
+            entities=(location("raum"),),
+            scene_refs=("keller", "raum"),
+        )
+    )
+
+    assert world.scene_location_ids == (world.entities[0].id,)
+    assert [(e.area, e.index) for e in dropped(diagnostics)] == [("scene", 0)]
+
+
+def test_a_scene_on_a_non_location_is_dropped() -> None:
+    world, diagnostics = approve(
+        WorldInitializationCandidate(
+            entities=(character("eva"), location("raum")),
+            scene_refs=("eva", "raum"),
+        )
+    )
+
+    assert world.scene_location_ids == (world.entities[1].id,)
+    (event,) = dropped(diagnostics)
+    assert (event.area, event.index, event.cause) == (
+        "scene", 0, DropCause.INVARIANT,
+    )
+
+
+def test_a_link_violating_a_domain_invariant_is_dropped_alone() -> None:
+    world, diagnostics = approve(
+        WorldInitializationCandidate(
+            entities=(character("eva"), item("tuch"), location("raum")),
+            links=(
+                CandidateLink("tuch", "eva", RelationKind.POSSESSES, 1),
+                CandidateLink("eva", "raum", RelationKind.LOCATED_IN),
+            ),
+        )
+    )
+
+    assert [link.kind for link in world.links] == [RelationKind.LOCATED_IN]
+    (event,) = dropped(diagnostics)
+    assert (event.area, event.index, event.cause) == (
+        "added_links", 0, DropCause.INVARIANT,
+    )
+    assert event.code is InvariantCode.POSSESSES_SOURCE_NOT_ACTOR
+
+
+def test_two_places_for_one_entity_contradict_and_both_are_dropped() -> None:
+    world, diagnostics = approve(
+        WorldInitializationCandidate(
+            entities=(character("eva"), location("a"), location("b")),
+            links=(
+                CandidateLink("eva", "a", RelationKind.LOCATED_IN),
+                CandidateLink("eva", "b", RelationKind.LOCATED_IN),
+            ),
+        )
+    )
+
+    assert world.links == ()
+    assert {e.cause for e in dropped(diagnostics)} == {DropCause.CONFLICT}
+
+
+def test_an_empty_candidate_yields_an_empty_world_and_no_events() -> None:
+    world, diagnostics = approve(WorldInitializationCandidate())
+
+    assert world.entities == () and world.links == () and world.facts == ()
+    assert world.scene_location_ids == ()
+    assert diagnostics.recorded == []
+
+
+def test_an_almost_entirely_invalid_candidate_still_yields_a_world() -> None:
+    world, diagnostics = approve(
+        WorldInitializationCandidate(
+            entities=(character("eva"),),
+            links=(CandidateLink("eva", "weg", RelationKind.LOCATED_IN),),
+            facts=(CandidateFact("Nichts.", "weg"),),
+            scene_refs=("weg",),
+        )
+    )
+
+    assert labels(world) == ["eva"]
+    assert len(dropped(diagnostics)) == 3

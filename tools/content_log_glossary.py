@@ -38,6 +38,10 @@ RULE_HELP = {
     "scene_duplicate": "Die Szene wurde mehrfach gesetzt.",
     "scene_unknown_entity": "Die Szene nennt eine unbekannte Entität.",
     "scene_not_location": "Der Schauplatz der Szene muss ein Ort sein.",
+    "already_inactive": "Der Eintrag ist schon nicht mehr aktiv und kann nicht noch einmal stillgelegt werden.",
+    "not_inactive": "Der Eintrag ist noch aktiv und kann deshalb nicht wieder aktiviert werden.",
+    "inactive_referenced": "Der Eintrag bezieht sich auf etwas, das nicht mehr aktiv ist.",
+    "scene_location_inactive": "Ein Schauplatz der Szene ist oder wäre nicht mehr aktiv; ein Schauplatz muss aktiv bleiben.",
 }
 
 CAUSE_HELP = {

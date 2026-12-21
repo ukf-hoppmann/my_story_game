@@ -78,6 +78,12 @@ task = "story"
 provider_id = "groq"
 model_id = "openai/gpt-oss-120b"
 
+[[models]]
+id = "model.story.gemini"
+task = "story"
+provider_id = "gemini"
+model_id = "gemini-3.5-flash-lite"
+
 ############################
 ######## EXTRACTION ########
 ############################
@@ -151,6 +157,12 @@ provider_id = "lmstudio"
 model_id = "gemma-4-e4b-it-ultra-uncensored-heretic"
 
 [[models]]
+id = "model.summary.groq"
+task = "summary"
+provider_id = "groq"
+model_id = "openai/gpt-oss-120b"
+
+[[models]]
 id = "model.summary.gemini"
 task = "summary"
 provider_id = "gemini"
@@ -186,6 +198,12 @@ id = "model.scene_image.gemma_heretic"
 task = "scene_image"
 provider_id = "lmstudio"
 model_id = "gemma-4-e4b-it-ultra-uncensored-heretic"
+
+[[models]]
+id = "model.scene_image.groq"
+task = "scene_image"
+provider_id = "groq"
+model_id = "openai/gpt-oss-120b"
 
 [[models]]
 id = "model.scene_image.gemini"

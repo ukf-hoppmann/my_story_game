@@ -148,10 +148,10 @@ contract remains binding together with this scope.
   assigned the neutral actor role, as in §6a; entities of other kinds MUST NOT
   receive an actor role. Without the role the link in which a new character
   possesses an item would be dropped under the Domain invariant.
-- A turn proposal is approved item by item (scope `story-turn`, rule 4): an
-  item that cannot be resolved or violates a Domain invariant is dropped with
-  its dependents, not the whole turn. Only the initial extraction at game start
-  stays all-or-nothing (§6a).
+- A turn proposal and the initial extraction at game start are approved item
+  by item through the shared world-change approval (scope `story-turn`, rule
+  4): an item that cannot be resolved or violates a Domain invariant is dropped
+  with its dependents, not the whole proposal.
 
 ## 6a. Initial WorldState extraction
 
@@ -176,8 +176,8 @@ contract remains binding together with this scope.
   because director control MAY narrate a scene that the controlled character is
   not part of, so the scene MUST NOT be derived from any entity's location.
   The model MUST return the scene as ordered local references to extracted
-  locations, most relevant first. The Application MUST map them to stable IDs
-  and MUST reject references that are unknown, duplicated, or not locations.
+  locations, most relevant first. The Application MUST map them to stable IDs;
+  a reference that is unknown, duplicated, or not a location is dropped (§6).
 - A model MAY return zero or more characters in every supported perspective,
   including one that narratively matches a caller-provided seed. Every
   extracted character MUST be assigned the neutral actor role by the
@@ -185,10 +185,10 @@ contract remains binding together with this scope.
   the Application on the model's behalf here. Promoting a character to the
   player role is exclusively a §6b confirmation decision.
 - The adapter MUST perform provider JSON mapping and strict structural schema
-  validation. The Application MUST resolve local references, create stable IDs,
-  reject duplicate local references, and construct one complete WorldState
-  under Domain invariants. Any model, schema, reference, or Domain failure MUST
-  return a typed error and MUST NOT expose a partial WorldState.
+  validation. Approval is a separate step after the extraction call: the
+  Application MUST resolve local references, create stable IDs, and approve the
+  candidate item by item (§6); the resulting WorldState MUST satisfy all Domain
+  invariants. Model and schema failures MUST return a typed error.
 - Initial extraction MUST produce empty knowledge, rules, and goals. It MUST use
   the existing public visibility default without asking the model to classify
   visibility. That default MUST NOT be treated as an implemented UI access
@@ -276,9 +276,10 @@ scope remains binding unchanged.
   of a model call after configuration rejection.
 - Initial-Extraction tests MUST cover empty candidate collections, characters
   in every supported perspective coming back with the neutral actor role,
-  duplicate local-reference rejection, other local-reference failures, Domain
-  rejection, empty knowledge, rules, and goals, and scene references that are
-  unknown, duplicated, or point at a non-location.
+  dropping of items with duplicate or unknown local references, of items
+  violating a Domain invariant, and of contradicting items, with the rest
+  approved, empty knowledge, rules, and goals, and scene references that are
+  unknown, duplicated, or point at a non-location, each dropped.
 - Turn-approval tests MUST cover that a new character created by a turn gets
   the neutral actor role (so it can possess a new item in the same proposal)
   and that new entities of other kinds get no actor role. They MUST also cover

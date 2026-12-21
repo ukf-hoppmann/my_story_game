@@ -3,17 +3,18 @@
 ## State
 
 - Goal/Status: Planung begonnen; Befund zu Prompts und Messung erhoben, noch nichts umgesetzt. (2026-12-21)
-- Next step: Owner lässt Gemini und ChatGPT die Prompts schärfen (Auftrag liegt vor) und gibt die Ergebnisse zurück; danach Messung mit dem Vergleichs-Tool. (2026-12-21)
+- Next step: Owner entscheidet über Vorschlag (ChatGPT als Grundlage, gekürzt, mit zwei Korrekturen) und die fehlende Gemini-Zug-Extraktion; danach Varianten bauen und messen. (2026-12-21)
 - Open:
   - Welche Prompt-Dateien geändert werden: nur das aktive Paket `story.base/1.toml` oder auch alle Sätze in `sets/` und `others/` (2026-12-21)
   - Ob die Initial-Extraktion denselben Fakt-Filter bekommt wie die Zug-Extraktion (2026-12-21)
+  - Zug-Extraktion von Gemini fehlt noch (2026-12-21)
   - Ob das Schema ein Feld braucht, an dem die Messung Fakten erkennt, oder ob Zählen je Zug genügt (2026-12-21)
 - Decided:
   - Prompts werden von Gemini und ChatGPT geschärft, Auftrag von Claude vorbereitet (Owner, 2026-12-21)
   - Definition: Ein Fakt gilt über die aktuelle Szene hinaus und kann spätere Handlung beeinflussen; Handlungen, Gesprochenes, Stimmungen und momentane Lage sind keine Fakten (Owner, 2026-12-21, aus `STORY-022`)
 - References: STORY-022, STORY-020, TASK-093, TASK-095
 
-State confirmed after entry 2026-12-21 — Vorgehen: Prompts von Gemini und ChatGPT schärfen lassen (07fa5997c5ab)
+State confirmed after entry 2026-12-21 — Erste Ergebnisse von Gemini und ChatGPT: Bewertung (2bf1c481f2da)
 
 ## 2026-12-21 — Planungsbefund
 
@@ -48,3 +49,21 @@ State confirmed after entry 2026-12-21 — Vorgehen: Prompts von Gemini und Chat
 ### Open
 
 - Siehe Kopf.
+
+## 2026-12-21 — Erste Ergebnisse von Gemini und ChatGPT: Bewertung
+
+### Discussed
+
+- Eingegangen: Gemini nur die Initial-Extraktion (der Text kam doppelt, die Zug-Extraktion fehlt), ChatGPT beide Prompts.
+- Gemini: kompakt, behält die technischen Regeln unverändert, Relevanzfilter für Entitäten, Beziehungen und Fakten, Testfrage „drei Züge“, Ausschlussliste mit Gegenbeispiel. Schwächen: Ausschluss-Beispiele stammen aus den Testzügen („stochert im Feuer“, „liegt auf dem Stein“) und verzerren eine spätere Messung mit denselben Zügen; „keine Dialoge“ kollidiert mit Schulden und Versprechen, die meist im Dialog entstehen; Tippfehler „gebrautes“; „Blickrichtungen“ unklar.
+- ChatGPT: deckt alle Elemente ab (Entitäten, Beziehungen, Zustände und `entity_updates`, Fakten, Entfernen), benennt den Dialog-Konflikt ausdrücklich („Dauerhafte Fakten dürfen auch aus Gespräch oder Handlung kommen“) und „Fehlende Erwähnung ist kein Beleg für Wegfall“. Schwächen: geschätzt zwei- bis dreimal so lang wie das Original (Vorgabe höchstens 30 bis 40 Prozent mehr), technische Regeln teils doppelt.
+- Risiken in beiden: (1) „narrativ relevante Figur“ und „Statisten auslassen“ können in der Initial-Extraktion eine Figur ausblenden, die der Spieler später steuert; die Anwendung wählt die Spielerfigur erst nach der Extraktion. (2) Der Orts-Filter kann eine nötige Szene leer lassen; `scene` braucht immer einen Ort.
+
+### Decided
+
+- Noch nichts; Owner entscheidet, wie weiter (siehe Kopf).
+
+### Open
+
+- Zug-Extraktion von Gemini nachreichen oder weglassen.
+- Vorschlag: ChatGPT als Grundlage, gekürzt und um die beiden Risiken ergänzt, gegen Original und Gemini (Initial) messen.

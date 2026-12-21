@@ -21,8 +21,35 @@ export function tabOfEntity(entity: WorldEntity): EntityTabId {
   return TAB_OF_KIND[entity.kind];
 }
 
+/** An entry that left the active world but stays as history. */
+export function isInactive(item: { inactive_at?: number | null }): boolean {
+  return item.inactive_at != null;
+}
+
 export function entitiesOfTab(world: WorldState, tab: EntityTabId): WorldEntity[] {
-  return world.entities.filter((entity) => TAB_OF_KIND[entity.kind] === tab);
+  return world.entities.filter((entity) => TAB_OF_KIND[entity.kind] === tab && !isInactive(entity));
+}
+
+/** Inactive entities of a tab, most recently deactivated first. */
+export function historyEntitiesOfTab(world: WorldState, tab: EntityTabId): WorldEntity[] {
+  return world.entities
+    .filter((entity) => TAB_OF_KIND[entity.kind] === tab && isInactive(entity))
+    .sort((a, b) => (b.inactive_at ?? 0) - (a.inactive_at ?? 0));
+}
+
+/** Facts that still count: not inactive themselves and not about an inactive entity. */
+export function activeFacts(world: WorldState): Fact[] {
+  return world.facts.filter((fact) => !isInactive(fact) && !isFactSubjectInactive(world, fact));
+}
+
+/** Facts that are history only, either themselves or through their entity. */
+export function historyFacts(world: WorldState): Fact[] {
+  return world.facts.filter((fact) => isInactive(fact) || isFactSubjectInactive(world, fact));
+}
+
+function isFactSubjectInactive(world: WorldState, fact: Fact): boolean {
+  const subject = world.entities.find((entity) => entity.id === fact.subject_id);
+  return subject !== undefined && isInactive(subject);
 }
 
 /** "future": not learned yet at that turn, so not shown at all. */
@@ -59,7 +86,7 @@ export interface ActorKnowledge {
 export function knowledgeOf(world: WorldState, actorId: string, turn: number): ActorKnowledge[] {
   const result: ActorKnowledge[] = [];
   for (const entry of world.knowledge) {
-    const fact = world.facts.find((item) => item.id === entry.fact_id);
+    const fact = activeFacts(world).find((item) => item.id === entry.fact_id);
     const status = knowledgeStatusAt(entry, turn);
     if (entry.actor_id === actorId && fact && status !== "future") {
       result.push({ entry, fact, status });
@@ -78,7 +105,7 @@ export interface FactKnower {
 export function knowersOf(world: WorldState, factId: string, turn: number): FactKnower[] {
   const result: FactKnower[] = [];
   for (const entry of world.knowledge) {
-    const actor = world.entities.find((item) => item.id === entry.actor_id);
+    const actor = world.entities.find((item) => item.id === entry.actor_id && !isInactive(item));
     const status = knowledgeStatusAt(entry, turn);
     if (entry.fact_id === factId && actor && status !== "future") {
       result.push({ entry, actor, status });
@@ -88,13 +115,13 @@ export function knowersOf(world: WorldState, factId: string, turn: number): Fact
 }
 
 export function factsAbout(world: WorldState, entityId: string): Fact[] {
-  return world.facts.filter((fact) => fact.subject_id === entityId);
+  return activeFacts(world).filter((fact) => fact.subject_id === entityId);
 }
 
 /** Entities that hold at least one knowledge entry — the matrix columns. */
 export function actorsWithKnowledge(world: WorldState): WorldEntity[] {
   const ids = new Set(world.knowledge.map((entry) => entry.actor_id));
-  return world.entities.filter((entity) => ids.has(entity.id));
+  return world.entities.filter((entity) => ids.has(entity.id) && !isInactive(entity));
 }
 
 export interface Relation {
@@ -113,7 +140,7 @@ export function relationsOf(world: WorldState, entityId: string): Relation[] {
       continue;
     }
     const otherId = direction === "outgoing" ? link.target_id : link.source_id;
-    const other = world.entities.find((item) => item.id === otherId);
+    const other = world.entities.find((item) => item.id === otherId && !isInactive(item));
     if (other) {
       result.push({ link, direction, other });
     }

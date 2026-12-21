@@ -159,4 +159,31 @@ describe("WorldView", () => {
     expect(within(table).getByRole("columnheader", { name: "Wirtin Hedda" })).toBeInTheDocument();
     expect(within(table).getByText("ab 1")).toBeInTheDocument();
   });
+
+  it("moves inactive entries into a collapsed history with their turn", async () => {
+    const world = buildWorld({
+      entities: [
+        ...buildWorld().entities,
+        { id: "lampe", kind: "item", label: "Öllampe", description: "", actor: null, conditions: [], aliases: [], inactive_at: 4 },
+      ],
+      facts: [
+        ...buildWorld().facts,
+        { id: "f3", statement: "Die Lampe ist zerbrochen.", visibility: PUBLIC, subject_id: "lampe", inactive_at: 4 },
+        { id: "f4", statement: "Der Winter kommt früh.", visibility: PUBLIC, subject_id: null, inactive_at: 3 },
+      ],
+    });
+    render(<WorldView world={world} currentTurn={5} />);
+
+    await userEvent.click(screen.getByRole("tab", { name: /Gegenstände/ }));
+    expect(screen.getByText("Noch keine Gegenstände bekannt.")).toBeInTheDocument();
+    const itemHistory = screen.getByRole("group", { name: /Historie/ });
+    expect(within(itemHistory).getByText("Öllampe")).toBeInTheDocument();
+    expect(within(itemHistory).getByText("seit Zug 4")).toBeInTheDocument();
+
+    await userEvent.click(screen.getByRole("tab", { name: /Fakten/ }));
+    expect(screen.queryByText("Die Lampe ist zerbrochen.", { selector: ".world-fact-statement" })).not.toBeInTheDocument();
+    const factHistory = screen.getByRole("group", { name: /Historie/ });
+    expect(within(factHistory).getByText("Der Winter kommt früh.")).toBeInTheDocument();
+    expect(within(factHistory).getByText("Die Lampe ist zerbrochen.")).toBeInTheDocument();
+  });
 });

@@ -231,6 +231,10 @@
       "noEntriesForFilter": "Keine Einträge für diesen Filter.",
       "noFacts": "Noch keine Fakten bekannt.",
       "noRules": "Keine Weltregeln festgelegt.",
+      "history": {
+        "title": "Historie",
+        "since": "seit Zug {{turn}}"
+      },
       "knowledgeCounts": "{{known}} gewusst · {{forgotten}} vergessen",
       "filterLabel": "Wissensfilter",
       "filter": {

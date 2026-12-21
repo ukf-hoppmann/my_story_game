@@ -4,7 +4,10 @@ import {
   actorsWithKnowledge,
   entitiesOfTab,
   entityTraits,
+  activeFacts,
   factsAbout,
+  historyEntitiesOfTab,
+  historyFacts,
   knowersOf,
   knowledgeOf,
   knowledgeStatusAt,
@@ -208,5 +211,32 @@ describe("knowledge lookups", () => {
 
   it("lists the actors that have any knowledge, in world order", () => {
     expect(actorsWithKnowledge(w).map((a) => a.id)).toEqual(["mara", "hedda"]);
+  });
+});
+
+describe("inactive entries", () => {
+  const lamp = entity("lamp", "item", { inactive_at: 4 });
+  const key = entity("key", "item");
+  const gone = fact("f1", "lamp");
+  gone.inactive_at = 3;
+  const w = world({
+    entities: [lamp, key, entity("mara", "character", { actor: { role: "player" } })],
+    links: [link("mara", "lamp", "possesses"), link("mara", "key", "possesses")],
+    facts: [gone, fact("f2", "key"), fact("f3", "lamp")],
+  });
+
+  it("keeps inactive entities out of the tab list and in the history", () => {
+    expect(entitiesOfTab(w, "items").map((item) => item.id)).toEqual(["key"]);
+    expect(historyEntitiesOfTab(w, "items").map((item) => item.id)).toEqual(["lamp"]);
+  });
+
+  it("splits facts into active ones and history, hiding facts of inactive entities", () => {
+    expect(activeFacts(w).map((item) => item.id)).toEqual(["f2"]);
+    expect(historyFacts(w).map((item) => item.id)).toEqual(["f1", "f3"]);
+  });
+
+  it("does not list relations to inactive entities or facts about them", () => {
+    expect(relationsOf(w, "mara").map((relation) => relation.other.id)).toEqual(["key"]);
+    expect(factsAbout(w, "lamp")).toEqual([]);
   });
 });

@@ -5,7 +5,8 @@ import { Tabs } from "../../../components/Tabs/Tabs";
 import { EntityDetail } from "./EntityDetail";
 import { FactsTab } from "./FactsTab";
 import { KnowledgeMatrix } from "./KnowledgeMatrix";
-import { entitiesOfTab, entityTraits, knowledgeTurnRange, tabOfEntity, type EntityTabId, type TraitPart } from "./worldModel";
+import { HistorySection } from "./WorldParts";
+import { activeFacts, entitiesOfTab, entityTraits, historyEntitiesOfTab, knowledgeTurnRange, tabOfEntity, type EntityTabId, type TraitPart } from "./worldModel";
 import "./WorldView.css";
 
 type WorldTabId = EntityTabId | "facts" | "knowledge";
@@ -59,7 +60,7 @@ export function WorldView({ world, currentTurn, trackingOff = false }: WorldView
   // One entry per tab: a new tab is one more entry here, nothing else.
   const defs: WorldTabDef[] = [
     ...ENTITY_TABS.map(entityTab),
-    { id: "facts", count: world.facts.length, render: () => <FactsTab world={world} turn={turn} onOpen={openEntity} /> },
+    { id: "facts", count: activeFacts(world).length, render: () => <FactsTab world={world} turn={turn} onOpen={openEntity} /> },
     { id: "knowledge", count: world.knowledge.length, render: () => <KnowledgeMatrix world={world} turn={turn} /> },
   ];
   const tabs = defs.map(({ id, count }) => ({ id, label: t(`play.world.tabs.${id}`), count }));
@@ -122,8 +123,18 @@ interface EntityBrowserProps {
 function EntityBrowser({ world, tab, selectedId, onSelect, turn, turnRange, onOpen }: EntityBrowserProps) {
   const { t } = useTranslation();
   const entities = entitiesOfTab(world, tab);
+  const history = (
+    <HistorySection
+      items={historyEntitiesOfTab(world, tab).map((entity) => ({ id: entity.id, text: entity.label, since: entity.inactive_at ?? 0 }))}
+    />
+  );
   if (entities.length === 0) {
-    return <p className="world-empty world-wide">{t(`play.world.empty.${tab}`)}</p>;
+    return (
+      <div className="world-wide">
+        <p className="world-empty">{t(`play.world.empty.${tab}`)}</p>
+        {history}
+      </div>
+    );
   }
   // A selection that left the world (or none yet) falls back to the first entry.
   const selected = entities.find((entity) => entity.id === selectedId) ?? entities[0];
@@ -153,6 +164,7 @@ function EntityBrowser({ world, tab, selectedId, onSelect, turn, turnRange, onOp
         ))}
       </nav>
       <EntityDetail world={world} entity={selected} turn={turn} turnRange={turnRange} onOpen={onOpen} />
+      {history}
     </div>
   );
 }

@@ -1,7 +1,8 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { VisibilityScope, WorldEntity, WorldState } from "../../../api/types";
-import { EntityLinkButton, KnowersList, SectionHeading, VisibilityPill } from "./WorldParts";
+import { EntityLinkButton, HistorySection, KnowersList, SectionHeading, VisibilityPill } from "./WorldParts";
+import { activeFacts, historyFacts } from "./worldModel";
 
 type ScopeFilter = "all" | VisibilityScope;
 const SCOPE_FILTERS: ScopeFilter[] = ["all", "public", "player_known", "actor_known", "director_only"];
@@ -16,7 +17,8 @@ export interface FactsTabProps {
 export function FactsTab({ world, turn, onOpen }: FactsTabProps) {
   const { t } = useTranslation();
   const [scope, setScope] = useState<ScopeFilter>("all");
-  const facts = world.facts.filter((fact) => scope === "all" || fact.visibility.scope === scope);
+  const all = activeFacts(world);
+  const facts = all.filter((fact) => scope === "all" || fact.visibility.scope === scope);
 
   return (
     <div className="world-wide">
@@ -34,7 +36,7 @@ export function FactsTab({ world, turn, onOpen }: FactsTabProps) {
       <section>
         <SectionHeading count={facts.length}>{t("play.world.sections.facts")}</SectionHeading>
         {facts.length === 0 ? (
-          <p className="world-empty">{world.facts.length === 0 ? t("play.world.noFacts") : t("play.world.noEntriesForFilter")}</p>
+          <p className="world-empty">{all.length === 0 ? t("play.world.noFacts") : t("play.world.noEntriesForFilter")}</p>
         ) : (
           <div className="world-facts">
             {facts.map((fact) => {
@@ -59,6 +61,14 @@ export function FactsTab({ world, turn, onOpen }: FactsTabProps) {
           </div>
         )}
       </section>
+
+      <HistorySection
+        items={historyFacts(world).map((fact) => ({
+          id: fact.id,
+          text: fact.statement,
+          since: fact.inactive_at ?? world.entities.find((entity) => entity.id === fact.subject_id)?.inactive_at ?? 0,
+        }))}
+      />
 
       <section>
         <SectionHeading count={world.rules.length}>{t("play.world.sections.rules")}</SectionHeading>

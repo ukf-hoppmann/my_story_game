@@ -69,6 +69,8 @@ export interface WorldEntity {
   actor: { role: ActorRole } | null;
   conditions: { name: string; description: string }[];
   aliases: string[];
+  /** Story-turn sequence from which the entry is history only; null or missing = active. */
+  inactive_at?: number | null;
 }
 
 export interface EntityLink {
@@ -86,6 +88,8 @@ export interface Fact {
   statement: string;
   visibility: Visibility;
   subject_id: string | null;
+  /** Story-turn sequence from which the fact is history only; null or missing = active. */
+  inactive_at?: number | null;
 }
 
 /** A fact an actor (the player, an NPC, ...) has learned — and possibly

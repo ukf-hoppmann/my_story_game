@@ -674,3 +674,39 @@
     grid-column: 1;
   }
 }
+
+/* ---------- History: entries that left the active world ---------- */
+.world-history {
+  margin-top: 18px;
+  font-family: var(--font-body);
+  color: var(--text-muted);
+}
+
+.world-history summary {
+  cursor: pointer;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--text-faint);
+}
+
+.world-history ul {
+  margin: 10px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.world-history li {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 4px 0;
+  opacity: 0.75;
+}
+
+.world-history-since {
+  flex: none;
+  font-size: 0.82rem;
+  color: var(--text-faint);
+}

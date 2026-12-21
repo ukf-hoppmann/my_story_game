@@ -30,6 +30,7 @@ import { PromptEntry, type OpenPrompt } from "./PromptEntry";
 import { SceneArt, SceneImageControls, TurnImageButton } from "./SceneArt";
 import { CharactersPanel, FactsPanel, GoalsPanel } from "./SidebarPanels";
 import { WorldView } from "./World/WorldView";
+import { activeFacts } from "./World/worldModel";
 import "./Play.css";
 
 type ViewMode = "text" | "chat";
@@ -589,8 +590,8 @@ export function Play() {
                 </p>
               )}
               <GoalsPanel goals={doc.game_state.world.goals} />
-              <FactsPanel facts={doc.game_state.world.facts} />
-              <CharactersPanel entities={doc.game_state.world.entities} />
+              <FactsPanel facts={activeFacts(doc.game_state.world)} />
+              <CharactersPanel entities={doc.game_state.world.entities.filter((entity) => entity.inactive_at == null)} />
             </>
           ) : (
             <p className="play-sidebar-note">{t("play.sidebarNote")}</p>

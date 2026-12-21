@@ -81,3 +81,27 @@ export function SectionHeading({ children, count }: { children: ReactNode; count
     </h3>
   );
 }
+
+/** Collapsed list of entries that are history only, each with the turn it left the active world. */
+export function HistorySection({ items, count }: { items: { id: string; text: string; since: number }[]; count?: number }) {
+  const { t } = useTranslation();
+  if (items.length === 0) {
+    return null;
+  }
+  const title = t("play.world.history.title");
+  return (
+    <details className="world-history" aria-label={`${title} (${count ?? items.length})`}>
+      <summary>
+        {title} <span className="world-section-count">{count ?? items.length}</span>
+      </summary>
+      <ul>
+        {items.map((item) => (
+          <li key={item.id}>
+            <span className="world-history-text">{item.text}</span>
+            <span className="world-history-since">{t("play.world.history.since", { turn: item.since })}</span>
+          </li>
+        ))}
+      </ul>
+    </details>
+  );
+}

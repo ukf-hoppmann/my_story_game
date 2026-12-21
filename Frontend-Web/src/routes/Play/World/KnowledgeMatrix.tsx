@@ -1,6 +1,6 @@
 import { useTranslation } from "react-i18next";
 import type { WorldState } from "../../../api/types";
-import { actorsWithKnowledge, knowledgeStatusAt } from "./worldModel";
+import { activeFacts, actorsWithKnowledge, knowledgeStatusAt } from "./worldModel";
 import { VisibilityPill } from "./WorldParts";
 
 /** Facts as rows, knowing actors as columns: who knows what since when. */
@@ -40,7 +40,7 @@ export function KnowledgeMatrix({ world, turn }: { world: WorldState; turn: numb
             </tr>
           </thead>
           <tbody>
-            {world.facts.map((fact) => (
+            {activeFacts(world).map((fact) => (
               <tr key={fact.id}>
                 <td className="world-matrix-fact">
                   {fact.statement} <VisibilityPill fact={fact} world={world} />

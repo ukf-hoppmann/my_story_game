@@ -61,6 +61,8 @@ Composition Root (api/app.py: create_app / lifespan)
         └── Composite Level 1: InitializeStory
             ├── Leaf: GenerateInitialStoryState      (story_generation)
             ├── Leaf: ExtractInitialWorldState       (world_extraction; world tracking on)
+            ├── Leaf: ApproveInitialWorld            (approve_world; world tracking on, after extraction)
+            │   └── Leaf: ApproveWorldChanges        (shared with ApproveStoryTurnChanges)
             └── Leaf: BuildSeedWorldState            (seed_world; world tracking off)
 ```
 
@@ -72,8 +74,9 @@ Runtime flow:
 ProposeGameRun.apply(...)
 ├── delegates to InitializeStory.apply(...)
 │   ├── delegates to GenerateInitialStoryState.apply(...)
-│   └── delegates to ExtractInitialWorldState.apply(...)     if WorldTrackingPolicy.extraction_enabled()
-│       or BuildSeedWorldState.apply(...)                    otherwise
+│   ├── delegates to ExtractInitialWorldState.apply(...)     if WorldTrackingPolicy.extraction_enabled()
+│   │   then to ApproveInitialWorld.apply(...)
+│   └── or BuildSeedWorldState.apply(...)                    otherwise
 └── saves the owner-bound proposal transiently (InitialProposalStore.save)
 ```
 

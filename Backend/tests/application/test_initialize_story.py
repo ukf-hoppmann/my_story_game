@@ -21,10 +21,13 @@ from story_game.application.initialize_story import InitializeStory, InitializeS
 from story_game.application.story_initialization import GeneratedStoryOpening
 from tests.application.world_tracking_double import FixedWorldTrackingPolicy
 from story_game.domain import (
+    EntityKind,
     GameConfiguration,
     PromptProfile,
     StoryInitialization,
+    StableId,
     StoryState,
+    WorldEntity,
     WorldState,
 )
 
@@ -37,6 +40,11 @@ class RecordingOperation:
     def apply(self, request):
         self.requests.append(request)
         return self.result
+
+
+class PassThroughReconciliation:
+    def apply(self, request):
+        return Success(request.world)
 
 
 def configuration() -> GameConfiguration:
@@ -61,7 +69,12 @@ def configuration() -> GameConfiguration:
 
 
 def initializer(  # type: ignore[no-untyped-def]
-    story_generation, world_extraction, seed_world=None, tracking=True, approve_world=None
+    story_generation,
+    world_extraction,
+    seed_world=None,
+    tracking=True,
+    approve_world=None,
+    reconcile_seed=None,
 ):
     return InitializeStory(
         story_generation,
@@ -69,6 +82,7 @@ def initializer(  # type: ignore[no-untyped-def]
         approve_world=approve_world or RecordingOperation(Success(WorldState())),
         seed_world=seed_world or RecordingOperation(Success(WorldState())),
         world_tracking=FixedWorldTrackingPolicy(tracking),
+        reconcile_seed=reconcile_seed or PassThroughReconciliation(),
     )
 
 
@@ -236,3 +250,85 @@ def test_without_world_tracking_the_seed_world_replaces_extraction() -> None:
     assert world_extraction.requests == []
     assert approve_world.requests == []
     assert seed_world.requests[0].controllable_characters == (seed,)
+
+
+def test_reconciles_the_seed_with_the_approved_world_before_returning() -> None:
+    story = StoryState(
+        initialization=StoryInitialization(
+            "Ich betrete den Dungeon.",
+            "Ich betrete den Dungeon.",
+            datetime(2026, 8, 10, tzinfo=UTC),
+        )
+    )
+    approved = WorldState()
+    reconciled = WorldState(
+        entities=(
+            WorldEntity(StableId.new(), EntityKind.CHARACTER, "Maren"),
+        )
+    )
+    approve_world = RecordingOperation(Success(approved))
+    reconcile_seed = RecordingOperation(Success(reconciled))
+    seed = ControllableCharacterSeed("Maren")
+
+    result = initializer(
+        RecordingOperation(Success(GeneratedStoryOpening(story, ()))),
+        RecordingOperation(
+            Success(InitialWorldExtraction(WorldInitializationCandidate(), "Titel"))
+        ),
+        approve_world=approve_world,
+        reconcile_seed=reconcile_seed,
+    ).apply(InitializeStoryRequest(configuration(), "Ich betrete den Dungeon.", (seed,)))
+
+    assert isinstance(result, Success)
+    assert result.data.world_state is reconciled
+    request = reconcile_seed.requests[0]
+    assert request.world is approved
+    assert request.controllable_characters == (seed,)
+    assert request.configuration == configuration()
+
+
+def test_a_failed_reconciliation_fails_the_initialization() -> None:
+    error = StoryInitializationError(
+        StoryInitializationErrorKind.DOMAIN_REJECTION,
+        StoryInitializationStage.WORLD_EXTRACTION,
+        "Ungültig.",
+    )
+    story = StoryState(
+        initialization=StoryInitialization("A", "A", datetime(2026, 8, 10, tzinfo=UTC))
+    )
+
+    result = initializer(
+        RecordingOperation(Success(GeneratedStoryOpening(story, ()))),
+        RecordingOperation(
+            Success(InitialWorldExtraction(WorldInitializationCandidate(), "Titel"))
+        ),
+        reconcile_seed=RecordingOperation(Failure(error)),
+    ).apply(
+        InitializeStoryRequest(configuration(), "A", (ControllableCharacterSeed("Maren"),))
+    )
+
+    assert result == Failure(error)
+
+
+def test_does_not_reconcile_while_world_tracking_is_disabled() -> None:
+    story = StoryState(
+        initialization=StoryInitialization("A", "A", datetime(2026, 8, 10, tzinfo=UTC))
+    )
+    seeded = WorldState()
+    reconcile_seed = RecordingOperation(Success(WorldState()))
+
+    result = initializer(
+        RecordingOperation(Success(GeneratedStoryOpening(story, ()))),
+        RecordingOperation(Success(WorldState())),
+        seed_world=RecordingOperation(
+            Success(WorldExtractionResult(seeded, "Titel"))
+        ),
+        tracking=False,
+        reconcile_seed=reconcile_seed,
+    ).apply(
+        InitializeStoryRequest(configuration(), "A", (ControllableCharacterSeed("Maren"),))
+    )
+
+    assert isinstance(result, Success)
+    assert result.data.world_state is seeded
+    assert reconcile_seed.requests == []

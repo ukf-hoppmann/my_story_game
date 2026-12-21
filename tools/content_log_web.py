@@ -43,7 +43,14 @@ from tools.content_log_glossary import (
     RULE_HELP,
     STATUS_HELP,
 )
-from tools.content_log_insights import call_rows, dropped_rows, kpis, text_grid, turn_rows
+from tools.content_log_insights import (
+    call_rows,
+    dropped_rows,
+    kpis,
+    text_grid,
+    turn_detail,
+    turn_rows,
+)
 from tools.content_log_overview import build_overview, filter_overview
 from tools.content_log_view import DEFAULT_LOG, ID_FIELDS, read_entries, sections_for
 from tools.llm_log_report import log_files
@@ -166,6 +173,7 @@ INSIGHTS: dict[str, Callable[..., dict[str, object]]] = {
     "/api/calls": lambda g, c, one, n: {"rows": call_rows(g)},
     "/api/texts": lambda g, c, one, n: text_grid(g, c, one("turn") or "", int(n or 1)),
     "/api/glossary": _glossary,
+    "/api/turn": lambda g, c, one, n: turn_detail(g, c, one("turn") or ""),
 }
 
 
@@ -219,8 +227,12 @@ class Handler(BaseHTTPRequestHandler):
         if path == "/api/texts" and number is not None and not number.isdigit():
             self._json({"error": "attempt must be a number"}, HTTPStatus.BAD_REQUEST)
             return
-        self._json(self.store.insight(
-            lambda groups, content: INSIGHTS[path](groups, content, one, number)))
+        result = self.store.insight(
+            lambda groups, content: INSIGHTS[path](groups, content, one, number) or {"missing": True})
+        if result.get("missing"):
+            self._json({"error": "not found"}, HTTPStatus.NOT_FOUND)
+            return
+        self._json(result)
 
     def _entries(self, query: str) -> None:
         entries, haystacks = self.store.entries()

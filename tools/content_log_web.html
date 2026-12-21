@@ -144,6 +144,7 @@
   .tools { display: flex; gap: 6px; padding: 6px 12px; } .tools button { font-size: 12px; padding: 1px 8px; }
   mark { background: #ffe58a; color: #000; }
   .kb { color: var(--muted); font-size: 12px; }
+  .turnlink { cursor: pointer; } .turnlink:hover { color: var(--accent); text-decoration: underline; }
 </style>
 </head>
 <body>
@@ -156,6 +157,7 @@
 </header>
 <nav id="tabs"></nav>
 <div id="views">
+  <section class="view" id="v-turn"></section>
   <section class="view" id="v-turns"></section>
   <section class="view" id="v-dropped"></section>
   <section class="view" id="v-calls"></section>
@@ -187,6 +189,8 @@ let grid = { turn: "", parts: [], steps: [] };
 const dropFilter = { code: null, area: null, cause: null, turn: null };
 const textSel = { turn: null, step: null, part: null };
 let dropSel = null;
+let detailTurn = null, detail = null;  // open attempt (detail page); mirrored in the URL hash
+const detailSel = { step: null, part: null };
 let groups = [], selected = null, term = "", notes = {};
 const openState = new Map();
 
@@ -201,11 +205,18 @@ function el(tag, props = {}, ...kids) {
   return e;
 }
 const short = (id) => (id && id.length > 9 ? id.slice(0, 8) + "…" : id || "");
-const fmtDur = (s) => s === null || s === undefined ? "–" : s < 10 ? s.toFixed(1) + " s"
-  : s < 120 ? Math.round(s) + " s" : Math.floor(s / 60) + " min " + String(Math.round(s % 60)).padStart(2, "0") + " s";
+const fmtDur = (s) => { if (s === null || s === undefined) return "–"; s = Math.max(s, 0);
+  const t = Math.floor(s * 10 + 0.5) / 10; if (t < 10) return t.toFixed(1).replace(".", ",") + " s";
+  const w = Math.floor(s + 0.5); return w < 60 ? w + " s" : Math.floor(w / 60) + " min " + String(w % 60).padStart(2, "0") + " s"; };
 const num = (n) => n === null || n === undefined ? "–" : n.toLocaleString("de-DE");
 const pill = (cls, text, title) => el("span", { className: "pill " + cls, textContent: text, title: title || "" });
 const hasTerm = (obj) => !term || JSON.stringify(obj).toLowerCase().includes(term);
+const turnLabel = (r) => r.title || (r.kind === "request" ? "Anfrage " + short(r.input)
+  : short(r.input) + " · Versuch " + r.number + " von " + r.total);
+const openTurn = (turn) => { detailTurn = turn; detail = null; detailSel.step = detailSel.part = null; location.hash = "zug=" + encodeURIComponent(turn); };
+const closeTurn = () => { detailTurn = null; detail = null; history.pushState("", "", location.pathname + location.search); show(); load(); };
+const turnLink = (r, node) => { node.classList.add("turnlink"); node.title = "Detailansicht dieses Versuchs öffnen";
+  node.onclick = (ev) => { ev.stopPropagation(); openTurn(r.turn); }; return node; };
 const splitTurn = (turn) => { const i = turn.lastIndexOf(":"); return [turn.slice(0, i), turn.slice(i + 1)]; };
 
 function statusPill(row) {
@@ -232,6 +243,7 @@ async function load() {
     api("/api/overview?q=" + encodeURIComponent($("q").value) + ($("failed").checked ? "&failed=1" : ""))]);
   turns = t; dropped = d; calls = c; groups = o.groups; notes = o.files;
   if (tab === "texts") await loadGrid();
+  if (detailTurn) { try { detail = await api("/api/turn?turn=" + encodeURIComponent(detailTurn)); } catch { detail = null; } }
   renderAll();
 }
 function dropQuery() {
@@ -256,7 +268,8 @@ function go(next) {
   load();
 }
 function show() {
-  for (const [id] of TABS) $("v-" + id).classList.toggle("on", id === tab);
+  for (const [id] of TABS) $("v-" + id).classList.toggle("on", id === tab && !detailTurn);
+  $("v-turn").classList.toggle("on", !!detailTurn);
   $("views").classList.toggle("chrono", tab === "chrono");
   renderTabs();
 }
@@ -265,7 +278,7 @@ function renderTabs() {
   $("tabs").replaceChildren(...TABS.map(([id, name]) => {
     const b = el("button", { className: id === tab ? "on" : "", textContent: name });
     if (counts[id] !== undefined) b.append(el("span", { className: "n", textContent: counts[id] }));
-    b.onclick = () => { tab = id; show(); load(); };
+    b.onclick = () => { tab = id; if (detailTurn) { closeTurn(); return; } show(); load(); };
     return b;
   }));
 }
@@ -275,7 +288,7 @@ function renderAll() {
     turns.files.log === false ? "ohne story-game.log" : null, turns.files.analysis === false ? "ohne Analysedatei" : null,
     `${turns.entries ?? 0} Einträge · ${nIn} Versuche`].filter(Boolean).join(" · ");
   renderTabs();
-  renderTurns(); renderDropped(); renderCalls(); renderTexts(); renderChrono();
+  renderTurns(); renderDropped(); renderCalls(); renderTexts(); renderChrono(); renderDetail();
 }
 
 /* ------------------------------------------------------------------- Züge */
@@ -299,14 +312,17 @@ function renderTurns() {
       b.onclick = () => go({ tab: "dropped", dropTurn: r.turn });
       cell.append(b);
     } else cell.textContent = "0";
-    return el("tr", {},
-      el("td", {}, el("div", { className: "mono", textContent: r.kind === "input" ? short(r.input) + " · " + r.number : "Anfrage " + short(r.input), title: r.input }),
-        el("div", { className: "sub", textContent: r.kind === "input" ? `Versuch ${r.number} von ${r.total}` : "ohne Zug" })),
+    const tr = el("tr", { title: "Detailansicht öffnen" },
+      el("td", {}, el("div", { className: r.title ? "" : "mono", textContent: turnLabel(r), title: r.input }),
+        el("div", { className: "sub", textContent: r.kind === "input" ? "Stand " + (r.start || "").slice(11, 19) : "ohne Zug" })),
       el("td", {}, statusPill(r)), durCell(r.duration_s), durCell(r.story_s), durCell(r.extraction_s),
       el("td", { className: "num", textContent: num(r.thinking_tokens) }),
       el("td", { className: "num", textContent: r.approved !== null ? num(r.approved) : r.approved_all ? "alle" : "–",
         title: r.approved_all ? "Nichts verworfen; die Zahl der Änderungen wird nicht geloggt." : "" }),
       cell);
+    tr.dataset.nav = "1";
+    tr.onclick = () => openTurn(r.turn);
+    return tr;
   });
   v.append(el("div", { className: "card" }, table([
     th("Zug", "turn"), th("Stand", "state"), th("Gesamt", "total", "num"), th("Story", "story", "num"),
@@ -332,7 +348,8 @@ function renderDropped() {
   let turnNote = "";
   if (dropFilter.turn) {
     const [i, n] = splitTurn(dropFilter.turn);
-    turnNote = el("p", { className: "note" }, "Nur Zug ", el("span", { className: "mono", textContent: short(i) + " · " + n }), "  ",
+    const known = turns.rows.find((x) => x.turn === dropFilter.turn);
+    turnNote = el("p", { className: "note" }, "Nur Zug ", el("span", { className: known && known.title ? "" : "mono", textContent: known ? turnLabel(known) : short(i) + " · " + n }), "  ",
       el("span", { className: "lnk", textContent: "× alle Züge", onclick: () => { dropFilter.turn = null; load(); } }));
   }
   const rows = dropped.rows.filter(hasTerm);
@@ -348,7 +365,7 @@ function renderDropped() {
   const body = rows.map((r, i) => {
     const key = r.turn + "/" + r.area + "/" + r.index + "/" + i;
     const tr = el("tr", { className: dropSel === key ? "sel" : "" },
-      el("td", {}, el("div", { className: "mono", textContent: short(r.input) + " · " + r.number }), el("div", { className: "sub", textContent: `Versuch ${r.number} von ${r.total}` })),
+      el("td", {}, turnLink(r, el("div", { textContent: turnLabel(r) }))),
       el("td", {}, el("div", { textContent: r.area_label, title: r.area }), el("div", { className: "sub mono", textContent: "Position " + (r.index ?? "?") })),
       el("td", { className: "mono", textContent: r.code || "–", title: r.rule_help }),
       el("td", {}, pill(r.cause === "invariant" ? "p-bad" : "p-warn", r.cause_label, gloss.causes[r.cause] || "")),
@@ -374,11 +391,11 @@ function dropDetail(r) {
   if (r.dependency_area) add("hing an", `${gloss.area_labels[r.dependency_area] || r.dependency_area}, Position ${r.dependency_index ?? "?"}`);
   const kinds = Object.entries(r.kinds || {});
   if (kinds.length) add("Arten", kinds.map(([k, x]) => `${k}: ${x}`).join(" · "));
-  add("Zug", el("span", { className: "mono", textContent: short(r.input) + " · Versuch " + r.number + " von " + r.total }));
+  add("Zug", turnLink(r, el("span", { textContent: turnLabel(r) })));
   add("Text des Eintrags", el("div", { className: "quote", textContent: r.text || "(nicht in der Inhaltsdatei)" }));
   if (r.content_id) add("content_id", el("span", { className: "mono", textContent: r.content_id }));
   const links = el("div", {},
-    el("span", { className: "lnk", textContent: "Zum Zug springen", onclick: () => { term = ""; $("q").value = ""; go({ tab: "turns" }); } }),
+    el("span", { className: "lnk", textContent: "Zum Zug springen", onclick: () => openTurn(r.turn) }),
     el("span", { className: "lnk", textContent: "Extraktions-Antwort öffnen", onclick: () => go({ tab: "texts", textTurn: r.turn, stepLabel: "Extraktion", part: "answer" }) }));
   return el("div", { className: "card panel" }, el("h3", { textContent: "Details" }), dl, links);
 }
@@ -393,7 +410,7 @@ function renderCalls() {
     const cls = r.failed ? "bad" : r.slow ? "warn" : "";
     const tone = r.status === "ok" ? "p-ok" : r.status === "running" ? "p-run" : r.status === "error" ? "p-bad" : "p-warn";
     const tr = el("tr", { title: "Texte dieses Aufrufs öffnen" },
-      el("td", {}, el("div", { textContent: r.label }), el("div", { className: "sub mono", textContent: short(r.input) + " · " + r.number, title: r.turn })),
+      el("td", {}, el("div", { textContent: r.label }), turnLink(r, el("div", { className: "sub", textContent: turnLabel(r) }))),
       el("td", { className: "mono", textContent: r.model || "–" }),
       el("td", { style: "min-width:200px" }, el("div", { textContent: fmtDur(r.duration_s) }),
         el("div", { className: "bar " + cls, style: `width:${Math.max(2, 100 * (r.duration_s || 0) / max)}%` })),
@@ -414,15 +431,33 @@ function renderCalls() {
 }
 
 /* ------------------------------------------------------------------ Texte */
-function cellsInOrder() {
+function cellsInOrder(g) {
   const out = [];
-  grid.steps.forEach((s, si) => PARTS.forEach(([p]) => { if (s.parts[p]) out.push([si, p]); }));
+  g.steps.forEach((s, si) => PARTS.forEach(([p]) => { if (s.parts[p]) out.push([si, p]); }));
   return out;
 }
-function currentStepIndex() {
-  if (textSel.step === null) return -1;
-  const byId = grid.steps.findIndex((s) => s.id === textSel.step);
-  return byId >= 0 ? byId : grid.steps.findIndex((s) => s.label === textSel.step);
+function currentStepIndex(g, sel) {
+  if (sel.step === null) return -1;
+  const byId = g.steps.findIndex((s) => s.id === sel.step);
+  return byId >= 0 ? byId : g.steps.findIndex((s) => s.label === sel.step);
+}
+/* The text grid (calls x five parts) and its reader; shared by tab "Texte" and the detail page. */
+function gridTable(g, sel, rerender) {
+  const si = currentStepIndex(g, sel);
+  const body = g.steps.map((s, i) => el("tr", {},
+    el("td", {}, el("div", { textContent: s.label }), el("div", { className: "sub", textContent: s.time + " · " + s.badge })),
+    ...PARTS.map(([p, name]) => {
+      const part = s.parts[p];
+      const td = el("td", { className: "cell" });
+      if (!part) { td.append(el("span", { className: "missing", textContent: "–", title: name + ": nicht vorhanden" })); return td; }
+      const b = el("button", { className: i === si && sel.part === p ? "sel" : "", textContent: num(part.size), title: gloss.parts[p] + " (" + num(part.size) + " Zeichen) – öffnen" });
+      b.onclick = () => { sel.step = s.id; sel.part = p; rerender(); };
+      td.append(b);
+      return td;
+    })));
+  return g.steps.length ? el("div", { className: "grid" }, table([el("th", { textContent: "Schritt", title: "Modellaufruf dieses Zugs" }),
+    ...PARTS.map(([p, name], i) => el("th", { className: "num", textContent: (i + 1) + " " + name, title: gloss.parts[p] }))], body))
+    : el("div", { className: "empty", textContent: "Dieser Versuch hat keine Modellaufrufe." });
 }
 function renderTexts() {
   const v = $("v-texts");
@@ -431,55 +466,93 @@ function renderTexts() {
   const picker = el("select", { title: "Zug (Versuch) wählen" });
   for (const r of options.slice().reverse()) {
     picker.append(el("option", { value: r.turn, selected: r.turn === textSel.turn,
-      textContent: `${short(r.input)} · Versuch ${r.number} von ${r.total} – ${r.label || r.status}` }));
+      textContent: `${turnLabel(r)} – ${r.label || r.status}` }));
   }
   picker.onchange = () => { textSel.turn = picker.value; textSel.step = textSel.part = null; load(); };
-  const si = currentStepIndex();
-  const body = grid.steps.map((s, i) => el("tr", {},
-    el("td", {}, el("div", { textContent: s.label }), el("div", { className: "sub", textContent: s.time + " · " + s.badge })),
-    ...PARTS.map(([p, name]) => {
-      const part = s.parts[p];
-      const td = el("td", { className: "cell" });
-      if (!part) { td.append(el("span", { className: "missing", textContent: "–", title: name + ": nicht vorhanden" })); return td; }
-      const b = el("button", { className: i === si && textSel.part === p ? "sel" : "", textContent: num(part.size), title: gloss.parts[p] + " (" + num(part.size) + " Zeichen) – öffnen" });
-      b.onclick = () => { textSel.step = s.id; textSel.part = p; renderTexts(); };
-      td.append(b);
-      return td;
-    })));
   const gridCard = el("div", { className: "card" }, el("div", { className: "toolbar" }, el("b", { textContent: "Zug" }), picker,
     el("span", { className: "kb", textContent: "Größe in Zeichen · gestrichelt = nicht vorhanden" })),
-    grid.steps.length ? el("div", { className: "grid" }, table([el("th", { textContent: "Schritt", title: "Modellaufruf dieses Zugs" }),
-      ...PARTS.map(([p, name], i) => el("th", { className: "num", textContent: (i + 1) + " " + name, title: gloss.parts[p] }))], body))
-      : el("div", { className: "empty", textContent: "Dieser Versuch hat keine Modellaufrufe." }));
-  v.replaceChildren(gridCard, reader(si));
+    gridTable(grid, textSel, renderTexts));
+  v.replaceChildren(gridCard, reader(grid, textSel, renderTexts));
 }
-function reader(si) {
-  const step = grid.steps[si];
-  if (!step || !textSel.part || !step.parts[textSel.part]) return el("div", { className: "card empty", textContent: "Eine Zelle im Raster wählen, um den Text zu lesen." });
-  const part = step.parts[textSel.part];
-  const order = cellsInOrder();
-  const at = order.findIndex(([i, p]) => i === si && p === textSel.part);
-  const move = (d) => { const n = order[at + d]; if (!n) return; textSel.step = grid.steps[n[0]].id; textSel.part = n[1]; renderTexts(); };
-  const partName = PARTS.find(([p]) => p === textSel.part)[1];
+function reader(g, sel, rerender) {
+  const si = currentStepIndex(g, sel);
+  const step = g.steps[si];
+  if (!step || !sel.part || !step.parts[sel.part]) return el("div", { className: "card empty", textContent: "Eine Zelle im Raster wählen, um den Text zu lesen." });
+  const part = step.parts[sel.part];
+  const order = cellsInOrder(g);
+  const at = order.findIndex(([i, p]) => i === si && p === sel.part);
+  const move = (d) => { const n = order[at + d]; if (!n) return; sel.step = g.steps[n[0]].id; sel.part = n[1]; rerender(); };
+  const partName = PARTS.find(([p]) => p === sel.part)[1];
   const prev = el("button", { textContent: "← zurück", disabled: at <= 0, title: "Vorheriger Abschnitt in Rasterreihenfolge" });
   const next = el("button", { textContent: "weiter →", disabled: at >= order.length - 1, title: "Nächster Abschnitt in Rasterreihenfolge" });
   prev.onclick = () => move(-1); next.onclick = () => move(1);
   const copy = el("button", { textContent: "Kopieren" });
   copy.onclick = async () => { await navigator.clipboard.writeText(part.text); copy.textContent = "Kopiert ✓"; setTimeout(() => (copy.textContent = "Kopieren"), 1200); };
-  const [input, number] = splitTurn(grid.turn);
+  const [input, number] = splitTurn(g.turn);
   const list = el("ul", {}, ...PARTS.map(([p, name], i) => {
     const sec = step.parts[p];
-    const li = el("li", { className: (p === textSel.part ? "on " : "") + (sec ? "" : "gone"), title: gloss.parts[p] },
+    const li = el("li", { className: (p === sel.part ? "on " : "") + (sec ? "" : "gone"), title: gloss.parts[p] },
       el("span", { textContent: (i + 1) + " " + name }), el("span", { className: "sz", textContent: sec ? num(sec.size) : "–" }));
-    if (sec) li.onclick = () => { textSel.part = p; renderTexts(); };
+    if (sec) li.onclick = () => { sel.part = p; rerender(); };
     return li;
   }));
   const ids = step.content_ids.length ? el("span", { className: "mono kb", textContent: "content_id " + step.content_ids.join(", ") }) : "";
   return el("div", { className: "card" },
-    el("div", { className: "crumb" }, el("b", { className: "mono", textContent: short(input) + " · " + number }), "›", el("b", { textContent: step.label }), "›", el("b", { textContent: partName }),
+    el("div", { className: "crumb" }, el("b", { className: g.title ? "" : "mono", textContent: g.title || short(input) + " · " + number }), "›", el("b", { textContent: step.label }), "›", el("b", { textContent: partName }),
       ids, el("span", { className: "sp" }, prev, next, copy)),
     el("div", { className: "reader" }, list, el("pre", { className: "text", textContent: part.text })));
 }
+
+/* ------------------------------------------------------------ Zug-Detail */
+function renderDetail() {
+  const v = $("v-turn");
+  if (!detailTurn) { v.replaceChildren(); return; }
+  const nav = (d) => {
+    const back = el("span", { className: "lnk", textContent: "← zurück zur Liste", onclick: closeTurn });
+    const prev = el("button", { textContent: "← vorheriger Versuch", disabled: !d || !d.prev, title: "Der Versuch davor in der Liste" });
+    const next = el("button", { textContent: "nächster Versuch →", disabled: !d || !d.next, title: "Der Versuch danach in der Liste" });
+    if (d) { prev.onclick = () => { openTurn(d.prev); }; next.onclick = () => { openTurn(d.next); }; }
+    return el("div", { className: "toolbar" }, back, el("span", { className: "sp", style: "margin-left:auto;display:flex;gap:6px" }, prev, next));
+  };
+  if (!detail) { v.replaceChildren(nav(null), el("div", { className: "card empty", textContent: "Dieser Versuch ist in den Logs nicht (mehr) vorhanden." })); return; }
+  const d = detail;
+  const status = statusPill(d);
+  const outcome = d.status === "failed" || d.status === "interrupted" ? pill("p-bad", "verworfen", "Der Versuch wurde nicht übernommen.")
+    : d.status === "done" ? pill("p-ok", "übernommen", "Der Versuch wurde übernommen.") : pill("p-idle", "–", "Noch offen.");
+  const fact = (label, value, key) => el("div", { className: "kpi", title: gloss.columns[key] || "" }, el("div", { className: "l", textContent: label }),
+    el("div", { className: "v", textContent: value, style: "font-size:20px" }));
+  const head = el("div", { className: "card" }, el("h2", { textContent: turnLabel(d) }),
+    el("div", { className: "meta" }, status, " ", outcome, " ", el("span", { className: "mono kb", textContent: d.input })),
+    el("div", { className: "kpis" }, fact("Stand", (d.start || "").slice(11, 19) || "–", "state"), fact("Gesamt", fmtDur(d.duration_s), "total"),
+      fact("Story", fmtDur(d.story_s), "story"), fact("Extraktion", fmtDur(d.extraction_s), "extraction"),
+      fact("Denk-Tokens", num(d.thinking_tokens), "thinking"), fact("Verworfen", num(d.dropped_count), "dropped")));
+  const rows = d.steps.map((s) => el("tr", {},
+    el("td", { className: "mono", textContent: s.time }),
+    el("td", {}, el("span", { textContent: s.label }), s.tech ? el("small", { className: "tech", textContent: s.tech }) : ""),
+    el("td", { className: "num", textContent: s.type === "call" ? fmtDur(s.duration_s) : "" }),
+    el("td", {}, s.type === "call" ? pill({ ok: "p-ok", error: "p-bad", running: "p-run" }[s.status] || "p-warn", s.badge) : "")));
+  const flow = el("div", { className: "card" }, el("h3", { textContent: "Ablauf" }),
+    d.steps.length ? table([el("th", { textContent: "Zeit" }), el("th", { textContent: "Schritt" }), th("Dauer", "total", "num"), el("th", { textContent: "Ergebnis" })], rows)
+      : el("div", { className: "empty", textContent: "Keine Schritte." }));
+  const rerender = () => renderDetail();
+  const texts = el("div", { className: "card" }, el("h3", { textContent: "Texte" }), gridTable(d.grid, detailSel, rerender));
+  const out = [nav(d), head, flow, texts, reader(d.grid, detailSel, rerender)];
+  if (d.dropped.length) {
+    const box = droppedEl(d.dropped.map((r) => ({ ...r, reason: r.cause_label, dependency: r.dependency_area ? r.dependency_area + " " + r.dependency_index : "" })));
+    for (const b of box.querySelectorAll(".drop b")) b.title = b.title || "";
+    d.dropped.forEach((r, i) => { const b = box.querySelectorAll(".drop b")[i]; if (b) b.title = r.rule_help; });
+    out.push(el("div", { className: "card" }, el("h3", { textContent: "Verworfene Einträge dieses Versuchs" }), box));
+  }
+  v.replaceChildren(...out);
+}
+function applyHash() {
+  const m = /^#zug=(.+)$/.exec(location.hash);
+  const next = m ? decodeURIComponent(m[1]) : null;
+  if (next === detailTurn && (next === null || detail)) return;
+  detailTurn = next; detail = null; detailSel.step = detailSel.part = null;
+  show(); load();
+}
+window.addEventListener("hashchange", applyHash);
 
 /* ----------------------------------------------------------- Chronologisch */
 function fillSelect(select, values, label) {
@@ -538,6 +611,8 @@ function attemptEl(g, a, last) {
   const open = openState.has(key) ? openState.get(key) : last;
   const head = el("div", { className: "head" },
     el("span", { textContent: g.kind === "input" ? `Versuch ${a.number} von ${a.total}` : "Ablauf" }),
+    el("span", { className: "lnk", style: "margin:0", textContent: "Detail", title: "Detailansicht dieses Versuchs öffnen",
+      onclick: (ev) => { ev.preventDefault(); ev.stopPropagation(); openTurn(g.key + ":" + a.number); } }),
     statusPill(a), el("span", { className: "tech", textContent: a.duration_s ? fmtDur(a.duration_s) : "" }));
   if (a.pause_s) head.append(el("span", { className: "pause", textContent: "nach " + fmtDur(a.pause_s) + " Pause" }));
   const summary = el("summary", {}, head);
@@ -558,8 +633,10 @@ function renderChrono() {
   const shown = visibleGroups();
   if (!shown.length) { list.append(el("div", { className: "empty", textContent: "Keine Einträge." })); return; }
   for (const g of shown) {
+    const first = g.attempts[0];
+    const named = first.name ? (g.kind === "input" && first.turn_number != null ? first.name + " · Zug " + first.turn_number : first.title || first.name) : null;
     list.append(el("div", { className: "group", title: g.key,
-      textContent: g.kind === "input" ? "Eingabe " + short(g.key) : g.kind === "request" ? "Anfrage " + short(g.key) : "(ohne Eingabe)" }));
+      textContent: named || (g.kind === "input" ? "Eingabe " + short(g.key) : g.kind === "request" ? "Anfrage " + short(g.key) : "(ohne Eingabe)") }));
     g.attempts.forEach((a, n) => list.append(attemptEl(g, a, n === g.attempts.length - 1)));
   }
   list.scrollTop = top;
@@ -646,7 +723,7 @@ document.addEventListener("keydown", (ev) => {
   else if (ev.key === "/") { ev.preventDefault(); $("q").focus(); }
 });
 setInterval(() => { if ($("auto").checked) load().catch(() => {}); }, 3000);
-api("/api/glossary").then((g) => { gloss = g; }).catch(() => {}).finally(() => { show(); load(); });
+api("/api/glossary").then((g) => { gloss = g; }).catch(() => {}).finally(() => { applyHash(); show(); load(); });
 </script>
 </body>
 </html>

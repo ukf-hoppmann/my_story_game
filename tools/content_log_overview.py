@@ -24,6 +24,9 @@ from datetime import datetime
 REQUEST = "openai_compatible.request"
 RESPONSE = "openai_compatible.raw_response"
 ATTEMPT_START = "select_story_turn_context.request"
+NAME_EVENT = "game_run.name"  # metadata: run_id + name, written to the content file only
+START_SCHEMAS = {"story_initialization", "world_initialization"}
+START_STEPS = {"generate_initial_story_state", "extract_initial_world_state"}
 SLOW_SECONDS = 60
 PAUSE_MIN_SECONDS = 5
 
@@ -258,6 +261,8 @@ def _items_by_group(
             responses.setdefault(str(call_id), (index, entry))
     groups: dict[tuple[str, str], list[dict[str, object]]] = {}
     for index, entry in enumerate(content):
+        if entry.get("event") == NAME_EVENT:
+            continue
         key = _group_key(entry)
         call_id = str(entry.get("call_id") or "")
         if entry.get("event") == RESPONSE and call_id in requests:
@@ -413,12 +418,93 @@ def _attempt_label(items: list[dict[str, object]], hints_failed: list[dict[str, 
     return ""
 
 
+def _request_kind(items: list[dict[str, object]], named: bool) -> str | None:
+    """``start`` (game start) or ``scene`` (scene image), derived from the entries."""
+
+    for item in items:
+        if item["type"] == "call" and item["tech"] in START_SCHEMAS:
+            return "start"
+        if item["type"] == "step" and str(item["event"]).split(".")[0] in START_STEPS:
+            return "start"
+    if any(i["type"] == "step" and str(i["event"]).startswith("generate_scene_image")
+           for i in items):
+        return "scene"
+    return "scene" if named else None
+
+
+def _run_names(
+    content: Sequence[dict[str, object]], analysis: Sequence[dict[str, object]]
+) -> tuple[dict[str, str], dict[str, str]]:
+    """Run id -> name, and request id -> run id (also game start via its proposal).
+
+    The names come from ``game_run.name`` content entries only; the operational
+    and analysis files never carry a name. The game start request has no run yet:
+    it is linked through ``proposal_id`` (analysis) to the confirming request.
+    """
+
+    names: dict[str, str] = {}
+    request_run: dict[str, str] = {}
+    for entry in content:
+        if entry.get("event") != NAME_EVENT or not entry.get("run_id"):
+            continue
+        run_id = str(entry["run_id"])
+        if isinstance(entry.get("name"), str) and entry["name"]:
+            names[run_id] = entry["name"]  # type: ignore[assignment]
+        if entry.get("request_id"):
+            request_run[str(entry["request_id"])] = run_id
+    proposal_of: dict[str, str] = {}
+    confirm_of: dict[str, str] = {}
+    run_of_confirm: dict[str, str] = {}
+    for event in analysis:
+        name, request_id = event.get("event"), event.get("request_id")
+        if not request_id:
+            continue
+        if name == "propose_game_run.done" and event.get("proposal_id"):
+            proposal_of[str(request_id)] = str(event["proposal_id"])
+        elif name == "confirm_game_run_proposal.start" and event.get("proposal_id"):
+            confirm_of[str(event["proposal_id"])] = str(request_id)
+        elif name == "confirm_game_run_proposal.done" and event.get("run_id"):
+            run_of_confirm[str(request_id)] = str(event["run_id"])
+    for request_id, proposal in proposal_of.items():
+        run_id = run_of_confirm.get(confirm_of.get(proposal, ""))
+        if run_id:
+            request_run.setdefault(request_id, run_id)
+    return names, request_run
+
+
+def _turn_number(
+    starts: list[tuple[datetime | None, int]], end: datetime | None
+) -> int | None:
+    """The turn number logged at the start of the attempt that ends at ``end``."""
+
+    if not starts:
+        return None
+    earlier = [n for t, n in starts if t is not None and end is not None and t <= end]
+    return earlier[-1] if earlier else starts[0][1]
+
+
+def _title(
+    kind: str, name: str | None, turn_number: int | None, number: int, total: int,
+    request_kind: str | None,
+) -> str | None:
+    if not name:
+        return None
+    if kind == "input":
+        turn = f" · Zug {turn_number}" if turn_number is not None else ""
+        return f"{name}{turn} · Versuch {number} von {total}"
+    if request_kind:
+        return f"{name} · {'Spielstart' if request_kind == 'start' else 'Szenenbild'}"
+    return None
+
+
 def build_overview(
     content: Sequence[dict[str, object]],
     log: Sequence[dict[str, object]] = (),
     analysis: Sequence[dict[str, object]] = (),
 ) -> list[Group]:
     by_group = _items_by_group(content, log, analysis)
+    run_of_input = {str(e["input_id"]): str(e["run_id"]) for e in (*content, *analysis)
+                    if e.get("run_id") and e.get("input_id")}
     run_to_input = {str(e["run_id"]): str(e["input_id"]) for e in (*content, *analysis)
                     if e.get("run_id") and e.get("input_id")}
     done_times: dict[str, list[datetime]] = {}
@@ -433,6 +519,15 @@ def build_overview(
             hint_by_input.setdefault(str(input_id), []).append(event)
 
     texts = {str(e["content_id"]): e for e in content if e.get("content_id")}
+    names, request_run = _run_names(content, analysis)
+    named_requests = {str(e["request_id"]) for e in content
+                      if e.get("event") == NAME_EVENT and e.get("request_id")}
+    starts_by_input: dict[str, list[tuple[datetime | None, int]]] = {}
+    for event in sorted(analysis, key=lambda e: str(e.get("timestamp"))):
+        if event.get("event") == "play_story_turn.start" and event.get("input_id") \
+                and _int(event.get("turn_number")) is not None:
+            starts_by_input.setdefault(str(event["input_id"]), []).append(
+                (parse_time(event.get("timestamp")), int(event["turn_number"])))  # type: ignore[call-overload]
     groups: list[Group] = []
     for (key, kind), items in by_group.items():
         bounds = _attempt_bounds(key, items, analysis) if kind == "input" else []
@@ -460,6 +555,11 @@ def build_overview(
                 status, label = "done", label or "fertig"
             elif label:
                 status = "failed"
+            elif kind == "request":
+                # No turn behind it (game start, scene image): derive the state
+                # from the calls themselves instead of waiting for a done marker.
+                waiting = any(i["type"] == "call" and i["status"] == "running" for i in bucket)
+                status, label = ("running", "läuft") if waiting else ("done", "fertig")
             elif number == len(buckets) and kind != "none":
                 status, label = "running", "läuft"
             else:
@@ -472,14 +572,24 @@ def build_overview(
             approved_count = sum(_int(e.get("approved")) or 0 for e in partial) if partial else None
             dropped_logged = sum(_int(e.get("dropped")) or 0 for e in partial) if partial else None
             pause = seconds_between(previous_end, start)
+            run_id = next((i["run_id"] for i in bucket if i["run_id"]), None)
+            if kind == "request":
+                run_id = run_id or request_run.get(key)
+            elif run_id is None:
+                run_id = run_of_input.get(key)
+            name = names.get(str(run_id)) if run_id else None
+            request_kind = _request_kind(bucket, key in named_requests) if kind == "request" else None
+            turn_number = _turn_number(starts_by_input.get(key, []), end) if kind == "input" else None
             attempts.append({
+                "name": name, "turn_number": turn_number, "request_kind": request_kind,
+                "title": _title(kind, name, turn_number, number, len(buckets), request_kind),
                 "number": number, "total": len(buckets), "start": bucket[0]["start"],
                 "duration_s": round(seconds_between(start, end) or 0),
                 "pause_s": round(pause) if pause is not None and pause > PAUSE_MIN_SECONDS else None,
                 "status": status, "label": label, "failed": status == "failed",
                 "hints": _hints(mine), "dropped": _dropped_items(mine, texts),
                 "approved": approved_count, "dropped_logged": dropped_logged, "approval_seen": _approval_seen(bucket),
-                "run_id": next((i["run_id"] for i in bucket if i["run_id"]), None),
+                "run_id": run_id,
                 "items": bucket,
             })
             previous_end = end

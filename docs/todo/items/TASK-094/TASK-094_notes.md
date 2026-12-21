@@ -2,8 +2,8 @@
 
 ## State
 
-- Goal/Status: Umgesetzt (Schema, Freigabe, Prompts, Werkzeuge, Docs); Tests grün; Wirkung mit echtem Modell nicht gemessen; wartet auf Bestätigung des Owners. (2026-12-21)
-- Next step: Owner bestätigt; danach messen (Vergleichs-Tool mit echten Logs und Modell) und die Prompts bei Bedarf nachschärfen. (2026-12-21)
+- Goal/Status: Umgesetzt (Schema, Freigabe, Prompts, Werkzeuge, Docs); Tests grün; Wirkung mit echtem Modell nicht gemessen; vom Owner bestätigt, abgeschlossen. (2026-12-21)
+- Next step: Messen (Vergleichs-Tool mit echten Logs und Modell) und die Prompts bei Bedarf nachschärfen. (2026-12-21)
 - Open:
   - Messung mit dem Vergleichs-Tool steht aus: Log leer, kein Modell erreichbar (2026-12-21)
   - Die fünf älteren Varianten unter `prompts/story.base/others/` tragen die neue Regel nicht (wie bei `TASK-092`) (2026-12-21)
@@ -20,7 +20,7 @@
   - Neuer Fehlercode `deactivate_not_allowed` für alles außer Gegenständen und für Aufrufe ohne Zugnummer (2026-12-21)
 - References: STORY-022, TASK-093, TASK-092, TASK-095
 
-State confirmed after entry 2026-12-21 — Umsetzung (2021649dd536)
+State confirmed after entry 2026-12-21 — Bestätigung (21caa9a69448)
 
 ## 2026-12-21 — Grundentscheidungen
 
@@ -72,3 +72,9 @@ State confirmed after entry 2026-12-21 — Umsetzung (2021649dd536)
 ### Open
 
 - Siehe Kopf.
+
+## 2026-12-21 — Bestätigung
+
+### Decided
+
+- Der Owner bestätigt den Task als abgeschlossen und gibt den Merge auf `main` frei (Owner, 2026-12-21). Die Messung mit echten Logs und Modell steht weiter aus.

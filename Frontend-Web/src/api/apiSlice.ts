@@ -35,6 +35,7 @@ import {
   startPlaythrough,
   replayInput,
   submitTurn,
+  updateConfiguration,
   fetchWorldTracking,
   fetchWorldTrackingStatus,
   saveWorldTracking,
@@ -59,6 +60,7 @@ import type {
   CreatePromptOptionRequest,
   ConfirmRunProposalRequest,
   GameDocument,
+  GameState,
   PlayTurnRequest,
   ProposeRunRequest,
   PromptProfileCatalog,
@@ -76,6 +78,7 @@ import type {
   PlayerInput,
   ReplayInputRequest,
   SubmittedTurn,
+  UpdateConfigurationRequest,
   WorldTrackingSetting,
   WorldTrackingStatus,
 } from "./types";
@@ -355,6 +358,16 @@ export const apiSlice = createApi({
       },
       invalidatesTags: ["Run"],
     }),
+    updateConfiguration: builder.mutation<GameState, { runId: string; payload: UpdateConfigurationRequest }>({
+      queryFn: async ({ runId, payload }) => {
+        try {
+          return { data: await updateConfiguration(runId, payload) };
+        } catch (error) {
+          return { error: toQueryError(error, "apiSlice.updateConfiguration") };
+        }
+      },
+      invalidatesTags: (_result, _error, { runId }) => [{ type: "Run", id: runId }],
+    }),
     submitTurn: builder.mutation<SubmittedTurn, { runId: string; payload: PlayTurnRequest }>({
       queryFn: async ({ runId, payload }) => {
         try {
@@ -526,6 +539,7 @@ export const {
   useConfirmRunMutation,
   useStartPlaythroughMutation,
   useSubmitTurnMutation,
+  useUpdateConfigurationMutation,
   useReplayInputMutation,
   usePlayerInputQuery,
   useImageCatalogQuery,

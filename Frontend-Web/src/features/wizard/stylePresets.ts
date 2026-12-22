@@ -1,5 +1,4 @@
 import type { PromptProfileCatalog } from "../../api/types";
-import type { WizardState } from "./wizardSlice";
 
 /** The five Stil-step fields a preset sets together. Kept as a distinct
  *  type from `WizardState` so a preset can't accidentally reference an
@@ -107,7 +106,7 @@ export function isPresetAvailable(preset: StylePreset, catalog: PromptProfileCat
 /** Which preset (if any) matches the wizard's current Stil field values —
  *  used to highlight a card as selected. Returns undefined once the user
  *  has hand-picked a combination that doesn't match any preset. */
-export function matchingPresetId(state: WizardState, presets: StylePreset[] = STYLE_PRESETS): string | undefined {
+export function matchingPresetId(state: StylePresetValues, presets: StylePreset[] = STYLE_PRESETS): string | undefined {
   const current: StylePresetValues = {
     proseStyle: state.proseStyle,
     pacing: state.pacing,

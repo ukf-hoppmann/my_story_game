@@ -16,7 +16,6 @@ import { ErrorBanner } from "../../components/ErrorBanner/ErrorBanner";
 import { ImageSlot } from "../../components/ImageSlot/ImageSlot";
 import { Paragraphs } from "../../components/Paragraphs";
 import { ArrowRightIcon, ChevronDownIcon, CompassIcon, PlusIcon, TrashIcon } from "../../icons";
-import { formatOptionLabel } from "../../utils/formatOptionLabel";
 import { getGenreImageUrl } from "./genreImages";
 import {
   buildConfirmRequest,
@@ -35,7 +34,9 @@ import {
   type WizardStep,
   type WizardTextField,
 } from "../../features/wizard/wizardSlice";
-import { isPresetAvailable, matchingPresetId, STYLE_PRESETS } from "../../features/wizard/stylePresets";
+import { matchingPresetId, type StylePresetValues } from "../../features/wizard/stylePresets";
+import { CategoryField } from "../../components/PromptProfile/CategoryField";
+import { PresetGrid } from "../../components/PromptProfile/PresetGrid";
 import "./Wizard.css";
 
 const PREMISE_MAX_LENGTH = 500;
@@ -79,52 +80,6 @@ const CATEGORY_FIELD_MAP: { categoryId: string; field: WizardTextField; optional
   { categoryId: "challenge", field: "challenge" },
   { categoryId: "content_profile", field: "contentProfile" },
 ];
-
-interface CategoryFieldProps {
-  category: PromptProfileCategory | undefined;
-  label: string;
-  value: string;
-  onSelect: (optionId: string) => void;
-  /** When true, this category is optional: no catalog-default fallback for
-   *  display, and an extra always-visible chip lets the user return to an
-   *  explicit "unset" state instead of only reaching it by never choosing. */
-  allowUnset?: boolean;
-}
-
-/** One catalog-backed badge row (Genre, Ton, Prosastil, ...). Renders
- *  nothing until its category has loaded; falls back to the catalog's
- *  default option until the user picks explicitly — unless `allowUnset`,
- *  where an empty value stays visibly unselected instead of defaulting. */
-function CategoryField({ category, label, value, onSelect, allowUnset }: CategoryFieldProps) {
-  const { t } = useTranslation();
-  if (!category) {
-    return null;
-  }
-  const effective = allowUnset ? value : value || category.default_option_id;
-
-  return (
-    <div className="wizard-field">
-      <label>{label}</label>
-      <div className="wizard-badge-row">
-        {allowUnset && (
-          <Chip selected={value === ""} onClick={() => onSelect("")}>
-            {t("wizard.labels.toneUnset")}
-          </Chip>
-        )}
-        {category.options.map((option) => (
-          <Chip
-            key={option.id}
-            selected={option.id === effective}
-            title={option.description}
-            onClick={() => onSelect(option.id)}
-          >
-            {formatOptionLabel(option.id)}
-          </Chip>
-        ))}
-      </div>
-    </div>
-  );
-}
 
 /**
  * The story-creation wizard: Welt -> Figur & Prämisse -> Stil -> Vorschlag
@@ -413,29 +368,15 @@ export function Wizard() {
 
           {wizard.step === "stil" && (
             <>
-              <div className="wizard-preset-grid">
-                {STYLE_PRESETS.filter((preset) => isPresetAvailable(preset, catalog)).map((preset) => (
-                  <button
-                    key={preset.id}
-                    type="button"
-                    className={`wizard-preset-card${
-                      selectedPresetId === preset.id ? " wizard-preset-card--selected" : ""
-                    }`}
-                    onClick={() => {
-                      dispatch(fieldChanged({ field: "proseStyle", value: preset.values.proseStyle }));
-                      dispatch(fieldChanged({ field: "pacing", value: preset.values.pacing }));
-                      dispatch(fieldChanged({ field: "length", value: preset.values.length }));
-                      dispatch(fieldChanged({ field: "consequence", value: preset.values.consequence }));
-                      dispatch(fieldChanged({ field: "challenge", value: preset.values.challenge }));
-                    }}
-                  >
-                    <div className="wizard-preset-card-title">{t(`wizard.presets.${preset.id}.label`)}</div>
-                    <div className="wizard-preset-card-desc">
-                      {t(`wizard.presets.${preset.id}.description`)}
-                    </div>
-                  </button>
-                ))}
-              </div>
+              <PresetGrid
+                catalog={catalog}
+                selectedId={selectedPresetId}
+                onSelect={(values) =>
+                  Object.entries(values).forEach(([field, value]) =>
+                    dispatch(fieldChanged({ field: field as keyof StylePresetValues, value })),
+                  )
+                }
+              />
 
               <button
                 type="button"

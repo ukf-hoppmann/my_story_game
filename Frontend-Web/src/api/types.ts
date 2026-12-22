@@ -162,13 +162,19 @@ export interface StoryState {
   initialization: StoryInitialization | null;
 }
 
+/** The stored story configuration of a run; `control_mode` is fixed once created. */
+export interface GameConfiguration {
+  language: string;
+  prompt_profile: Omit<EditablePromptProfile, "tone"> & { tone?: string | null; control_mode: ControlMode };
+  narrative_boundaries: string[];
+  prompt_package_id: string;
+  prompt_package_version: string;
+}
+
 export interface GameState {
   run_id: string;
   revision: number;
-  // Not typed further yet — no screen consumes configuration fields until
-  // Schritt 7/8 (Wizard); type it precisely then, against the live
-  // /api/v1/prompt-profile contract rather than guessing the shape now.
-  configuration: unknown;
+  configuration: GameConfiguration;
   world: WorldState;
   story: StoryState;
 }

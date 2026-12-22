@@ -81,7 +81,23 @@
       "story": "Geschichte",
       "world": "Welt",
       "goals": "Ziele",
-      "chronicle": "Chronik"
+      "chronicle": "Chronik",
+      "settings": "Story-Einstellungen"
+    },
+    "settings": {
+      "title": "Story-Einstellungen",
+      "scope": "Gilt nur für dieses Spiel, ab dem nächsten Abschnitt.",
+      "narration": "Erzählweise",
+      "apply": "Übernehmen",
+      "discard": "Verwerfen",
+      "unsaved": "Nicht übernommene Änderungen.",
+      "applied": "Übernommen, gilt ab dem nächsten Abschnitt.",
+      "turnRunning": "Während erzählt wird, lässt sich nichts übernehmen.",
+      "errors": {
+        "catalog": "Die Auswahlmöglichkeiten konnten nicht geladen werden.",
+        "save": "Das Übernehmen hat nicht geklappt. Versuch's noch mal.",
+        "revisionConflict": "Das Spiel wurde inzwischen geändert. Übernimm deine Auswahl noch einmal."
+      }
     },
     "railQuote": "„Jede Entscheidung hinterlässt Spuren.“",
     "loading": "Lade Geschichte …",

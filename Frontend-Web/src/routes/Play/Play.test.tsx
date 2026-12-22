@@ -7,7 +7,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { apiSlice } from "../../api/apiSlice";
 import { ApiError } from "../../api/client";
 import * as client from "../../api/client";
-import type { GameDocument, SceneImageCapabilities, WorldState } from "../../api/types";
+import type { GameDocument, SceneImageCapabilities, WorldState, GameConfiguration } from "../../api/types";
 import { Play } from "./Play";
 
 function buildStore() {
@@ -59,7 +59,7 @@ function buildDocument(
     game_state: {
       run_id: RUN_ID,
       revision: 3,
-      configuration: {},
+      configuration: {} as GameConfiguration,
       world: {
         entities: [],
         links: [],

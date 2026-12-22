@@ -21,6 +21,7 @@ import {
   GlobeIcon,
   RewindIcon,
   ScrollIcon,
+  SlidersIcon,
   TargetIcon,
 } from "../../icons";
 import { ErrorBanner } from "../../components/ErrorBanner/ErrorBanner";
@@ -30,6 +31,7 @@ import { ChatFeed } from "./ChatFeed";
 import { PromptEntry, type OpenPrompt } from "./PromptEntry";
 import { SceneArt, SceneImageStatus, TurnImageButton } from "./SceneArt";
 import { CharactersPanel, FactsPanel, GoalsPanel } from "./SidebarPanels";
+import { StorySettings } from "./StorySettings";
 import { WorldView } from "./World/WorldView";
 import { activeFacts } from "./World/worldModel";
 import "./Play.css";
@@ -94,7 +96,7 @@ const TURN_ERROR_KEYS: Record<string, string> = {
 /** How often a running turn is asked for its status. */
 const TURN_POLL_INTERVAL_MS = 2000;
 
-type PlayTab = "story" | "world" | "chronicle";
+type PlayTab = "story" | "world" | "chronicle" | "settings";
 
 export function Play() {
   const { t } = useTranslation();
@@ -341,9 +343,11 @@ export function Play() {
 
   // The Welt tab takes the whole stage; the sidebar would only repeat it.
   const showWorld = activeTab === "world";
+  // Only a running game has settings to change; they take the whole stage too.
+  const showSettings = activeTab === "settings" && doc?.game_run.status === "active";
 
   return (
-    <div className={`play-shell${showWorld ? " play-shell--world" : ""}`}>
+    <div className={`play-shell${showWorld || showSettings ? " play-shell--world" : ""}`}>
       <aside className="play-rail">
         <div className="play-brand">
           <CompassIcon />
@@ -397,12 +401,28 @@ export function Play() {
             <ScrollIcon />
             {t("play.nav.chronicle")}
           </div>
+          {doc?.game_run.status === "active" && (
+            <div
+              className={`play-nav-item${activeTab === "settings" ? " play-nav-item--active" : ""}`}
+              onClick={() => setActiveTab("settings")}
+              role="button"
+              tabIndex={0}
+              onKeyDown={(event) => {
+                if (event.key === "Enter" || event.key === " ") {
+                  setActiveTab("settings");
+                }
+              }}
+            >
+              <SlidersIcon />
+              {t("play.nav.settings")}
+            </div>
+          )}
         </nav>
 
         <div className="play-rail-foot">{t("play.railQuote")}</div>
       </aside>
 
-      <main className="play-stage">
+      <main className={`play-stage${showSettings ? " play-stage--settings" : ""}`}>
         {isLoading && <p className="play-status">{t("play.loading")}</p>}
 
         {error && (
@@ -438,7 +458,16 @@ export function Play() {
           </div>
         )}
 
-        {doc && !showWorld && doc.game_run.status === "active" && (
+        {doc && showSettings && (
+          <StorySettings
+            runId={runId}
+            state={doc.game_state}
+            turnRunning={turnRunning}
+            onConflict={refetch}
+          />
+        )}
+
+        {doc && !showWorld && !showSettings && doc.game_run.status === "active" && (
           <>
             <div className="play-scene-header">
               <h1>{doc.game_run.name}</h1>
@@ -619,7 +648,7 @@ export function Play() {
         )}
       </main>
 
-      {!showWorld && (
+      {!showWorld && !showSettings && (
         <aside className="play-sidebar">
           {doc ? (
             <>

@@ -7,7 +7,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { apiSlice } from "../../api/apiSlice";
 import * as client from "../../api/client";
 import { ApiError } from "../../api/client";
-import type { GameDocument, PromptProfileCatalog, RunProposal } from "../../api/types";
+import type { GameDocument, PromptProfileCatalog, RunProposal, GameConfiguration } from "../../api/types";
 import wizardReducer from "../../features/wizard/wizardSlice";
 import { Wizard } from "./Wizard";
 
@@ -110,7 +110,7 @@ const activeDocument: GameDocument = {
   game_state: {
     run_id: "44444444-4444-4444-4444-444444444444",
     revision: 1,
-    configuration: {},
+    configuration: {} as GameConfiguration,
     world: { entities: [], links: [], facts: [], knowledge: [], rules: [], goals: [], scene_location_ids: [] },
     story: { turns: [], summaries: [], current_turn_sequence: 0, initialization: null },
   },

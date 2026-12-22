@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { apiSlice } from "./apiSlice";
 import { ApiError } from "./client";
 import * as client from "./client";
-import type { GameDocument, PromptProfileCatalog, RunProposal, RunSummary } from "./types";
+import type { GameDocument, PromptProfileCatalog, RunProposal, RunSummary, GameConfiguration } from "./types";
 
 function buildStore() {
   return configureStore({
@@ -119,7 +119,7 @@ const sampleDocument: GameDocument = {
   game_state: {
     run_id: "22222222-2222-2222-2222-222222222222",
     revision: 1,
-    configuration: {},
+    configuration: {} as GameConfiguration,
     world: { entities: [], links: [], facts: [], knowledge: [], rules: [], goals: [], scene_location_ids: [] },
     story: { turns: [], summaries: [], current_turn_sequence: 0, initialization: null },
   },

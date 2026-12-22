@@ -1,4 +1,5 @@
 import { configureStore } from "@reduxjs/toolkit";
+import type { GameConfiguration } from "../api/types";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { Provider } from "react-redux";
@@ -134,7 +135,7 @@ describe("routes", () => {
       game_state: {
         run_id: "11111111-1111-1111-1111-111111111111",
         revision: 1,
-        configuration: {},
+        configuration: {} as GameConfiguration,
         world: { entities: [], links: [], facts: [], knowledge: [], rules: [], goals: [], scene_location_ids: [] },
         story: { turns: [], summaries: [], current_turn_sequence: 0, initialization: null },
       },

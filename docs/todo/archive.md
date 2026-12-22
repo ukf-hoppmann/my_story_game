@@ -2384,3 +2384,22 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
     bleiben oder ganz verschwinden.
   - Resolution: Implemented, verified and confirmed by the project owner on
     2026-12-21.
+
+- `NEW-story-einstellungen` **Story-Einstellungen im laufenden Spiel ändern**
+  - Type: Story.
+  - Parent: `EPIC-002`.
+  - Required for parent: No.
+  - Status: Completed.
+  - Created: 2026-12-22.
+  - Priority: Normal.
+  - Dependencies: None.
+  - Goal: Während eines laufenden Spiels lassen sich Erzählweise und übrige
+    Auswahlen nur für dieses Spiel ändern, ohne eine neue Geschichte anzulegen.
+  - Completion criteria: 1. Das Spiel hat einen Reiter „Story-Einstellungen“
+    mit den Voreinstellungen, der eigenen Kombination, Genre, Ton,
+    Inhaltsprofil, Erzählperspektive und Spielerfreiheit.
+    2. Übernommene Änderungen gelten nur für dieses Spiel und ab dem nächsten
+    Abschnitt.
+    3. Während ein Abschnitt erzählt wird, lässt sich nichts übernehmen.
+  - Summary: Länge, Stil und Ton mitten im Spiel umstellen.
+  - Resolution: Vom Owner am 2026-12-22 als erledigt bestätigt.

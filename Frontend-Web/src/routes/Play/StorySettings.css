@@ -1,0 +1,52 @@
+.story-settings {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  max-width: 760px;
+}
+
+.story-settings h1 {
+  margin: 0 0 6px;
+  font-family: var(--font-display);
+  font-size: 1.4rem;
+}
+
+.story-settings h2 {
+  margin: 0 0 12px;
+  font-size: 0.85rem;
+}
+
+.story-settings header p {
+  margin: 0;
+  color: var(--text-muted);
+}
+
+.story-settings section + section {
+  border-top: 1px solid var(--surface-line);
+  padding-top: 22px;
+}
+
+.story-settings .story-settings-toggle {
+  margin-bottom: 14px;
+}
+
+.story-settings-toggle--open svg {
+  transform: rotate(180deg);
+}
+
+.story-settings-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12px;
+}
+
+.story-settings-actions span {
+  margin-right: auto;
+  color: var(--text-muted);
+}
+
+.play-stage--settings {
+  overflow-y: auto;
+}

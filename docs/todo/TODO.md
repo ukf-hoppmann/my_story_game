@@ -885,21 +885,3 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
     4. Die Abgrenzung zu Kriterium 2 von `TASK-049` ist geklärt.
   - Summary: Figuren können Dinge vergessen; setzt voraus, dass Wissen
     überhaupt erfasst wird.
-
-- `NEW-story-einstellungen` **Story-Einstellungen im laufenden Spiel ändern**
-  - Type: Story.
-  - Parent: `EPIC-002`.
-  - Required for parent: No.
-  - Status: Awaiting confirmation.
-  - Created: 2026-12-22.
-  - Priority: Normal.
-  - Dependencies: None.
-  - Goal: Während eines laufenden Spiels lassen sich Erzählweise und übrige
-    Auswahlen nur für dieses Spiel ändern, ohne eine neue Geschichte anzulegen.
-  - Completion criteria: 1. Das Spiel hat einen Reiter „Story-Einstellungen“
-    mit den Voreinstellungen, der eigenen Kombination, Genre, Ton,
-    Inhaltsprofil, Erzählperspektive und Spielerfreiheit.
-    2. Übernommene Änderungen gelten nur für dieses Spiel und ab dem nächsten
-    Abschnitt.
-    3. Während ein Abschnitt erzählt wird, lässt sich nichts übernehmen.
-  - Summary: Länge, Stil und Ton mitten im Spiel umstellen.

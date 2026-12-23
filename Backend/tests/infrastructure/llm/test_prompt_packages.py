@@ -72,6 +72,9 @@ def test_loads_all_categories_defaults_and_non_selectable_boundary_directive() -
         "content_profile": "teen",
     }
     assert package.category("genre").option("steam_punk").description
+    romance = package.category("genre").option("romance")
+    assert "erwachsen" in romance.description
+    assert romance.image_style
     assert package.category("extraction").options[0].id == "combined"
     assert package.directive("narrative_boundaries").selectable is False
     assert package.directive("narrative_boundaries").text

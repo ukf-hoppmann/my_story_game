@@ -295,6 +295,18 @@ gesellschaftliche Ordnung.
 """
 image_style = "Messing, Dampf und warmes Gaslicht: Zahnräder, Nieten, Rauch und viktorianische Industriearchitektur."
 
+[[categories.options]]
+id = "romance"
+description = """
+Der Ton stellt romantische bis erotische Beziehungen in den Mittelpunkt:
+Anziehung, Nähe, Verlangen und Vertrauen, die sich nachvollziehbar entwickeln.
+Konflikte entstehen aus widersprüchlichen Gefühlen, Missverständnissen,
+Geheimnissen oder äußeren Hindernissen. Alle an romantischen oder erotischen
+Momenten beteiligten Figuren sind erwachsen und handeln einvernehmlich. Wie
+deutlich die Darstellung wird, richtet sich nach dem Inhaltsprofil.
+"""
+image_style = "Warmes, weiches Licht, sanfte Farben, eine intime, gefühlvolle Stimmung; ausschließlich erwachsene Figuren."
+
 [[categories]]
 id = "tone"
 default = "balanced"

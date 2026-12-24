@@ -9,14 +9,16 @@
   - Soll veraltetes Anfangswissen aus dem Prompt verschwinden, aus dem WorldState entfernt oder nur archiviert werden? (2026-12-18)
   - Vergessen und Verlieren (Fakten, Wissen, Gegenstände) sind nach `STORY-022` verschoben; dort stehen auch die offenen Fragen dazu (2026-12-21)
   - Wie stellt man sicher, dass nur relevante Dinge in die Welt kommen (wichtige Fakten, Orte, Gegenstände mit Zukunft), nicht alles Erwähnte? (2026-12-21)
+  - Bekommen Figuren einen festen Steckbrief, und welche Felder gehören in den Kern? (2026-12-24)
+  - Sind Werte wie Charisma nur beschreibend, oder soll es später Proben geben, die damit rechnen? (2026-12-24)
 - Decided:
   - Der Eintrag ist nur Sammelstelle, keine Umsetzung. (2026-12-18)
   - Verlieren von Gegenständen und Anwachsen der Welt sind als Wünsche aufgenommen (2026-12-20)
   - Der Owner legt für das Vergessen eine eigene Story an: `STORY-022` übernimmt die Entscheidungen zu Gegenständen und den Vorschlag (b) für Fakten (2026-12-21)
   - Leeres Wissen in der Welt-Ansicht ist Umfang von `TASK-049`, hier nur als Wunsch notiert. (2026-12-18)
-- References: STORY-022, TASK-049, TASK-025, TASK-018, TASK-055, TASK-028, TASK-090, STORY-020
+- References: TASK-083, STORY-022, TASK-049, TASK-025, TASK-018, TASK-055, TASK-028, TASK-090, STORY-020
 
-State confirmed after entry 2026-12-21 — Vergessen und Verlieren nach STORY-022 verschoben (b6f6c58524c7)
+State confirmed after entry 2026-12-24 — Fester Steckbrief für Figuren (12087b198908)
 
 ## 2026-12-18 — Start der Sammlung
 
@@ -40,6 +42,7 @@ State confirmed after entry 2026-12-21 — Vergessen und Verlieren nach STORY-02
 - Veraltetes Anfangswissen soll nicht dauerhaft im Weltzustand bleiben, wenn es nicht mehr relevant ist (Owner, 2026-12-18).
 - Die Welt-Ansicht zeigt im Abschnitt „Wissen“ immer „0 gewusst · 0 vergessen“ / „Noch kein Wissen erfasst“, weil das Backend keine Wissenseinträge anlegt. Siehe `TASK-049` (Owner, 2026-12-18).
 - Weltwissen (Fakten) und Gegenstände sollen auch wieder verloren gehen können, weil sich mit der Zeit recht viel ansammelt (Owner, 2026-12-20).
+- Figuren sollen feste Parameter bekommen können, etwa Alter, Geschlecht, eventuell Charisma und was sonst in ein Rollenspiel gehört, als Anker; nicht jedes Feld passt zu jedem Genre (Owner, 2026-12-24).
 
 ## 2026-12-18 — Wissen bleibt leer, Bezug zu TASK-049
 
@@ -137,3 +140,26 @@ State confirmed after entry 2026-12-21 — Vergessen und Verlieren nach STORY-02
 ### Open
 
 - Ob die verbleibenden Wünsche zum Hineinkommen eine eigene Story brauchen oder in `STORY-020` (Vergleichs-Tool) mitgeklärt werden.
+
+## 2026-12-24 — Fester Steckbrief für Figuren
+
+### Discussed
+
+- Idee des Owners: feste Parameter je Figur (Alter, Geschlecht, eventuell Charisma) als Anker für das Modell; fix und nicht in jedem Genre sinnvoll.
+- Stand im Code: Eine Figur hat nur Name, freie Beschreibung, Zustände, Aliase und die Rolle Spieler oder neutral. Alter und Geschlecht gibt es als Felder nicht. Die Beschreibung wird von der Zug-Extraktion überschrieben; im ausgewerteten Lauf (`TASK-083`) blieb von der Grundbeschreibung nichts übrig. Auch das Szenenbild nimmt das Aussehen aus dieser Beschreibung.
+- Nutzen: ein Teil, den kein Zug ändern kann. Ergänzt M5 aus `TASK-083` (Beschreibung nicht überschreiben) und hält Erzählung und Bilder gleichmäßig. Verhindert keine Dubletten; das leistet Paket 1 dort.
+- Vorschlag Kern, für jedes Genre: Alter, Geschlecht, Aussehen in einem Satz, Rolle oder Beruf, zwei bis drei Charakterzüge. Das Verhältnis zu anderen Figuren gehört in Beziehungen, nicht in den Steckbrief.
+- Vorschlag Zusatzfelder je Genre (z. B. Klasse oder Herkunft bei Fantasy), definiert im Prompt-Paket. Erst nach dem Kern.
+- Zahlenwerte wie „Charisma 14“: Ein Sprachmodell setzt sie kaum zuverlässig um; Worte wirken eher („überzeugend, aber ungeduldig“). Zahlen lohnen sich erst, wenn die Anwendung damit rechnet, also mit Proben oder Würfeln. Das wäre ein eigenes Vorhaben; das Domänenmodell hält Zustände bisher bewusst frei von Rollenspielmechanik.
+- Wer füllt ihn: Spielerfigur im Wizard; andere Figuren schlägt das Modell bei Spielstart vor, der Nutzer ergänzt und bestätigt; neue Figuren im Zug einmalig, danach gesperrt. Züge ändern ihn nie, der Nutzer schon.
+- Folgen: neue Felder in Domäne, Datenbank, API und Wizard. `llm-integration` §6b erlaubt bei der Bestätigung heute nur Auswählen und Rollen zuweisen, §6a verbietet erfundene Angaben; fürs Ergänzen und für Vorschläge braucht es eine Regeländerung mit Freigabe.
+- Alter als Schutz: Die Vorgabe, dass an romantischen Momenten nur Erwachsene beteiligt sind, steht nur im Genre `romance`. Bei anderen Genres mit Inhaltsprofil `mature` fehlt sie, so auch im ausgewerteten Lauf, in dem kein Alter festgelegt war. Vorschlag: Alter ist Pflicht, und die Vorgabe gilt für jedes Genre: keine Romantik oder Erotik mit Figuren unter 18 oder ohne geklärtes Alter.
+
+### Decided
+
+- Noch nichts.
+
+### Open
+
+- Umfang des Kerns; Zahlenwerte und Proben ja oder nein.
+- Reihenfolge: Empfehlung nach Paket 1 aus `TASK-083`, zusammen mit M5. Die Altersvorgabe für alle Genres ist nur Prompt-Text und könnte vorgezogen werden.

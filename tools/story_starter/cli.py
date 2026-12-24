@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 from dataclasses import dataclass
+from datetime import datetime
 import os
 from pathlib import Path
 import subprocess
@@ -19,6 +20,7 @@ from .compose import (
     parse_env_file,
     resolve_services,
 )
+from .export import export_run, format_runs, list_runs, select_run
 from .health import backend_health, backend_port, wait_for_backend_health
 
 DEFAULT_BENCH_LMSTUDIO_URL = "http://localhost:1234/v1"
@@ -43,6 +45,7 @@ class Arguments:
     port: int = 8765
     open_browser: bool = True
     bench_args: tuple[str, ...] = ()
+    nr: int | None = None
 
 
 def _service_argument(parser: argparse.ArgumentParser) -> None:
@@ -133,6 +136,15 @@ def build_parser() -> argparse.ArgumentParser:
     )
     reset_auth.set_defaults(command="reset-auth")
 
+    export = subparsers.add_parser(
+        "export",
+        help="Eine Story mit Historie, Logs und Einstellungen als ZIP exportieren.",
+    )
+    export.add_argument(
+        "--nr", type=int, metavar="N", help="Nummer aus der Liste; ohne Angabe wird gefragt."
+    )
+    export.set_defaults(command="export")
+
     content_log = subparsers.add_parser(
         "content-log",
         help="Inhaltslog im Browser ansehen (eigenständiges Tool, braucht kein Docker).",
@@ -181,6 +193,7 @@ def _arguments(namespace: argparse.Namespace) -> Arguments:
         port=getattr(namespace, "port", 8765),
         open_browser=getattr(namespace, "open_browser", True),
         bench_args=tuple(getattr(namespace, "bench_args", ())),
+        nr=getattr(namespace, "nr", None),
     )
 
 
@@ -313,6 +326,17 @@ def _content_log(arguments: Arguments) -> int:
     return content_log_web(argv)
 
 
+def _export(runner: ComposeRunner, *, number: int | None) -> None:
+    runs = list_runs(runner)
+    if not runs:
+        raise ComposeError("Es gibt noch keine Story.")
+    print(format_runs(runs))
+    run = select_run(runs, number, ask=input if sys.stdin.isatty() else None)
+    archive = export_run(runner, run, now=datetime.now())
+    print(f"Exportiert: {archive}")
+    print("Die ZIP enthält Story-Texte, im Logmodus debug auch die anderer Stories.")
+
+
 def _venv_python(repository_root: Path) -> Path:
     scripts = repository_root / ".venv" / ("Scripts" if os.name == "nt" else "bin")
     return scripts / ("python.exe" if os.name == "nt" else "python")
@@ -390,6 +414,8 @@ def execute(arguments: Arguments) -> int:
         _logs(runner, arguments)
     elif arguments.command == "check":
         return _check(runner)
+    elif arguments.command == "export":
+        _export(runner, number=arguments.nr)
     elif arguments.command == "clean":
         _clean(runner, confirmed=arguments.yes)
     elif arguments.command == "reset-auth":

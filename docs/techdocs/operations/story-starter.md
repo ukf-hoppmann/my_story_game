@@ -22,6 +22,7 @@ Der Aufruf ohne Subcommand bleibt aus Kompatibilitätsgründen ein Alias für
 ./story-starter check
 ./story-starter clean
 ./story-starter reset-auth
+./story-starter export
 ./story-starter content-log
 ./story-starter bench list
 ```
@@ -99,6 +100,33 @@ unberührt:
 Ohne `--yes` verlangt der Befehl eine interaktive Bestätigung; in
 nicht-interaktiven Aufrufen ist `--yes` Pflicht. Hintergrund:
 [Keycloak](keycloak.md).
+
+## Story exportieren
+
+`export` packt eine Story mit ihrer Historie zur Analyse in eine ZIP-Datei unter
+`exports/` (nicht eingecheckt). Der Postgres-Container muss laufen.
+
+```bash
+./story-starter export
+./story-starter export --nr 2
+```
+
+Der Befehl listet alle Stories, die zuletzt gespielte zuerst, mit Name, Status,
+Zugzahl, Zeitpunkten, Start-Prompt und letzter Eingabe; so lassen sich gleiche
+Namen unterscheiden. Ohne `--nr` fragt er nach der Nummer (Vorgabe `1`); ohne
+Terminal ist `--nr` Pflicht.
+
+| In der ZIP | Inhalt |
+|---|---|
+| `info.json` | Run-ID, Name, Exportzeit |
+| `db/<tabelle>.csv` | alle Zeilen der Story aus jeder Tabelle mit `run_id` (alle Revisionen, auch archivierte Einträge) sowie System-Prompts, Modell-, Prompt-Set- und Tracking-Einstellung |
+| `logs/` | alle `Backend/logs/story-game*`, auch rotierte, ungefiltert |
+| `config/app.toml` | Anwendungskonfiguration |
+
+Spielerkennungen (`issuer`, `subject`, `created_by`, `updated_by`) stehen nur als
+Pseudonym darin, Bilddaten der Szenenbilder und Secrets gar nicht. Die Logs sind
+nicht gefiltert, weil die Zeilen vom Spielstart noch keine `run_id` tragen: Im
+Logmodus `debug` enthält die ZIP deshalb auch Texte anderer Stories.
 
 ## Globale Optionen
 

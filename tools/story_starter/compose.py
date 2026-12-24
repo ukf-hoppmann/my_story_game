@@ -111,6 +111,7 @@ class ComposeRunner:
         arguments: Sequence[str],
         *,
         capture_output: bool = False,
+        input: str | None = None,
     ) -> subprocess.CompletedProcess[str]:
         if not self.config.compose_file.is_file():
             raise ComposeError(f"Compose-Datei fehlt: {self.config.compose_file}")
@@ -121,7 +122,9 @@ class ComposeRunner:
                 env=os.environ.copy(),
                 check=False,
                 text=True,
+                encoding="utf-8",
                 capture_output=capture_output,
+                input=input,
             )
         except FileNotFoundError as error:
             raise ComposeError("Docker wurde nicht gefunden.") from error

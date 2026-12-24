@@ -104,7 +104,7 @@ nicht-interaktiven Aufrufen ist `--yes` Pflicht. Hintergrund:
 ## Story exportieren
 
 `export` packt eine Story mit ihrer Historie zur Analyse in eine ZIP-Datei unter
-`exports/` (nicht eingecheckt). Der Postgres-Container muss laufen.
+`Backend/logs/exports/` (nicht eingecheckt). Der Postgres-Container muss laufen.
 
 ```bash
 ./story-starter export

@@ -182,13 +182,13 @@ def _read_tables(runner: ComposeRunner, run_id: str) -> dict[str, str]:
 
 
 def export_run(runner: ComposeRunner, run: RunSummary, *, now: datetime) -> Path:
-    """Write the ZIP below ``exports/`` and return its path."""
+    """Write the ZIP below ``Backend/logs/exports/`` and return its path."""
 
     root = runner.config.repository_root
     tables = _read_tables(runner, run.run_id)
     slug = re.sub(r"[^\w]+", "-", run.name).strip("-")[:40] or "story"
-    target = root / "exports" / f"{slug}-{now:%Y%m%d-%H%M%S}.zip"
-    target.parent.mkdir(exist_ok=True)
+    target = root / "Backend" / "logs" / "exports" / f"{slug}-{now:%Y%m%d-%H%M%S}.zip"
+    target.parent.mkdir(parents=True, exist_ok=True)
     info = {"run_id": run.run_id, "name": run.name, "exported_at": now.isoformat(timespec="seconds")}
 
     with ZipFile(target, "w", compression=ZIP_DEFLATED) as archive:

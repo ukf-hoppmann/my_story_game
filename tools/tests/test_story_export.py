@@ -108,7 +108,7 @@ def test_export_writes_story_rows_logs_and_config_without_secrets(tmp_path: Path
 
     archive = export.export_run(database, run, now=datetime(2026, 12, 24, 10, 0, 5))
 
-    assert archive == tmp_path / "exports" / "Die-Mine-2-20261224-100005.zip"
+    assert archive == tmp_path / "Backend" / "logs" / "exports" / "Die-Mine-2-20261224-100005.zip"
     with ZipFile(archive) as content:
         assert sorted(content.namelist()) == [
             "config/app.toml",

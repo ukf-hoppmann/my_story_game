@@ -1,6 +1,7 @@
 __pycache__/
 *.py[cod]
 logs/
+exports/
 .venv/
 *.egg-info/
 .pytest_cache/

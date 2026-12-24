@@ -75,6 +75,7 @@ Weitere Befehle:
 | `./story-starter logs [service] --follow` | Logs ansehen |
 | `./story-starter check` | Compose-Datei und Backend-Health prüfen |
 | `./story-starter bench list\|run\|report` | Extraktions-Vergleichstool (nutzt `.venv`) |
+| `./story-starter export` | Eine Story mit Historie und Logs als ZIP exportieren |
 | `./story-starter clean` | Story-Datenbank zurücksetzen |
 | `./story-starter reset-auth` | Keycloak zurücksetzen und den Realm neu importieren (Nutzer, Rollen) |
 

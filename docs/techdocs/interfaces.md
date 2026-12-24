@@ -81,9 +81,9 @@ Benutzername, Geschichten, Neue Geschichte, für Admins Einstellungen, und
 ## Story-Starter (CLI)
 
 - Zweck: lokalen Docker-Compose-Stack verwalten.
-- Aufruf / Endpunkt: `./story-starter <start|stop|down|upgrade|restart|status|logs|check|clean> [Service]`
+- Aufruf / Endpunkt: `./story-starter <start|stop|down|upgrade|restart|status|logs|check|clean> [Service]`, `./story-starter export [--nr N]`
 - Eingabe: optional ein Service (`backend`, `postgres`, `frontend`, `nginx`, `keycloak`).
-- Ausgabe: Statusmeldungen und Logs.
+- Ausgabe: Statusmeldungen und Logs; `export` schreibt eine ZIP unter `exports/`.
 - Fehler: Exit-Code ungleich 0 bei fehlgeschlagenem Compose-Aufruf.
 - Details: [story-starter.md](operations/story-starter.md)
 

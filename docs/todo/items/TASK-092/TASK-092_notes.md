@@ -8,14 +8,15 @@
   - Welche Prompt-Dateien geändert werden: nur das aktive Paket `story.base/1.toml` oder auch alle Sätze in `sets/` und `others/` (2026-12-21)
   - Ob die Initial-Extraktion denselben Fakt-Filter bekommt wie die Zug-Extraktion (2026-12-21)
   - Messung mit dem Vergleichs-Tool steht aus (2026-12-21)
+  - Ob der Prompt allein genügt: Mit `gemma-4-e4b` ist rund die Hälfte der neuen Fakten weiter momentan, Vorschläge M5 bis M7 in `TASK-083` (2026-12-24)
   - Ob das Schema ein Feld braucht, an dem die Messung Fakten erkennt, oder ob Zählen je Zug genügt (2026-12-21)
 - Decided:
   - Prompts werden von Gemini und ChatGPT geschärft, Auftrag von Claude vorbereitet (Owner, 2026-12-21)
   - Gestraffte Kombination aus beiden übernommen für `1.toml` und alle Sätze unter `sets/`; Körperteile sind keine Gegenstände (Owner, 2026-12-21)
   - Definition: Ein Fakt gilt über die aktuelle Szene hinaus und kann spätere Handlung beeinflussen; Handlungen, Gesprochenes, Stimmungen und momentane Lage sind keine Fakten (Owner, 2026-12-21, aus `STORY-022`)
-- References: STORY-022, STORY-020, TASK-093, TASK-095
+- References: STORY-022, STORY-020, TASK-083, TASK-093, TASK-095
 
-State confirmed after entry 2026-12-21 — Übernahme der geschärften Prompts (186d9c09d1d2)
+State confirmed after entry 2026-12-24 — Beobachtung im Spiel mit `gemma-4-e4b` (7b0ecedbdb0e)
 
 ## 2026-12-21 — Planungsbefund
 
@@ -102,3 +103,18 @@ State confirmed after entry 2026-12-21 — Übernahme der geschärften Prompts (
 
 - Messung mit dem Vergleichs-Tool (Kriterium 3): Fakten und neue Entitäten je Zug vorher und nachher, Stichprobe auf verlorene dauerhafte Fakten.
 - Ob die Länge des Prompts gestrafft werden soll, wenn die Messung nichts verschlechtert.
+
+## 2026-12-24 — Beobachtung im Spiel mit `gemma-4-e4b`
+
+### Discussed
+
+- Auswertung eines Spiels des Owners (Lauf `a5e2da09…`, Einzelheiten in `TASK-083`): Mit dem geschärften Prompt entstanden in 7 Zügen 29 neue Fakten, davon nach Einordnung von Claude 15 reine Momentaufnahmen und 7 später brauchbare; dazu Körperteile als Gegenstände.
+- Das ist kein Vorher-Nachher-Vergleich nach Kriterium 3: Dieselben Züge wurden nicht mit dem alten Prompt gespielt, und mit einem größeren Modell ist nichts gemessen.
+
+### Decided
+
+- Noch nichts.
+
+### Open
+
+- Ob zusätzlich zum Prompt eine Einordnung nach Dauer (M6) und Prüfregeln ohne Modell (M7) nötig sind.

@@ -2,19 +2,22 @@
 
 ## State
 
-- Goal/Status: Sammelstelle für Befunde zur Zug-Extraktion; Planung noch nicht begonnen. (2026-12-18)
-- Next step: Varianten mit dem Vergleichs-Tool (`STORY-020`) messen, dann entscheiden. (2026-12-18)
+- Goal/Status: Sammelstelle für Befunde zur Zug-Extraktion; Ursachen der Dubletten sind belegt, Maßnahmen M1 bis M9 vorgeschlagen, noch nichts entschieden. (2026-12-24)
+- Next step: Owner entscheidet über Paket 1 (Dubletten, M1 bis M4) und die Anpassung von `story-turn` Regel 4; danach Story und Tasks anlegen. (2026-12-24)
 - Open:
+  - Darf die Freigabe eine neue Figur mit dem Namen einer vorhandenen auf diese umleiten, obwohl gleichnamige Entitäten erlaubt sind? (2026-12-24)
+  - Umsetzung auf dem Stand von `TASK-055` (geteilte Extraktion, noch nicht auf `main`) oder unabhängig davon? (2026-12-24)
+  - Soll es ein Zusammenführen schon vorhandener Dubletten in laufenden Spielen geben (M9)? (2026-12-24)
+  - Wie stark würde ein auf Erwähntes zugeschnittener Weltausschnitt schrumpfen? Dass schon der heutige Ausschnitt Benötigtes weglässt, ist belegt, daher das Register in M1. (2026-12-24)
   - Woran hängt das lange Denken: Regeln, Bezüge, Belege oder Schleifen? (2026-12-18)
-  - Wie stark würde ein auf Erwähntes zugeschnittener Weltausschnitt schrumpfen, und würde etwas Benötigtes fehlen? (2026-12-18)
   - Belege behalten, kürzen oder weglassen? Nur nach Vergleich auf denselben Zügen entscheiden. (2026-12-18)
 - Decided:
   - Der Denkmodus bleibt an; ohne Denken werden die Texte abgehackt. (2026-12-18)
   - Mehr Kontext in LM Studio ist keine Lösung, sondern eine Krücke. (2026-12-18)
   - Der Eintrag ist nur Sammelstelle, keine Umsetzung. (2026-12-18)
-- References: STORY-020, STORY-019, TASK-055, TASK-026, TASK-078, TASK-081
+- References: STORY-020, STORY-019, STORY-022, TASK-055, TASK-092, TASK-095, TASK-026, TASK-078, TASK-081
 
-State confirmed after entry 2026-12-18 — Überlegungen zu Lösungsansätzen (d06afa5a3ef7)
+State confirmed after entry 2026-12-24 — Dubletten und Belangloses: Auswertung eines ganzen Spiels (Lauf `a5e2da09…`) (5e90d10851ad)
 
 ## 2026-12-18 — Befunde aus dem Debug-Log (Lauf `71c6af0b…`)
 
@@ -90,3 +93,89 @@ LM Studio, Modell `qwen4-35b-a3b-abliterated`, Mini-Frage ohne Story-Text, Denke
 Nur `reasoning_effort` greift. Groq und Gemini nutzen denselben Parameternamen (Wertebereich je Anbieter verschieden). Das Spiel sendet heute keinen solchen Parameter.
 
 Idee: eine Einstellung „Denken“ pro Aufgabe in den Modelleinstellungen, z. B. Erzählung an, V3 Schritt 1 aus, Zuordnung an. Vorher im Vergleichs-Tool messen (`--reasoning none|low|…` je Schritt). Ergebnis des Laufs ohne Denken (anderer Zug, 736 Zeichen): 51–108 s statt 410–466 s, aber starke Abweichungen zwischen den Varianten (V3 mit V0: 8 gleich, 19 abweichend) und eine Ablehnung `located_in_duplicate`. V3 Schritt 1 ohne Denken: 24 s, 6 Ereignisse, keine unbekannten Handles.
+
+## 2026-12-24 — Dubletten und Belangloses: Auswertung eines ganzen Spiels (Lauf `a5e2da09…`)
+
+### Discussed
+
+- Quelle: Export des Owners vom 2026-12-24 (Datenbank, `story-game.log`, Analyse- und Inhaltsdatei). 10 Züge, davon Zug 9 zweimal gespielt; Logs ab Zug 5, Züge 1 bis 4 nur aus der Datenbank. Extraktion mit `gemma-4-e4b` (kleines Modell, Temperatur 0.3, kein Denken), geteilt in 3 Aufrufe (`TASK-055`, Branch `claude/busy-archimedes-cizwge`).
+
+**Umfang**
+
+- Am Ende 17 Entitäten, richtig wären etwa 7 (3 Figuren, 1 Ort, 3 Gegenstände).
+- 14 neue Entitäten in 11 gespielten Zügen, davon 11 falsch: 3 doppelte Figuren (Spielerfigur in Zug 1, beide Nebenfiguren in Zug 9), 5 Dubletten derselben Lampe (Züge 5 bis 9), 3 Körperteile oder Griffe als Gegenstand (Züge 2 und 3).
+
+**Ursache 1: Das Modell sieht den vorhandenen Eintrag nicht (Lampe)**
+
+- In den Zügen 5 bis 8 fehlte die Lampe im Weltausschnitt, obwohl sie in der Datenbank stand. Aus Sicht des Modells war sie neu.
+- Der Ausschnitt wird vor der Erzählung gebildet (Eingabe und vorige Erzählung, `SelectStoryTurnContext`) und unverändert für die Extraktion benutzt. Was erst die neue Erzählung nennt, fehlt.
+- Der Namensabgleich (`ResolveMentionedEntities`) verlangt den ganzen Namen am Stück. Beschreibende Namen aus Adjektiv und Hauptwort treffen wegen Beugung und Umstellung nie. Auch auf die neue Erzählung angewendet, fände der heutige Abgleich die Lampe in keinem der vier Züge. Der Zeitpunkt allein ist also nicht die Lösung.
+- Über Beziehungen ist sie auch nicht erreichbar: Am Ende haben 9 von 10 Gegenständen keine Beziehung. Kein Eintrag hat einen Alias.
+- Folge: Ein Gegenstand ohne Beziehung mit beschreibendem Namen ist nach dem Anlegen unsichtbar und wird bei jeder Erwähnung neu angelegt.
+
+**Ursache 2: Das Modell sieht den Eintrag und legt ihn trotzdem an (Figuren, Lampe in Zug 9)**
+
+- Bei den beiden Nebenfiguren standen die Originale im Ausschnitt; die Beschreibung der Dublette nennt sogar das richtige Handle.
+- Die Diagnose erkennt das schon (`proposal_item`: `same_name_count` 1, `same_name_as` mit dem richtigen Handle), die Freigabe nutzt es aber nicht: Nach `story-turn` Regel 4 wird alles freigegeben, was keine Invariante verletzt.
+- Der Prompt-Satz „Immer anlegen: … jede benannte Figur, die im Zug handelt oder spricht, sofern noch nicht vorhanden“ begünstigt das vermutlich.
+- Dubletten halten sich selbst: Gleichnamige Einträge werden immer gemeinsam ausgewählt, Änderungen und Fakten verteilen sich auf beide. Ein Fakt zur Spielerfigur hing an deren Dublette.
+
+**Ursache 3: Verbote im Prompt wirken bei diesem Modell nicht (Belangloses)**
+
+- Der geschärfte Prompt aus `TASK-092` war aktiv. Trotzdem 29 neue Fakten in 7 Zügen. Nach meiner Einordnung sind 15 reine Momentaufnahmen, 3 wiederholen einen brauchbaren Fakt, 4 sind Grenzfälle, 7 sind später brauchbar. Dazu kommen Körperteile als Gegenstände (Züge 2 und 3).
+- 34 `entity_updates` in 7 Zügen, alle mit neuer Beschreibung: Die Grundbeschreibung einer Figur (wer sie ist) wird jeden Zug durch ihre Haltung ersetzt.
+- Belege helfen nicht bei der Relevanz: Die 7 Fakten aus Zug 10 sind alle wörtlich belegt und alle belanglos. Insgesamt sind 75 von 131 Belegen nicht wörtlich, 61 davon wegen Auslassungen oder Klammern.
+- Umgekehrt fehlt das Wichtigste: In welchem Verhältnis die Hauptfiguren stehen, steht in keiner Revision.
+
+**Weitere Fehler im selben Lauf**
+
+- Handles stehen im gespeicherten Text (am Ende 5 von 17 Entitäten, 7 von 20 Fakten). Sie gelten nur für einen Aufruf und zeigen später auf etwas anderes.
+- `aliases` wird ersetzt statt ergänzt, und das Modell schickt in 34 von 34 Updates eine leere Liste. Jeder gelernte Alias wäre nach dem nächsten Update weg.
+- Zug 10 legt die einzige verknüpfte Lampe still, während sie benutzt wird; derselbe Vorschlag aktualisiert sie auch.
+- In den Revisionen 9 bis 12 hatte keine Figur einen Aufenthaltsort, weil `located_in` ohne neuen Ort entfernt wurde.
+- Am Ende 3 doppelte Paare unter 20 Fakten.
+- 20 verworfene Einträge: 7 unbekannte Handles (Beziehung und Entität verwechselt), 12 falsche Arten (z. B. Aufenthalt in einer Figur), 1 Folgeeintrag.
+- Der Entitäten-Aufruf bestimmt die Dauer (31 bis 55 s, die anderen 10 bis 34 s); 70 bis 91 % seiner Antwort sind `entity_updates`.
+
+**Vorschläge, Paket 1: Dubletten**
+
+- M1 Ausschnitt für die Extraktion eigens bilden: nach der Erzählung, und mit einem Register aller aktiven Einträge (Handle, Name, Art, Aliase); volle Zeilen nur für Genanntes und dessen Nachbarn. Im Beispiel 16 Einträge mit rund 400 Zeichen. Behebt Ursache 1 unabhängig vom Namensabgleich. Braucht bei langen Spielen eine Obergrenze. Entspricht dem Register aus V2/V3 (`STORY-020`).
+- M2 Namenssperre in der Freigabe, ohne Modell: Neue Figur mit Name oder Alias einer vorhandenen wird nicht angelegt, sondern auf diese umgeleitet; ihre Beziehungen und Fakten bleiben. Hätte 3 von 3 doppelten Figuren verhindert. Nachteil: Zwei Figuren mit gleichem Namen kann ein Zug nicht mehr anlegen.
+- M3 Feld `same_as` je neuer Entität, vor dem Namen: Das Modell muss ein Handle aus dem Register nennen oder „keins“. Bei einem Handle wird umgeleitet. Für Gegenstände, deren Name wechselt; Wirkung nur messbar, nicht vorhersagbar.
+- M4 Aliase nur ergänzen, nie leeren. Der Name einer umgeleiteten Dublette wird Alias, der Namensabgleich lernt so mit.
+- Ein gleiches Hauptwort (z. B. „Lampe“ in „Wandlampe“) erkennt nachgerechnet 5 von 5 Lampen-Dubletten, schlägt aber auch bei Verschiedenem an (Einzelstück gegen Stapel). Deshalb nur als Verdacht im Log und für den Ausschnitt, nicht zum automatischen Zusammenführen.
+
+**Vorschläge, Paket 2: Nur Relevantes**
+
+- M5 `description` aus den `entity_updates` nehmen: Die Beschreibung sagt, wer oder was etwas ist, und bleibt; Momentanes gehört in Zustände. Spart zugleich Zeit im langsamsten Aufruf.
+- M6 Einordnen statt verbieten: Je Fakt und Zustand ein Pflichtfeld für die Dauer (`moment`, `scene`, `lasting`). Die Anwendung verwirft `moment`; `scene` passt zu `TASK-095`. Annahme: Ein kleines Modell ordnet zuverlässiger ein, als es weglässt; vorher messen.
+- M7 Prüfregeln ohne Modell in der Freigabe: gleiche Fakten nicht doppelt, Handles im Text durch den Namen ersetzen, Körperteile einer Figur nicht als Gegenstand, Stilllegen verwerfen, wenn derselbe Vorschlag den Gegenstand aktualisiert, `located_in` nicht ersatzlos entfernen, solange die Figur in der Szene vorkommt.
+- M8 Erlaubte Handles als Auswahlliste ins Antwortschema, je Feld nach Art. Hätte die 7 unbekannten Handles und einen Großteil der 12 falschen Arten verhindert.
+
+**Vorschlag, Paket 3: Bestehende Spiele**
+
+- M9 Zusammenführen vorhandener Dubletten (Beziehungen und Fakten umhängen, Dublette stilllegen). Paket 1 verhindert nur neue. Braucht eine eigene Domänenoperation.
+
+**Verworfen oder nachrangig (Empfehlung)**
+
+- Nur den Prompt weiter schärfen: Die Regeln standen schon drin.
+- Automatisch nach Ähnlichkeit zusammenführen: führt Verschiedenes zusammen und ist nicht erklärbar.
+- Nur ein größeres Modell: Ursache 1 bliebe, und die Extraktion dauerte wieder Minuten.
+- Nur alle paar Züge extrahieren: Relevanz wäre leichter zu beurteilen, ändert aber den Zugablauf; erst nach Paket 1 und 2 prüfen.
+
+**Prüfen**
+
+- M2, M4 und M7 lassen sich ohne Modell mit den geloggten Antworten dieser 7 Extraktionen testen.
+- M1, M3, M5, M6 und M8 brauchen das Vergleichs-Tool mit dem echten Modell. Dafür fehlen Kennzahlen: Dubletten, neue Entitäten und neue Fakten je Zug.
+
+**Regeln**
+
+- M2, M6 und M7 ändern `story-turn` Regel 4 („Everything else is approved“). M2 berührt außerdem `llm-integration` §6 (gleichnamige Entitäten sind erlaubt). Beides braucht die Freigabe des Owners. M1 passt nach meiner Lesart zu den heutigen Regeln.
+
+### Decided
+
+- Noch nichts.
+
+### Open
+
+- Siehe Kopf. Empfohlene Reihenfolge: Paket 1, dann M5 bis M8, dann M9.

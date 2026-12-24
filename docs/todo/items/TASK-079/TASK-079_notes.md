@@ -10,15 +10,17 @@
   - Vergessen und Verlieren (Fakten, Wissen, Gegenstände) sind nach `STORY-022` verschoben; dort stehen auch die offenen Fragen dazu (2026-12-21)
   - Wie stellt man sicher, dass nur relevante Dinge in die Welt kommen (wichtige Fakten, Orte, Gegenstände mit Zukunft), nicht alles Erwähnte? (2026-12-21)
   - Bekommen Figuren einen festen Steckbrief, und welche Felder gehören in den Kern? (2026-12-24)
-  - Sind Werte wie Charisma nur beschreibend, oder soll es später Proben geben, die damit rechnen? (2026-12-24)
+  - Wodurch und wie oft verändert sich eine Figur, und wer bestätigt das? (2026-12-24)
 - Decided:
+  - Werte wie Charisma werden nur beschrieben, keine Zahlen und keine Proben (Owner, 2026-12-24)
+  - Steckbrief und Charakterentwicklung kommen nach der stabilen Welt aus `TASK-083` (Owner, 2026-12-24)
   - Der Eintrag ist nur Sammelstelle, keine Umsetzung. (2026-12-18)
   - Verlieren von Gegenständen und Anwachsen der Welt sind als Wünsche aufgenommen (2026-12-20)
   - Der Owner legt für das Vergessen eine eigene Story an: `STORY-022` übernimmt die Entscheidungen zu Gegenständen und den Vorschlag (b) für Fakten (2026-12-21)
   - Leeres Wissen in der Welt-Ansicht ist Umfang von `TASK-049`, hier nur als Wunsch notiert. (2026-12-18)
 - References: TASK-083, STORY-022, TASK-049, TASK-025, TASK-018, TASK-055, TASK-028, TASK-090, STORY-020
 
-State confirmed after entry 2026-12-24 — Fester Steckbrief für Figuren (12087b198908)
+State confirmed after entry 2026-12-24 — Figuren sollen sich verändern können (039b558a5bbc)
 
 ## 2026-12-18 — Start der Sammlung
 
@@ -43,6 +45,7 @@ State confirmed after entry 2026-12-24 — Fester Steckbrief für Figuren (12087
 - Die Welt-Ansicht zeigt im Abschnitt „Wissen“ immer „0 gewusst · 0 vergessen“ / „Noch kein Wissen erfasst“, weil das Backend keine Wissenseinträge anlegt. Siehe `TASK-049` (Owner, 2026-12-18).
 - Weltwissen (Fakten) und Gegenstände sollen auch wieder verloren gehen können, weil sich mit der Zeit recht viel ansammelt (Owner, 2026-12-20).
 - Figuren sollen feste Parameter bekommen können, etwa Alter, Geschlecht, eventuell Charisma und was sonst in ein Rollenspiel gehört, als Anker; nicht jedes Feld passt zu jedem Genre (Owner, 2026-12-24).
+- Eine Figur soll sich im Lauf des Spiels verändern können: Wer nur Schlechtes tut, soll nicht als toller Mensch gelten (Owner, 2026-12-24).
 
 ## 2026-12-18 — Wissen bleibt leer, Bezug zu TASK-049
 
@@ -163,3 +166,25 @@ State confirmed after entry 2026-12-24 — Fester Steckbrief für Figuren (12087
 
 - Umfang des Kerns; Zahlenwerte und Proben ja oder nein.
 - Reihenfolge: Empfehlung nach Paket 1 aus `TASK-083`, zusammen mit M5. Die Altersvorgabe für alle Genres ist nur Prompt-Text und könnte vorgezogen werden.
+
+## 2026-12-24 — Figuren sollen sich verändern können
+
+### Discussed
+
+- Der Owner hat die Beschreibung überschreibbar gemacht, damit sich eine Figur durch ihr Handeln verändert. Er merkt, dass das Konzept so nicht trägt.
+- Befund: Im ausgewerteten Lauf leistet das Überschreiben das nicht. Ersetzt wurde die Beschreibung durch die momentane Haltung, nicht durch eine Entwicklung; frühere Taten gehen dabei verloren.
+- Vorschlag, drei Ebenen statt eines Textes:
+  1. Fest: Alter, Geschlecht, Aussehen, Herkunft. Nur der Nutzer ändert sie.
+  2. Langsam veränderlich: Charakterzüge und Ruf, in Worten.
+  3. Momentan: Zustände, die wieder verschwinden.
+- Ebene 2 ändert sich nicht durch einen einzelnen Zug, sondern aus gesammelten Taten: Bedeutende Taten werden dauerhafte Fakten, und in größeren Abständen (z. B. beim Szenenwechsel) wird daraus geprüft, ob ein Zug der Figur noch stimmt. Wie andere die Figur sehen, steht in den Beziehungen und kann je Figur verschieden sein.
+- Voraussetzung: verlässliche dauerhafte Fakten und keine doppelten Figuren, sonst sammeln sich die Taten beim falschen Eintrag.
+
+### Decided
+
+- Werte wie Charisma werden nur beschrieben (Owner, 2026-12-24). Offen from 2026-12-24 (Zahlenwerte und Proben) resolved.
+- Erst die stabile Welt (`TASK-083`), dann Steckbrief und Entwicklung (Owner, 2026-12-24).
+
+### Open
+
+- Auslöser und Abstand der Prüfung; ob der Nutzer eine Veränderung bestätigt.

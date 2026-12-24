@@ -3,7 +3,7 @@
 ## State
 
 - Goal/Status: Sammelstelle für Befunde zur Zug-Extraktion; Ursachen der Dubletten sind belegt, Maßnahmen M1 bis M9 vorgeschlagen, noch nichts entschieden. (2026-12-24)
-- Next step: Owner entscheidet über Paket 1 (Dubletten, M1 bis M4) und die Anpassung von `story-turn` Regel 4; danach Story und Tasks anlegen. (2026-12-24)
+- Next step: Owner bestätigt den Schnitt (neue Story für Dubletten, Paket 2 unter `STORY-022`) und die Regeländerung; danach Einträge anlegen. (2026-12-24)
 - Open:
   - Darf die Freigabe eine neue Figur mit dem Namen einer vorhandenen auf diese umleiten, obwohl gleichnamige Entitäten erlaubt sind? (2026-12-24)
   - Umsetzung auf dem Stand von `TASK-055` (geteilte Extraktion, noch nicht auf `main`) oder unabhängig davon? (2026-12-24)
@@ -12,12 +12,14 @@
   - Woran hängt das lange Denken: Regeln, Bezüge, Belege oder Schleifen? (2026-12-18)
   - Belege behalten, kürzen oder weglassen? Nur nach Vergleich auf denselben Zügen entscheiden. (2026-12-18)
 - Decided:
+  - Stabile Figuren, Orte und Gegenstände ohne Dubletten und ohne Unnötiges gehen vor Steckbrief und Charakterentwicklung. (Owner, 2026-12-24)
+  - Die drei Pakete werden festgehalten. (Owner, 2026-12-24)
   - Der Denkmodus bleibt an; ohne Denken werden die Texte abgehackt. (2026-12-18)
   - Mehr Kontext in LM Studio ist keine Lösung, sondern eine Krücke. (2026-12-18)
   - Der Eintrag ist nur Sammelstelle, keine Umsetzung. (2026-12-18)
-- References: STORY-020, STORY-019, STORY-022, TASK-055, TASK-092, TASK-095, TASK-026, TASK-078, TASK-081
+- References: STORY-020, STORY-019, STORY-022, TASK-055, TASK-079, TASK-092, TASK-095, TASK-026, TASK-078, TASK-081
 
-State confirmed after entry 2026-12-24 — Dubletten und Belangloses: Auswertung eines ganzen Spiels (Lauf `a5e2da09…`) (5e90d10851ad)
+State confirmed after entry 2026-12-24 — Priorität des Owners und Vorschlag für den Schnitt (f5941fcbe2b1)
 
 ## 2026-12-18 — Befunde aus dem Debug-Log (Lauf `71c6af0b…`)
 
@@ -179,3 +181,35 @@ Idee: eine Einstellung „Denken“ pro Aufgabe in den Modelleinstellungen, z. B
 ### Open
 
 - Siehe Kopf. Empfohlene Reihenfolge: Paket 1, dann M5 bis M8, dann M9.
+
+## 2026-12-24 — Priorität des Owners und Vorschlag für den Schnitt
+
+### Discussed
+
+- Der Owner findet die drei Pakete gut und will sie festhalten. Wichtiger als der Steckbrief (`TASK-079`) ist ihm, dass Figuren, Szenen und Gegenstände stabil bleiben, nicht mehrfach auftauchen und nichts Unnötiges gespeichert wird.
+- Die Beschreibung ist absichtlich überschreibbar: Eine Figur soll sich im Lauf des Spiels verändern können. Das ändert M5: Die Beschreibung wird nicht für immer gesperrt, nur ein einzelner gewöhnlicher Zug ersetzt sie nicht mehr. Wie Veränderung aussehen kann, steht in `TASK-079`.
+- M2 genauer, weil der Owner auch Orte und Gegenstände nennt: Figuren und Orte mit gleichem Namen gelten als dieselben. Gegenstände mit gleichem Namen auch, außer der vorhandene gehört schon jemand anderem. Gegenstände mit abweichendem Namen decken nur M1 und M3 ab.
+
+**Vorschlag für den Schnitt**
+
+- Neue Story unter `EPIC-002` für Paket 1, Reihenfolge:
+  1. Kennzahlen im Vergleichs-Tool: Dubletten, neue Entitäten, neue Fakten je Zug; Ausgangswert messen.
+  2. Namenssperre und ergänzende Aliase in der Freigabe (M2, M4), Test mit den geloggten Antworten.
+  3. Ausschnitt nach der Erzählung mit Register (M1).
+  4. Feld `same_as` (M3), nur wenn die Messung nach Schritt 3 noch Dubletten zeigt.
+  5. Vorhandene Dubletten zusammenführen (Paket 3, M9), nicht erforderlich für die Story.
+- Paket 2 unter `STORY-022`, weil deren Ziel schon lautet, nur zu sammeln, was zählt: Beschreibung schützen (M5), Einordnung nach Dauer (M6), Prüfregeln und Auswahllisten (M7, M8).
+
+**Vorschlag für die Regeländerung (`story-turn` Regel 4, Ergänzung)**
+
+> A new entity that names an existing active one of the same kind (label or alias, ignoring case) is not created: everything referring to it is redirected to the existing entity, and its other names are added as aliases. An item is redirected only if the existing one is not possessed by someone else. A redirect is reported like a dropped item.
+
+- Dazu ein Satz in `llm-integration` §6: Gleichnamige Entitäten bleiben in der Domäne erlaubt, ein Zug legt aber keine an.
+
+### Decided
+
+- Stabilität geht vor Steckbrief und Charakterentwicklung (Owner, 2026-12-24).
+
+### Open
+
+- Schnitt und Regeländerung bestätigen; Basis `TASK-055` oder `main`.

@@ -7,6 +7,7 @@ from dataclasses import dataclass
 from datetime import datetime
 import os
 from pathlib import Path
+import shutil
 import subprocess
 import sys
 from typing import Mapping, Sequence
@@ -330,7 +331,7 @@ def _export(runner: ComposeRunner, *, number: int | None) -> None:
     runs = list_runs(runner)
     if not runs:
         raise ComposeError("Es gibt noch keine Story.")
-    print(format_runs(runs))
+    print(format_runs(runs, width=shutil.get_terminal_size((120, 24)).columns))
     run = select_run(runs, number, ask=input if sys.stdin.isatty() else None)
     archive = export_run(runner, run, now=datetime.now())
     print(f"Exportiert: {archive}")

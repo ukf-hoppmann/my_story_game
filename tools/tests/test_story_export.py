@@ -81,13 +81,24 @@ def _project(root: Path) -> None:
 def test_listing_distinguishes_runs_with_the_same_name(tmp_path: Path) -> None:
     runs = export.list_runs(_Database(tmp_path, [_run_row(RUN_ID), _run_row(OTHER_ID, turns=0, last_input=None)]))
 
-    text = export.format_runs(runs)
+    text = export.format_runs(runs, width=130)
 
-    assert "1  Die Mine" in text and "2  Die Mine" in text
-    assert "42" in text
+    lines = text.splitlines()
+    assert {len(line) for line in lines} == {len(lines[0])} and len(lines[0]) <= 130
+    assert "│ Nr │ Name" in lines[1] and "Letzte Eingabe" in lines[1]
+    assert "│ 1  │ Die Mine │ active" in text and "│ 2  │ Die Mine │" in text
     assert "Du bist ein Schürfer" in text
     assert "ich gehe zurück" in text
     assert RUN_ID not in text
+
+
+def test_listing_cuts_long_texts_to_two_lines_per_row(tmp_path: Path) -> None:
+    run = export.RunSummary.from_row(_run_row(RUN_ID, start_prompt="Wort " * 200))
+
+    rows = export.format_runs([run], width=100).splitlines()
+
+    assert len(rows) == 6
+    assert "…" in rows[4]
 
 
 def test_export_writes_story_rows_logs_and_config_without_secrets(tmp_path: Path) -> None:

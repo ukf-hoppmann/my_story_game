@@ -2,24 +2,20 @@
 
 ## State
 
-- Goal/Status: Sammelstelle für Befunde zur Zug-Extraktion; Ursachen der Dubletten sind belegt, Maßnahmen M1 bis M9 vorgeschlagen, noch nichts entschieden. (2026-12-24)
-- Next step: Owner bestätigt den Schnitt (neue Story für Dubletten, Paket 2 unter `STORY-022`) und die Regeländerung; danach Einträge anlegen. (2026-12-24)
+- Goal/Status: Dubletten und Belangloses sind ausgewertet und in Items überführt (`NEW-stabile-welt`, `STORY-022`); offen bleiben die Fragen zum langen Denken. (2026-12-24)
+- Next step: Umsetzung in den neuen Items; danach entscheiden, ob die Fragen zum Denken noch zählen oder dieser Eintrag abgelöst ist. (2026-12-24)
 - Open:
-  - Darf die Freigabe eine neue Figur mit dem Namen einer vorhandenen auf diese umleiten, obwohl gleichnamige Entitäten erlaubt sind? (2026-12-24)
-  - Umsetzung auf dem Stand von `TASK-055` (geteilte Extraktion, noch nicht auf `main`) oder unabhängig davon? (2026-12-24)
-  - Soll es ein Zusammenführen schon vorhandener Dubletten in laufenden Spielen geben (M9)? (2026-12-24)
-  - Wie stark würde ein auf Erwähntes zugeschnittener Weltausschnitt schrumpfen? Dass schon der heutige Ausschnitt Benötigtes weglässt, ist belegt, daher das Register in M1. (2026-12-24)
   - Woran hängt das lange Denken: Regeln, Bezüge, Belege oder Schleifen? (2026-12-18)
   - Belege behalten, kürzen oder weglassen? Nur nach Vergleich auf denselben Zügen entscheiden. (2026-12-18)
 - Decided:
   - Stabile Figuren, Orte und Gegenstände ohne Dubletten und ohne Unnötiges gehen vor Steckbrief und Charakterentwicklung. (Owner, 2026-12-24)
-  - Die drei Pakete werden festgehalten. (Owner, 2026-12-24)
+  - Paket 1 wird die Story `NEW-stabile-welt`, Paket 2 geht an `STORY-022`, Paket 3 entfällt. (Owner, 2026-12-24)
   - Der Denkmodus bleibt an; ohne Denken werden die Texte abgehackt. (2026-12-18)
   - Mehr Kontext in LM Studio ist keine Lösung, sondern eine Krücke. (2026-12-18)
   - Der Eintrag ist nur Sammelstelle, keine Umsetzung. (2026-12-18)
-- References: STORY-020, STORY-019, STORY-022, TASK-055, TASK-079, TASK-092, TASK-095, TASK-026, TASK-078, TASK-081
+- References: NEW-stabile-welt, STORY-020, STORY-019, STORY-022, TASK-055, TASK-079, TASK-092, TASK-095, TASK-026, TASK-078, TASK-081
 
-State confirmed after entry 2026-12-24 — Priorität des Owners und Vorschlag für den Schnitt (f5941fcbe2b1)
+State confirmed after entry 2026-12-24 — In Items überführt (ced8d38deb31)
 
 ## 2026-12-18 — Befunde aus dem Debug-Log (Lauf `71c6af0b…`)
 
@@ -213,3 +209,20 @@ Idee: eine Einstellung „Denken“ pro Aufgabe in den Modelleinstellungen, z. B
 ### Open
 
 - Schnitt und Regeländerung bestätigen; Basis `TASK-055` oder `main`.
+
+## 2026-12-24 — In Items überführt
+
+### Discussed
+
+- M1 `NEW-ausschnitt-register`, M2 und M4 `NEW-namenssperre`, M3 `NEW-same-as`, Messung `NEW-dubletten-kennzahlen` (alle unter `NEW-stabile-welt`).
+- M5 `NEW-beschreibung-schuetzen`, M6 `TASK-095`, M7 `NEW-pruefregeln-freigabe`, M8 `NEW-handle-auswahl` (alle unter `STORY-022`).
+- Korrektur zu M8: Die Auswahlliste hätte sicher nur 4 der 20 verworfenen Einträge verhindert, nicht alle unbekannten Handles. In Beziehungen darf auch ein neuer Name stehen.
+
+### Decided
+
+- Schnitt und Namensregel bestätigt; die Regel steht in `story-turn` Regel 4 und `llm-integration` §6 (Owner, 2026-12-24). Open from 2026-12-24 (Schnitt, Regeländerung) resolved.
+- M9 (Zusammenführen vorhandener Dubletten) entfällt: Das Spiel ist im Aufbau, die Datenbank kann geleert werden (Owner, 2026-12-24).
+
+### Open
+
+- Basis `TASK-055` oder `main`: weitergeführt in `NEW-stabile-welt`.

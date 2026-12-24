@@ -9,18 +9,19 @@
   - Soll veraltetes Anfangswissen aus dem Prompt verschwinden, aus dem WorldState entfernt oder nur archiviert werden? (2026-12-18)
   - Vergessen und Verlieren (Fakten, Wissen, Gegenstände) sind nach `STORY-022` verschoben; dort stehen auch die offenen Fragen dazu (2026-12-21)
   - Wie stellt man sicher, dass nur relevante Dinge in die Welt kommen (wichtige Fakten, Orte, Gegenstände mit Zukunft), nicht alles Erwähnte? (2026-12-21)
-  - Bekommen Figuren einen festen Steckbrief, und welche Felder gehören in den Kern? (2026-12-24)
+  - Welche Felder gehören in die feste Ebene? (2026-12-24)
   - Wodurch und wie oft verändert sich eine Figur, und wer bestätigt das? (2026-12-24)
 - Decided:
-  - Werte wie Charisma werden nur beschrieben, keine Zahlen und keine Proben (Owner, 2026-12-24)
-  - Steckbrief und Charakterentwicklung kommen nach der stabilen Welt aus `TASK-083` (Owner, 2026-12-24)
+  - Alle Charaktereigenschaften werden beschrieben, nicht nur Charisma; keine Zahlen und keine Proben (Owner, 2026-12-24)
+  - Drei Ebenen für Figuren: fest, langsam veränderlich, momentan (Owner, 2026-12-24)
+  - Steckbrief und Charakterentwicklung kommen nach der stabilen Welt aus `NEW-stabile-welt` (Owner, 2026-12-24)
   - Der Eintrag ist nur Sammelstelle, keine Umsetzung. (2026-12-18)
   - Verlieren von Gegenständen und Anwachsen der Welt sind als Wünsche aufgenommen (2026-12-20)
   - Der Owner legt für das Vergessen eine eigene Story an: `STORY-022` übernimmt die Entscheidungen zu Gegenständen und den Vorschlag (b) für Fakten (2026-12-21)
   - Leeres Wissen in der Welt-Ansicht ist Umfang von `TASK-049`, hier nur als Wunsch notiert. (2026-12-18)
-- References: TASK-083, STORY-022, TASK-049, TASK-025, TASK-018, TASK-055, TASK-028, TASK-090, STORY-020
+- References: TASK-083, NEW-stabile-welt, NEW-beschreibung-schuetzen, TASK-080, STORY-022, TASK-049, TASK-025, TASK-018, TASK-055, TASK-028, TASK-090, STORY-020
 
-State confirmed after entry 2026-12-24 — Figuren sollen sich verändern können (039b558a5bbc)
+State confirmed after entry 2026-12-24 — Drei Ebenen bestätigt (8d16af1a3eb4)
 
 ## 2026-12-18 — Start der Sammlung
 
@@ -182,9 +183,26 @@ State confirmed after entry 2026-12-24 — Figuren sollen sich verändern könne
 
 ### Decided
 
-- Werte wie Charisma werden nur beschrieben (Owner, 2026-12-24). Offen from 2026-12-24 (Zahlenwerte und Proben) resolved.
+- Werte wie Charisma werden nur beschrieben (Owner, 2026-12-24). Open from 2026-12-24 (Zahlenwerte und Proben) resolved.
 - Erst die stabile Welt (`TASK-083`), dann Steckbrief und Entwicklung (Owner, 2026-12-24).
 
 ### Open
 
 - Auslöser und Abstand der Prüfung; ob der Nutzer eine Veränderung bestätigt.
+
+## 2026-12-24 — Drei Ebenen bestätigt
+
+### Discussed
+
+- Der Owner stellt klar: Nicht nur Charisma, sondern alle Charaktereigenschaften werden beschrieben.
+- Vorarbeit liegt in anderen Items: `NEW-beschreibung-schuetzen` trennt Beschreibung und Momentanes, `NEW-stabile-welt` sorgt für eine Figur je Name. Hier bleibt die Planung der festen und der langsam veränderlichen Ebene.
+- Die Altersvorgabe für alle Genres betrifft den Story-Prompt und steht jetzt in `TASK-080`. Das Alter als festes Feld bleibt hier.
+
+### Decided
+
+- Drei Ebenen: fest, langsam veränderlich, momentan (Owner, 2026-12-24).
+- Eigenschaften in Worten, keine Zahlen (Owner, 2026-12-24).
+
+### Open
+
+- Felder der festen Ebene; Auslöser und Bestätigung der langsamen Veränderung.

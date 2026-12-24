@@ -818,6 +818,10 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
     6. Weitere Regeln für Gegenstände lassen sich später ergänzen, ohne den
     Aufbau zu ändern.
     7. Die Änderungen sind getestet und in den Techdocs beschrieben.
+    8. Ein einzelner Zug überschreibt die Grundbeschreibung einer Entität
+    nicht mehr (`NEW-beschreibung-schuetzen`).
+    9. Offensichtlich Unnötiges und Widersprüchliches verwirft die Freigabe
+    nach festen Regeln (`NEW-pruefregeln-freigabe`).
   - Summary: Die Welt soll nicht mit Kurzlebigem volllaufen: nur wichtige
     Fakten aufnehmen, Überholtes ausblenden, aber zum Nachvollziehen
     behalten.
@@ -855,10 +859,12 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
   - Priority: Normal.
   - Dependencies: `TASK-093`.
   - Goal: Die Extraktion ordnet jedem neuen Fakt eine Lebensdauer zu
-    (dauerhaft oder Szene). Beim Szenenwechsel werden alle Szenen-Fakten
-    nach einer festen Regel ohne Modellaufruf als nicht mehr aktiv markiert.
+    (momentan, Szene oder dauerhaft). Momentanes wird nicht gespeichert.
+    Beim Szenenwechsel werden alle Szenen-Fakten nach einer festen Regel ohne
+    Modellaufruf als nicht mehr aktiv markiert.
   - Completion criteria: 1. Fakten tragen eine Lebensdauer.
-    2. Die Extraktion schlägt sie vor.
+    2. Die Extraktion schlägt sie vor; als momentan eingeordnete Fakten
+    verwirft die Freigabe und protokolliert sie.
     3. Ein Szenenwechsel markiert Szenen-Fakten als nicht mehr aktiv; die
     Regel ist als eigene Policy umgesetzt und getestet.
     4. Techdocs sind aktualisiert.
@@ -885,3 +891,197 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
     4. Die Abgrenzung zu Kriterium 2 von `TASK-049` ist geklärt.
   - Summary: Figuren können Dinge vergessen; setzt voraus, dass Wissen
     überhaupt erfasst wird.
+
+- `NEW-stabile-welt` **Stabile Welt: Figuren, Orte und Gegenstände nur einmal**
+  - Type: Story.
+  - Parent: `EPIC-002`.
+  - Required for parent: No.
+  - Status: Open.
+  - Created: 2026-12-24.
+  - Priority: Important.
+  - Dependencies: None.
+  - Goal: Jede Figur, jeder Ort und jeder Gegenstand steht genau einmal in der
+    Welt. Die Zug-Extraktion erkennt Vorhandenes wieder, auch wenn die
+    Erzählung es anders nennt, statt es neu anzulegen.
+  - Completion criteria: 1. Dubletten je Zug sind im Vergleichs-Tool messbar,
+    und ein Ausgangswert ist festgehalten (`NEW-dubletten-kennzahlen`).
+    2. Ein Zug legt keine Figur und keinen Ort mit dem Namen oder Alias eines
+    vorhandenen Eintrags an; für Gegenstände gilt die Besitz-Ausnahme aus
+    `story-turn` Regel 4 (`NEW-namenssperre`).
+    3. Die Extraktion sieht alle aktiven Einträge mindestens mit Handle, Name,
+    Art und Aliasen (`NEW-ausschnitt-register`).
+    4. In einem neuen Spiel über mindestens 10 Züge mit dem Extraktionsmodell
+    des Owners entsteht keine doppelte Figur und kein doppelter Ort; doppelte
+    Gegenstände sind gezählt, und der Owner hat das Ergebnis bewertet.
+    5. Techdocs und Interface-Docs sind aktualisiert.
+  - Summary: Heute taucht dieselbe Lampe sechsmal und jede Hauptfigur doppelt
+    auf. Danach soll alles nur einmal in der Welt stehen und wiedererkannt
+    werden.
+
+- `NEW-dubletten-kennzahlen` **Vergleichs-Tool: Dubletten, neue Entitäten und neue Fakten je Zug zählen**
+  - Type: Task.
+  - Parent: `NEW-stabile-welt`.
+  - Required for parent: Yes.
+  - Status: Open.
+  - Created: 2026-12-24.
+  - Priority: Important.
+  - Dependencies: None.
+  - Goal: Das Vergleichs-Tool zeigt je Zug und Variante, wie viele Entitäten
+    und Fakten neu entstehen und wie viele davon Dubletten sind, damit jede
+    weitere Änderung an Zahlen gemessen wird.
+  - Completion criteria: 1. Je Lauf stehen textfrei in den Benchmarks: neue
+    Entitäten je Art, neue Fakten, Updates, sichere Dubletten (gleicher Name
+    oder Alias, gleiche Art) und Verdachtsfälle (gleiches Hauptwort).
+    2. Der Report zeigt die Werte je Variante und je Zug.
+    3. Der Ausgangswert mit dem heutigen Stand und dem Extraktionsmodell des
+    Owners ist in den Notizen der Story festgehalten.
+    4. Tests laufen ohne Datenbank und ohne echtes Modell.
+  - Summary: Erst messen, wie viele Dubletten entstehen, damit wir sehen, ob
+    die nächsten Schritte wirklich helfen.
+
+- `NEW-namenssperre` **Namenssperre in der Freigabe und Aliase nur ergänzen**
+  - Type: Task.
+  - Parent: `NEW-stabile-welt`.
+  - Required for parent: Yes.
+  - Status: Open.
+  - Created: 2026-12-24.
+  - Priority: Important.
+  - Dependencies: None.
+  - Goal: Schlägt ein Zug eine neue Entität vor, die es unter diesem Namen
+    schon gibt, wird sie nicht angelegt, sondern auf die vorhandene
+    umgeleitet (`story-turn` Regel 4). Aliase gehen durch Updates nicht mehr
+    verloren.
+  - Completion criteria: 1. Neue Entität mit Name oder Alias einer aktiven
+    gleicher Art wird nicht angelegt; ihre Beziehungen, Fakten und
+    Szenenverweise zeigen auf die vorhandene.
+    2. Ein Gegenstand wird nur umgeleitet, wenn der vorhandene nicht jemand
+    anderem gehört.
+    3. Weitere Namen der umgeleiteten Entität werden Aliase der vorhandenen;
+    ein Update ergänzt Aliase und leert sie nie.
+    4. Jede Umleitung steht mit eigenem Grund und ohne Modelltext im Log.
+    5. Tests decken Figur, Ort, Gegenstand mit und ohne anderen Besitzer,
+    Alias-Treffer, abhängige Beziehungen und Fakten sowie die leere
+    Alias-Liste ab.
+  - Summary: Gleicher Name heißt gleiche Figur. Ein Zug kann keine zweite
+    Figur mit demselben Namen mehr anlegen.
+
+- `NEW-ausschnitt-register` **Weltausschnitt der Extraktion nach der Erzählung bilden, mit Register aller Einträge**
+  - Type: Task.
+  - Parent: `NEW-stabile-welt`.
+  - Required for parent: Yes.
+  - Status: Open.
+  - Created: 2026-12-24.
+  - Priority: Important.
+  - Dependencies: `TASK-055`, `NEW-dubletten-kennzahlen`.
+  - Goal: Die Zug-Extraktion bekommt einen eigenen Weltausschnitt, der nach
+    der neuen Erzählung gebildet wird und jeden aktiven Eintrag mindestens als
+    Registerzeile enthält, damit das Modell Vorhandenes nennen kann, statt es
+    neu anzulegen.
+  - Completion criteria: 1. Jede aktive Entität steht mit Handle, Name, Art
+    und Aliasen im Ausschnitt; volle Zeilen, Beziehungen und Fakten nur für
+    in der neuen Erzählung Genanntes, die Spielerfigur, den Schauplatz und
+    deren direkte Nachbarn.
+    2. Der Ausschnitt für die Erzählung bleibt unverändert.
+    3. Für lange Spiele gibt es eine Obergrenze; Gekürztes wird als solches
+    gekennzeichnet und geloggt.
+    4. Alle Teile der geteilten Extraktion nutzen dieselben Handles.
+    5. Die Messung zeigt gegenüber dem Ausgangswert weniger Dubletten, ohne
+    dass echte neue Einträge fehlen; das Ergebnis steht in den Notizen der
+    Story.
+  - Summary: Das Modell bekommt immer eine kurze Liste von allem, was es
+    schon gibt. Daran scheiterte die Lampe.
+
+- `NEW-same-as` **Extraktion fragt je neuer Entität, ob es sie schon gibt**
+  - Type: Task.
+  - Parent: `NEW-stabile-welt`.
+  - Required for parent: No.
+  - Status: Open.
+  - Created: 2026-12-24.
+  - Priority: Normal.
+  - Dependencies: `NEW-namenssperre`, `NEW-ausschnitt-register`.
+  - Goal: Bei jeder neuen Entität muss das Modell zuerst angeben, ob sie einem
+    Eintrag des Registers entspricht. So werden auch Dubletten mit
+    abweichendem Namen erkannt. Nur umsetzen, wenn die Messung nach dem
+    Register noch Dubletten zeigt.
+  - Completion criteria: 1. Entschieden ist anhand der Messung, ob das Feld
+    gebraucht wird.
+    2. Bei Umsetzung: Das Antwortschema verlangt je neuer Entität vor dem
+    Namen ein Handle oder „keins“; bei einem Handle wird wie bei der
+    Namenssperre umgeleitet.
+    3. Die Messung zeigt weniger Dubletten, und die Zahl falscher
+    Umleitungen ist festgehalten.
+  - Summary: Falls die Namensliste allein nicht reicht: Das Modell muss bei
+    jedem neuen Eintrag sagen, ob es ihn schon gibt.
+
+- `NEW-beschreibung-schuetzen` **Grundbeschreibung vor Momentaufnahmen schützen**
+  - Type: Task.
+  - Parent: `STORY-022`.
+  - Required for parent: Yes.
+  - Status: Open.
+  - Created: 2026-12-24.
+  - Priority: Important.
+  - Dependencies: None.
+  - Goal: Die Beschreibung sagt, wer oder was eine Entität ist, und wird nicht
+    mehr von einem einzelnen Zug durch die momentane Haltung ersetzt.
+    Momentanes steht in den Zuständen. Die langsame Veränderung einer Figur
+    bleibt möglich und wird in `TASK-079` geplant.
+  - Completion criteria: 1. Ein Zug ändert die Beschreibung einer vorhandenen
+    Entität nicht; Antwortschema, Prompt und Freigabe passen zusammen.
+    2. Anhaltende Änderungen wie eine Verletzung oder ein zerstörter Ort
+    werden als Zustand festgehalten.
+    3. Die Beschreibung einer neuen Entität sagt, wer oder was sie ist, nicht
+    was sie gerade tut; das gilt auch bei Spielbeginn.
+    4. Dauer und Antwortlänge des Entitäten-Aufrufs sind vorher und nachher
+    gemessen.
+    5. Tests, Interface-Docs und Techdocs sind aktualisiert.
+  - Summary: Wer eine Figur ist, bleibt stehen, statt jeden Zug durch „dreht
+    den Kopf zur Seite“ ersetzt zu werden.
+
+- `NEW-pruefregeln-freigabe` **Unnötiges und Widersprüchliches ohne Modell verwerfen**
+  - Type: Task.
+  - Parent: `STORY-022`.
+  - Required for parent: Yes.
+  - Status: Open.
+  - Created: 2026-12-24.
+  - Priority: Important.
+  - Dependencies: None.
+  - Goal: Die Freigabe verwirft oder bereinigt nach festen Regeln, was in der
+    Auswertung vom 2026-12-24 (`TASK-083`) offensichtlich falsch gespeichert
+    wurde.
+  - Completion criteria: 1. Ein Fakt, der gleich schon aktiv ist, wird nicht
+    noch einmal angelegt.
+    2. Handles stehen nicht mehr in gespeicherten Texten; sie werden durch den
+    Namen ersetzt.
+    3. Körperteile einer Figur werden nicht als Gegenstand angelegt.
+    4. Ein Gegenstand wird nicht stillgelegt, wenn derselbe Vorschlag ihn
+    aktualisiert oder verknüpft.
+    5. Der Aufenthaltsort einer Figur wird nicht ersatzlos entfernt, solange
+    sie im Zug vorkommt.
+    6. Jede verworfene oder bereinigte Stelle steht mit eigenem Code und ohne
+    Modelltext im Log.
+    7. Die nötige Ergänzung von `story-turn` Regel 4 ist vor der Umsetzung vom
+    Owner freigegeben.
+  - Summary: Einfache feste Regeln fangen ab, was das Modell trotz Prompt
+    falsch macht, zum Beispiel eine Hand als Gegenstand.
+
+- `NEW-handle-auswahl` **Erlaubte Handles im Antwortschema vorgeben**
+  - Type: Task.
+  - Parent: `STORY-022`.
+  - Required for parent: No.
+  - Status: Open.
+  - Created: 2026-12-24.
+  - Priority: Normal.
+  - Dependencies: `TASK-055`.
+  - Goal: Das Antwortschema lässt dort, wo nur Vorhandenes gemeint sein kann,
+    ausschließlich die Handles dieses Aufrufs zu, damit das Modell keine
+    unbekannten oder verwechselten Verweise mehr liefern kann.
+  - Completion criteria: 1. `removed_links`, `removed_facts`,
+    `entity_updates` und `deactivated_entities` nehmen nur Handles der
+    passenden Art an.
+    2. Entschieden ist, ob Beziehungen und Szene ein eigenes Feld für neue
+    Namen bekommen, damit auch dort nur gültige Handles möglich sind.
+    3. Geprüft ist, dass LM Studio, Groq und Gemini die Auswahllisten
+    annehmen; sonst gilt je Anbieter das heutige Schema.
+    4. Die Zahl unbekannter Verweise ist vorher und nachher gemessen.
+  - Summary: Das Modell kann nur noch auf Einträge zeigen, die es wirklich
+    gibt.

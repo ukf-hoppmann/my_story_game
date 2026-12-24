@@ -7,6 +7,7 @@ from datetime import datetime
 import json
 from pathlib import Path
 import re
+import textwrap
 from typing import Callable, Sequence
 from uuid import UUID, uuid4
 from zipfile import ZIP_DEFLATED, ZipFile
@@ -84,26 +85,46 @@ def list_runs(runner: ComposeRunner) -> list[RunSummary]:
     return [RunSummary.from_row(row) for row in json.loads(_psql(runner, _RUNS_QUERY))]
 
 
-def _preview(text: str, width: int = 70) -> str:
-    line = " ".join(text.split())
-    return line if len(line) <= width else line[: width - 1] + "…"
-
-
 def _moment(value: datetime) -> str:
-    return value.astimezone().strftime("%d.%m.%y %H:%M")
+    return value.astimezone().strftime("%d.%m. %H:%M")
 
 
-def format_runs(runs: Sequence[RunSummary]) -> str:
-    lines = [f"{'Nr':>4}  {'Name':<30}  {'Status':<9}  {'Züge':>4}  {'angelegt':<14}  zuletzt gespielt"]
+def _cell(text: str, width: int) -> list[str]:
+    """The text as at most two lines of the column width."""
+
+    return textwrap.wrap(" ".join(text.split()), width, max_lines=2, placeholder=" …") or [""]
+
+
+def format_runs(runs: Sequence[RunSummary], *, width: int = 120) -> str:
+    """One table row per story; the two text columns share what the width leaves."""
+
+    headers = ["Nr", "Name", "Status", "Züge", "Gespielt", "Anfang", "Letzte Eingabe"]
+    name = min(25, max([len(headers[1]), *(len(run.name) for run in runs)]))
+    widths = [max(2, len(str(len(runs)))), name, 9, 4, 12]
+    borders = 3 * len(headers) + 1
+    text = max(14, (width - sum(widths) - borders) // 2)
+    widths += [text, text]
+
+    def line(left: str, middle: str, right: str) -> str:
+        return left + middle.join("─" * (w + 2) for w in widths) + right
+
+    def row(values: Sequence[str]) -> list[str]:
+        cells = [_cell(value, w) for value, w in zip(values, widths)]
+        return [
+            "│"
+            + "│".join(
+                f" {cell[i] if i < len(cell) else '':<{w}} " for cell, w in zip(cells, widths)
+            )
+            + "│"
+            for i in range(max(len(cell) for cell in cells))
+        ]
+
+    lines = [line("┌", "┬", "┐"), *row(headers)]
     for number, run in enumerate(runs, start=1):
-        lines.append(
-            f"{number:>4}  {_preview(run.name, 30):<30}  {run.status:<9}  {run.turns:>4}  "
-            f"{_moment(run.created_at):<14}  {_moment(run.updated_at)}"
-        )
-        if run.start_prompt:
-            lines.append(f'      Start:   "{_preview(run.start_prompt)}"')
-        if run.last_input:
-            lines.append(f'      Zuletzt: "{_preview(run.last_input)}"')
+        values = [str(number), run.name, run.status, str(run.turns), _moment(run.updated_at)]
+        values += [run.start_prompt or "–", run.last_input or "–"]
+        lines += [line("├", "┼", "┤"), *row(values)]
+    lines.append(line("└", "┴", "┘"))
     return "\n".join(lines)
 
 

@@ -111,8 +111,9 @@ nicht-interaktiven Aufrufen ist `--yes` Pflicht. Hintergrund:
 ./story-starter export --nr 2
 ```
 
-Der Befehl listet alle Stories, die zuletzt gespielte zuerst, mit Name, Status,
-Zugzahl, Zeitpunkten, Start-Prompt und letzter Eingabe; so lassen sich gleiche
+Der Befehl zeigt alle Stories als Tabelle, die zuletzt gespielte zuerst, mit Name,
+Status, Zugzahl, Spielzeitpunkt, Start-Prompt und letzter Eingabe (Texte auf zwei
+Zeilen gekürzt, Breite nach Terminal); so lassen sich gleiche
 Namen unterscheiden. Ohne `--nr` fragt er nach der Nummer (Vorgabe `1`); ohne
 Terminal ist `--nr` Pflicht.
 

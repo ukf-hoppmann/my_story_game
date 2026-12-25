@@ -22,8 +22,12 @@ In dieser Reihenfolge, jeweils in einem eigenen Baustein statt in
 
 1. **Handles im Text:** Ein `e`-Handle dieses Aufrufs, das allein steht, wird in
    allen zu speichernden Texten durch den Namen ersetzt. `<Handle>:` am Anfang
-   entfällt. Steht der Name direkt davor, entfällt das Handle samt Klammer.
-   „<Handle>'s“ wird zum Namen mit Genitiv-s. Unbekannte Handles bleiben stehen.
+   entfällt. Steht der Name direkt davor oder in Klammern dahinter, entfällt das
+   Handle samt Klammer. „<Handle>'s“ wird zum Namen mit Genitiv-s. Unbekannte
+   Handles bleiben stehen.
+   Das Kürzel eines neuen Eintrags zählt wie ein Handle, wenn es eine Ziffer oder
+   einen Unterstrich enthält und nur einmal vergeben ist. Handles von Beziehungen
+   und Fakten haben keinen Namen und entfallen; ein Pflichttext wird dabei nie leer.
    Meldung: bereinigt, `handle_in_text`.
 2. **Körperteile:** Eine neue Entität der Art `item` fällt weg, wenn ihr ganzer
    Name so aufgebaut ist: Name oder Alias einer Figur im Genitiv oder ein
@@ -31,6 +35,9 @@ In dieser Reihenfolge, jeweils in einem eigenen Baustein statt in
    Wort der Liste. Die Liste nennt Körperteile und Gesten (Hand, Arm, Schulter,
    Griff, Blick, Lächeln, Stimme …) deutsch und englisch. „Brins linke Hand“
    fällt weg, „Brins Buch“, „Brins Handschuh“ und „Auge des Drachen“ bleiben.
+   Ebenso fällt „Hand von Brin“ weg. Ohne Figurennamen fällt nur ein eindeutiges
+   Körperteil weg, höchstens mit Artikel und einem Wort wie „linke“ oder „beide“;
+   „abgetrennte Hand“, „Goldener Zahn“ und Gesten allein bleiben.
    Abhängiges fällt mit. Grund `body_part`.
 3. **Widersprüchliches Stilllegen:** Nennt `entity_updates` oder `added_links`
    das Handle des Gegenstands, bleibt er aktiv. Grund `still_in_use`.
@@ -42,11 +49,13 @@ In dieser Reihenfolge, jeweils in einem eigenen Baustein statt in
    `location_without_successor`. Für Gegenstände gilt das nicht.
 6. **Gleiches:** Verglichen wird mit dem, was nach den Entfernungen noch aktiv
    ist, und mit früheren Einträgen desselben Vorschlags. Grund `duplicate`.
-   - Fakt: gleiches Subjekt, gleicher Text ohne Groß- und Kleinschreibung und
-     Satzzeichen, nach Schritt 1.
+   - Fakt: gleicher Text ohne Groß- und Kleinschreibung und Satzzeichen, nach
+     Schritt 1, und gleiches Subjekt oder nur bei einem eines angegeben.
+   - Ein vorhandener Szenen-Fakt gilt nicht als gleich, wenn der neue dauerhaft ist:
+     Der dauerhafte wird angelegt, der alte endet mit der Szene.
    - Beziehung: gleiche Enden und Art; bei `related_to` auch gleiche
      Beschreibung.
-   - Nennt der Zug einen Szenen-Fakt noch einmal und wechselt zugleich der
+   - Nennt der Zug einen Szenen-Fakt noch einmal als Szenen-Fakt und wechselt zugleich der
      Schauplatz, läuft der vorhandene nicht ab, denn er gilt laut Vorschlag
      weiter.
 

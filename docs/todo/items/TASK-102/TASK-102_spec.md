@@ -1,6 +1,6 @@
 # TASK-102 — Spezifikation: feste Regeln gegen Unnötiges und Widersprüche
 
-Entwurf vom 2026-12-25, wartet auf Freigabe durch den Owner. Baut auf `TASK-101`
+Freigegeben durch den Owner am 2026-12-25. Baut auf `TASK-101`
 auf (Ereignis „bereinigt“, Bedeutung eines Updates).
 
 ## Ziel
@@ -8,27 +8,12 @@ auf (Ereignis „bereinigt“, Bedeutung eines Updates).
 Die gemeinsame Freigabe verwirft oder bereinigt ohne Modell, was sicher falsch
 ist. Sie gilt für Züge und Spielstart.
 
-## Regeltext
+## Regeln
 
-Änderungen an `story-turn` Regel 4. Gilt erst mit Freigabe:
-
-- Nach „… of an existing active one of the same kind.“: `An item whose
-  deactivation in the same proposal is approved does not count as existing.`
-- Statt „A new fact the extraction classifies as momentary is dropped.“:
-  `A new fact or condition the extraction classifies as momentary is dropped. A
-  turn never changes the description of an existing entity; it adds or ends
-  single conditions. A new fact or link that equals one still active after the
-  turn is dropped. A new item that, by a fixed word list, is only a body part or
-  gesture of a character is dropped. The deactivation of an item that the same
-  proposal updates or links is dropped. The located_in of a character or
-  creature is removed only together with an approved new one. A handle inside a
-  text to be stored is replaced by the name of its entity.`
-- Am Ende ergänzt: `Every item cleaned without being dropped is reported the
-  same way.`
-
-`llm-integration` §6a sagt, am Spielstart ändere die Application keine Figur
-außer beim Seed-Abgleich. Dort kommt dazu: `and by the shared approval (§6)`.
-Regel 4 wird dabei in Unterpunkte gegliedert, der übrige Wortlaut bleibt.
+`story-turn` Regel 4 und `llm-integration` §6a sind ergänzt und freigegeben
+(2026-12-25). Regel 4 ist dabei in Unterpunkte gegliedert, der übrige Wortlaut
+ist unverändert. Momentane Zustände und die unveränderte Beschreibung setzt
+`TASK-101` um, alles andere dieser Task.
 
 ## Verhalten
 
@@ -88,7 +73,6 @@ auch Verschiedenes träfe.
 
 ## Dokumentation
 
-`story-turn.md`, `llm-integration.md` (Architektur und Interface),
-`catalog-application.md`, `docs/techdocs/operations/logging.md`,
+`llm-integration.md` (Interface), `catalog-application.md`, `docs/techdocs/operations/logging.md`,
 `tools/content_log_glossary.py` und `tools/content_log_overview.py`, jeweils nur
 betroffene Stellen.

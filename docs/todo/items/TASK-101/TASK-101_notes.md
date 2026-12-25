@@ -2,16 +2,17 @@
 
 ## State
 
-- Goal/Status: Plan liegt zur Freigabe vor, nichts umgesetzt. (2026-12-25)
-- Next step: Entscheidung des Owners zu Plan und Regeltext, danach Umsetzung vor `TASK-102`. (2026-12-25)
+- Goal/Status: Plan und Regeltext freigegeben, Umsetzung in eigener Session gestartet. (2026-12-25)
+- Next step: Ergebnis prüfen und zusammenführen, danach `TASK-102` starten. (2026-12-25)
 - Open:
-  - Momentane Zustände gar nicht speichern statt sie in den Zuständen abzulegen? Ändert Ziel und Kriterium 2; empfohlen (2026-12-25)
-  - Zustände einzeln ergänzen und beenden statt die ganze Liste zu ersetzen? Empfohlen (2026-12-25)
-  - Beides auch am Spielstart? Empfohlen; Kriterium 3 verlangt den Spielstart schon für die Beschreibung (2026-12-25)
-- Decided: —
+  - Kriterium 4 (Messung nachher) braucht das Testspiel `TASK-104` (2026-12-25)
+- Decided:
+  - Momentane Zustände werden nicht gespeichert, auch nicht am Spielstart (Owner, 2026-12-25)
+  - Zustände werden einzeln ergänzt und beendet (Owner, 2026-12-25)
+  - Umsetzung in neuer Session mit Sonnet (Owner, 2026-12-25)
 - References: Spec TASK-101_spec.md; STORY-024, TASK-102, TASK-083, TASK-095, TASK-079, TASK-105
 
-State confirmed after entry 2026-12-25 — Planung mit den geloggten Antworten (ea8e82c0a898)
+State confirmed after entry 2026-12-25 — Freigabe (b7762ff52549)
 
 ## 2026-12-25 — Planung mit den geloggten Antworten
 
@@ -38,6 +39,20 @@ State confirmed after entry 2026-12-25 — Planung mit den geloggten Antworten (
 ### Decided
 
 - Noch nichts.
+
+### Open
+
+- Siehe Kopf.
+
+## 2026-12-25 — Freigabe
+
+### Discussed
+
+- Vorgelegt wurden Plan, Regeltext und die Empfehlungen aus dem Eintrag „Planung mit den geloggten Antworten“, mit dem Risiko, dass eine falsch eingeordnete Verletzung fehlt.
+
+### Decided
+
+- Plan, Regeltext und Option B freigegeben (Owner, 2026-12-25). Open from 2026-12-25 (momentane Zustände, einzelne Zustände, Spielstart) resolved. Ziel und Kriterium 2 sind angepasst.
 
 ### Open
 

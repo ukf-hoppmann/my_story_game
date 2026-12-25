@@ -3,11 +3,11 @@
 ## State
 
 - Goal/Status: Schritt 1 (`TASK-098`, `TASK-099`, `TASK-100`) ist in `main` (Backend 0.6.4), wartet auf Bestätigung. (2026-12-25)
-- Next step: Freigabe von Plan und Regeltext für Schritt 2 (`TASK-101`, dann `TASK-102`), danach Umsetzung und Testspiel `TASK-104`. (2026-12-25)
+- Next step: Umsetzung von Schritt 2 (`TASK-101` läuft, danach `TASK-102`), dann Merge nach `main` und Testspiel `TASK-104`. (2026-12-25)
 - Open:
-  - Plan und Regeltext für Schritt 2; Fragen in den Notizen von `TASK-101` und `TASK-102`, dort auch der verbrauchte Gegenstand mit gleichnamigem neuen (2026-12-25)
   - Soll das Vergleichs-Tool Züge aus einem Export-ZIP lesen? Ohne das ist die Messung nach dem Leeren der Datenbank nicht wiederholbar (2026-12-24)
 - Decided:
+  - Plan und Regeltext für Schritt 2 freigegeben; Umsetzung nacheinander in neuen Sessions mit Sonnet (Owner, 2026-12-25)
   - Schritt 1 nach `main` (Owner, 2026-12-25)
   - Plan für Schritt 1 und Regeltext (`story-turn` Regeln 3 und 4) freigegeben; Umsetzung in neuen Sessions mit Sonnet (Owner, 2026-12-25)
   - Reihenfolge: Wiedererkennen, nichts Unnötiges, Testspiel, Steckbrief, Entwicklung; alles in dieser Story (Owner, 2026-12-25)
@@ -19,7 +19,7 @@
   - Der Stand von `TASK-055` kommt nach `main` und ist die Basis (Owner, 2026-12-25)
 - References: Spec STORY-024_spec.md; TASK-083 (Befunde und Vorschläge M1 bis M4), STORY-020, STORY-022, TASK-055, TASK-079
 
-State confirmed after entry 2026-12-25 — Schritt 2 geplant (1c391d1e75e6)
+State confirmed after entry 2026-12-25 — Schritt 2 freigegeben (54345e6fc03e)
 
 ## 2026-12-24 — Anlage aus TASK-083
 
@@ -209,6 +209,21 @@ State confirmed after entry 2026-12-25 — Schritt 2 geplant (1c391d1e75e6)
 ### Decided
 
 - Noch nichts.
+
+### Open
+
+- Siehe Kopf.
+
+## 2026-12-25 — Schritt 2 freigegeben
+
+### Discussed
+
+- Einzelheiten stehen in den Notizen von `TASK-101` und `TASK-102`.
+
+### Decided
+
+- Plan, Regeltext und alle vier Empfehlungen (Owner, 2026-12-25). Open from 2026-12-25 (verbrauchter Gegenstand mit gleichnamigem neuen) resolved: neu anlegen.
+- `story-turn` Regel 4 und `llm-integration` §6a sind ergänzt. Die Abgrenzung der Spec zur Initial-Extraktion ist angepasst.
 
 ### Open
 

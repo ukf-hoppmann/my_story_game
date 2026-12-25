@@ -1,8 +1,9 @@
 # TASK-101 — Spezifikation: Grundbeschreibung schützen, Zustände einzeln ändern
 
-Entwurf vom 2026-12-25, wartet auf Freigabe durch den Owner. Der Regeltext steht
-in [TASK-102_spec.md](../TASK-102/TASK-102_spec.md#regeltext), weil beide Tasks
-dieselbe Regel ändern.
+Freigegeben durch den Owner am 2026-12-25. Verbindlich ist `story-turn` Regel 4
+(eingetragen für `TASK-101` und `TASK-102` zusammen) und `llm-integration` §6a.
+Hier gehören dazu: momentane Zustände, unveränderte Beschreibung, einzelne
+Zustände und die Meldung bereinigter Einträge. Der Rest gehört zu `TASK-102`.
 
 ## Ziel
 

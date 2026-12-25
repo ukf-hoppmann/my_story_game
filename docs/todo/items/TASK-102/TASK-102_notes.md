@@ -2,17 +2,18 @@
 
 ## State
 
-- Goal/Status: Plan und Regeltext liegen zur Freigabe vor, nichts umgesetzt. (2026-12-25)
-- Next step: Entscheidung des Owners, danach Umsetzung nach `TASK-101`. (2026-12-25)
-- Open:
-  - Regeltext für `story-turn` Regel 4 und Halbsatz in `llm-integration` §6a (2026-12-25)
-  - Kriterium 5 vereinfachen: Aufenthaltsort einer Figur nur zusammen mit einem neuen entfernen? Empfohlen (2026-12-25)
-  - Kriterium 1 auch für gleiche Beziehungen? Empfohlen (2026-12-25)
-  - Verbrauchter Gegenstand und gleichnamiger neuer im selben Zug: neu anlegen, als weiteres Kriterium? Empfohlen (2026-12-25)
-- Decided: —
+- Goal/Status: Plan und Regeltext freigegeben, nichts umgesetzt. (2026-12-25)
+- Next step: Umsetzung in eigener Session, sobald `TASK-101` zusammengeführt ist. (2026-12-25)
+- Open: —
+- Decided:
+  - Regeltext für `story-turn` Regel 4 und `llm-integration` §6a (Owner, 2026-12-25)
+  - Aufenthaltsort einer Figur nur zusammen mit einem neuen entfernen (Owner, 2026-12-25)
+  - Auch gleiche Beziehungen nicht doppelt anlegen (Owner, 2026-12-25)
+  - Verbraucht und gleichnamig neu: der neue wird angelegt (Owner, 2026-12-25)
+  - Umsetzung nach `TASK-101` in neuer Session mit Sonnet (Owner, 2026-12-25)
 - References: Spec TASK-102_spec.md; STORY-024, TASK-101, TASK-083, TASK-098, TASK-100
 
-State confirmed after entry 2026-12-25 — Planung mit den geloggten Antworten (c5e0e8c5cd71)
+State confirmed after entry 2026-12-25 — Freigabe (a012dff6748d)
 
 ## 2026-12-25 — Planung mit den geloggten Antworten
 
@@ -54,3 +55,17 @@ Treffer der geplanten Regeln in den 7 geloggten Antworten (Züge 5 bis 10, einer
 ### Open
 
 - Siehe Kopf.
+
+## 2026-12-25 — Freigabe
+
+### Discussed
+
+- Vorgelegt wurden Plan, Regeltext, der Regelkonflikt am Spielstart und die Empfehlungen aus dem Eintrag „Planung mit den geloggten Antworten“.
+
+### Decided
+
+- Alles wie empfohlen freigegeben (Owner, 2026-12-25). Open from 2026-12-25 (Regeltext, Aufenthaltsort, Beziehungen, verbrauchter Gegenstand) resolved. Kriterien 1 und 5 sind angepasst, Kriterium 8 ist neu, der Task hängt jetzt von `TASK-101` ab.
+
+### Open
+
+- Keine.

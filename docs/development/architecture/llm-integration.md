@@ -191,8 +191,8 @@ contract remains binding together with this scope.
   extracted character MUST be assigned the neutral actor role by the
   Application at this stage; no character is created, altered, or excluded by
   the Application on the model's behalf here, except by the seed
-  reconciliation of §6a-2. Promoting a character to the player role is
-  exclusively a §6b confirmation decision.
+  reconciliation of §6a-2 and by the shared approval (§6). Promoting a
+  character to the player role is exclusively a §6b confirmation decision.
 - The adapter MUST perform provider JSON mapping and strict structural schema
   validation. Approval is a separate step after the extraction call: the
   Application MUST resolve local references, create stable IDs, and approve the

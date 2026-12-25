@@ -26,6 +26,10 @@ from story_game.application.diagnostics import (
     RefShape,
     ref_shape,
 )
+from story_game.application.drop_duplicate_facts import (
+    DropDuplicateFacts,
+    DropDuplicateFactsRequest,
+)
 from story_game.application.llm import CandidateLifetime, TurnChangeCandidate
 from story_game.application.redirect_duplicate_entities import (
     RedirectDuplicateEntities,
@@ -247,6 +251,7 @@ class ApproveWorldChanges:
         scene_fact_expiry: SceneFactExpiryPolicy = SceneFactExpiryPolicy(),
         condition_changes: ResolveConditionChanges = ResolveConditionChanges(),
         handles_in_text: ReplaceHandlesInText = ReplaceHandlesInText(),
+        duplicate_facts: DropDuplicateFacts = DropDuplicateFacts(),
     ) -> None:
         self._new_id = new_id
         self._diagnostics = diagnostics
@@ -254,6 +259,7 @@ class ApproveWorldChanges:
         self._scene_fact_expiry = scene_fact_expiry
         self._condition_changes = condition_changes
         self._handles_in_text = handles_in_text
+        self._duplicate_facts = duplicate_facts
 
     def apply(
         self, request: ApproveWorldChangesRequest
@@ -300,6 +306,8 @@ class ApproveWorldChanges:
         if scene_ops is not None:
             operations.append(scene_ops)
         expired = self._expired_facts(request, operations, folded)
+        # Only now is it known which facts the turn ends and which it adds.
+        operations = self._without_duplicate_facts(request, operations, expired, folded)
 
         self._report_drops(request, entity_ids, folded.drops)
         self._report_trimmed(
@@ -345,6 +353,49 @@ class ApproveWorldChanges:
             for fact_id in named
             if fact_id not in removed
         )
+
+    def _without_duplicate_facts(
+        self,
+        request: ApproveWorldChangesRequest,
+        operations: list[ApprovedOperation],
+        expired: tuple[DeactivateFact, ...],
+        folded: _Folded,
+    ) -> list[ApprovedOperation]:
+        """Drop the approved new facts that repeat one that stays."""
+        items = {
+            item.operation.fact.id: item.key
+            for unit in folded.units
+            for item in unit.items
+            if isinstance(item.operation, AddFact)
+        }
+        ended = {
+            item.operation.fact_id
+            for item in operations
+            if isinstance(item.operation, RemoveFact)
+        } | {operation.fact_id for operation in expired}
+        duplicates = self._duplicate_facts.apply(
+            DropDuplicateFactsRequest(
+                request.world,
+                tuple(
+                    item.operation.fact
+                    for item in operations
+                    if isinstance(item.operation, AddFact)
+                ),
+                frozenset(ended),
+            )
+        ).data
+        for fact_id in duplicates:
+            folded.drops[items[fact_id]] = _Drop(
+                DropCause.INVARIANT, InvariantCode.DUPLICATE_FACT
+            )
+        return [
+            item
+            for item in operations
+            if not (
+                isinstance(item.operation, AddFact)
+                and item.operation.fact.id in duplicates
+            )
+        ]
 
     # ------------------------------------------------------------ references
 

@@ -45,6 +45,7 @@ RULE_HELP = {
     "momentary_fact": "Momentaner Fakt: gilt nur für den Augenblick und wird nicht gespeichert.",
     "momentary_condition": "Momentaner Zustand (Geste, Haltung, flüchtiges Gefühl): wird nicht gespeichert.",
     "condition_unknown": "Als beendet genannter Zustand, den die Entität nicht hat; er wird übergangen.",
+    "duplicate_fact": "Doppelter Fakt: gleiche Aussage zum gleichen Bezug gibt es schon.",
     "handle_in_text": "Handle des Aufrufs im Text: durch den Namen ersetzt oder entfernt.",
     "scene_location_inactive": "Ein Schauplatz der Szene ist oder wäre nicht mehr aktiv; ein Schauplatz muss aktiv bleiben.",
 }

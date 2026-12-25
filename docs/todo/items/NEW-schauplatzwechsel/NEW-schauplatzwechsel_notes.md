@@ -2,7 +2,7 @@
 
 ## State
 
-- Goal/Status: Umgesetzt und mit nachgebautem Zug geprüft, wartet auf Bestätigung. (2026-12-25)
+- Goal/Status: Umgesetzt und mit nachgebautem Zug geprüft, wartet auf Bestätigung. In `main` (Backend 0.6.11). (2026-12-25)
 - Next step: Owner bestätigt, gern nach dem zweiten Testspiel. (2026-12-25)
 - Open:
   - Ob das Modell den neuen Schauplatz nennt, zeigt erst das Testspiel (2026-12-25)

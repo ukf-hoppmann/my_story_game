@@ -2,7 +2,7 @@
 
 ## State
 
-- Goal/Status: Umgesetzt und geprüft, wartet auf Bestätigung. Die Alias-Regel ist gestrichen. (2026-12-25)
+- Goal/Status: Umgesetzt und geprüft, wartet auf Bestätigung. Die Alias-Regel ist gestrichen. In `main` (Backend 0.6.11). (2026-12-25)
 - Next step: Owner bestätigt, gern nach dem zweiten Testspiel. (2026-12-25)
 - Open:
   - Griffe und Haltungen gelten oft als anhaltend (13 von 45 Zuständen); erst nach dem nächsten Testspiel entscheiden (2026-12-25)

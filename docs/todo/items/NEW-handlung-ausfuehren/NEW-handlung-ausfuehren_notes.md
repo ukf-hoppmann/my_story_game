@@ -2,7 +2,7 @@
 
 ## State
 
-- Goal/Status: Umgesetzt, Prompt-Absatz steht in allen sechs Dateien. Kriterium 4 fehlt. (2026-12-25)
+- Goal/Status: Umgesetzt, Prompt-Absatz steht in allen sechs Dateien. Kriterium 4 fehlt. In `main` (Backend 0.6.11). (2026-12-25)
 - Next step: Wirkung im zweiten Testspiel bewerten (`TASK-104`). (2026-12-25)
 - Open:
   - Wirkung im Testspiel (Kriterium 4, 2026-12-25)

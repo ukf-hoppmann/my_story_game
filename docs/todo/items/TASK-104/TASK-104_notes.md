@@ -3,7 +3,7 @@
 ## State
 
 - Goal/Status: Erstes Testspiel (8 Züge) ausgewertet: Figuren stabil, zu viele Gegenstände, Schauplatzwechsel fehlt. Aus den Vorschlägen sind vier Tasks geworden. (2026-12-25)
-- Next step: Nach dem Merge der vier Tasks ein zweites Testspiel mit leerer Datenbank und mindestens 10 Zügen. (2026-12-25)
+- Next step: Die vier Tasks sind in `main` (Backend 0.6.11), jetzt ein zweites Testspiel mit leerer Datenbank und mindestens 10 Zügen. (2026-12-25)
 - Open:
   - Mindestens 10 Züge für Kriterium 1; dieses Spiel hatte 8 (2026-12-25)
   - Kriterium 3: `TASK-100` hat sich bewährt, Empfehlung: bleibt; `TASK-097` war hier nicht nötig (2026-12-25)

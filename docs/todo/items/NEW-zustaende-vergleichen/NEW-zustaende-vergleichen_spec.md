@@ -1,6 +1,6 @@
 # NEW-zustaende-vergleichen — Spezifikation: Zustände und Aliase
 
-Entwurf, noch nicht freigegeben.
+Freigegeben durch den Owner am 2026-12-25.
 
 ## Regeltext
 

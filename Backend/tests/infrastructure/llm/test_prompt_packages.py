@@ -9,6 +9,8 @@ import pytest
 
 from story_game.application import LLMGenerationCall, ModelSelection
 from story_game.application.llm import (
+    PART_AREAS,
+    ExtractionPart,
     GenerationOptions,
     InitialWorldExtractionRequest,
     InvalidPromptPackageError,
@@ -545,3 +547,50 @@ def test_every_prompt_set_shares_the_initial_extraction_text(source: Path) -> No
     base = _task_texts(PROMPT_ROOT / "story.base" / "1.toml")
 
     assert _task_texts(source)["worldstate_initialization"] == base["worldstate_initialization"]
+
+
+PLAYER_ACTION_PARAGRAPH = (
+    "Was der Spieler als Handlung nennt, geschieht in diesem Abschnitt und ist an "
+    "seinem Ende getan. Nennt er einen Weg oder ein Ziel, kommen die Figuren dort "
+    "an, und der Abschnitt endet am neuen Ort. Hält sie etwas auf oder weigert sich "
+    "eine andere Figur, erzähle, was geschieht. Wiederhole die Eingabe nicht mit "
+    "ihren eigenen Worten, sondern erzähle, wie es geschieht und was daraus folgt."
+)
+
+
+@pytest.mark.parametrize("source", PROMPT_SOURCES, ids=lambda path: path.name)
+def test_every_story_prompt_carries_out_what_the_player_names(source: Path) -> None:
+    text = _task_texts(source)["story_generation"]
+
+    paragraphs = [" ".join(block.split()) for block in text.split("\n\n")]
+    assert paragraphs.count(PLAYER_ACTION_PARAGRAPH) == 1
+
+
+@pytest.mark.parametrize("source", PROMPT_SOURCES, ids=lambda path: path.name)
+def test_the_scene_is_explained_only_where_it_is_asked(source: Path) -> None:
+    texts = {key: " ".join(text.split()) for key, text in _task_texts(source).items()}
+
+    for task_id in ENTITY_TASKS:
+        assert "Verlassen die Figuren den Raum, ist es der neue Ort" in texts[task_id]
+        assert "nur Orte, niemals Figuren oder Gegenstände" in texts[task_id]
+    # The relations call only reads the section [scene].
+    relations = texts["worldstate_extraction_relations"]
+    assert "scene" not in relations.replace("[scene]", "")
+    assert "Entitäten, Schauplatz und Fakten übernimmt ein anderer Aufruf" in relations
+
+
+@pytest.mark.parametrize(
+    ("task_id", "part"),
+    [
+        ("worldstate_extraction_entities", ExtractionPart.ENTITIES),
+        ("worldstate_extraction_relations", ExtractionPart.RELATIONS),
+        ("worldstate_extraction_facts", ExtractionPart.FACTS),
+    ],
+)
+def test_a_part_prompt_names_only_areas_of_its_schema(task_id, part) -> None:
+    text = _task_texts(PROMPT_SOURCES[0])[task_id]
+    others = {
+        area for other in ExtractionPart if other is not part for area in PART_AREAS[other]
+    }
+
+    assert not [area for area in others - {"scene"} if area in text]

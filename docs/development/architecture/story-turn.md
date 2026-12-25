@@ -45,9 +45,11 @@ addition to architecture.md and architecture/llm-integration.md. -->
      `possesses` and adding the new `possesses` or a `located_in` for the same
      item) is kept or dropped as a pair. When two items of the same proposal
      contradict each other, both are dropped. The `located_in` of a character
-     or creature is removed only together with an approved new one. The
-     deactivation of an item that the same proposal updates or links is
-     dropped.
+     or creature is removed only together with an approved new one. When the
+     proposal removes it without a resolvable new place, the main scene
+     location of the proposal becomes the new one, if that is a different
+     place. The deactivation of an item that the same proposal updates or links
+     is dropped.
    - **Existing entities:** A new entity that names an existing active one, or
      an earlier new one of the same proposal, of the same kind is not created:
      everything referring to it is redirected to that entity, and its other
@@ -62,8 +64,13 @@ addition to architecture.md and architecture/llm-integration.md. -->
    - **What is not stored:** A new fact or condition the extraction classifies
      as momentary is dropped. A new fact or link that equals one still active
      after the turn is dropped. A new item that, by a fixed word list, is only
-     a body part or gesture of a character is dropped. A turn never changes
-     the description of an existing entity; it adds or ends single conditions.
+     a body part or gesture of a character is dropped. A new item that turn
+     extraction classifies as not a thing of its own (a part of something, an
+     effect, a gesture, scenery) is dropped, unless it is redirected to an
+     existing entity. A turn never changes the description of an existing
+     entity; it adds or ends single conditions. A condition equals one the
+     entity already has also when only one of the two names carries an addition
+     in parentheses. The name of a condition is not added as an alias.
      A handle inside a text to be stored is replaced by the name of its
      entity.
    - **Scene:** When the previous main scene location is no longer among the

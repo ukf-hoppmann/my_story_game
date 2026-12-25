@@ -66,7 +66,7 @@ PART_GROUPS: dict[int, tuple[tuple[ExtractionPart, ...], ...]] = {
 """Number of parallel calls -> the parts each call answers."""
 
 _SECTIONS = {
-    _ENTITIES: ("register", "entities"),
+    _ENTITIES: ("scene", "register", "entities"),
     _RELATIONS: ("scene", "register", "relations"),
     _FACTS: ("register", "facts"),
 }

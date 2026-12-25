@@ -104,7 +104,7 @@ def test_each_part_gets_only_its_sections_and_its_own_prompt() -> None:
         for part, call in by_part.items()
     }
     assert headers == {
-        (E,): ["[register]", "[entities]"],
+        (E,): ["[scene]", "[register]", "[entities]"],
         (R,): ["[scene]", "[register]", "[relations]"],
         (F,): ["[register]", "[facts]"],
     }
@@ -170,15 +170,17 @@ def test_names_of_new_entities_become_their_local_reference() -> None:
     merged = merge(
         TurnChangeCandidate(new_entities=(HUT,)),
         TurnChangeCandidate(
-            added_links=(CandidateLink("e1", " die hütte ", RelationKind.LOCATED_IN),),
-            scene=(CandidateSceneReference("KATE"),),
+            added_links=(
+                CandidateLink("e1", " die hütte ", RelationKind.LOCATED_IN),
+                CandidateLink("e2", "KATE", RelationKind.LOCATED_IN),
+            ),
         ),
         TurnChangeCandidate(added_facts=(CandidateFact("Sie brennt.", "Die Hütte"),)),
     )
 
     assert merged.added_links[0].target_ref == "n1"
     assert merged.added_links[0].source_ref == "e1"
-    assert merged.scene[0].reference == "n1"
+    assert merged.added_links[1].target_ref == "n1"
     assert merged.added_facts[0].subject_ref == "n1"
     assert merged.new_entities == (HUT,)
 
@@ -190,19 +192,32 @@ def test_names_of_new_entities_become_their_local_reference() -> None:
 def test_no_or_two_matches_stay_unresolved(new_entities) -> None:
     merged = merge(
         TurnChangeCandidate(new_entities=new_entities),
-        TurnChangeCandidate(scene=(CandidateSceneReference("Die Hütte"),)),
+        TurnChangeCandidate(
+            added_links=(CandidateLink("e1", "Die Hütte", RelationKind.LOCATED_IN),)
+        ),
     )
 
-    assert merged.scene[0].reference == "Die Hütte"
+    assert merged.added_links[0].target_ref == "Die Hütte"
 
 
 def test_a_guessed_local_reference_of_another_part_does_not_connect() -> None:
     merged = merge(
         TurnChangeCandidate(new_entities=(HUT,)),
-        TurnChangeCandidate(scene=(CandidateSceneReference("n1"),)),
+        TurnChangeCandidate(
+            added_links=(CandidateLink("e1", "n1", RelationKind.LOCATED_IN),)
+        ),
     )
 
-    assert merged.scene[0].reference != "n1"
+    assert merged.added_links[0].target_ref != "n1"
+
+
+def test_the_scene_comes_from_the_part_that_creates_places() -> None:
+    merged = merge(
+        TurnChangeCandidate(new_entities=(HUT,), scene=(CandidateSceneReference("n1"),)),
+        TurnChangeCandidate(scene=(CandidateSceneReference("e2"),)),
+    )
+
+    assert [item.reference for item in merged.scene] == ["n1"]
 
 
 def test_each_area_comes_only_from_the_part_that_owns_it() -> None:

@@ -1,4 +1,4 @@
-"""Report what was taken out of a proposal item without dropping it."""
+"""Report what was changed in a proposal item without dropping it."""
 
 from __future__ import annotations
 
@@ -19,7 +19,8 @@ class CleanedItem:
     """Area and position of the proposal item."""
     cause: CleanCause
     removed: tuple[str, ...]
-    """What was taken out; model text, for the content log only."""
+    """What was taken out, or the place a being followed the scene to; model
+    text, for the content log only."""
 
 
 @dataclass(frozen=True, slots=True)

@@ -14,7 +14,7 @@ Szenenbilder. Ein editierbares Übersichtsdiagramm liegt als
 Application, den zeitlichen Ablauf eines Zugs und die LLM-Architektur.
 
 Die Zug-Extraktion läuft standardmäßig in drei gleichzeitigen Modellaufrufen
-(Entitäten, Beziehungen und Schauplatz, Fakten), deren Ergebnisse vor der
+(Entitäten und Schauplatz, Beziehungen, Fakten), deren Ergebnisse vor der
 Freigabe zusammengeführt werden (`[extraction] parts`, siehe
 [Konfiguration](configuration.md)).
 Die Extraktion bekommt nach der Erzählung einen eigenen Weltausschnitt: ein
@@ -122,7 +122,8 @@ gleiche Fakten (auch wenn nur einer die Figur angibt) und Beziehungen, neue
 Gegenstände, die nur ein Körperteil oder eine Geste einer Figur sind (feste
 Wortliste, auch ohne Figurennamen wie „linke Hand“), das Stilllegen eines im selben
 Zug noch benutzten Gegenstands und das Entfernen des Orts einer Figur ohne neuen
-werden verworfen. Nennt ein Zug einen Szenen-Fakt als dauerhaft, entsteht ein
+werden verworfen. Hat im selben Zug der Schauplatz gewechselt, folgt die Figur ihm,
+statt am alten Ort zu bleiben (`FollowScene`). Nennt ein Zug einen Szenen-Fakt als dauerhaft, entsteht ein
 dauerhafter Fakt; der alte endet mit der Szene. Der Spielstart nutzt dieselbe Freigabe als eigenen
 Schritt (`ApproveInitialWorld`) nach der Extraktion: Auch dort fallen nur die
 unbrauchbaren Einträge weg, zum Beispiel zwei Besitzer desselben Gegenstands;

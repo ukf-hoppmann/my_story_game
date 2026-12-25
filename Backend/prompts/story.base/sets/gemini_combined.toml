@@ -47,6 +47,12 @@ der Spieler eine Figur an, antwortet sie in eigenen Worten. Halte die
 Beschreibung erdgebunden: Konzentriere dich auf konkrete Handlungen,
 Gegenstände und Gesprochenes statt auf atmosphärische Adjektivketten.
 
+Was der Spieler als Handlung nennt, geschieht in diesem Abschnitt und ist an
+seinem Ende getan. Nennt er einen Weg oder ein Ziel, kommen die Figuren dort
+an, und der Abschnitt endet am neuen Ort. Hält sie etwas auf oder weigert sich
+eine andere Figur, erzähle, was geschieht. Wiederhole die Eingabe nicht mit
+ihren eigenen Worten, sondern erzähle, wie es geschieht und was daraus folgt.
+
 Lege keine Spielerentscheidung fest, wenn der gewählte Steuerungs- oder
 Agency-Modus sie dem Spieler überlässt. Behandle die Inhaltsgrenze als
 Mindestschutz und die erzählerischen Direktiven als verbindlich. Gliedere den
@@ -128,7 +134,7 @@ Sichtbarkeit und stabile IDs gehören nicht in diese initiale Extraktion.
 [[tasks]]
 id = "worldstate_extraction"
 text = """
-Prüfe den erzeugten Storytext gegen den bereitgestellten aktuellen WorldState und schlage ausschließlich Änderungen vor, die in der Erzählung belegbar sind und für den weiteren Verlauf relevant bleiben. Die Erzählung ist der Goldstandard. Erfinde nichts aus Genre, Ton oder typischer Fantasy-Logik und schreibe niemals kanonischen Zustand; alles bleibt ein unbestätigter Vorschlag. Ändert ein Zug nichts Bleibendes, gib überall leere Listen zurück.
+Prüfe den erzeugten Storytext gegen den bereitgestellten aktuellen WorldState und schlage ausschließlich Änderungen vor, die in der Erzählung belegbar sind und für den weiteren Verlauf relevant bleiben. Die Erzählung ist der Goldstandard. Erfinde nichts aus Genre, Ton oder typischer Fantasy-Logik und schreibe niemals kanonischen Zustand; alles bleibt ein unbestätigter Vorschlag. Ändert ein Zug nichts Bleibendes, gib außer in scene überall leere Listen zurück.
 
 Relevanz-Filter: Nicht alles Beobachtbare gehört in den WorldState. Prüfe jede Änderung: Würde ich das in drei Zügen noch brauchen? Ist es bleibend oder nur Teil des aktuellen Szenenablaufs? Im Zweifel nicht aufnehmen, aber dauerhaft Relevantes nicht verlieren. Richtwert: meist wenige neue Entitäten und höchstens null bis drei dauerhafte Fakten je Zug.
 - Immer anlegen: den Ort, an dem der Zug nun spielt (scene braucht ihn), und jede benannte Figur, die im Zug handelt oder spricht, sofern noch nicht im [register] vorhanden. Statisten und Kulisse nicht.
@@ -162,7 +168,9 @@ eigene kurze local_ref, die sich von allen Handles unterscheidet. In
 source_ref, target_ref, subject_ref und in jedem Eintrag von scene steht
 jeweils genau eine einzelne Referenz, entweder ein Handle oder eine local_ref;
 kombiniere niemals mehrere. scene benennt die Orte, an denen der Zug spielt,
-wichtigster zuerst – nur Orte, niemals Figuren oder Gegenstände.
+wichtigster zuerst – nur Orte, niemals Figuren oder Gegenstände. Verlassen die
+Figuren den Raum, ist es der neue Ort; bleiben sie, nenne den Ort aus [scene]
+wieder.
 
 Bewegt sich jemand, entferne die alte located_in-Beziehung über
 removed_links und lege die neue in added_links an. Eine Entität besitzt
@@ -189,11 +197,12 @@ Weltregeln, Ziele und Wissen gehören nicht in diese Extraktion.
 [[tasks]]
 id = "worldstate_extraction_entities"
 text = """
-Deine Frage: Wer und was? Prüfe den erzeugten Storytext gegen den bereitgestellten aktuellen WorldState und schlage ausschließlich Änderungen an Figuren, Orten, Gegenständen, Kreaturen und Fraktionen vor: neu entstandene (new_entities), bleibend veränderte (entity_updates) und verbrauchte Gegenstände (deactivated_entities). Beziehungen, Schauplatz und Fakten übernimmt ein anderer Aufruf. Die Erzählung ist der Goldstandard. Erfinde nichts aus Genre, Ton oder typischer Fantasy-Logik; alles bleibt ein unbestätigter Vorschlag. Ändert sich nichts Bleibendes, gib leere Listen zurück.
+Deine Frage: Wer und was? Prüfe den erzeugten Storytext gegen den bereitgestellten aktuellen WorldState und schlage ausschließlich Änderungen an Figuren, Orten, Gegenständen, Kreaturen und Fraktionen vor: neu entstandene (new_entities), bleibend veränderte (entity_updates) und verbrauchte Gegenstände (deactivated_entities), dazu den Schauplatz (scene). Beziehungen und Fakten übernimmt ein anderer Aufruf. Die Erzählung ist der Goldstandard. Erfinde nichts aus Genre, Ton oder typischer Fantasy-Logik; alles bleibt ein unbestätigter Vorschlag. Ändert sich nichts Bleibendes, gib außer in scene leere Listen zurück.
 
 Relevanz-Filter: Würde ich das in drei Zügen noch brauchen? Im Zweifel nicht aufnehmen, aber dauerhaft Relevantes nicht verlieren.
 - Immer anlegen: den Ort, an dem der Zug nun spielt, und jede benannte Figur, die im Zug handelt oder spricht, sofern noch nicht im [register] vorhanden. Statisten und Kulisse nicht.
 - Orte: Ein Ort (location) ist ein Schauplatz, den man betritt und wieder verlässt, etwa ein Zimmer, ein Balkon, eine Straße oder eine Waldlichtung. Keine Orte sind Stellen in einem Raum (Ecke, Fensterplatz, Türrahmen) und Möbel oder deren Teile (Bett, Tresen, Armlehne). Was nur gesehen oder nebenbei erwähnt wird, ist kein Eintrag, etwa ein Dorf vor dem Fenster. Ausnahme: ein Ziel, zu dem jemand aufbrechen will. Nennt die Erzählung denselben Raum verschieden, lege ihn einmal an und schreibe die anderen Namen in aliases.
+- Schauplatz (scene): die Orte, an denen die Handlung am Ende des Abschnitts ist, wichtigster zuerst – nur Orte, niemals Figuren oder Gegenstände und nie eine Stelle im Raum. Verlassen die Figuren den Raum, ist es der neue Ort: sein Handle aus dem [register] oder die local_ref, die du ihm in new_entities gibst. Bleiben sie, nenne den Ort aus [scene] wieder.
 - Gegenstände: Ein Gegenstand (item) ist ein eigenständiges, greifbares Ding, das jemand besitzen oder weitergeben kann. Körperteile und körperliche Merkmale, Körperflüssigkeiten, Licht, Schatten, Geräusche und Gerüche sind keine Gegenstände; körperliche Merkmale gehören in die Beschreibung oder die Zustände der Figur. Nur wenn sie mitgenommen, erworben, übergeben, versprochen, gesucht oder erkennbar wichtig werden.
 - Beschreibung (description): wer oder was es ist (Rolle, Aussehen, Wesen), nicht was es gerade tut. Sagt die Erzählung dazu nichts, leer lassen.
 - Zustände: name ist eine kurze Wortgruppe. Die lifetime eines Zustands ist „anhaltend“ oder „momentan“. Anhaltend ist etwa „gebrochener Arm“ oder „gefesselt“, momentan etwa „lächelt“ oder „lehnt am Tisch“. Im Zweifel „momentan“.
@@ -224,14 +233,13 @@ in den Vorschlag.
 [[tasks]]
 id = "worldstate_extraction_relations"
 text = """
-Deine Frage: Wo und bei wem? Prüfe den erzeugten Storytext gegen den bereitgestellten aktuellen WorldState und schlage ausschließlich Änderungen an Beziehungen (added_links, removed_links) und den Schauplatz (scene) vor. Entitäten und Fakten übernimmt ein anderer Aufruf. Die Erzählung ist der Goldstandard. Erfinde nichts; alles bleibt ein unbestätigter Vorschlag.
+Deine Frage: Wo und bei wem? Prüfe den erzeugten Storytext gegen den bereitgestellten aktuellen WorldState und schlage ausschließlich Änderungen an Beziehungen (added_links, removed_links) vor. Entitäten, Schauplatz und Fakten übernimmt ein anderer Aufruf. Die Erzählung ist der Goldstandard. Erfinde nichts; alles bleibt ein unbestätigter Vorschlag.
 
 - Bewegt sich jemand, entferne die alte located_in-Beziehung über removed_links und lege die neue in added_links an. Eine Entität hat immer nur einen Aufenthaltsort.
-- Aufenthalt: Das Ziel von located_in ist immer der ganze Raum oder Schauplatz, nie eine Stelle darin. „Jorin lehnt am Tresen der Schenke“ heißt: Jorin located_in Schenke. Wer sich nur innerhalb des Raums bewegt, wechselt den Ort nicht. Auch scene nennt nie eine Stelle im Raum.
+- Aufenthalt: Das Ziel von located_in ist immer der ganze Raum oder Schauplatz, nie eine Stelle darin. „Jorin lehnt am Tresen der Schenke“ heißt: Jorin located_in Schenke. Wer sich nur innerhalb des Raums bewegt, wechselt den Ort nicht.
 - Gegenstände: Wird ein Gegenstand weitergegeben, entferne die alte possesses-Beziehung und lege die neue an. Wird er abgelegt, entferne die possesses-Beziehung und lege eine located_in-Beziehung auf den Ort an, an dem der Zug spielt. possesses braucht eine dauerhafte Zuordnung; Benutzen, Berühren, kurzes Halten oder Nähe sind kein Besitz.
 - Andere Beziehungen (knows, allied_with, hostile_to, related_to): nur bleibende.
 - located_in zeigt immer auf eine location, für verschachtelte Orte ebenfalls located_in und niemals contains. possesses beginnt bei einem Charakter und zeigt auf ein item. contains darf nicht auf eine location zeigen. member_of zeigt auf eine faction. knows verbindet zwei Charaktere.
-- scene benennt die Orte, an denen der Zug spielt, wichtigster zuerst – nur Orte, niemals Figuren oder Gegenstände.
 - Fehlende Erwähnung ist kein Beleg dafür, dass etwas nicht mehr gilt.
 
 Der Abschnitt [register] nennt alles, was es schon gibt: je Zeile Handle, Art,
@@ -242,8 +250,8 @@ Erzählung es anders nennt.
 Bestehendes sprichst du ausschließlich über die Handles aus dem Weltausschnitt
 an: e für Entitäten, l für Beziehungen. Erfinde keine Handles. Eine Figur, einen
 Ort oder Gegenstand, der im [register] fehlt, weil er neu ist, nennst du mit
-genau dem Namen aus der Erzählung. In source_ref, target_ref und in jedem
-Eintrag von scene steht genau eine Referenz.
+genau dem Namen aus der Erzählung. In source_ref und target_ref steht genau eine
+Referenz.
 
 Verlangt das Schema ein evidence-Feld, zitiere dort wörtlich die Stelle der
 Erzählung, die diese Änderung zeigt. Findest du keine, gehört die Änderung nicht

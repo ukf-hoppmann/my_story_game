@@ -1,6 +1,6 @@
 # NEW-gegenstaende-einordnen — Spezifikation: Gegenstände einordnen
 
-Entwurf, noch nicht freigegeben.
+Freigegeben durch den Owner am 2026-12-25.
 
 ## Regeltext
 

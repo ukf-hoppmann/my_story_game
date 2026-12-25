@@ -38,16 +38,24 @@ class ExtractionPart(StrEnum):
     """One question a turn extraction call may be asked."""
 
     ENTITIES = "entities"
-    """Who and what: new, changed and used-up entities."""
+    """Who, what and where to: new, changed and used-up entities and the scene.
+
+    The scene belongs here because only this call knows the places it creates.
+    """
     RELATIONS = "relations"
-    """Where and with whom: links and the scene."""
+    """Where and with whom: links."""
     FACTS = "facts"
     """What holds now."""
 
 
 PART_AREAS: dict[ExtractionPart, tuple[str, ...]] = {
-    ExtractionPart.ENTITIES: ("new_entities", "entity_updates", "deactivated_entities"),
-    ExtractionPart.RELATIONS: ("added_links", "removed_links", "scene"),
+    ExtractionPart.ENTITIES: (
+        "new_entities",
+        "entity_updates",
+        "deactivated_entities",
+        "scene",
+    ),
+    ExtractionPart.RELATIONS: ("added_links", "removed_links"),
     ExtractionPart.FACTS: ("added_facts", "removed_facts"),
 }
 """The areas of ``TurnChangeCandidate`` each part owns."""

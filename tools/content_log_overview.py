@@ -313,6 +313,7 @@ CLEAN_CAUSES = {
     "momentary_condition": "momentaner Zustand",
     "unknown_condition": "unbekannter beendeter Zustand",
     "handle_in_text": "Kürzel im Text ersetzt",
+    "followed_scene": "Figur folgt dem Schauplatz",
 }
 
 

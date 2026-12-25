@@ -49,6 +49,17 @@ def test_a_part_asks_only_for_its_areas() -> None:
     assert "local_ref" not in json.dumps(response.schema)
 
 
+def test_the_scene_is_asked_where_new_places_are_created() -> None:
+    entities = build_request(call(ExtractionPart.ENTITIES)).response_format.schema
+    relations = build_request(call(ExtractionPart.RELATIONS)).response_format.schema
+
+    # The new places come first, so the scene can name their local reference.
+    assert list(entities["properties"]) == [
+        "new_entities", "entity_updates", "deactivated_entities", "scene",
+    ]
+    assert set(relations["properties"]) == {"added_links", "removed_links"}
+
+
 def test_all_parts_keep_the_full_schema_and_name() -> None:
     response = build_request(call(*ExtractionPart)).response_format
 

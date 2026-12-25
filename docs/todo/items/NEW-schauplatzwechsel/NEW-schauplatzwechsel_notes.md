@@ -2,16 +2,16 @@
 
 ## State
 
-- Goal/Status: Geplant, noch nicht freigegeben. (2026-12-25)
-- Next step: Owner gibt Plan und Regeltext frei, dann Umsetzung. (2026-12-25)
+- Goal/Status: Freigegeben, Umsetzung läuft. (2026-12-25)
+- Next step: Umsetzung in dieser Session, danach Testspiel. (2026-12-25)
 - Open:
-  - Regeltext für `story-turn` Regel 4, siehe Spec (Vorschlag, 2026-12-25)
   - Figur ohne jede Ortsangabe beim Wechsel: im nächsten Testspiel beobachten (2026-12-25)
 - Decided:
+  - Plan und Regeltext freigegeben, Umsetzung in dieser Session (Owner, 2026-12-25)
   - Task unter `STORY-024` anlegen und planen (Owner, 2026-12-25)
 - References: Spec NEW-schauplatzwechsel_spec.md; STORY-024, TASK-104 (Vorschläge V2a bis V2c), TASK-055, TASK-102
 
-State confirmed after entry 2026-12-25 — Anlage aus dem ersten Testspiel (922e7fb54553)
+State confirmed after entry 2026-12-25 — Freigabe (7a42e04036c4)
 
 ## 2026-12-25 — Anlage aus dem ersten Testspiel
 
@@ -36,6 +36,20 @@ State confirmed after entry 2026-12-25 — Anlage aus dem ersten Testspiel (922e
 
 - Der Owner hat Anlegen und Planen beauftragt (2026-12-25).
 - V2b wird nur geprüft, wenn V2a im nächsten Testspiel nicht reicht (Empfehlung, Freigabe offen).
+
+### Open
+
+- Siehe Kopf.
+
+## 2026-12-25 — Freigabe
+
+### Discussed
+
+- Plan für alle vier Tasks mit den genauen Regelsätzen vorgelegt. Empfehlung: hier nacheinander, weil mehrere Abschnitte dieselben Dateien ändern.
+
+### Decided
+
+- Der Owner gibt Plan und Regelsätze frei: „Plan hier umsetzen“ (2026-12-25).
 
 ### Open
 

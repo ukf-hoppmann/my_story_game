@@ -1,6 +1,6 @@
 # NEW-schauplatzwechsel — Spezifikation: Schauplatzwechsel
 
-Entwurf, noch nicht freigegeben.
+Freigegeben durch den Owner am 2026-12-25.
 
 ## Regeltext
 

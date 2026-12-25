@@ -356,21 +356,24 @@ class ProposalItemDropped:
 
 
 class CleanCause(StrEnum):
-    """Why something was taken out of an item that was not dropped."""
+    """Why an item that was not dropped was still changed."""
 
     MOMENTARY_CONDITION = "momentary_condition"
     UNKNOWN_CONDITION = "unknown_condition"
     """An ended condition the entity does not have."""
     HANDLE_IN_TEXT = "handle_in_text"
     """A handle of the call in a text, replaced by the name of its entity."""
+    FOLLOWED_SCENE = "followed_scene"
+    """A removed place without a new one, completed by the main scene location."""
 
 
 @dataclass(frozen=True, slots=True)
 class ProposalItemCleaned:
-    """Something was taken out of a proposal item, the item itself went on.
+    """Something in a proposal item was changed, the item itself went on.
 
     ``area`` and ``index`` name the item, ``count`` how many parts ``cause``
-    removed. ``content_id`` points to their text in the content file.
+    removed, replaced or (``followed_scene``) added. ``content_id`` points to
+    their text in the content file.
     """
 
     area: str

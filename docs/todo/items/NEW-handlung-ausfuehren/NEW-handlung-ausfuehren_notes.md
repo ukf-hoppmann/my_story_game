@@ -2,15 +2,16 @@
 
 ## State
 
-- Goal/Status: Geplant, noch nicht freigegeben. (2026-12-25)
-- Next step: Owner gibt den Plan frei, dann Umsetzung. (2026-12-25)
+- Goal/Status: Freigegeben, Umsetzung läuft. (2026-12-25)
+- Next step: Umsetzung in dieser Session, danach Testspiel. (2026-12-25)
 - Open:
-  - Freigabe des Prompt-Absatzes (2026-12-25)
+  - Nichts
 - Decided:
+  - Plan und Regeltext freigegeben, Umsetzung in dieser Session (Owner, 2026-12-25)
   - Task unter `STORY-024` anlegen und planen (Owner, 2026-12-25)
 - References: Spec NEW-handlung-ausfuehren_spec.md; STORY-024, TASK-104 (Vorschlag V1), STORY-018
 
-State confirmed after entry 2026-12-25 — Anlage aus dem ersten Testspiel (5633566619b5)
+State confirmed after entry 2026-12-25 — Freigabe (b1f61a3b58cf)
 
 ## 2026-12-25 — Anlage aus dem ersten Testspiel
 
@@ -32,6 +33,20 @@ State confirmed after entry 2026-12-25 — Anlage aus dem ersten Testspiel (5633
 ### Decided
 
 - Der Owner hat Anlegen und Planen beauftragt (2026-12-25).
+
+### Open
+
+- Siehe Kopf.
+
+## 2026-12-25 — Freigabe
+
+### Discussed
+
+- Plan für alle vier Tasks mit den genauen Regelsätzen vorgelegt. Empfehlung: hier nacheinander, weil mehrere Abschnitte dieselben Dateien ändern.
+
+### Decided
+
+- Der Owner gibt Plan und Regelsätze frei: „Plan hier umsetzen“ (2026-12-25).
 
 ### Open
 

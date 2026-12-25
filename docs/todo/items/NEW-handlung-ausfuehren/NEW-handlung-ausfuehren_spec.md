@@ -1,6 +1,6 @@
 # NEW-handlung-ausfuehren — Spezifikation: genannte Handlung ausführen
 
-Entwurf, noch nicht freigegeben.
+Freigegeben durch den Owner am 2026-12-25.
 
 ## Verhalten
 

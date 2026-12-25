@@ -904,7 +904,8 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
     mindestens mit Handle, Name, Art und Aliasen (`NEW-ausschnitt-register`).
     2. Ein Zug legt keine Figur und keinen Ort mit dem Namen oder Alias eines
     vorhandenen Eintrags an; für Gegenstände gilt die Besitz-Ausnahme aus
-    `story-turn` Regel 4 (`NEW-namenssperre`).
+    `story-turn` Regel 4 (`NEW-namenssperre`). Zu jedem neuen Eintrag gibt das
+    Modell an, ob es ihn schon gibt (`NEW-same-as`).
     3. Ein einzelner Zug überschreibt die Grundbeschreibung eines Eintrags
     nicht mehr (`NEW-beschreibung-schuetzen`).
     4. Offensichtlich Unnötiges und Widersprüchliches verwirft die Freigabe
@@ -998,24 +999,26 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
 - `NEW-same-as` **Extraktion fragt je neuer Entität, ob es sie schon gibt**
   - Type: Task.
   - Parent: `NEW-stabile-welt`.
-  - Required for parent: No.
+  - Required for parent: Yes.
   - Status: Open.
   - Created: 2026-12-24.
-  - Priority: Normal.
-  - Dependencies: `NEW-testspiel-auswerten`.
-  - Goal: Bei jeder neuen Entität muss das Modell zuerst angeben, ob sie einem
+  - Priority: Important.
+  - Dependencies: `NEW-namenssperre`, `NEW-ausschnitt-register`.
+  - Goal: Bei jeder neuen Entität gibt das Modell zuerst an, ob sie einem
     Eintrag des Registers entspricht. So werden auch Dubletten mit
-    abweichendem Namen erkannt. Nur umsetzen, wenn das Testspiel noch
-    Dubletten zeigt.
-  - Completion criteria: 1. Entschieden ist anhand des Testspiels, ob das Feld
-    gebraucht wird.
-    2. Bei Umsetzung: Das Antwortschema verlangt je neuer Entität vor dem
-    Namen ein Handle oder „keins“; bei einem Handle wird wie bei der
-    Namenssperre umgeleitet.
-    3. Ein weiteres Testspiel zeigt weniger Dubletten, und die Zahl falscher
-    Umleitungen ist festgehalten.
-  - Summary: Falls die Namensliste allein nicht reicht: Das Modell muss bei
-    jedem neuen Eintrag sagen, ob es ihn schon gibt.
+    abweichendem Namen erkannt.
+  - Completion criteria: 1. Das Antwortschema verlangt je neuer Entität vor
+    dem Namen ein Handle oder „keins“; der Prompt erklärt das Feld.
+    2. Bei einem gültigen Handle gleicher Art wird wie bei der Namenssperre
+    umgeleitet; bei einem unbekannten oder unpassenden Handle bleibt die
+    Entität neu.
+    3. Umleitungen über den Namen und über dieses Feld stehen mit
+    unterscheidbarem Grund und ohne Modelltext im Log.
+    4. Die nötige Ergänzung von `story-turn` Regel 4 ist vor der Umsetzung vom
+    Owner freigegeben.
+    5. Tests decken Treffer, „keins“, unbekanntes Handle und falsche Art ab.
+  - Summary: Das Modell sagt bei jedem neuen Eintrag, ob es ihn schon gibt.
+    So wird auch dieselbe Lampe unter anderem Namen erkannt.
 
 - `NEW-beschreibung-schuetzen` **Grundbeschreibung vor Momentaufnahmen schützen**
   - Type: Task.
@@ -1098,7 +1101,7 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
   - Status: Open.
   - Created: 2026-12-25.
   - Priority: Important.
-  - Dependencies: `NEW-ausschnitt-register`, `NEW-namenssperre`, `NEW-beschreibung-schuetzen`, `NEW-pruefregeln-freigabe`.
+  - Dependencies: `NEW-ausschnitt-register`, `NEW-namenssperre`, `NEW-same-as`, `NEW-beschreibung-schuetzen`, `NEW-pruefregeln-freigabe`.
   - Goal: Ein neues Spiel zeigt, ob die Welt jetzt stabil bleibt, und
     entscheidet, was noch fehlt.
   - Completion criteria: 1. Der Owner hat mindestens 10 Züge mit leerer
@@ -1106,8 +1109,8 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
     2. Ausgewertet sind doppelte Einträge, unnötige Einträge, überschriebene
     Beschreibungen, falsche Umleitungen und Dauer je Zug, im Vergleich zum
     Spiel vom 2026-12-24.
-    3. Entschieden ist, ob `NEW-same-as` und `NEW-dubletten-kennzahlen`
-    gebraucht werden.
+    3. Entschieden ist, ob `NEW-dubletten-kennzahlen` gebraucht wird und ob
+    `NEW-same-as` so bleibt.
     4. Das Ergebnis steht ohne Story-Text in den Notizen der Story.
   - Summary: Du spielst etwa 10 Züge, danach sehen wir uns gemeinsam an, was
     noch doppelt oder unnötig ist.

@@ -81,7 +81,7 @@ Anlass: In einem Spiel mit 10 Zügen entstanden 17 Einträge statt etwa 7
 - Geteilte Extraktion (`TASK-055`): alle Teile bekommen das Register und
   dieselben Handles.
 
-### Rückfrage (`NEW-same-as`, nur bei Bedarf)
+### Rückfrage (`NEW-same-as`)
 
 - Pflichtfeld `same_as` je neuer Entität vor dem Namen; Handle oder „keins“.
 - Umleitung über denselben Weg wie die Namenssperre.
@@ -105,10 +105,10 @@ Anlass: In einem Spiel mit 10 Zügen entstanden 17 Einträge statt etwa 7
 ## Reihenfolge
 
 0. Stand von `TASK-055` als Basis.
-1. Wiedererkennen: `NEW-ausschnitt-register`, `NEW-namenssperre`.
+1. Wiedererkennen: `NEW-ausschnitt-register`, `NEW-namenssperre`, `NEW-same-as`.
 2. Nichts Unnötiges: `NEW-beschreibung-schuetzen`, `NEW-pruefregeln-freigabe`.
-3. `NEW-testspiel-auswerten`; danach Entscheidung über `NEW-same-as`, falls es
-   nicht vorgezogen wird, und über `NEW-dubletten-kennzahlen`.
+3. `NEW-testspiel-auswerten`; danach Entscheidung über
+   `NEW-dubletten-kennzahlen`.
 4. `NEW-steckbrief-felder`, `NEW-steckbrief-spielstart`.
 5. `NEW-figuren-entwicklung`.
 

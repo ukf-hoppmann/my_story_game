@@ -3,10 +3,8 @@
 ## State
 
 - Goal/Status: Reihenfolge bestätigt, alle Schritte liegen als Tasks in dieser Story; nichts umgesetzt. (2026-12-25)
-- Next step: Schritt 1 planen: `NEW-ausschnitt-register` und `NEW-namenssperre`, vorher den Stand von `TASK-055` übernehmen. (2026-12-25)
+- Next step: Schritt 1 planen: `NEW-ausschnitt-register`, `NEW-namenssperre` und `NEW-same-as`; Basis ist `main` mit dem Stand von `TASK-055`. (2026-12-25)
 - Open:
-  - `same_as` schon in Schritt 1 statt erst nach dem Testspiel? Vorschlag: ja (2026-12-25)
-  - Wie der Stand von `TASK-055` zur Basis wird: erst nach `main` mergen oder in den Arbeitsbranch übernehmen (2026-12-24)
   - Namenssperre: Gelten auch allgemeine Namen („Wache“) als dieselbe Figur? Vorschlag: ja (2026-12-25)
   - Namenssperre: Zwei gleichnamige neue Entitäten im selben Vorschlag, auch bei Spielbeginn, zu einer machen? Vorschlag: ja, braucht Ergänzung der Regel (2026-12-24)
   - Namenssperre: Figur und Kreatur beim Vergleich als gleiche Art behandeln? Vorschlag: ja, braucht Ergänzung der Regel (2026-12-25)
@@ -18,10 +16,11 @@
   - Stabilität geht vor Steckbrief und Charakterentwicklung (Owner, 2026-12-24)
   - Namensregel freigegeben und in `story-turn` Regel 4 und `llm-integration` §6 eingetragen (Owner, 2026-12-24)
   - Kein Zusammenführen vorhandener Dubletten: Das Spiel ist im Aufbau, die Datenbank kann geleert werden (Owner, 2026-12-24)
-  - `same_as` nur, wenn nach Schritt 1 noch Dubletten auftreten (2026-12-24); neuer Vorschlag siehe Open
+  - `same_as` gehört zu Schritt 1 (Owner, 2026-12-25)
+  - Der Stand von `TASK-055` kommt nach `main` und ist die Basis (Owner, 2026-12-25)
 - References: Spec NEW-stabile-welt_spec.md; TASK-083 (Befunde und Vorschläge M1 bis M4), STORY-020, STORY-022, TASK-055, TASK-079
 
-State confirmed after entry 2026-12-25 — Alles in einer Story, und was `same_as` bringt (a34be95218ef)
+State confirmed after entry 2026-12-25 — `same_as` in Schritt 1, Basis ist `main` (0fcd6ba15939)
 
 ## 2026-12-24 — Anlage aus TASK-083
 
@@ -149,3 +148,18 @@ State confirmed after entry 2026-12-25 — Alles in einer Story, und was `same_a
 ### Open
 
 - Ob `NEW-same-as` in Schritt 1 vorgezogen wird; bis dahin bleibt der Task nach dem Testspiel eingeordnet.
+
+## 2026-12-25 — `same_as` in Schritt 1, Basis ist `main`
+
+### Discussed
+
+- `NEW-same-as` ist jetzt erforderlich und nicht mehr an das Testspiel gebunden. Das Testspiel zeigt danach getrennt, wie oft über den Namen und wie oft über das Feld umgeleitet wurde.
+
+### Decided
+
+- `same_as` wird mit eingeplant (Owner, 2026-12-25). Open from 2026-12-25 (`same_as` vorziehen) resolved.
+- `claude/busy-archimedes-cizwge` (`TASK-055`) wird nach `main` gemergt (Owner, 2026-12-25). Open from 2026-12-24 (Basis) resolved.
+
+### Open
+
+- Siehe Kopf.

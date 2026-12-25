@@ -788,7 +788,6 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
   - Summary: Vergleichs-Tool für Extraktionsvarianten auf gleicher Eingabe,
     damit die Entscheidung für eine schnellere Extraktion auf Zahlen beruht.
 
-
 - `STORY-022` **Vergessen und Verlieren: Wissen, Fakten und Gegenstände**
   - Uid: 8f87e3c1-55ae-431f-90f1-b5510d7035dc.
   - Type: Story.
@@ -844,28 +843,6 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
     fehlen; das Ergebnis ist in den Notizen festgehalten.
   - Summary: Die KI soll nur noch wichtige, dauerhafte Fakten speichern,
     nicht jede Handlung und jeden Satz.
-
-- `TASK-095` **Szenen-Fakten beim Szenenwechsel ablaufen lassen**
-  - Uid: 208eb2d8-adef-4018-b77c-c64da799c45e.
-  - Type: Task.
-  - Parent: `STORY-022`.
-  - Required for parent: Yes.
-  - Status: Awaiting confirmation.
-  - Created: 2026-12-21.
-  - Priority: Normal.
-  - Dependencies: `TASK-093`.
-  - Goal: Die Extraktion ordnet jedem neuen Fakt eine Lebensdauer zu
-    (momentan, Szene oder dauerhaft). Momentanes wird nicht gespeichert.
-    Beim Szenenwechsel werden alle Szenen-Fakten nach einer festen Regel ohne
-    Modellaufruf als nicht mehr aktiv markiert.
-  - Completion criteria: 1. Fakten tragen eine Lebensdauer.
-    2. Die Extraktion schlägt sie vor; als momentan eingeordnete Fakten
-    verwirft die Freigabe und protokolliert sie.
-    3. Ein Szenenwechsel markiert Szenen-Fakten als nicht mehr aktiv; die
-    Regel ist als eigene Policy umgesetzt und getestet.
-    4. Techdocs sind aktualisiert.
-  - Summary: Was nur für die aktuelle Szene zählt, verschwindet automatisch,
-    sobald die Szene wechselt.
 
 - `TASK-096` **Wissen einer Figur vergessen**
   - Uid: 9eb3baf9-3a7f-4f4e-9484-b91f440dad02.

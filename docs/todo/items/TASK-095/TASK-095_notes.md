@@ -2,8 +2,8 @@
 
 ## State
 
-- Goal/Status: Umgesetzt, durchgesehen und getestet; wartet auf Bestätigung des Owners. (2026-12-25)
-- Next step: Bestätigung und Merge auf `main` durch den Owner; Wirkung im Testspiel `TASK-104` ansehen. (2026-12-25)
+- Goal/Status: Abgeschlossen, vom Owner bestätigt, in `main`. (2026-12-25)
+- Next step: Wirkung im Testspiel `TASK-104` ansehen. (2026-12-25)
 - Open:
   - Wirkung mit einem echten Modell nicht gemessen; kommt mit `TASK-104`. (2026-12-25)
   - Ein Szenen-Fakt an einer stillgelegten Entität läuft beim Szenenwechsel nicht ab und wäre nach deren Reaktivierung wieder aktiv. (2026-12-25)
@@ -14,7 +14,7 @@
   - `story-turn` Regel 4 ergänzt (Owner, 2026-12-25)
 - References: STORY-022, STORY-024, TASK-083 (M6), TASK-092, TASK-093, TASK-104
 
-State confirmed after entry 2026-12-25 — Durchsicht beider Teile (635cf382e475)
+State confirmed after entry 2026-12-25 — Abgeschlossen (1e21f13ab9fd)
 
 ## 2026-12-24 — Dritte Stufe „momentan“
 
@@ -111,6 +111,20 @@ State confirmed after entry 2026-12-25 — Durchsicht beider Teile (635cf382e475
 ### Decided
 
 - Status auf „Awaiting confirmation“ gesetzt.
+
+### Open
+
+- Siehe Kopf.
+
+## 2026-12-25 — Abgeschlossen
+
+### Discussed
+
+- Ergebnis und offene Punkte dem Owner vorgelegt.
+
+### Decided
+
+- Abgeschlossen und Merge auf `main` (Owner, 2026-12-25).
 
 ### Open
 

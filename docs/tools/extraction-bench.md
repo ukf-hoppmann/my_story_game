@@ -107,6 +107,10 @@ wörtlich) sind aus dem Spiel-Prompt übernommen; ein Test prüft die Kernsätze
 Geändert ist die Vorgehensweise: der neue Absatz „Vorgehen“ und der Satz, die
 Zeilen des Ausschnitts nicht einzeln zu prüfen oder zu begründen.
 
+V1 bis V3 haben das Feld `same_as` im Antwortschema, ihre Prompts erklären es
+aber nicht (nur die Feldbeschreibung im Schema); das kann den Vergleich mit V0
+beeinflussen.
+
 ### Zuschnitt von V2 (ohne Modell)
 
 `excerpt.py` (`trim_excerpt`) wählt aus dem Extraktions-Ausschnitt des Spiels.

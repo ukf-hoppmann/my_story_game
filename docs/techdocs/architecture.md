@@ -115,7 +115,13 @@ keine Aliase. Ein Eintrag mit unbekannter Referenz oder verletzter
 Domänenregel fällt mit allem weg, was an ihm hängt (Beziehungen, Fakten und
 Szene einer verworfenen neuen Entität); ein Ortswechsel gilt als Paar, ebenso das Weitergeben oder Ablegen eines Gegenstands (alter Besitz endet, neuer Besitz oder Ort entsteht),
 Widersprüche im selben Vorschlag verwerfen beide Einträge, alles Übrige wird
-übernommen (TASK-091). Der Spielstart nutzt dieselbe Freigabe als eigenen
+übernommen (TASK-091). Feste Regeln ohne Modell fangen offensichtlich Falsches
+ab (TASK-102): Handles des Aufrufs in Namen, Beschreibungen, Zuständen und
+Aussagen werden vor allem anderen durch den Namen ersetzt oder entfernt; ein
+neuer Fakt, den es schon gibt, ein neuer Gegenstand, der nur ein Körperteil ist
+(deutsche Wortliste), das Stilllegen eines im selben Zug genutzten Gegenstands
+und das Entfernen des Orts einer Figur ohne neues Ziel werden verworfen. Der
+Spielstart nutzt dieselbe Freigabe als eigenen
 Schritt (`ApproveInitialWorld`) nach der Extraktion: Auch dort fallen nur die
 unbrauchbaren Einträge weg, zum Beispiel zwei Besitzer desselben Gegenstands;
 eine Mindestmenge gibt es nicht. Danach gleicht `ReconcileSeedCharacter` die im

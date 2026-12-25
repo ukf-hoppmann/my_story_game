@@ -3,9 +3,10 @@
 This is the shared funnel behind every turn extraction variant and the initial
 extraction at game start: it resolves handles and local references, builds the
 state operations, drops what cannot be resolved or violates a Domain invariant
-(with everything that depends on it) and hands back the rest. Conditions are
-resolved first: only lasting ones are stored. A change of scene also deactivates the scene facts the expiry policy names. Nothing here writes
-state.
+(with everything that depends on it) and hands back the rest. Handles in stored
+text are replaced before any check, fixed rules without a model drop what is
+obviously wrong, and only lasting conditions are stored. A change of scene also
+deactivates the scene facts the expiry policy names. Nothing here writes state.
 """
 
 from __future__ import annotations
@@ -56,8 +57,8 @@ from story_game.application.replace_handles_in_text import (
 from story_game.application.resolve_condition_changes import (
     ResolveConditionChanges,
     ResolveConditionChangesRequest,
-    TrimmedConditions,
     ResolvedConditions,
+    TrimmedConditions,
 )
 from story_game.application.scene_fact_expiry import (
     SceneFactExpiryPolicy,

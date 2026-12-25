@@ -339,6 +339,7 @@ DROP_CAUSES = {
     "dependency": "hängt an einem verworfenen Eintrag",
     "pair": "Teil eines Ortswechsels, dessen andere Hälfte fiel",
     "conflict": "widerspricht einem anderen Eintrag",
+    "duplicate_name": "gibt es unter diesem Namen schon, umgeleitet",
 }
 
 

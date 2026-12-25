@@ -2,7 +2,14 @@ from __future__ import annotations
 
 from story_game.domain import InvariantCode
 
-from tools.content_log_glossary import CAUSE_HELP, RULE_HELP, STATUS_HELP, rule_help
+from tools.content_log_glossary import (
+    CAUSE_HELP,
+    CAUSE_LABELS,
+    RULE_HELP,
+    STATUS_HELP,
+    rule_help,
+)
+from tools.content_log_overview import DROP_CAUSES
 
 
 def test_every_invariant_code_has_a_german_explanation() -> None:
@@ -22,5 +29,10 @@ def test_unknown_code_gets_a_neutral_text() -> None:
 
 
 def test_causes_and_statuses_are_explained() -> None:
-    assert {"invariant", "unknown_reference", "dependency", "pair", "conflict"} <= set(CAUSE_HELP)
+    causes = {
+        "invariant", "unknown_reference", "dependency", "pair", "conflict", "duplicate_name",
+    }
+    assert causes <= set(CAUSE_HELP)
+    assert causes <= set(CAUSE_LABELS)
+    assert causes <= set(DROP_CAUSES)
     assert {"done", "failed", "running", "interrupted"} <= set(STATUS_HELP)

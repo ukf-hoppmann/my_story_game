@@ -276,6 +276,8 @@ class DropCause(StrEnum):
     DEPENDENCY = "dependency"
     PAIR = "pair"
     CONFLICT = "conflict"
+    DUPLICATE_NAME = "duplicate_name"
+    """A new entity that already exists under its name; redirected, not lost."""
 
 
 class ProposalOrigin(StrEnum):

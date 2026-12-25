@@ -242,8 +242,8 @@ verknüpft über `content_id`.
 | `proposal` | `turn` (Zug) oder `initial_world` (Spielstart) |
 | `index` | Position des Eintrags im Bereich (ab 0) |
 | `code` | Code der verletzten Invariante (`InvariantCode`, Liste unten); bei unbekannter Referenz `entity_unknown`, `link_unknown` oder `fact_unknown`; fehlt bei Folgeverwürfen |
-| `cause` | `invariant` (Regel verletzt), `unknown_reference`, `dependency` (hing an einem verworfenen Eintrag, z. B. an einer verworfenen neuen Entität), `pair` (Hälfte eines Ortswechsels, die andere fiel), `conflict` (widerspricht einem anderen Eintrag desselben Vorschlags, beide fallen) |
-| `dependency_area`, `dependency_index` | der Eintrag, an dem dieser hing bzw. mit dem er sich widersprach |
+| `cause` | `invariant` (Regel verletzt), `unknown_reference`, `dependency` (hing an einem verworfenen Eintrag, z. B. an einer verworfenen neuen Entität), `pair` (Hälfte eines Ortswechsels, die andere fiel), `conflict` (widerspricht einem anderen Eintrag desselben Vorschlags, beide fallen), `duplicate_name` (neue Entität, die es unter diesem Namen schon gibt: nicht angelegt, Verweise zeigen auf die vorhandene; `area` = `new_entities`, ohne `code`, zählt wie ein verworfener Eintrag) |
+| `dependency_area`, `dependency_index` | der Eintrag, an dem dieser hing bzw. mit dem er sich widersprach; bei `duplicate_name` die frühere neue Entität desselben Vorschlags, auf die umgeleitet wurde |
 | `ref_shape` | Form einer nicht auflösbaren Referenz (Wert nie) |
 | `entity_kind` | `EntityKind` einer neuen Entität |
 | `link_kind` | Art der Beziehung (`RelationKind`-Wert), nur bei `added_links` |

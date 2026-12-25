@@ -9,8 +9,9 @@ geändert, ohne Neustart. Die TOML-Werte dafür sind nur Vorgabe und Reset-Quell
 
 Nur in der Datenbank, ohne Datei-Gegenstück, liegen zwei Einstellungen. Der
 Schalter **Welt-Tracking** (Tab „Spiel“ in `/settings`, Typ bool, Standard an).
-Ausgeschaltet läuft keine Weltextraktion, gedacht für schwache lokale Modelle;
-die Änderung gilt ab dem nächsten Start oder Zug. Lässt sich der Wert nicht
+Ausgeschaltet läuft in den Zügen keine Weltextraktion, gedacht für schwache
+lokale Modelle; beim Spielstart läuft sie immer. Die Änderung gilt ab dem
+nächsten Zug. Lässt sich der Wert nicht
 lesen, bleibt Tracking an.
 
 **Automatische Szenenbilder** (Tab „Bilder“ in `/settings`): Schalter (Typ bool,

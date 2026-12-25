@@ -30,7 +30,7 @@ from story_game.application.llm import (
     LLMGenerationCall,
     WorldInitializationCandidate,
 )
-from story_game.domain import GameConfiguration, StoryState, WorldState
+from story_game.domain import GameConfiguration, StoryState
 
 
 @dataclass(frozen=True, slots=True)
@@ -40,14 +40,6 @@ class ExtractInitialWorldStateRequest:
     configuration: GameConfiguration
     story_state: StoryState
     controllable_characters: tuple[ControllableCharacterSeed, ...] = ()
-
-
-@dataclass(frozen=True, slots=True)
-class WorldExtractionResult:
-    """The proposal world plus a non-canonical title suggestion."""
-
-    world_state: WorldState
-    suggested_title: str
 
 
 @dataclass(frozen=True, slots=True)

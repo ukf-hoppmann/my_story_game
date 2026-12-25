@@ -14,8 +14,8 @@ function formatDateTime(iso: string): string {
 
 /**
  * Global game switches. World tracking can be turned off for weak local
- * models: then no world extraction runs, at story start or on any turn,
- * and the change applies from the next turn, also in running games.
+ * models: then no world extraction runs on turns (a story start always
+ * extracts), and the change applies from the next turn, also in running games.
  */
 export function GameSettings() {
   const { t } = useTranslation();

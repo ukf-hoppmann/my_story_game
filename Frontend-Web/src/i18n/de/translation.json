@@ -531,7 +531,7 @@
     "gameHeading": "Spiel",
     "worldTracking": {
       "label": "Welt-Tracking",
-      "hint": "Erfasst nach jedem Zug Figuren, Orte und Beziehungen im WorldState. Ausgeschaltet läuft keine Weltextraktion mehr – gedacht für schwache lokale Modelle. Die Änderung gilt ab dem nächsten Zug, auch in laufenden Spielen.",
+      "hint": "Erfasst nach jedem Zug Figuren, Orte und Beziehungen im WorldState. Ausgeschaltet bleibt die Welt auf dem letzten Stand – gedacht für schwache lokale Modelle. Beim Start einer neuen Geschichte wird die Welt immer erfasst. Die Änderung gilt ab dem nächsten Zug, auch in laufenden Spielen.",
       "changed": "Zuletzt geändert am {{at}} von {{by}}",
       "loading": "Lade die Spiel-Einstellungen …",
       "loadError": "Die Spiel-Einstellungen konnten nicht geladen werden."

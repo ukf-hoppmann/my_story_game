@@ -54,22 +54,6 @@ def index_of_narrator(
     return None
 
 
-def validate_seed_only_world(
-    configuration: GameConfiguration,
-    controllable_characters: tuple[ControllableCharacterSeed, ...],
-    stage: StoryInitializationStage,
-) -> StoryInitializationError | None:
-    """Without Extraction (§6c) nobody but the seed could become the player."""
-    if player_character_is_open(configuration, controllable_characters):
-        return StoryInitializationError(
-            StoryInitializationErrorKind.MISSING_PLAYER_CHARACTER,
-            stage,
-            "Das Welt-Tracking ist deaktiviert. Gib deiner Figur deshalb "
-            "im Schritt „Figur“ einen Namen.",
-        )
-    return None
-
-
 def validate_initialization_choices(
     configuration: GameConfiguration,
     controllable_characters: tuple[ControllableCharacterSeed, ...],

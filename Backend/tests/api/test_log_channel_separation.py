@@ -36,7 +36,6 @@ from story_game.application.llm import (
 from story_game.application.propose_game_run import ProposeGameRunRequest
 from story_game.application.run_initiator import RunInitiator
 from story_game.application.approve_initial_world import ApproveInitialWorld
-from story_game.application.seed_world_state import BuildSeedWorldState
 from story_game.application.story_initialization import GenerateInitialStoryState
 from story_game.domain import (
     ActorProfile,
@@ -74,7 +73,6 @@ from tests.application.test_play_story_turn import (
     workflow,
 )
 from tests.application.test_propose_game_run import configuration
-from tests.application.world_tracking_double import FixedWorldTrackingPolicy
 from tests.ids import sid
 
 MARKER_PROSE = "ZEBRAPROSA"
@@ -297,8 +295,6 @@ def _start_game(router: LogRouter) -> None:
         ),
         diagnostics,
         approve_world=ApproveInitialWorld(diagnostics=diagnostics),
-        seed_world=BuildSeedWorldState(),
-        world_tracking=FixedWorldTrackingPolicy(True),
     )
     propose = ProposeGameRun(
         initializer, InMemoryProposalStore(), diagnostics=diagnostics

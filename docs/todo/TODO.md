@@ -888,7 +888,8 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
   - Summary: Figuren können Dinge vergessen; setzt voraus, dass Wissen
     überhaupt erfasst wird.
 
-- `NEW-stabile-welt` **Stabile Welt: alles nur einmal, nichts Unnötiges, Figuren mit festem Kern**
+- `STORY-024` **Stabile Welt: alles nur einmal, nichts Unnötiges, Figuren mit festem Kern**
+  - Uid: 71d372b7-dd46-4970-af32-30e68d42cf04.
   - Type: Story.
   - Parent: `EPIC-002`.
   - Required for parent: No.
@@ -901,32 +902,32 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
     gespeichert, und Figuren haben einen festen Kern, der sich nur langsam
     durch ihre Taten verändert.
   - Completion criteria: 1. Die Extraktion sieht alle aktiven Einträge
-    mindestens mit Handle, Name, Art und Aliasen (`NEW-ausschnitt-register`).
-    2. Ein Zug legt keine Figur und keinen Ort mit dem Namen oder Alias eines
-    vorhandenen Eintrags an; für Gegenstände gilt die Besitz-Ausnahme aus
-    `story-turn` Regel 4 (`NEW-namenssperre`). Zu jedem neuen Eintrag gibt das
-    Modell an, ob es ihn schon gibt (`NEW-same-as`).
+    mindestens mit Handle, Name, Art und Aliasen (`TASK-099`).
+    2. Ein Zug legt keine Figur und keinen Ort mit dem Namen oder Alias
+    eines vorhandenen Eintrags an; für Gegenstände gilt die Besitz-Ausnahme
+    aus `story-turn` Regel 4 (`TASK-098`). Zu jedem neuen Eintrag gibt das
+    Modell an, ob es ihn schon gibt (`TASK-100`).
     3. Ein einzelner Zug überschreibt die Grundbeschreibung eines Eintrags
-    nicht mehr (`NEW-beschreibung-schuetzen`).
+    nicht mehr (`TASK-101`).
     4. Offensichtlich Unnötiges und Widersprüchliches verwirft die Freigabe
-    nach festen Regeln (`NEW-pruefregeln-freigabe`).
-    5. In einem neuen Spiel über mindestens 10 Züge mit dem Extraktionsmodell
-    des Owners entsteht keine doppelte Figur und kein doppelter Ort; doppelte
-    Gegenstände und unnötige Einträge sind gezählt, und der Owner hat das
-    Ergebnis bewertet (`NEW-testspiel-auswerten`).
+    nach festen Regeln (`TASK-102`).
+    5. In einem neuen Spiel über mindestens 10 Züge mit dem
+    Extraktionsmodell des Owners entsteht keine doppelte Figur und kein
+    doppelter Ort; doppelte Gegenstände und unnötige Einträge sind gezählt,
+    und der Owner hat das Ergebnis bewertet (`TASK-104`).
     6. Figuren haben feste Angaben in eigenen Feldern, die beim Spielstart
-    gefüllt werden und die kein Zug ändert (`NEW-steckbrief-felder`,
-    `NEW-steckbrief-spielstart`).
+    gefüllt werden und die kein Zug ändert (`TASK-105`, `TASK-106`).
     7. Charakterzüge einer Figur verändern sich nachvollziehbar aus ihren
-    Taten, nicht durch einen einzelnen Zug (`NEW-figuren-entwicklung`).
+    Taten, nicht durch einen einzelnen Zug (`TASK-107`).
     8. Techdocs und Interface-Docs sind aktualisiert.
   - Summary: Heute taucht dieselbe Lampe sechsmal und jede Hauptfigur doppelt
     auf, und Beschreibungen wechseln jeden Zug. Danach steht alles nur einmal
     in der Welt, und Figuren bleiben sie selbst.
 
-- `NEW-dubletten-kennzahlen` **Vergleichs-Tool: Dubletten, neue Entitäten und neue Fakten je Zug zählen**
+- `TASK-097` **Vergleichs-Tool: Dubletten, neue Entitäten und neue Fakten je Zug zählen**
+  - Uid: fa3b8dd1-b6ce-4b0c-954d-d9cf418a6ed2.
   - Type: Task.
-  - Parent: `NEW-stabile-welt`.
+  - Parent: `STORY-024`.
   - Required for parent: No.
   - Status: Open.
   - Created: 2026-12-24.
@@ -945,9 +946,10 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
   - Summary: Hilft später beim Feinschliff der Prompts, wenn Unterschiede
     klein sind. Für die ersten Schritte reicht ein Testspiel.
 
-- `NEW-namenssperre` **Namenssperre in der Freigabe und Aliase nur ergänzen**
+- `TASK-098` **Namenssperre in der Freigabe und Aliase nur ergänzen**
+  - Uid: 6c30598a-2b18-429d-8497-0988503d4611.
   - Type: Task.
-  - Parent: `NEW-stabile-welt`.
+  - Parent: `STORY-024`.
   - Required for parent: Yes.
   - Status: Open.
   - Created: 2026-12-24.
@@ -971,9 +973,10 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
   - Summary: Gleicher Name heißt gleiche Figur. Ein Zug kann keine zweite
     Figur mit demselben Namen mehr anlegen.
 
-- `NEW-ausschnitt-register` **Weltausschnitt der Extraktion nach der Erzählung bilden, mit Register aller Einträge**
+- `TASK-099` **Weltausschnitt der Extraktion nach der Erzählung bilden, mit Register aller Einträge**
+  - Uid: a43e22f6-3a3a-453a-9081-32dbf12f7cc6.
   - Type: Task.
-  - Parent: `NEW-stabile-welt`.
+  - Parent: `STORY-024`.
   - Required for parent: Yes.
   - Status: Open.
   - Created: 2026-12-24.
@@ -996,14 +999,15 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
   - Summary: Das Modell bekommt immer eine kurze Liste von allem, was es
     schon gibt. Daran scheiterte die Lampe.
 
-- `NEW-same-as` **Extraktion fragt je neuer Entität, ob es sie schon gibt**
+- `TASK-100` **Extraktion fragt je neuer Entität, ob es sie schon gibt**
+  - Uid: 42e95c4c-84ad-438d-8e0e-e3bc052bd29d.
   - Type: Task.
-  - Parent: `NEW-stabile-welt`.
+  - Parent: `STORY-024`.
   - Required for parent: Yes.
   - Status: Open.
   - Created: 2026-12-24.
   - Priority: Important.
-  - Dependencies: `NEW-namenssperre`, `NEW-ausschnitt-register`.
+  - Dependencies: `TASK-098`, `TASK-099`.
   - Goal: Bei jeder neuen Entität gibt das Modell zuerst an, ob sie einem
     Eintrag des Registers entspricht. So werden auch Dubletten mit
     abweichendem Namen erkannt.
@@ -1020,9 +1024,10 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
   - Summary: Das Modell sagt bei jedem neuen Eintrag, ob es ihn schon gibt.
     So wird auch dieselbe Lampe unter anderem Namen erkannt.
 
-- `NEW-beschreibung-schuetzen` **Grundbeschreibung vor Momentaufnahmen schützen**
+- `TASK-101` **Grundbeschreibung vor Momentaufnahmen schützen**
+  - Uid: d96d63fe-bed2-4b46-949d-a232db910432.
   - Type: Task.
-  - Parent: `NEW-stabile-welt`.
+  - Parent: `STORY-024`.
   - Required for parent: Yes.
   - Status: Open.
   - Created: 2026-12-24.
@@ -1044,9 +1049,10 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
   - Summary: Wer eine Figur ist, bleibt stehen, statt jeden Zug durch „dreht
     den Kopf zur Seite“ ersetzt zu werden.
 
-- `NEW-pruefregeln-freigabe` **Unnötiges und Widersprüchliches ohne Modell verwerfen**
+- `TASK-102` **Unnötiges und Widersprüchliches ohne Modell verwerfen**
+  - Uid: 30f2dd95-0003-415b-a0cf-e4004578e0b2.
   - Type: Task.
-  - Parent: `NEW-stabile-welt`.
+  - Parent: `STORY-024`.
   - Required for parent: Yes.
   - Status: Open.
   - Created: 2026-12-24.
@@ -1072,7 +1078,8 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
   - Summary: Einfache feste Regeln fangen ab, was das Modell trotz Prompt
     falsch macht, zum Beispiel eine Hand als Gegenstand.
 
-- `NEW-handle-auswahl` **Erlaubte Handles im Antwortschema vorgeben**
+- `TASK-103` **Erlaubte Handles im Antwortschema vorgeben**
+  - Uid: 48d8b935-0312-443c-84b9-1ca6e3019a3b.
   - Type: Task.
   - Parent: `STORY-022`.
   - Required for parent: No.
@@ -1094,14 +1101,16 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
   - Summary: Das Modell kann nur noch auf Einträge zeigen, die es wirklich
     gibt.
 
-- `NEW-testspiel-auswerten` **Testspiel spielen und auswerten**
+- `TASK-104` **Testspiel spielen und auswerten**
+  - Uid: db68d03e-a26a-4426-9659-a269d7c01fdf.
   - Type: Task.
-  - Parent: `NEW-stabile-welt`.
+  - Parent: `STORY-024`.
   - Required for parent: Yes.
   - Status: Open.
   - Created: 2026-12-25.
   - Priority: Important.
-  - Dependencies: `NEW-ausschnitt-register`, `NEW-namenssperre`, `NEW-same-as`, `NEW-beschreibung-schuetzen`, `NEW-pruefregeln-freigabe`.
+  - Dependencies: `TASK-098`, `TASK-099`, `TASK-100`, `TASK-101`,
+    `TASK-102`.
   - Goal: Ein neues Spiel zeigt, ob die Welt jetzt stabil bleibt, und
     entscheidet, was noch fehlt.
   - Completion criteria: 1. Der Owner hat mindestens 10 Züge mit leerer
@@ -1109,20 +1118,21 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
     2. Ausgewertet sind doppelte Einträge, unnötige Einträge, überschriebene
     Beschreibungen, falsche Umleitungen und Dauer je Zug, im Vergleich zum
     Spiel vom 2026-12-24.
-    3. Entschieden ist, ob `NEW-dubletten-kennzahlen` gebraucht wird und ob
-    `NEW-same-as` so bleibt.
+    3. Entschieden ist, ob `TASK-097` gebraucht wird und ob `TASK-100` so
+    bleibt.
     4. Das Ergebnis steht ohne Story-Text in den Notizen der Story.
   - Summary: Du spielst etwa 10 Züge, danach sehen wir uns gemeinsam an, was
     noch doppelt oder unnötig ist.
 
-- `NEW-steckbrief-felder` **Fester Steckbrief: eigene Felder für Figuren**
+- `TASK-105` **Fester Steckbrief: eigene Felder für Figuren**
+  - Uid: 19f4cceb-1650-4b6f-b52f-efe00ca91e2c.
   - Type: Task.
-  - Parent: `NEW-stabile-welt`.
+  - Parent: `STORY-024`.
   - Required for parent: Yes.
   - Status: Open.
   - Created: 2026-12-25.
   - Priority: Normal.
-  - Dependencies: `NEW-beschreibung-schuetzen`, `NEW-testspiel-auswerten`.
+  - Dependencies: `TASK-101`, `TASK-104`.
   - Goal: Eine Figur trennt feste Angaben (z. B. Alter, Geschlecht, Aussehen,
     Herkunft), langsam veränderliche Charakterzüge und momentane Zustände.
     Charaktereigenschaften werden in Worten beschrieben, nicht in Zahlen.
@@ -1135,14 +1145,15 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
   - Summary: Alter, Geschlecht, Aussehen und Herkunft einer Figur stehen
     fest. Sie halten Erzählung und Bilder gleichmäßig.
 
-- `NEW-steckbrief-spielstart` **Steckbrief beim Spielstart und für neue Figuren füllen**
+- `TASK-106` **Steckbrief beim Spielstart und für neue Figuren füllen**
+  - Uid: ab4e3247-9927-4e29-96c3-f7150afaf667.
   - Type: Task.
-  - Parent: `NEW-stabile-welt`.
+  - Parent: `STORY-024`.
   - Required for parent: Yes.
   - Status: Open.
   - Created: 2026-12-25.
   - Priority: Normal.
-  - Dependencies: `NEW-steckbrief-felder`.
+  - Dependencies: `TASK-105`.
   - Goal: Der Nutzer legt den Steckbrief seiner Figur beim Spielstart fest.
     Für andere Figuren schlägt das Modell ihn vor, und der Nutzer ergänzt und
     bestätigt. Im Zug neu entstandene Figuren bekommen ihn einmalig.
@@ -1157,14 +1168,15 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
   - Summary: Du legst deine Figur fest, für die anderen macht das Modell
     einen Vorschlag, den du anpassen kannst.
 
-- `NEW-figuren-entwicklung` **Charakterzüge verändern sich langsam aus Taten**
+- `TASK-107` **Charakterzüge verändern sich langsam aus Taten**
+  - Uid: a68495d4-7264-4bcc-be43-4cd0796f8456.
   - Type: Task.
-  - Parent: `NEW-stabile-welt`.
+  - Parent: `STORY-024`.
   - Required for parent: Yes.
   - Status: Open.
   - Created: 2026-12-25.
   - Priority: Normal.
-  - Dependencies: `NEW-steckbrief-felder`.
+  - Dependencies: `TASK-105`.
   - Goal: Wer nur Schlechtes tut, gilt nicht als toller Mensch: Aus
     gesammelten bedeutenden Taten ändern sich Charakterzüge und Ruf einer
     Figur in größeren Abständen, nicht durch einen einzelnen Zug.

@@ -1,4 +1,4 @@
-# NEW-stabile-welt — Spezifikation
+# STORY-024 — Spezifikation
 
 ## Ziel
 
@@ -32,7 +32,7 @@ Anlass: In einem Spiel mit 10 Zügen entstanden 17 Einträge statt etwa 7
 ## Regeln
 
 - `story-turn` Regel 4 (Umleitung) und `llm-integration` §6 sind ergänzt
-  (2026-12-24) und gelten für die Umsetzung. Bis `NEW-namenssperre` fertig ist,
+  (2026-12-24) und gelten für die Umsetzung. Bis `TASK-098` fertig ist,
   weicht der Code davon ab.
 - `story-turn` Regel 2: Auswahl bleibt ohne Modellaufruf und setzt bei Kürzung
   `truncated`.
@@ -41,7 +41,7 @@ Anlass: In einem Spiel mit 10 Zügen entstanden 17 Einträge statt etwa 7
 
 ## Bausteine
 
-### Kennzahlen (`NEW-dubletten-kennzahlen`, zurückgestellt)
+### Kennzahlen (`TASK-097`, zurückgestellt)
 
 - `tools/extraction_bench/`: `changes.py`, `bench.py`, `report.py`.
 - Sichere Dublette: gleiche Art, Name oder Alias gleich ohne Groß- und
@@ -51,7 +51,7 @@ Anlass: In einem Spiel mit 10 Zügen entstanden 17 Einträge statt etwa 7
   beim Nachspielen je Variante.
 - Ausgabe textfrei: nur Zahlen, Arten und Handles.
 
-### Namenssperre (`NEW-namenssperre`)
+### Namenssperre (`TASK-098`)
 
 - `application/approve_world_changes.py`: vor dem Anlegen prüfen. Die
   `local_ref` zeigt dann auf die vorhandene ID, sodass Beziehungen, Fakten und
@@ -67,7 +67,7 @@ Anlass: In einem Spiel mit 10 Zügen entstanden 17 Einträge statt etwa 7
   Modell immer eine leere Liste und löscht damit alles.
 - Eigener `DropCause` für die Umleitung; Logzeile ohne Modelltext.
 
-### Ausschnitt mit Register (`NEW-ausschnitt-register`)
+### Ausschnitt mit Register (`TASK-099`)
 
 - `application/extract_story_turn_changes.py` und
   `application/story_prompt_sections.py` (`extraction_projection`); die Welt
@@ -81,16 +81,16 @@ Anlass: In einem Spiel mit 10 Zügen entstanden 17 Einträge statt etwa 7
 - Geteilte Extraktion (`TASK-055`): alle Teile bekommen das Register und
   dieselben Handles.
 
-### Rückfrage (`NEW-same-as`)
+### Rückfrage (`TASK-100`)
 
 - Pflichtfeld `same_as` je neuer Entität vor dem Namen; Handle oder „keins“.
 - Umleitung über denselben Weg wie die Namenssperre.
 
 ### Beschreibung und Prüfregeln (Schritt 2)
 
-- `NEW-beschreibung-schuetzen`: `entity_updates` trägt keine Beschreibung mehr;
+- `TASK-101`: `entity_updates` trägt keine Beschreibung mehr;
   Momentanes steht in `conditions`.
-- `NEW-pruefregeln-freigabe`: Regeln in `ApproveWorldChanges`, die Kriterien
+- `TASK-102`: Regeln in `ApproveWorldChanges`, die Kriterien
   stehen am Task. Körperteile über eine Wortliste erkennen; der Figurenname im
   Gegenstand allein reicht nicht.
 - Beide ändern `story-turn` Regel 4 oder das Antwortschema; der Regeltext wird
@@ -105,12 +105,12 @@ Anlass: In einem Spiel mit 10 Zügen entstanden 17 Einträge statt etwa 7
 ## Reihenfolge
 
 0. Stand von `TASK-055` als Basis.
-1. Wiedererkennen: `NEW-ausschnitt-register`, `NEW-namenssperre`, `NEW-same-as`.
-2. Nichts Unnötiges: `NEW-beschreibung-schuetzen`, `NEW-pruefregeln-freigabe`.
-3. `NEW-testspiel-auswerten`; danach Entscheidung über
-   `NEW-dubletten-kennzahlen`.
-4. `NEW-steckbrief-felder`, `NEW-steckbrief-spielstart`.
-5. `NEW-figuren-entwicklung`.
+1. Wiedererkennen: `TASK-099`, `TASK-098`, `TASK-100`.
+2. Nichts Unnötiges: `TASK-101`, `TASK-102`.
+3. `TASK-104`; danach Entscheidung über
+   `TASK-097`.
+4. `TASK-105`, `TASK-106`.
+5. `TASK-107`.
 
 ## Abnahme
 

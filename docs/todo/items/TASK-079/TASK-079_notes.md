@@ -14,12 +14,12 @@
 - Decided:
   - Alle Charaktereigenschaften werden beschrieben, nicht nur Charisma; keine Zahlen und keine Proben (Owner, 2026-12-24)
   - Drei Ebenen für Figuren: fest, langsam veränderlich, momentan (Owner, 2026-12-24)
-  - Steckbrief und Charakterentwicklung sind Tasks in `NEW-stabile-welt`, nach dem Testspiel (Owner, 2026-12-25)
+  - Steckbrief und Charakterentwicklung sind Tasks in `STORY-024`, nach dem Testspiel (Owner, 2026-12-25)
   - Der Eintrag ist nur Sammelstelle, keine Umsetzung. (2026-12-18)
   - Verlieren von Gegenständen und Anwachsen der Welt sind als Wünsche aufgenommen (2026-12-20)
   - Der Owner legt für das Vergessen eine eigene Story an: `STORY-022` übernimmt die Entscheidungen zu Gegenständen und den Vorschlag (b) für Fakten (2026-12-21)
   - Leeres Wissen in der Welt-Ansicht ist Umfang von `TASK-049`, hier nur als Wunsch notiert. (2026-12-18)
-- References: TASK-083, NEW-stabile-welt, NEW-beschreibung-schuetzen, NEW-steckbrief-felder, NEW-steckbrief-spielstart, NEW-figuren-entwicklung, TASK-080, STORY-022, TASK-049, TASK-025, TASK-018, TASK-055, TASK-028, TASK-090, STORY-020
+- References: TASK-083, STORY-024, TASK-101, TASK-105, TASK-106, TASK-107, TASK-080, STORY-022, TASK-049, TASK-025, TASK-018, TASK-055, TASK-028, TASK-090, STORY-020
 
 State confirmed after entry 2026-12-25 — Steckbrief und Entwicklung in Tasks überführt (046f971e8e96)
 
@@ -195,7 +195,7 @@ State confirmed after entry 2026-12-25 — Steckbrief und Entwicklung in Tasks �
 ### Discussed
 
 - Der Owner stellt klar: Nicht nur Charisma, sondern alle Charaktereigenschaften werden beschrieben.
-- Vorarbeit liegt in anderen Items: `NEW-beschreibung-schuetzen` trennt Beschreibung und Momentanes, `NEW-stabile-welt` sorgt für eine Figur je Name. Hier bleibt die Planung der festen und der langsam veränderlichen Ebene.
+- Vorarbeit liegt in anderen Items: `TASK-101` trennt Beschreibung und Momentanes, `STORY-024` sorgt für eine Figur je Name. Hier bleibt die Planung der festen und der langsam veränderlichen Ebene.
 - Die Altersvorgabe für alle Genres betrifft den Story-Prompt und steht jetzt in `TASK-080`. Das Alter als festes Feld bleibt hier.
 
 ### Decided
@@ -211,7 +211,7 @@ State confirmed after entry 2026-12-25 — Steckbrief und Entwicklung in Tasks �
 
 ### Discussed
 
-- Fester Steckbrief: `NEW-steckbrief-felder` und `NEW-steckbrief-spielstart`. Langsame Veränderung: `NEW-figuren-entwicklung`. Alle unter `NEW-stabile-welt`; die Überlegungen vom 2026-12-24 hier sind die Vorarbeit dazu.
+- Fester Steckbrief: `TASK-105` und `TASK-106`. Langsame Veränderung: `TASK-107`. Alle unter `STORY-024`; die Überlegungen vom 2026-12-24 hier sind die Vorarbeit dazu.
 - Bei der Planung mitzunehmen: Zusatzfelder je Genre erst nach dem Kern; Verhältnis zu anderen Figuren gehört in Beziehungen; Alter als Pflichtangabe ist ein Vorschlag, noch keine Entscheidung (siehe auch `TASK-080`).
 
 ### Decided

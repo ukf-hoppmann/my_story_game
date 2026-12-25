@@ -2,18 +2,18 @@
 
 ## State
 
-- Goal/Status: Dubletten und Belangloses sind ausgewertet und in Items überführt (`NEW-stabile-welt`, `STORY-022`); offen bleiben die Fragen zum langen Denken. (2026-12-24)
+- Goal/Status: Dubletten und Belangloses sind ausgewertet und in Items überführt (`STORY-024`, `STORY-022`); offen bleiben die Fragen zum langen Denken. (2026-12-24)
 - Next step: Umsetzung in den neuen Items; danach entscheiden, ob die Fragen zum Denken noch zählen oder dieser Eintrag abgelöst ist. (2026-12-24)
 - Open:
   - Woran hängt das lange Denken: Regeln, Bezüge, Belege oder Schleifen? (2026-12-18)
   - Belege behalten, kürzen oder weglassen? Nur nach Vergleich auf denselben Zügen entscheiden. (2026-12-18)
 - Decided:
   - Stabile Figuren, Orte und Gegenstände ohne Dubletten und ohne Unnötiges gehen vor Steckbrief und Charakterentwicklung. (Owner, 2026-12-24)
-  - Paket 1 wird die Story `NEW-stabile-welt`, Paket 2 geht an `STORY-022`, Paket 3 entfällt. (Owner, 2026-12-24)
+  - Paket 1 wird die Story `STORY-024`, Paket 2 geht an `STORY-022`, Paket 3 entfällt. (Owner, 2026-12-24)
   - Der Denkmodus bleibt an; ohne Denken werden die Texte abgehackt. (2026-12-18)
   - Mehr Kontext in LM Studio ist keine Lösung, sondern eine Krücke. (2026-12-18)
   - Der Eintrag ist nur Sammelstelle, keine Umsetzung. (2026-12-18)
-- References: NEW-stabile-welt, STORY-020, STORY-019, STORY-022, TASK-055, TASK-079, TASK-092, TASK-095, TASK-026, TASK-078, TASK-081
+- References: STORY-024, STORY-020, STORY-019, STORY-022, TASK-055, TASK-079, TASK-092, TASK-095, TASK-026, TASK-078, TASK-081
 
 State confirmed after entry 2026-12-24 — In Items überführt (ced8d38deb31)
 
@@ -214,8 +214,8 @@ Idee: eine Einstellung „Denken“ pro Aufgabe in den Modelleinstellungen, z. B
 
 ### Discussed
 
-- M1 `NEW-ausschnitt-register`, M2 und M4 `NEW-namenssperre`, M3 `NEW-same-as`, Messung `NEW-dubletten-kennzahlen` (alle unter `NEW-stabile-welt`).
-- M5 `NEW-beschreibung-schuetzen`, M6 `TASK-095`, M7 `NEW-pruefregeln-freigabe`, M8 `NEW-handle-auswahl` (alle unter `STORY-022`).
+- M1 `TASK-099`, M2 und M4 `TASK-098`, M3 `TASK-100`, Messung `TASK-097` (alle unter `STORY-024`).
+- M5 `TASK-101`, M6 `TASK-095`, M7 `TASK-102`, M8 `TASK-103` (alle unter `STORY-022`).
 - Korrektur zu M8: Die Auswahlliste hätte sicher nur 4 der 20 verworfenen Einträge verhindert, nicht alle unbekannten Handles. In Beziehungen darf auch ein neuer Name stehen.
 
 ### Decided
@@ -225,4 +225,4 @@ Idee: eine Einstellung „Denken“ pro Aufgabe in den Modelleinstellungen, z. B
 
 ### Open
 
-- Basis `TASK-055` oder `main`: weitergeführt in `NEW-stabile-welt`.
+- Basis `TASK-055` oder `main`: weitergeführt in `STORY-024`.

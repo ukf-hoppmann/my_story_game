@@ -1,9 +1,9 @@
-# NEW-stabile-welt — Stabile Welt: alles nur einmal, nichts Unnötiges, Figuren mit festem Kern
+# STORY-024 — Stabile Welt: alles nur einmal, nichts Unnötiges, Figuren mit festem Kern
 
 ## State
 
 - Goal/Status: Reihenfolge bestätigt, alle Schritte liegen als Tasks in dieser Story; nichts umgesetzt. (2026-12-25)
-- Next step: Schritt 1 planen: `NEW-ausschnitt-register`, `NEW-namenssperre` und `NEW-same-as`; Basis ist `main` mit dem Stand von `TASK-055`. (2026-12-25)
+- Next step: Schritt 1 planen: `TASK-099`, `TASK-098` und `TASK-100`; Basis ist `main` mit dem Stand von `TASK-055`. (2026-12-25)
 - Open:
   - Namenssperre: Gelten auch allgemeine Namen („Wache“) als dieselbe Figur? Vorschlag: ja (2026-12-25)
   - Namenssperre: Zwei gleichnamige neue Entitäten im selben Vorschlag, auch bei Spielbeginn, zu einer machen? Vorschlag: ja, braucht Ergänzung der Regel (2026-12-24)
@@ -18,7 +18,7 @@
   - Kein Zusammenführen vorhandener Dubletten: Das Spiel ist im Aufbau, die Datenbank kann geleert werden (Owner, 2026-12-24)
   - `same_as` gehört zu Schritt 1 (Owner, 2026-12-25)
   - Der Stand von `TASK-055` kommt nach `main` und ist die Basis (Owner, 2026-12-25)
-- References: Spec NEW-stabile-welt_spec.md; TASK-083 (Befunde und Vorschläge M1 bis M4), STORY-020, STORY-022, TASK-055, TASK-079
+- References: Spec STORY-024_spec.md; TASK-083 (Befunde und Vorschläge M1 bis M4), STORY-020, STORY-022, TASK-055, TASK-079
 
 State confirmed after entry 2026-12-25 — `same_as` in Schritt 1, Basis ist `main` (0fcd6ba15939)
 
@@ -27,7 +27,7 @@ State confirmed after entry 2026-12-25 — `same_as` in Schritt 1, Basis ist `ma
 ### Discussed
 
 - Befunde und Ursachen stehen in `TASK-083` (Eintrag „Dubletten und Belangloses“ vom 2026-12-24) und werden hier nicht wiederholt. Kurz: Vorhandenes fehlt im Weltausschnitt der Extraktion, und die Freigabe legt Gleichnamiges ungeprüft an.
-- Zuordnung: M1 = `NEW-ausschnitt-register`, M2 und M4 = `NEW-namenssperre`, M3 = `NEW-same-as`, Messung = `NEW-dubletten-kennzahlen`. Paket 2 (M5 bis M8) liegt bei `STORY-022`.
+- Zuordnung: M1 = `TASK-099`, M2 und M4 = `TASK-098`, M3 = `TASK-100`, Messung = `TASK-097`. Paket 2 (M5 bis M8) liegt bei `STORY-022`.
 - Automatisches Zusammenführen nach Ähnlichkeit ist verworfen: Ein gleiches Hauptwort erkannte zwar alle fünf Lampen-Dubletten, schlägt aber auch bei Verschiedenem an. Es dient nur als Verdachtszahl in der Messung.
 - Die geloggten Antworten des ausgewerteten Laufs enthalten Story-Text. Für Tests werden daraus erfundene Beispiele gleicher Form gebaut; der Text selbst kommt nicht ins Repository.
 
@@ -56,7 +56,7 @@ State confirmed after entry 2026-12-25 — `same_as` in Schritt 1, Basis ist `ma
 
 - Gezielte Auszüge je Teilaufruf gibt es seit `TASK-055` schon: Entitäten bekommt Entitäten; Beziehungen bekommt Szene, Entitäten und Beziehungen; Fakten bekommt Entitäten und Fakten.
 - Die Lücke ist die Vollständigkeit. Aktive Entitäten, die im Ausschnitt standen: Zug 5 6 von 9, Zug 6 5 von 10, Zug 7 5 von 11, Zug 8 6 von 13, Zug 9 6 von 14, Zug 10 8 von 16. Die Obergrenze (15 Entitäten) war nicht der Grund; die Auswahl hat sie nicht gefunden, und nichts weist das Modell darauf hin, dass etwas fehlt.
-- Fakten und Beziehungen gingen in allen diesen Zügen vollständig mit. Doppelte Fakten entstanden trotzdem; dagegen hilft keine Liste, sondern die Prüfregel (`NEW-pruefregeln-freigabe`).
+- Fakten und Beziehungen gingen in allen diesen Zügen vollständig mit. Doppelte Fakten entstanden trotzdem; dagegen hilft keine Liste, sondern die Prüfregel (`TASK-102`).
 - Auch die Namenslisten der Varianten V2 und V3 entstehen aus dem gekürzten Ausschnitt. Sie hätten die Lampe ebenfalls nicht enthalten.
 - Größe: Alle Namen mit Handle und Art brauchen 200 bis 370 Zeichen, der heutige Ausschnitt 1.900 bis 3.600. Die ganze Welt mit Beschreibungen wäre bei 16 Einträgen noch machbar, wächst aber mit jedem Zug.
 
@@ -95,8 +95,8 @@ State confirmed after entry 2026-12-25 — `same_as` in Schritt 1, Basis ist `ma
 |---|---|---|
 | Doppelte Figuren mit exakt gleichem Namen | 3 | Namenssperre, sicher. Zwei davon standen im Ausschnitt; die Liste allein hätte sie nicht verhindert |
 | Lampe unter wechselnden Namen, fehlte im Ausschnitt (Züge 5 bis 8) | 4 | Namensliste und Auszüge, wahrscheinlich |
-| Lampe unter anderem Namen, stand im Ausschnitt (Zug 9, verworfener Versuch) | 1 | keines von beiden sicher; notfalls `NEW-same-as` |
-| Körperteil oder Griff einer Figur als Gegenstand | 3 | Prüfregel (`NEW-pruefregeln-freigabe`) |
+| Lampe unter anderem Namen, stand im Ausschnitt (Zug 9, verworfener Versuch) | 1 | keines von beiden sicher; notfalls `TASK-100` |
+| Körperteil oder Griff einer Figur als Gegenstand | 3 | Prüfregel (`TASK-102`) |
 
 - Die Zählung verbessert die Extraktion nicht, sie zeigt nur, ob eine Änderung geholfen hat. Bei 11 von 14 falschen Einträgen genügt dafür ein Testspiel mit Export. Nützlich wird sie beim späteren Feinschliff der Prompts, wenn Unterschiede klein sind und das Modell schwankt. Als erster Schritt war sie falsch eingeordnet.
 - Zusatz in Klammern bei Figuren („Name (Hand)“): Die Sperre vergleicht nur ganze Namen und ließe das durch. Vorschlag: bei Figuren den Klammerzusatz für den Vergleich weglassen. Bei Gegenständen nicht, weil er dort echte Unterschiede tragen kann (zwei Schlüssel).
@@ -105,9 +105,9 @@ State confirmed after entry 2026-12-25 — `same_as` in Schritt 1, Basis ist `ma
 
 **Vorgeschlagene Reihenfolge**
 
-1. `TASK-055` übernehmen, dann `NEW-ausschnitt-register` und `NEW-namenssperre` zusammen.
-2. `NEW-beschreibung-schuetzen` und `NEW-pruefregeln-freigabe`.
-3. Testspiel des Owners mit Export, Auswertung; danach Entscheidung über `NEW-same-as`.
+1. `TASK-055` übernehmen, dann `TASK-099` und `TASK-098` zusammen.
+2. `TASK-101` und `TASK-102`.
+3. Testspiel des Owners mit Export, Auswertung; danach Entscheidung über `TASK-100`.
 4. Steckbrief: feste Angaben als eigene Felder (`TASK-079`).
 5. Langsame Veränderung aus gesammelten Taten (`TASK-079`).
 
@@ -117,7 +117,7 @@ State confirmed after entry 2026-12-25 — `same_as` in Schritt 1, Basis ist `ma
 
 ### Open
 
-- Bei Zustimmung anzupassen: `NEW-dubletten-kennzahlen` nicht mehr erforderlich und nicht mehr Voraussetzung für `NEW-ausschnitt-register`; Kriterium 1 der Story und Kriterium 5 des Registers auf Testspiel und Auswertung umstellen.
+- Bei Zustimmung anzupassen: `TASK-097` nicht mehr erforderlich und nicht mehr Voraussetzung für `TASK-099`; Kriterium 1 der Story und Kriterium 5 des Registers auf Testspiel und Auswertung umstellen.
 
 ## 2026-12-25 — Alles in einer Story, und was `same_as` bringt
 
@@ -125,8 +125,8 @@ State confirmed after entry 2026-12-25 — `same_as` in Schritt 1, Basis ist `ma
 
 **Aufteilung**
 
-- Der Owner will die ganze Reihenfolge in dieser Story haben. Schritt 1: `NEW-ausschnitt-register`, `NEW-namenssperre`. Schritt 2: `NEW-beschreibung-schuetzen`, `NEW-pruefregeln-freigabe` (bisher unter `STORY-022`). Schritt 3: `NEW-testspiel-auswerten`. Schritt 4: `NEW-steckbrief-felder`, `NEW-steckbrief-spielstart`. Schritt 5: `NEW-figuren-entwicklung`.
-- Nicht erforderlich: `NEW-same-as`, `NEW-dubletten-kennzahlen`. `NEW-handle-auswahl` und `TASK-095` bleiben unter `STORY-022`.
+- Der Owner will die ganze Reihenfolge in dieser Story haben. Schritt 1: `TASK-099`, `TASK-098`. Schritt 2: `TASK-101`, `TASK-102` (bisher unter `STORY-022`). Schritt 3: `TASK-104`. Schritt 4: `TASK-105`, `TASK-106`. Schritt 5: `TASK-107`.
+- Nicht erforderlich: `TASK-100`, `TASK-097`. `TASK-103` und `TASK-095` bleiben unter `STORY-022`.
 
 **Schafft ein kleines Modell den Abgleich?**
 
@@ -147,13 +147,13 @@ State confirmed after entry 2026-12-25 — `same_as` in Schritt 1, Basis ist `ma
 
 ### Open
 
-- Ob `NEW-same-as` in Schritt 1 vorgezogen wird; bis dahin bleibt der Task nach dem Testspiel eingeordnet.
+- Ob `TASK-100` in Schritt 1 vorgezogen wird; bis dahin bleibt der Task nach dem Testspiel eingeordnet.
 
 ## 2026-12-25 — `same_as` in Schritt 1, Basis ist `main`
 
 ### Discussed
 
-- `NEW-same-as` ist jetzt erforderlich und nicht mehr an das Testspiel gebunden. Das Testspiel zeigt danach getrennt, wie oft über den Namen und wie oft über das Feld umgeleitet wurde.
+- `TASK-100` ist jetzt erforderlich und nicht mehr an das Testspiel gebunden. Das Testspiel zeigt danach getrennt, wie oft über den Namen und wie oft über das Feld umgeleitet wurde.
 
 ### Decided
 

@@ -1,9 +1,9 @@
-# TASK-055 — Spezialisierte WorldState-Extraktion (mehrere fokussierte Aufrufe)
+# TASK-055 — Spezialisierte WorldState-Extraktion (mehrere fokussierte Aufrufe) prüfen
 
 ## State
 
 - Goal/Status: Umgesetzt, in `main` und in einem ganzen Spiel mit echtem Modell gelaufen; Vergleich mit der gemeinsamen Extraktion fehlt. (2026-12-25)
-- Next step: Owner entscheidet nach dem Testspiel aus `NEW-stabile-welt`, ob 3 Aufrufe Standard bleiben und ob V0 gegen V4 noch gemessen wird. (2026-12-25)
+- Next step: Owner entscheidet nach dem Testspiel aus `STORY-024`, ob 3 Aufrufe Standard bleiben und ob V0 gegen V4 noch gemessen wird. (2026-12-25)
 - Open:
   - Gewinn und Qualität mit dem Extraktionsmodell sind nicht gemessen; ob 3 der Standard bleibt. (2026-12-21)
   - Die Fehlermeldung an den Spieler nennt den gescheiterten Teil nicht, nur das Log. (2026-12-21)
@@ -12,7 +12,7 @@
   - Anzahl flexibel, Standard 3. (2026-12-21)
   - Regeländerungen `prompt-profile` 4 und `llm-integration` §6 freigegeben. (2026-12-21)
   - Je gescheitertem Teil genau eine Wiederholung. (2026-12-21)
-- References: Spec TASK-055_spec.md; TASK-083, STORY-020, NEW-stabile-welt
+- References: Spec TASK-055_spec.md; TASK-083, STORY-020, STORY-024
 
 State confirmed after entry 2026-12-25 — In `main`, erstes ganzes Spiel (d8d261b1d0cb)
 
@@ -60,11 +60,11 @@ State confirmed after entry 2026-12-25 — In `main`, erstes ganzes Spiel (d8d26
 ### Discussed
 
 - Der Owner hat ein Spiel mit 10 Zügen und `gemma-4-e4b` mit 3 parallelen Aufrufen gespielt. In den geloggten Zügen liefen alle 21 Teilaufrufe ohne Denken durch; der Entitäten-Aufruf bestimmt mit 31 bis 55 s die Dauer (`TASK-083`, 2026-12-24).
-- Die dabei gefundenen Dubletten kommen nicht aus der Aufteilung: Weltausschnitt und Freigabe sind dieselben wie bei der gemeinsamen Extraktion. Behoben werden sie in `NEW-stabile-welt`.
+- Die dabei gefundenen Dubletten kommen nicht aus der Aufteilung: Weltausschnitt und Freigabe sind dieselben wie bei der gemeinsamen Extraktion. Behoben werden sie in `STORY-024`.
 
 ### Decided
 
-- Der Branch ist nach `main` gemergt und Basis für `NEW-stabile-welt` (Owner, 2026-12-25).
+- Der Branch ist nach `main` gemergt und Basis für `STORY-024` (Owner, 2026-12-25).
 
 ### Open
 

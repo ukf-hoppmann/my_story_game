@@ -3,7 +3,7 @@
 ## State
 
 - Goal/Status: `TASK-093` und `TASK-094` abgeschlossen, `TASK-092` in Arbeit (Messung offen). (2026-12-25)
-- Next step: Nach dem Testspiel aus `NEW-stabile-welt` mit `TASK-095` weitermachen. (2026-12-25)
+- Next step: Nach dem Testspiel aus `STORY-024` mit `TASK-095` weitermachen. (2026-12-25)
 - Open:
   - Verhältnis zu `TASK-049`: Kriterium 2 dort (Vergessen-Operation) überschneidet sich mit dieser Story; entweder dorthin verschieben oder dort belassen (2026-12-21)
   - Wie die Extraktion Vergessen und Verlieren zuverlässig vorschlägt (Prompt und Schema) (2026-12-20)
@@ -17,10 +17,10 @@
   - Die Story liegt unter `EPIC-002`, optional für das Epic (Owner, 2026-12-21)
   - Definition: Ein Fakt gilt über die aktuelle Szene hinaus und kann spätere Handlung beeinflussen; Handlungen, Gesprochenes, Stimmungen und momentane Lage sind keine Fakten (Owner, 2026-12-21)
   - Fünf Tasks: Prompt schärfen, Status „nicht mehr aktiv“, Verlust vorschlagen, Lebensdauer Szene, Wissen vergessen (Owner, 2026-12-21)
-  - `NEW-handle-auswahl` gehört zu dieser Story; Beschreibung schützen und Prüfregeln liegen unter `NEW-stabile-welt` (Owner, 2026-12-25)
-- References: TASK-083, NEW-stabile-welt, TASK-079, TASK-049, TASK-018, TASK-080, TASK-090, TASK-025, TASK-028
+  - `TASK-103` gehört zu dieser Story; Beschreibung schützen und Prüfregeln liegen unter `STORY-024` (Owner, 2026-12-25)
+- References: TASK-083, STORY-024, TASK-079, TASK-049, TASK-018, TASK-080, TASK-090, TASK-025, TASK-028
 
-State confirmed after entry 2026-12-25 — Zwei Tasks an NEW-stabile-welt abgegeben (0451fd2ecebe)
+State confirmed after entry 2026-12-25 — Zwei Tasks an STORY-024 abgegeben (0451fd2ecebe)
 
 ## 2026-12-21 — Anlage und Übernahme aus TASK-079 und TASK-049
 
@@ -137,7 +137,7 @@ Vorgeschlagene Reihenfolge: zuerst Gegenstände (Fälle 1 und 2) und die Prompt-
 ### Discussed
 
 - Die Auswertung eines ganzen Spiels (`TASK-083`, 2026-12-24) zeigt: Der geschärfte Prompt allein hält Unnötiges mit dem kleinen Extraktionsmodell nicht ab. 15 von 29 neuen Fakten waren Momentaufnahmen.
-- Zuordnung der Vorschläge: M5 = `NEW-beschreibung-schuetzen`, M6 = `TASK-095` (dort um „momentan“ erweitert, weil die Lebensdauer schon Teil der Aufgabe war), M7 = `NEW-pruefregeln-freigabe`, M8 = `NEW-handle-auswahl`.
+- Zuordnung der Vorschläge: M5 = `TASK-101`, M6 = `TASK-095` (dort um „momentan“ erweitert, weil die Lebensdauer schon Teil der Aufgabe war), M7 = `TASK-102`, M8 = `TASK-103`.
 - Was hineinkommt, war 2026-12-21 noch ausgeklammert und als Wunsch in `TASK-079` notiert. Mit den neuen Tasks gehört es zu dieser Story. Ziel unverändert, Kriterien 8 und 9 ergänzt.
 - Grenze von M8: In Beziehungen und Szene darf auch ein neuer Name stehen. Eine reine Auswahlliste passt dort nicht; sicher verhindert sie nur unbekannte Verweise beim Entfernen und Aktualisieren (im Beispiel 4 von 20 verworfenen Einträgen).
 
@@ -149,11 +149,11 @@ Vorgeschlagene Reihenfolge: zuerst Gegenstände (Fälle 1 und 2) und die Prompt-
 
 - Die Prüfregeln und das Verwerfen von Momentanem ändern `story-turn` Regel 4 („Everything else is approved“). Der Text wird vor der Umsetzung vorgelegt; freigegeben ist bisher nur die Namensregel.
 
-## 2026-12-25 — Zwei Tasks an NEW-stabile-welt abgegeben
+## 2026-12-25 — Zwei Tasks an STORY-024 abgegeben
 
 ### Discussed
 
-- Der Owner will die Reihenfolge für die stabile Welt in einer Story haben. `NEW-beschreibung-schuetzen` und `NEW-pruefregeln-freigabe` ziehen deshalb um, die am 2026-12-24 ergänzten Kriterien 8 und 9 entfallen hier wieder.
+- Der Owner will die Reihenfolge für die stabile Welt in einer Story haben. `TASK-101` und `TASK-102` ziehen deshalb um, die am 2026-12-24 ergänzten Kriterien 8 und 9 entfallen hier wieder.
 
 ### Decided
 

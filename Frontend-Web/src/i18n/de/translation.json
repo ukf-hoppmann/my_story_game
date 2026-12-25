@@ -371,10 +371,10 @@
     "premisePlaceholder": "Worum geht es in deiner Geschichte?",
     "controlModePlayer": "Ich-Charakter",
     "controlModeDirector": "Regie",
-    "playerModeHint": "Als Ich-Charakter brauchst du einen Namen für deine Figur — den Rest (Aussehen, Hintergrund, ...) darf die KI ergänzen.",
+    "playerModeHint": "Lege deine Figur hier fest oder lass die Felder leer: Dann nimmt die KI die Hauptfigur aus deiner Prämisse, und du wählst im Vorschlag, wen du spielst.",
     "directorModeHint": "Kein Name? Kein Problem — die KI schlägt dir passende Figuren aus deiner Prämisse vor, sobald du den Vorschlag erstellst.",
     "characterHeading": "Figur {{number}}",
-    "namePlaceholderRequired": "Name deiner Figur",
+    "playerNameMissing": "Gib deiner Figur einen Namen, damit deine Beschreibung übernommen wird.",
     "namePlaceholderOptional": "Name deiner Figur (optional)",
     "descriptionPlaceholder": "Beschreibe deine Figur in wenigen Sätzen …",
     "addCharacter": "Weitere Figur hinzufügen",
@@ -531,7 +531,7 @@
     "gameHeading": "Spiel",
     "worldTracking": {
       "label": "Welt-Tracking",
-      "hint": "Erfasst nach jedem Zug Figuren, Orte und Beziehungen im WorldState. Ausgeschaltet läuft keine Weltextraktion mehr – gedacht für schwache lokale Modelle. Die Änderung gilt ab dem nächsten Zug, auch in laufenden Spielen.",
+      "hint": "Erfasst nach jedem Zug Figuren, Orte und Beziehungen im WorldState. Ausgeschaltet bleibt die Welt auf dem letzten Stand – gedacht für schwache lokale Modelle. Beim Start einer neuen Geschichte wird die Welt immer erfasst. Die Änderung gilt ab dem nächsten Zug, auch in laufenden Spielen.",
       "changed": "Zuletzt geändert am {{at}} von {{by}}",
       "loading": "Lade die Spiel-Einstellungen …",
       "loadError": "Die Spiel-Einstellungen konnten nicht geladen werden."

@@ -22,7 +22,7 @@ class WorldTrackingSettingWriter(Protocol):
 
 
 class WorldTrackingPolicy(Protocol):
-    """Decides whether world Extraction runs (root architecture rule 4)."""
+    """Decides whether a turn runs world Extraction (root architecture rule 4)."""
 
     def extraction_enabled(self) -> bool: ...
 

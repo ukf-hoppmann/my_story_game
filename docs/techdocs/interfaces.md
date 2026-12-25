@@ -63,8 +63,8 @@ Fehlercodes stehen in [http-api.md](../development/interfaces/http-api.md):
 - Jeder Fakt im Spielzustand (und im Startvorschlag) trägt `lifetime`
   (`permanent`, Standard, oder `scene`) und bei nicht mehr aktiven Einträgen
   `inactive_at` (Zugnummer).
-- Welt-Tracking ist global und standardmäßig an; ausgeschaltet läuft keine
-  Weltextraktion ([Konfiguration](configuration.md)).
+- Welt-Tracking ist global und standardmäßig an; ausgeschaltet läuft in
+  Zügen keine Weltextraktion, beim Spielstart immer ([Konfiguration](configuration.md)).
 
 ## Web-Oberfläche
 

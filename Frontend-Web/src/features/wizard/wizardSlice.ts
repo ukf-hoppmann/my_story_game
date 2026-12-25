@@ -143,12 +143,17 @@ const wizardSlice = createSlice({
       state.runName = state.title.trim() || proposal.suggested_title;
       state.step = "review";
 
+      // A player controls exactly one character, so only one may be preselected.
+      const suggestedPlayerIds =
+        state.controlMode === "player"
+          ? proposal.suggested_player_entity_ids.slice(0, 1)
+          : proposal.suggested_player_entity_ids;
       state.characterDecisions = {};
       state.itemDecisions = {};
       for (const entity of proposal.world.entities) {
         if (entity.kind === "character") {
           state.characterDecisions[entity.id] = {
-            role: proposal.suggested_player_entity_ids.includes(entity.id) ? "player" : "npc",
+            role: suggestedPlayerIds.includes(entity.id) ? "player" : "npc",
             removed: false,
           };
         } else if (entity.kind === "item") {
@@ -159,6 +164,12 @@ const wizardSlice = createSlice({
     characterRoleChanged(state, action: PayloadAction<{ entityId: string; role: "player" | "npc" }>) {
       const decision = state.characterDecisions[action.payload.entityId];
       if (decision) {
+        // Same rule as above: choosing a new player releases the previous one.
+        if (state.controlMode === "player" && action.payload.role === "player") {
+          for (const other of Object.values(state.characterDecisions)) {
+            other.role = "npc";
+          }
+        }
         decision.role = action.payload.role;
       }
     },
@@ -223,6 +234,19 @@ export function buildProposeRequest(state: WizardState): ProposeRunRequest {
       content_profile: state.contentProfile,
     },
   };
+}
+
+/** In player mode the character may stay blank (the user then picks the player
+ *  from the proposal), but a description without a name would be dropped by
+ *  `buildProposeRequest` — the Figur step asks for the name instead. */
+export function isPlayerNameMissing(state: WizardState): boolean {
+  const character = state.characters[0];
+  return (
+    state.controlMode === "player" &&
+    character !== undefined &&
+    character.name.trim().length === 0 &&
+    character.description.trim().length > 0
+  );
 }
 
 /** Whether at least one character in the proposal is marked as the player

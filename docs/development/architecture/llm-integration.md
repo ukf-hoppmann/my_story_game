@@ -96,6 +96,11 @@ contract remains binding together with this scope.
   control MUST result in exactly one confirmed player-character; director
   control MAY result in zero or more confirmed player-characters. First- and
   second-person narration MUST be invalid with director control.
+- With player control the caller MAY omit the player-character seed; more than
+  one seed MUST be rejected before a model call. Without a seed the Application
+  MUST instruct the model to take the main character from the initial prompt and
+  to name it. The proposal MAY suggest a character labelled with a narrator
+  pronoun (§6a-2) as the player; the caller still decides at confirmation (§6b).
 - Player agency MUST affect only player control. Director control MUST describe
   user control over a scene or cast and MUST NOT be implemented as permission
   for the model to pre-empt a player character's decisions.
@@ -228,8 +233,8 @@ contract remains binding together with this scope.
 - A reconciled or created character MUST carry the neutral actor role. It
   becomes the player only through the §6b confirmation. The result MUST satisfy
   all Domain invariants; a violation returns a typed failure.
-- Reconciliation MUST NOT run while world tracking is disabled (§6c): that
-  world is already built solely from the seeds.
+- Reconciliation MUST run regardless of the world-tracking switch, which only
+  affects turns (§6c).
 
 ## 6b. Run-proposal confirmation
 
@@ -256,7 +261,7 @@ contract remains binding together with this scope.
   as the existing DRAFT-at-revision-one contract already requires. The
   proposal MUST be discarded once successfully confirmed.
 
-## 6c. Disabled world tracking (provisional)
+## 6c. Disabled world tracking on turns (provisional)
 
 This exception exists for weak local models and MUST be removed once
 Extraction runs reliably with them. It applies only while world tracking is
@@ -264,22 +269,18 @@ disabled; with world tracking enabled (the default) every other rule of this
 scope remains binding unchanged.
 
 - A single, global setting MAY disable world tracking. Only an admin MAY
-  change it. It MUST be read anew for every Story initialization and every
-  turn, so a change takes effect with the next one, also in running games.
+  change it. It MUST be read anew for every turn, so a change takes effect with
+  the next one, also in running games.
+- The switch MUST NOT affect Story initialization: initial Extraction, its
+  approval, and seed reconciliation (§6a, §6a-2) always run, so every game
+  starts with a world. If initial Extraction fails, there is no proposal.
 - The decision whether Extraction runs MUST be an explicit policy at workflow
   level (root rule 4), not a choice of the composition root.
-- While disabled, Story initialization MUST NOT invoke initial Extraction.
-  Instead the Application MUST build a minimal WorldState solely from the
-  caller-provided controllable-character seeds: one entity per seed with the
-  neutral actor role, and no links, facts, knowledge, rules, goals, or scene
-  locations. No model output enters this WorldState. In this case it satisfies
-  the "after successful initial Extraction" conditions of §5a and §6a, and
-  §6b confirmation selects and role-assigns among these characters.
 - While disabled, a turn MUST NOT invoke turn Extraction or change approval.
   It commits an empty change set through the regular revision-checked commit
   path (root rule 5). Story summaries continue unchanged.
-- Domain invariants are never relaxed: the minimal WorldState and every
-  committed turn still pass full Domain validation.
+- Domain invariants are never relaxed: every committed turn still passes full
+  Domain validation.
 - Re-enabling world tracking MUST NOT reconstruct missed changes. Extraction
   resumes against the existing, possibly incomplete WorldState.
 
@@ -306,7 +307,7 @@ scope remains binding unchanged.
   cross-result aggregation where used, and the absence of partial canonical
   state writes.
 - Story-initialization tests MUST cover every supported perspective/control
-  combination, required or forbidden player-character seeds, and the absence
+  combination, omitted, single, and excess player-character seeds, and the absence
   of a model call after configuration rejection.
 - Initial-Extraction tests MUST cover empty candidate collections, characters
   in every supported perspective coming back with the neutral actor role,
@@ -326,15 +327,14 @@ scope remains binding unchanged.
   match, narrator-pronoun merge keeping links and facts, new character), the
   narrator merge only in first and second person, no change for director
   control or without a seed, the neutral actor role, and that the workflow runs
-  it after approval and not while world tracking is disabled.
+  it after approval.
 - Run-proposal-confirmation tests MUST cover role assignment per confirmed
   character, cascading removal of dependent links and facts, the "exactly one
   confirmed player-character" invariant for player control, rejection of an
   unknown/expired/not-owned proposal without distinguishing the three, and
   that only a successful confirmation persists a GameRun and discards the
   proposal.
-- Disabled-world-tracking tests MUST cover that neither initial nor turn
-  Extraction is invoked, the seed-only minimal WorldState for player and
-  director control, and that a turn still commits a new revision.
+- Disabled-world-tracking tests MUST cover that turn Extraction is not invoked
+  and that a turn still commits a new revision.
 - Architecture tests MUST enforce inward dependency direction for model ports,
   adapters, provider clients, and composition.

@@ -28,6 +28,7 @@ import {
   controlModeChanged,
   fieldChanged,
   hasPlayableCharacter,
+  isPlayerNameMissing,
   itemRemovalToggled,
   stepChanged,
   proposalReceived,
@@ -158,12 +159,8 @@ export function Wizard() {
 
   const selectedPresetId = matchingPresetId(wizard);
   const canStart = hasPlayableCharacter(wizard);
-  // The backend requires exactly one user-named character in player mode
-  // (it does not invent a player character from the premise alone) —
-  // director mode has no such requirement (0..N controllable characters).
-  const canProceedFromFigur =
-    wizard.premise.trim().length > 0 &&
-    (wizard.controlMode === "director" || wizard.characters[0]?.name.trim().length > 0);
+  const playerNameMissing = isPlayerNameMissing(wizard);
+  const canProceedFromFigur = wizard.premise.trim().length > 0 && !playerNameMissing;
 
   return (
     <div className="wizard-page">
@@ -299,11 +296,7 @@ export function Wizard() {
                       <input
                         id={`wizard-character-name-${index}`}
                         type="text"
-                        placeholder={
-                          wizard.controlMode === "player"
-                            ? t("wizard.namePlaceholderRequired")
-                            : t("wizard.namePlaceholderOptional")
-                        }
+                        placeholder={t("wizard.namePlaceholderOptional")}
                         value={character.name}
                         onChange={(event) =>
                           dispatch(
@@ -351,6 +344,7 @@ export function Wizard() {
                 onSelect={setField("playerAgency")}
               />
 
+              {playerNameMissing && <p className="wizard-error">{t("wizard.playerNameMissing")}</p>}
               <div className="wizard-form-foot">
                 <Button variant="ghost" onClick={() => dispatch(stepChanged("welt"))}>
                   {t("common.back")}

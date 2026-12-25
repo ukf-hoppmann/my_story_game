@@ -14,12 +14,10 @@ from story_game.application.initialization_models import (
 )
 from story_game.application.initial_world_extraction import (
     InitialWorldExtraction,
-    WorldExtractionResult,
 )
 from story_game.application.llm import WorldInitializationCandidate
 from story_game.application.initialize_story import InitializeStory, InitializeStoryRequest
 from story_game.application.story_initialization import GeneratedStoryOpening
-from tests.application.world_tracking_double import FixedWorldTrackingPolicy
 from story_game.domain import (
     EntityKind,
     GameConfiguration,
@@ -71,8 +69,6 @@ def configuration() -> GameConfiguration:
 def initializer(  # type: ignore[no-untyped-def]
     story_generation,
     world_extraction,
-    seed_world=None,
-    tracking=True,
     approve_world=None,
     reconcile_seed=None,
 ):
@@ -80,8 +76,6 @@ def initializer(  # type: ignore[no-untyped-def]
         story_generation,
         world_extraction,
         approve_world=approve_world or RecordingOperation(Success(WorldState())),
-        seed_world=seed_world or RecordingOperation(Success(WorldState())),
-        world_tracking=FixedWorldTrackingPolicy(tracking),
         reconcile_seed=reconcile_seed or PassThroughReconciliation(),
     )
 
@@ -222,36 +216,6 @@ def test_an_approval_failure_is_returned_without_a_partial_result() -> None:
     assert result == Failure(error)
 
 
-def test_without_world_tracking_the_seed_world_replaces_extraction() -> None:
-    story = StoryState(
-        initialization=StoryInitialization(
-            "Maren geht los.",
-            "Maren geht los.",
-            datetime(2026, 8, 10, tzinfo=UTC),
-        )
-    )
-    world = WorldState()
-    world_extraction = RecordingOperation(Success(WorldState()))
-    approve_world = RecordingOperation(Success(WorldState()))
-    seed_world = RecordingOperation(
-        Success(WorldExtractionResult(world, "Neue Geschichte"))
-    )
-    seed = ControllableCharacterSeed("Maren")
-
-    result = initializer(
-        RecordingOperation(Success(GeneratedStoryOpening(story, ("Los",)))),
-        world_extraction,
-        seed_world=seed_world,
-        tracking=False,
-        approve_world=approve_world,
-    ).apply(InitializeStoryRequest(configuration(), "Maren geht los.", (seed,)))
-
-    assert result == Success(InitializedStory(story, world, "Neue Geschichte", ("Los",)))
-    assert world_extraction.requests == []
-    assert approve_world.requests == []
-    assert seed_world.requests[0].controllable_characters == (seed,)
-
-
 def test_reconciles_the_seed_with_the_approved_world_before_returning() -> None:
     story = StoryState(
         initialization=StoryInitialization(
@@ -308,27 +272,3 @@ def test_a_failed_reconciliation_fails_the_initialization() -> None:
     )
 
     assert result == Failure(error)
-
-
-def test_does_not_reconcile_while_world_tracking_is_disabled() -> None:
-    story = StoryState(
-        initialization=StoryInitialization("A", "A", datetime(2026, 8, 10, tzinfo=UTC))
-    )
-    seeded = WorldState()
-    reconcile_seed = RecordingOperation(Success(WorldState()))
-
-    result = initializer(
-        RecordingOperation(Success(GeneratedStoryOpening(story, ()))),
-        RecordingOperation(Success(WorldState())),
-        seed_world=RecordingOperation(
-            Success(WorldExtractionResult(seeded, "Titel"))
-        ),
-        tracking=False,
-        reconcile_seed=reconcile_seed,
-    ).apply(
-        InitializeStoryRequest(configuration(), "A", (ControllableCharacterSeed("Maren"),))
-    )
-
-    assert isinstance(result, Success)
-    assert result.data.world_state is seeded
-    assert reconcile_seed.requests == []

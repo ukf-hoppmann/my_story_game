@@ -104,9 +104,9 @@ einzelne Zustände, alles übrige bleibt; die Beschreibung einer vorhandenen Ent
 ändert kein Zug (TASK-101). Fortsetzungsoptionen eines Zugs gehen nur an den Client und werden nicht
 gespeichert. Ist das globale Welt-Tracking aus (vorläufige
 Ausnahme für schwache lokale Modelle, Scope `llm-integration` §6c), entfallen
-Extraktion und Freigabe: Der Start baut die Welt nur aus den eingegebenen
-Figuren, ein Zug speichert eine leere Änderungsmenge. Eine Policy liest die
-Einstellung bei jedem Start und Zug neu. Die Freigabe (`ApproveWorldChanges`, gemeinsam für Züge und den Spielstart) prüft jeden Eintrag
+in Zügen Extraktion und Freigabe: Ein Zug speichert eine leere Änderungsmenge,
+die Welt bleibt auf ihrem letzten Stand. Eine Policy liest die Einstellung bei
+jedem Zug neu. Der Spielstart erfasst die Welt immer, unabhängig vom Schalter. Die Freigabe (`ApproveWorldChanges`, gemeinsam für Züge und den Spielstart) prüft jeden Eintrag
 des Vorschlags einzeln. Eine neue Entität, die es schon gibt, wird nicht
 angelegt: erkannt an Name oder Alias (gleiche Art), sonst daran, dass das Modell
 selbst das Handle der vorhandenen nennt (`same_as`). Alles, was auf sie zeigt,
@@ -126,7 +126,10 @@ werden verworfen. Nennt ein Zug einen Szenen-Fakt als dauerhaft, entsteht ein
 dauerhafter Fakt; der alte endet mit der Szene. Der Spielstart nutzt dieselbe Freigabe als eigenen
 Schritt (`ApproveInitialWorld`) nach der Extraktion: Auch dort fallen nur die
 unbrauchbaren Einträge weg, zum Beispiel zwei Besitzer desselben Gegenstands;
-eine Mindestmenge gibt es nicht. Danach gleicht `ReconcileSeedCharacter` die im
+eine Mindestmenge gibt es nicht. Im Player Mode darf die eigene Figur im Wizard
+leer bleiben: Dann nimmt das Modell die Hauptfigur aus der Prämisse, und der
+Spieler wählt sie im Vorschlag aus (ein bloßes „Ich“/„Du“ ist vorausgewählt).
+Ist eine Figur angelegt, gleicht danach `ReconcileSeedCharacter` die im
 Wizard angelegte Figur (Player Mode) mit der Welt ab: Gibt es schon eine Figur
 mit diesem Namen oder Alias, bleibt sie und übernimmt die Beschreibung. In
 Ich- und Du-Perspektive wird sonst die vom Modell erzeugte Erzählerfigur

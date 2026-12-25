@@ -32,7 +32,6 @@ from story_game.infrastructure.llm import FilePromptPackageCatalog
 from tests.application import test_initial_world_extraction as support
 from tests.application.diagnostics_double import FakeDiagnosticsLog
 from tests.application.test_propose_game_run import RecordingProposalStore
-from tests.application.world_tracking_double import FixedWorldTrackingPolicy
 from tests.ids import sid
 
 
@@ -49,11 +48,6 @@ class FixedOpening:
                 )
             )
         )
-
-
-class UnusedSeedWorld:
-    def apply(self, request):  # pragma: no cover - tracking is enabled
-        raise AssertionError("Die Seed-Welt darf hier nicht gebaut werden.")
 
 
 def stoffgewebe_candidate() -> WorldInitializationCandidate:
@@ -113,8 +107,6 @@ def test_a_start_with_two_owners_of_one_item_still_yields_a_proposal() -> None:
             diagnostics=diagnostics,
             approve_world_changes=ApproveWorldChanges(new_id, diagnostics),
         ),
-        seed_world=UnusedSeedWorld(),
-        world_tracking=FixedWorldTrackingPolicy(True),
     )
     store = RecordingProposalStore()
 
@@ -177,8 +169,6 @@ def test_first_person_seed_replaces_the_model_narrator_in_the_proposal() -> None
         approve_world=ApproveInitialWorld(
             approve_world_changes=ApproveWorldChanges(new_id)
         ),
-        seed_world=UnusedSeedWorld(),
-        world_tracking=FixedWorldTrackingPolicy(True),
     )
 
     result = ProposeGameRun(initializer, RecordingProposalStore()).apply(

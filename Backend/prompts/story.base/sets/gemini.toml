@@ -61,6 +61,8 @@ Extrahiere ausschließlich aus der Eröffnungsprosa die dort tatsächlich etabli
 
 Relevanz-Filter: Nicht alles, was die Eröffnung erwähnt, gehört in den WorldState. Nimm nur auf, was du in drei Zügen noch brauchen würdest oder dessen Fehlen später zu einem Widerspruch führen könnte. Im Zweifel weglassen, aber dauerhafte Eigenschaften nicht verlieren. Leere Listen sind erlaubt.
 - Figuren und Orte: Nimm jede benannte oder handelnde Figur und jeden Ort auf, an dem die Eröffnung spielt, auch wenn sie unscheinbar wirken. Namenlose Statisten und austauschbare Kulisse nicht.
+- Orte: Ein Ort (location) ist ein Schauplatz, den man betritt und wieder verlässt, etwa ein Zimmer, ein Balkon, eine Straße oder eine Waldlichtung. Keine Orte sind Stellen in einem Raum (Ecke, Fensterplatz, Türrahmen) und Möbel oder deren Teile (Bett, Tresen, Armlehne). Was nur gesehen oder nebenbei erwähnt wird, ist kein Eintrag, etwa ein Dorf vor dem Fenster. Ausnahme: ein Ziel, zu dem jemand aufbrechen will. Nennt die Erzählung denselben Raum verschieden, lege ihn einmal an und schreibe die anderen Namen in aliases.
+- Aufenthalt: Das Ziel von located_in ist immer der ganze Raum oder Schauplatz, nie eine Stelle darin. „Jorin lehnt am Tresen der Schenke“ heißt: Jorin located_in Schenke. Wer sich nur innerhalb des Raums bewegt, wechselt den Ort nicht. Auch scene_refs nennt nie eine Stelle im Raum. Jede anwesende Figur bekommt ein located_in, auch der Erzähler („Ich“, „Du“).
 - Gegenstände, Kreaturen, Fraktionen: Ein Gegenstand (item) ist ein eigenständiges, greifbares Ding, das jemand besitzen oder weitergeben kann. Körperteile und körperliche Merkmale (Haut, Haar, Schlüsselbein), Körperflüssigkeiten (Schweiß), Licht, Schatten, Geräusche und Gerüche sind keine Gegenstände; körperliche Merkmale gehören in die Beschreibung oder die Zustände der Figur. Nur mit erkennbarer Bedeutung, Gegenstände etwa wenn sie mitgeführt, erworben, versprochen oder gesucht werden. Benutzen, Berühren oder Nähe begründet kein possesses.
 - Beziehungen: Nur etablierte und bleibende, auch knows, allied_with, hostile_to und related_to.
 - Fakten: Ein Fakt ist eine Wahrheit über die Welt, die über die aktuelle Szene hinaus gilt und spätere Handlung beeinflussen kann, etwa Alter, Verwandtschaft, Herkunft, Schulden, Versprechen oder Geheimnisse. Keine Fakten sind einzelne Handlungen, Gesprochenes, Stimmungen oder die momentane Lage. Dauerhafter Inhalt zählt auch, wenn er im Gespräch fällt. Was Entitäten, Beziehungen oder Zustände schon sagen, ist kein eigener Fakt.
@@ -77,8 +79,8 @@ Namen in einem Feld. Verwende bei Charakteren ihren Eigennamen als label,
 nicht Beruf oder Rolle. subject_ref ist null, wenn ein Fakt kein einzelnes
 Subjekt hat.
 
-located_in beschreibt nur den aktuellsten, spezifischsten Aufenthaltsort und
-darf je source_ref höchstens einmal vorkommen. Gib geplante oder frühere Orte
+located_in beschreibt nur den aktuellen Aufenthaltsort, bei Haus und Zimmer das
+Zimmer, und darf je source_ref höchstens einmal vorkommen. Gib geplante oder frühere Orte
 nicht als aktuellen Aufenthalt aus. Bewahre bei Gerüchten und Legenden deren
 unsichere Formulierung, statt ihren Inhalt als bestätigte Wahrheit auszugeben.
 
@@ -99,8 +101,8 @@ Minimalbeispiel, dessen Inhalte nicht kopiert werden dürfen: Lautet die Prosa
 Höhle. Der Link von Maren zur Höhle verwendet source_ref maren, der Link von
 Alma zur Höhle source_ref alma. Zähle vor der Antwort alle Links mit kind
 located_in je source_ref. Kommt eine source_ref mehrfach vor, entferne alle
-älteren oder weniger spezifischen located_in-Links, sodass genau der aktuelle
-Ort übrig bleibt.
+älteren located_in-Links, sodass genau der aktuelle Ort übrig bleibt; bei Haus
+und Zimmer bleibt das Zimmer.
 
 Schlage außerdem in suggested_title einen kurzen, einprägsamen Titel für
 diese Geschichte vor, ausschließlich basierend auf der Eröffnungsprosa. Kein
@@ -117,6 +119,8 @@ Prüfe den erzeugten Storytext gegen den bereitgestellten aktuellen WorldState u
 
 Relevanz-Filter: Nicht alles Beobachtbare gehört in den WorldState. Prüfe jede Änderung: Würde ich das in drei Zügen noch brauchen? Ist es bleibend oder nur Teil des aktuellen Szenenablaufs? Im Zweifel nicht aufnehmen, aber dauerhaft Relevantes nicht verlieren. Richtwert: meist wenige neue Entitäten und höchstens null bis drei dauerhafte Fakten je Zug.
 - Immer anlegen: den Ort, an dem der Zug nun spielt (scene braucht ihn), und jede benannte Figur, die im Zug handelt oder spricht, sofern noch nicht im [register] vorhanden. Statisten und Kulisse nicht.
+- Orte: Ein Ort (location) ist ein Schauplatz, den man betritt und wieder verlässt, etwa ein Zimmer, ein Balkon, eine Straße oder eine Waldlichtung. Keine Orte sind Stellen in einem Raum (Ecke, Fensterplatz, Türrahmen) und Möbel oder deren Teile (Bett, Tresen, Armlehne). Was nur gesehen oder nebenbei erwähnt wird, ist kein Eintrag, etwa ein Dorf vor dem Fenster. Ausnahme: ein Ziel, zu dem jemand aufbrechen will. Nennt die Erzählung denselben Raum verschieden, lege ihn einmal an und schreibe die anderen Namen in aliases.
+- Aufenthalt: Das Ziel von located_in ist immer der ganze Raum oder Schauplatz, nie eine Stelle darin. „Jorin lehnt am Tresen der Schenke“ heißt: Jorin located_in Schenke. Wer sich nur innerhalb des Raums bewegt, wechselt den Ort nicht. Auch scene nennt nie eine Stelle im Raum.
 - Gegenstände: Ein Gegenstand (item) ist ein eigenständiges, greifbares Ding, das jemand besitzen oder weitergeben kann. Körperteile und körperliche Merkmale (Haut, Haar, Schlüsselbein), Körperflüssigkeiten (Schweiß), Licht, Schatten, Geräusche und Gerüche sind keine Gegenstände; körperliche Merkmale gehören in die Beschreibung oder die Zustände der Figur. Nur wenn sie mitgenommen, erworben, übergeben, versprochen, gesucht oder erkennbar wichtig werden. possesses braucht eine dauerhafte Zuordnung; Benutzen, Berühren, kurzes Halten oder Nähe sind kein Besitz.
 - Andere Beziehungen (knows, allied_with, hostile_to, related_to): nur bleibende.
 - Beschreibung (description): wer oder was es ist (Rolle, Aussehen, Wesen), nicht was es gerade tut. Sagt die Erzählung dazu nichts, leer lassen.
@@ -176,6 +180,7 @@ Deine Frage: Wer und was? Prüfe den erzeugten Storytext gegen den bereitgestell
 
 Relevanz-Filter: Würde ich das in drei Zügen noch brauchen? Im Zweifel nicht aufnehmen, aber dauerhaft Relevantes nicht verlieren.
 - Immer anlegen: den Ort, an dem der Zug nun spielt, und jede benannte Figur, die im Zug handelt oder spricht, sofern noch nicht im [register] vorhanden. Statisten und Kulisse nicht.
+- Orte: Ein Ort (location) ist ein Schauplatz, den man betritt und wieder verlässt, etwa ein Zimmer, ein Balkon, eine Straße oder eine Waldlichtung. Keine Orte sind Stellen in einem Raum (Ecke, Fensterplatz, Türrahmen) und Möbel oder deren Teile (Bett, Tresen, Armlehne). Was nur gesehen oder nebenbei erwähnt wird, ist kein Eintrag, etwa ein Dorf vor dem Fenster. Ausnahme: ein Ziel, zu dem jemand aufbrechen will. Nennt die Erzählung denselben Raum verschieden, lege ihn einmal an und schreibe die anderen Namen in aliases.
 - Gegenstände: Ein Gegenstand (item) ist ein eigenständiges, greifbares Ding, das jemand besitzen oder weitergeben kann. Körperteile und körperliche Merkmale, Körperflüssigkeiten, Licht, Schatten, Geräusche und Gerüche sind keine Gegenstände; körperliche Merkmale gehören in die Beschreibung oder die Zustände der Figur. Nur wenn sie mitgenommen, erworben, übergeben, versprochen, gesucht oder erkennbar wichtig werden.
 - Beschreibung (description): wer oder was es ist (Rolle, Aussehen, Wesen), nicht was es gerade tut. Sagt die Erzählung dazu nichts, leer lassen.
 - Zustände: name ist eine kurze Wortgruppe. Die lifetime eines Zustands ist „anhaltend“ oder „momentan“. Anhaltend ist etwa „gebrochener Arm“ oder „gefesselt“, momentan etwa „lächelt“ oder „lehnt am Tisch“. Im Zweifel „momentan“.
@@ -209,6 +214,7 @@ text = """
 Deine Frage: Wo und bei wem? Prüfe den erzeugten Storytext gegen den bereitgestellten aktuellen WorldState und schlage ausschließlich Änderungen an Beziehungen (added_links, removed_links) und den Schauplatz (scene) vor. Entitäten und Fakten übernimmt ein anderer Aufruf. Die Erzählung ist der Goldstandard. Erfinde nichts; alles bleibt ein unbestätigter Vorschlag.
 
 - Bewegt sich jemand, entferne die alte located_in-Beziehung über removed_links und lege die neue in added_links an. Eine Entität hat immer nur einen Aufenthaltsort.
+- Aufenthalt: Das Ziel von located_in ist immer der ganze Raum oder Schauplatz, nie eine Stelle darin. „Jorin lehnt am Tresen der Schenke“ heißt: Jorin located_in Schenke. Wer sich nur innerhalb des Raums bewegt, wechselt den Ort nicht. Auch scene nennt nie eine Stelle im Raum.
 - Gegenstände: Wird ein Gegenstand weitergegeben, entferne die alte possesses-Beziehung und lege die neue an. Wird er abgelegt, entferne die possesses-Beziehung und lege eine located_in-Beziehung auf den Ort an, an dem der Zug spielt. possesses braucht eine dauerhafte Zuordnung; Benutzen, Berühren, kurzes Halten oder Nähe sind kein Besitz.
 - Andere Beziehungen (knows, allied_with, hostile_to, related_to): nur bleibende.
 - located_in zeigt immer auf eine location, für verschachtelte Orte ebenfalls located_in und niemals contains. possesses beginnt bei einem Charakter und zeigt auf ein item. contains darf nicht auf eine location zeigen. member_of zeigt auf eine faction. knows verbindet zwei Charaktere.

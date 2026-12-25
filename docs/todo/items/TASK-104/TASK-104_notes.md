@@ -2,20 +2,16 @@
 
 ## State
 
-- Goal/Status: Erstes Testspiel (8 Züge) ausgewertet: Figuren stabil, zu viele Gegenstände, Schauplatzwechsel fehlt. (2026-12-25)
-- Next step: Owner entscheidet über die Vorschläge V1 bis V4, danach zweites Testspiel. (2026-12-25)
+- Goal/Status: Erstes Testspiel (8 Züge) ausgewertet: Figuren stabil, zu viele Gegenstände, Schauplatzwechsel fehlt. Aus den Vorschlägen sind vier Tasks geworden. (2026-12-25)
+- Next step: Nach der Umsetzung der vier Tasks ein zweites Testspiel mit leerer Datenbank und mindestens 10 Zügen. (2026-12-25)
 - Open:
-  - V1 Erzählung führt die Handlung des Spielers aus (Vorschlag, 2026-12-25)
-  - V2 Schauplatz aus dem Aufruf für Figuren und Orte (Vorschlag, 2026-12-25)
-  - V3 Pflichtfrage je neuem Gegenstand: eigenständiges Ding oder nicht (Vorschlag, 2026-12-25)
-  - V4 kleine feste Regeln (Vorschlag, 2026-12-25)
   - Mindestens 10 Züge für Kriterium 1; dieses Spiel hatte 8 (2026-12-25)
   - Kriterium 3: `TASK-100` hat sich bewährt, Empfehlung: bleibt; `TASK-097` war hier nicht nötig (2026-12-25)
 - Decided:
-  - Noch nichts
-- References: STORY-024, TASK-098, TASK-099, TASK-100, TASK-101, TASK-102, TASK-095, TASK-055, TASK-083
+  - Für V1 bis V4 Tasks anlegen und planen (Owner, 2026-12-25)
+- References: STORY-024, TASK-098, TASK-099, TASK-100, TASK-101, TASK-102, TASK-095, TASK-055, TASK-083, NEW-handlung-ausfuehren, NEW-schauplatzwechsel, NEW-gegenstaende-einordnen, NEW-zustaende-vergleichen
 
-State confirmed after entry 2026-12-25 — Auswertung des ersten Testspiels (daa6db4b41c0)
+State confirmed after entry 2026-12-25 — Vorschläge werden Tasks (fac6cc968b98)
 
 ## 2026-12-25 — Auswertung des ersten Testspiels
 
@@ -60,6 +56,28 @@ Empfehlung: V1, V2a und V3, dazu V4 als Sicherung. V2b nur, wenn V2a im nächste
 ### Decided
 
 - Noch nichts.
+
+### Open
+
+- Siehe Kopf.
+
+## 2026-12-25 — Vorschläge werden Tasks
+
+### Discussed
+
+| Vorschlag | Task |
+|---|---|
+| V1 Erzählung | `NEW-handlung-ausfuehren` |
+| V2a Schauplatz | `NEW-schauplatzwechsel` |
+| V3 Gegenstände, dazu zusammengesetzte Gesten aus V4 | `NEW-gegenstaende-einordnen` |
+| V4 Zustände und Aliase | `NEW-zustaende-vergleichen` |
+
+- V2b und V2c sind nicht geplant. V2b bleibt die Ausweichlösung, falls V2a im zweiten Testspiel nicht reicht.
+- Worauf das zweite Testspiel zusätzlich achtet: ob dauerhafte Fakten überhaupt noch entstehen, ob Griffe und Haltungen weiter als anhaltend gelten, ob mitgetragene Gegenstände als abgelegt gelten und ob Handles verwechselt werden. Dafür gibt es noch keinen Task.
+
+### Decided
+
+- Der Owner hat Anlegen und Planen beauftragt (2026-12-25). Die Umsetzung ist noch nicht freigegeben.
 
 ### Open
 

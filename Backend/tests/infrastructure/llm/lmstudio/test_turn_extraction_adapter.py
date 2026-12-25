@@ -69,6 +69,7 @@ def test_adapter_requests_strict_json_and_returns_a_typed_candidate() -> None:
                     "local_ref": "wald",
                     "kind": "location",
                     "label": "Schwarzwald",
+                    "same_as": None,
                     "description": "Dichter Nadelwald.",
                     "conditions": [],
                     "aliases": [],
@@ -196,7 +197,7 @@ def test_a_wrong_provider_is_refused_before_any_call() -> None:
         "not-json",
         "{}",
         '{"new_entities": [], "entity_updates": [], "added_links": [], "removed_links": [], "added_facts": [], "removed_facts": [], "deactivated_entities": [], "scene": [], "evidence": []}',
-        '{"new_entities": [{"local_ref": "x", "kind": "unknown", "label": "X", "description": "", "conditions": [], "aliases": []}], "entity_updates": [], "added_links": [], "removed_links": [], "added_facts": [], "removed_facts": [], "deactivated_entities": [], "scene": []}',
+        '{"new_entities": [{"local_ref": "x", "kind": "unknown", "label": "X", "same_as": null, "description": "", "conditions": [], "aliases": []}], "entity_updates": [], "added_links": [], "removed_links": [], "added_facts": [], "removed_facts": [], "deactivated_entities": [], "scene": []}',
         '{"new_entities": [], "entity_updates": [], "added_links": [], "removed_links": [{"handle": ""}], "added_facts": [], "removed_facts": [], "deactivated_entities": [], "scene": []}',
     ],
 )

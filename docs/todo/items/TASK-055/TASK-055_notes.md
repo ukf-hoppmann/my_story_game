@@ -2,8 +2,8 @@
 
 ## State
 
-- Goal/Status: Umgesetzt und mit Test-Doppeln geprüft; noch nicht mit einem echten Modell. (2026-12-21)
-- Next step: Owner spielt Züge und misst V0 gegen V4 im Vergleichs-Tool. (2026-12-21)
+- Goal/Status: Umgesetzt, in `main` und in einem ganzen Spiel mit echtem Modell gelaufen; Vergleich mit der gemeinsamen Extraktion fehlt. (2026-12-25)
+- Next step: Owner entscheidet nach dem Testspiel aus `NEW-stabile-welt`, ob 3 Aufrufe Standard bleiben und ob V0 gegen V4 noch gemessen wird. (2026-12-25)
 - Open:
   - Gewinn und Qualität mit dem Extraktionsmodell sind nicht gemessen; ob 3 der Standard bleibt. (2026-12-21)
   - Die Fehlermeldung an den Spieler nennt den gescheiterten Teil nicht, nur das Log. (2026-12-21)
@@ -12,9 +12,9 @@
   - Anzahl flexibel, Standard 3. (2026-12-21)
   - Regeländerungen `prompt-profile` 4 und `llm-integration` §6 freigegeben. (2026-12-21)
   - Je gescheitertem Teil genau eine Wiederholung. (2026-12-21)
-- References: Spec TASK-055_spec.md; TASK-083, STORY-020
+- References: Spec TASK-055_spec.md; TASK-083, STORY-020, NEW-stabile-welt
 
-State confirmed after entry 2026-12-21 — Umsetzung (d8c5804c9621)
+State confirmed after entry 2026-12-25 — In `main`, erstes ganzes Spiel (d8d261b1d0cb)
 
 ## 2026-12-21 — Aufteilung und Messung
 
@@ -55,3 +55,17 @@ State confirmed after entry 2026-12-21 — Umsetzung (d8c5804c9621)
 
 - Messung und Spieltest mit echtem Modell durch den Owner.
 
+## 2026-12-25 — In `main`, erstes ganzes Spiel
+
+### Discussed
+
+- Der Owner hat ein Spiel mit 10 Zügen und `gemma-4-e4b` mit 3 parallelen Aufrufen gespielt. In den geloggten Zügen liefen alle 21 Teilaufrufe ohne Denken durch; der Entitäten-Aufruf bestimmt mit 31 bis 55 s die Dauer (`TASK-083`, 2026-12-24).
+- Die dabei gefundenen Dubletten kommen nicht aus der Aufteilung: Weltausschnitt und Freigabe sind dieselben wie bei der gemeinsamen Extraktion. Behoben werden sie in `NEW-stabile-welt`.
+
+### Decided
+
+- Der Branch ist nach `main` gemergt und Basis für `NEW-stabile-welt` (Owner, 2026-12-25).
+
+### Open
+
+- Qualität und Dauer im Vergleich zur gemeinsamen Extraktion sind weiter nicht gemessen.

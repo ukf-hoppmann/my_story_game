@@ -30,6 +30,10 @@ from story_game.application.drop_duplicate_facts import (
     DropDuplicateFacts,
     DropDuplicateFactsRequest,
 )
+from story_game.application.find_body_part_items import (
+    FindBodyPartItems,
+    FindBodyPartItemsRequest,
+)
 from story_game.application.llm import CandidateLifetime, TurnChangeCandidate
 from story_game.application.redirect_duplicate_entities import (
     RedirectDuplicateEntities,
@@ -252,6 +256,7 @@ class ApproveWorldChanges:
         condition_changes: ResolveConditionChanges = ResolveConditionChanges(),
         handles_in_text: ReplaceHandlesInText = ReplaceHandlesInText(),
         duplicate_facts: DropDuplicateFacts = DropDuplicateFacts(),
+        body_part_items: FindBodyPartItems = FindBodyPartItems(),
     ) -> None:
         self._new_id = new_id
         self._diagnostics = diagnostics
@@ -260,6 +265,7 @@ class ApproveWorldChanges:
         self._condition_changes = condition_changes
         self._handles_in_text = handles_in_text
         self._duplicate_facts = duplicate_facts
+        self._body_part_items = body_part_items
 
     def apply(
         self, request: ApproveWorldChangesRequest
@@ -279,6 +285,7 @@ class ApproveWorldChanges:
         drops: dict[ItemKey, _Drop] = {}
         references = self._entity_references(request, drops)
         redirected = self._redirect(request, references, drops)
+        self._reject_body_parts(request, references, drops)
         entity_ids = references.entities
         conditions = self._condition_changes.apply(
             ResolveConditionChangesRequest(world, candidate, entity_ids)
@@ -292,8 +299,12 @@ class ApproveWorldChanges:
             world = world.apply_operation(operation)
 
         merged = frozenset(
-            entity_ids[candidate.new_entities[redirect.index].local_ref]
-            for redirect in redirected.redirects
+            entity_ids[reference]
+            for reference in (
+                candidate.new_entities[redirect.index].local_ref
+                for redirect in redirected.redirects
+            )
+            if reference in entity_ids
         )
         folded = self._fold(world, units, built.scene, drops, merged)
         scene_ops = self._scene_operation(folded)
@@ -452,6 +463,29 @@ class ApproveWorldChanges:
                 dependency=None if target is None else ("new_entities", target),
             )
         return found
+
+    def _reject_body_parts(
+        self,
+        request: ApproveWorldChangesRequest,
+        refs: _References,
+        drops: dict[ItemKey, _Drop],
+    ) -> None:
+        """Make a new body part unusable, so that what names it falls with it."""
+        found = self._body_part_items.apply(
+            FindBodyPartItemsRequest(
+                request.world,
+                request.candidate,
+                frozenset(index for area, index in drops if area == "new_entities"),
+            )
+        ).data
+        for index in sorted(found):
+            key = ("new_entities", index)
+            item_id = refs.entities[request.candidate.new_entities[index].local_ref]
+            drops[key] = _Drop(DropCause.INVARIANT, InvariantCode.BODY_PART_ITEM)
+            # Later duplicates were redirected to it, so they are unusable too.
+            for reference in [r for r, found_id in refs.entities.items() if found_id == item_id]:
+                refs.poisoned[reference] = key
+                del refs.entities[reference]
 
     @staticmethod
     def _alias_updates(

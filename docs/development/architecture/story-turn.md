@@ -70,9 +70,8 @@ addition to architecture.md and architecture/llm-integration.md. -->
      existing entity. A turn never changes the description of an existing
      entity; it adds or ends single conditions. A condition equals one the
      entity already has also when only one of the two names carries an addition
-     in parentheses. The name of a condition is not added as an alias.
-     A handle inside a text to be stored is replaced by the name of its
-     entity.
+     in parentheses. A handle inside a text to be stored is replaced by the
+     name of its entity.
    - **Scene:** When the previous main scene location is no longer among the
      approved scene locations, every scene fact that was active before the
      turn is marked inactive by a fixed policy without a model call; facts

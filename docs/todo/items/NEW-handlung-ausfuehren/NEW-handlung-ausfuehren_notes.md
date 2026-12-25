@@ -2,16 +2,16 @@
 
 ## State
 
-- Goal/Status: Freigegeben, Umsetzung läuft. (2026-12-25)
-- Next step: Umsetzung in dieser Session, danach Testspiel. (2026-12-25)
+- Goal/Status: Umgesetzt, Prompt-Absatz steht in allen sechs Dateien. Kriterium 4 fehlt. (2026-12-25)
+- Next step: Wirkung im zweiten Testspiel bewerten (`TASK-104`). (2026-12-25)
 - Open:
-  - Nichts
+  - Wirkung im Testspiel (Kriterium 4, 2026-12-25)
 - Decided:
   - Plan und Regeltext freigegeben, Umsetzung in dieser Session (Owner, 2026-12-25)
   - Task unter `STORY-024` anlegen und planen (Owner, 2026-12-25)
 - References: Spec NEW-handlung-ausfuehren_spec.md; STORY-024, TASK-104 (Vorschlag V1), STORY-018
 
-State confirmed after entry 2026-12-25 — Freigabe (b1f61a3b58cf)
+State confirmed after entry 2026-12-25 — Umsetzung (93eb4f3c8fcc)
 
 ## 2026-12-25 — Anlage aus dem ersten Testspiel
 
@@ -47,6 +47,21 @@ State confirmed after entry 2026-12-25 — Freigabe (b1f61a3b58cf)
 ### Decided
 
 - Der Owner gibt Plan und Regelsätze frei: „Plan hier umsetzen“ (2026-12-25).
+
+### Open
+
+- Siehe Kopf.
+
+## 2026-12-25 — Umsetzung
+
+### Discussed
+
+- Der Absatz steht wortgleich in `1.toml` und allen fünf Sets, als eigener Absatz vor der Vorgabe zur Spielerentscheidung. Ein Test prüft das.
+- Ob das Modell sich daran hält, ist hier nicht prüfbar; der Erzähl-Prompt wuchs um rund 390 Zeichen.
+
+### Decided
+
+- Nichts Neues.
 
 ### Open
 

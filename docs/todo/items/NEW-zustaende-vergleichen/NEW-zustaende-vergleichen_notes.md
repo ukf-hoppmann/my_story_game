@@ -2,16 +2,17 @@
 
 ## State
 
-- Goal/Status: Freigegeben, Umsetzung läuft. (2026-12-25)
-- Next step: Umsetzung in dieser Session, danach Testspiel. (2026-12-25)
+- Goal/Status: Vergleich der Zustände umgesetzt; der Alias-Teil ist zurückgestellt. (2026-12-25)
+- Next step: Owner entscheidet, ob Kriterium 2 (Alias) entfällt. (2026-12-25)
 - Open:
+  - Alias-Regel streichen oder umsetzen? Empfehlung: streichen (2026-12-25)
   - Griffe und Haltungen gelten oft als anhaltend (13 von 45 Zuständen); erst nach dem nächsten Testspiel entscheiden (2026-12-25)
 - Decided:
   - Plan und Regeltext freigegeben, Umsetzung in dieser Session (Owner, 2026-12-25)
   - Task unter `STORY-024` anlegen und planen (Owner, 2026-12-25)
 - References: Spec NEW-zustaende-vergleichen_spec.md; STORY-024, TASK-104 (Vorschlag V4), TASK-101
 
-State confirmed after entry 2026-12-25 — Freigabe (067e8c5015f5)
+State confirmed after entry 2026-12-25 — Umsetzung, Alias-Teil zurückgestellt (2976418780b3)
 
 ## 2026-12-25 — Anlage aus dem ersten Testspiel
 
@@ -39,6 +40,29 @@ State confirmed after entry 2026-12-25 — Freigabe (067e8c5015f5)
 ### Decided
 
 - Der Owner gibt Plan und Regelsätze frei: „Plan hier umsetzen“ (2026-12-25).
+
+### Open
+
+- Siehe Kopf.
+
+## 2026-12-25 — Umsetzung, Alias-Teil zurückgestellt
+
+### Discussed
+
+- Umgesetzt: „X“ und „X (Zusatz)“ sind beim Ergänzen und Beenden derselbe Zustand, zwei verschiedene Zusätze bleiben verschieden. Beide Doppelten aus dem Testspiel sind damit abgedeckt.
+- Der Befund „Zustandsnamen landen als Aliase“ war falsch. In den geloggten Antworten war der schlechte Alias nie ein Zustand; er stand als Alias bei einem umgeleiteten neuen Eintrag.
+- Folge für die freigegebene Regel „The name of a condition is not added as an alias.“: Im Testspiel hätte sie den schlechten Alias nicht verhindert. Getroffen hätte sie nur einen nützlichen, der zufällig auch als Zustand einer Figur vorkam und beim Wiedererkennen hilft.
+
+| Weg | Für | Gegen |
+|---|---|---|
+| Streichen (Empfehlung) | kein belegter Nutzen, kein Schaden | ein schlechter Alias kann weiter vorkommen, bisher einer in 8 Zügen |
+| Wie freigegeben umsetzen | entspricht dem Plan | verliert nützliche Namen |
+
+- Der Satz steht deshalb vorerst nicht in `story-turn` Regel 4, und Kriterium 2 ist offen.
+
+### Decided
+
+- Noch nichts.
 
 ### Open
 

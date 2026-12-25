@@ -1,6 +1,8 @@
 # NEW-zustaende-vergleichen — Spezifikation: Zustände und Aliase
 
-Freigegeben durch den Owner am 2026-12-25.
+Freigegeben durch den Owner am 2026-12-25. Der Alias-Teil (zweiter Satz der
+Regel, Verhalten 3) ist zurückgestellt: Der Befund dahinter war falsch, siehe
+Notizen.
 
 ## Regeltext
 

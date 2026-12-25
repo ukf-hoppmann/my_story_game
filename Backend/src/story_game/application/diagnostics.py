@@ -282,6 +282,8 @@ class DropCause(StrEnum):
     """A new entity the model itself marks as an existing one; redirected too."""
     BODY_PART = "body_part"
     """A new item that is only a body part or gesture of a character."""
+    NOT_A_THING = "not_a_thing"
+    """A new item the model itself classifies as no thing of its own."""
     STILL_IN_USE = "still_in_use"
     """A deactivation of an item the same proposal updates or links."""
     LOCATION_WITHOUT_SUCCESSOR = "location_without_successor"

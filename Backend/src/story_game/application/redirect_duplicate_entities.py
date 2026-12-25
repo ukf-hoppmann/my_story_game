@@ -89,6 +89,9 @@ class RedirectDuplicateEntities:
     Only when no name matches, ``same_as`` counts: a register handle of an
     active entity of the same kind, without the owner condition. Anything else
     in it is ignored.
+
+    An item the model does not call a thing of its own can be redirected but is
+    no target for a later new one.
     """
 
     def apply(
@@ -129,6 +132,8 @@ class RedirectDuplicateEntities:
                 marked = existing.get(request.handles[item.same_as])
                 if marked is not None and same_kind(item.kind, marked.kind):
                     found, cause = marked, DropCause.SAME_AS
+            if found is None and item.is_no_thing:
+                continue  # Not stored, so nothing later can be it.
             if found is None:
                 known.append(
                     _Known(own_id, item.kind, names, item.label, item.aliases, index)

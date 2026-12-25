@@ -2,16 +2,17 @@
 
 ## State
 
-- Goal/Status: Freigegeben, Umsetzung läuft. (2026-12-25)
-- Next step: Umsetzung in dieser Session, danach Testspiel. (2026-12-25)
+- Goal/Status: Umgesetzt und mit nachgebautem Zug geprüft, wartet auf Bestätigung. (2026-12-25)
+- Next step: Owner bestätigt, gern nach dem zweiten Testspiel. (2026-12-25)
 - Open:
+  - Ob das Modell den neuen Schauplatz nennt, zeigt erst das Testspiel (2026-12-25)
   - Figur ohne jede Ortsangabe beim Wechsel: im nächsten Testspiel beobachten (2026-12-25)
 - Decided:
   - Plan und Regeltext freigegeben, Umsetzung in dieser Session (Owner, 2026-12-25)
   - Task unter `STORY-024` anlegen und planen (Owner, 2026-12-25)
 - References: Spec NEW-schauplatzwechsel_spec.md; STORY-024, TASK-104 (Vorschläge V2a bis V2c), TASK-055, TASK-102
 
-State confirmed after entry 2026-12-25 — Freigabe (7a42e04036c4)
+State confirmed after entry 2026-12-25 — Umsetzung (e2e4ff27779a)
 
 ## 2026-12-25 — Anlage aus dem ersten Testspiel
 
@@ -50,6 +51,22 @@ State confirmed after entry 2026-12-25 — Freigabe (7a42e04036c4)
 ### Decided
 
 - Der Owner gibt Plan und Regelsätze frei: „Plan hier umsetzen“ (2026-12-25).
+
+### Open
+
+- Siehe Kopf.
+
+## 2026-12-25 — Umsetzung
+
+### Discussed
+
+- `scene` gehört jetzt zum Aufruf für Figuren und Orte, der auch den Abschnitt `[scene]` bekommt. Neuer Baustein `FollowScene`, Log-Grund `followed_scene`.
+- Nachgespielt mit den geloggten Antworten des ersten Testspiels: Mit den alten Antworten bleibt Zug 8 am alten Ort, denn der Schauplatz fehlt darin. Nennt der Aufruf für Figuren und Orte den neuen Ort, wechseln Schauplatz und alle drei Figuren. Dieser Schauplatz war von Hand eingesetzt.
+- Tests: Backend 2177 bestanden, 10 übersprungen (brauchen LM Studio); Tools 187 bestanden.
+
+### Decided
+
+- Nichts Neues.
 
 ### Open
 

@@ -2,8 +2,8 @@
 
 ## State
 
-- Goal/Status: Freigegeben, Umsetzung läuft. (2026-12-25)
-- Next step: Umsetzung in dieser Session, danach Testspiel. (2026-12-25)
+- Goal/Status: Umgesetzt und geprüft, wartet auf Bestätigung. (2026-12-25)
+- Next step: Owner bestätigt, gern nach dem zweiten Testspiel. (2026-12-25)
 - Open:
   - Ob das Modell richtig einordnet, zeigt erst das nächste Testspiel (2026-12-25)
 - Decided:
@@ -11,7 +11,7 @@
   - Task unter `STORY-024` anlegen und planen (Owner, 2026-12-25)
 - References: Spec NEW-gegenstaende-einordnen_spec.md; STORY-024, TASK-104 (Vorschläge V3 und V4), TASK-095, TASK-100, TASK-102
 
-State confirmed after entry 2026-12-25 — Freigabe (b5ff2d8b27bf)
+State confirmed after entry 2026-12-25 — Umsetzung (05e485b7e6c9)
 
 ## 2026-12-25 — Anlage aus dem ersten Testspiel
 
@@ -42,6 +42,22 @@ State confirmed after entry 2026-12-25 — Freigabe (b5ff2d8b27bf)
 ### Decided
 
 - Der Owner gibt Plan und Regelsätze frei: „Plan hier umsetzen“ (2026-12-25).
+
+### Open
+
+- Siehe Kopf.
+
+## 2026-12-25 — Umsetzung
+
+### Discussed
+
+- Feld `item_type` in Schema und Prompt, Aussortieren nach der Umleitung mit Grund `not_a_thing`, Wortliste erkennt Wörter mit Bindestrich.
+- Nachgespielt mit den geloggten Antworten des ersten Testspiels: Im Spiel entstanden 7 neue Gegenstände. Mit den alten Antworten sind es jetzt 6 (die Geste fällt durch die Wortliste weg), mit von Hand richtig eingesetzter Einordnung 1. Alle 3 richtigen Umleitungen bleiben erhalten.
+- Ob die Antworten des Modells so ausfallen, ist damit nicht belegt.
+
+### Decided
+
+- Nichts Neues.
 
 ### Open
 

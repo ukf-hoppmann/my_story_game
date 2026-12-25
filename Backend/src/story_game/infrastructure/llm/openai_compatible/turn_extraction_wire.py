@@ -10,6 +10,7 @@ from story_game.application.llm import (
     CandidateEntity,
     CandidateEntityUpdate,
     CandidateFact,
+    CandidateItemType,
     CandidateLifetime,
     CandidateLink,
     CandidateRemoval,
@@ -54,6 +55,9 @@ class _WireNewEntity(_WireModel):
             "Handle of the register entry that denotes the same thing, also "
             "under another name; otherwise null."
         ),
+    )
+    item_type: Literal["ding", "teil", "wirkung", "geste", "kulisse"] | None = Field(
+        description="What an item is; null for every other kind.",
     )
     description: str = ""
     conditions: list[WireCondition]
@@ -186,6 +190,14 @@ _LIFETIMES = {
 }
 """The wire words are German: the prompt names exactly these."""
 
+_ITEM_TYPES = {
+    "ding": CandidateItemType.THING,
+    "teil": CandidateItemType.PART,
+    "wirkung": CandidateItemType.EFFECT,
+    "geste": CandidateItemType.GESTURE,
+    "kulisse": CandidateItemType.SCENERY,
+}
+
 
 def build_request(call: LLMGenerationCall[TurnExtractionRequest]) -> ChatRequest:
     parts = call.request.parts
@@ -278,6 +290,7 @@ def _candidate_from_wire(
                 tuple(item.aliases),
                 _evidence(item),
                 item.same_as,
+                None if item.item_type is None else _ITEM_TYPES[item.item_type],
             )
             for item in wire.new_entities
         ),

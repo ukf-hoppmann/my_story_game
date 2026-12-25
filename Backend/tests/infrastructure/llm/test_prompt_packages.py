@@ -594,3 +594,22 @@ def test_a_part_prompt_names_only_areas_of_its_schema(task_id, part) -> None:
     }
 
     assert not [area for area in others - {"scene"} if area in text]
+
+
+@pytest.mark.parametrize("source", PROMPT_SOURCES, ids=lambda path: path.name)
+@pytest.mark.parametrize("task_id", ENTITY_TASKS)
+def test_turn_extraction_prompts_name_the_item_types_of_the_schema(
+    source: Path, task_id: str
+) -> None:
+    text = " ".join(_task_texts(source)[task_id].split())
+    field = _turn_extraction_schema()["$defs"]["_WireNewEntityWithEvidence"]["properties"]["item_type"]
+
+    scale = re.search(r"in item_type ein:(.*?)Eine herausgerissene Seite", text)
+    assert scale is not None
+    assert re.findall(r"„(\w+)“", scale.group(1)) == field["anyOf"][0]["enum"]
+    assert "Für alles, was kein item ist, ist item_type null." in text
+
+
+@pytest.mark.parametrize("source", PROMPT_SOURCES, ids=lambda path: path.name)
+def test_the_initial_extraction_asks_for_no_item_type(source: Path) -> None:
+    assert "item_type" not in _task_texts(source)["worldstate_initialization"]

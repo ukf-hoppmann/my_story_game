@@ -100,7 +100,8 @@ bisherige Hauptort nicht mehr zur Szene gehört (TASK-095,
 [`story-turn` Regel 4](../development/architecture/story-turn.md)). Fakten vom
 Spielstart gelten als dauerhaft. Auch Zustände ordnet das Modell ein, bei Zügen
 und beim Spielstart: Gespeichert wird nur Anhaltendes. Ein Zug ergänzt oder beendet
-einzelne Zustände, alles übrige bleibt; die Beschreibung einer vorhandenen Entität
+einzelne Zustände, alles übrige bleibt; „X“ und „X (Zusatz)“ gelten dabei als derselbe
+Zustand; die Beschreibung einer vorhandenen Entität
 ändert kein Zug (TASK-101). Fortsetzungsoptionen eines Zugs gehen nur an den Client und werden nicht
 gespeichert. Ist das globale Welt-Tracking aus (vorläufige
 Ausnahme für schwache lokale Modelle, Scope `llm-integration` §6c), entfallen
@@ -120,10 +121,13 @@ ab (TASK-102): Handles des Aufrufs und Kürzel neuer Einträge in zu speichernde
 Texten werden durch den Namen ersetzt, Handles von Beziehungen und Fakten entfernt;
 gleiche Fakten (auch wenn nur einer die Figur angibt) und Beziehungen, neue
 Gegenstände, die nur ein Körperteil oder eine Geste einer Figur sind (feste
-Wortliste, auch ohne Figurennamen wie „linke Hand“), das Stilllegen eines im selben
+Wortliste, auch ohne Figurennamen wie „linke Hand“ oder „Hand-Berührung“), das Stilllegen eines im selben
 Zug noch benutzten Gegenstands und das Entfernen des Orts einer Figur ohne neuen
 werden verworfen. Hat im selben Zug der Schauplatz gewechselt, folgt die Figur ihm,
-statt am alten Ort zu bleiben (`FollowScene`). Nennt ein Zug einen Szenen-Fakt als dauerhaft, entsteht ein
+statt am alten Ort zu bleiben (`FollowScene`). Jeden neuen Gegenstand eines Zugs ordnet
+das Modell außerdem ein (`item_type`): eigenständiges Ding, Teil von etwas, Wirkung,
+Geste oder Kulisse. Gespeichert wird nur ein Ding; was es schon gibt, wird vorher
+umgeleitet. Nennt ein Zug einen Szenen-Fakt als dauerhaft, entsteht ein
 dauerhafter Fakt; der alte endet mit der Szene. Der Spielstart nutzt dieselbe Freigabe als eigenen
 Schritt (`ApproveInitialWorld`) nach der Extraktion: Auch dort fallen nur die
 unbrauchbaren Einträge weg, zum Beispiel zwei Besitzer desselben Gegenstands;

@@ -32,7 +32,7 @@ def test_unknown_code_gets_a_neutral_text() -> None:
 def test_causes_and_statuses_are_explained() -> None:
     causes = {
         "invariant", "unknown_reference", "dependency", "pair", "conflict", "duplicate_name",
-        "same_as", "body_part", "still_in_use", "location_without_successor", "duplicate",
+        "same_as", "not_a_thing", "body_part", "still_in_use", "location_without_successor", "duplicate",
     }
     assert causes <= set(CAUSE_HELP)
     assert causes <= set(CAUSE_LABELS)

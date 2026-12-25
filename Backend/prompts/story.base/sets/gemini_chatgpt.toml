@@ -153,6 +153,13 @@ unter anderem Namen. Beispiel: Die Erzählung spricht von einem „Zinnhumpen“
 Register steht „e4 item Trinkkrug aus Zinn“, und gemeint ist derselbe
 Gegenstand; dann ist same_as e4. Ist etwas wirklich neu, ist same_as null.
 
+Ordne jeden neuen Gegenstand in item_type ein: „ding“ ist ein eigenständiges
+Ding, das jemand mitnehmen kann; „teil“ gehört zu etwas anderem, etwa die Seiten
+oder der Einband eines Buchs; „wirkung“ ist ein Geruch, ein Geräusch, Licht oder
+eine Kraft; „geste“ ist eine Berührung, ein Blick oder ein Körperteil; „kulisse“
+steht nur da und spielt keine Rolle. Eine herausgerissene Seite ist ein „ding“.
+Für alles, was kein item ist, ist item_type null.
+
 Bestehende Objekte sprichst du ausschließlich über die Handles an, die im
 Weltausschnitt vor jeder Zeile stehen: e für Entitäten, l für Beziehungen, f
 für Tatsachen. Erfinde keine Handles und verwende nur solche, die im Ausschnitt
@@ -212,6 +219,13 @@ same_as aus: das Handle des Registereintrags, der dasselbe bezeichnet, auch
 unter anderem Namen. Beispiel: Die Erzählung spricht von einem „Zinnhumpen“, im
 Register steht „e4 item Trinkkrug aus Zinn“, und gemeint ist derselbe
 Gegenstand; dann ist same_as e4. Ist etwas wirklich neu, ist same_as null.
+
+Ordne jeden neuen Gegenstand in item_type ein: „ding“ ist ein eigenständiges
+Ding, das jemand mitnehmen kann; „teil“ gehört zu etwas anderem, etwa die Seiten
+oder der Einband eines Buchs; „wirkung“ ist ein Geruch, ein Geräusch, Licht oder
+eine Kraft; „geste“ ist eine Berührung, ein Blick oder ein Körperteil; „kulisse“
+steht nur da und spielt keine Rolle. Eine herausgerissene Seite ist ein „ding“.
+Für alles, was kein item ist, ist item_type null.
 
 Bestehende Entitäten sprichst du ausschließlich über die Handles (e) aus dem
 Weltausschnitt an. Erfinde keine Handles. Für etwas neu Entstandenes vergibst du

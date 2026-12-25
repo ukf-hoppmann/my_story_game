@@ -3,7 +3,7 @@
 ## State
 
 - Goal/Status: Erstes Testspiel (8 Züge) ausgewertet: Figuren stabil, zu viele Gegenstände, Schauplatzwechsel fehlt. Aus den Vorschlägen sind vier Tasks geworden. (2026-12-25)
-- Next step: Nach der Umsetzung der vier Tasks ein zweites Testspiel mit leerer Datenbank und mindestens 10 Zügen. (2026-12-25)
+- Next step: Nach dem Merge der vier Tasks ein zweites Testspiel mit leerer Datenbank und mindestens 10 Zügen. (2026-12-25)
 - Open:
   - Mindestens 10 Züge für Kriterium 1; dieses Spiel hatte 8 (2026-12-25)
   - Kriterium 3: `TASK-100` hat sich bewährt, Empfehlung: bleibt; `TASK-097` war hier nicht nötig (2026-12-25)
@@ -11,7 +11,7 @@
   - Für V1 bis V4 Tasks anlegen und planen (Owner, 2026-12-25)
 - References: STORY-024, TASK-098, TASK-099, TASK-100, TASK-101, TASK-102, TASK-095, TASK-055, TASK-083, NEW-handlung-ausfuehren, NEW-schauplatzwechsel, NEW-gegenstaende-einordnen, NEW-zustaende-vergleichen
 
-State confirmed after entry 2026-12-25 — Vorschläge werden Tasks (fac6cc968b98)
+State confirmed after entry 2026-12-25 — Vorschläge werden Tasks (d08f033fb292)
 
 ## 2026-12-25 — Auswertung des ersten Testspiels
 
@@ -37,7 +37,7 @@ Was nicht gut ist:
 - **Gegenstände:** 7 neue Gegenstände in 8 Zügen, davon 5 unnötig: ein Geruch, eine Geste und drei Teile eines vorhandenen Buchs. Einer ist Kulisse und ein Grenzfall. Der Prompt verbietet Gerüche und Körperliches ausdrücklich, das Modell hält sich nicht daran.
 - **Schauplatz:** In Zug 8 verlassen alle Figuren den Raum. Der Aufruf für Figuren und Orte legte den neuen Ort richtig an. Der Aufruf für Beziehungen und Schauplatz läuft gleichzeitig, kennt den neuen Ort nicht und nannte weiter den alten als Schauplatz. Er entfernte bei allen drei Figuren den alten Aufenthaltsort, ohne einen neuen zu nennen; die feste Regel ließ den alten deshalb stehen. Der nächste Zug hätte wieder im alten Raum begonnen.
 - **Erzählung:** Der Wechsel kam schon in der Geschichte zu spät. In zwei von drei Zügen führte die Erzählung die genannte Handlung nicht aus (Einpacken, Verlassen des Raums), im dritten nur zum Teil (Weg bis zum Ziel). Einmal wiederholte sie nur die Worte des Spielers.
-- **Zustände:** 13 von 45 Zuständen galten als anhaltend, darunter Griffe und Haltungen, die Züge später noch im Prompt stehen. Zweimal steht derselbe Zustand mit einem Zusatz in Klammern doppelt da. Zustandsnamen landen auch als Aliase.
+- **Zustände:** 13 von 45 Zuständen galten als anhaltend, darunter Griffe und Haltungen, die Züge später noch im Prompt stehen. Zweimal steht derselbe Zustand mit einem Zusatz in Klammern doppelt da. Zustandsnamen landen auch als Aliase. (Berichtigt am 2026-12-25: Der schlechte Alias war kein Zustand, siehe `NEW-zustaende-vergleichen`.)
 - **Kleineres:** Ein mitgetragener Gegenstand gilt als im Raum abgelegt. In einem Zug verwechselte das Modell Handles von Beziehungen mit denen von Figuren; 3 Beziehungen gingen verloren.
 
 Vorschläge:
@@ -77,7 +77,7 @@ Empfehlung: V1, V2a und V3, dazu V4 als Sicherung. V2b nur, wenn V2a im nächste
 
 ### Decided
 
-- Der Owner hat Anlegen und Planen beauftragt (2026-12-25). Die Umsetzung ist noch nicht freigegeben.
+- Der Owner hat Anlegen und Planen beauftragt und danach die Umsetzung freigegeben (2026-12-25).
 
 ### Open
 

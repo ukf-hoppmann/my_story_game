@@ -79,3 +79,47 @@ def test_ending_and_naming_the_same_condition_keeps_it() -> None:
     result = apply([BROKEN_ARM], new=[lasting("Gebrochener Arm")], ended=["gebrochener Arm"])
 
     assert result.conditions == (BROKEN_ARM,)
+
+
+@pytest.mark.parametrize(
+    ("first", "second"),
+    [("fester Griff", "fester Griff (rechts)"), ("fester Griff (rechts)", "Fester Griff")],
+)
+def test_an_addition_on_only_one_side_is_the_same_condition(first: str, second: str) -> None:
+    assert names(apply([Condition(first)], new=[lasting(second)])) == [first]
+    assert names(apply(new=[lasting(first), lasting(second)])) == [first]
+    assert names(apply([Condition(first)], ended=[second])) == []
+
+
+def test_two_different_additions_are_two_conditions() -> None:
+    left, right = "gebrochener Arm (links)", "gebrochener Arm (rechts)"
+
+    assert names(apply([Condition(left)], new=[lasting(right)])) == [left, right]
+    result = apply([Condition(left)], ended=[right])
+    assert names(result) == [left]
+    assert result.unknown == (right,)
+
+
+def test_ending_prefers_the_exact_name() -> None:
+    plain, left = Condition("gefesselt"), Condition("gefesselt (links)")
+
+    assert names(apply([plain, left], ended=["gefesselt"])) == ["gefesselt (links)"]
+    assert names(apply([plain, left], ended=["Gefesselt (links)"])) == ["gefesselt"]
+
+
+def test_ending_and_naming_it_with_an_addition_keeps_it() -> None:
+    result = apply([BROKEN_ARM], new=[lasting("gebrochener Arm (links)")], ended=["gebrochener Arm"])
+
+    assert result.conditions == (BROKEN_ARM,)
+
+
+def test_replacing_one_addition_by_another_changes_the_condition() -> None:
+    result = apply(
+        [Condition("Tür (offen)")], new=[lasting("Tür (verriegelt)")], ended=["Tür (offen)"]
+    )
+
+    assert names(result) == ["Tür (verriegelt)"]
+
+
+def test_a_name_in_parentheses_alone_has_no_addition() -> None:
+    assert names(apply([Condition("(verletzt)")], new=[lasting("(müde)")])) == ["(verletzt)", "(müde)"]

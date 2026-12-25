@@ -12,6 +12,7 @@ from story_game.application.llm import (
     CandidateEntity,
     CandidateEntityUpdate,
     CandidateFact,
+    CandidateLifetime,
     CandidateLink,
     CandidateRemoval,
     CandidateSceneReference,
@@ -36,6 +37,7 @@ from story_game.domain import (
     CreateEntity,
     DeactivateEntity,
     EntityKind,
+    FactLifetime,
     InvariantCode,
     RelationKind,
     RemoveFact,
@@ -940,3 +942,44 @@ def test_a_destroyed_item_is_gone_from_the_next_turns_context() -> None:
     assert isinstance(context, Success)
     assert w.SWORD not in {item.id for item in context.data.entities}
     assert after.world.entity(w.SWORD).inactive_at == StorySequence(2)
+
+
+@pytest.mark.parametrize(
+    ("classified", "stored"),
+    [
+        (CandidateLifetime.SCENE, FactLifetime.SCENE),
+        (CandidateLifetime.PERMANENT, FactLifetime.PERMANENT),
+    ],
+)
+def test_the_lifetime_goes_into_the_fact(classified, stored) -> None:
+    changes = operations(
+        TurnChangeCandidate(added_facts=(CandidateFact("Es regnet.", lifetime=classified),))
+    )
+
+    (added,) = [change for change in changes if isinstance(change, AddFact)]
+    assert added.fact.lifetime is stored
+
+
+def test_a_momentary_fact_alone_is_dropped_and_reported_without_its_text() -> None:
+    diagnostics = FakeDiagnosticsLog()
+    candidate = TurnChangeCandidate(
+        added_facts=(
+            CandidateFact("GEHEIMTEXT", lifetime=CandidateLifetime.MOMENTARY),
+            CandidateFact("Es regnet."),
+        )
+    )
+
+    result = approve(candidate, diagnostics)
+
+    assert isinstance(result, Success), result
+    changes = result.data.approved.changes
+    assert [change.fact.statement for change in changes] == ["Es regnet."]
+    (event,) = _dropped(diagnostics)
+    assert (event.area, event.index, event.code) == (
+        "added_facts",
+        0,
+        InvariantCode.MOMENTARY_FACT,
+    )
+    (counts,) = [e for e in diagnostics.recorded if isinstance(e, ProposalApproved)]
+    assert (counts.approved, counts.dropped) == (1, 1)
+    assert "GEHEIMTEXT" not in repr(diagnostics.recorded) + repr(diagnostics.traced)

@@ -8,6 +8,7 @@ import threading
 import httpx
 
 from story_game.application.llm import (
+    CandidateLifetime,
     ExtractionPart,
     GenerationOptions,
     LLMGenerationCall,
@@ -56,7 +57,8 @@ def test_all_parts_keep_the_full_schema_and_name() -> None:
 
 
 def test_a_part_answer_leaves_the_other_areas_empty() -> None:
-    answer = {"added_facts": [{"statement": "s", "subject_ref": None, "evidence": "e"}],
+    answer = {"added_facts": [{"statement": "s", "subject_ref": None, "lifetime": "szene",
+                               "evidence": "e"}],
               "removed_facts": []}
 
     candidate = parse_response(
@@ -64,6 +66,7 @@ def test_a_part_answer_leaves_the_other_areas_empty() -> None:
     )
 
     assert candidate.added_facts[0].statement == "s"
+    assert candidate.added_facts[0].lifetime is CandidateLifetime.SCENE
     assert candidate.new_entities == candidate.scene == ()
 
 

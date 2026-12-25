@@ -11,6 +11,7 @@ from story_game.application.llm import (
     CandidateEntity,
     CandidateEntityUpdate,
     CandidateFact,
+    CandidateLifetime,
     CandidateLink,
     CandidateRemoval,
     CandidateSceneReference,
@@ -100,6 +101,7 @@ class _WireFact(_WireModel):
             "Never combine references."
         ),
     )
+    lifetime: Literal["momentan", "szene", "dauerhaft"]
 
 
 class _WireRemoval(_WireModel):
@@ -172,6 +174,14 @@ class _WireCandidateWithEvidence(_WireCandidate):
     removed_facts: list[_WireRemovalWithEvidence]
     deactivated_entities: list[_WireRemovalWithEvidence]
     scene: list[_WireSceneReferenceWithEvidence]
+
+
+_LIFETIMES = {
+    "momentan": CandidateLifetime.MOMENTARY,
+    "szene": CandidateLifetime.SCENE,
+    "dauerhaft": CandidateLifetime.PERMANENT,
+}
+"""The wire words are German: the prompt names exactly these."""
 
 
 def build_request(call: LLMGenerationCall[TurnExtractionRequest]) -> ChatRequest:
@@ -297,7 +307,12 @@ def _candidate_from_wire(
         ),
         removed_links=_removals(wire.removed_links),
         added_facts=tuple(
-            CandidateFact(item.statement, item.subject_ref, _evidence(item))
+            CandidateFact(
+                item.statement,
+                item.subject_ref,
+                _evidence(item),
+                _LIFETIMES[item.lifetime],
+            )
             for item in wire.added_facts
         ),
         removed_facts=_removals(wire.removed_facts),

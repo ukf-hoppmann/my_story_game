@@ -24,7 +24,7 @@ from story_game.application.diagnostics import (
     RefShape,
     ref_shape,
 )
-from story_game.application.llm import TurnChangeCandidate
+from story_game.application.llm import CandidateLifetime, TurnChangeCandidate
 from story_game.domain import (
     ActorProfile,
     ActorRole,
@@ -37,6 +37,7 @@ from story_game.domain import (
     EntityKind,
     EntityLink,
     Fact,
+    FactLifetime,
     InvariantCode,
     RelationKind,
     RemoveFact,
@@ -386,9 +387,26 @@ class ApproveWorldChanges:
 
         for index, item in enumerate(candidate.added_facts):
             def fact(item=item) -> StateOperation:
+                if item.lifetime is CandidateLifetime.MOMENTARY:
+                    raise ValidationError(
+                        "Momentane Fakten werden nicht gespeichert",
+                        code=InvariantCode.MOMENTARY_FACT,
+                    )
                 fact_id = self._new_id()
                 subject = None if item.subject_ref is None else refs.entity(item.subject_ref)
-                return AddFact(Fact(id=fact_id, statement=item.statement, subject_id=subject))
+                lifetime = (
+                    FactLifetime.SCENE
+                    if item.lifetime is CandidateLifetime.SCENE
+                    else FactLifetime.PERMANENT
+                )
+                return AddFact(
+                    Fact(
+                        id=fact_id,
+                        statement=item.statement,
+                        subject_id=subject,
+                        lifetime=lifetime,
+                    )
+                )
 
             built.item(
                 ("added_facts", index), refs, fact, item.evidence,

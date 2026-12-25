@@ -2,8 +2,8 @@
 
 ## State
 
-- Goal/Status: Plan und Regeltext für Schritt 1 freigegeben; `TASK-098` und `TASK-099` in Umsetzung. (2026-12-25)
-- Next step: Ergebnisse von `TASK-098` und `TASK-099` prüfen und zusammenführen, danach `TASK-100`. (2026-12-25)
+- Goal/Status: Schritt 1 läuft: `TASK-098` geprüft und auf dem Arbeitsbranch, `TASK-099` in Umsetzung. (2026-12-25)
+- Next step: `TASK-099` prüfen und zusammenführen, danach `TASK-100`. (2026-12-25)
 - Open:
   - Soll das Vergleichs-Tool Züge aus einem Export-ZIP lesen? Ohne das ist die Messung nach dem Leeren der Datenbank nicht wiederholbar (2026-12-24)
 - Decided:

@@ -33,8 +33,8 @@ Anlass: In einem Spiel mit 10 Zügen entstanden 17 Einträge statt etwa 7
 ## Regeln
 
 - `story-turn` Regel 3 (eigener Ausschnitt) und Regel 4 (Umleitung) sowie
-  `llm-integration` §6 sind ergänzt und freigegeben (2026-12-25). Bis Schritt 1
-  fertig ist, weicht der Code davon ab.
+  `llm-integration` §6 sind ergänzt und freigegeben (2026-12-25) und mit
+  Schritt 1 umgesetzt.
 - `story-turn` Regel 2: Auswahl bleibt ohne Modellaufruf und setzt bei Kürzung
   `truncated`.
 - `llm-integration` §6: Jeder ansprechbare Eintrag hat ein kurzes Handle, das

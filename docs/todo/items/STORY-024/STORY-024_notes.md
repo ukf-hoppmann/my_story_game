@@ -2,9 +2,10 @@
 
 ## State
 
-- Goal/Status: Schritt 1 läuft: `TASK-098` und `TASK-099` geprüft und auf dem Arbeitsbranch, `TASK-100` in Umsetzung. (2026-12-25)
-- Next step: `TASK-100` prüfen und zusammenführen, danach Freigabe für `main` einholen. (2026-12-25)
+- Goal/Status: Schritt 1 (`TASK-098`, `TASK-099`, `TASK-100`) ist umgesetzt und geprüft, liegt auf `claude/quirky-maxwell-675v62`. (2026-12-25)
+- Next step: Freigabe für den Merge nach `main`, danach Schritt 2 planen (`TASK-101`, `TASK-102`, mit Regeltext). (2026-12-25)
 - Open:
+  - Verbraucht ein Zug einen Gegenstand und legt einen gleichnamigen neu an, geht der neue verloren; Vorschlag: neu anlegen, braucht einen Halbsatz in `story-turn` Regel 4 (2026-12-25)
   - Soll das Vergleichs-Tool Züge aus einem Export-ZIP lesen? Ohne das ist die Messung nach dem Leeren der Datenbank nicht wiederholbar (2026-12-24)
 - Decided:
   - Plan für Schritt 1 und Regeltext (`story-turn` Regeln 3 und 4) freigegeben; Umsetzung in neuen Sessions mit Sonnet (Owner, 2026-12-25)

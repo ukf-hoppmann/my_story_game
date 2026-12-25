@@ -1006,12 +1006,94 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
   - Summary: Das Modell kann nur noch auf Einträge zeigen, die es wirklich
     gibt.
 
+- `NEW-handlung-ausfuehren` **Erzählung führt die genannte Handlung aus**
+  - Type: Task.
+  - Parent: `STORY-024`.
+  - Required for parent: Yes.
+  - Status: In progress.
+  - Created: 2026-12-25.
+  - Priority: Important.
+  - Dependencies: None.
+  - Goal: Was der Spieler als Handlung nennt, ist am Ende des Abschnitts
+    geschehen. Nennt er einen Weg oder ein Ziel, sind die Figuren dort.
+  - Completion criteria: 1. Der Erzähl-Prompt verlangt das in allen
+    Prompt-Sets mit demselben Absatz; ein Test prüft es.
+    2. Hält etwas die Figuren auf, verlangt der Prompt, dass die Erzählung
+    sagt, was es ist.
+    3. Die Entscheidungsfreiheit des Spielers bleibt unberührt: Der Absatz
+    gilt nur für das, was er selbst genannt hat.
+    4. Die Wirkung ist im nächsten Testspiel bewertet (`TASK-104`).
+  - Summary: Wenn du schreibst, dass ihr den Raum verlasst, dann seid ihr am
+    Ende des Abschnitts auch draußen.
+
+- `NEW-schauplatzwechsel` **Schauplatzwechsel erkennen und Figuren mitnehmen**
+  - Type: Task.
+  - Parent: `STORY-024`.
+  - Required for parent: Yes.
+  - Status: Awaiting confirmation.
+  - Created: 2026-12-25.
+  - Priority: Important.
+  - Dependencies: None.
+  - Goal: Verlassen die Figuren einen Ort, stehen danach Schauplatz und
+    Aufenthaltsorte auf dem neuen Ort, auch wenn er in diesem Zug erst
+    entsteht.
+  - Completion criteria: 1. Den Schauplatz nennt der Aufruf für Figuren und
+    Orte, der den neuen Ort kennt; das gilt bei 1, 2 und 3 Aufrufen.
+    2. Verliert eine Figur oder Kreatur ihren Ort ohne auflösbaren neuen,
+    bekommt sie den Hauptschauplatz des Vorschlags, wenn er ein anderer Ort
+    ist. Sonst bleibt der alte.
+    3. Ein nachgebauter Vorschlag wie in Zug 8 des Testspiels wechselt
+    Schauplatz und Aufenthaltsorte; ein Test prüft es.
+    4. Die ergänzten Aufenthaltsorte stehen im Log mit eigenem Grund.
+    5. Es kommt kein weiterer Modellaufruf dazu.
+    6. Interface-Docs und Techdocs sind aktualisiert.
+  - Summary: Geht ihr aus dem Haus auf die Straße, weiß das Spiel danach,
+    dass ihr auf der Straße seid.
+
+- `NEW-gegenstaende-einordnen` **Nur eigenständige Gegenstände speichern**
+  - Type: Task.
+  - Parent: `STORY-024`.
+  - Required for parent: Yes.
+  - Status: Awaiting confirmation.
+  - Created: 2026-12-25.
+  - Priority: Important.
+  - Dependencies: None.
+  - Goal: Gerüche, Gesten, Teile von Dingen und Kulisse werden im Zug nicht
+    mehr als Gegenstand gespeichert.
+  - Completion criteria: 1. Das Modell ordnet jeden neuen Gegenstand eines
+    Zugs ein: eigenständiges Ding, Teil von etwas, Wirkung, Geste oder
+    Kulisse.
+    2. Gespeichert wird nur ein eigenständiges Ding. Was auf einen vorhandenen
+    Eintrag umgeleitet wird, geht dabei nicht verloren.
+    3. Zusammengesetzte Gesten und Körperteile (mit Bindestrich) erkennt die
+    feste Wortliste auch ohne das Modell.
+    4. Verworfenes steht im Log mit eigenem Grund, das Log-Tool erklärt ihn.
+    5. Interface-Docs und Techdocs sind aktualisiert.
+  - Summary: Der Duft einer Blume oder die Seiten eines Buchs sind danach
+    keine eigenen Gegenstände mehr.
+
+- `NEW-zustaende-vergleichen` **Zustände nicht doppelt speichern**
+  - Type: Task.
+  - Parent: `STORY-024`.
+  - Required for parent: Yes.
+  - Status: Awaiting confirmation.
+  - Created: 2026-12-25.
+  - Priority: Normal.
+  - Dependencies: None.
+  - Goal: Derselbe Zustand steht nur einmal bei einer Figur oder einem Ding.
+  - Completion criteria: 1. „X“ und „X (Zusatz)“ gelten beim Ergänzen und
+    Beenden als derselbe Zustand; zwei verschiedene Zusätze bleiben
+    verschieden.
+    2. Das ist ohne Modell getestet.
+  - Summary: Ein fester Griff steht nur einmal da und nicht noch einmal mit
+    einem Zusatz in Klammern.
+
 - `TASK-104` **Testspiel spielen und auswerten**
   - Uid: db68d03e-a26a-4426-9659-a269d7c01fdf.
   - Type: Task.
   - Parent: `STORY-024`.
   - Required for parent: Yes.
-  - Status: Open.
+  - Status: In progress.
   - Created: 2026-12-25.
   - Priority: Important.
   - Dependencies: `TASK-098`, `TASK-099`, `TASK-100`, `TASK-101`,

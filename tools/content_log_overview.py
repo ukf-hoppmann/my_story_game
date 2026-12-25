@@ -313,6 +313,7 @@ CLEAN_CAUSES = {
     "momentary_condition": "momentaner Zustand",
     "unknown_condition": "unbekannter beendeter Zustand",
     "handle_in_text": "Kürzel im Text ersetzt",
+    "followed_scene": "Figur folgt dem Schauplatz",
 }
 
 
@@ -355,6 +356,7 @@ DROP_CAUSES = {
     "conflict": "widerspricht einem anderen Eintrag",
     "duplicate_name": "gibt es unter diesem Namen schon, umgeleitet",
     "same_as": "laut Modell schon vorhanden, umgeleitet",
+    "not_a_thing": "laut Modell kein eigenständiger Gegenstand",
     "body_part": "nur Körperteil oder Geste einer Figur",
     "still_in_use": "stillzulegen, aber im selben Vorschlag noch benutzt",
     "location_without_successor": "Aufenthaltsort ohne neuen entfernt, der alte bleibt",

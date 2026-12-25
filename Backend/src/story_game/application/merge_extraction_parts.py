@@ -85,9 +85,6 @@ def _with_resolved_references(candidate, resolve) -> TurnChangeCandidate:
             else replace(fact, subject_ref=resolve(fact.subject_ref))
             for fact in candidate.added_facts
         ),
-        scene=tuple(
-            replace(item, reference=resolve(item.reference)) for item in candidate.scene
-        ),
     )
 
 

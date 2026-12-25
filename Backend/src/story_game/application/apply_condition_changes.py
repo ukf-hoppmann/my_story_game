@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import re
 from dataclasses import dataclass
 
 from story_game.application.comparison_key import comparison_key
@@ -29,8 +30,10 @@ class ChangedConditions:
 class ApplyConditionChanges:
     """Keep every condition that is not ended; add new lasting ones once.
 
-    Names compare without case and punctuation. A condition that is ended and
-    named as new in the same request stays as it was.
+    Names compare without case and punctuation. An addition in parentheses at
+    the end only makes a difference when both names have one: "Griff" and
+    "Griff (fest)" are one condition. Ending prefers the exactly equal name. A
+    condition that is ended and named as new in the same request stays as it was.
     """
 
     def apply(
@@ -46,18 +49,42 @@ class ApplyConditionChanges:
             for item in request.new
             if item.lifetime is not CandidateLifetime.MOMENTARY
         )
-        present = {comparison_key(condition.name) for condition in request.current}
-        unknown = tuple(name for name in request.ended if comparison_key(name) not in present)
-        ended = {comparison_key(name) for name in request.ended} - {
-            comparison_key(item.name) for item in lasting
-        }
-        kept = [c for c in request.current if comparison_key(c.name) not in ended]
-        seen = {comparison_key(condition.name) for condition in kept}
+        kept = list(request.current)
+        unknown: list[str] = []
+        for name in request.ended:
+            found = _named(request.current, name)
+            if not found:
+                unknown.append(name)
+            elif not any(_same(name, item.name) for item in lasting):
+                kept = [condition for condition in kept if condition not in found]
         for item in lasting:
-            if comparison_key(item.name) not in seen:
-                seen.add(comparison_key(item.name))
+            if not any(_same(item.name, condition.name) for condition in kept):
                 kept.append(Condition(item.name))
-        return Success(ChangedConditions(tuple(kept), momentary, unknown))
+        return Success(ChangedConditions(tuple(kept), momentary, tuple(unknown)))
+
+
+_ADDITION = re.compile(r"\s*\([^()]*\)\s*$")
+
+
+def _same(first: str, second: str) -> bool:
+    """Equal names, or equal but for an addition only one of them has."""
+    if comparison_key(first) == comparison_key(second):
+        return True
+    bare = _without_addition(first), _without_addition(second)
+    return (bare[0] != first) != (bare[1] != second) and comparison_key(
+        bare[0]
+    ) == comparison_key(bare[1])
+
+
+def _without_addition(name: str) -> str:
+    return _ADDITION.sub("", name) or name
+
+
+def _named(conditions: tuple[Condition, ...], name: str) -> list[Condition]:
+    """The conditions ``name`` stands for; an exactly equal one comes first."""
+    key = comparison_key(name)
+    exact = [item for item in conditions if comparison_key(item.name) == key]
+    return exact or [item for item in conditions if _same(item.name, name)]
 
 
 __all__ = ["ApplyConditionChanges", "ApplyConditionChangesRequest", "ChangedConditions"]

@@ -3,10 +3,12 @@
 ## State
 
 - Goal/Status: Schritt 1 und 2 sind in `main` (Backend 0.6.8, mit den vier geschlossenen Lücken aus `TASK-102`); Schritt 2 ist bestätigt, Schritt 1 wartet auf Bestätigung. (2026-12-25)
-- Next step: Testspiel `TASK-104` mit leerer Datenbank und Logmodus `debug` ab dem ersten Zug. (2026-12-25)
+- Next step: Die vier umgesetzten Tasks aus dem ersten Testspiel nach `main`, dann zweites Testspiel mit leerer Datenbank (`TASK-104`). (2026-12-25)
 - Open:
   - Soll das Vergleichs-Tool Züge aus einem Export-ZIP lesen? Ohne das ist die Messung nach dem Leeren der Datenbank nicht wiederholbar (2026-12-24)
 - Decided:
+  - Plan und Regelsätze für die vier Tasks freigegeben, Umsetzung in dieser Session (Owner, 2026-12-25)
+  - Aus dem ersten Testspiel vier Tasks anlegen und planen: `NEW-handlung-ausfuehren`, `NEW-schauplatzwechsel`, `NEW-gegenstaende-einordnen`, `NEW-zustaende-vergleichen` (Owner, 2026-12-25)
   - Von zwei parallelen Umsetzungen von Schritt 2 bleibt die bessere (Owner, 2026-12-25)
   - Schritt 2 nach `main` (Owner, 2026-12-25)
   - Plan und Regeltext für Schritt 2 freigegeben; Umsetzung nacheinander in neuen Sessions mit Sonnet (Owner, 2026-12-25)

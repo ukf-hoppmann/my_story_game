@@ -9,6 +9,7 @@ from tests.infrastructure.log_capture import CapturedLogs
 from story_game.utils.logging.router import LogRouter
 from story_game.application import LLMGenerationCall, ModelSelection
 from story_game.application.llm import (
+    CandidateItemType,
     CandidateLifetime,
     GenerationOptions,
     TurnExtractionRequest,
@@ -103,6 +104,48 @@ def test_a_new_entity_states_whether_it_exists_right_after_its_name(with_evidenc
     assert "register" in described["description"]
 
 
+@pytest.mark.parametrize("with_evidence", [False, True])
+def test_a_new_entity_states_what_kind_of_item_it_is_after_same_as(with_evidence) -> None:
+    schema = build_request(_call(with_evidence=with_evidence)).response_format.schema
+    name = "_WireNewEntityWithEvidence" if with_evidence else "_WireNewEntity"
+    definition = schema["$defs"][name]
+
+    fields = list(definition["properties"])
+    assert fields[fields.index("same_as") + 1] == "item_type"
+    assert "item_type" in definition["required"]
+    options = definition["properties"]["item_type"]["anyOf"]
+    assert {"type": "null"} in options
+    assert options[0]["enum"] == ["ding", "teil", "wirkung", "geste", "kulisse"]
+
+
+@pytest.mark.parametrize(
+    ("answered", "expected"),
+    [
+        ("ding", CandidateItemType.THING),
+        ("teil", CandidateItemType.PART),
+        ("wirkung", CandidateItemType.EFFECT),
+        ("geste", CandidateItemType.GESTURE),
+        ("kulisse", CandidateItemType.SCENERY),
+        (None, None),
+    ],
+)
+def test_the_item_type_reaches_the_candidate(answered, expected) -> None:
+    answer = json.loads(_candidate_json(link_kind="knows", quantity=None))
+    answer["added_links"] = []
+    answer["new_entities"] = [
+        {
+            "local_ref": "n1", "kind": "item", "label": "Zinnkrug", "same_as": None,
+            "item_type": answered, "description": "", "conditions": [], "aliases": [],
+        }
+    ]
+
+    candidate = parse_response(
+        _call(with_evidence=False), json.dumps(answer), call_id=None, router=LogRouter.silent()
+    )
+
+    assert candidate.new_entities[0].item_type is expected
+
+
 @pytest.mark.parametrize(
     ("answered", "expected"), [("e3", "e3"), (None, None), ("", None), ("  ", None)]
 )
@@ -111,7 +154,7 @@ def test_same_as_reaches_the_candidate_and_an_empty_one_is_none(answered, expect
     answer["added_links"] = []
     answer["new_entities"] = [
         {
-            "local_ref": "n1", "kind": "item", "label": "Zinnkrug", "same_as": answered,
+            "local_ref": "n1", "kind": "item", "label": "Zinnkrug", "same_as": answered, "item_type": None,
             "description": "", "conditions": [], "aliases": [],
         }
     ]
@@ -211,7 +254,7 @@ def test_conditions_reach_the_candidate_with_their_lifetime() -> None:
     ]
     answer["new_entities"] = [
         {
-            "local_ref": "n1", "kind": "character", "label": "Ottilie", "same_as": None,
+            "local_ref": "n1", "kind": "character", "label": "Ottilie", "same_as": None, "item_type": None,
             "description": "Müllerin", "aliases": [],
             "conditions": [{"name": "döst", "lifetime": "momentan"}],
         }

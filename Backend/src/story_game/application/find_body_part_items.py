@@ -4,7 +4,8 @@ The whole name has to be built that way. With an owner: the name of a character
 in the genitive or a possessive pronoun, at most two lower-case words and one
 word of the fixed German and English list; or that word followed by "von" or
 "des" and the name. Without an owner: only a plain body part, at most with an
-article and a word such as "linke". So a possession ("Brins Buch"), an artefact
+article and a word such as "linke", or listed words joined by hyphens
+("Hand-Berührung"). So a possession ("Brins Buch"), an artefact
 ("Auge des Drachen") and a find ("abgetrennte Hand", "Goldener Zahn") stay.
 """
 
@@ -79,6 +80,7 @@ _POSSESSIVE = re.compile(
 )
 
 _ADDITION = re.compile(r"\s*\([^()]*\)\s*$")
+_HYPHEN = re.compile("[-\u2010\u2011]")
 
 
 @dataclass(frozen=True, slots=True)
@@ -155,7 +157,7 @@ def _is_body_part(
         words = _words(label[owner.end():])
         return (
             1 <= len(words) <= 3
-            and words[-1].casefold() in BODY_PART_WORDS
+            and _is_listed(words[-1])
             and all(word.islower() for word in words[:-1])
         )
     owner = behind.search(label)
@@ -167,11 +169,23 @@ def _is_body_part(
     *before, noun = (word.casefold() for word in words)
     if owner is not None:
         return (
-            noun in BODY_PART_WORDS
+            _is_listed(noun)
             and len(before) <= 2
             and all(word.islower() for word in words[1:-1])
         )
-    return noun in PLAIN_BODY_PARTS and all(word in _PLAIN_ADJECTIVES for word in before)
+    return (noun in PLAIN_BODY_PARTS or _is_compound(noun)) and all(
+        word in _PLAIN_ADJECTIVES for word in before
+    )
+
+
+def _is_listed(word: str) -> bool:
+    return word.casefold() in BODY_PART_WORDS or _is_compound(word)
+
+
+def _is_compound(word: str) -> bool:
+    """Words of the list joined by hyphens, e.g. "Hand-Berührung"."""
+    parts = _HYPHEN.split(word.casefold())
+    return len(parts) > 1 and all(part in BODY_PART_WORDS for part in parts)
 
 
 def _words(text: str) -> list[str]:

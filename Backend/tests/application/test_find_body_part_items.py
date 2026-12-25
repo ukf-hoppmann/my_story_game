@@ -54,6 +54,26 @@ def test_a_body_part_or_gesture_of_a_character_is_one(label) -> None:
 
 @pytest.mark.parametrize(
     "label",
+    [
+        "Fingerspitzen-Berührung",
+        "Hand\u2011Berührung",
+        "die Hand-Geste",
+        "Brins Schulter-Berührung",
+        "Hans' leichter Hand-Griff",
+        "Hand-Berührung von Brin",
+    ],
+)
+def test_a_compound_of_listed_words_is_one(label) -> None:
+    assert found(label)
+
+
+@pytest.mark.parametrize("label", ["Hand-Spiegel", "Brins Hand-Spiegel", "Kopf-", "Hand-Berührung-Stein"])
+def test_a_compound_with_another_word_stays(label) -> None:
+    assert not found(label)
+
+
+@pytest.mark.parametrize(
+    "label",
     ["linke Hand", "Rechter Unterarm", "die Hand", "Hand", "rechter Fuß", "beide Augen", "left hand"],
 )
 def test_a_plain_body_part_needs_no_name(label) -> None:

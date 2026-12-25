@@ -43,6 +43,7 @@ from story_game.application.find_equal_entry import (
     FindEqualEntry,
     FindEqualEntryRequest,
 )
+from story_game.application.follow_scene import FollowScene, FollowSceneRequest
 from story_game.application.keep_last_location import (
     KeepLastLocation,
     KeepLastLocationRequest,
@@ -262,8 +263,10 @@ class ApproveWorldChanges:
     texts (``ReplaceTextHandles``), body parts proposed as items
     (``FindBodyPartItems``), deactivating an item that is still used
     (``CheckItemDeactivations``; a valid one no longer counts for the
-    redirect), removing a being's place without a new one
-    (``KeepLastLocation``) and repeating what holds (``FindEqualEntry``). An
+    redirect), items the model itself calls no thing of their own (after the
+    redirect, which saves those that exist), removing a being's place without a
+    new one (it follows a scene that moved, ``FollowScene``, else
+    ``KeepLastLocation``) and repeating what holds (``FindEqualEntry``). An
     item that cannot be resolved or violates a Domain invariant is dropped with
     everything that depends on it; the rest is approved. There is no
     threshold, so even an almost entirely invalid candidate yields a result.
@@ -279,6 +282,7 @@ class ApproveWorldChanges:
         text_handles: ReplaceTextHandles = ReplaceTextHandles(),
         body_parts: FindBodyPartItems = FindBodyPartItems(),
         deactivations: CheckItemDeactivations = CheckItemDeactivations(),
+        follow_scene: FollowScene = FollowScene(),
         last_location: KeepLastLocation = KeepLastLocation(),
         equal_entry: FindEqualEntry = FindEqualEntry(),
     ) -> None:
@@ -290,6 +294,7 @@ class ApproveWorldChanges:
         self._text_handles = text_handles
         self._body_parts = body_parts
         self._deactivations = deactivations
+        self._follow_scene = follow_scene
         self._last_location = last_location
         self._equal_entry = equal_entry
         self._report_cleaned = ReportCleanedItems(diagnostics)
@@ -301,14 +306,26 @@ class ApproveWorldChanges:
         # Before anything compares a text: no handle of this call stays in one.
         replaced = self._replace_handles(request)
         request = replace(request, candidate=replaced.candidate)
-        candidate = request.candidate
         drops: dict[ItemKey, _Drop] = {}
         references = self._entity_references(request, drops)
         used_up = self._used_up_items(request, drops)
         redirected = self._redirect(request, references, drops, used_up)
+        self._drop_no_things(request.candidate, references, drops)
         entity_ids = references.entities
+        # Needs the redirects: a "new" scene may be the place that was left.
+        followed = self._follow_scene.apply(
+            FollowSceneRequest(
+                world, request.candidate, entity_ids, request.link_handles
+            )
+        ).data
+        request = replace(request, candidate=followed.candidate)
+        candidate = request.candidate
         built = _Built(references, drops)
         built.cleaned.extend(replaced.cleaned)
+        built.cleaned.extend(
+            CleanedItem(("removed_links", index), CleanCause.FOLLOWED_SCENE, (followed.place,))
+            for index in followed.followed
+        )
         self._build(request, references, built, redirected.aliases)
         units = self._units(built, world)
 
@@ -478,6 +495,18 @@ class ApproveWorldChanges:
                 dependency=None if target is None else ("new_entities", target),
             )
         return found
+
+    @staticmethod
+    def _drop_no_things(
+        candidate: TurnChangeCandidate, refs: _References, drops: dict[ItemKey, _Drop]
+    ) -> None:
+        """Drop the items the model calls no thing, unless they were redirected."""
+        for index, item in enumerate(candidate.new_entities):
+            key = ("new_entities", index)
+            if item.is_no_thing and key not in drops:
+                drops[key] = _Drop(DropCause.NOT_A_THING)
+                refs.poisoned.setdefault(item.local_ref, key)
+                refs.entities.pop(item.local_ref, None)
 
     @staticmethod
     def _alias_updates(

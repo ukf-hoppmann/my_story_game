@@ -282,6 +282,8 @@ class DropCause(StrEnum):
     """A new entity the model itself marks as an existing one; redirected too."""
     BODY_PART = "body_part"
     """A new item that is only a body part or gesture of a character."""
+    NOT_A_THING = "not_a_thing"
+    """A new item the model itself classifies as no thing of its own."""
     STILL_IN_USE = "still_in_use"
     """A deactivation of an item the same proposal updates or links."""
     LOCATION_WITHOUT_SUCCESSOR = "location_without_successor"
@@ -356,21 +358,24 @@ class ProposalItemDropped:
 
 
 class CleanCause(StrEnum):
-    """Why something was taken out of an item that was not dropped."""
+    """Why an item that was not dropped was still changed."""
 
     MOMENTARY_CONDITION = "momentary_condition"
     UNKNOWN_CONDITION = "unknown_condition"
     """An ended condition the entity does not have."""
     HANDLE_IN_TEXT = "handle_in_text"
     """A handle of the call in a text, replaced by the name of its entity."""
+    FOLLOWED_SCENE = "followed_scene"
+    """A removed place without a new one, completed by the main scene location."""
 
 
 @dataclass(frozen=True, slots=True)
 class ProposalItemCleaned:
-    """Something was taken out of a proposal item, the item itself went on.
+    """Something in a proposal item was changed, the item itself went on.
 
     ``area`` and ``index`` name the item, ``count`` how many parts ``cause``
-    removed. ``content_id`` points to their text in the content file.
+    removed, replaced or (``followed_scene``) added. ``content_id`` points to
+    their text in the content file.
     """
 
     area: str

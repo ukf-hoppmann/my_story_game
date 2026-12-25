@@ -21,6 +21,20 @@ def _required(value: str, label: str) -> str:
     return value
 
 
+class CandidateItemType(StrEnum):
+    """What a proposed item is; only a thing of its own is stored."""
+
+    THING = "thing"
+    PART = "part"
+    """Part or content of something else, e.g. the pages of a book."""
+    EFFECT = "effect"
+    """A smell, sound, light or force."""
+    GESTURE = "gesture"
+    """A touch, a look or a body part."""
+    SCENERY = "scenery"
+    """Only stands there and plays no role."""
+
+
 class CandidateLifetime(StrEnum):
     """How long the model expects a new fact or condition to count.
 
@@ -62,6 +76,11 @@ class CandidateEntity:
     Unchecked model output; the approval decides. Only turn extraction asks for
     it, initial extraction never sets it.
     """
+    item_type: CandidateItemType | None = None
+    """The model's own classification of an item; ``None`` without an answer.
+
+    Only turn extraction asks for it. It means nothing for other kinds.
+    """
 
     def __post_init__(self) -> None:
         object.__setattr__(self, "evidence", _stripped_or_none(self.evidence))
@@ -73,6 +92,14 @@ class CandidateEntity:
         if len(aliases) != len(set(aliases)):
             raise ValueError("Candidate-Aliase müssen eindeutig sein")
         object.__setattr__(self, "aliases", aliases)
+
+    @property
+    def is_no_thing(self) -> bool:
+        """An item the model itself does not call a thing of its own."""
+        return self.kind is EntityKind.ITEM and self.item_type not in (
+            None,
+            CandidateItemType.THING,
+        )
 
 
 @dataclass(frozen=True, slots=True)

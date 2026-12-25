@@ -3,8 +3,9 @@
 ## State
 
 - Goal/Status: Story und Tasks angelegt, Regel eingetragen, Spec steht; nichts umgesetzt. (2026-12-24)
-- Next step: Stand von `TASK-055` übernehmen, dann `NEW-namenssperre` und `NEW-dubletten-kennzahlen` planen. (2026-12-24)
+- Next step: Owner bestätigt die neue Reihenfolge (Eintrag vom 2026-12-25, zweiter); danach `TASK-055` übernehmen und Plan für Namensliste, Auszüge und Namenssperre vorlegen. (2026-12-25)
 - Open:
+  - Zählung im Vergleichs-Tool zurückstellen (nicht erforderlich, keine Voraussetzung mehr)? Vorschlag: ja (2026-12-25)
   - Wie der Stand von `TASK-055` zur Basis wird: erst nach `main` mergen oder in den Arbeitsbranch übernehmen (2026-12-24)
   - Namenssperre: Gelten auch allgemeine Namen („Wache“) als dieselbe Figur? Vorschlag: ja (2026-12-25)
   - Namenssperre: Zwei gleichnamige neue Entitäten im selben Vorschlag, auch bei Spielbeginn, zu einer machen? Vorschlag: ja, braucht Ergänzung der Regel (2026-12-24)
@@ -18,7 +19,7 @@
   - `same_as` nur, wenn die Messung nach dem Register noch Dubletten zeigt (2026-12-24)
 - References: Spec NEW-stabile-welt_spec.md; TASK-083 (Befunde und Vorschläge M1 bis M4), STORY-020, STORY-022, TASK-055, TASK-079
 
-State confirmed after entry 2026-12-25 — Was heute mitgeht und was die Messung kann (9691ad2a9634)
+State confirmed after entry 2026-12-25 — Was hilft wogegen, und neue Reihenfolge (4be2f076e45d)
 
 ## 2026-12-24 — Anlage aus TASK-083
 
@@ -81,3 +82,38 @@ State confirmed after entry 2026-12-25 — Was heute mitgeht und was die Messung
 ### Open
 
 - Siehe Kopf.
+
+## 2026-12-25 — Was hilft wogegen, und neue Reihenfolge
+
+### Discussed
+
+- Der Owner fragt, wozu die Zählung dient, und sieht die passenden Auszüge als den wichtigeren Ansatz, die Namenssperre als kleinen Zusatz. Beides trifft zu.
+- Nachgeprüft an den 11 falschen Einträgen des ausgewerteten Spiels:
+
+| Falsche Einträge | Anzahl | Was sie abfängt |
+|---|---|---|
+| Doppelte Figuren mit exakt gleichem Namen | 3 | Namenssperre, sicher. Zwei davon standen im Ausschnitt; die Liste allein hätte sie nicht verhindert |
+| Lampe unter wechselnden Namen, fehlte im Ausschnitt (Züge 5 bis 8) | 4 | Namensliste und Auszüge, wahrscheinlich |
+| Lampe unter anderem Namen, stand im Ausschnitt (Zug 9, verworfener Versuch) | 1 | keines von beiden sicher; notfalls `NEW-same-as` |
+| Körperteil oder Griff einer Figur als Gegenstand | 3 | Prüfregel (`NEW-pruefregeln-freigabe`) |
+
+- Die Zählung verbessert die Extraktion nicht, sie zeigt nur, ob eine Änderung geholfen hat. Bei 11 von 14 falschen Einträgen genügt dafür ein Testspiel mit Export. Nützlich wird sie beim späteren Feinschliff der Prompts, wenn Unterschiede klein sind und das Modell schwankt. Als erster Schritt war sie falsch eingeordnet.
+- Zusatz in Klammern bei Figuren („Name (Hand)“): Die Sperre vergleicht nur ganze Namen und ließe das durch. Vorschlag: bei Figuren den Klammerzusatz für den Vergleich weglassen. Bei Gegenständen nicht, weil er dort echte Unterschiede tragen kann (zwei Schlüssel).
+- Prüfregel für Körperteile: Der Figurenname im Gegenstand reicht nicht als Merkmal, sonst fiele auch das Buch einer Figur weg. Es braucht eine Wortliste für Körperteile.
+- Feste und veränderliche Figurendaten helfen nicht gegen Dubletten, aber gegen das Überschreiben. Da die Datenbank geleert werden kann, braucht der Umbau keine Übernahme alter Spiele.
+
+**Vorgeschlagene Reihenfolge**
+
+1. `TASK-055` übernehmen, dann `NEW-ausschnitt-register` und `NEW-namenssperre` zusammen.
+2. `NEW-beschreibung-schuetzen` und `NEW-pruefregeln-freigabe`.
+3. Testspiel des Owners mit Export, Auswertung; danach Entscheidung über `NEW-same-as`.
+4. Steckbrief: feste Angaben als eigene Felder (`TASK-079`).
+5. Langsame Veränderung aus gesammelten Taten (`TASK-079`).
+
+### Decided
+
+- Noch nichts; Reihenfolge und Zurückstellen der Zählung liegen beim Owner.
+
+### Open
+
+- Bei Zustimmung anzupassen: `NEW-dubletten-kennzahlen` nicht mehr erforderlich und nicht mehr Voraussetzung für `NEW-ausschnitt-register`; Kriterium 1 der Story und Kriterium 5 des Registers auf Testspiel und Auswertung umstellen.

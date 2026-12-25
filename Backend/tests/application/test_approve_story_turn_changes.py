@@ -109,13 +109,13 @@ def test_an_empty_proposal_yields_an_empty_but_valid_change_set() -> None:
 def test_a_new_entity_becomes_a_create_operation_with_a_fresh_id() -> None:
     changes = operations(
         TurnChangeCandidate(
-            new_entities=(CandidateEntity("wald", EntityKind.LOCATION, "Schwarzwald"),)
+            new_entities=(CandidateEntity("wald", EntityKind.LOCATION, "Moorwiese"),)
         )
     )
 
     assert len(changes) == 1
     assert isinstance(changes[0], CreateEntity)
-    assert changes[0].entity.label == "Schwarzwald"
+    assert changes[0].entity.label == "Moorwiese"
 
 
 def test_a_new_character_with_a_new_item_and_a_known_acquaintance_is_accepted() -> None:

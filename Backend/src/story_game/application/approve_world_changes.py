@@ -18,6 +18,10 @@ from story_game.application.apply_condition_changes import (
     ApplyConditionChangesRequest,
     ChangedConditions,
 )
+from story_game.application.check_item_deactivations import (
+    CheckItemDeactivations,
+    CheckItemDeactivationsRequest,
+)
 from story_game.application.contracts import Success
 from story_game.application.diagnostics import (
     CleanCause,
@@ -31,11 +35,28 @@ from story_game.application.diagnostics import (
     RefShape,
     ref_shape,
 )
+from story_game.application.find_body_part_items import (
+    FindBodyPartItems,
+    FindBodyPartItemsRequest,
+)
+from story_game.application.find_equal_entry import (
+    FindEqualEntry,
+    FindEqualEntryRequest,
+)
+from story_game.application.keep_last_location import (
+    KeepLastLocation,
+    KeepLastLocationRequest,
+)
 from story_game.application.llm import CandidateLifetime, TurnChangeCandidate
 from story_game.application.redirect_duplicate_entities import (
     RedirectDuplicateEntities,
     RedirectDuplicateEntitiesRequest,
     RedirectedEntities,
+)
+from story_game.application.replace_text_handles import (
+    ReplacedTexts,
+    ReplaceTextHandles,
+    ReplaceTextHandlesRequest,
 )
 from story_game.application.report_cleaned_items import (
     CleanedItem,
@@ -198,6 +219,8 @@ class _Folded:
     scene: tuple[tuple[StableId, _Item], ...]
     drops: dict[ItemKey, _Drop]
     conflict: dict[ItemKey, _Drop] | None
+    restated: frozenset[StableId] = frozenset()
+    """Active facts and links the proposal names once more."""
 
 
 class _References:
@@ -234,9 +257,15 @@ class ApproveWorldChanges:
     is not created; what refers to it points at the existing one
     (``RedirectDuplicateEntities``). Conditions are added and ended one by one,
     momentary ones are not stored (``ApplyConditionChanges``), and the
-    description of an existing entity never changes. An item that cannot be
-    resolved or violates a Domain invariant is dropped with everything that
-    depends on it; the rest is approved. There is no
+    description of an existing entity never changes. Fixed rules without a
+    model drop or clean what is certainly wrong, in this order: handles in
+    texts (``ReplaceTextHandles``), body parts proposed as items
+    (``FindBodyPartItems``), deactivating an item that is still used
+    (``CheckItemDeactivations``; a valid one no longer counts for the
+    redirect), removing a being's place without a new one
+    (``KeepLastLocation``) and repeating what holds (``FindEqualEntry``). An
+    item that cannot be resolved or violates a Domain invariant is dropped with
+    everything that depends on it; the rest is approved. There is no
     threshold, so even an almost entirely invalid candidate yields a result.
     """
 
@@ -247,24 +276,39 @@ class ApproveWorldChanges:
         redirect_duplicates: RedirectDuplicateEntities = RedirectDuplicateEntities(),
         scene_fact_expiry: SceneFactExpiryPolicy = SceneFactExpiryPolicy(),
         condition_changes: ApplyConditionChanges = ApplyConditionChanges(),
+        text_handles: ReplaceTextHandles = ReplaceTextHandles(),
+        body_parts: FindBodyPartItems = FindBodyPartItems(),
+        deactivations: CheckItemDeactivations = CheckItemDeactivations(),
+        last_location: KeepLastLocation = KeepLastLocation(),
+        equal_entry: FindEqualEntry = FindEqualEntry(),
     ) -> None:
         self._new_id = new_id
         self._diagnostics = diagnostics
         self._redirect_duplicates = redirect_duplicates
         self._scene_fact_expiry = scene_fact_expiry
         self._condition_changes = condition_changes
+        self._text_handles = text_handles
+        self._body_parts = body_parts
+        self._deactivations = deactivations
+        self._last_location = last_location
+        self._equal_entry = equal_entry
         self._report_cleaned = ReportCleanedItems(diagnostics)
 
     def apply(
         self, request: ApproveWorldChangesRequest
     ) -> Success[ApprovedWorldChanges]:
         world = request.world
+        # Before anything compares a text: no handle of this call stays in one.
+        replaced = self._replace_handles(request)
+        request = replace(request, candidate=replaced.candidate)
         candidate = request.candidate
         drops: dict[ItemKey, _Drop] = {}
         references = self._entity_references(request, drops)
-        redirected = self._redirect(request, references, drops)
+        used_up = self._used_up_items(request, drops)
+        redirected = self._redirect(request, references, drops, used_up)
         entity_ids = references.entities
         built = _Built(references, drops)
+        built.cleaned.extend(replaced.cleaned)
         self._build(request, references, built, redirected.aliases)
         units = self._units(built, world)
 
@@ -311,6 +355,17 @@ class ApproveWorldChanges:
         )
         return Success(ApprovedWorldChanges(tuple(operations), dropped, expired))
 
+    def _replace_handles(self, request: ApproveWorldChangesRequest) -> ReplacedTexts:
+        known = {entity.id: entity for entity in request.world.entities}
+        entities = {
+            handle: known[entity_id]
+            for handle, entity_id in request.entity_handles.items()
+            if entity_id in known
+        }
+        return self._text_handles.apply(
+            ReplaceTextHandlesRequest(request.candidate, entities)
+        ).data
+
     def _expired_facts(
         self,
         request: ApproveWorldChangesRequest,
@@ -333,7 +388,7 @@ class ApproveWorldChanges:
         return tuple(
             DeactivateFact(fact_id, request.sequence)
             for fact_id in named
-            if fact_id not in removed
+            if fact_id not in removed and fact_id not in folded.restated
         )
 
     # ------------------------------------------------------------ references
@@ -354,6 +409,9 @@ class ApproveWorldChanges:
         entities = dict(known)
         poisoned: dict[str, ItemKey] = {}
         new_entities: dict[StableId, ItemKey] = {}
+        body_parts = self._body_parts.apply(
+            FindBodyPartItemsRequest(request.world, candidate)
+        ).data
         for index, item in enumerate(candidate.new_entities):
             key = ("new_entities", index)
             if item.local_ref in known or counts[item.local_ref] > 1:
@@ -365,22 +423,47 @@ class ApproveWorldChanges:
                     reason=f"Die lokale Referenz {item.local_ref!r} ist bereits vergeben.",
                 )
                 continue
+            if index in body_parts:
+                poisoned.setdefault(item.local_ref, key)
+                drops[key] = _Drop(DropCause.BODY_PART)
+                continue
             entities[item.local_ref] = self._new_id()
             new_entities[entities[item.local_ref]] = key
         for reference in poisoned:
             entities.pop(reference, None)
         return _References(entities, poisoned, new_entities)
 
+    def _used_up_items(
+        self, request: ApproveWorldChangesRequest, drops: dict[ItemKey, _Drop]
+    ) -> frozenset[StableId]:
+        """The items whose deactivation holds; one still in use is dropped."""
+        checked = self._deactivations.apply(
+            CheckItemDeactivationsRequest(
+                request.world,
+                request.candidate,
+                request.entity_handles,
+                request.sequence,
+            )
+        ).data
+        for index in checked.still_in_use:
+            drops["deactivated_entities", index] = _Drop(DropCause.STILL_IN_USE)
+        return checked.used_up
+
     def _redirect(
         self,
         request: ApproveWorldChangesRequest,
         refs: _References,
         drops: dict[ItemKey, _Drop],
+        used_up: frozenset[StableId],
     ) -> RedirectedEntities:
         """Point duplicates at their target; each counts as a dropped item."""
         found = self._redirect_duplicates.apply(
             RedirectDuplicateEntitiesRequest(
-                request.world, request.candidate, refs.entities, request.entity_handles
+                request.world,
+                request.candidate,
+                refs.entities,
+                request.entity_handles,
+                used_up,
             )
         ).data
         refs.entities = dict(found.entity_ids)
@@ -534,6 +617,9 @@ class ApproveWorldChanges:
             )
 
         for index, item in enumerate(candidate.deactivated_entities):
+            if ("deactivated_entities", index) in built.drops:
+                continue
+
             def deactivate(item=item) -> StateOperation:
                 entity_id = _resolve(item.handle, request.entity_handles)
                 if request.sequence is None or world.entity(entity_id).kind is not EntityKind.ITEM:
@@ -598,12 +684,24 @@ class ApproveWorldChanges:
                 pairs[removal.key] = key
                 break
         additions = {item.key: item for item in by_area.get("added_links", [])}
+        kept_places = self._last_location.apply(
+            KeepLastLocationRequest(
+                world,
+                tuple(
+                    removal.operation.link_id
+                    for removal in by_area.get("removed_links", [])
+                    if removal.key not in pairs
+                ),
+            )
+        ).data
         units: list[_Unit] = []
         for item in by_area.get("new_entities", []) + by_area.get("entity_updates", []):
             units.append(_Unit((item,)))
         for removal in by_area.get("removed_links", []):
             target = pairs.get(removal.key)
-            if target is None:
+            if target is None and removal.operation.link_id in kept_places:
+                built.drops[removal.key] = _Drop(DropCause.LOCATION_WITHOUT_SUCCESSOR)
+            elif target is None:
                 units.append(_Unit((removal,)))
             elif target in additions:
                 units.append(_Unit((removal, additions[target])))
@@ -635,9 +733,9 @@ class ApproveWorldChanges:
         then starts over without them. Every restart drops at least one more
         item, so the loop is bounded by the number of units.
 
-        What a redirect made identical is not a contradiction: of two equal
-        links about a ``merged`` entity the first stays, and a ``merged`` place
-        stands in the scene once.
+        A link or fact equal to an active one is left out (``FindEqualEntry``),
+        so what a redirect made identical stays once and is no contradiction;
+        a ``merged`` place stands in the scene once.
         """
         hard = dict(build_drops)
         for _ in range(len(units) + 1):
@@ -659,6 +757,7 @@ class ApproveWorldChanges:
         applied: list[_Unit] = []
         drops = dict(hard)
         gone: dict[StableId, ItemKey] = {}
+        restated: set[StableId] = set()
 
         def apply(current: WorldState, operation: StateOperation) -> WorldState:
             return current.apply_operation(operation)
@@ -679,14 +778,23 @@ class ApproveWorldChanges:
                 self._drop_unit(drops, unit, blocked[0], _Drop(DropCause.DEPENDENCY, dependency=blocked[1]))
                 continue
             before = working
+            added: list[_Item] = []
             try:
                 for item in unit.items:
+                    equal = self._equal_entry.apply(
+                        FindEqualEntryRequest(working, item.operation)
+                    ).data
+                    if equal is not None:
+                        drops[item.key] = _Drop(DropCause.DUPLICATE)
+                        restated.add(equal)
+                        continue
                     working = apply(working, item.operation)
+                    added.append(item)
             except DomainError as error:
                 working = before
                 failing = item
                 code = getattr(error, "code", InvariantCode.UNCLASSIFIED)
-                partner = self._conflicting(unit, failing, error, applied, merged)
+                partner = self._conflicting(unit, failing, error, applied)
                 if partner is not None:
                     other, other_item = partner
                     conflict: dict[ItemKey, _Drop] = {}
@@ -706,7 +814,8 @@ class ApproveWorldChanges:
                     if isinstance(item.operation, CreateEntity):
                         gone[item.operation.entity.id] = item.key
                 continue
-            applied.append(unit)
+            if added:
+                applied.append(_Unit(tuple(added)))
 
         kept: list[tuple[StableId, _Item]] = []
         for location_id, item in scene:
@@ -730,7 +839,9 @@ class ApproveWorldChanges:
                 for _, item in failing:
                     drops[item.key] = _Drop(DropCause.INVARIANT, code, reason=str(error))
                 kept = [pair for pair in kept if pair not in failing]
-        return _Folded(tuple(applied), tuple(kept), drops, None)
+        return _Folded(
+            tuple(applied), tuple(kept), drops, None, frozenset(restated)
+        )
 
     @staticmethod
     def _drop_unit(
@@ -748,7 +859,6 @@ class ApproveWorldChanges:
         failing: _Item,
         error: DomainError,
         applied: list[_Unit],
-        merged: frozenset[StableId],
     ) -> tuple[_Unit, _Item] | None:
         """The applied item of this proposal that a duplicate-place/owner clashes with."""
         code = getattr(error, "code", None)
@@ -762,9 +872,6 @@ class ApproveWorldChanges:
 
         def clashes(other: EntityLink) -> bool:
             if other.kind is not link.kind:
-                return False
-            ends = (link.source_id, link.target_id)
-            if (other.source_id, other.target_id) == ends and not merged.isdisjoint(ends):
                 return False
             if link.kind is RelationKind.LOCATED_IN:
                 return other.source_id == link.source_id

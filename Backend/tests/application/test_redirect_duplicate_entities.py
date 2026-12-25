@@ -535,7 +535,7 @@ def test_a_link_stated_for_both_of_a_pair_stays_once(ref, kind, label, link) -> 
     assert len(operations_of(changes, AddLink)) == 1
     assert [(d.area, d.index, d.cause) for d in changes.dropped] == [
         ("new_entities", 0, DropCause.DUPLICATE_NAME),
-        ("added_links", 1, DropCause.INVARIANT),
+        ("added_links", 1, DropCause.DUPLICATE),
     ]
 
 

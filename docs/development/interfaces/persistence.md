@@ -11,7 +11,7 @@ PostgreSQL stores completed `GameRun` / `GameState` data, scene images, versione
 | Port (application) | Adapter | Operations |
 |---|---|---|
 | `PlayerInputStore` | `PostgresPlayerInputStore` (`player_input_store.py`) | `create_pending(NewPlayerInput)`, `mark_failed(run_id, input_id, PlayerInputFailure)`, `get(run_id, input_id)`, `open_input(run_id)`, `archive_failed(run_id) -> int`, `fail_all_pending(failure) -> int` |
-| `GameRunCreator`, `ContinuationOptionsReader`, `GameRunReader`, `GameStateReader`, `ConfigurationRevisionWriter`, `CompletedTurnWriter`, `RunRewinder`, `PlayableRunLister` | `PostgresGameStore` (`store.py`) | `create(run, state, continuation_options=())`, `load_continuation_options(run_id)`, `load_run`, `load_state(run_id, revision=None)`, `update_configuration`, `commit_turn`, `rewind(RewindPersistenceRequest)`, `list_for_member(issuer, subject)` |
+| `GameRunCreator`, `ContinuationOptionsReader`, `GameRunReader`, `GameStateReader`, `ConfigurationRevisionWriter`, `StateChangeWriter`, `CompletedTurnWriter`, `RunRewinder`, `PlayableRunLister` | `PostgresGameStore` (`store.py`) | `create(run, state, continuation_options=())`, `load_continuation_options(run_id)`, `load_run`, `load_state(run_id, revision=None)`, `update_configuration`, `commit_changes`, `commit_turn`, `rewind(RewindPersistenceRequest)`, `list_for_member(issuer, subject)` |
 | scene-image reader/writer | `PostgresSceneImageStore` (`scene_image_store.py`) | pending/complete/fail images, archive, list, load content |
 | `PromptVersionReader`/`Writer`, `PromptOptionUsage`, `PromptPackageCatalog` | `PostgresPromptStore`, `PostgresPromptOptionUsage`, `DbPromptPackageCatalog` (`prompt_store.py`) | versioned prompts, archive/restore/purge |
 | `ModelSettingsReader`/`Writer` | `PostgresModelSettingsStore` (`model_settings_store.py`) | versioned per-task model choice |
@@ -20,9 +20,9 @@ PostgreSQL stores completed `GameRun` / `GameState` data, scene images, versione
 
 Store failures use the application errors `GameStateStoreError`, `GameStateNotFoundError`, `GameStateConflictError`, `GameStateConsistencyError` (re-exported in `infrastructure/persistence/errors.py` as `PersistenceError`, `PersistenceNotFoundError`, `PersistenceConflictError`, `PersistenceConsistencyError`).
 
-`GameStateTurnInProgressError` (subclass of `GameStateConflictError`, `PersistenceTurnInProgressError`) reports a rewind blocked by a `pending` input.
+`GameStateTurnInProgressError` (subclass of `GameStateConflictError`, `PersistenceTurnInProgressError`) reports a rewind or a change outside a turn (`commit_changes`) blocked by a `pending` input.
 
-Application operations that write: `CreateGameRun`, `UpdateGameConfiguration`, `CommitCompletedTurn`, `RewindStoryToInput`; `ProposeGameRun` writes nothing; `ConfirmGameRunProposal` and `StartPlaythrough` create runs through `CreateGameRun`. Details of those operations: [application-composition.md](./application-composition.md).
+Application operations that write: `CreateGameRun`, `UpdateGameConfiguration`, `EditRunCharacter`, `CommitCompletedTurn`, `RewindStoryToInput`; `ProposeGameRun` writes nothing; `ConfirmGameRunProposal` and `StartPlaythrough` create runs through `CreateGameRun`. Details of those operations: [application-composition.md](./application-composition.md).
 
 ### Schema
 

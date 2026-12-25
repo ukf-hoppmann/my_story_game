@@ -10,6 +10,7 @@ import {
   saveImageSetting,
   fetchModelHistory,
   createPromptOption,
+  editCharacter,
   fetchPromptHistory,
   fetchPromptProfileCatalog,
   fetchBackendVersion,
@@ -83,6 +84,7 @@ import type {
   PlayerInput,
   ReplayInputRequest,
   SubmittedTurn,
+  EditCharacterRequest,
   UpdateConfigurationRequest,
   WorldTrackingSetting,
   WorldTrackingStatus,
@@ -374,6 +376,19 @@ export const apiSlice = createApi({
       },
       invalidatesTags: (_result, _error, { runId }) => [{ type: "Run", id: runId }],
     }),
+    editCharacter: builder.mutation<
+      GameState,
+      { runId: string; entityId: string; payload: EditCharacterRequest }
+    >({
+      queryFn: async ({ runId, entityId, payload }) => {
+        try {
+          return { data: await editCharacter(runId, entityId, payload) };
+        } catch (error) {
+          return { error: toQueryError(error, "apiSlice.editCharacter") };
+        }
+      },
+      invalidatesTags: (_result, _error, { runId }) => [{ type: "Run", id: runId }],
+    }),
     submitTurn: builder.mutation<SubmittedTurn, { runId: string; payload: PlayTurnRequest }>({
       queryFn: async ({ runId, payload }) => {
         try {
@@ -575,6 +590,7 @@ export const {
   useConfirmRunMutation,
   useStartPlaythroughMutation,
   useSubmitTurnMutation,
+  useEditCharacterMutation,
   useUpdateConfigurationMutation,
   useReplayInputMutation,
   usePlayerInputQuery,

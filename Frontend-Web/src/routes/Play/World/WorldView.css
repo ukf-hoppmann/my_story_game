@@ -213,6 +213,54 @@
   max-width: 65ch;
 }
 
+.world-profile {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: 6px 16px;
+  max-width: 65ch;
+}
+
+.world-profile > div {
+  display: contents;
+}
+
+.world-profile dt {
+  color: var(--text-faint);
+  font-size: 0.8rem;
+  line-height: 1.6;
+}
+
+.world-profile dd {
+  color: var(--text);
+  font-size: 0.9rem;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+.world-profile-edit {
+  margin-top: 12px;
+}
+
+.world-profile-editor {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.world-profile-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12px;
+}
+
+.world-profile-actions span {
+  margin-right: auto;
+  color: var(--text-muted);
+  font-size: 0.8rem;
+}
+
 .world-section-heading {
   display: flex;
   align-items: center;

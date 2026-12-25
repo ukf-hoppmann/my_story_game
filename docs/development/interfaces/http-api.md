@@ -26,6 +26,7 @@ REST/JSON API of the backend (FastAPI, prefix `/api/v1`). It covers the full run
 | POST | `/api/v1/runs` | user | 201 `GameDocument` | Confirm a proposal as a `draft` run (revision 1). |
 | POST | `/api/v1/runs/{run_id}/playthroughs` | member | 201 `GameDocument` | Fork a `draft` run into a new independent `active` run (new `run_id`, revision 1). |
 | PATCH | `/api/v1/runs/{run_id}/configuration` | member | 200 `GameStateModel` | Replace language and the editable prompt profile as a new configuration revision. |
+| PATCH | `/api/v1/runs/{run_id}/characters/{entity_id}` | member | 200 `GameStateModel` | Replace a character's description and profile as a new revision without a turn. |
 | POST | `/api/v1/runs/{run_id}/turns` | member | 202 `{input_id, status}` | Store the player input as `pending` and play its turn in the background. |
 | POST | `/api/v1/runs/{run_id}/inputs/{input_id}/replay` | member | 202 `{input_id, status}` | Rewind to before the input and re-narrate it (unchanged or edited) in the background. |
 | GET | `/api/v1/runs/{run_id}/inputs/{input_id}` | member | 200 `PlayerInputModel` | Status of a stored input; the turn result once it is `done`. |
@@ -119,6 +120,10 @@ Response `PlayerInputModel`: `input_id`, `text`, `status` (`pending` | `done` | 
 - `done`: `result` has `state` (`GameStateModel`, current), `continuation {narration, options[]}`, `proposed_change_count`, `summary_failed`, `summary_failure_message`. `proposed_change_count` and the summary failure are transient and held in the memory of the backend process; after a restart they are zero/`null` while the turn is still `done`. `continuation.options` of the input result are read from the same memory; the stored set that survives a restart is `GameDocument.continuation_options`.
 - `failed`: `error.kind` is a `StoryTurnErrorKind` value (`invalid_configuration`, `model_failure`, `model_timeout`, `invalid_model_response`, `invalid_candidate_reference`, `domain_rejection`, `unknown_member`, `run_not_active`) or `interrupted` (backend restarted while pending) or `internal_error`. `timeout_seconds` is set only for `model_timeout` (the configured limit of the provider call). A failed turn leaves world, story and revision unchanged.
 - `archived`: a `failed` input replaced by a newer submission; its error is dropped.
+
+#### `PATCH /api/v1/runs/{run_id}/characters/{entity_id}`
+
+Body `{base_revision, description, profile}`: the complete new texts, not a patch; a missing text empties it. `description` has at most 2000 characters, each of the six profile fields at most 300. The character is marked `edited_by_user`; its description and profile then survive a replay. Errors: 409 `revision_conflict` (other revision), 409 `turn_in_progress` (an input is `pending`), 422 `domain_validation_failed` (unknown or inactive entity, not a character).
 
 #### `PATCH /api/v1/runs/{run_id}/configuration`
 

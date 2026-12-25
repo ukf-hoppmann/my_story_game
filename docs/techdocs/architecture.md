@@ -99,8 +99,9 @@ Ausnahme für schwache lokale Modelle, Scope `llm-integration` §6c), entfallen
 Extraktion und Freigabe: Der Start baut die Welt nur aus den eingegebenen
 Figuren, ein Zug speichert eine leere Änderungsmenge. Eine Policy liest die
 Einstellung bei jedem Start und Zug neu. Die Freigabe (`ApproveWorldChanges`, gemeinsam für Züge und den Spielstart) prüft jeden Eintrag
-des Vorschlags einzeln. Eine neue Entität, die es unter diesem Namen schon gibt
-(gleiche Art, Name oder Alias), wird nicht angelegt: Alles, was auf sie zeigt,
+des Vorschlags einzeln. Eine neue Entität, die es schon gibt, wird nicht
+angelegt: erkannt an Name oder Alias (gleiche Art), sonst daran, dass das Modell
+selbst das Handle der vorhandenen nennt (`same_as`). Alles, was auf sie zeigt,
 zeigt auf die vorhandene, ihre übrigen Namen werden Aliase. Updates löschen
 keine Aliase. Ein Eintrag mit unbekannter Referenz oder verletzter
 Domänenregel fällt mit allem weg, was an ihm hängt (Beziehungen, Fakten und

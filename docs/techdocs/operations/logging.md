@@ -190,7 +190,7 @@ Felder von `proposal_item` je Bereich:
 
 | Bereich | Felder |
 |---|---|
-| `new_entities` | `kind`, `role` (immer `null`: die Extraktion schlägt keine Rolle vor), `actor` (immer `false`), `alias_count`, `local_ref_shape`, `same_name_count`, `same_name_as` (Handle der bestehenden Entität mit gleichem Namen, sonst `null`), `same_name_outside_context` |
+| `new_entities` | `kind`, `role` (immer `null`: die Extraktion schlägt keine Rolle vor), `actor` (immer `false`), `alias_count`, `local_ref_shape`, `same_name_count`, `same_name_as` (Handle der bestehenden Entität mit gleichem Namen, sonst `null`), `same_name_outside_context`, `same_as_state` (Angabe des Modells „gibt es schon“: `none` keine, `valid` Handle eines Eintrags gleicher Art, `unknown` kein Eintrag des Registers, `wrong_kind` andere Art), `same_as` (das Handle, nur bei `valid`, sonst `null`) |
 | `entity_updates` | `changed_fields` (`description`, `conditions`, `aliases`), Referenzfelder mit Präfix `handle` |
 | `added_links` | `kind`, `quantity`, `description_chars`, Referenzfelder mit Präfix `source` und `target` |
 | `removed_links`, `removed_facts`, `deactivated_entities` | `handle_ref_shape`, `handle_resolved` |
@@ -242,7 +242,7 @@ verknüpft über `content_id`.
 | `proposal` | `turn` (Zug) oder `initial_world` (Spielstart) |
 | `index` | Position des Eintrags im Bereich (ab 0) |
 | `code` | Code der verletzten Invariante (`InvariantCode`, Liste unten); bei unbekannter Referenz `entity_unknown`, `link_unknown` oder `fact_unknown`; fehlt bei Folgeverwürfen |
-| `cause` | `invariant` (Regel verletzt), `unknown_reference`, `dependency` (hing an einem verworfenen Eintrag, z. B. an einer verworfenen neuen Entität), `pair` (Hälfte eines Ortswechsels, die andere fiel), `conflict` (widerspricht einem anderen Eintrag desselben Vorschlags, beide fallen), `duplicate_name` (neue Entität, die es unter diesem Namen schon gibt: nicht angelegt, Verweise zeigen auf die vorhandene; `area` = `new_entities`, ohne `code`, zählt wie ein verworfener Eintrag) |
+| `cause` | `invariant` (Regel verletzt), `unknown_reference`, `dependency` (hing an einem verworfenen Eintrag, z. B. an einer verworfenen neuen Entität), `pair` (Hälfte eines Ortswechsels, die andere fiel), `conflict` (widerspricht einem anderen Eintrag desselben Vorschlags, beide fallen), `duplicate_name` (neue Entität, die es unter diesem Namen schon gibt: nicht angelegt, Verweise zeigen auf die vorhandene; `area` = `new_entities`, ohne `code`, zählt wie ein verworfener Eintrag), `same_as` (der Name passt nicht, aber das Modell nennt selbst das Handle der vorhandenen: sonst wie `duplicate_name`) |
 | `dependency_area`, `dependency_index` | der Eintrag, an dem dieser hing bzw. mit dem er sich widersprach; bei `duplicate_name` die frühere neue Entität desselben Vorschlags, auf die umgeleitet wurde |
 | `ref_shape` | Form einer nicht auflösbaren Referenz (Wert nie) |
 | `entity_kind` | `EntityKind` einer neuen Entität |

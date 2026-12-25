@@ -2,17 +2,17 @@
 
 ## State
 
-- Goal/Status: Noch nicht geplant. Das erste Testspiel zeigt, dass der Steckbrief gebraucht wird. (2026-12-25)
-- Next step: Owner entscheidet, ob `TASK-105` und `TASK-106` jetzt geplant werden. (2026-12-25)
+- Goal/Status: Geplant zusammen mit `TASK-106`; Spec und Regeltexte warten auf Freigabe. (2026-12-25)
+- Next step: Owner gibt Plan und Regeltexte frei. (2026-12-25)
 - Open:
-  - Jetzt planen und erst nach dem zweiten Testspiel nach `main`? Empfehlung: ja (2026-12-25)
-  - Welche Felder? Vorschlag: Alter, Geschlecht, Aussehen, Rolle oder Beruf, Herkunft; alle freiwillig, in Worten (2026-12-25)
-  - Darf ein Zug ein leeres Feld einmalig füllen? Empfehlung: ja, danach fest (2026-12-25)
+  - Freigabe von Plan, Regeltexten und angepassten Kriterien (2026-12-25)
+  - Altersvorgabe für alle Genres (`TASK-080`) gleich mitnehmen? Empfehlung: ja, das Alter steht dann im Prompt (2026-12-25)
 - Decided:
-  - Noch nichts in diesem Task; frühere Entscheidungen stehen in `TASK-079` (2026-12-25)
-- References: STORY-024, TASK-079 (Vorarbeit), TASK-101, TASK-104, TASK-106, TASK-107
+  - Felder: Alter, Geschlecht, Aussehen, Rolle und Herkunft, Charakterzüge, Fähigkeiten; alle freiwillig, auch das Alter (Owner, 2026-12-25)
+  - `TASK-105` und `TASK-106` jetzt planen (Owner, 2026-12-25)
+- References: Spec TASK-105_spec.md; STORY-024, TASK-079 (Vorarbeit), TASK-080, TASK-101, TASK-104, TASK-106, TASK-107
 
-State confirmed after entry 2026-12-25 — Ist der Steckbrief schon jetzt sinnvoll? (46b6c66afcee)
+State confirmed after entry 2026-12-25 — Felder und Verhalten (4335b9f17f44)
 
 ## 2026-12-25 — Ist der Steckbrief schon jetzt sinnvoll?
 
@@ -33,6 +33,23 @@ State confirmed after entry 2026-12-25 — Ist der Steckbrief schon jetzt sinnvo
 ### Decided
 
 - Noch nichts.
+
+### Open
+
+- Siehe Kopf.
+
+## 2026-12-25 — Felder und Verhalten
+
+### Discussed
+
+- Der Owner wählt den Kern und zusätzlich Fähigkeiten. Alles ist freiwillig, vorbereitet und kann auch im Lauf des Spiels gesetzt werden. Sprechweise ist nicht dabei.
+- Die Empfehlung, das Alter zur Pflicht zu machen, ist damit verworfen. Folge: Bei leerem Alter weiß das Modell nicht, ob jemand erwachsen ist. Die Altersvorgabe in `TASK-080` fängt das ab, sobald sie gilt.
+- Zurückspulen: Es stellt die alte Welt wieder her und würde eine Korrektur des Nutzers verlieren, gerade beim häufigen Neu-Erzählen des letzten Zugs. Vorschlag: vom Nutzer Bearbeitetes bleibt, von Zügen Ausgefülltes wird zurückgenommen.
+- Beschreibung: Bei Figuren schreibt sie nur noch der Nutzer. Verworfen: sie ganz durch den Steckbrief zu ersetzen, weil der freie Text im Startdialog dann keinen Platz hätte.
+
+### Decided
+
+- Felder wie oben, alle freiwillig (Owner, 2026-12-25).
 
 ### Open
 

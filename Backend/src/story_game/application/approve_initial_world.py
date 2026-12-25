@@ -129,8 +129,7 @@ def _deduplicated_links(links: tuple[CandidateLink, ...]) -> tuple[CandidateLink
 
     A model occasionally repeats the exact same relation (identical source,
     target, kind, quantity and description). That carries no information, and
-    left in, two identical ``possesses`` links would drop each other as
-    contradicting. Two genuinely different targets for the same source and
+    left in, the second one would count as a dropped duplicate. Two genuinely different targets for the same source and
     kind stay a real conflict.
     """
     seen: set[tuple[str, str, RelationKind, int | None, str]] = set()

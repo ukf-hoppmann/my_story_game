@@ -280,6 +280,14 @@ class DropCause(StrEnum):
     """A new entity that already exists under its name; redirected, not lost."""
     SAME_AS = "same_as"
     """A new entity the model itself marks as an existing one; redirected too."""
+    BODY_PART = "body_part"
+    """A new item that is only a body part or gesture of a character."""
+    STILL_IN_USE = "still_in_use"
+    """A deactivation of an item the same proposal updates or links."""
+    LOCATION_WITHOUT_SUCCESSOR = "location_without_successor"
+    """The removed place of a figure or creature that gets no new one."""
+    DUPLICATE = "duplicate"
+    """A new fact or link that equals one still active after the turn."""
 
 
 class ProposalOrigin(StrEnum):
@@ -353,6 +361,8 @@ class CleanCause(StrEnum):
     MOMENTARY_CONDITION = "momentary_condition"
     UNKNOWN_CONDITION = "unknown_condition"
     """An ended condition the entity does not have."""
+    HANDLE_IN_TEXT = "handle_in_text"
+    """A handle of the call in a text, replaced by the name of its entity."""
 
 
 @dataclass(frozen=True, slots=True)

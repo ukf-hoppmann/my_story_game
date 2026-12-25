@@ -2,9 +2,10 @@
 
 ## State
 
-- Goal/Status: Plan und Regeltext freigegeben, Umsetzung in eigener Session gestartet. (2026-12-25)
-- Next step: Ergebnis prüfen und zusammenführen. (2026-12-25)
-- Open: —
+- Goal/Status: Umgesetzt auf `claude/task-102-feste-regeln`, Tests grün; noch nicht zusammengeführt. (2026-12-25)
+- Next step: Ergebnis prüfen und zusammenführen, die geloggten Antworten durch die Freigabe schicken. (2026-12-25)
+- Open:
+  - Lauf mit den geloggten Antworten ohne Modell; die Logs liegen nicht im Repository (2026-12-25)
 - Decided:
   - Regeltext für `story-turn` Regel 4 und `llm-integration` §6a (Owner, 2026-12-25)
   - Aufenthaltsort einer Figur nur zusammen mit einem neuen entfernen (Owner, 2026-12-25)
@@ -13,7 +14,8 @@
   - Umsetzung nach `TASK-101` in neuer Session mit Sonnet (Owner, 2026-12-25)
 - References: Spec TASK-102_spec.md; STORY-024, TASK-101, TASK-083, TASK-098, TASK-100
 
-State confirmed after entry 2026-12-25 — Freigabe (a012dff6748d)
+
+State confirmed after entry 2026-12-25 — Umsetzung (b6ae4f7746a8)
 
 ## 2026-12-25 — Planung mit den geloggten Antworten
 
@@ -69,3 +71,21 @@ Treffer der geplanten Regeln in den 7 geloggten Antworten (Züge 5 bis 10, einer
 ### Open
 
 - Keine.
+
+## 2026-12-25 — Umsetzung
+
+### Discussed
+
+- Sechs Regeln als eigene Bausteine, in `ApproveWorldChanges` nur der Aufruf: `ReplaceTextHandles`, `FindBodyPartItems`, `CheckItemDeactivations`, `RedirectDuplicateEntities` (`used_up`), `KeepLastLocation`, `FindEqualEntry`. Der Textvergleich liegt gemeinsam in `comparison_key.py`.
+- Ergebnis: Backend ohne PostgreSQL 1898 bestanden, 116 übersprungen; Tools 187 bestanden. Kein Modelllauf.
+- Geändert wurde ein vorhandener Test (`test_a_link_stated_for_both_of_a_pair_stays_once`): die zweite gleiche Beziehung fällt jetzt als `duplicate` statt an der Invariante.
+
+### Decided
+
+- Wortliste: deutsche und englische Körperteile (Arm, Auge, Bein, Brust, Faust, Finger, Fuß, Gesicht, Haar, Hand, Kopf, Lippen, Mund, Nase, Ohr, Rücken, Schulter, Stirn, Wange und weitere) und Gesten (Atem, Berührung, Blick, Griff, Lächeln, Lachen, Stimme, Umarmung und weitere); vollständig in `find_body_part_items.py`.
+- „Figur“ in der Körperteil-Regel heißt Art `character`, wie in `story-turn` Regel 4; Kreaturen zählen dort nicht.
+- Das Genitiv-s wird nach Namen auf s, ß, x oder z zum Apostroph.
+
+### Open
+
+- Siehe Kopf.

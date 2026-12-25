@@ -12,7 +12,11 @@ Antwortformat keine andere Möglichkeit.
 
 ## Voraussetzung
 
-`TASK-098` (Umleitung) und `TASK-099` (Register) sind im selben Stand.
+`TASK-098` (Umleitung) und `TASK-099` (Register) sind im selben Stand:
+
+- `RedirectDuplicateEntities` (`redirect_duplicate_entities.py`) erkennt
+  Dubletten, `ApproveWorldChanges` wertet das Ergebnis aus.
+- Das Register steht im Abschnitt `[register]` und erreicht jeden Teilaufruf.
 
 ## Verhalten
 
@@ -37,6 +41,13 @@ Angaben werden `None`. Die Initial-Extraktion setzt es nie.
 - Die Besitz-Ausnahme für Gegenstände gilt nur beim Namen. Nennt das Modell
   ausdrücklich das Handle, wird umgeleitet.
 - Ungültige Angaben verwerfen nichts, sie werden nur gezählt.
+- Gültig ist nur ein Handle des Registers, keine `local_ref`. Die Anfrage an
+  `RedirectDuplicateEntities` muss beides unterscheiden können; `entity_ids`
+  enthält beides.
+- Das Ergebnis nennt je Umleitung, ob sie über den Namen oder über `same_as`
+  kam.
+- Alles Weitere bleibt wie bei der Namenssperre: weitere Namen werden Aliase,
+  gleich gewordene Beziehungen und Orte zählen einmal.
 
 **Analyselog:** `proposal_item` für `new_entities` bekommt den Zustand von
 `same_as` (keine Angabe, gültig, unbekannt, falsche Art) und bei gültig das
@@ -62,6 +73,10 @@ wirklich Neues `null` bekommt.
   Entität beim Namen nennen, landen bei der vorhandenen.
 - Schema: Reihenfolge und Pflichtfeld, mit und ohne Belege.
 - Log: beide Gründe unterscheidbar, kein Name.
+- Nebenbei beheben: `test_a_rejected_local_reference_logs_area_and_shape_only`
+  schlägt selten zufällig fehl, weil das Handle in der zufälligen `content_id`
+  vorkommen kann. Die Prüfung soll `content_id` ausnehmen, sonst gleich streng
+  bleiben.
 
 ## Dokumentation
 

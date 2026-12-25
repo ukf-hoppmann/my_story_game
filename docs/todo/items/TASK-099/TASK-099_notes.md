@@ -2,8 +2,8 @@
 
 ## State
 
-- Goal/Status: Umgesetzt und mit Tests ohne Modell belegt, auf `claude/task-099-register`; nicht geprüft, nicht gemergt, ohne echten Modelllauf. (2026-12-25)
-- Next step: Prüfen und nach `main` mergen; danach Testspiel (`TASK-104`) mit leerer Datenbank. (2026-12-25)
+- Goal/Status: Umgesetzt, geprüft und mit `TASK-098` auf `claude/quirky-maxwell-675v62` zusammengeführt; noch nicht in `main`, ohne echten Modelllauf. (2026-12-25)
+- Next step: `TASK-100`; danach Testspiel (`TASK-104`) mit leerer Datenbank. (2026-12-25)
 - Open:
   - Wirkung auf doppelte Einträge ist nicht gemessen (LM Studio nur beim Owner). (2026-12-25)
   - Vergleichs-Tool: V3 kann zu Einträgen ohne Einzelheiten nichts mehr nachschlagen; ob V3 so bleibt. (2026-12-25)
@@ -13,6 +13,8 @@
 - References: Spec TASK-099_spec.md; STORY-024, TASK-098, TASK-100
 
 State confirmed after entry 2026-12-25 — Umsetzung
+
+State confirmed after entry 2026-12-25 — Prüfung am ausgewerteten Spiel (47083af453d9)
 
 ## 2026-12-25 — Umsetzung
 
@@ -28,6 +30,19 @@ State confirmed after entry 2026-12-25 — Umsetzung
 ### Decided
 
 - Umsetzung nach Spec; Freigabe von Plan und Regeltext durch den Owner (siehe `STORY-024`).
+
+### Open
+
+- Siehe Kopf.
+
+## 2026-12-25 — Prüfung am ausgewerteten Spiel
+
+### Discussed
+
+- Code gegen Spec und `story-turn` Regel 3 gelesen. Zusammen mit `TASK-098`: Backend 1645 bestanden, 115 übersprungen; Tools 183 bestanden.
+- Neuen Ausschnitt für alle Züge des ausgewerteten Spiels gebildet, ohne Modell: Alle aktiven Einträge stehen immer im Register, die Lampe in jedem Zug mit Einzelheiten. Vorher fehlte sie in fast allen.
+- Länge in Zug 10 mit 16 Einträgen: Register 379 Zeichen; Text je Aufruf 2532 (Entitäten), 1069 (Beziehungen), 1898 (Fakten). Nichts gekürzt.
+- Ob das Modell das Register nutzt, zeigt erst das Testspiel.
 
 ### Open
 

@@ -141,6 +141,23 @@ def test_a_known_name_is_not_added_twice_and_takes_the_new_description() -> None
     assert conditions_of(state) == [("verletzt", "am Bein"), ("blind", "")]
 
 
+@pytest.mark.parametrize(
+    "items",
+    [
+        (CandidateEntityUpdate("e1", added_conditions=(lasting("Verletzt"),)),),
+        (
+            CandidateEntityUpdate("e1", added_conditions=(lasting("verletzt", "am Bein"),)),
+            CandidateEntityUpdate("e1", added_conditions=(lasting("verletzt"),)),
+        ),
+    ],
+)
+def test_a_known_condition_named_without_description_keeps_one(items) -> None:
+    _, state = approve(updates(*items))
+
+    expected = "am Bein" if len(items) > 1 else "am Arm"
+    assert ("verletzt", expected) in conditions_of(state)
+
+
 def test_a_condition_ended_and_added_in_one_proposal_counts_as_new() -> None:
     diagnostics = FakeDiagnosticsLog()
 

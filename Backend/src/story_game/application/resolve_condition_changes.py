@@ -63,7 +63,7 @@ class ResolveConditionChanges:
     """Keep lasting conditions and merge the changes of each existing entity.
 
     Names compare as in ``normalize_name``. A known name is not added twice, its
-    new description applies. A condition the proposal both ends and adds counts
+    new description applies; without one the old description stays. A condition the proposal both ends and adds counts
     as added. A momentary condition is as if it had not been named.
     """
 
@@ -142,12 +142,17 @@ def _note_momentary(
 def _added(
     updates: list[tuple[int, CandidateEntityUpdate]],
 ) -> dict[str, CandidateCondition]:
-    """The lasting additions of all updates by name; the later one wins."""
-    return {
-        normalize_name(item.name): item
-        for _, update in updates
-        for item in _lasting(update.added_conditions)
-    }
+    """The lasting additions of all updates by name; the later one wins.
+
+    One without a description keeps the description an earlier one gave.
+    """
+    added: dict[str, CandidateCondition] = {}
+    for _, update in updates:
+        for item in _lasting(update.added_conditions):
+            key = normalize_name(item.name)
+            if item.description or key not in added:
+                added[key] = item
+    return added
 
 
 def _merged(
@@ -163,7 +168,9 @@ def _merged(
         key = normalize_name(condition.name)
         known.add(key)
         if key in added:
-            merged.append(Condition(condition.name, added[key].description))
+            merged.append(
+                Condition(condition.name, added[key].description or condition.description)
+            )
         elif key not in ended:
             merged.append(condition)
     merged.extend(_condition(item) for key, item in added.items() if key not in known)

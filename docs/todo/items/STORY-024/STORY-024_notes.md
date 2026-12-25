@@ -2,8 +2,8 @@
 
 ## State
 
-- Goal/Status: Schritt 1 (`TASK-098`, `TASK-099`, `TASK-100`) ist in `main` (Backend 0.6.4), wartet auf Bestätigung. (2026-12-25)
-- Next step: Schritt 2 abschließen (`TASK-101` ist auf dem Arbeitsbranch, `TASK-102` läuft), dann Merge nach `main` und Testspiel `TASK-104`. (2026-12-25)
+- Goal/Status: Schritt 1 (`TASK-098`, `TASK-099`, `TASK-100`) ist in `main` (Backend 0.6.4), wartet auf Bestätigung. Schritt 2 (`TASK-101`, `TASK-102`) ist umgesetzt und geprüft, nur auf dem Arbeitsbranch. (2026-12-25)
+- Next step: Schritt 2 nach Freigabe nach `main` mergen, dann Testspiel `TASK-104`. (2026-12-25)
 - Open:
   - Soll das Vergleichs-Tool Züge aus einem Export-ZIP lesen? Ohne das ist die Messung nach dem Leeren der Datenbank nicht wiederholbar (2026-12-24)
 - Decided:

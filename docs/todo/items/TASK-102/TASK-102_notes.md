@@ -2,10 +2,10 @@
 
 ## State
 
-- Goal/Status: Umgesetzt auf `claude/task-102-feste-regeln`, Tests grün; noch nicht zusammengeführt. (2026-12-25)
-- Next step: Ergebnis prüfen und zusammenführen, die geloggten Antworten durch die Freigabe schicken. (2026-12-25)
+- Goal/Status: Umgesetzt, geprüft und auf `claude/quirky-maxwell-675v62` zusammengeführt, noch nicht in `main`; alle Kriterien belegt, wartet auf Bestätigung. (2026-12-25)
+- Next step: Merge nach `main` nach Freigabe durch den Owner, dann Testspiel `TASK-104`. (2026-12-25)
 - Open:
-  - Lauf mit den geloggten Antworten ohne Modell; die Logs liegen nicht im Repository (2026-12-25)
+  - Wirkung im Spiel mit echtem Modell, gemessen im Testspiel `TASK-104` (2026-12-25)
 - Decided:
   - Regeltext für `story-turn` Regel 4 und `llm-integration` §6a (Owner, 2026-12-25)
   - Aufenthaltsort einer Figur nur zusammen mit einem neuen entfernen (Owner, 2026-12-25)
@@ -15,7 +15,7 @@
 - References: Spec TASK-102_spec.md; STORY-024, TASK-101, TASK-083, TASK-098, TASK-100
 
 
-State confirmed after entry 2026-12-25 — Umsetzung (b6ae4f7746a8)
+State confirmed after entry 2026-12-25 — Prüfung (b0d2dd0c9933)
 
 ## 2026-12-25 — Planung mit den geloggten Antworten
 
@@ -85,6 +85,34 @@ Treffer der geplanten Regeln in den 7 geloggten Antworten (Züge 5 bis 10, einer
 - Wortliste: deutsche und englische Körperteile (Arm, Auge, Bein, Brust, Faust, Finger, Fuß, Gesicht, Haar, Hand, Kopf, Lippen, Mund, Nase, Ohr, Rücken, Schulter, Stirn, Wange und weitere) und Gesten (Atem, Berührung, Blick, Griff, Lächeln, Lachen, Stimme, Umarmung und weitere); vollständig in `find_body_part_items.py`.
 - „Figur“ in der Körperteil-Regel heißt Art `character`, wie in `story-turn` Regel 4; Kreaturen zählen dort nicht.
 - Das Genitiv-s wird nach Namen auf s, ß, x oder z zum Apostroph.
+
+### Open
+
+- Siehe Kopf.
+
+## 2026-12-25 — Prüfung
+
+### Discussed
+
+- Diff gegen Spec, `story-turn` Regel 4 und `llm-integration` §6a gelesen: keine Abweichung. Die vier gemeldeten Auslegungen passen zu Spec und Regeltext.
+- Zusammengeführter Stand: Backend mit PostgreSQL 16 2004 bestanden, 10 übersprungen (Live-LM-Studio); Tools 187 bestanden.
+- Durchlauf mit den 7 geloggten Antworten ohne Modell, jede einzeln auf ihrem Ausgangsstand:
+
+| Regel | Treffer |
+|---|---|
+| Gleicher Fakt | 4 |
+| Gleiche Beziehung | 3 |
+| Aufenthaltsort ohne neuen entfernt | 2 |
+| Stillgelegt und zugleich benutzt | 1 |
+| Kürzel im Text | 7 Fakten in einem Zug |
+| Körperteil als Gegenstand | 0 in den Zügen; die 3 aus dem Spielstart erkennt die Regel |
+
+- Alle Treffer einzeln angesehen, keiner war falsch. Neue Einträge weiter 7 statt 9: Verschieden benannte Dubletten fangen diese Regeln nicht.
+- Ein Gegenstand mehr bleibt aktiv, weil ein Zug ihn stilllegen wollte und zugleich benutzte (Kriterium 4).
+
+### Decided
+
+- Noch nichts Neues.
 
 ### Open
 

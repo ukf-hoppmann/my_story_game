@@ -57,6 +57,22 @@ class CandidateCondition:
 
 
 @dataclass(frozen=True, slots=True)
+class CandidateProfile:
+    """What the model says about a character; unchecked, the approval decides.
+
+    The fields are those of ``CharacterProfile``. Empty means the narration
+    does not say.
+    """
+
+    age: str = ""
+    gender: str = ""
+    appearance: str = ""
+    background: str = ""
+    traits: str = ""
+    abilities: str = ""
+
+
+@dataclass(frozen=True, slots=True)
 class CandidateEntity:
     local_ref: str
     kind: EntityKind
@@ -81,6 +97,8 @@ class CandidateEntity:
 
     Only turn extraction asks for it. It means nothing for other kinds.
     """
+    profile: CandidateProfile | None = None
+    """Only a character has one."""
 
     def __post_init__(self) -> None:
         object.__setattr__(self, "evidence", _stripped_or_none(self.evidence))

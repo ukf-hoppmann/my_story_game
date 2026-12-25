@@ -14,9 +14,13 @@ from typing import Mapping
 
 from story_game.application.contracts import Success
 from story_game.application.diagnostics import CleanCause
-from story_game.application.llm import CandidateCondition, TurnChangeCandidate
+from story_game.application.llm import (
+    CandidateCondition,
+    CandidateProfile,
+    TurnChangeCandidate,
+)
 from story_game.application.report_cleaned_items import CleanedItem
-from story_game.domain import WorldEntity
+from story_game.domain import PROFILE_FIELDS, WorldEntity
 
 type _Names = tuple[str, ...]
 """Label first, then the aliases; empty for a handle without a name."""
@@ -77,6 +81,7 @@ class ReplaceTextHandles:
                     description=clean.optional(item.description),
                     conditions=clean.conditions(item.conditions),
                     aliases=clean.aliases(item.aliases, label),
+                    profile=clean.profile(item.profile),
                 ),
             ),
             entity_updates=area(
@@ -88,6 +93,7 @@ class ReplaceTextHandles:
                     aliases=(
                         None if item.aliases is None else clean.aliases(item.aliases)
                     ),
+                    profile=clean.profile(item.profile),
                 ),
             ),
             added_links=area(
@@ -235,6 +241,13 @@ class _Item:
         self, conditions: tuple[CandidateCondition, ...]
     ) -> tuple[CandidateCondition, ...]:
         return tuple(CandidateCondition(self.required(c.name), c.lifetime) for c in conditions)
+
+    def profile(self, profile: CandidateProfile | None) -> CandidateProfile | None:
+        if profile is None:
+            return None
+        return CandidateProfile(
+            **{name: self.optional(getattr(profile, name)) for name in PROFILE_FIELDS}
+        )
 
     def aliases(self, aliases: _Names, label: str = "") -> _Names:
         """A replaced name can equal the label or another alias; each counts once."""

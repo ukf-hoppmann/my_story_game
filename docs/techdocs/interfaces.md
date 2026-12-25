@@ -25,7 +25,7 @@ wiederverwendbaren Bausteine: [Index](../development/interfaces.md).
 |---|---|---|
 | Erreichbarkeit und Backend-Version | `GET /health` (`status`, `version`) | öffentlich |
 | Promptprofil-Katalog | `GET /api/v1/prompt-profile` | öffentlich |
-| Spielläufe | `GET /api/v1/runs`, `GET /api/v1/runs/{run_id}`, `POST /api/v1/runs/proposals`, `POST /api/v1/runs`, `POST /api/v1/runs/{run_id}/playthroughs`, `PATCH /api/v1/runs/{run_id}/configuration`, `POST /api/v1/runs/{run_id}/turns`, `POST /api/v1/runs/{run_id}/inputs/{input_id}/replay`, `GET /api/v1/runs/{run_id}/inputs/{input_id}` | angemeldet, Mitglied des Laufs |
+| Spielläufe | `GET /api/v1/runs`, `GET /api/v1/runs/{run_id}`, `POST /api/v1/runs/proposals`, `POST /api/v1/runs`, `POST /api/v1/runs/{run_id}/playthroughs`, `PATCH /api/v1/runs/{run_id}/configuration`, `PATCH /api/v1/runs/{run_id}/characters/{entity_id}`, `POST /api/v1/runs/{run_id}/turns`, `POST /api/v1/runs/{run_id}/inputs/{input_id}/replay`, `GET /api/v1/runs/{run_id}/inputs/{input_id}` | angemeldet, Mitglied des Laufs |
 | Szenenbilder | `GET /api/v1/scene-images/capabilities`, `POST` (optional `turn_sequence` für einen früheren Abschnitt) und `GET /api/v1/runs/{run_id}/scene-images`, `GET …/{image_id}`, `GET …/{image_id}/content`, `DELETE …/{image_id}` (in den Papierkorb legen) | angemeldet, Mitglied des Laufs; bei abgeschaltetem Feature 409 `scene_image_disabled`, beim Löschen eines noch laufenden Bildes 409 `scene_image_in_progress` |
 | Prompts verwalten | `GET/PUT /api/v1/admin/prompts`, `GET …/history`, `POST …/reset`, `POST/DELETE …/options` | Rolle `admin` |
 | Modellwahl verwalten | `GET/PUT /api/v1/admin/models`, `GET …/history`, `POST …/reset` | Rolle `admin` |
@@ -76,7 +76,7 @@ Fehlercodes stehen in [http-api.md](../development/interfaces/http-api.md):
 | `/` | Landing-Page | öffentlich |
 | `/library` | Eigene Geschichten | angemeldet |
 | `/new` | Wizard für eine neue Geschichte | angemeldet |
-| `/stories/:runId` | Spielansicht: Fließtext oder Chat umschaltbar, Szenenbilder pro Zug und Version; Reiter „Welt“ mit Figuren, Orten, Gegenständen, Wesen & Gruppen, Fakten und Wissensmatrix; nicht mehr aktive Einträge stehen getrennt in einem eingeklappten Abschnitt „Historie“ mit der Zugnummer; Hinweis, wenn Welt-Tracking aus ist | angemeldet |
+| `/stories/:runId` | Spielansicht: Fließtext oder Chat umschaltbar, Szenenbilder pro Zug und Version; Reiter „Welt“ mit Figuren, Orten, Gegenständen, Wesen & Gruppen, Fakten und Wissensmatrix; Beschreibung und Steckbrief einer Figur sind dort änderbar; nicht mehr aktive Einträge stehen getrennt in einem eingeklappten Abschnitt „Historie“ mit der Zugnummer; Hinweis, wenn Welt-Tracking aus ist | angemeldet |
 | `/settings` | Tabs Modelle, Aufgaben, Optionen (Genre, Ton & Stil, Spielgefühl, Sonstiges), Bildstil, Direktiven, Bilder, Spiel: Prompts und Modelle bearbeiten, zurücksetzen, Verlauf; Optionen anlegen, entfernen (Papierkorb, wiederherstellen, endgültig löschen); Bildkatalog, Bildeinstellung und automatische Szenenbilder; Welt-Tracking ein- und ausschalten | Rolle `admin` |
 
 Der Kopfbereich zeigt „Anmelden“ oder, angemeldet, ein Menü mit

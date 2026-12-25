@@ -7,10 +7,11 @@ from story_game.utils.logging.router import LogRouter
 from story_game.application import LLMGenerationCall, ModelSelection
 from story_game.application.llm import (
     CandidateLifetime,
+    CandidateProfile,
     GenerationOptions,
     InitialWorldExtractionRequest,
 )
-from story_game.domain import RelationKind
+from story_game.domain import PROFILE_FIELDS, RelationKind
 from story_game.infrastructure.llm.openai_compatible.initial_extraction_wire import (
     build_request,
     parse_response,
@@ -117,3 +118,29 @@ def test_the_condition_words_become_the_application_values() -> None:
         CandidateLifetime.PERMANENT,
         CandidateLifetime.MOMENTARY,
     ]
+
+
+def test_a_profile_is_optional_and_says_nothing_where_the_model_says_null() -> None:
+    answer = json.loads(_candidate_json(link_kind="located_in", quantity=None))
+    answer["entities"][0]["profile"] = {
+        "age": " Mitte 30 ",
+        "gender": None,
+        "appearance": "",
+        "background": None,
+        "traits": "stur",
+        "abilities": None,
+    }
+    answer["entities"][1]["profile"] = None
+
+    candidate = parse_response(json.dumps(answer), call_id=None, router=LogRouter.silent())
+
+    assert candidate.entities[0].profile == CandidateProfile(age="Mitte 30", traits="stur")
+    assert candidate.entities[1].profile is None
+
+
+def test_the_schema_names_every_profile_field_and_requires_an_answer() -> None:
+    schema = build_request(_call()).response_format.schema
+
+    assert list(schema["$defs"]["WireProfile"]["properties"]) == list(PROFILE_FIELDS)
+    assert schema["$defs"]["WireProfile"]["required"] == list(PROFILE_FIELDS)
+    assert "profile" in schema["$defs"]["_WireEntity"]["required"]

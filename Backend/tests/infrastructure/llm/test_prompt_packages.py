@@ -613,3 +613,35 @@ def test_turn_extraction_prompts_name_the_item_types_of_the_schema(
 @pytest.mark.parametrize("source", PROMPT_SOURCES, ids=lambda path: path.name)
 def test_the_initial_extraction_asks_for_no_item_type(source: Path) -> None:
     assert "item_type" not in _task_texts(source)["worldstate_initialization"]
+
+
+@pytest.mark.parametrize("source", PROMPT_SOURCES, ids=lambda path: path.name)
+@pytest.mark.parametrize("task_id", CONDITION_TASKS)
+def test_extraction_prompts_explain_the_profile_of_the_schema(
+    source: Path, task_id: str
+) -> None:
+    text = " ".join(_task_texts(source)[task_id].split())
+    schema = (
+        _initial_extraction_schema()
+        if task_id == "worldstate_initialization"
+        else _turn_extraction_schema()
+    )
+
+    line = re.search(r"Steckbrief \(profile\), nur für Figuren:(.*?)\. Trag", text)
+    assert line is not None
+    assert re.findall(r"\b([a-z]+) \(", line.group(1)) == list(
+        schema["$defs"]["WireProfile"]["properties"]
+    )
+    assert "Bei Figuren immer leer, dafür ist profile da." in text
+    assert "gehören in die Beschreibung oder die Zustände der Figur" not in text
+
+
+@pytest.mark.parametrize("source", PROMPT_SOURCES, ids=lambda path: path.name)
+def test_turn_extraction_prompts_fill_only_what_is_missing(source: Path) -> None:
+    texts = _task_texts(source)
+
+    for task_id in ENTITY_TASKS:
+        assert "das im Steckbrief einer vorhandenen Figur noch fehlt" in texts[task_id]
+    # What belongs into the profile is no fact of its own.
+    assert "was in den Steckbrief einer Figur gehört" in texts["worldstate_extraction_facts"]
+    assert "etwa Alter" not in texts["worldstate_initialization"]

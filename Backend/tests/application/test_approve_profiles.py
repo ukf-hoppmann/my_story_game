@@ -1,0 +1,195 @@
+"""Profiles in the shared approval: a turn fills what is empty, nothing else."""
+
+from __future__ import annotations
+
+from itertools import count
+
+from story_game.application.approve_initial_world import (
+    ApproveInitialWorld,
+    ApproveInitialWorldRequest,
+)
+from story_game.application.approve_world_changes import (
+    ApproveWorldChanges,
+    ApproveWorldChangesRequest,
+)
+from story_game.application.diagnostics import (
+    CleanCause,
+    ProposalItemCleaned,
+    ProposalOrigin,
+)
+from story_game.application.llm import (
+    CandidateCondition,
+    CandidateEntity,
+    CandidateEntityUpdate,
+    CandidateProfile,
+    TurnChangeCandidate,
+    WorldInitializationCandidate,
+)
+from story_game.domain import (
+    CharacterProfile,
+    EntityKind,
+    WorldEntity,
+    WorldState,
+)
+from tests.application.diagnostics_double import FakeDiagnosticsLog
+from tests.ids import sid
+
+BRINA = WorldEntity(
+    sid("brina"),
+    EntityKind.CHARACTER,
+    "Brina",
+    "Führt die Bibliothek.",
+    profile=CharacterProfile(age="Mitte 30"),
+)
+LAMP = WorldEntity(sid("lamp"), EntityKind.ITEM, "Lampe")
+WORLD = WorldState(entities=(BRINA, LAMP))
+
+
+def play(*, new=(), updates=()) -> tuple[WorldState, list[tuple]]:
+    """The world after the turn and what was reported as cleaned."""
+    numbers = count(1)
+    diagnostics = FakeDiagnosticsLog()
+    changes = ApproveWorldChanges(lambda: sid(f"id-{next(numbers)}"), diagnostics).apply(
+        ApproveWorldChangesRequest(
+            world=WORLD,
+            candidate=TurnChangeCandidate(new_entities=new, entity_updates=updates),
+            origin=ProposalOrigin.TURN,
+            entity_handles={"e1": BRINA.id, "e2": LAMP.id},
+        )
+    ).data
+    world = WORLD
+    for item in changes.operations:
+        world = world.apply_operation(item.operation)
+    return world, [
+        (event.area, event.index, event.cause, event.count)
+        for event in diagnostics.recorded
+        if isinstance(event, ProposalItemCleaned)
+    ]
+
+
+def named(world: WorldState, label: str) -> WorldEntity:
+    (entity,) = [item for item in world.entities if item.label == label]
+    return entity
+
+
+def character(ref: str, label: str, description: str = "", **profile: str) -> CandidateEntity:
+    return CandidateEntity(
+        ref,
+        EntityKind.CHARACTER,
+        label,
+        description,
+        profile=CandidateProfile(**profile) if profile else None,
+    )
+
+
+def test_a_new_character_gets_what_the_narration_names() -> None:
+    world, cleaned = play(
+        new=(character("n1", "Odo", age="um die 60", traits="unbekannt"),)
+    )
+
+    assert named(world, "Odo").profile == CharacterProfile(age="um die 60")
+    assert cleaned == [("new_entities", 0, CleanCause.UNUSABLE_PROFILE_TEXT, 1)]
+
+
+def test_the_description_of_a_character_is_never_taken_from_the_model() -> None:
+    lamp = CandidateEntity("n2", EntityKind.ITEM, "Schirm", "Schwarz, verbogen.")
+
+    world, cleaned = play(new=(character("n1", "Odo", "Steht am Fenster."), lamp))
+
+    assert named(world, "Odo").description == ""
+    assert named(world, "Schirm").description == "Schwarz, verbogen."
+    assert cleaned == [("new_entities", 0, CleanCause.CHARACTER_DESCRIPTION, 1)]
+
+
+def test_an_update_fills_only_empty_fields() -> None:
+    world, cleaned = play(
+        updates=(
+            CandidateEntityUpdate(
+                "e1", profile=CandidateProfile(age="20", gender="weiblich")
+            ),
+        )
+    )
+
+    brina = world.entity(BRINA.id)
+    assert brina.profile == CharacterProfile(age="Mitte 30", gender="weiblich")
+    assert brina.description == "Führt die Bibliothek."
+    assert cleaned == [("entity_updates", 0, CleanCause.PROFILE_ALREADY_FILLED, 1)]
+
+
+def test_the_first_of_two_updates_fills_a_field() -> None:
+    world, _ = play(
+        updates=(
+            CandidateEntityUpdate("e1", profile=CandidateProfile(gender="weiblich")),
+            CandidateEntityUpdate(
+                "e1",
+                (CandidateCondition("blind"),),
+                profile=CandidateProfile(gender="männlich", abilities="schwimmt"),
+            ),
+        )
+    )
+
+    brina = world.entity(BRINA.id)
+    assert (brina.profile.gender, brina.profile.abilities) == ("weiblich", "schwimmt")
+    assert [item.name for item in brina.conditions] == ["blind"]
+
+
+def test_a_character_proposed_again_as_new_fills_the_existing_one() -> None:
+    world, _ = play(
+        new=(character("n1", "Brina", age="20", appearance="graue Augen"),),
+        updates=(CandidateEntityUpdate("e1", (CandidateCondition("blind"),)),),
+    )
+
+    brina = world.entity(BRINA.id)
+    assert len(world.entities) == 2
+    assert brina.profile == CharacterProfile(age="Mitte 30", appearance="graue Augen")
+    assert [item.name for item in brina.conditions] == ["blind"]
+
+
+def test_two_new_entries_for_one_character_are_filled_together() -> None:
+    world, _ = play(
+        new=(
+            character("n1", "Odo", age="60"),
+            character("n2", "Odo", age="70", gender="männlich"),
+        )
+    )
+
+    assert named(world, "Odo").profile == CharacterProfile(age="60", gender="männlich")
+
+
+def test_other_kinds_have_no_profile() -> None:
+    world, cleaned = play(
+        new=(
+            CandidateEntity(
+                "n1", EntityKind.CREATURE, "Wolf", profile=CandidateProfile(age="alt")
+            ),
+        ),
+        updates=(CandidateEntityUpdate("e2", profile=CandidateProfile(age="alt")),),
+    )
+
+    assert named(world, "Wolf").profile == CharacterProfile()
+    assert world.entity(LAMP.id) == LAMP
+    assert cleaned == [
+        ("new_entities", 0, CleanCause.UNUSABLE_PROFILE_TEXT, 1),
+        ("entity_updates", 0, CleanCause.UNUSABLE_PROFILE_TEXT, 1),
+    ]
+
+
+def test_a_handle_in_a_profile_text_becomes_the_name() -> None:
+    world, _ = play(new=(character("n1", "Odo", background="Bruder von e1"),))
+
+    assert named(world, "Odo").profile.background == "Bruder von Brina"
+
+
+def test_the_game_start_follows_the_same_rules() -> None:
+    world = ApproveInitialWorld().apply(
+        ApproveInitialWorldRequest(
+            WorldInitializationCandidate(
+                entities=(
+                    character("a", "Odo", "Lehnt am Tor.", gender="männlich", age="unklar"),
+                )
+            )
+        )
+    ).data
+
+    assert world.entities[0].description == ""
+    assert world.entities[0].profile == CharacterProfile(gender="männlich")

@@ -21,20 +21,10 @@ def _required(value: str, label: str) -> str:
     return value
 
 
-class CandidateConditionLifetime(StrEnum):
-    """How long the model expects a condition to hold."""
-
-    MOMENTARY = "momentary"
-    """Gesture, posture or fleeting feeling; the approval drops it."""
-    LASTING = "lasting"
-    """Holds beyond the moment until an update reports its end."""
-
-
 @dataclass(frozen=True, slots=True)
 class CandidateCondition:
     name: str
     description: str = ""
-    lifetime: CandidateConditionLifetime = CandidateConditionLifetime.LASTING
 
     def __post_init__(self) -> None:
         object.__setattr__(self, "name", _required(self.name, "Der Zustandsname"))

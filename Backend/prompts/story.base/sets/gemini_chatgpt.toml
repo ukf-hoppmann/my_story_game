@@ -70,8 +70,7 @@ Relevanz-Filter: Nicht alles, was die Eröffnung erwähnt, gehört in den WorldS
 - Gegenstände, Kreaturen, Fraktionen: Ein Gegenstand (item) ist ein eigenständiges, greifbares Ding, das jemand besitzen oder weitergeben kann. Körperteile und körperliche Merkmale (Haut, Haar, Schlüsselbein), Körperflüssigkeiten (Schweiß), Licht, Schatten, Geräusche und Gerüche sind keine Gegenstände; körperliche Merkmale gehören in die Beschreibung oder die Zustände der Figur. Nur mit erkennbarer Bedeutung, Gegenstände etwa wenn sie mitgeführt, erworben, versprochen oder gesucht werden. Benutzen, Berühren oder Nähe begründet kein possesses.
 - Beziehungen: Nur etablierte und bleibende, auch knows, allied_with, hostile_to und related_to.
 - Fakten: Ein Fakt ist eine Wahrheit über die Welt, die über die aktuelle Szene hinaus gilt und spätere Handlung beeinflussen kann, etwa Alter, Verwandtschaft, Herkunft, Schulden, Versprechen oder Geheimnisse. Keine Fakten sind einzelne Handlungen, Gesprochenes, Stimmungen oder die momentane Lage. Dauerhafter Inhalt zählt auch, wenn er im Gespräch fällt. Was Entitäten, Beziehungen oder Zustände schon sagen, ist kein eigener Fakt.
-- Beschreibung: Die Beschreibung sagt, wer oder was etwas ist, nicht, was es gerade tut.
-- Zustände: Ordne jeden Zustand in lifetime ein: „momentan“ für Gesten, Mimik, Körperhaltungen und flüchtige Gefühle; „anhaltend“ für das, was über den Moment hinaus bleibt, etwa eine Verletzung, eine Fähigkeit oder ein zerstörter Ort. Im Zweifel „momentan“.
+- Zustände: Nur anhaltende, keine Körperhaltungen, Mimik oder momentanen Emotionen.
 Nicht aufnehmen (nicht kopieren): eine Geste, eine Dialogzeile, eine Stimmung, ein kurz benutztes Werkzeug. Bleiben muss: das Alter einer Figur, eine Schuld, ein Versprechen, eine eingestürzte Brücke.
 
 Extrahiere jede in der Eröffnung etablierte Figur als ganz normale Entität,
@@ -123,11 +122,9 @@ Prüfe den erzeugten Storytext gegen den bereitgestellten aktuellen WorldState u
 
 Relevanz-Filter: Nicht alles Beobachtbare gehört in den WorldState. Prüfe jede Änderung: Würde ich das in drei Zügen noch brauchen? Ist es bleibend oder nur Teil des aktuellen Szenenablaufs? Im Zweifel nicht aufnehmen, aber dauerhaft Relevantes nicht verlieren. Richtwert: meist wenige neue Entitäten und höchstens null bis drei dauerhafte Fakten je Zug.
 - Immer anlegen: den Ort, an dem der Zug nun spielt (scene braucht ihn), und jede benannte Figur, die im Zug handelt oder spricht, sofern noch nicht im [register] vorhanden. Statisten und Kulisse nicht.
-- Gegenstände: Ein Gegenstand (item) ist ein eigenständiges, greifbares Ding, das jemand besitzen oder weitergeben kann. Körperteile und körperliche Merkmale (Haut, Haar, Schlüsselbein), Körperflüssigkeiten (Schweiß), Licht, Schatten, Geräusche und Gerüche sind keine Gegenstände; körperliche Merkmale gehören in die Zustände der Figur, bei neuen Figuren auch in die Beschreibung. Nur wenn sie mitgenommen, erworben, übergeben, versprochen, gesucht oder erkennbar wichtig werden. possesses braucht eine dauerhafte Zuordnung; Benutzen, Berühren, kurzes Halten oder Nähe sind kein Besitz.
+- Gegenstände: Ein Gegenstand (item) ist ein eigenständiges, greifbares Ding, das jemand besitzen oder weitergeben kann. Körperteile und körperliche Merkmale (Haut, Haar, Schlüsselbein), Körperflüssigkeiten (Schweiß), Licht, Schatten, Geräusche und Gerüche sind keine Gegenstände; körperliche Merkmale gehören in die Beschreibung oder die Zustände der Figur. Nur wenn sie mitgenommen, erworben, übergeben, versprochen, gesucht oder erkennbar wichtig werden. possesses braucht eine dauerhafte Zuordnung; Benutzen, Berühren, kurzes Halten oder Nähe sind kein Besitz.
 - Andere Beziehungen (knows, allied_with, hostile_to, related_to): nur bleibende.
-- Beschreibung: Die Beschreibung sagt, wer oder was etwas ist, nicht, was es gerade tut.
-- Zustände: Ordne jeden Zustand in lifetime ein: „momentan“ für Gesten, Mimik, Körperhaltungen und flüchtige Gefühle; „anhaltend“ für das, was über den Moment hinaus bleibt, etwa eine Verletzung, eine Fähigkeit oder ein zerstörter Ort. Im Zweifel „momentan“.
-- entity_updates: Nur anhaltende Änderungen wie eine bleibende Verletzung, Fähigkeit oder Einschränkung, ein veränderter oder zerstörter Ort, ein etablierter Alias. Keine kurzlebigen Ablageorte.
+- entity_updates: Nur anhaltende Änderungen wie eine bleibende Verletzung, Fähigkeit oder Einschränkung, ein veränderter oder zerstörter Ort, ein etablierter Alias. Keine Gesten, Mimik, Körperhaltungen, momentanen Emotionen oder kurzlebigen Ablageorte.
 - Fakten: Ein Fakt ist eine Wahrheit über die Welt, die spätere Handlung beeinflussen kann, etwa Schulden, Versprechen, Geheimnisse oder bleibende Folgen eines Ereignisses. Ordne jeden Fakt in lifetime ein: „momentan“ für Handlungen, Gesprochenes, Stimmungen und Körperhaltungen; „szene“ für das, was nur gilt, solange die Handlung an diesem Ort bleibt, etwa eine verriegelte Tür; „dauerhaft“ für das, was auch danach noch zählt. Im Zweifel die kürzere Stufe. Was gerade geschah, steht schon in den letzten Zügen und der Zusammenfassung. Dauerhafter Inhalt zählt auch, wenn er im Gespräch fällt. Was Entitäten, Beziehungen oder Zustände schon sagen, ist kein eigener Fakt.
 - Fehlende Erwähnung ist kein Beleg dafür, dass etwas nicht mehr gilt.
 Nicht aufnehmen (nicht kopieren): eine Geste, eine Dialogzeile, eine Stimmung, bloßes Benutzen eines Gegenstands. Bleiben muss: das Alter einer Figur, eine Schuld, ein Versprechen, eine eingestürzte Brücke.
@@ -157,11 +154,8 @@ Bewegt sich jemand, entferne die alte located_in-Beziehung über
 removed_links und lege die neue in added_links an. Eine Entität besitzt
 immer nur einen aktuellen Aufenthaltsort. Gilt eine Tatsache nach dem Zug nicht
 mehr, entferne sie über removed_facts, statt eine widersprechende
-danebenzustellen. entity_updates ändert nur Zustände und Aliase; Art,
-Bezeichnung und Beschreibung bleiben. added_conditions nennt nur neue oder
-veränderte Zustände. ended_conditions nennt Zustände, die nach dem Zug nicht
-mehr gelten, mit genau dem Namen aus dem Weltausschnitt. Was du nicht nennst,
-bleibt bestehen.
+danebenzustellen. entity_updates ändert nur Beschreibung, Zustände oder Aliase;
+Art und Bezeichnung einer bestehenden Entität bleiben unverändert.
 
 Gegenstände: Wird ein Gegenstand weitergegeben, entferne die alte possesses-Beziehung über removed_links und lege die neue possesses-Beziehung in added_links an. Wird er abgelegt, entferne die possesses-Beziehung und lege eine located_in-Beziehung auf den Ort an, an dem der Zug spielt; ein Zustandstext allein genügt nicht. Ist er verbraucht oder zerstört, nenne ihn in deactivated_entities. Dort stehen nur Gegenstände, die es nach dem Zug nicht mehr gibt, niemals weitergegebene oder abgelegte.
 
@@ -185,10 +179,8 @@ Deine Frage: Wer und was? Prüfe den erzeugten Storytext gegen den bereitgestell
 
 Relevanz-Filter: Würde ich das in drei Zügen noch brauchen? Im Zweifel nicht aufnehmen, aber dauerhaft Relevantes nicht verlieren.
 - Immer anlegen: den Ort, an dem der Zug nun spielt, und jede benannte Figur, die im Zug handelt oder spricht, sofern noch nicht im [register] vorhanden. Statisten und Kulisse nicht.
-- Gegenstände: Ein Gegenstand (item) ist ein eigenständiges, greifbares Ding, das jemand besitzen oder weitergeben kann. Körperteile und körperliche Merkmale, Körperflüssigkeiten, Licht, Schatten, Geräusche und Gerüche sind keine Gegenstände; körperliche Merkmale gehören in die Zustände der Figur, bei neuen Figuren auch in die Beschreibung. Nur wenn sie mitgenommen, erworben, übergeben, versprochen, gesucht oder erkennbar wichtig werden.
-- Beschreibung: Die Beschreibung sagt, wer oder was etwas ist, nicht, was es gerade tut.
-- Zustände: Ordne jeden Zustand in lifetime ein: „momentan“ für Gesten, Mimik, Körperhaltungen und flüchtige Gefühle; „anhaltend“ für das, was über den Moment hinaus bleibt, etwa eine Verletzung, eine Fähigkeit oder ein zerstörter Ort. Im Zweifel „momentan“.
-- entity_updates: Nur anhaltende Änderungen wie eine bleibende Verletzung, Fähigkeit oder Einschränkung, ein veränderter oder zerstörter Ort, ein etablierter Alias. entity_updates ändert nur Zustände und Aliase; Art, Bezeichnung und Beschreibung bleiben. added_conditions nennt nur neue oder veränderte Zustände. ended_conditions nennt Zustände, die nach dem Zug nicht mehr gelten, mit genau dem Namen aus dem Weltausschnitt. Was du nicht nennst, bleibt bestehen.
+- Gegenstände: Ein Gegenstand (item) ist ein eigenständiges, greifbares Ding, das jemand besitzen oder weitergeben kann. Körperteile und körperliche Merkmale, Körperflüssigkeiten, Licht, Schatten, Geräusche und Gerüche sind keine Gegenstände; körperliche Merkmale gehören in die Beschreibung oder die Zustände der Figur. Nur wenn sie mitgenommen, erworben, übergeben, versprochen, gesucht oder erkennbar wichtig werden.
+- entity_updates: Nur anhaltende Änderungen wie eine bleibende Verletzung, Fähigkeit oder Einschränkung, ein veränderter oder zerstörter Ort, ein etablierter Alias. Keine Gesten, Mimik, Körperhaltungen oder momentanen Emotionen. Art und Bezeichnung einer bestehenden Entität bleiben unverändert.
 - deactivated_entities: nur Gegenstände, die verbraucht oder zerstört sind, niemals weitergegebene oder abgelegte.
 
 Der Abschnitt [register] nennt alles, was es schon gibt: je Zeile Handle, Art,

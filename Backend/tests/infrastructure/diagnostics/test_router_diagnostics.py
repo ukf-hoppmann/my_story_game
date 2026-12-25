@@ -5,7 +5,6 @@ import dataclasses
 import pytest
 
 from story_game.application.diagnostics import (
-    ProposalItemTrimmed,
     FrontendToolingError,
     Ident,
     ModelCallFailed,
@@ -90,7 +89,6 @@ def test_no_diagnostic_event_schema_carries_a_free_text_field() -> None:
         SummaryGenerationFailed,
         ProposalRejected,
         ProposalItemDropped,
-        ProposalItemTrimmed,
         ProposalPartiallyApproved,
         RevisionConflict,
         FrontendToolingError,
@@ -112,7 +110,6 @@ def test_no_diagnostic_event_schema_carries_a_free_text_field() -> None:
                 "DropCause | None",
                 "tuple[str, int] | None",
                 "int",
-                "InvariantCode",
                 # Which kind of proposal was approved; a closed enum.
                 "ProposalOrigin",
             ), f"{event_type.__name__}.{field.name} sieht nach Rohdaten aus"

@@ -348,42 +348,6 @@ class ProposalItemDropped:
 
 
 @dataclass(frozen=True, slots=True)
-class ProposalItemTrimmed:
-    """Parts were removed from a proposal item that is otherwise taken over.
-
-    ``area`` and ``index`` name the item, ``code`` says why the parts went and
-    ``count`` how many. The item counts as approved, not as dropped.
-    ``content_id`` points to the removed text in the content file; everything
-    else is free of model text.
-    """
-
-    area: str
-    index: int
-    code: InvariantCode
-    count: int
-    proposal: ProposalOrigin = ProposalOrigin.TURN
-    content_id: str | None = None
-    run_id: str | None = None
-
-    def log_name(self) -> str:
-        return "proposal_item_trimmed"
-
-    def log_level(self) -> EventLevel:
-        return EventLevel.WARNING
-
-    def log_fields(self) -> Mapping[str, object]:
-        return present(
-            proposal=self.proposal.value,
-            area=self.area,
-            index=self.index,
-            code=self.code.value,
-            count=self.count,
-            content_id=self.content_id,
-            run_id=self.run_id,
-        )
-
-
-@dataclass(frozen=True, slots=True)
 class ProposalApproved:
     """Counts of one approved turn proposal (one per turn, always).
 
@@ -508,7 +472,6 @@ DiagnosticEvent = (
     | SummaryGenerationFailed
     | ProposalRejected
     | ProposalItemDropped
-    | ProposalItemTrimmed
     | ProposalApproved
     | ProposalPartiallyApproved
     | RevisionConflict
@@ -561,7 +524,6 @@ __all__ = [
     "ModelCallFailed",
     "NullDiagnosticsLog",
     "ProposalItemDropped",
-    "ProposalItemTrimmed",
     "ProposalApproved",
     "ProposalPartiallyApproved",
     "DropCause",

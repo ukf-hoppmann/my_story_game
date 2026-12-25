@@ -16,7 +16,6 @@ from story_game.application.approve_world_changes import (
 from story_game.application.extract_story_turn_changes import ExtractedTurnChanges
 from story_game.application.llm import (
     CandidateEntity,
-    CandidateCondition,
     CandidateEntityUpdate,
     CandidateFact,
     CandidateLifetime,
@@ -241,16 +240,13 @@ def test_an_entity_update_changes_only_the_fields_it_names() -> None:
     changes = operations(
         TurnChangeCandidate(
             entity_updates=(
-                CandidateEntityUpdate(
-                    handle_of(w.WIRT), added_conditions=(CandidateCondition("durchnässt"),)
-                ),
+                CandidateEntityUpdate(handle_of(w.WIRT), description="Durchnässt."),
             )
         )
     )
 
     updated = next(change for change in changes if isinstance(change, UpdateEntity))
-    assert [c.name for c in updated.entity.conditions] == ["durchnässt"]
-    assert updated.entity.description == ""
+    assert updated.entity.description == "Durchnässt."
     assert updated.entity.label == "Bertram"
     assert updated.entity.aliases == ("der Wirt",)
 
@@ -308,7 +304,7 @@ def _dropped(diagnostics) -> list[ProposalItemDropped]:
         ),
         pytest.param(
             TurnChangeCandidate(
-                entity_updates=(CandidateEntityUpdate("e99", aliases=("x",)),)
+                entity_updates=(CandidateEntityUpdate("e99", description="x"),)
             ),
             id="update_of_an_unknown_entity",
         ),
@@ -595,7 +591,7 @@ def test_a_dropped_new_entity_takes_links_facts_and_scene_entries_with_it() -> N
                 CandidateEntity(shadow, EntityKind.LOCATION, "Schatten"),
                 CandidateEntity("ok", EntityKind.LOCATION, "See"),
             ),
-            entity_updates=(CandidateEntityUpdate(shadow, aliases=("y",)),),
+            entity_updates=(CandidateEntityUpdate(shadow, description="y"),),
             added_links=(
                 CandidateLink(handle_of(w.ALMA, True), shadow, RelationKind.KNOWS),
                 CandidateLink(handle_of(w.MAREN, True), "ok", RelationKind.KNOWS),

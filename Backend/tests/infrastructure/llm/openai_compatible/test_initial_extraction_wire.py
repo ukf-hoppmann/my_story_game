@@ -2,10 +2,7 @@ from __future__ import annotations
 
 import json
 
-import pytest
-
 from tests.infrastructure.log_capture import CapturedLogs
-from story_game.application.llm import CandidateConditionLifetime
 from story_game.utils.logging.router import LogRouter
 from story_game.domain import RelationKind
 from story_game.infrastructure.llm.openai_compatible.initial_extraction_wire import (
@@ -76,27 +73,3 @@ def test_quantity_is_kept_for_a_possesses_link() -> None:
 
     assert candidate.links[0].kind is RelationKind.POSSESSES
     assert candidate.links[0].quantity == 2
-
-
-def test_a_condition_of_the_opening_states_how_long_it_lasts() -> None:
-    answer = json.loads(_candidate_json(link_kind="knows", quantity=None))
-    answer["links"] = []
-    answer["entities"][0]["conditions"] = [
-        {"name": "kniet", "description": "", "lifetime": "momentan"},
-        {"name": "verletzt", "description": "", "lifetime": "anhaltend"},
-    ]
-
-    candidate = parse_response(json.dumps(answer), call_id=None, router=LogRouter.silent())
-
-    assert [c.lifetime for c in candidate.entities[0].conditions] == [
-        CandidateConditionLifetime.MOMENTARY,
-        CandidateConditionLifetime.LASTING,
-    ]
-
-
-def test_a_condition_without_a_lifetime_is_rejected() -> None:
-    answer = json.loads(_candidate_json(link_kind="knows", quantity=None))
-    answer["entities"][0]["conditions"] = [{"name": "kniet", "description": ""}]
-
-    with pytest.raises(ValueError):
-        parse_response(json.dumps(answer), call_id=None, router=LogRouter.silent())

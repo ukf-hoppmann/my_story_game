@@ -191,7 +191,7 @@ Felder von `proposal_item` je Bereich:
 | Bereich | Felder |
 |---|---|
 | `new_entities` | `kind`, `role` (immer `null`: die Extraktion schlägt keine Rolle vor), `actor` (immer `false`), `alias_count`, `local_ref_shape`, `same_name_count`, `same_name_as` (Handle der bestehenden Entität mit gleichem Namen, sonst `null`), `same_name_outside_context`, `same_as_state` (Angabe des Modells „gibt es schon“: `none` keine, `valid` Handle eines Eintrags gleicher Art, `unknown` kein Eintrag des Registers, `wrong_kind` andere Art), `same_as` (das Handle, nur bei `valid`, sonst `null`) |
-| `entity_updates` | `changed_fields` (`added_conditions`, `ended_conditions`, `aliases`; nur nicht leere), Referenzfelder mit Präfix `handle` |
+| `entity_updates` | `changed_fields` (`description`, `conditions`, `aliases`), Referenzfelder mit Präfix `handle` |
 | `added_links` | `kind`, `quantity`, `description_chars`, Referenzfelder mit Präfix `source` und `target` |
 | `removed_links`, `removed_facts`, `deactivated_entities` | `handle_ref_shape`, `handle_resolved` |
 | `added_facts` | `statement_chars`, Referenzfelder mit Präfix `subject` (nur mit Subjekt) |
@@ -208,7 +208,6 @@ die Form der Referenz.
 | Ereignis | Stufe | Felder |
 |---|---|---|
 | `proposal_item_dropped` | WARNING | ein Eintrag eines Vorschlags (Zug oder Spielstart, Feld `proposal` = `turn` bzw. `initial_world`) wurde einzeln verworfen, der Rest ging weiter (Architektur `story-turn` Regel 4). Felder siehe „Felder eines verworfenen Eintrags“; kein Modelltext, der Text des Eintrags steht nur in der Inhaltsdatei unter `content_id` |
-| `proposal_item_trimmed` | WARNING | aus einem sonst übernommenen Eintrag wurden Teile entfernt: `proposal`, `area`, `index`, `code`, `count` (Anzahl der Teile), `content_id`. Der Eintrag zählt als übernommen, nicht als verworfen. Die entfernten Texte stehen nur in der Inhaltsdatei (`kind=approve_world_changes.trimmed`). Codes: `momentary_condition` (momentaner Zustand), `condition_unknown` (als beendet genannter Zustand, den die Entität nicht hat), `handle_in_text` (Handle des Aufrufs im Text, durch den Namen ersetzt oder entfernt; `count` = Anzahl der Handles) |
 | `proposal_approved` | INFO | eine Zeile je freigegebenem Vorschlag, immer: `proposal`, `approved` und `dropped` (Anzahl Einträge) |
 | `proposal_partially_approved` | WARNING | eine Zeile je Vorschlag, nur wenn mindestens ein Eintrag verworfen wurde: `proposal`, `approved` und `dropped` (Anzahl Einträge) |
 | `proposal_rejected` | WARNING | ein Vorschlag wurde als Ganzes verworfen. Das ist nur noch eine Absicherung, falls die Abschlussprüfung eines Zugs oder der Aufbau der Spielstart-Welt nach der Freigabe doch scheitert: `reason` (Domänentext) und `code`, soweit das verursachende Item bekannt ist `area`, `index`, bei einer Beziehung außerdem `link_kind`, `source_kind`, `target_kind`, `source_new`, `target_new`; `lost_items`. Normalerweise verwirft weder ein Zug noch der Spielstart den ganzen Vorschlag (siehe `proposal_item_dropped`) |
@@ -275,13 +274,6 @@ Codes (`story_game.domain.InvariantCode`): `unclassified`, `duplicate_id`,
 `momentary_fact` (kein Fehler des Modells: es hat den Fakt als momentan
 eingeordnet, deshalb wird er nicht gespeichert; automatisch abgelaufene
 Szenen-Fakten erscheinen nicht als verworfen).
-Dazu `momentary_condition` (ein Update enthielt nur momentane Zustände und
-fällt ganz weg), `condition_unknown` und `handle_in_text` (beide nur bei
-`proposal_item_trimmed`) sowie die Codes der festen Regeln:
-`duplicate_fact` (neuer Fakt, den es schon gibt), `body_part_item` (neuer
-Gegenstand, der nur ein Körperteil ist), `deactivation_in_use` (Stilllegen
-eines im selben Zug genutzten Gegenstands) und `place_without_replacement`
-(Ort einer Figur ohne neues Ziel entfernt).
 Codes werden gezählt und ausgewertet; sie werden nicht umbenannt.
 
 ## httpx

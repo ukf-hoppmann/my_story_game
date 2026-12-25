@@ -16,7 +16,6 @@ from story_game.application.story_prompt_sections import (
     story_state_text,
     world_state_text,
 )
-from story_game.domain import Condition
 from story_game.application.story_turn_context import (
     SelectStoryTurnContextRequest,
     build_story_turn_context_selection,
@@ -34,10 +33,8 @@ def selection():
     )
 
 
-def context(player_input: str = "Ich frage den Wirt.", *narrations: str, world=None):
+def context(player_input: str = "Ich frage den Wirt.", *narrations: str):
     state = w.game_state((w.TAVERN,), *narrations)
-    if world is not None:
-        state = replace(state, world=world)
     result = build_story_turn_context_selection().apply(
         SelectStoryTurnContextRequest(state, (w.MAREN,), player_input)
     )
@@ -235,21 +232,3 @@ def test_the_projection_survives_an_empty_selection() -> None:
 
     assert projection.entity_handles == {}
     assert projection.text.strip() != ""
-
-
-def test_condition_names_with_commas_stay_separable_for_the_extraction() -> None:
-    world = w.world()
-    conditions = (Condition("blass, zittrig"), Condition("lahm"))
-    world = replace(
-        world,
-        entities=tuple(
-            replace(e, conditions=conditions) if e.id == w.MAREN else e
-            for e in world.entities
-        ),
-    )
-
-    extraction = extraction_projection(excerpt(world=world)).text
-    story = world_state_text(context(world=world))
-
-    assert "Zustand: blass, zittrig; lahm" in extraction
-    assert "Zustand: blass, zittrig, lahm" in story

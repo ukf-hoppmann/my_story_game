@@ -167,13 +167,3 @@ def test_the_schema_requires_one_of_the_three_lifetime_words() -> None:
             call_id=None,
             router=LogRouter.silent(),
         )
-
-
-def test_a_condition_states_how_long_it_lasts_and_an_update_has_no_description() -> None:
-    schema = build_request(_call(with_evidence=False)).response_format.schema
-    condition = schema["$defs"]["_WireCondition"]
-    assert condition["properties"]["lifetime"]["enum"] == ["momentan", "anhaltend"]
-    assert "lifetime" in condition["required"]
-    update = schema["$defs"]["_WireEntityUpdate"]
-    assert set(update["properties"]) == {"handle", "added_conditions", "ended_conditions", "aliases"}
-    assert set(update["required"]) == set(update["properties"])

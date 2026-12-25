@@ -7,7 +7,6 @@ import pytest
 from story_game.application.diagnostics import Ident, RefShape
 from story_game.application.llm import (
     CandidateEntity,
-    CandidateCondition,
     CandidateEntityUpdate,
     CandidateFact,
     CandidateLink,
@@ -84,9 +83,7 @@ def test_new_entities_updates_and_facts_are_described_without_text() -> None:
             new_entities=(
                 CandidateEntity("ne1", EntityKind.CHARACTER, "Geheimname", aliases=("A", "B")),
             ),
-            entity_updates=(CandidateEntityUpdate(
-                maren, added_conditions=(CandidateCondition("Neu"),), aliases=("M",)
-            ),),
+            entity_updates=(CandidateEntityUpdate(maren, description="Neu", aliases=("M",)),),
             added_facts=(CandidateFact("Geheimaussage", subject_ref=maren),),
             removed_facts=(CandidateRemoval("f1"),),
             removed_links=(CandidateRemoval("l1"),),
@@ -101,7 +98,7 @@ def test_new_entities_updates_and_facts_are_described_without_text() -> None:
     assert new["role"] is None
     assert new["actor"] is False
     update = seen[("entity_updates", 0)]
-    assert update["changed_fields"] == (Ident("added_conditions"), Ident("aliases"))
+    assert update["changed_fields"] == (Ident("description"), Ident("aliases"))
     assert update["handle_ref_shape"] is RefShape.HANDLE
     assert update["handle_kind"] is EntityKind.CHARACTER
     assert update["handle_actor"] is True

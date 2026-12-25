@@ -41,8 +41,6 @@ _NO_STORY_YET = "Es gibt noch keine erzählte Vorgeschichte."
 
 _REGISTER_CUT = "(weitere Einträge fehlen)"
 _ALIAS_SEPARATOR = " | "
-_CONDITION_SEPARATOR = "; "
-"""The extraction has to repeat condition names, and a name may hold a comma."""
 
 
 def configuration_text(selection: StoryPromptSelection) -> str:
@@ -172,10 +170,7 @@ def extraction_projection(excerpt: ExtractionExcerpt) -> TurnExtractionProjectio
     )
     if excerpt.register_truncated:
         register += (_REGISTER_CUT,)
-    entities = tuple(
-        f"{by_id[item.id]} {_entity_line(item, _CONDITION_SEPARATOR)}"
-        for item in excerpt.detailed
-    )
+    entities = tuple(f"{by_id[item.id]} {_entity_line(item)}" for item in excerpt.detailed)
     links = tuple(
         f"{handle} {_link_line(link, labels)}"
         for handle, link in zip(link_handles, excerpt.links)
@@ -242,7 +237,7 @@ def _section(name: str, lines: tuple[str, ...]) -> str:
     return f"[{name}]\n" + "\n".join(lines)
 
 
-def _entity_line(entity: WorldEntity, condition_separator: str = ", ") -> str:
+def _entity_line(entity: WorldEntity) -> str:
     parts = [f"{entity.label} ({entity.kind.value})"]
     if entity.actor is not None:
         parts.append(f"Rolle: {entity.actor.role.value}")
@@ -252,8 +247,7 @@ def _entity_line(entity: WorldEntity, condition_separator: str = ", ") -> str:
         parts.append(entity.description)
     if entity.conditions:
         parts.append(
-            "Zustand: "
-            + condition_separator.join(condition.name for condition in entity.conditions)
+            "Zustand: " + ", ".join(condition.name for condition in entity.conditions)
         )
     return " — ".join(parts)
 

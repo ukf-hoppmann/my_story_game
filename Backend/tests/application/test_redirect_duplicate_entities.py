@@ -22,7 +22,6 @@ from story_game.application.diagnostics import (
     ProposalOrigin,
 )
 from story_game.application.llm import (
-    CandidateCondition,
     CandidateEntity,
     CandidateEntityUpdate,
     CandidateFact,
@@ -42,7 +41,6 @@ from story_game.domain import (
     ActorRole,
     AddFact,
     AddLink,
-    Condition,
     CreateEntity,
     EntityKind,
     EntityLink,
@@ -64,7 +62,6 @@ MILL = sid("mill")
 YARD = sid("yard")
 WYRM = sid("wyrm")
 GONE = sid("gone")
-TIRED = CandidateCondition("müde")
 
 
 def actor() -> ActorProfile:
@@ -413,12 +410,12 @@ def test_a_duplicate_without_new_names_adds_no_update() -> None:
 def test_an_empty_alias_list_in_an_update_removes_nothing() -> None:
     changes = approve(
         TurnChangeCandidate(
-            entity_updates=(CandidateEntityUpdate("e1", added_conditions=(TIRED,), aliases=()),)
+            entity_updates=(CandidateEntityUpdate("e1", description="müde", aliases=()),)
         )
     )
 
     assert aliases_of(changes, BRIN) == ("der Müller",)
-    assert applied(changes, world()).entity(BRIN).conditions == (Condition("müde"),)
+    assert applied(changes, world()).entity(BRIN).description == "müde"
 
 
 def test_several_updates_and_a_redirect_lose_no_alias() -> None:
@@ -429,7 +426,7 @@ def test_several_updates_and_a_redirect_lose_no_alias() -> None:
             ),
             entity_updates=(
                 CandidateEntityUpdate("e1", aliases=("Alter", "BRIN", "der müller")),
-                CandidateEntityUpdate("e1", added_conditions=(TIRED,)),
+                CandidateEntityUpdate("e1", description="müde"),
                 CandidateEntityUpdate("e1", aliases=("alter", "Brummbär")),
             ),
         )
@@ -444,7 +441,7 @@ def test_several_updates_and_a_redirect_lose_no_alias() -> None:
 def test_the_alias_of_a_redirect_survives_a_dropped_update() -> None:
     class Refusing(WorldState):
         def update_entity(self, entity):
-            if any(c.name == "abgelehnt" for c in entity.conditions):
+            if entity.description == "abgelehnt":
                 raise ValidationError("nein", code=InvariantCode.ENTITY_KIND_CHANGE)
             return WorldState.update_entity(self, entity)
 
@@ -452,9 +449,7 @@ def test_the_alias_of_a_redirect_survives_a_dropped_update() -> None:
     changes = approve(
         TurnChangeCandidate(
             new_entities=(new("a", EntityKind.CHARACTER, "Brin", aliases=("Alter",)),),
-            entity_updates=(CandidateEntityUpdate(
-                "e1", added_conditions=(CandidateCondition("abgelehnt"),)
-            ),),
+            entity_updates=(CandidateEntityUpdate("e1", description="abgelehnt"),),
         ),
         current,
     )

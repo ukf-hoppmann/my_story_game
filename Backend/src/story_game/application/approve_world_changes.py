@@ -3,10 +3,9 @@
 This is the shared funnel behind every turn extraction variant and the initial
 extraction at game start: it resolves handles and local references, builds the
 state operations, drops what cannot be resolved or violates a Domain invariant
-(with everything that depends on it) and hands back the rest. Handles in stored
-text are replaced before any check, fixed rules without a model drop what is
-obviously wrong, and only lasting conditions are stored. A change of scene also
-deactivates the scene facts the expiry policy names. Nothing here writes state.
+(with everything that depends on it) and hands back the rest. A change of scene
+also deactivates the scene facts the expiry policy names. Nothing here writes
+state.
 """
 
 from __future__ import annotations
@@ -21,44 +20,16 @@ from story_game.application.diagnostics import (
     NullDiagnosticsLog,
     ProposalApproved,
     ProposalItemDropped,
-    ProposalItemTrimmed,
     ProposalOrigin,
     ProposalPartiallyApproved,
     RefShape,
     ref_shape,
-)
-from story_game.application.drop_duplicate_facts import (
-    DropDuplicateFacts,
-    DropDuplicateFactsRequest,
-)
-from story_game.application.find_body_part_items import (
-    FindBodyPartItems,
-    FindBodyPartItemsRequest,
-)
-from story_game.application.find_items_in_use import (
-    FindItemsInUse,
-    FindItemsInUseRequest,
-)
-from story_game.application.keep_unreplaced_places import (
-    KeepUnreplacedPlaces,
-    KeepUnreplacedPlacesRequest,
 )
 from story_game.application.llm import CandidateLifetime, TurnChangeCandidate
 from story_game.application.redirect_duplicate_entities import (
     RedirectDuplicateEntities,
     RedirectDuplicateEntitiesRequest,
     RedirectedEntities,
-)
-from story_game.application.replace_handles_in_text import (
-    ReplaceHandlesInText,
-    ReplaceHandlesInTextRequest,
-    TrimmedHandles,
-)
-from story_game.application.resolve_condition_changes import (
-    ResolveConditionChanges,
-    ResolveConditionChangesRequest,
-    ResolvedConditions,
-    TrimmedConditions,
 )
 from story_game.application.scene_fact_expiry import (
     SceneFactExpiryPolicy,
@@ -69,6 +40,7 @@ from story_game.domain import (
     ActorRole,
     AddFact,
     AddLink,
+    Condition,
     CreateEntity,
     DeactivateEntity,
     DeactivateFact,
@@ -251,9 +223,8 @@ class ApproveWorldChanges:
     A new entity that already exists, recognised by its name or its ``same_as``,
     is not created; what refers to it points at the existing one
     (``RedirectDuplicateEntities``). An item that cannot be resolved or violates
-    a Domain invariant is dropped with everything that depends on it; the rest is
-    approved. Which conditions an entity ends up with is decided by
-    ``ResolveConditionChanges``. There is no threshold, so even an almost entirely invalid candidate yields a result.
+    a Domain invariant is dropped with everything that depends on it; the rest is approved. There is no
+    threshold, so even an almost entirely invalid candidate yields a result.
     """
 
     def __init__(
@@ -262,59 +233,23 @@ class ApproveWorldChanges:
         diagnostics: DiagnosticsLog = NullDiagnosticsLog(),
         redirect_duplicates: RedirectDuplicateEntities = RedirectDuplicateEntities(),
         scene_fact_expiry: SceneFactExpiryPolicy = SceneFactExpiryPolicy(),
-        condition_changes: ResolveConditionChanges = ResolveConditionChanges(),
-        handles_in_text: ReplaceHandlesInText = ReplaceHandlesInText(),
-        duplicate_facts: DropDuplicateFacts = DropDuplicateFacts(),
-        body_part_items: FindBodyPartItems = FindBodyPartItems(),
-        items_in_use: FindItemsInUse = FindItemsInUse(),
-        unreplaced_places: KeepUnreplacedPlaces = KeepUnreplacedPlaces(),
     ) -> None:
         self._new_id = new_id
         self._diagnostics = diagnostics
         self._redirect_duplicates = redirect_duplicates
         self._scene_fact_expiry = scene_fact_expiry
-        self._condition_changes = condition_changes
-        self._handles_in_text = handles_in_text
-        self._duplicate_facts = duplicate_facts
-        self._body_part_items = body_part_items
-        self._items_in_use = items_in_use
-        self._unreplaced_places = unreplaced_places
 
     def apply(
         self, request: ApproveWorldChangesRequest
     ) -> Success[ApprovedWorldChanges]:
         world = request.world
-        handles = self._handles_in_text.apply(
-            ReplaceHandlesInTextRequest(
-                world,
-                request.candidate,
-                request.entity_handles,
-                request.link_handles,
-                request.fact_handles,
-            )
-        ).data
-        request = replace(request, candidate=handles.candidate)
         candidate = request.candidate
         drops: dict[ItemKey, _Drop] = {}
         references = self._entity_references(request, drops)
         redirected = self._redirect(request, references, drops)
-        self._reject_body_parts(request, references, drops)
         entity_ids = references.entities
-        conditions = self._condition_changes.apply(
-            ResolveConditionChangesRequest(world, candidate, entity_ids)
-        ).data
-        in_use = self._items_in_use.apply(
-            FindItemsInUseRequest(candidate, entity_ids)
-        ).data
-        kept_places = self._unreplaced_places.apply(
-            KeepUnreplacedPlacesRequest(
-                world, candidate, entity_ids, request.link_handles
-            )
-        ).data
         built = _Built(references, drops)
-        self._build(
-            request, references, built, redirected.aliases, conditions, in_use, kept_places
-        )
+        self._build(request, references, built, redirected.aliases)
         units = self._units(built, world)
 
         keep_names = self._alias_updates(world, redirected)
@@ -322,12 +257,8 @@ class ApproveWorldChanges:
             world = world.apply_operation(operation)
 
         merged = frozenset(
-            entity_ids[reference]
-            for reference in (
-                candidate.new_entities[redirect.index].local_ref
-                for redirect in redirected.redirects
-            )
-            if reference in entity_ids
+            entity_ids[candidate.new_entities[redirect.index].local_ref]
+            for redirect in redirected.redirects
         )
         folded = self._fold(world, units, built.scene, drops, merged)
         scene_ops = self._scene_operation(folded)
@@ -340,13 +271,8 @@ class ApproveWorldChanges:
         if scene_ops is not None:
             operations.append(scene_ops)
         expired = self._expired_facts(request, operations, folded)
-        # Only now is it known which facts the turn ends and which it adds.
-        operations = self._without_duplicate_facts(request, operations, expired, folded)
 
         self._report_drops(request, entity_ids, folded.drops)
-        self._report_trimmed(
-            request, (*handles.trimmed, *conditions.trimmed), folded.drops
-        )
         total = sum(len(getattr(request.candidate, area)) for area in _AREAS)
         self._diagnostics.record(
             ProposalApproved(
@@ -387,49 +313,6 @@ class ApproveWorldChanges:
             for fact_id in named
             if fact_id not in removed
         )
-
-    def _without_duplicate_facts(
-        self,
-        request: ApproveWorldChangesRequest,
-        operations: list[ApprovedOperation],
-        expired: tuple[DeactivateFact, ...],
-        folded: _Folded,
-    ) -> list[ApprovedOperation]:
-        """Drop the approved new facts that repeat one that stays."""
-        items = {
-            item.operation.fact.id: item.key
-            for unit in folded.units
-            for item in unit.items
-            if isinstance(item.operation, AddFact)
-        }
-        ended = {
-            item.operation.fact_id
-            for item in operations
-            if isinstance(item.operation, RemoveFact)
-        } | {operation.fact_id for operation in expired}
-        duplicates = self._duplicate_facts.apply(
-            DropDuplicateFactsRequest(
-                request.world,
-                tuple(
-                    item.operation.fact
-                    for item in operations
-                    if isinstance(item.operation, AddFact)
-                ),
-                frozenset(ended),
-            )
-        ).data
-        for fact_id in duplicates:
-            folded.drops[items[fact_id]] = _Drop(
-                DropCause.INVARIANT, InvariantCode.DUPLICATE_FACT
-            )
-        return [
-            item
-            for item in operations
-            if not (
-                isinstance(item.operation, AddFact)
-                and item.operation.fact.id in duplicates
-            )
-        ]
 
     # ------------------------------------------------------------ references
 
@@ -487,29 +370,6 @@ class ApproveWorldChanges:
             )
         return found
 
-    def _reject_body_parts(
-        self,
-        request: ApproveWorldChangesRequest,
-        refs: _References,
-        drops: dict[ItemKey, _Drop],
-    ) -> None:
-        """Make a new body part unusable, so that what names it falls with it."""
-        found = self._body_part_items.apply(
-            FindBodyPartItemsRequest(
-                request.world,
-                request.candidate,
-                frozenset(index for area, index in drops if area == "new_entities"),
-            )
-        ).data
-        for index in sorted(found):
-            key = ("new_entities", index)
-            item_id = refs.entities[request.candidate.new_entities[index].local_ref]
-            drops[key] = _Drop(DropCause.INVARIANT, InvariantCode.BODY_PART_ITEM)
-            # Later duplicates were redirected to it, so they are unusable too.
-            for reference in [r for r, found_id in refs.entities.items() if found_id == item_id]:
-                refs.poisoned[reference] = key
-                del refs.entities[reference]
-
     @staticmethod
     def _alias_updates(
         world: WorldState, redirected: RedirectedEntities
@@ -528,9 +388,6 @@ class ApproveWorldChanges:
         refs: _References,
         built: "_Built",
         aliases: Mapping[StableId, tuple[str, ...]],
-        conditions: ResolvedConditions,
-        in_use: frozenset[StableId],
-        kept_places: frozenset[int],
     ) -> None:
         """Turn every item into an operation; unresolvable ones are dropped."""
         candidate = request.candidate
@@ -540,7 +397,7 @@ class ApproveWorldChanges:
             key = ("new_entities", index)
             if key in built.drops:
                 continue
-            built.item(key, refs, lambda index=index: CreateEntity(
+            built.item(key, refs, lambda: CreateEntity(
                 WorldEntity(
                     id=entities[item.local_ref],
                     kind=item.kind,
@@ -551,24 +408,29 @@ class ApproveWorldChanges:
                         if item.kind is EntityKind.CHARACTER
                         else None
                     ),
-                    conditions=conditions.new_entities[index],
+                    conditions=tuple(
+                        Condition(condition.name, condition.description)
+                        for condition in item.conditions
+                    ),
                     aliases=aliases.get(entities[item.local_ref], item.aliases),
                 )
             ), item.evidence, unknown=InvariantCode.ENTITY_UNKNOWN)
 
         for index, item in enumerate(candidate.entity_updates):
-            def update(item=item, index=index) -> StateOperation:
+            def update(item=item) -> StateOperation:
                 entity_id = refs.entity(item.handle)
                 try:
                     current = world.entity(entity_id)
                 except DomainError as error:
                     raise _UnknownReference(str(error)) from error
-                if index in conditions.emptied:
-                    raise ValidationError(
-                        "Momentane Zustände werden nicht gespeichert",
-                        code=InvariantCode.MOMENTARY_CONDITION,
+                changes: dict[str, object] = {}
+                if item.description is not None:
+                    changes["description"] = item.description
+                if item.conditions is not None:
+                    changes["conditions"] = tuple(
+                        Condition(condition.name, condition.description)
+                        for condition in item.conditions
                     )
-                changes: dict[str, object] = {"conditions": conditions.updated[entity_id]}
                 if entity_id in aliases:
                     changes["aliases"] = aliases[entity_id]
                 return UpdateEntity(replace(current, **changes))
@@ -579,20 +441,10 @@ class ApproveWorldChanges:
             )
 
         for index, item in enumerate(candidate.removed_links):
-            def unlink(item=item, index=index) -> StateOperation:
-                link_id = _resolve(item.handle, request.link_handles)
-                if index in kept_places:
-                    raise ValidationError(
-                        "Ohne neuen Ort bleibt der bisherige",
-                        code=InvariantCode.PLACE_WITHOUT_REPLACEMENT,
-                        subject_id=link_id,
-                    )
-                return RemoveLink(link_id)
-
             built.item(
                 ("removed_links", index),
                 refs,
-                unlink,
+                lambda item=item: RemoveLink(_resolve(item.handle, request.link_handles)),
                 item.evidence,
                 unknown=InvariantCode.LINK_UNKNOWN,
             )
@@ -662,12 +514,6 @@ class ApproveWorldChanges:
                     raise ValidationError(
                         "Nur Gegenstände können in einem Zug stillgelegt werden",
                         code=InvariantCode.DEACTIVATE_NOT_ALLOWED,
-                        subject_id=entity_id,
-                    )
-                if entity_id in in_use:
-                    raise ValidationError(
-                        "Ein genutzter Gegenstand wird nicht stillgelegt",
-                        code=InvariantCode.DEACTIVATION_IN_USE,
                         subject_id=entity_id,
                     )
                 return DeactivateEntity(entity_id, request.sequence)
@@ -900,33 +746,6 @@ class ApproveWorldChanges:
         )
 
     # ------------------------------------------------------------- reporting
-
-    def _report_trimmed(
-        self,
-        request: ApproveWorldChangesRequest,
-        parts: tuple[TrimmedHandles | TrimmedConditions, ...],
-        drops: dict[ItemKey, _Drop],
-    ) -> None:
-        """One text-free event per kind of part removed from a kept item."""
-        for part in parts:
-            if (part.area, part.index) in drops:
-                continue
-            content = self._diagnostics.content(
-                "approve_world_changes.trimmed",
-                area=part.area,
-                index=part.index,
-                removed=part.names,
-            )
-            self._diagnostics.record(
-                ProposalItemTrimmed(
-                    proposal=request.origin,
-                    area=part.area,
-                    index=part.index,
-                    code=part.code,
-                    count=len(part.names),
-                    content_id=content.content_id,
-                )
-            )
 
     def _report_drops(
         self,

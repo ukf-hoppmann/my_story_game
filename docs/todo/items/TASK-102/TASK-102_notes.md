@@ -2,16 +2,18 @@
 
 ## State
 
-- Goal/Status: Umsetzung läuft. (2026-12-25)
-- Next step: Umsetzung in eigener Session, danach Prüfung. (2026-12-25)
+- Goal/Status: Umgesetzt auf dem Arbeitsbranch; wartet auf die Prüfung durch die auftraggebende Session. (2026-12-25)
+- Next step: Durchsicht, dann zusammen mit `TASK-101` bestätigen und nach `main`; Wirkung im Testspiel `TASK-104`. (2026-12-25)
 - Open:
   - Wortliste der Körperteile wirkt nur bei deutschen Namen (2026-12-25)
+  - Wirkung mit echtem Modell nicht gemessen; Lauf mit den geloggten Antworten nicht möglich (2026-12-25)
+  - Auslegungen der Umsetzung sind nicht mit dem Owner besprochen (2026-12-25)
 - Decided:
   - Verlässt eine Figur ihren Ort ohne neues Ziel, bleibt der alte Ort (Owner, 2026-12-25)
   - Gleichnamiger neuer Gegenstand neben einem verbrauchten: Umleitung bleibt (Owner, 2026-12-25)
 - References: Spec TASK-102_spec.md; STORY-024, TASK-083, TASK-095, TASK-104
 
-State confirmed after entry 2026-12-25 — Plan freigegeben (e8860c3a8d35)
+State confirmed after entry 2026-12-25 — Umsetzung (611835ed7f72)
 
 ## 2026-12-25 — Ort ohne Ziel, gleichnamiger Gegenstand
 
@@ -38,6 +40,31 @@ State confirmed after entry 2026-12-25 — Plan freigegeben (e8860c3a8d35)
 ### Decided
 
 - Plan und Regeltext freigegeben; Umsetzung in zwei Sessions nacheinander mit Sonnet, erst `TASK-101`, dann `TASK-102` (Owner, 2026-12-25).
+
+### Open
+
+- Siehe Kopf.
+
+## 2026-12-25 — Umsetzung
+
+### Discussed
+
+- Je Abschnitt ein Commit: Korrektur zu `TASK-101` (7eda976), Handles (925ffbc), doppelte Fakten (f24c8a9), Körperteile (2ee584c), Stilllegen (1992f50), Ort (dcfb5f1), Zusammenspiel (1e7a97d), Doku (bf16d33).
+- Neue Module: `replace_handles_in_text.py`, `drop_duplicate_facts.py`, `find_body_part_items.py`, `find_items_in_use.py`, `keep_unreplaced_places.py`.
+- Neue Codes: `handle_in_text`, `duplicate_fact`, `body_part_item`, `deactivation_in_use`, `place_without_replacement`.
+- Mit PostgreSQL 16: Backend 2000 bestanden, 10 übersprungen (Live-LM-Studio); Tools 186 bestanden. Frontend unverändert, nicht geprüft.
+- Der Commit 7eda976 entstand vor dem Installieren der Abhängigkeiten; der erste Testlauf danach (mit dieser Änderung) war grün.
+- `tools/content_log_overview.py` und `tools/extraction_bench` brauchen nichts: Beide werten die Codes allgemein aus.
+
+### Decided
+
+- Auslegungen in der Umsetzung, nicht mit dem Owner besprochen:
+  - Handles: Ein Bindestrich gehört zum Wort („e3-Tür“ bleibt). Register-Handles zählen nur in exakter Schreibweise, `local_ref` ohne Groß- und Kleinschreibung (beim Spielstart werden die Referenzen kleingeschrieben). Eckige Klammern zählen wie runde. Eine doppelt vergebene `local_ref` und eine, deren Name selbst nur aus Referenzen besteht, bleiben stehen. Ein Alias, der nach dem Ersetzen dem Label gleicht, entfällt.
+  - Bliebe ein Pflichttext (Label, Zustandsname, Aussage) leer, bleibt er unverändert samt Handle und wird nicht gemeldet.
+  - Doppelter Fakt: Mehrfacher Leerraum zählt als einer; Satzzeichen am Ende sind `.,;:!?…`.
+  - Körperteil: Die Prüfung läuft nach der Umleitung (ein vorhandener gleichnamiger Gegenstand bleibt Ziel). Ein großgeschriebenes erstes Wort mit Eigenschaftswort-Endung gilt als Eigenschaftswort („Eiserne Hand“ fällt, auch „Silber Hand“ fiele). Bezeichnungen mit Klammerzusatz bleiben. Ein mehrteiliger Name mit gebeugtem Eigenschaftswort („des alten Fischers“ zu „alter Fischer“) wird nicht erkannt.
+  - Stilllegen: Jede hinzugefügte Beziehung zählt, an beiden Enden, auch wenn sie selbst verworfen wird.
+  - Ort: Ein neuer Ort zählt nur, wenn sich sein Ziel auflösen lässt.
 
 ### Open
 

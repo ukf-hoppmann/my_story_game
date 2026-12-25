@@ -8,6 +8,9 @@ enthaltenen Entitäten. Alle übrigen Entitäten stehen nur als Namensliste
 (Handle, Name).
 
 Die Handles sind die der vollen Projektion des Spiels (``extraction_projection``).
+Zugeschnitten wird aus deren Ausschnitt: Wozu das Spiel keine Einzelheiten
+gewählt hat, steht auch hier nur in der Namensliste. Ihr Abschnitt
+``[register]`` entfällt, die Namensliste ersetzt ihn.
 Eine zweite Projektion mit neuer Nummerierung würde sie verschieben; deshalb
 rendert das Tool nichts selbst, sondern behält die fertigen Zeilen der vollen
 Projektion und lässt weg, was nicht dazugehört. Nur die Namensliste ist neu.
@@ -24,8 +27,8 @@ from story_game.application.resolve_mentioned_entities import (
     ResolveMentionedEntities,
     ResolveMentionedEntitiesRequest,
 )
+from story_game.application.select_extraction_excerpt import ExtractionExcerpt
 from story_game.application.story_prompt_sections import TurnExtractionProjection
-from story_game.application.story_turn_context_models import SelectedStoryTurnContext
 from story_game.domain import StableId, WorldState
 
 NAMES_SECTION = "other_names"
@@ -71,42 +74,44 @@ def _sections(text: str, known: set[str]) -> dict[str, list[tuple[str, str]]]:
 
 
 def trim_excerpt(
-    context: SelectedStoryTurnContext,
+    excerpt: ExtractionExcerpt,
     projection: TurnExtractionProjection,
     world: WorldState,
     narration: str,
+    controlled: Iterable[StableId],
     extra_seeds: Iterable[StableId] = (),
 ) -> TrimmedExcerpt:
     handle_of: dict[StableId, str] = {v: k for k, v in projection.entity_handles.items()}
     mentioned = ResolveMentionedEntities().apply(ResolveMentionedEntitiesRequest(world, "", narration))
     named = {c.entity_id for c in mentioned.data if c.entity_id in handle_of} if isinstance(mentioned, Success) else set()
-    seeds = {
-        item.id for item in (*context.controlled_entities, *context.scene_locations) if item.id in handle_of
-    } | named | {item for item in extra_seeds if item in handle_of}
+    frame = {*controlled, *(item.id for item in excerpt.scene_locations)}
+    seeds = {item for item in frame if item in handle_of} | named | {item for item in extra_seeds if item in handle_of}
 
     link_handle = {v: k for k, v in projection.link_handles.items()}
     full_links: set[str] = set()
     entities = set(seeds)
-    for link in context.links:
+    for link in excerpt.links:
         if link.source_id in seeds or link.target_id in seeds:
             full_links.add(link_handle[link.id])
             entities |= {end for end in (link.source_id, link.target_id) if end in handle_of}
     fact_handle = {v: k for k, v in projection.fact_handles.items()}
     full_facts = {
-        fact_handle[fact.id] for fact in context.facts if fact.subject_id is not None and fact.subject_id in entities
+        fact_handle[fact.id] for fact in excerpt.facts if fact.subject_id is not None and fact.subject_id in entities
     }
-    full_entities = {handle_of[item] for item in entities}
+    full_entities = {handle_of[item] for item in entities} & projection.detailed_handles
     names = {h for h in projection.entity_handles if h not in full_entities}
 
     known = {*projection.entity_handles, *projection.link_handles, *projection.fact_handles}
     kept = {"entities": full_entities, "relations": full_links, "facts": full_facts}
     blocks = []
     for name, records in _sections(projection.text, known).items():
+        if name == "register":
+            continue
         keep = kept.get(name)
         lines = [text for handle, text in records if keep is None or handle in keep]
         if lines:
             blocks.append(f"[{name}]\n" + "\n".join(lines))
-    labels = {item.id: item.label for item in context.entities}
+    labels = {item.id: item.label for item in excerpt.register}
     listed = [f"{h} {labels[projection.entity_handles[h]]}" for h in projection.entity_handles if h in names]
     if listed:
         blocks.append(f"[{NAMES_SECTION}]\n" + "\n".join(listed))

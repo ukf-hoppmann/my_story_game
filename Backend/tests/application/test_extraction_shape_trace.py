@@ -31,7 +31,7 @@ def run(candidate: TurnChangeCandidate, narration: str = NARRATION):
         support.FixedConfigurationResolver(),
         support.RecordingExtractor(Success(candidate)),
         diagnostics,
-    ).apply(ExtractStoryTurnChangesRequest(support.context(), w.configuration(), narration))
+    ).apply(ExtractStoryTurnChangesRequest(w.world(), (w.MAREN,), w.configuration(), narration))
     assert isinstance(result, Success)
     return result.data.projection, diagnostics
 
@@ -58,6 +58,8 @@ def test_projection_structure_is_traced_as_handles_types_and_triples() -> None:
     )
     assert (Ident(located), Ident(maren), RelationKind.LOCATED_IN, Ident(tavern)) in traced["links"]
     assert traced["entity_count"] == len(projection.entity_handles)
+    assert traced["detailed_count"] == len(projection.detailed_handles)
+    assert traced["detailed_count"] < traced["entity_count"]
     assert traced["link_count"] == len(projection.link_handles)
     assert traced["fact_count"] == len(projection.fact_handles)
     assert traced["truncated"] is False
@@ -119,7 +121,7 @@ def test_the_request_line_carries_the_base_revision_as_a_plain_number() -> None:
         diagnostics,
     ).apply(
         ExtractStoryTurnChangesRequest(
-            support.context(), w.configuration(), NARRATION, base_revision=7
+            w.world(), (w.MAREN,), w.configuration(), NARRATION, base_revision=7
         )
     )
 

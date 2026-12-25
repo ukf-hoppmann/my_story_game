@@ -17,10 +17,6 @@ from story_game.application.llm import (
     ModelSelection,
     TurnChangeCandidate,
 )
-from story_game.application.story_turn_context import (
-    SelectStoryTurnContextRequest,
-    build_story_turn_context_selection,
-)
 from story_game.application.story_turn_errors import StoryTurnErrorKind
 from story_game.infrastructure.llm import FilePromptPackageCatalog
 from tests.application import turn_context_world as w
@@ -56,15 +52,6 @@ class RecordingExtractor:
         return self.result
 
 
-def context():
-    state = w.game_state((w.TAVERN,), "Maren sitzt am Feuer.")
-    result = build_story_turn_context_selection().apply(
-        SelectStoryTurnContextRequest(state, (w.MAREN,), "Ich gehe hinaus.")
-    )
-    assert isinstance(result, Success), result
-    return result.data
-
-
 def operation(extractor=None, configuration_resolver=None) -> ExtractStoryTurnChanges:
     return ExtractStoryTurnChanges(
         ExtractionPromptSelectionResolver(FilePromptPackageCatalog(PROMPT_ROOT)),
@@ -73,9 +60,9 @@ def operation(extractor=None, configuration_resolver=None) -> ExtractStoryTurnCh
     )
 
 
-def request(configuration=None) -> ExtractStoryTurnChangesRequest:
+def request(configuration=None, narration=NARRATION) -> ExtractStoryTurnChangesRequest:
     return ExtractStoryTurnChangesRequest(
-        context(), configuration or w.configuration(), NARRATION
+        w.world(), (w.MAREN,), configuration or w.configuration(), narration
     )
 
 
@@ -106,6 +93,7 @@ def test_the_player_input_never_reaches_the_extraction_model() -> None:
     operation(extractor).apply(request())
 
     assert "Ich gehe hinaus." not in repr(extractor.call.request)
+    assert not hasattr(request(), "player_input")
 
 
 def test_no_story_profile_reaches_the_extraction_model() -> None:

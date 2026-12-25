@@ -13,13 +13,15 @@ from dataclasses import dataclass
 
 from pydantic import BaseModel, ConfigDict, Field
 
-from story_game.application.story_prompt_sections import TurnExtractionProjection
+from story_game.application.story_prompt_sections import (
+    TurnExtractionProjection,
+    register_line,
+)
 from story_game.infrastructure.llm.json_schema import strict_json_schema
 from story_game.infrastructure.llm.openai_compatible import ChatMessage, ChatRequest
 from story_game.infrastructure.llm.openai_compatible.models import JsonSchema
 
 EVENTS_SCHEMA_NAME = "turn_events"
-ALIAS_SEPARATOR = " | "
 
 
 class _WireEvent(BaseModel):
@@ -50,14 +52,10 @@ class Event:
 def build_register(projection: TurnExtractionProjection) -> str:
     """``e3 character Bertram | der Wirt; Wirt`` je Entität, in der Reihenfolge der Projektion."""
 
-    lines = []
-    for handle, shape in projection.entity_shapes.items():
-        label, *aliases = shape.names
-        line = f"{handle} {shape.kind.value} {label}"
-        if aliases:
-            line += ALIAS_SEPARATOR + "; ".join(aliases)
-        lines.append(line)
-    return "\n".join(lines)
+    return "\n".join(
+        register_line(handle, shape.kind, shape.names)
+        for handle, shape in projection.entity_shapes.items()
+    )
 
 
 def build_events_request(

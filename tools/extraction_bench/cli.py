@@ -22,7 +22,6 @@ DEFAULT_CONTENT = LOGS / "story-game.content.jsonl"
 DEFAULT_ANALYSIS = LOGS / "story-game.debug.jsonl"
 DEFAULT_BENCH = LOGS / "bench" / "bench.jsonl"
 DEFAULT_LLM_CONFIG = Path("Backend/configs/llm.toml")
-DEFAULT_APP_CONFIG = Path("Backend/configs/app.toml")
 
 
 @dataclass(slots=True)
@@ -32,7 +31,6 @@ class Dependencies:
     world: Callable[[argparse.Namespace], WorldSource]
     services: Callable[[argparse.Namespace, WorldSource], Services]
     generation: Callable[[Services], dict[str, Any]]
-    summary_segments: Callable[[argparse.Namespace], int]
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -66,7 +64,6 @@ def build_parser() -> argparse.ArgumentParser:
     run.add_argument("--bench", type=Path, default=DEFAULT_BENCH, help="Benchmark-Datei (textfrei)")
     run.add_argument("--dsn", help="PostgreSQL-DSN (Standard: STORY_GAME_POSTGRES_DSN)")
     run.add_argument("--llm-config", type=Path, default=DEFAULT_LLM_CONFIG)
-    run.add_argument("--app-config", type=Path, default=DEFAULT_APP_CONFIG)
     run.add_argument("--lmstudio-url", help="Basis-URL von LM Studio statt der aus llm.toml")
     for flag, what in (
         ("--reasoning", "alle Modellaufrufe"),
@@ -158,7 +155,7 @@ def command_run(args: argparse.Namespace, deps: Dependencies, out: Any) -> int:
             matrix=args.matrix, world=world,
             services_for=lambda: services, generation_of=lambda: generation,
             bench_path=args.bench, content_path=content_path_for(args.bench),
-            summary_segments=deps.summary_segments(args), out=out,
+            out=out,
         )
     except KeyboardInterrupt:
         print("\nAbgebrochen; geschriebene Läufe bleiben gültig, `run` setzt fort.", file=sys.stderr)
@@ -226,12 +223,7 @@ def real_dependencies() -> Dependencies:
             "max_tokens": options.max_output_tokens,
         }
 
-    def summary_segments(args: argparse.Namespace) -> int:
-        from story_game.infrastructure.configuration.app_config import TomlAppConfigurationLoader
-
-        return TomlAppConfigurationLoader().load_story_summary(args.app_config).context_segment_count
-
-    return Dependencies(world, services, generation, summary_segments)
+    return Dependencies(world, services, generation)
 
 
 def main(

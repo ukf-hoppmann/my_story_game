@@ -8,11 +8,11 @@ from pathlib import Path
 from typing import Any
 
 from story_game.application.contracts import Success
-from story_game.application.story_prompt_sections import extraction_projection
-from story_game.application.story_turn_context import (
-    SelectStoryTurnContextRequest,
-    build_story_turn_context_selection,
+from story_game.application.select_extraction_excerpt import (
+    SelectExtractionExcerptRequest,
+    build_extraction_excerpt_selection,
 )
+from story_game.application.story_prompt_sections import extraction_projection
 from story_game.domain import ActorProfile, ActorRole, EntityKind, EntityLink, Fact, RelationKind, WorldEntity
 from story_game.infrastructure.llm.openai_compatible.models import ChatResponse
 
@@ -42,10 +42,10 @@ def wide_world():
     )
 
 
-def select(world_state):
+def select(world_state, narration: str = s.NARRATION):
     state = s.state(1, world_state)
-    selected = build_story_turn_context_selection().apply(
-        SelectStoryTurnContextRequest(state, (s.MAREN,), s.PLAYER_INPUT)
+    selected = build_extraction_excerpt_selection().apply(
+        SelectExtractionExcerptRequest(world_state, (s.MAREN,), narration)
     )
     assert isinstance(selected, Success)
     return state, selected.data, extraction_projection(selected.data)
@@ -55,7 +55,10 @@ def handles_of(text: str) -> dict[str, str]:
     """Handle → Rest der Zeile, je Abschnitt eindeutig (Handles sind überall verschieden)."""
 
     found = {}
-    for line in text.split("\n"):
+    without_register = "\n\n".join(
+        block for block in text.split("\n\n") if not block.startswith("[register]")
+    )
+    for line in without_register.split("\n"):
         head, _, rest = line.partition(" ")
         if head[:1] in "elf" and head[1:].isdigit():
             found.setdefault(head, line)
@@ -66,7 +69,7 @@ def test_trim_keeps_player_scene_named_and_their_direct_neighbours_in_full() -> 
     state, context, projection = select(wide_world())
     full = {label: h for h, shape in projection.entity_shapes.items() for label in shape.names[:1]}
 
-    trimmed = trim_excerpt(context, projection, state.world, s.NARRATION)
+    trimmed = trim_excerpt(context, projection, state.world, s.NARRATION, (s.MAREN,))
 
     # Maren (Spieler), Wirtshaus (Ort, genannt), Bertram (über „den Wirt“ genannt),
     # Silberschwert (Beziehung von Maren, anderes Ende) sind voll.
@@ -76,16 +79,16 @@ def test_trim_keeps_player_scene_named_and_their_direct_neighbours_in_full() -> 
     assert trimmed.name_hits == 3  # Maren, Bertram, Wirtshaus
     assert "Kräuterhexe" not in trimmed.text and "Ilse sammelt" not in trimmed.text
     assert f"[other_names]\n{full['Schwarzwald']} Schwarzwald\n{full['Ilse']} Ilse" in trimmed.text
-    # Beziehungen: die dreier genannter/Spieler-Einträge, nicht die von Ilse zum Wald.
-    assert len(trimmed.links) == 3 and len(projection.link_handles) == 4
-    # Tatsachen nur zu enthaltenen Entitäten: das Feuer im Wirtshaus ja, Ilses Pilze nein.
-    assert len(trimmed.facts) == 1 and len(projection.fact_handles) == 2
+    # Der Ausschnitt des Spiels enthält Ilses Beziehung und Tatsache schon nicht.
+    assert len(trimmed.links) == 3 and len(projection.link_handles) == 3
+    assert len(trimmed.facts) == 1 and len(projection.fact_handles) == 1
+    assert "[register]" not in trimmed.text
 
 
 def test_trim_keeps_the_handles_and_lines_of_the_full_projection() -> None:
     state, context, projection = select(wide_world())
 
-    trimmed = trim_excerpt(context, projection, state.world, s.NARRATION)
+    trimmed = trim_excerpt(context, projection, state.world, s.NARRATION, (s.MAREN,))
 
     original, kept = handles_of(projection.text), handles_of(trimmed.text)
     for handle in trimmed.visible:
@@ -97,7 +100,7 @@ def test_trim_keeps_the_handles_and_lines_of_the_full_projection() -> None:
 def test_trim_without_a_name_hit_keeps_only_player_scene_and_their_links() -> None:
     state, context, projection = select(wide_world())
 
-    trimmed = trim_excerpt(context, projection, state.world, "Es wird still im Raum.")
+    trimmed = trim_excerpt(context, projection, state.world, "Es wird still im Raum.", (s.MAREN,))
 
     assert trimmed.name_hits == 0
     assert "Ilse" in trimmed.text and "Kräuterhexe" not in trimmed.text
@@ -106,7 +109,7 @@ def test_trim_without_a_name_hit_keeps_only_player_scene_and_their_links() -> No
 
 def test_reference_changes_to_listed_names_count_as_outside_the_excerpt() -> None:
     state, context, projection = select(wide_world())
-    trimmed = trim_excerpt(context, projection, state.world, s.NARRATION)
+    trimmed = trim_excerpt(context, projection, state.world, s.NARRATION, (s.MAREN,))
     forest = next(h for h, shape in projection.entity_shapes.items() if shape.names[0] == "Schwarzwald")
     maren = next(h for h, shape in projection.entity_shapes.items() if shape.names[0] == "Maren")
     reference = (("added_links", "located_in", (maren, forest), False),
@@ -149,7 +152,9 @@ def test_v0_v1_v2_run_together_and_v1_v2_compare_with_v0(tmp_path: Path) -> None
     assert "[other_names]" in v2.messages[1].content and "[other_names]" not in v1.messages[1].content
     assert len(v2.messages[1].content) < len(v1.messages[1].content)
     assert prompt_text("v2_zusatz.md") in v2.messages[0].content
-    assert by_variant["V1"]["excerpt"]["name_list"] == 0
+    # V1 sieht wie V0: Schwarzwald und Ilse nur als Registerzeile.
+    assert by_variant["V1"]["excerpt"]["name_list"] == 2
+    assert "[register]" in v1.messages[1].content and "[register]" not in v2.messages[1].content
     assert by_variant["V2"]["excerpt"] == {
         "entities": 4, "links": 3, "facts": 1, "truncated": False, "name_hits": 3, "name_list": 2
     }

@@ -30,12 +30,11 @@ from story_game.application.diagnostics import (
 )
 from story_game.application.extract_story_turn_changes import ExtractedTurnChanges
 from story_game.application.llm import GenerationTask
-from story_game.application.story_prompt_sections import extraction_projection
-from story_game.application.story_turn_context import (
-    SelectStoryTurnContextRequest,
-    build_story_turn_context_selection,
+from story_game.application.select_extraction_excerpt import (
+    SelectExtractionExcerptRequest,
+    build_extraction_excerpt_selection,
 )
-from story_game.application.story_turn_context_models import SelectionBudget
+from story_game.application.story_prompt_sections import extraction_projection
 from story_game.domain import StableId
 
 from . import changes
@@ -79,8 +78,8 @@ def resolve_base(turn: StoredTurn, world: WorldSource) -> tuple[int, bool] | Non
     return (estimated, True) if estimated is not None else None
 
 
-def prepare_turn(turn: StoredTurn, world: WorldSource, *, summary_segments: int) -> PreparedTurn:
-    """Welt, Eingabe und Kontext des Zugs so aufbauen, wie das Spiel es tat."""
+def prepare_turn(turn: StoredTurn, world: WorldSource) -> PreparedTurn:
+    """Welt, Eingabe und Extraktions-Ausschnitt des Zugs so aufbauen, wie das Spiel es tat."""
 
     base = resolve_base(turn, world)
     if base is None:
@@ -89,10 +88,9 @@ def prepare_turn(turn: StoredTurn, world: WorldSource, *, summary_segments: int)
     state = world.load_state(turn.run_id, revision)
     stored = world.load_input(turn.run_id, turn.input_id)
     controlled = world.controlled_ids(turn.run_id, stored.issuer, stored.subject)
-    selection = build_story_turn_context_selection(
-        budget=SelectionBudget(summary_segment_count=summary_segments)
+    selected = build_extraction_excerpt_selection().apply(
+        SelectExtractionExcerptRequest(state.world, controlled, turn.narration.strip())
     )
-    selected = selection.apply(SelectStoryTurnContextRequest(state, controlled, stored.text))
     if isinstance(selected, Failure):
         raise LookupError(f"Kontextauswahl fehlgeschlagen: {selected.error}")
     projection = extraction_projection(selected.data)
@@ -107,7 +105,7 @@ def prepare_turn(turn: StoredTurn, world: WorldSource, *, summary_segments: int)
         after = world.load_state(turn.run_id, committed.resulting)
         reference = changes.reference_tuples(state.world, after.world, projection)
     full = frozenset(
-        (*projection.entity_handles, *projection.link_handles, *projection.fact_handles)
+        (*projection.detailed_handles, *projection.link_handles, *projection.fact_handles)
     )
     return PreparedTurn(
         TurnInput(turn, state, selected.data, stored.text, controlled),
@@ -401,7 +399,6 @@ def run_bench(
     generation_of: Callable[[], dict[str, Any]],
     bench_path: Path,
     content_path: Path,
-    summary_segments: int,
     out: Any = None,
 ) -> int:
     """Alle fehlenden Läufe ausführen; Rückgabe: Anzahl neu geschriebener Zeilen."""
@@ -427,7 +424,7 @@ def run_bench(
             print(f"{label}: schon gemessen, übersprungen", file=out)
             continue
         try:
-            prepared = prepare_turn(turn, world, summary_segments=summary_segments)
+            prepared = prepare_turn(turn, world)
         except (LookupError, ValueError, OSError) as error:
             print(f"{label}: nicht ladbar ({error})", file=sys.stderr)
             continue

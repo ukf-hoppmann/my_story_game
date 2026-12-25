@@ -18,9 +18,14 @@ from tests.application import turn_context_world as w
 from tests.application.diagnostics_double import FakeDiagnosticsLog
 
 
-def run(candidate: TurnChangeCandidate) -> FakeDiagnosticsLog:
+def cut_projection():
+    """A register too small for the world, so that some entries are outside."""
+    return support.projection(max_detailed=5, max_register=6)
+
+
+def run(candidate: TurnChangeCandidate, shown=None) -> FakeDiagnosticsLog:
     diagnostics = FakeDiagnosticsLog()
-    support.approve(candidate, diagnostics)
+    support.approve(candidate, diagnostics, shown=shown)
     return diagnostics
 
 
@@ -33,7 +38,7 @@ def items(diagnostics: FakeDiagnosticsLog) -> dict[tuple[str, int], dict[str, ob
 
 
 def outside_context_entity():
-    inside = set(support.projection().entity_handles.values())
+    inside = set(cut_projection().entity_handles.values())
     return next(e for e in w.entities() if e.id not in inside)
 
 
@@ -142,7 +147,8 @@ def test_an_unknown_ref_matching_a_known_name_names_its_handle() -> None:
 def test_a_name_match_outside_the_context_is_flagged_without_a_handle() -> None:
     outside = outside_context_entity()
     diagnostics = run(
-        TurnChangeCandidate(added_facts=(CandidateFact("x", subject_ref=outside.label.upper()),))
+        TurnChangeCandidate(added_facts=(CandidateFact("x", subject_ref=outside.label.upper()),)),
+        cut_projection(),
     )
 
     fact = items(diagnostics)[("added_facts", 0)]
@@ -172,7 +178,8 @@ def test_a_new_entity_with_an_existing_name_names_the_existing_handle() -> None:
                 CandidateEntity("ne2", EntityKind.LOCATION, outside.label),
                 CandidateEntity("ne3", EntityKind.ITEM, "Völlig neu"),
             )
-        )
+        ),
+        cut_projection(),
     )
 
     seen = items(diagnostics)

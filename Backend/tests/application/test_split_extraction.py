@@ -98,12 +98,20 @@ def test_each_part_gets_only_its_sections_and_its_own_prompt() -> None:
     operation(extractor, 3).apply(request())
 
     by_part = {call.request.parts: call.request for call in extractor.calls}
-    assert "[entities]" in by_part[(E,)].world_state
-    assert "[relations]" not in by_part[(E,)].world_state
-    assert "[facts]" not in by_part[(E,)].world_state
-    assert "[relations]" in by_part[(R,)].world_state
-    assert "[facts]" not in by_part[(R,)].world_state
-    assert "[relations]" not in by_part[(F,)].world_state
+    headers = {
+        part: [line for line in call.world_state.split("\n") if line.startswith("[")]
+        for part, call in by_part.items()
+    }
+    assert headers == {
+        (E,): ["[register]", "[entities]"],
+        (R,): ["[scene]", "[register]", "[relations]"],
+        (F,): ["[register]", "[facts]"],
+    }
+    registers = {
+        next(b for b in call.world_state.split("\n\n") if b.startswith("[register]"))
+        for call in by_part.values()
+    }
+    assert len(registers) == 1
     prompts = {call.system_prompts[0] for call in by_part.values()}
     assert len(prompts) == 3
 

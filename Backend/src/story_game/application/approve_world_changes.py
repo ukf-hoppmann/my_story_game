@@ -210,9 +210,10 @@ class _References:
 class ApproveWorldChanges:
     """Resolve and approve a candidate of world changes item by item.
 
-    A new entity that already exists under its name is not created; what refers
-    to it points at the existing one (``RedirectDuplicateEntities``). An item that cannot be resolved or violates a Domain invariant is dropped
-    with everything that depends on it; the rest is approved. There is no
+    A new entity that already exists, recognised by its name or its ``same_as``,
+    is not created; what refers to it points at the existing one
+    (``RedirectDuplicateEntities``). An item that cannot be resolved or violates
+    a Domain invariant is dropped with everything that depends on it; the rest is approved. There is no
     threshold, so even an almost entirely invalid candidate yields a result.
     """
 
@@ -318,13 +319,15 @@ class ApproveWorldChanges:
     ) -> RedirectedEntities:
         """Point duplicates at their target; each counts as a dropped item."""
         found = self._redirect_duplicates.apply(
-            RedirectDuplicateEntitiesRequest(request.world, request.candidate, refs.entities)
+            RedirectDuplicateEntitiesRequest(
+                request.world, request.candidate, refs.entities, request.entity_handles
+            )
         ).data
         refs.entities = dict(found.entity_ids)
         for redirect in found.redirects:
             target = redirect.target_index
             drops["new_entities", redirect.index] = _Drop(
-                DropCause.DUPLICATE_NAME,
+                redirect.cause,
                 dependency=None if target is None else ("new_entities", target),
             )
         return found

@@ -27,8 +27,14 @@ from story_game.application.llm import (
     CandidateFact,
     CandidateLink,
     CandidateSceneReference,
+    ExtractionPart,
     TurnChangeCandidate,
     WorldInitializationCandidate,
+)
+from story_game.application.merge_extraction_parts import (
+    MergeExtractionParts,
+    MergeExtractionPartsRequest,
+    PartCandidate,
 )
 from story_game.domain import (
     ActorProfile,
@@ -545,3 +551,167 @@ def test_the_same_place_twice_in_the_scene_keeps_the_scene() -> None:
     )
 
     assert applied(changes, current).scene_location_ids == (MILL, YARD)
+
+
+# ------------------------------------------------------------- same_as (TASK-100)
+
+
+def marked(changes: ApprovedWorldChanges) -> list[tuple[str, int]]:
+    return [
+        (item.area, item.index)
+        for item in changes.dropped
+        if item.cause is DropCause.SAME_AS
+    ]
+
+
+@pytest.mark.parametrize(
+    ("kind", "handle", "existing"),
+    [
+        (EntityKind.CHARACTER, "e1", BRIN),
+        (EntityKind.LOCATION, "e3", MILL),
+        (EntityKind.CREATURE, "e1", BRIN),
+        (EntityKind.CHARACTER, "e5", WYRM),
+    ],
+)
+def test_the_handle_of_same_as_redirects_an_entity_of_another_name(kind, handle, existing) -> None:
+    changes = approve(
+        TurnChangeCandidate(
+            new_entities=(new("a", kind, "Der Unbekannte", same_as=handle),),
+            added_facts=(CandidateFact("Es ist spät.", "a"),),
+        )
+    )
+
+    assert created(changes) == []
+    assert marked(changes) == [("new_entities", 0)]
+    assert redirected(changes) == []
+    [fact] = [operation.fact for operation in operations_of(changes, AddFact)]
+    assert fact.subject_id == existing
+    assert "Der Unbekannte" in aliases_of(changes, existing)
+
+
+@pytest.mark.parametrize(
+    ("kind", "same_as"),
+    [
+        (EntityKind.CHARACTER, None),
+        (EntityKind.CHARACTER, ""),
+        (EntityKind.CHARACTER, "e99"),
+        (EntityKind.CHARACTER, "l1"),
+        (EntityKind.CHARACTER, "other"),
+        (EntityKind.CHARACTER, "Brin"),
+        (EntityKind.LOCATION, "e1"),
+        (EntityKind.ITEM, "e3"),
+    ],
+)
+def test_an_invalid_same_as_drops_nothing(kind, same_as) -> None:
+    changes = approve(
+        TurnChangeCandidate(
+            new_entities=(
+                new("other", EntityKind.FACTION, "Die Zunft"),
+                new("a", kind, "Der Unbekannte", same_as=same_as),
+            )
+        )
+    )
+
+    assert [entity.label for entity in created(changes)] == ["Die Zunft", "Der Unbekannte"]
+    assert changes.dropped == ()
+
+
+def test_same_as_does_not_point_at_an_inactive_entity() -> None:
+    old = WorldEntity(GONE, EntityKind.ITEM, "Kienspan", inactive_at=StorySequence(1))
+
+    changes = approve(
+        TurnChangeCandidate(new_entities=(new("a", EntityKind.ITEM, "Span", same_as="e6"),)),
+        world(old),
+        handles={"e6": GONE},
+    )
+
+    assert [entity.label for entity in created(changes)] == ["Span"]
+
+
+def test_the_name_wins_over_same_as() -> None:
+    changes = approve(
+        TurnChangeCandidate(
+            new_entities=(new("a", EntityKind.CHARACTER, "Otta", same_as="e1"),),
+            added_facts=(CandidateFact("Sie friert.", "a"),),
+        )
+    )
+
+    [fact] = [operation.fact for operation in operations_of(changes, AddFact)]
+    assert fact.subject_id == OTTA
+    assert redirected(changes) == [("new_entities", 0)]
+    assert marked(changes) == []
+
+
+def test_an_item_given_to_someone_else_is_redirected_by_same_as_only() -> None:
+    candidate = TurnChangeCandidate(
+        new_entities=(new("beil", EntityKind.ITEM, "Beil", same_as="e6"),),
+        added_links=(CandidateLink("e2", "beil", RelationKind.POSSESSES),),
+    )
+
+    changes = approve(candidate, owned_hatchet(BRIN), handles={"e6": HATCHET})
+
+    assert created(changes) == []
+    assert marked(changes) == [("new_entities", 0)]
+    assert [d.area for d in changes.dropped] == ["new_entities", "added_links"]
+
+
+def test_a_later_new_entity_is_matched_by_the_name_same_as_added() -> None:
+    changes = approve(
+        TurnChangeCandidate(
+            new_entities=(
+                new("a", EntityKind.CHARACTER, "Der Unbekannte", same_as="e1"),
+                new("b", EntityKind.CHARACTER, "Der Unbekannte"),
+            )
+        )
+    )
+
+    assert created(changes) == []
+    assert marked(changes) == [("new_entities", 0)]
+    assert redirected(changes) == [("new_entities", 1)]
+
+
+def test_a_split_extraction_naming_the_new_entity_reaches_the_existing_one() -> None:
+    entities = TurnChangeCandidate(
+        new_entities=(new("a", EntityKind.CHARACTER, "Der Unbekannte", same_as="e1"),)
+    )
+    others = TurnChangeCandidate(
+        added_links=(CandidateLink("Der Unbekannte", "e3", RelationKind.LOCATED_IN),),
+        added_facts=(CandidateFact("Er humpelt.", "Der Unbekannte"),),
+    )
+    merged = MergeExtractionParts().apply(
+        MergeExtractionPartsRequest(
+            (
+                PartCandidate((ExtractionPart.ENTITIES,), entities),
+                PartCandidate((ExtractionPart.RELATIONS, ExtractionPart.FACTS), others),
+            ),
+            frozenset(HANDLES),
+        )
+    ).data
+
+    changes = approve(merged)
+
+    [link] = [operation.link for operation in operations_of(changes, AddLink)]
+    [fact] = [operation.fact for operation in operations_of(changes, AddFact)]
+    assert (link.source_id, fact.subject_id) == (BRIN, BRIN)
+
+
+def test_the_log_tells_both_reasons_apart_without_a_name() -> None:
+    diagnostics = FakeDiagnosticsLog()
+
+    approve(
+        TurnChangeCandidate(
+            new_entities=(
+                new("a", EntityKind.CHARACTER, "Otta"),
+                new("b", EntityKind.CHARACTER, "Der Unbekannte", same_as="e1"),
+            )
+        ),
+        diagnostics=diagnostics,
+    )
+
+    events = [e for e in diagnostics.recorded if isinstance(e, ProposalItemDropped)]
+    assert [(e.index, e.cause, e.code, e.dependency) for e in events] == [
+        (0, DropCause.DUPLICATE_NAME, None, None),
+        (1, DropCause.SAME_AS, None, None),
+    ]
+    fields = " ".join(str(dict(e.log_fields())) for e in events)
+    assert "same_as" in fields and "Unbekannte" not in fields

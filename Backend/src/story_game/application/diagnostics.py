@@ -278,6 +278,8 @@ class DropCause(StrEnum):
     CONFLICT = "conflict"
     DUPLICATE_NAME = "duplicate_name"
     """A new entity that already exists under its name; redirected, not lost."""
+    SAME_AS = "same_as"
+    """A new entity the model itself marks as an existing one; redirected too."""
 
 
 class ProposalOrigin(StrEnum):

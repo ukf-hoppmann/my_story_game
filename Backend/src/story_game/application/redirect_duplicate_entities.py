@@ -1,7 +1,8 @@
-"""Find the new entities of a proposal that already exist under the same name.
+"""Find the new entities of a proposal that already exist.
 
 The extraction often proposes something again that the world already holds.
-This step only recognises it: it says which local reference has to point at
+This step only recognises it, by name or by the handle the model put into
+``same_as``: it says which local reference has to point at
 which entity instead and which aliases each touched entity keeps.
 ``ApproveWorldChanges`` acts on the answer. No model is involved and nothing is
 written.
@@ -14,6 +15,7 @@ from dataclasses import dataclass, field
 from typing import Mapping
 
 from story_game.application.contracts import Success
+from story_game.application.diagnostics import DropCause
 from story_game.application.extraction_trace import normalize_name
 from story_game.application.llm import CandidateEntity, TurnChangeCandidate
 from story_game.domain import EntityKind, RelationKind, StableId, WorldState
@@ -25,11 +27,14 @@ class RedirectDuplicateEntitiesRequest:
 
     ``entity_ids`` holds handles and local references; a new entity whose local
     reference is missing there is unusable and neither redirected nor a target.
+    ``handles`` holds the register handles alone: only they are valid in
+    ``same_as``.
     """
 
     world: WorldState
     candidate: TurnChangeCandidate
     entity_ids: Mapping[str, StableId]
+    handles: Mapping[str, StableId] = field(default_factory=dict)
 
 
 @dataclass(frozen=True, slots=True)
@@ -40,6 +45,8 @@ class Redirect:
     """Position in ``new_entities``."""
     target_index: int | None
     """Position of the earlier new entity it points at; ``None`` if it exists."""
+    cause: DropCause = DropCause.DUPLICATE_NAME
+    """Found by name (``DUPLICATE_NAME``) or by the model's ``same_as``."""
 
 
 @dataclass(frozen=True, slots=True)
@@ -67,7 +74,7 @@ class _Known:
 
 
 class RedirectDuplicateEntities:
-    """Redirect new entities to an active or earlier new one of the same name.
+    """Redirect new entities to an existing one or an earlier new one.
 
     Character and creature count as the same kind. Names compare by label or
     alias, ignoring case and, for characters, an addition in parentheses. The
@@ -76,6 +83,10 @@ class RedirectDuplicateEntities:
     An item only matches one the proposal does not take from someone: the
     existing one has no owner, or the proposal gives the new one no other.
     Other kinds go first, so that owners are compared after their redirect.
+
+    Only when no name matches, ``same_as`` counts: a register handle of an
+    active entity of the same kind, without the owner condition. Anything else
+    in it is ignored.
     """
 
     def apply(
@@ -92,6 +103,7 @@ class RedirectDuplicateEntities:
             )
             for entity in request.world.active_entities
         ]
+        existing = {other.id: other for other in known}
         redirects: list[Redirect] = []
         added: dict[StableId, list[str]] = {}
         proposed = tuple(enumerate(request.candidate.new_entities))
@@ -109,6 +121,11 @@ class RedirectDuplicateEntities:
                     if _may_be(given, _owners(request, entity_ids, other))
                 )
             found = next(matches, None)
+            cause = DropCause.DUPLICATE_NAME
+            if found is None and item.same_as in request.handles:
+                marked = existing.get(request.handles[item.same_as])
+                if marked is not None and same_kind(item.kind, marked.kind):
+                    found, cause = marked, DropCause.SAME_AS
             if found is None:
                 known.append(
                     _Known(own_id, item.kind, names, item.label, item.aliases, index)
@@ -120,7 +137,7 @@ class RedirectDuplicateEntities:
                 if key not in found.names:
                     found.names.add(key)
                     added.setdefault(found.id, []).append(name)
-            redirects.append(Redirect(index, found.index))
+            redirects.append(Redirect(index, found.index, cause))
         redirects.sort(key=lambda redirect: redirect.index)
         updated = _update_aliases(request.candidate, entity_ids)
         aliases = {
@@ -209,7 +226,10 @@ def _keys(kind: EntityKind, label: str, aliases: tuple[str, ...]) -> set[str]:
     return {_key(kind, name) for name in (label, *aliases)}
 
 
+def same_kind(first: EntityKind, second: EntityKind) -> bool:
+    """Whether entities of these kinds can be the same one."""
+    return first is second or (first in _BEINGS and second in _BEINGS)
+
+
 def _same(item: CandidateEntity, names: set[str], other: _Known) -> bool:
-    if item.kind is not other.kind and not (item.kind in _BEINGS and other.kind in _BEINGS):
-        return False
-    return not names.isdisjoint(other.names)
+    return same_kind(item.kind, other.kind) and not names.isdisjoint(other.names)

@@ -2,8 +2,8 @@
 
 ## State
 
-- Goal/Status: Teil 1 und 2 sind auf dem Branch umgesetzt und getestet; die Prüfung durch die auftraggebende Session steht aus. (2026-12-25)
-- Next step: Ergebnis prüfen und Status setzen. (2026-12-25)
+- Goal/Status: Umgesetzt, durchgesehen und getestet; wartet auf Bestätigung des Owners. (2026-12-25)
+- Next step: Bestätigung und Merge auf `main` durch den Owner; Wirkung im Testspiel `TASK-104` ansehen. (2026-12-25)
 - Open:
   - Wirkung mit einem echten Modell nicht gemessen; kommt mit `TASK-104`. (2026-12-25)
   - Ein Szenen-Fakt an einer stillgelegten Entität läuft beim Szenenwechsel nicht ab und wäre nach deren Reaktivierung wieder aktiv. (2026-12-25)
@@ -14,7 +14,7 @@
   - `story-turn` Regel 4 ergänzt (Owner, 2026-12-25)
 - References: STORY-022, STORY-024, TASK-083 (M6), TASK-092, TASK-093, TASK-104
 
-State confirmed after entry 2026-12-25 — Teil 2 umgesetzt (64f593f7d38c)
+State confirmed after entry 2026-12-25 — Durchsicht beider Teile (635cf382e475)
 
 ## 2026-12-24 — Dritte Stufe „momentan“
 
@@ -100,3 +100,18 @@ State confirmed after entry 2026-12-25 — Teil 2 umgesetzt (64f593f7d38c)
 
 - Wirkung mit einem echten Modell nicht gemessen (`TASK-104`).
 - Ein Szenen-Fakt an einer stillgelegten Entität läuft beim Szenenwechsel nicht ab und wäre nach deren Reaktivierung wieder aktiv.
+
+## 2026-12-25 — Durchsicht beider Teile
+
+### Discussed
+
+- Beide Teile gegen Plan, Regel 4 und Abschlusskriterien durchgesehen; keine Abweichungen. Die Prompt-Aufgaben sind in allen sechs Dateien gleich.
+- Eigener Testlauf auf a0598f7: Backend mit PostgreSQL 16 1696 bestanden, 10 übersprungen (Live-LM-Studio); Tools 185 bestanden; Frontend `tsc -b` und Vitest fehlerfrei.
+
+### Decided
+
+- Status auf „Awaiting confirmation“ gesetzt.
+
+### Open
+
+- Siehe Kopf.

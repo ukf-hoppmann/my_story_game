@@ -2,8 +2,8 @@
 
 ## State
 
-- Goal/Status: `TASK-093` und `TASK-094` abgeschlossen, `TASK-092` in Arbeit (Messung offen). (2026-12-25)
-- Next step: Plan zu `TASK-095` freigeben lassen und noch vor dem Testspiel aus `STORY-024` umsetzen. (2026-12-25)
+- Goal/Status: `TASK-093` und `TASK-094` abgeschlossen, `TASK-092` in Arbeit (Messung offen), `TASK-095` wartet auf Bestätigung. (2026-12-25)
+- Next step: `TASK-095` bestätigen lassen; Wirkung im Testspiel aus `STORY-024` ansehen. (2026-12-25)
 - Open:
   - Verhältnis zu `TASK-049`: Kriterium 2 dort (Vergessen-Operation) überschneidet sich mit dieser Story; entweder dorthin verschieben oder dort belassen (2026-12-21)
   - Wie die Extraktion Vergessen und Verlieren zuverlässig vorschlägt (Prompt und Schema) (2026-12-20)

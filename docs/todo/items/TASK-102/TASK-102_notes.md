@@ -2,8 +2,8 @@
 
 ## State
 
-- Goal/Status: Plan und Regel freigegeben; beginnt nach `TASK-101`. (2026-12-25)
-- Next step: Umsetzung in eigener Session, sobald `TASK-101` geprüft ist. (2026-12-25)
+- Goal/Status: Umsetzung läuft. (2026-12-25)
+- Next step: Umsetzung in eigener Session, danach Prüfung. (2026-12-25)
 - Open:
   - Wortliste der Körperteile wirkt nur bei deutschen Namen (2026-12-25)
 - Decided:

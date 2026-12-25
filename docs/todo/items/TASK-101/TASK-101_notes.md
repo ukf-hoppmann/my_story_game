@@ -2,8 +2,8 @@
 
 ## State
 
-- Goal/Status: Auf dem Arbeitsbranch umgesetzt und getestet, Prüfung offen. (2026-12-25)
-- Next step: Prüfung durch die auftraggebende Session, danach `TASK-102`. (2026-12-25)
+- Goal/Status: Umgesetzt und geprüft auf dem Arbeitsbranch; wartet auf Bestätigung. (2026-12-25)
+- Next step: Nach `TASK-102` gemeinsam bestätigen und nach `main`; Wirkung im Testspiel `TASK-104`. (2026-12-25)
 - Open:
   - Dauer und Antwortlänge nachher sind erst im Testspiel messbar (2026-12-25)
   - Wirkung mit echtem Modell nicht gemessen (2026-12-25)
@@ -12,7 +12,7 @@
   - Zustände einordnen; Anhaltendes bleibt, bis das Modell das Ende meldet (Owner, 2026-12-25)
 - References: Spec TASK-101_spec.md; STORY-024, TASK-083, TASK-095, TASK-104
 
-State confirmed after entry 2026-12-25 — Umsetzung (1e6041e5f8a7)
+State confirmed after entry 2026-12-25 — Durchsicht (f4d52494a868)
 
 ## 2026-12-25 — Was mit Zuständen passiert
 
@@ -54,6 +54,21 @@ State confirmed after entry 2026-12-25 — Umsetzung (1e6041e5f8a7)
 ### Decided
 
 - Auslegungen in der Umsetzung, nicht mit dem Owner besprochen: Momentanes gilt wie nicht genannt (ein beendeter und nur momentan neu genannter Zustand endet). Ein Alias, den die Entität schon trägt, rettet ein sonst leeres Update nicht. Neue Entitäten werden nicht auf doppelte Zustandsnamen geprüft.
+
+### Open
+
+- Siehe Kopf.
+
+## 2026-12-25 — Durchsicht
+
+### Discussed
+
+- Code, Prompts und Doku gegen die Spec durchgesehen; eigener Lauf mit PostgreSQL 16: Backend 1903 bestanden, 10 übersprungen; Tools 186 bestanden.
+- Nennt ein Update einen bekannten Zustand ohne Beschreibung, wird die alte Beschreibung gelöscht. Sie soll bleiben; die Korrektur läuft mit `TASK-102`.
+
+### Decided
+
+- Die Auslegungen der Umsetzung passen zur Spec (Momentanes gilt wie nicht genannt; ein bekannter Alias rettet kein leeres Update).
 
 ### Open
 

@@ -34,6 +34,10 @@ from story_game.application.find_body_part_items import (
     FindBodyPartItems,
     FindBodyPartItemsRequest,
 )
+from story_game.application.find_items_in_use import (
+    FindItemsInUse,
+    FindItemsInUseRequest,
+)
 from story_game.application.llm import CandidateLifetime, TurnChangeCandidate
 from story_game.application.redirect_duplicate_entities import (
     RedirectDuplicateEntities,
@@ -257,6 +261,7 @@ class ApproveWorldChanges:
         handles_in_text: ReplaceHandlesInText = ReplaceHandlesInText(),
         duplicate_facts: DropDuplicateFacts = DropDuplicateFacts(),
         body_part_items: FindBodyPartItems = FindBodyPartItems(),
+        items_in_use: FindItemsInUse = FindItemsInUse(),
     ) -> None:
         self._new_id = new_id
         self._diagnostics = diagnostics
@@ -266,6 +271,7 @@ class ApproveWorldChanges:
         self._handles_in_text = handles_in_text
         self._duplicate_facts = duplicate_facts
         self._body_part_items = body_part_items
+        self._items_in_use = items_in_use
 
     def apply(
         self, request: ApproveWorldChangesRequest
@@ -290,8 +296,11 @@ class ApproveWorldChanges:
         conditions = self._condition_changes.apply(
             ResolveConditionChangesRequest(world, candidate, entity_ids)
         ).data
+        in_use = self._items_in_use.apply(
+            FindItemsInUseRequest(candidate, entity_ids)
+        ).data
         built = _Built(references, drops)
-        self._build(request, references, built, redirected.aliases, conditions)
+        self._build(request, references, built, redirected.aliases, conditions, in_use)
         units = self._units(built, world)
 
         keep_names = self._alias_updates(world, redirected)
@@ -506,6 +515,7 @@ class ApproveWorldChanges:
         built: "_Built",
         aliases: Mapping[StableId, tuple[str, ...]],
         conditions: ResolvedConditions,
+        in_use: frozenset[StableId],
     ) -> None:
         """Turn every item into an operation; unresolvable ones are dropped."""
         candidate = request.candidate
@@ -627,6 +637,12 @@ class ApproveWorldChanges:
                     raise ValidationError(
                         "Nur Gegenstände können in einem Zug stillgelegt werden",
                         code=InvariantCode.DEACTIVATE_NOT_ALLOWED,
+                        subject_id=entity_id,
+                    )
+                if entity_id in in_use:
+                    raise ValidationError(
+                        "Ein genutzter Gegenstand wird nicht stillgelegt",
+                        code=InvariantCode.DEACTIVATION_IN_USE,
                         subject_id=entity_id,
                     )
                 return DeactivateEntity(entity_id, request.sequence)

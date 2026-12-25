@@ -47,6 +47,7 @@ RULE_HELP = {
     "condition_unknown": "Als beendet genannter Zustand, den die Entität nicht hat; er wird übergangen.",
     "duplicate_fact": "Doppelter Fakt: gleiche Aussage zum gleichen Bezug gibt es schon.",
     "body_part_item": "Körperteil als Gegenstand: wird nicht angelegt.",
+    "deactivation_in_use": "Der Gegenstand wird im selben Zug aktualisiert oder verknüpft; er bleibt aktiv.",
     "handle_in_text": "Handle des Aufrufs im Text: durch den Namen ersetzt oder entfernt.",
     "scene_location_inactive": "Ein Schauplatz der Szene ist oder wäre nicht mehr aktiv; ein Schauplatz muss aktiv bleiben.",
 }

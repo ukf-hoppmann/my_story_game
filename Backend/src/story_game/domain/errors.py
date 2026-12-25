@@ -57,6 +57,7 @@ class InvariantCode(StrEnum):
     HANDLE_IN_TEXT = "handle_in_text"
     DUPLICATE_FACT = "duplicate_fact"
     BODY_PART_ITEM = "body_part_item"
+    DEACTIVATION_IN_USE = "deactivation_in_use"
 
 
 class DomainError(Exception):

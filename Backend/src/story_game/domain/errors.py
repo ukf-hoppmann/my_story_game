@@ -58,6 +58,7 @@ class InvariantCode(StrEnum):
     DUPLICATE_FACT = "duplicate_fact"
     BODY_PART_ITEM = "body_part_item"
     DEACTIVATION_IN_USE = "deactivation_in_use"
+    PLACE_WITHOUT_REPLACEMENT = "place_without_replacement"
 
 
 class DomainError(Exception):

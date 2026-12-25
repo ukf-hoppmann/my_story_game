@@ -38,6 +38,10 @@ from story_game.application.find_items_in_use import (
     FindItemsInUse,
     FindItemsInUseRequest,
 )
+from story_game.application.keep_unreplaced_places import (
+    KeepUnreplacedPlaces,
+    KeepUnreplacedPlacesRequest,
+)
 from story_game.application.llm import CandidateLifetime, TurnChangeCandidate
 from story_game.application.redirect_duplicate_entities import (
     RedirectDuplicateEntities,
@@ -262,6 +266,7 @@ class ApproveWorldChanges:
         duplicate_facts: DropDuplicateFacts = DropDuplicateFacts(),
         body_part_items: FindBodyPartItems = FindBodyPartItems(),
         items_in_use: FindItemsInUse = FindItemsInUse(),
+        unreplaced_places: KeepUnreplacedPlaces = KeepUnreplacedPlaces(),
     ) -> None:
         self._new_id = new_id
         self._diagnostics = diagnostics
@@ -272,6 +277,7 @@ class ApproveWorldChanges:
         self._duplicate_facts = duplicate_facts
         self._body_part_items = body_part_items
         self._items_in_use = items_in_use
+        self._unreplaced_places = unreplaced_places
 
     def apply(
         self, request: ApproveWorldChangesRequest
@@ -299,8 +305,15 @@ class ApproveWorldChanges:
         in_use = self._items_in_use.apply(
             FindItemsInUseRequest(candidate, entity_ids)
         ).data
+        kept_places = self._unreplaced_places.apply(
+            KeepUnreplacedPlacesRequest(
+                world, candidate, entity_ids, request.link_handles
+            )
+        ).data
         built = _Built(references, drops)
-        self._build(request, references, built, redirected.aliases, conditions, in_use)
+        self._build(
+            request, references, built, redirected.aliases, conditions, in_use, kept_places
+        )
         units = self._units(built, world)
 
         keep_names = self._alias_updates(world, redirected)
@@ -516,6 +529,7 @@ class ApproveWorldChanges:
         aliases: Mapping[StableId, tuple[str, ...]],
         conditions: ResolvedConditions,
         in_use: frozenset[StableId],
+        kept_places: frozenset[int],
     ) -> None:
         """Turn every item into an operation; unresolvable ones are dropped."""
         candidate = request.candidate
@@ -564,10 +578,20 @@ class ApproveWorldChanges:
             )
 
         for index, item in enumerate(candidate.removed_links):
+            def unlink(item=item, index=index) -> StateOperation:
+                link_id = _resolve(item.handle, request.link_handles)
+                if index in kept_places:
+                    raise ValidationError(
+                        "Ohne neuen Ort bleibt der bisherige",
+                        code=InvariantCode.PLACE_WITHOUT_REPLACEMENT,
+                        subject_id=link_id,
+                    )
+                return RemoveLink(link_id)
+
             built.item(
                 ("removed_links", index),
                 refs,
-                lambda item=item: RemoveLink(_resolve(item.handle, request.link_handles)),
+                unlink,
                 item.evidence,
                 unknown=InvariantCode.LINK_UNKNOWN,
             )

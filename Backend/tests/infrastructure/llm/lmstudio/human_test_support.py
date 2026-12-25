@@ -328,7 +328,12 @@ def _turn_candidate_document(candidate) -> dict[str, object]:
             for item in candidate.new_entities
         ],
         "entity_updates": [
-            {"handle": item.handle, "description": item.description, "evidence": item.evidence}
+            {
+                "handle": item.handle,
+                "new_conditions": [c.name for c in item.new_conditions],
+                "ended_conditions": list(item.ended_conditions),
+                "evidence": item.evidence,
+            }
             for item in candidate.entity_updates
         ],
         "added_links": [

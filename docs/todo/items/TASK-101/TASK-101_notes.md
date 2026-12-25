@@ -2,15 +2,17 @@
 
 ## State
 
-- Goal/Status: Plan und Regel freigegeben, Umsetzung läuft. (2026-12-25)
-- Next step: Umsetzung in eigener Session, danach Prüfung. (2026-12-25)
+- Goal/Status: Auf dem Arbeitsbranch umgesetzt und getestet, Prüfung offen. (2026-12-25)
+- Next step: Prüfung durch die auftraggebende Session, danach `TASK-102`. (2026-12-25)
 - Open:
   - Dauer und Antwortlänge nachher sind erst im Testspiel messbar (2026-12-25)
+  - Wirkung mit echtem Modell nicht gemessen (2026-12-25)
+  - Geänderte Prompts wirken nur nach Import in eine leere Datenbank oder Zurücksetzen (2026-12-25)
 - Decided:
   - Zustände einordnen; Anhaltendes bleibt, bis das Modell das Ende meldet (Owner, 2026-12-25)
 - References: Spec TASK-101_spec.md; STORY-024, TASK-083, TASK-095, TASK-104
 
-State confirmed after entry 2026-12-25 — Plan freigegeben (f0f23f6bb3f7)
+State confirmed after entry 2026-12-25 — Umsetzung (1e6041e5f8a7)
 
 ## 2026-12-25 — Was mit Zuständen passiert
 
@@ -35,6 +37,23 @@ State confirmed after entry 2026-12-25 — Plan freigegeben (f0f23f6bb3f7)
 ### Decided
 
 - Plan und Regeltext freigegeben; Umsetzung in zwei Sessions nacheinander mit Sonnet, erst `TASK-101`, dann `TASK-102` (Owner, 2026-12-25).
+
+### Open
+
+- Siehe Kopf.
+
+## 2026-12-25 — Umsetzung
+
+### Discussed
+
+- Vier Abschnitte, je ein Commit: Vertrag und Antwortschema (5a2d71e), Freigabe (5d95435), Prompts (8e77e20), Doku (7887394).
+- Neu: `CandidateConditionLifetime`, Modul `resolve_condition_changes.py`, Codes `momentary_condition` und `condition_unknown`, Ereignis `proposal_item_trimmed`.
+- Zustandsnamen dürfen Kommas enthalten; der Ausschnitt der Extraktion trennt sie deshalb mit Semikolon, die Erzählung weiter mit Komma.
+- Mit PostgreSQL 16: Backend 1903 bestanden, 10 übersprungen (Live-LM-Studio); Tools 186 bestanden. Frontend unverändert, nicht geprüft.
+
+### Decided
+
+- Auslegungen in der Umsetzung, nicht mit dem Owner besprochen: Momentanes gilt wie nicht genannt (ein beendeter und nur momentan neu genannter Zustand endet). Ein Alias, den die Entität schon trägt, rettet ein sonst leeres Update nicht. Neue Entitäten werden nicht auf doppelte Zustandsnamen geprüft.
 
 ### Open
 

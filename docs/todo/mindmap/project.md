@@ -9,5 +9,6 @@ Kind: project
   - NODE-006
   - NODE-007
   - NODE-008
+  - new-stabile-welt
 - NODE-003
 - NODE-004

@@ -157,6 +157,9 @@ contract remains binding together with this scope.
   by item through the shared world-change approval (scope `story-turn`, rule
   4): an item that cannot be resolved or violates a Domain invariant is dropped
   with its dependents, not the whole proposal.
+- The Domain keeps allowing equally named entities, but the approval of a turn
+  proposal MUST NOT create one: a new entity that names an existing one is
+  redirected to it (scope `story-turn`, rule 4).
 
 ## 6a. Initial WorldState extraction
 

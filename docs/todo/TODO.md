@@ -855,10 +855,12 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
   - Priority: Normal.
   - Dependencies: `TASK-093`.
   - Goal: Die Extraktion ordnet jedem neuen Fakt eine Lebensdauer zu
-    (dauerhaft oder Szene). Beim Szenenwechsel werden alle Szenen-Fakten
-    nach einer festen Regel ohne Modellaufruf als nicht mehr aktiv markiert.
+    (momentan, Szene oder dauerhaft). Momentanes wird nicht gespeichert.
+    Beim Szenenwechsel werden alle Szenen-Fakten nach einer festen Regel ohne
+    Modellaufruf als nicht mehr aktiv markiert.
   - Completion criteria: 1. Fakten tragen eine Lebensdauer.
-    2. Die Extraktion schlägt sie vor.
+    2. Die Extraktion schlägt sie vor; als momentan eingeordnete Fakten
+    verwirft die Freigabe und protokolliert sie.
     3. Ein Szenenwechsel markiert Szenen-Fakten als nicht mehr aktiv; die
     Regel ist als eigene Policy umgesetzt und getestet.
     4. Techdocs sind aktualisiert.
@@ -885,3 +887,292 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
     4. Die Abgrenzung zu Kriterium 2 von `TASK-049` ist geklärt.
   - Summary: Figuren können Dinge vergessen; setzt voraus, dass Wissen
     überhaupt erfasst wird.
+
+- `NEW-stabile-welt` **Stabile Welt: alles nur einmal, nichts Unnötiges, Figuren mit festem Kern**
+  - Type: Story.
+  - Parent: `EPIC-002`.
+  - Required for parent: No.
+  - Status: Open.
+  - Created: 2026-12-24.
+  - Priority: Important.
+  - Dependencies: None.
+  - Goal: Figuren, Orte und Gegenstände bleiben über das ganze Spiel stabil:
+    Jeder Eintrag steht genau einmal in der Welt, Unnötiges wird nicht
+    gespeichert, und Figuren haben einen festen Kern, der sich nur langsam
+    durch ihre Taten verändert.
+  - Completion criteria: 1. Die Extraktion sieht alle aktiven Einträge
+    mindestens mit Handle, Name, Art und Aliasen (`NEW-ausschnitt-register`).
+    2. Ein Zug legt keine Figur und keinen Ort mit dem Namen oder Alias eines
+    vorhandenen Eintrags an; für Gegenstände gilt die Besitz-Ausnahme aus
+    `story-turn` Regel 4 (`NEW-namenssperre`). Zu jedem neuen Eintrag gibt das
+    Modell an, ob es ihn schon gibt (`NEW-same-as`).
+    3. Ein einzelner Zug überschreibt die Grundbeschreibung eines Eintrags
+    nicht mehr (`NEW-beschreibung-schuetzen`).
+    4. Offensichtlich Unnötiges und Widersprüchliches verwirft die Freigabe
+    nach festen Regeln (`NEW-pruefregeln-freigabe`).
+    5. In einem neuen Spiel über mindestens 10 Züge mit dem Extraktionsmodell
+    des Owners entsteht keine doppelte Figur und kein doppelter Ort; doppelte
+    Gegenstände und unnötige Einträge sind gezählt, und der Owner hat das
+    Ergebnis bewertet (`NEW-testspiel-auswerten`).
+    6. Figuren haben feste Angaben in eigenen Feldern, die beim Spielstart
+    gefüllt werden und die kein Zug ändert (`NEW-steckbrief-felder`,
+    `NEW-steckbrief-spielstart`).
+    7. Charakterzüge einer Figur verändern sich nachvollziehbar aus ihren
+    Taten, nicht durch einen einzelnen Zug (`NEW-figuren-entwicklung`).
+    8. Techdocs und Interface-Docs sind aktualisiert.
+  - Summary: Heute taucht dieselbe Lampe sechsmal und jede Hauptfigur doppelt
+    auf, und Beschreibungen wechseln jeden Zug. Danach steht alles nur einmal
+    in der Welt, und Figuren bleiben sie selbst.
+
+- `NEW-dubletten-kennzahlen` **Vergleichs-Tool: Dubletten, neue Entitäten und neue Fakten je Zug zählen**
+  - Type: Task.
+  - Parent: `NEW-stabile-welt`.
+  - Required for parent: No.
+  - Status: Open.
+  - Created: 2026-12-24.
+  - Priority: Prospective.
+  - Dependencies: None.
+  - Goal: Das Vergleichs-Tool zeigt je Zug und Variante, wie viele Entitäten
+    und Fakten neu entstehen und wie viele davon Dubletten sind, damit jede
+    weitere Änderung an Zahlen gemessen wird.
+  - Completion criteria: 1. Je Lauf stehen textfrei in den Benchmarks: neue
+    Entitäten je Art, neue Fakten, Updates, sichere Dubletten (gleicher Name
+    oder Alias, gleiche Art) und Verdachtsfälle (gleiches Hauptwort).
+    2. Der Report zeigt die Werte je Variante und je Zug.
+    3. Der Ausgangswert mit dem heutigen Stand und dem Extraktionsmodell des
+    Owners ist in den Notizen der Story festgehalten.
+    4. Tests laufen ohne Datenbank und ohne echtes Modell.
+  - Summary: Hilft später beim Feinschliff der Prompts, wenn Unterschiede
+    klein sind. Für die ersten Schritte reicht ein Testspiel.
+
+- `NEW-namenssperre` **Namenssperre in der Freigabe und Aliase nur ergänzen**
+  - Type: Task.
+  - Parent: `NEW-stabile-welt`.
+  - Required for parent: Yes.
+  - Status: Open.
+  - Created: 2026-12-24.
+  - Priority: Important.
+  - Dependencies: None.
+  - Goal: Schlägt ein Zug eine neue Entität vor, die es unter diesem Namen
+    schon gibt, wird sie nicht angelegt, sondern auf die vorhandene
+    umgeleitet (`story-turn` Regel 4). Aliase gehen durch Updates nicht mehr
+    verloren.
+  - Completion criteria: 1. Neue Entität mit Name oder Alias einer aktiven
+    gleicher Art wird nicht angelegt; ihre Beziehungen, Fakten und
+    Szenenverweise zeigen auf die vorhandene.
+    2. Ein Gegenstand wird nur umgeleitet, wenn der vorhandene nicht jemand
+    anderem gehört.
+    3. Weitere Namen der umgeleiteten Entität werden Aliase der vorhandenen;
+    ein Update ergänzt Aliase und leert sie nie.
+    4. Jede Umleitung steht mit eigenem Grund und ohne Modelltext im Log.
+    5. Tests decken Figur, Ort, Gegenstand mit und ohne anderen Besitzer,
+    Alias-Treffer, abhängige Beziehungen und Fakten sowie die leere
+    Alias-Liste ab.
+  - Summary: Gleicher Name heißt gleiche Figur. Ein Zug kann keine zweite
+    Figur mit demselben Namen mehr anlegen.
+
+- `NEW-ausschnitt-register` **Weltausschnitt der Extraktion nach der Erzählung bilden, mit Register aller Einträge**
+  - Type: Task.
+  - Parent: `NEW-stabile-welt`.
+  - Required for parent: Yes.
+  - Status: Open.
+  - Created: 2026-12-24.
+  - Priority: Important.
+  - Dependencies: `TASK-055`.
+  - Goal: Die Zug-Extraktion bekommt einen eigenen Weltausschnitt, der nach
+    der neuen Erzählung gebildet wird und jeden aktiven Eintrag mindestens als
+    Registerzeile enthält, damit das Modell Vorhandenes nennen kann, statt es
+    neu anzulegen.
+  - Completion criteria: 1. Jede aktive Entität steht mit Handle, Name, Art
+    und Aliasen im Ausschnitt; volle Zeilen, Beziehungen und Fakten nur für
+    in der neuen Erzählung Genanntes, die Spielerfigur, den Schauplatz und
+    deren direkte Nachbarn.
+    2. Der Ausschnitt für die Erzählung bleibt unverändert.
+    3. Für lange Spiele gibt es eine Obergrenze; Gekürztes wird als solches
+    gekennzeichnet und geloggt.
+    4. Alle Teile der geteilten Extraktion nutzen dieselben Handles.
+    5. Ein Test zeigt: Ein Gegenstand ohne Beziehung, den weder Eingabe noch
+    vorige Erzählung nennen, steht trotzdem mit Namen im Ausschnitt.
+  - Summary: Das Modell bekommt immer eine kurze Liste von allem, was es
+    schon gibt. Daran scheiterte die Lampe.
+
+- `NEW-same-as` **Extraktion fragt je neuer Entität, ob es sie schon gibt**
+  - Type: Task.
+  - Parent: `NEW-stabile-welt`.
+  - Required for parent: Yes.
+  - Status: Open.
+  - Created: 2026-12-24.
+  - Priority: Important.
+  - Dependencies: `NEW-namenssperre`, `NEW-ausschnitt-register`.
+  - Goal: Bei jeder neuen Entität gibt das Modell zuerst an, ob sie einem
+    Eintrag des Registers entspricht. So werden auch Dubletten mit
+    abweichendem Namen erkannt.
+  - Completion criteria: 1. Das Antwortschema verlangt je neuer Entität vor
+    dem Namen ein Handle oder „keins“; der Prompt erklärt das Feld.
+    2. Bei einem gültigen Handle gleicher Art wird wie bei der Namenssperre
+    umgeleitet; bei einem unbekannten oder unpassenden Handle bleibt die
+    Entität neu.
+    3. Umleitungen über den Namen und über dieses Feld stehen mit
+    unterscheidbarem Grund und ohne Modelltext im Log.
+    4. Die nötige Ergänzung von `story-turn` Regel 4 ist vor der Umsetzung vom
+    Owner freigegeben.
+    5. Tests decken Treffer, „keins“, unbekanntes Handle und falsche Art ab.
+  - Summary: Das Modell sagt bei jedem neuen Eintrag, ob es ihn schon gibt.
+    So wird auch dieselbe Lampe unter anderem Namen erkannt.
+
+- `NEW-beschreibung-schuetzen` **Grundbeschreibung vor Momentaufnahmen schützen**
+  - Type: Task.
+  - Parent: `NEW-stabile-welt`.
+  - Required for parent: Yes.
+  - Status: Open.
+  - Created: 2026-12-24.
+  - Priority: Important.
+  - Dependencies: None.
+  - Goal: Die Beschreibung sagt, wer oder was eine Entität ist, und wird nicht
+    mehr von einem einzelnen Zug durch die momentane Haltung ersetzt.
+    Momentanes steht in den Zuständen. Die langsame Veränderung einer Figur
+    bleibt möglich und wird in `TASK-079` geplant.
+  - Completion criteria: 1. Ein Zug ändert die Beschreibung einer vorhandenen
+    Entität nicht; Antwortschema, Prompt und Freigabe passen zusammen.
+    2. Anhaltende Änderungen wie eine Verletzung oder ein zerstörter Ort
+    werden als Zustand festgehalten.
+    3. Die Beschreibung einer neuen Entität sagt, wer oder was sie ist, nicht
+    was sie gerade tut; das gilt auch bei Spielbeginn.
+    4. Dauer und Antwortlänge des Entitäten-Aufrufs sind vorher und nachher
+    gemessen.
+    5. Tests, Interface-Docs und Techdocs sind aktualisiert.
+  - Summary: Wer eine Figur ist, bleibt stehen, statt jeden Zug durch „dreht
+    den Kopf zur Seite“ ersetzt zu werden.
+
+- `NEW-pruefregeln-freigabe` **Unnötiges und Widersprüchliches ohne Modell verwerfen**
+  - Type: Task.
+  - Parent: `NEW-stabile-welt`.
+  - Required for parent: Yes.
+  - Status: Open.
+  - Created: 2026-12-24.
+  - Priority: Important.
+  - Dependencies: None.
+  - Goal: Die Freigabe verwirft oder bereinigt nach festen Regeln, was in der
+    Auswertung vom 2026-12-24 (`TASK-083`) offensichtlich falsch gespeichert
+    wurde.
+  - Completion criteria: 1. Ein Fakt, der gleich schon aktiv ist, wird nicht
+    noch einmal angelegt.
+    2. Handles stehen nicht mehr in gespeicherten Texten; sie werden durch den
+    Namen ersetzt.
+    3. Körperteile einer Figur werden nicht als Gegenstand angelegt; ihr
+    Eigentum wie ein Buch schon.
+    4. Ein Gegenstand wird nicht stillgelegt, wenn derselbe Vorschlag ihn
+    aktualisiert oder verknüpft.
+    5. Der Aufenthaltsort einer Figur wird nicht ersatzlos entfernt, solange
+    sie im Zug vorkommt.
+    6. Jede verworfene oder bereinigte Stelle steht mit eigenem Code und ohne
+    Modelltext im Log.
+    7. Die nötige Ergänzung von `story-turn` Regel 4 ist vor der Umsetzung vom
+    Owner freigegeben.
+  - Summary: Einfache feste Regeln fangen ab, was das Modell trotz Prompt
+    falsch macht, zum Beispiel eine Hand als Gegenstand.
+
+- `NEW-handle-auswahl` **Erlaubte Handles im Antwortschema vorgeben**
+  - Type: Task.
+  - Parent: `STORY-022`.
+  - Required for parent: No.
+  - Status: Open.
+  - Created: 2026-12-24.
+  - Priority: Normal.
+  - Dependencies: `TASK-055`.
+  - Goal: Das Antwortschema lässt dort, wo nur Vorhandenes gemeint sein kann,
+    ausschließlich die Handles dieses Aufrufs zu, damit das Modell keine
+    unbekannten oder verwechselten Verweise mehr liefern kann.
+  - Completion criteria: 1. `removed_links`, `removed_facts`,
+    `entity_updates` und `deactivated_entities` nehmen nur Handles der
+    passenden Art an.
+    2. Entschieden ist, ob Beziehungen und Szene ein eigenes Feld für neue
+    Namen bekommen, damit auch dort nur gültige Handles möglich sind.
+    3. Geprüft ist, dass LM Studio, Groq und Gemini die Auswahllisten
+    annehmen; sonst gilt je Anbieter das heutige Schema.
+    4. Die Zahl unbekannter Verweise ist vorher und nachher gemessen.
+  - Summary: Das Modell kann nur noch auf Einträge zeigen, die es wirklich
+    gibt.
+
+- `NEW-testspiel-auswerten` **Testspiel spielen und auswerten**
+  - Type: Task.
+  - Parent: `NEW-stabile-welt`.
+  - Required for parent: Yes.
+  - Status: Open.
+  - Created: 2026-12-25.
+  - Priority: Important.
+  - Dependencies: `NEW-ausschnitt-register`, `NEW-namenssperre`, `NEW-same-as`, `NEW-beschreibung-schuetzen`, `NEW-pruefregeln-freigabe`.
+  - Goal: Ein neues Spiel zeigt, ob die Welt jetzt stabil bleibt, und
+    entscheidet, was noch fehlt.
+  - Completion criteria: 1. Der Owner hat mindestens 10 Züge mit leerer
+    Datenbank und Logmodus `debug` gespielt und exportiert.
+    2. Ausgewertet sind doppelte Einträge, unnötige Einträge, überschriebene
+    Beschreibungen, falsche Umleitungen und Dauer je Zug, im Vergleich zum
+    Spiel vom 2026-12-24.
+    3. Entschieden ist, ob `NEW-dubletten-kennzahlen` gebraucht wird und ob
+    `NEW-same-as` so bleibt.
+    4. Das Ergebnis steht ohne Story-Text in den Notizen der Story.
+  - Summary: Du spielst etwa 10 Züge, danach sehen wir uns gemeinsam an, was
+    noch doppelt oder unnötig ist.
+
+- `NEW-steckbrief-felder` **Fester Steckbrief: eigene Felder für Figuren**
+  - Type: Task.
+  - Parent: `NEW-stabile-welt`.
+  - Required for parent: Yes.
+  - Status: Open.
+  - Created: 2026-12-25.
+  - Priority: Normal.
+  - Dependencies: `NEW-beschreibung-schuetzen`, `NEW-testspiel-auswerten`.
+  - Goal: Eine Figur trennt feste Angaben (z. B. Alter, Geschlecht, Aussehen,
+    Herkunft), langsam veränderliche Charakterzüge und momentane Zustände.
+    Charaktereigenschaften werden in Worten beschrieben, nicht in Zahlen.
+  - Completion criteria: 1. Die Felder sind mit dem Owner festgelegt und in
+    Domäne, Datenbank und API vorhanden.
+    2. Kein Zug kann eine feste Angabe ändern; ein Test prüft das.
+    3. Erzählung, Extraktion und Szenenbild nutzen die Felder.
+    4. Die Welt-Ansicht zeigt sie, und der Nutzer kann feste Angaben ändern.
+    5. Techdocs und Interface-Docs sind aktualisiert.
+  - Summary: Alter, Geschlecht, Aussehen und Herkunft einer Figur stehen
+    fest. Sie halten Erzählung und Bilder gleichmäßig.
+
+- `NEW-steckbrief-spielstart` **Steckbrief beim Spielstart und für neue Figuren füllen**
+  - Type: Task.
+  - Parent: `NEW-stabile-welt`.
+  - Required for parent: Yes.
+  - Status: Open.
+  - Created: 2026-12-25.
+  - Priority: Normal.
+  - Dependencies: `NEW-steckbrief-felder`.
+  - Goal: Der Nutzer legt den Steckbrief seiner Figur beim Spielstart fest.
+    Für andere Figuren schlägt das Modell ihn vor, und der Nutzer ergänzt und
+    bestätigt. Im Zug neu entstandene Figuren bekommen ihn einmalig.
+  - Completion criteria: 1. Der Startdialog erfasst den Steckbrief der
+    Spielerfigur.
+    2. Vorschläge für andere Figuren lassen sich vor der Bestätigung ändern.
+    3. Eine neue Figur im Zug erhält ihren Steckbrief beim Anlegen, danach ist
+    er fest.
+    4. Die nötige Änderung von `llm-integration` §6a und §6b ist vor der
+    Umsetzung vom Owner freigegeben.
+    5. Tests und Techdocs sind aktualisiert.
+  - Summary: Du legst deine Figur fest, für die anderen macht das Modell
+    einen Vorschlag, den du anpassen kannst.
+
+- `NEW-figuren-entwicklung` **Charakterzüge verändern sich langsam aus Taten**
+  - Type: Task.
+  - Parent: `NEW-stabile-welt`.
+  - Required for parent: Yes.
+  - Status: Open.
+  - Created: 2026-12-25.
+  - Priority: Normal.
+  - Dependencies: `NEW-steckbrief-felder`.
+  - Goal: Wer nur Schlechtes tut, gilt nicht als toller Mensch: Aus
+    gesammelten bedeutenden Taten ändern sich Charakterzüge und Ruf einer
+    Figur in größeren Abständen, nicht durch einen einzelnen Zug.
+  - Completion criteria: 1. Auslöser und Abstand der Prüfung und die Frage, ob
+    der Nutzer bestätigt, sind mit dem Owner entschieden.
+    2. Jede Veränderung ist mit den Taten belegt, aus denen sie folgt.
+    3. Ein einzelner Zug ändert keinen Charakterzug; ein Test prüft das.
+    4. Feste Angaben bleiben unberührt.
+    5. Tests und Techdocs sind aktualisiert.
+  - Summary: Figuren entwickeln sich durch das, was sie tun, statt jeden Zug
+    umgeschrieben zu werden.

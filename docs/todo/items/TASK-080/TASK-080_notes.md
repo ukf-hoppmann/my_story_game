@@ -9,11 +9,12 @@
   - Wie die Welt-Prämisse (Punkt 4) gespeichert wird; berührt `GameConfiguration`, Persistenz und Architektur (2026-12-18)
   - Was das Konfus-Werden verursacht (Hypothesen A–E im Eintrag vom 2026-12-18, Konfus-Werden) und welche Gegenmaßnahme zuerst (2026-12-18)
   - Verhältnis zu `TASK-018` (verdecktes Wissen kennzeichnen) und `TASK-049` (Wissen/Sichtbarkeit befüllen): Punkt 2 überschneidet sich (2026-12-18)
+  - Altersvorgabe für romantische Szenen in allen Genres statt nur in `romance`: Vorschlag, Entscheidung offen (2026-12-24)
 - Decided:
   - Dieses Item sammelt weitere Auffälligkeiten am Story-Prompt (2026-12-18)
-- References: TASK-018, TASK-049; Code `application/generate_story.py`, `application/story_prompt_sections.py`, `application/select_always_included.py`, `application/apply_selection_budget.py`, `infrastructure/llm/openai_compatible/story_generation_wire.py`, `Backend/prompts/story.base/1.toml`
+- References: TASK-018, TASK-049, TASK-079; Code `application/generate_story.py`, `application/story_prompt_sections.py`, `application/select_always_included.py`, `application/apply_selection_budget.py`, `infrastructure/llm/openai_compatible/story_generation_wire.py`, `Backend/prompts/story.base/1.toml`
 
-State confirmed after entry 2026-12-18 — Story wird mit der Zeit konfus (d237e8e5dbaf)
+State confirmed after entry 2026-12-24 — Altersvorgabe gilt nur im Genre `romance` (6be901e45c61)
 
 
 ## 2026-12-18 — Analyse: Welches Wissen geht in den Story-Prompt
@@ -83,3 +84,19 @@ Ideen, was man tun kann (alle ungeprüft, nach Aufwand sortiert):
 - Welche Hypothese trifft zu: erst messen (Idee 1) oder direkt Idee 2/3 probieren?
 - Welches Modell und welche Prompt-Größe lagen bei der beobachteten Story vor?
 - Ob Idee 6 (Körper- und Raumzustand) ein eigener Task wird, weil sie die Extraktion und den WorldState berührt.
+
+## 2026-12-24 — Altersvorgabe gilt nur im Genre `romance`
+
+### Discussed
+
+- Befund aus der Auswertung in `TASK-083`: Dass an romantischen oder erotischen Momenten nur Erwachsene beteiligt sind, steht nur im Text des Genres `romance`. Mit einem anderen Genre und Inhaltsprofil `mature` erreicht die Vorgabe das Modell nicht. Im ausgewerteten Lauf fehlte sie, und kein Alter war festgelegt.
+- Vorschlag: eine immer aktive Direktive für Eröffnung und Zug, unabhängig von Genre und Inhaltsprofil: keine Romantik oder Erotik mit Figuren unter 18 oder ohne geklärtes Alter. Für das Szenenbild entsprechend.
+- Reine Prompt-Änderung in `story.base/1.toml` und den Sätzen unter `sets/`; das Alter als festes Feld einer Figur steht in `TASK-079`.
+
+### Decided
+
+- Noch nichts.
+
+### Open
+
+- Ob die Direktive vorgezogen wird; Empfehlung: ja, weil klein und unabhängig.

@@ -3,8 +3,8 @@
 This is the shared funnel behind every turn extraction variant and the initial
 extraction at game start: it resolves handles and local references, builds the
 state operations, drops what cannot be resolved or violates a Domain invariant
-(with everything that depends on it) and hands back the rest. A change of scene
-also deactivates the scene facts the expiry policy names. Nothing here writes
+(with everything that depends on it) and hands back the rest. Conditions are
+resolved first: only lasting ones are stored. A change of scene also deactivates the scene facts the expiry policy names. Nothing here writes
 state.
 """
 
@@ -20,17 +20,22 @@ from story_game.application.diagnostics import (
     NullDiagnosticsLog,
     ProposalApproved,
     ProposalItemDropped,
+    ProposalItemTrimmed,
     ProposalOrigin,
     ProposalPartiallyApproved,
     RefShape,
     ref_shape,
 )
-from story_game.application.extraction_trace import normalize_name
 from story_game.application.llm import CandidateLifetime, TurnChangeCandidate
 from story_game.application.redirect_duplicate_entities import (
     RedirectDuplicateEntities,
     RedirectDuplicateEntitiesRequest,
     RedirectedEntities,
+)
+from story_game.application.resolve_condition_changes import (
+    ResolveConditionChanges,
+    ResolveConditionChangesRequest,
+    ResolvedConditions,
 )
 from story_game.application.scene_fact_expiry import (
     SceneFactExpiryPolicy,
@@ -41,7 +46,6 @@ from story_game.domain import (
     ActorRole,
     AddFact,
     AddLink,
-    Condition,
     CreateEntity,
     DeactivateEntity,
     DeactivateFact,
@@ -224,8 +228,9 @@ class ApproveWorldChanges:
     A new entity that already exists, recognised by its name or its ``same_as``,
     is not created; what refers to it points at the existing one
     (``RedirectDuplicateEntities``). An item that cannot be resolved or violates
-    a Domain invariant is dropped with everything that depends on it; the rest is approved. There is no
-    threshold, so even an almost entirely invalid candidate yields a result.
+    a Domain invariant is dropped with everything that depends on it; the rest is
+    approved. Which conditions an entity ends up with is decided by
+    ``ResolveConditionChanges``. There is no threshold, so even an almost entirely invalid candidate yields a result.
     """
 
     def __init__(
@@ -234,11 +239,13 @@ class ApproveWorldChanges:
         diagnostics: DiagnosticsLog = NullDiagnosticsLog(),
         redirect_duplicates: RedirectDuplicateEntities = RedirectDuplicateEntities(),
         scene_fact_expiry: SceneFactExpiryPolicy = SceneFactExpiryPolicy(),
+        condition_changes: ResolveConditionChanges = ResolveConditionChanges(),
     ) -> None:
         self._new_id = new_id
         self._diagnostics = diagnostics
         self._redirect_duplicates = redirect_duplicates
         self._scene_fact_expiry = scene_fact_expiry
+        self._condition_changes = condition_changes
 
     def apply(
         self, request: ApproveWorldChangesRequest
@@ -249,8 +256,11 @@ class ApproveWorldChanges:
         references = self._entity_references(request, drops)
         redirected = self._redirect(request, references, drops)
         entity_ids = references.entities
+        conditions = self._condition_changes.apply(
+            ResolveConditionChangesRequest(world, candidate, entity_ids)
+        ).data
         built = _Built(references, drops)
-        self._build(request, references, built, redirected.aliases)
+        self._build(request, references, built, redirected.aliases, conditions)
         units = self._units(built, world)
 
         keep_names = self._alias_updates(world, redirected)
@@ -274,6 +284,7 @@ class ApproveWorldChanges:
         expired = self._expired_facts(request, operations, folded)
 
         self._report_drops(request, entity_ids, folded.drops)
+        self._report_trimmed(request, conditions, folded.drops)
         total = sum(len(getattr(request.candidate, area)) for area in _AREAS)
         self._diagnostics.record(
             ProposalApproved(
@@ -389,6 +400,7 @@ class ApproveWorldChanges:
         refs: _References,
         built: "_Built",
         aliases: Mapping[StableId, tuple[str, ...]],
+        conditions: ResolvedConditions,
     ) -> None:
         """Turn every item into an operation; unresolvable ones are dropped."""
         candidate = request.candidate
@@ -398,7 +410,7 @@ class ApproveWorldChanges:
             key = ("new_entities", index)
             if key in built.drops:
                 continue
-            built.item(key, refs, lambda: CreateEntity(
+            built.item(key, refs, lambda index=index: CreateEntity(
                 WorldEntity(
                     id=entities[item.local_ref],
                     kind=item.kind,
@@ -409,30 +421,24 @@ class ApproveWorldChanges:
                         if item.kind is EntityKind.CHARACTER
                         else None
                     ),
-                    conditions=tuple(
-                        Condition(condition.name, condition.description)
-                        for condition in item.conditions
-                    ),
+                    conditions=conditions.new_entities[index],
                     aliases=aliases.get(entities[item.local_ref], item.aliases),
                 )
             ), item.evidence, unknown=InvariantCode.ENTITY_UNKNOWN)
 
         for index, item in enumerate(candidate.entity_updates):
-            def update(item=item) -> StateOperation:
+            def update(item=item, index=index) -> StateOperation:
                 entity_id = refs.entity(item.handle)
                 try:
                     current = world.entity(entity_id)
                 except DomainError as error:
                     raise _UnknownReference(str(error)) from error
-                changes: dict[str, object] = {}
-                if item.added_conditions or item.ended_conditions:
-                    ended = {normalize_name(name) for name in item.ended_conditions}
-                    changes["conditions"] = tuple(
-                        c for c in current.conditions if normalize_name(c.name) not in ended
-                    ) + tuple(
-                        Condition(condition.name, condition.description)
-                        for condition in item.added_conditions
+                if index in conditions.emptied:
+                    raise ValidationError(
+                        "Momentane Zustände werden nicht gespeichert",
+                        code=InvariantCode.MOMENTARY_CONDITION,
                     )
+                changes: dict[str, object] = {"conditions": conditions.updated[entity_id]}
                 if entity_id in aliases:
                     changes["aliases"] = aliases[entity_id]
                 return UpdateEntity(replace(current, **changes))
@@ -748,6 +754,33 @@ class ApproveWorldChanges:
         )
 
     # ------------------------------------------------------------- reporting
+
+    def _report_trimmed(
+        self,
+        request: ApproveWorldChangesRequest,
+        conditions: ResolvedConditions,
+        drops: dict[ItemKey, _Drop],
+    ) -> None:
+        """One text-free event per kind of part removed from a kept item."""
+        for part in conditions.trimmed:
+            if (part.area, part.index) in drops:
+                continue
+            content = self._diagnostics.content(
+                "approve_world_changes.trimmed",
+                area=part.area,
+                index=part.index,
+                removed=part.names,
+            )
+            self._diagnostics.record(
+                ProposalItemTrimmed(
+                    proposal=request.origin,
+                    area=part.area,
+                    index=part.index,
+                    code=part.code,
+                    count=len(part.names),
+                    content_id=content.content_id,
+                )
+            )
 
     def _report_drops(
         self,

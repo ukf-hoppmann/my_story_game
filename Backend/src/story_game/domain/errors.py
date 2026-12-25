@@ -52,6 +52,8 @@ class InvariantCode(StrEnum):
     SCENE_LOCATION_INACTIVE = "scene_location_inactive"
     DEACTIVATE_NOT_ALLOWED = "deactivate_not_allowed"
     MOMENTARY_FACT = "momentary_fact"
+    MOMENTARY_CONDITION = "momentary_condition"
+    CONDITION_UNKNOWN = "condition_unknown"
 
 
 class DomainError(Exception):

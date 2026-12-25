@@ -43,6 +43,8 @@ RULE_HELP = {
     "inactive_referenced": "Der Eintrag bezieht sich auf etwas, das nicht mehr aktiv ist.",
     "deactivate_not_allowed": "Ein Zug darf nur Gegenstände als verbraucht oder zerstört (nicht mehr aktiv) melden.",
     "momentary_fact": "Momentaner Fakt: gilt nur für den Augenblick und wird nicht gespeichert.",
+    "momentary_condition": "Momentaner Zustand (Geste, Haltung, flüchtiges Gefühl): wird nicht gespeichert.",
+    "condition_unknown": "Als beendet genannter Zustand, den die Entität nicht hat; er wird übergangen.",
     "scene_location_inactive": "Ein Schauplatz der Szene ist oder wäre nicht mehr aktiv; ein Schauplatz muss aktiv bleiben.",
 }
 

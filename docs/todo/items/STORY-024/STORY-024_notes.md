@@ -2,11 +2,12 @@
 
 ## State
 
-- Goal/Status: Schritt 1 (`TASK-098`, `TASK-099`, `TASK-100`) ist in `main` (Backend 0.6.4), wartet auf Bestätigung. Schritt 2 (`TASK-101`, `TASK-102`) ist umgesetzt und geprüft, nur auf dem Arbeitsbranch. (2026-12-25)
-- Next step: Schritt 2 nach Freigabe nach `main` mergen, dann Testspiel `TASK-104`. (2026-12-25)
+- Goal/Status: Schritt 1 (`TASK-098`, `TASK-099`, `TASK-100`) und Schritt 2 (`TASK-101`, `TASK-102`) sind in `main` (Backend 0.6.5) und warten auf Bestätigung; bei `TASK-101` fehlt noch die Messung. (2026-12-25)
+- Next step: Testspiel `TASK-104` mit leerer Datenbank und Log ab dem ersten Zug. (2026-12-25)
 - Open:
   - Soll das Vergleichs-Tool Züge aus einem Export-ZIP lesen? Ohne das ist die Messung nach dem Leeren der Datenbank nicht wiederholbar (2026-12-24)
 - Decided:
+  - Schritt 2 nach `main` (Owner, 2026-12-25)
   - Plan und Regeltext für Schritt 2 freigegeben; Umsetzung nacheinander in neuen Sessions mit Sonnet (Owner, 2026-12-25)
   - Schritt 1 nach `main` (Owner, 2026-12-25)
   - Plan für Schritt 1 und Regeltext (`story-turn` Regeln 3 und 4) freigegeben; Umsetzung in neuen Sessions mit Sonnet (Owner, 2026-12-25)

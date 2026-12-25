@@ -2,7 +2,7 @@
 
 ## State
 
-- Goal/Status: Umgesetzt, geprüft und auf `claude/quirky-maxwell-675v62` zusammengeführt, noch nicht in `main`; nur Kriterium 4 ist offen. (2026-12-25)
+- Goal/Status: Umgesetzt und in `main` (Backend 0.6.5); nur Kriterium 4 ist offen. (2026-12-25)
 - Next step: Testspiel `TASK-104` mit leerer Datenbank, dort die Messung nachher; danach Bestätigung durch den Owner. (2026-12-25)
 - Open:
   - Kriterium 4 (Messung nachher) braucht das Testspiel `TASK-104` (2026-12-25)

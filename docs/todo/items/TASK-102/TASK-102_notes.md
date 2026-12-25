@@ -2,8 +2,8 @@
 
 ## State
 
-- Goal/Status: Umgesetzt, geprüft und auf `claude/quirky-maxwell-675v62` zusammengeführt, noch nicht in `main`; alle Kriterien belegt, wartet auf Bestätigung. (2026-12-25)
-- Next step: Merge nach `main` nach Freigabe durch den Owner, dann Testspiel `TASK-104`. (2026-12-25)
+- Goal/Status: Umgesetzt und in `main` (Backend 0.6.5); alle Kriterien belegt, wartet auf Bestätigung. (2026-12-25)
+- Next step: Testspiel `TASK-104`, Bestätigung durch den Owner. (2026-12-25)
 - Open:
   - Wirkung im Spiel mit echtem Modell, gemessen im Testspiel `TASK-104` (2026-12-25)
 - Decided:

@@ -2,16 +2,15 @@
 
 ## State
 
-- Goal/Status: Umgesetzt, geprüft und in `main` (Backend 0.6.6, Frontend 0.6.3); wartet auf die Bestätigung des Owners. (2026-12-25)
-- Next step: Der Owner probiert die Automatik im eigenen Stack aus und bestätigt den Abschluss. (2026-12-25)
-- Open:
-  - Kein Lauf gegen echtes Modal oder ein echtes LLM; das ist `TASK-041` und braucht die Freigabe des Owners. (2026-12-25)
+- Goal/Status: Abgeschlossen, vom Owner bestätigt; in `main` seit Backend 0.6.6 und Frontend 0.6.3. (2026-12-25)
+- Next step: Keiner. (2026-12-25)
+- Open: Keine; der Lauf gegen echtes Modal gehört zu `TASK-041`. (2026-12-25)
 - Decided:
   - Gezählt wird ab dem letzten Bild; Bilder per Button und fehlgeschlagene Bilder zählen mit. (2026-12-25)
   - Der Auslöser sitzt im Frontend; die Regel „bei Ortswechsel“ entfällt vorerst. (2026-12-25)
 - References: STORY-012, TASK-041, `docs/techdocs/operations/szenenbilder.md`
 
-State confirmed after entry 2026-12-25 — Merge nach main (d8d4f39ba682)
+State confirmed after entry 2026-12-25 — Abschluss (08e2e42871e0)
 
 ## 2026-12-25 — Bestandsaufnahme und Vorschlag
 
@@ -57,3 +56,9 @@ State confirmed after entry 2026-12-25 — Merge nach main (d8d4f39ba682)
 ### Implemented
 
 - Merge `3628dee`, Release Backend 0.6.6 (`63693a0`) und Frontend 0.6.3 (`919e227`). Alle Testsuiten liefen vorher auf dem mit 0.6.5 zusammengeführten Stand.
+
+## 2026-12-25 — Abschluss
+
+### Decided
+
+- Der Owner hat `TASK-039` als abgeschlossen bestätigt. Gegen echtes Modal oder ein echtes LLM ist die Automatik nicht gelaufen; das prüft `TASK-041`.

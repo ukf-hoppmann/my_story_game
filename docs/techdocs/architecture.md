@@ -98,7 +98,10 @@ ein (momentan, Szene, dauerhaft): Momentanes wird nicht gespeichert, und
 Szenen-Fakten setzt die Freigabe ohne Modellaufruf auf nicht aktiv, sobald der
 bisherige Hauptort nicht mehr zur Szene gehört (TASK-095,
 [`story-turn` Regel 4](../development/architecture/story-turn.md)). Fakten vom
-Spielstart gelten als dauerhaft. Fortsetzungsoptionen eines Zugs gehen nur an den Client und werden nicht
+Spielstart gelten als dauerhaft. Auch Zustände ordnet das Modell ein, bei Zügen
+und beim Spielstart: Gespeichert wird nur Anhaltendes. Ein Zug meldet neue und
+beendete Zustände, alles übrige bleibt; die Beschreibung einer vorhandenen
+Entität ändert kein Zug (TASK-101). Fortsetzungsoptionen eines Zugs gehen nur an den Client und werden nicht
 gespeichert. Ist das globale Welt-Tracking aus (vorläufige
 Ausnahme für schwache lokale Modelle, Scope `llm-integration` §6c), entfallen
 Extraktion und Freigabe: Der Start baut die Welt nur aus den eingegebenen

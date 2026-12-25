@@ -2,7 +2,7 @@
 
 ## State
 
-- Goal/Status: Umgesetzt und geprüft (Einstellung, Admin-Seite, Auslöser im Play-Screen, Tests, Doku); wartet auf die Bestätigung des Owners. (2026-12-25)
+- Goal/Status: Umgesetzt, geprüft und in `main` (Backend 0.6.6, Frontend 0.6.3); wartet auf die Bestätigung des Owners. (2026-12-25)
 - Next step: Der Owner probiert die Automatik im eigenen Stack aus und bestätigt den Abschluss. (2026-12-25)
 - Open:
   - Kein Lauf gegen echtes Modal oder ein echtes LLM; das ist `TASK-041` und braucht die Freigabe des Owners. (2026-12-25)
@@ -11,7 +11,7 @@
   - Der Auslöser sitzt im Frontend; die Regel „bei Ortswechsel“ entfällt vorerst. (2026-12-25)
 - References: STORY-012, TASK-041, `docs/techdocs/operations/szenenbilder.md`
 
-State confirmed after entry 2026-12-25 — Entscheidung und Umsetzung (fda19c093713)
+State confirmed after entry 2026-12-25 — Merge nach main (d8d4f39ba682)
 
 ## 2026-12-25 — Bestandsaufnahme und Vorschlag
 
@@ -47,3 +47,13 @@ State confirmed after entry 2026-12-25 — Entscheidung und Umsetzung (fda19c093
 
 - Alle Testsuiten von Backend (mit PostgreSQL), Werkzeugen und Frontend.
 - Ablauf im Browser mit echtem Backend und PostgreSQL, aber lokalen Ersatzdiensten für LLM, Modal und Login. Abstand 2: Bild nach Zug 2, Bild per Button zu Zug 3 zählt mit, nächstes nach Zug 5; aus: keine Bilder; neu laden allein: kein Bild; wieder an: Bild nach Zug 8.
+
+## 2026-12-25 — Merge nach main
+
+### Decided
+
+- Der Owner hat den Merge nach `main` freigegeben.
+
+### Implemented
+
+- Merge `3628dee`, Release Backend 0.6.6 (`63693a0`) und Frontend 0.6.3 (`919e227`). Alle Testsuiten liefen vorher auf dem mit 0.6.5 zusammengeführten Stand.

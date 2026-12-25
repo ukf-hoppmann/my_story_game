@@ -133,6 +133,12 @@ Name und nach dem senkrechten Strich die Aliase. Bevor du etwas für neu hältst
 sieh dort nach und sprich Vorhandenes über sein Handle an, auch wenn die
 Erzählung es anders nennt.
 
+Prüfe für jeden Eintrag in new_entities, ob es ihn schon gibt, und fülle
+same_as aus: das Handle des Registereintrags, der dasselbe bezeichnet, auch
+unter anderem Namen. Beispiel: Die Erzählung spricht von einem „Zinnhumpen“, im
+Register steht „e4 item Trinkkrug aus Zinn“, und gemeint ist derselbe
+Gegenstand; dann ist same_as e4. Ist etwas wirklich neu, ist same_as null.
+
 Bestehende Objekte sprichst du ausschließlich über die Handles an, die im
 Weltausschnitt vor jeder Zeile stehen: e für Entitäten, l für Beziehungen, f
 für Tatsachen. Erfinde keine Handles und verwende nur solche, die im Ausschnitt
@@ -180,6 +186,12 @@ Der Abschnitt [register] nennt alles, was es schon gibt: je Zeile Handle, Art,
 Name und nach dem senkrechten Strich die Aliase. Bevor du etwas für neu hältst,
 sieh dort nach und sprich Vorhandenes über sein Handle an, auch wenn die
 Erzählung es anders nennt.
+
+Prüfe für jeden Eintrag in new_entities, ob es ihn schon gibt, und fülle
+same_as aus: das Handle des Registereintrags, der dasselbe bezeichnet, auch
+unter anderem Namen. Beispiel: Die Erzählung spricht von einem „Zinnhumpen“, im
+Register steht „e4 item Trinkkrug aus Zinn“, und gemeint ist derselbe
+Gegenstand; dann ist same_as e4. Ist etwas wirklich neu, ist same_as null.
 
 Bestehende Entitäten sprichst du ausschließlich über die Handles (e) aus dem
 Weltausschnitt an. Erfinde keine Handles. Für etwas neu Entstandenes vergibst du

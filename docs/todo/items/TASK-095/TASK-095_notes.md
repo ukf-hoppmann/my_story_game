@@ -2,9 +2,11 @@
 
 ## State
 
-- Goal/Status: Teil 1 (Speichern, Einordnung, Ablauf beim Szenenwechsel) ist umgesetzt und getestet; Teil 2 fehlt. (2026-12-25)
-- Next step: Teil 2 (Prompt-Texte, `tools/extraction_bench`, Techdocs, Gesamtprüfung) in eigener Session auf demselben Branch. (2026-12-25)
-- Open: Nichts.
+- Goal/Status: Teil 1 und 2 sind auf dem Branch umgesetzt und getestet; die Prüfung durch die auftraggebende Session steht aus. (2026-12-25)
+- Next step: Ergebnis prüfen und Status setzen. (2026-12-25)
+- Open:
+  - Wirkung mit einem echten Modell nicht gemessen; kommt mit `TASK-104`. (2026-12-25)
+  - Ein Szenen-Fakt an einer stillgelegten Entität läuft beim Szenenwechsel nicht ab und wäre nach deren Reaktivierung wieder aktiv. (2026-12-25)
 - Decided:
   - Einordnen statt verbieten: momentan, Szene, dauerhaft; Momentanes wird nicht gespeichert (Owner, 2026-12-24)
   - Szenenwechsel = der bisherige Hauptort kommt in den neuen Szenenorten nicht mehr vor (Owner, 2026-12-25)
@@ -12,7 +14,7 @@
   - `story-turn` Regel 4 ergänzt (Owner, 2026-12-25)
 - References: STORY-022, STORY-024, TASK-083 (M6), TASK-092, TASK-093, TASK-104
 
-State confirmed after entry 2026-12-25 — Teil 1 umgesetzt (7bd23d28a10a)
+State confirmed after entry 2026-12-25 — Teil 2 umgesetzt (64f593f7d38c)
 
 ## 2026-12-24 — Dritte Stufe „momentan“
 
@@ -78,3 +80,23 @@ State confirmed after entry 2026-12-25 — Teil 1 umgesetzt (7bd23d28a10a)
 ### Open
 
 - Teil 2.
+
+## 2026-12-25 — Teil 2 umgesetzt
+
+### Discussed
+
+- Die Zug-Prompts (`worldstate_extraction`, `worldstate_extraction_facts`) in den sechs aktiven Prompt-Dateien lassen Fakten nach Lebensdauer einordnen; ein Test gleicht die drei Wörter mit dem Wire-Schema ab. Initial-Extraktion und `others/` sind unverändert.
+- `tools/extraction_bench` führt neue Fakten als `fact`, `fact_scene` oder `fact_momentary`. Abgelaufene Szenen-Fakten zählen nicht als Entfernung. Andere Tools brauchten keine Anpassung.
+- Der sporadisch fehlschlagende Test vergleicht ohne die zufällige `content_id`; dasselbe Muster mit `e99` im Nachbartest ist mit behoben. 50 Läufe beider Tests grün.
+- Techdocs, `docs/tools/extraction-bench.md` und die Interface-Docs (`domain-model.md`, `http-api.md`) sind angepasst.
+- Tests: Backend mit PostgreSQL 16 1696 bestanden, 10 übersprungen (Live-LM-Studio); Tools 185 bestanden; Frontend `tsc -b` fehlerfrei, Vitest 322 bestanden.
+- Abgleich mit den Abschlusskriterien: 1 bis 4 sind erfüllt, soweit Tests das zeigen.
+
+### Decided
+
+- Nichts Neues.
+
+### Open
+
+- Wirkung mit einem echten Modell nicht gemessen (`TASK-104`).
+- Ein Szenen-Fakt an einer stillgelegten Entität läuft beim Szenenwechsel nicht ab und wäre nach deren Reaktivierung wieder aktiv.

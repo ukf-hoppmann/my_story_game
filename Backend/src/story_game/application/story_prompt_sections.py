@@ -135,6 +135,13 @@ class TurnExtractionProjection:
     entity_shapes: dict[str, EntityShape] = field(default_factory=dict)
     link_shapes: dict[str, LinkShape] = field(default_factory=dict)
     truncated: bool = False
+    sections: dict[str, str] = field(default_factory=dict)
+    """``text`` by section, for a call that only needs a part of the world."""
+
+    def text_for(self, names: set[str]) -> str:
+        """The sections in ``names``, in the order of the full text."""
+        chosen = [text for name, text in self.sections.items() if name in names]
+        return "\n\n".join(chosen) if chosen else _NO_WORLD_DATA
 
 
 def extraction_projection(
@@ -164,8 +171,8 @@ def extraction_projection(
         f"{handle} {_fact_line(_fact(context, fact_id), labels)}"
         for handle, fact_id in fact_handles.items()
     )
-    sections = tuple(
-        _section(name, lines)
+    sections = {
+        name: _section(name, lines)
         for name, lines in (
             ("scene", scene),
             ("entities", entities),
@@ -173,9 +180,10 @@ def extraction_projection(
             ("facts", facts),
         )
         if lines
-    )
+    }
     return TurnExtractionProjection(
-        text="\n\n".join(sections) if sections else _NO_WORLD_DATA,
+        text="\n\n".join(sections.values()) if sections else _NO_WORLD_DATA,
+        sections=sections,
         entity_handles=entity_handles,
         link_handles=link_handles,
         fact_handles=fact_handles,

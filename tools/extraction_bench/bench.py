@@ -310,7 +310,12 @@ def build_line(
             "name_list": outcome.excerpt.name_list,
         },
         "calls": [call.numbers() for call in outcome.calls],
-        "duration_s": round(sum(call.duration_s for call in outcome.calls), 2),
+        "duration_s": round(
+            sum(call.duration_s for call in outcome.calls)
+            if outcome.wall_s is None
+            else outcome.wall_s,
+            2,
+        ),
         "result": {
             "valid": candidate is not None,
             "error": outcome.error,

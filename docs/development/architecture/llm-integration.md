@@ -137,6 +137,11 @@ contract remains binding together with this scope.
   local references. The Application MUST resolve both forms; a local reference
   that shadows a handle or is used twice is unusable, so the new entities with
   it and everything naming it are dropped (scope `story-turn`, rule 4).
+- When Extraction is split into calls that run at the same time, a call MAY name
+  a new entity proposed by another call by its name from the narration. The
+  Application MUST resolve that name to the other call's local reference when
+  it merges the results, only for new entities and only on exactly one match of
+  label or alias. Existing objects are still addressed only through handles.
 - Specialized partial results MAY remain transient while failed calls are
   handled, but they MUST enter the root architecture's canonical-state boundary
   only as one complete, validated turn result.

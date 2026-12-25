@@ -14,6 +14,7 @@ from story_game.application.story_turn_context import (
     build_story_turn_context_selection,
 )
 from story_game.domain import ActorProfile, ActorRole, EntityKind, EntityLink, Fact, RelationKind, WorldEntity
+from story_game.infrastructure.llm.openai_compatible.models import ChatResponse
 
 from tools.extraction_bench import changes
 from tools.extraction_bench.cli import content_path_for
@@ -204,3 +205,22 @@ def test_prompts_keep_the_content_rules_of_the_game_prompt() -> None:
     ):
         assert sentence in " ".join(game.split()) and sentence in tool
     assert {"V1", "V2"} <= set(REGISTRY)
+
+
+def test_v4_sends_three_parallel_calls_and_reports_the_wall_time(tmp_path: Path, monkeypatch) -> None:
+    def by_schema(client: s.FakeClient, request: Any):
+        properties = request.response_format.schema["properties"]
+        client.requests.append(request)
+        client._recorder.status = 200
+        return ChatResponse(json.dumps({name: [] for name in properties}), "stop", "call1")
+
+    monkeypatch.setattr(s.FakeClient, "complete", by_schema)
+
+    bench, _, _, client = run(tmp_path, ["unbenutzt"], "V4")
+
+    (row,) = [json.loads(x) for x in bench.read_text(encoding="utf-8").splitlines()]
+    assert sorted(r.response_format.name for r in client.requests) == [
+        "turn_changes_entities", "turn_changes_facts", "turn_changes_relations"
+    ]
+    assert row["result"]["valid"] is True
+    assert len(row["calls"]) == 3

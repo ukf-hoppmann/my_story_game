@@ -388,7 +388,7 @@ def test_a_turn_without_basis_is_skipped_with_a_message_and_nothing_is_written(
 def test_unknown_variants_are_refused_with_the_known_ones() -> None:
     with pytest.raises(ValueError, match="V0"):
         variants_from("V0,V9")
-    assert set(REGISTRY) == {"V0", "V1", "V2", "V3"}
+    assert set(REGISTRY) == {"V0", "V1", "V2", "V3", "V4"}
 
 
 # --- Wächter: keine Texte in bench.jsonl -----------------------------------------

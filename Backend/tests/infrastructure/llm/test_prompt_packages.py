@@ -55,6 +55,9 @@ def test_loads_all_categories_defaults_and_non_selectable_boundary_directive() -
         "scene_image_prompt_compact",
         "worldstate_initialization",
         "worldstate_extraction",
+        "worldstate_extraction_entities",
+        "worldstate_extraction_relations",
+        "worldstate_extraction_facts",
     }
     assert {category.id for category in package.categories} == set(CATEGORY_IDS)
     assert {category.id: category.default_option_id for category in package.categories} == {

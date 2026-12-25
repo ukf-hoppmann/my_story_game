@@ -43,6 +43,10 @@ STEP_NAMES = {
 SCHEMA_NAMES = {
     "story_generation": "Story erzeugen",
     "turn_changes": "Extraktion",
+    "turn_changes_entities": "Extraktion: Entitäten",
+    "turn_changes_relations": "Extraktion: Beziehungen",
+    "turn_changes_facts": "Extraktion: Fakten",
+    "turn_changes_entities_relations": "Extraktion: Entitäten und Beziehungen",
     "story_initialization": "Spielstart: Story",
     "world_initialization": "Spielstart: Welt",
 }
@@ -50,6 +54,10 @@ TASK_NAMES = {
     "story": "Story erzeugen",
     "story_initialization": "Spielstart: Story",
     "initial_world_extraction": "Spielstart: Welt",
+    "extraction_entities": "Extraktion: Entitäten",
+    "extraction_relations": "Extraktion: Beziehungen",
+    "extraction_facts": "Extraktion: Fakten",
+    "extraction_entities_relations": "Extraktion: Entitäten und Beziehungen",
     **STEP_NAMES,
 }
 

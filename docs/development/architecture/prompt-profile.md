@@ -25,8 +25,11 @@ architecture/llm-integration.md. -->
 3. `player_agency` MUST be stored with every profile but MUST be projected into
    prompts only for player control.
 4. Extraction prompts MUST use only the task `worldstate_extraction` and the
-   option `extraction.combined` of the package. Story categories MUST NOT reach
-   Extraction, and `extraction` MUST NOT be part of the stored profile.
+   option `extraction.combined` of the package. When turn Extraction is split
+   into specialized calls, each part MAY use its own dedicated extraction task
+   of the package instead of `worldstate_extraction`; the option applies to all
+   of them. Story categories MUST NOT reach Extraction, and `extraction` MUST
+   NOT be part of the stored profile.
 5. The prompt-package loader MUST fail closed: invalid TOML, unknown or missing
    fields, duplicate IDs, an invalid default, path components in IDs, and
    directives for unknown tasks MUST be rejected, and a missing package MUST be

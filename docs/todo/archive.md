@@ -2385,7 +2385,8 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
   - Resolution: Implemented, verified and confirmed by the project owner on
     2026-12-21.
 
-- `NEW-story-einstellungen` **Story-Einstellungen im laufenden Spiel ändern**
+- `STORY-023` **Story-Einstellungen im laufenden Spiel ändern**
+  - Uid: 3c2ec797-b846-48de-a3d6-d952a5f194f3.
   - Type: Story.
   - Parent: `EPIC-002`.
   - Required for parent: No.

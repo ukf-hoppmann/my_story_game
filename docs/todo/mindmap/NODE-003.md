@@ -5,6 +5,6 @@ Mark:
 Deleted:
 Items:
 - my_story_game:STORY-011
+- my_story_game:STORY-023
 - my_story_game:TASK-030
 - my_story_game:TASK-047
-- my_story_game:NEW-story-einstellungen

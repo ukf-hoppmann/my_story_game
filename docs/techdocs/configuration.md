@@ -50,6 +50,7 @@ Gesetzt in `compose.yaml`; Standardwerte gelten ohne Docker.
 | `[logging] content_file_backup_count` | Zahl | `5` | nein | Backups der Inhaltsdatei |
 | `[story_summary] interval` | Zahl | `1` | nein | Wie viele Züge ein neues Zusammenfassungssegment abdeckt |
 | `[story_summary] context_segment_count` | Zahl | `2` | nein | Wie viele neueste Segmente in den Erzählkontext gehen |
+| `[extraction] parts` | Zahl 1–3 | `3` | nein | In wie viele gleichzeitige Modellaufrufe die Zug-Extraktion geteilt wird (1: ein gemeinsamer Aufruf; 2: Entitäten und Beziehungen / Fakten; 3: Entitäten / Beziehungen und Schauplatz / Fakten). LM Studio braucht „Max Concurrent Predictions“ mindestens in dieser Höhe und genug Kontext für alle Aufrufe zugleich |
 | `[scene_image] enabled` | Boolesch | im Code `false`, im Repo `true` | nein | Szenenbilder ein/aus; aus: Capability meldet `enabled: false`, andere Endpunkte 409 |
 | `[scene_image] provider` | Text | `modal` | nein | Bildanbieter |
 | `[scene_image] turn_window` | Zahl | `3` | nein | Aus wie vielen letzten Zügen der Bildprompt entsteht |

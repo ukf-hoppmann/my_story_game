@@ -167,3 +167,16 @@ def test_resolve_falls_back_to_defaults_without_a_file(
     monkeypatch.delenv("STORY_GAME_LOG_LEVEL", raising=False)
 
     assert resolve_logging_settings(tmp_path / "missing.toml") == LoggingSettings()
+
+
+def test_extraction_parts_default_to_three(tmp_path) -> None:
+    assert TomlAppConfigurationLoader().load_extraction_parts(tmp_path / "none.toml") == 3
+
+
+@pytest.mark.parametrize("value", ["0", "4", '"3"', "true"])
+def test_other_extraction_parts_are_rejected(tmp_path, value) -> None:
+    path = tmp_path / "app.toml"
+    path.write_text(f"[extraction]\nparts = {value}\n", encoding="utf-8")
+
+    with pytest.raises(AppConfigurationError):
+        TomlAppConfigurationLoader().load_extraction_parts(path)

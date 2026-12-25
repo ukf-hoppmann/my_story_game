@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from typing import Literal
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, create_model
 
 from story_game.application.llm import (
     CandidateCondition,
@@ -14,6 +14,8 @@ from story_game.application.llm import (
     CandidateLink,
     CandidateRemoval,
     CandidateSceneReference,
+    PART_AREAS,
+    ExtractionPart,
     LLMGenerationCall,
     TurnChangeCandidate,
     TurnExtractionRequest,
@@ -173,19 +175,20 @@ class _WireCandidateWithEvidence(_WireCandidate):
 
 
 def build_request(call: LLMGenerationCall[TurnExtractionRequest]) -> ChatRequest:
-    wire_model = (
-        _WireCandidateWithEvidence if call.request.with_evidence else _WireCandidate
-    )
+    parts = call.request.parts
+    wire_model = _wire_model(call.request)
+    schema = strict_json_schema(wire_model)
+    name = "turn_changes"
+    if set(parts) != set(ExtractionPart):
+        name += "".join(f"_{part.value}" for part in parts)
+        if ExtractionPart.ENTITIES not in parts:
+            _refer_to_new_entities_by_name(schema)
     return ChatRequest(
         model=call.model_selection.model_id,
         messages=_messages_for(call.request),
         temperature=call.generation_options.temperature,
         max_tokens=call.generation_options.max_output_tokens,
-        response_format=JsonSchema(
-            name="turn_changes",
-            strict=True,
-            schema=strict_json_schema(wire_model),
-        ),
+        response_format=JsonSchema(name=name, strict=True, schema=schema),
     )
 
 
@@ -196,11 +199,44 @@ def parse_response(
     call_id: str | None,
     router: LogRouter,
 ) -> TurnChangeCandidate:
-    wire_model = (
-        _WireCandidateWithEvidence if call.request.with_evidence else _WireCandidate
+    answer = _wire_model(call.request).model_validate_json(text)
+    wire = _full_model(call.request).model_construct(
+        **{area: getattr(answer, area, []) for area in _WireCandidate.model_fields}
     )
-    wire = wire_model.model_validate_json(text)
     return _candidate_from_wire(wire, call_id, router)
+
+
+def _full_model(request: TurnExtractionRequest) -> type[_WireCandidate]:
+    return _WireCandidateWithEvidence if request.with_evidence else _WireCandidate
+
+
+def _wire_model(request: TurnExtractionRequest) -> type[_WireModel]:
+    """The full schema, or only the areas of the requested parts."""
+    full = _full_model(request)
+    if set(request.parts) == set(ExtractionPart):
+        return full
+    areas = {area for part in request.parts for area in PART_AREAS[part]}
+    fields = {
+        name: (field.annotation, field)
+        for name, field in full.model_fields.items()
+        if name in areas
+    }
+    return create_model("_WirePartCandidate", __base__=_WireModel, **fields)
+
+
+def _refer_to_new_entities_by_name(node: object) -> None:
+    """A call without the entities part has no local references to give."""
+    if isinstance(node, dict):
+        text = node.get("description")
+        if isinstance(text, str):
+            node["description"] = text.replace(
+                "local_ref of a new entity", "name of a new entity"
+            ).replace("local_ref", "name of a new entity")
+        for value in node.values():
+            _refer_to_new_entities_by_name(value)
+    elif isinstance(node, list):
+        for value in node:
+            _refer_to_new_entities_by_name(value)
 
 
 def _messages_for(request: TurnExtractionRequest) -> tuple[ChatMessage, ...]:

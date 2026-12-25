@@ -59,6 +59,15 @@ class TomlAppConfigurationLoader:
         table = self._section(path, "story_summary")
         return self._story_summary(table, Path(path))
 
+    def load_extraction_parts(self, path: str | Path) -> int:
+        """How many parallel calls a turn extraction uses (``[extraction] parts``)."""
+        table = self._section(path, "extraction")
+        _keys(table, {"parts"}, "extraction", Path(path))
+        parts = table.get("parts", 3)
+        if type(parts) is not int or parts not in (1, 2, 3):
+            raise AppConfigurationError(f"{path}: extraction.parts muss 1, 2 oder 3 sein")
+        return parts
+
     def load_scene_image(self, path: str | Path) -> "SceneImageSettings":
         from .scene_image import parse_scene_image
 
@@ -79,7 +88,7 @@ class TomlAppConfigurationLoader:
             raise AppConfigurationError(
                 f"Die Anwendungskonfiguration ist kein gültiges TOML: {config_path}"
             ) from error
-        _keys(document, {"logging", "story_summary", "scene_image"}, "die Hauptkonfiguration", config_path)
+        _keys(document, {"logging", "story_summary", "scene_image", "extraction"}, "die Hauptkonfiguration", config_path)
         table = document.get(name, {})
         return _table(table, name, config_path)
 

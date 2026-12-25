@@ -9,6 +9,7 @@ Spiels.
 
 from __future__ import annotations
 
+import threading
 import time
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -88,7 +89,17 @@ class ReasoningClient(httpx.Client):
 
     def __init__(self, *args: Any, **kwargs: Any) -> None:
         super().__init__(*args, **kwargs)
-        self.effort: str | None = None
+        self._local = threading.local()
+
+    @property
+    def effort(self) -> str | None:
+        """Je Thread, weil V4 mehrere Aufrufe gleichzeitig schickt."""
+
+        return getattr(self._local, "effort", None)
+
+    @effort.setter
+    def effort(self, value: str | None) -> None:
+        self._local.effort = value
 
     def build_request(self, method: str, url: Any, **kwargs: Any) -> httpx.Request:
         body = kwargs.get("json")
@@ -141,8 +152,8 @@ class CallRecord:
         }
 
 
-class ResponseRecorder:
-    """Merkt sich die letzte rohe Antwort (JSON) des HTTP-Clients."""
+class ResponseRecorder(threading.local):
+    """Merkt sich je Thread die letzte rohe Antwort (JSON) des HTTP-Clients."""
 
     def __init__(self) -> None:
         self.document: Any = None

@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from concurrent.futures import ThreadPoolExecutor
+from contextvars import copy_context
 from dataclasses import dataclass
 
 from story_game.application.contracts import Failure, OperationResult, Success
@@ -17,13 +19,21 @@ from story_game.application.extraction_trace import (
     trace_projection,
 )
 from story_game.application.llm import (
+    ExtractionPart,
     ExtractionPromptSelectionResolver,
+    GenerationConfiguration,
     GenerationConfigurationResolver,
     GenerationTask,
+    LLMError,
     LLMGenerationCall,
     TurnChangeCandidate,
     TurnExtractionPort,
     TurnExtractionRequest,
+)
+from story_game.application.merge_extraction_parts import (
+    MergeExtractionParts,
+    MergeExtractionPartsRequest,
+    PartCandidate,
 )
 from story_game.application.prompt_origin import trace_prompt_origin
 from story_game.application.story_prompt_sections import (
@@ -37,6 +47,24 @@ from story_game.application.story_turn_errors import (
     story_model_failure,
 )
 from story_game.domain import GameConfiguration
+
+
+_ENTITIES = ExtractionPart.ENTITIES
+_RELATIONS = ExtractionPart.RELATIONS
+_FACTS = ExtractionPart.FACTS
+
+PART_GROUPS: dict[int, tuple[tuple[ExtractionPart, ...], ...]] = {
+    1: ((_ENTITIES, _RELATIONS, _FACTS),),
+    2: ((_ENTITIES, _RELATIONS), (_FACTS,)),
+    3: ((_ENTITIES,), (_RELATIONS,), (_FACTS,)),
+}
+"""Number of parallel calls -> the parts each call answers."""
+
+_SECTIONS = {
+    _ENTITIES: ("entities",),
+    _RELATIONS: ("scene", "entities", "relations"),
+    _FACTS: ("entities", "facts"),
+}
 
 
 @dataclass(frozen=True, slots=True)
@@ -81,7 +109,12 @@ class ExtractStoryTurnChanges:
         generation_configuration_resolver: GenerationConfigurationResolver,
         extractor: TurnExtractionPort,
         diagnostics: DiagnosticsLog = NullDiagnosticsLog(),
+        *,
+        parts: int = 1,
     ) -> None:
+        if parts not in PART_GROUPS:
+            raise ValueError("parts muss 1, 2 oder 3 sein")
+        self._groups = PART_GROUPS[parts]
         self._prompt_resolver = prompt_resolver
         self._generation_configuration_resolver = generation_configuration_resolver
         self._extractor = extractor
@@ -105,41 +138,88 @@ class ExtractStoryTurnChanges:
             **present(base_revision=request.base_revision),
         )
         try:
-            selection = self._prompt_resolver.resolve(
-                request.configuration.prompt_package_id,
-                request.configuration.prompt_package_version,
-            )
             generation = self._generation_configuration_resolver.resolve(
                 GenerationTask.EXTRACTION
             )
             if isinstance(generation, Failure):
                 return Failure(story_model_failure(generation.error))
-            call = LLMGenerationCall(
-                model_selection=generation.data.model_selection,
-                generation_options=generation.data.generation_options,
-                request=TurnExtractionRequest(
-                    system_prompts=(
-                        selection.task.text,
-                        selection.option.description,
-                        *(directive.text for directive in selection.directives),
-                    ),
-                    narration=request.narration,
-                    world_state=projection.text,
-                    language=request.configuration.language,
-                    with_evidence=request.with_evidence,
-                ),
-            )
+            calls = [
+                self._prepare(request, projection, group, generation.data)
+                for group in self._groups
+            ]
         except (KeyError, ValueError) as error:
             return Failure(
                 StoryTurnError(StoryTurnErrorKind.INVALID_CONFIGURATION, str(error))
             )
 
+        results = self._run(calls)
+        candidates: list[PartCandidate] = []
+        for group, result in zip(self._groups, results):
+            if isinstance(result, Failure):
+                return Failure(story_model_failure(result.error))
+            candidates.append(PartCandidate(group, result.data))
+        if len(candidates) == 1:
+            candidate = candidates[0].candidate
+        else:
+            candidate = MergeExtractionParts().apply(
+                MergeExtractionPartsRequest(
+                    tuple(candidates), frozenset(projection.entity_handles)
+                )
+            ).data
+        trace_evidence(self._diagnostics, candidate, request.narration)
+        self._diagnostics.trace(
+            "extract_story_turn_changes.result",
+            content=self._diagnostics.content(
+                "extract_story_turn_changes.result", candidate=candidate
+            ),
+        )
+        return Success(ExtractedTurnChanges(candidate, projection))
+
+    def _prepare(
+        self,
+        request: ExtractStoryTurnChangesRequest,
+        projection: TurnExtractionProjection,
+        group: tuple[ExtractionPart, ...],
+        generation: GenerationConfiguration,
+    ) -> LLMGenerationCall[TurnExtractionRequest]:
+        """One call with the prompts and the world sections of its parts."""
+        package = (
+            request.configuration.prompt_package_id,
+            request.configuration.prompt_package_version,
+        )
+        if len(self._groups) == 1:
+            selections = (self._prompt_resolver.resolve(*package),)
+            world_state = projection.text
+        else:
+            selections = tuple(
+                self._prompt_resolver.resolve_part(*package, part) for part in group
+            )
+            world_state = projection.text_for(
+                {name for part in group for name in _SECTIONS[part]}
+            )
+        directives = {d.id: d for s in selections for d in s.directives}
+        call = LLMGenerationCall(
+            model_selection=generation.model_selection,
+            generation_options=generation.generation_options,
+            request=TurnExtractionRequest(
+                system_prompts=(
+                    *(selection.task.text for selection in selections),
+                    selections[0].option.description,
+                    *(directive.text for directive in directives.values()),
+                ),
+                narration=request.narration,
+                world_state=world_state,
+                language=request.configuration.language,
+                with_evidence=request.with_evidence,
+                parts=group,
+            ),
+        )
         trace_prompt_origin(
             self._diagnostics,
             task="extract_story_turn_changes",
             configuration=request.configuration,
-            prompt_ids=(selection.task.id, selection.option.option_id),
-            directive_ids=tuple(directive.id for directive in selection.directives),
+            prompt_ids=(*(s.task.id for s in selections), selections[0].option.option_id),
+            directive_ids=tuple(directives),
             sections={
                 "system": "\n".join(call.request.system_prompts),
                 "world": call.request.world_state,
@@ -147,17 +227,38 @@ class ExtractStoryTurnChanges:
             },
             flags={"with_evidence": request.with_evidence},
         )
-        extracted = self._extractor.extract(call)
-        if isinstance(extracted, Failure):
-            self._diagnostics.record(
-                ModelCallFailed(task="extraction", error=extracted.error)
-            )
-            return Failure(story_model_failure(extracted.error))
-        trace_evidence(self._diagnostics, extracted.data, request.narration)
-        self._diagnostics.trace(
-            "extract_story_turn_changes.result",
-            content=self._diagnostics.content(
-                "extract_story_turn_changes.result", candidate=extracted.data
-            ),
-        )
-        return Success(ExtractedTurnChanges(extracted.data, projection))
+        return call
+
+    def _run(
+        self, calls: list[LLMGenerationCall[TurnExtractionRequest]]
+    ) -> list[OperationResult[TurnChangeCandidate, LLMError]]:
+        """Run the calls at the same time and wait for all of them."""
+        if len(calls) == 1:
+            return [self._call(calls[0], "extraction", attempts=1)]
+        with ThreadPoolExecutor(len(calls), thread_name_prefix="extraction") as pool:
+            futures = [
+                # Each thread gets a copy of the log context (run and input id).
+                pool.submit(
+                    copy_context().run,
+                    self._call,
+                    call,
+                    "extraction_" + "_".join(part.value for part in call.request.parts),
+                    2,
+                )
+                for call in calls
+            ]
+            return [future.result() for future in futures]
+
+    def _call(
+        self,
+        call: LLMGenerationCall[TurnExtractionRequest],
+        task: str,
+        attempts: int,
+    ) -> OperationResult[TurnChangeCandidate, LLMError]:
+        """One call; a part of a split extraction is tried a second time."""
+        for _ in range(attempts):
+            extracted = self._extractor.extract(call)
+            if not isinstance(extracted, Failure):
+                break
+            self._diagnostics.record(ModelCallFailed(task=task, error=extracted.error))
+        return extracted

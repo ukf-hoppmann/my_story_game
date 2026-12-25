@@ -3,7 +3,7 @@
 ## State
 
 - Goal/Status: Schritt 1 und 2 sind in `main` (Backend 0.6.8, mit den vier geschlossenen Lücken aus `TASK-102`); Schritt 2 ist bestätigt, Schritt 1 wartet auf Bestätigung. (2026-12-25)
-- Next step: Testspiel `TASK-104` mit leerer Datenbank und Logmodus `debug` ab dem ersten Zug. (2026-12-25)
+- Next step: Über die Vorschläge aus dem ersten Testspiel entscheiden (`TASK-104`: Gegenstände, Schauplatzwechsel, Erzählung). (2026-12-25)
 - Open:
   - Soll das Vergleichs-Tool Züge aus einem Export-ZIP lesen? Ohne das ist die Messung nach dem Leeren der Datenbank nicht wiederholbar (2026-12-24)
 - Decided:

@@ -95,7 +95,7 @@ def test_adapter_requests_strict_json_and_returns_a_typed_candidate() -> None:
                 }
             ],
             removed_links=[{"handle": "l1", "evidence": "Sie verlässt das Wirtshaus."}],
-            added_facts=[{"statement": "Es regnet.", "subject_ref": None, "evidence": "in den Regen"}],
+            added_facts=[{"statement": "Es regnet.", "subject_ref": None, "lifetime": "dauerhaft", "evidence": "in den Regen"}],
             removed_facts=[{"handle": "f2", "evidence": "Das Feuer ist erloschen."}],
             scene=[{"reference": "wald", "evidence": "tritt in den Wald"}],
         )

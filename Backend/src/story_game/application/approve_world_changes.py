@@ -3,8 +3,9 @@
 This is the shared funnel behind every turn extraction variant and the initial
 extraction at game start: it resolves handles and local references, builds the
 state operations, drops what cannot be resolved or violates a Domain invariant
-(with everything that depends on it) and hands back the rest. Nothing here
-writes state.
+(with everything that depends on it) and hands back the rest. A change of scene
+also deactivates the scene facts the expiry policy names. Nothing here writes
+state.
 """
 
 from __future__ import annotations
@@ -24,7 +25,11 @@ from story_game.application.diagnostics import (
     RefShape,
     ref_shape,
 )
-from story_game.application.llm import TurnChangeCandidate
+from story_game.application.llm import CandidateLifetime, TurnChangeCandidate
+from story_game.application.scene_fact_expiry import (
+    SceneFactExpiryPolicy,
+    SceneFactExpiryRequest,
+)
 from story_game.domain import (
     ActorProfile,
     ActorRole,
@@ -33,10 +38,12 @@ from story_game.domain import (
     Condition,
     CreateEntity,
     DeactivateEntity,
+    DeactivateFact,
     DomainError,
     EntityKind,
     EntityLink,
     Fact,
+    FactLifetime,
     InvariantCode,
     RelationKind,
     RemoveFact,
@@ -68,7 +75,7 @@ class ApproveWorldChangesRequest:
     fact_handles: Mapping[str, StableId] = None  # type: ignore[assignment]
     sequence: StorySequence | None = None
     """Number of the turn the changes belong to; stamps a deactivation. Without
-    one (game start) a deactivation is dropped."""
+    one (game start) a deactivation is dropped and no scene fact expires."""
 
     def __post_init__(self) -> None:
         for name in ("entity_handles", "link_handles", "fact_handles"):
@@ -100,6 +107,9 @@ class ApprovedWorldChanges:
 
     operations: tuple[ApprovedOperation, ...]
     dropped: tuple[DroppedItem, ...] = ()
+    expired: tuple[DeactivateFact, ...] = ()
+    """Scene facts the change of scene ends, to be applied after ``operations``.
+    They are no items of the proposal and are not counted as such."""
 
 
 ItemKey = tuple[str, int]
@@ -214,9 +224,11 @@ class ApproveWorldChanges:
         self,
         new_id: Callable[[], StableId] = StableId.new,
         diagnostics: DiagnosticsLog = NullDiagnosticsLog(),
+        scene_fact_expiry: SceneFactExpiryPolicy = SceneFactExpiryPolicy(),
     ) -> None:
         self._new_id = new_id
         self._diagnostics = diagnostics
+        self._scene_fact_expiry = scene_fact_expiry
 
     def apply(
         self, request: ApproveWorldChangesRequest
@@ -238,6 +250,7 @@ class ApproveWorldChanges:
         ]
         if scene_ops is not None:
             operations.append(scene_ops)
+        expired = self._expired_facts(request, operations, folded)
 
         self._report_drops(request, entity_ids, folded.drops)
         total = sum(len(getattr(request.candidate, area)) for area in _AREAS)
@@ -254,7 +267,32 @@ class ApproveWorldChanges:
                 folded.drops.items(), key=lambda pair: (_AREAS.index(pair[0][0]), pair[0][1])
             )
         )
-        return Success(ApprovedWorldChanges(tuple(operations), dropped))
+        return Success(ApprovedWorldChanges(tuple(operations), dropped, expired))
+
+    def _expired_facts(
+        self,
+        request: ApproveWorldChangesRequest,
+        operations: list[ApprovedOperation],
+        folded: _Folded,
+    ) -> tuple[DeactivateFact, ...]:
+        """Deactivations for the facts the policy names and the turn still holds."""
+        if request.sequence is None:
+            return ()
+        named = self._scene_fact_expiry.apply(
+            SceneFactExpiryRequest(
+                request.world, tuple(location for location, _ in folded.scene)
+            )
+        ).data
+        removed = {
+            item.operation.fact_id
+            for item in operations
+            if isinstance(item.operation, RemoveFact)
+        }
+        return tuple(
+            DeactivateFact(fact_id, request.sequence)
+            for fact_id in named
+            if fact_id not in removed
+        )
 
     # ------------------------------------------------------------ references
 
@@ -386,9 +424,26 @@ class ApproveWorldChanges:
 
         for index, item in enumerate(candidate.added_facts):
             def fact(item=item) -> StateOperation:
+                if item.lifetime is CandidateLifetime.MOMENTARY:
+                    raise ValidationError(
+                        "Momentane Fakten werden nicht gespeichert",
+                        code=InvariantCode.MOMENTARY_FACT,
+                    )
                 fact_id = self._new_id()
                 subject = None if item.subject_ref is None else refs.entity(item.subject_ref)
-                return AddFact(Fact(id=fact_id, statement=item.statement, subject_id=subject))
+                lifetime = (
+                    FactLifetime.SCENE
+                    if item.lifetime is CandidateLifetime.SCENE
+                    else FactLifetime.PERMANENT
+                )
+                return AddFact(
+                    Fact(
+                        id=fact_id,
+                        statement=item.statement,
+                        subject_id=subject,
+                        lifetime=lifetime,
+                    )
+                )
 
             built.item(
                 ("added_facts", index), refs, fact, item.evidence,

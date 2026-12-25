@@ -58,6 +58,9 @@ Fehlercodes stehen in [http-api.md](../development/interfaces/http-api.md):
 - Prompt- und Modelländerungen wirken ab dem nächsten Modellaufruf ohne
   Neustart; eigene Optionen durchlaufen aktiv → Papierkorb → endgültig
   gelöscht, mitgelieferte lassen sich nur zurücksetzen.
+- Jeder Fakt im Spielzustand (und im Startvorschlag) trägt `lifetime`
+  (`permanent`, Standard, oder `scene`) und bei nicht mehr aktiven Einträgen
+  `inactive_at` (Zugnummer).
 - Welt-Tracking ist global und standardmäßig an; ausgeschaltet läuft keine
   Weltextraktion ([Konfiguration](configuration.md)).
 

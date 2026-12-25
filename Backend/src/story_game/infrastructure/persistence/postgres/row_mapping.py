@@ -15,6 +15,7 @@ from story_game.domain import (
     EntityKind,
     EntityLink,
     Fact,
+    FactLifetime,
     GameConfiguration,
     Goal,
     GoalKind,
@@ -190,6 +191,7 @@ def fact_values(
         "subject_id": None if fact.subject_id is None else fact.subject_id.value,
         **visibility_values(fact.visibility),
         "inactive_at": _sequence_value(fact.inactive_at),
+        "lifetime": fact.lifetime.value,
     }
 
 
@@ -203,6 +205,7 @@ def fact_from_row(row: Mapping[str, Any]) -> Fact:
             None if subject_id is None else stable_id_from_row(row, "subject_id")
         ),
         inactive_at=_optional_sequence(row),
+        lifetime=FactLifetime(_text(row, "lifetime")),
     )
 
 

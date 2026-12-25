@@ -2,12 +2,20 @@ from __future__ import annotations
 
 import json
 
+import pytest
+from pydantic import ValidationError
+
 from tests.infrastructure.log_capture import CapturedLogs
 from story_game.utils.logging.router import LogRouter
 from story_game.application import LLMGenerationCall, ModelSelection
-from story_game.application.llm import GenerationOptions, TurnExtractionRequest
+from story_game.application.llm import (
+    CandidateLifetime,
+    GenerationOptions,
+    TurnExtractionRequest,
+)
 from story_game.domain import RelationKind
 from story_game.infrastructure.llm.openai_compatible.turn_extraction_wire import (
+    build_request,
     parse_response,
 )
 
@@ -79,3 +87,49 @@ def test_quantity_is_kept_for_a_contains_link() -> None:
 
     assert candidate.added_links[0].kind is RelationKind.CONTAINS
     assert candidate.added_links[0].quantity == 3
+
+
+def _facts_json(*facts: dict) -> str:
+    answer = json.loads(_candidate_json(link_kind="contains", quantity=None))
+    answer["added_links"] = []
+    answer["added_facts"] = list(facts)
+    return json.dumps(answer)
+
+
+@pytest.mark.parametrize("with_evidence", [False, True])
+@pytest.mark.parametrize(
+    ("word", "lifetime"),
+    [
+        ("momentan", CandidateLifetime.MOMENTARY),
+        ("szene", CandidateLifetime.SCENE),
+        ("dauerhaft", CandidateLifetime.PERMANENT),
+    ],
+)
+def test_the_lifetime_word_becomes_the_application_value(with_evidence, word, lifetime) -> None:
+    fact = {"statement": "s", "subject_ref": None, "lifetime": word}
+    if with_evidence:
+        fact["evidence"] = "e"
+
+    candidate = parse_response(
+        _call(with_evidence=with_evidence),
+        _facts_json(fact),
+        call_id=None,
+        router=LogRouter.silent(),
+    )
+
+    assert candidate.added_facts[0].lifetime is lifetime
+
+
+def test_the_schema_requires_one_of_the_three_lifetime_words() -> None:
+    schema = build_request(_call(with_evidence=False)).response_format.schema
+    fact = schema["$defs"]["_WireFact"]
+
+    assert "lifetime" in fact["required"]
+    assert fact["properties"]["lifetime"]["enum"] == ["momentan", "szene", "dauerhaft"]
+    with pytest.raises(ValidationError):
+        parse_response(
+            _call(with_evidence=False),
+            _facts_json({"statement": "s", "subject_ref": None}),
+            call_id=None,
+            router=LogRouter.silent(),
+        )

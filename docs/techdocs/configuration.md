@@ -7,11 +7,16 @@ Backend-Neustart. Ausnahme: Prompts und Modellwahl je Task liegen nach dem
 ersten Start in der Datenbank und werden in `/settings` (Rolle `admin`)
 geändert, ohne Neustart. Die TOML-Werte dafür sind nur Vorgabe und Reset-Quelle.
 
-Nur in der Datenbank, ohne Datei-Gegenstück, liegt der Schalter
-**Welt-Tracking** (Tab „Spiel“ in `/settings`, Typ bool, Standard an).
+Nur in der Datenbank, ohne Datei-Gegenstück, liegen zwei Einstellungen. Der
+Schalter **Welt-Tracking** (Tab „Spiel“ in `/settings`, Typ bool, Standard an).
 Ausgeschaltet läuft keine Weltextraktion, gedacht für schwache lokale Modelle;
 die Änderung gilt ab dem nächsten Start oder Zug. Lässt sich der Wert nicht
 lesen, bleibt Tracking an.
+
+**Automatische Szenenbilder** (Tab „Bilder“ in `/settings`): Schalter (Typ bool,
+Standard aus) und Abstand in Zügen (Zahl 1–50, Standard 5). Die Änderung gilt für
+alle Spiele ab dem nächsten Zug; Wirkung und Zählweise stehen unter
+[Szenenbilder betreiben](operations/szenenbilder.md#automatische-szenenbilder).
 
 ## Umgebungsvariablen des Backends
 

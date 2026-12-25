@@ -2,7 +2,7 @@
 
 ## Purpose
 
-REST/JSON API of the backend (FastAPI, prefix `/api/v1`). It covers the full run lifecycle (propose, confirm, fork a playthrough, play turns, load, list, reconfigure), scene images, global world-tracking switch, admin management of prompts and per-task model choice, and frontend diagnostics. Owner: API layer, `Backend/src/story_game/api/` (routers in `api/routers/`, transport models in `api/schemas/`, error mapping in `api/errors.py`). The API only translates transport shapes and calls application operations; it holds no business rules.
+REST/JSON API of the backend (FastAPI, prefix `/api/v1`). It covers the full run lifecycle (propose, confirm, fork a playthrough, play turns, load, list, reconfigure), scene images, the global world-tracking switch and scene-image automation rule, admin management of prompts and per-task model choice, and frontend diagnostics. Owner: API layer, `Backend/src/story_game/api/` (routers in `api/routers/`, transport models in `api/schemas/`, error mapping in `api/errors.py`). The API only translates transport shapes and calls application operations; it holds no business rules.
 
 ## Use
 
@@ -37,6 +37,8 @@ REST/JSON API of the backend (FastAPI, prefix `/api/v1`). It covers the full run
 | DELETE | `/api/v1/runs/{run_id}/scene-images/{image_id}` | member | 204 | Move the image to the trash (archive, reversible; the bytes and prompts stay). 404 `not_found` for an unknown, foreign or already archived image; 409 `scene_image_in_progress` while it is still being generated. |
 | GET | `/api/v1/settings/world-tracking` | user | 200 `{enabled}` | Whether world tracking is on. |
 | GET / PUT | `/api/v1/admin/settings/world-tracking` | admin | 200 `{enabled, updated_at, updated_by}` | Read / switch world tracking for all games. PUT body `{enabled: bool}`. |
+| GET | `/api/v1/settings/scene-image-automation` | user | 200 `{enabled, every_turns}` | The rule for automatic scene images. The backend only stores it; the play screen applies it and requests a due image through the normal scene-image `POST`. |
+| GET / PUT | `/api/v1/admin/settings/scene-image-automation` | admin | 200 `{enabled, every_turns, updated_at, updated_by}` | Read / change the rule for all games. PUT body `{enabled: bool, every_turns: int}`; `every_turns` 1 to 50, otherwise 422 `scene_image_automation_invalid_every_turns`. Never saved: `enabled` false, `every_turns` 5. |
 | GET / PUT / POST | `/api/v1/admin/prompts`, `…/history`, `…/reset`, `…/options`, `…/options/**` | admin | see [Admin: prompts](#admin-prompts) | Manage system prompts and prompt options. |
 | GET / PUT / POST | `/api/v1/admin/models`, `…/history`, `…/reset` | admin | see [Admin: models](#admin-models) | Manage the model choice per task. |
 | GET / PUT | `/api/v1/admin/prompt-sets` | admin | see [Admin: prompt sets](#admin-prompt-sets) | List and switch the active prompt set (test feature). |
@@ -257,13 +259,14 @@ Every handled error has the form `{"error": <code>, "detail": <text>, ...}` (`ap
 | 422 | `invalid_prompt_package_reference` | Referenced prompt package does not exist |
 | 422 | `invalid_player_character_seed` | Missing or duplicate controllable-character seed |
 | 422 | `scene_image_no_story`, `scene_image_invalid_options` | Scene-image request not satisfiable |
+| 422 | `scene_image_automation_invalid_every_turns` | Turn count of the automation rule outside 1 to 50 |
 | 422 | `invalid_prompt_text`, `invalid_prompt_option`, `invalid_model_selection`, `invalid_generation_options` | Admin input rejected |
 | 500 | `story_configuration_invalid` | Server-side configuration for story generation is invalid |
 | 500 | `story_initialization_inconsistent`, `story_turn_inconsistent` | Model output passed parsing but is internally inconsistent |
 | 500 | `prompt_package_configuration_invalid`, `scene_image_configuration_invalid`, `prompt_source_unavailable`, `model_catalog_unavailable`, `persistence_consistency_failed` | Server-side configuration or stored-data problem |
 | 502 | `story_model_unavailable` | Model unreachable or unusable output |
 | 502 | `scene_image_failed` | Prompt or render step failed |
-| 503 | `persistence_unavailable` | Store unreachable (also for prompt, model-setting and world-tracking stores) |
+| 503 | `persistence_unavailable` | Store unreachable (also for prompt, model-setting, world-tracking and scene-image-automation stores) |
 | any | `http_error` | Other `HTTPException` |
 
 ### Initialization failures (proposal creation)

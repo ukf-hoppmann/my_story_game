@@ -515,6 +515,18 @@ export interface WorldTrackingStatus {
   enabled: boolean;
 }
 
+/** When a scene image is created without a click: `every_turns` turns after the latest one. */
+export interface SceneImageAutomation {
+  enabled: boolean;
+  every_turns: number;
+}
+
+/** The same with who last changed it (admin view). */
+export interface SceneImageAutomationSetting extends SceneImageAutomation {
+  updated_at: string | null;
+  updated_by: string | null;
+}
+
 /** Admin image catalog and setting (`/api/v1/admin/image/...`). */
 export interface ImageCatalogModel {
   key: string;

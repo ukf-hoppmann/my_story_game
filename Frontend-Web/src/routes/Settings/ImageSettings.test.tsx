@@ -93,6 +93,13 @@ function renderPage() {
 function mockLoad(setting: ImageSettingVersion | null, catalog: ImageCatalog = CATALOG) {
   vi.spyOn(client, "fetchImageCatalog").mockResolvedValue(catalog);
   vi.spyOn(client, "fetchImageSetting").mockResolvedValue({ setting });
+  vi.spyOn(client, "fetchSceneImageCapabilities").mockResolvedValue({ enabled: true, turn_window: 3 });
+  vi.spyOn(client, "fetchSceneImageAutomationSetting").mockResolvedValue({
+    enabled: false,
+    every_turns: 5,
+    updated_at: null,
+    updated_by: null,
+  });
 }
 
 describe("ImageSettings", () => {

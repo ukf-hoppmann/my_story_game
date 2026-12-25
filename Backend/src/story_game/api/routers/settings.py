@@ -12,8 +12,12 @@ from story_game.api.dependencies import (
     get_current_initiator,
 )
 from story_game.api.results import unwrap
-from story_game.api.schemas.settings import WorldTrackingStatusModel
+from story_game.api.schemas.settings import (
+    SceneImageAutomationRuleModel,
+    WorldTrackingStatusModel,
+)
 from story_game.application import RunInitiator
+from story_game.application.scene_image_automation import GetSceneImageAutomationRequest
 from story_game.application.world_tracking import GetWorldTrackingRequest
 
 router = APIRouter(prefix="/api/v1/settings", tags=["settings"])
@@ -32,3 +36,22 @@ def world_tracking_status(
         raise RuntimeError("Die Einstellung zum Welt-Tracking wurde nicht initialisiert")
     setting = unwrap(dependencies.world_tracking.get.apply(GetWorldTrackingRequest()))
     return WorldTrackingStatusModel(enabled=setting.enabled)
+
+
+@router.get(
+    "/scene-image-automation",
+    response_model=SceneImageAutomationRuleModel,
+    summary="Whether, and after how many turns, the play screen creates a scene image",
+)
+def scene_image_automation_rule(
+    dependencies: Annotated[ApiDependencies, Depends(get_api_dependencies)],
+    _initiator: Annotated[RunInitiator, Depends(get_current_initiator)],
+) -> SceneImageAutomationRuleModel:
+    if dependencies.scene_image_automation is None:
+        raise RuntimeError("Die Einstellung für automatische Szenenbilder wurde nicht initialisiert")
+    setting = unwrap(
+        dependencies.scene_image_automation.get.apply(GetSceneImageAutomationRequest())
+    )
+    return SceneImageAutomationRuleModel(
+        enabled=setting.enabled, every_turns=setting.every_turns
+    )

@@ -2,7 +2,7 @@
 
 ## Purpose
 
-PostgreSQL stores completed `GameRun` / `GameState` data, scene images, versioned system prompts, the per-task model choice and the global world-tracking switch. The application sees only narrow ports (`application/ports.py` and the ports of the prompt-management, model-settings, scene-image and world-tracking packages); it must not depend on PostgreSQL details. Owner: infrastructure layer, `Backend/src/story_game/infrastructure/persistence/postgres/` (SQL in `migrations/`). Proposals before confirmation are not stored in PostgreSQL (see [http-api.md](./http-api.md)).
+PostgreSQL stores completed `GameRun` / `GameState` data, scene images, versioned system prompts, the per-task model choice, the global world-tracking switch and the scene-image automation rule. The application sees only narrow ports (`application/ports.py` and the ports of the prompt-management, model-settings, scene-image, scene-image-automation and world-tracking packages); it must not depend on PostgreSQL details. Owner: infrastructure layer, `Backend/src/story_game/infrastructure/persistence/postgres/` (SQL in `migrations/`). Proposals before confirmation are not stored in PostgreSQL (see [http-api.md](./http-api.md)).
 
 ## Use
 
@@ -16,6 +16,7 @@ PostgreSQL stores completed `GameRun` / `GameState` data, scene images, versione
 | `PromptVersionReader`/`Writer`, `PromptOptionUsage`, `PromptPackageCatalog` | `PostgresPromptStore`, `PostgresPromptOptionUsage`, `DbPromptPackageCatalog` (`prompt_store.py`) | versioned prompts, archive/restore/purge |
 | `ModelSettingsReader`/`Writer` | `PostgresModelSettingsStore` (`model_settings_store.py`) | versioned per-task model choice |
 | `WorldTrackingSettingReader`/`Writer` | `PostgresWorldTrackingStore` (`world_tracking_store.py`) | single-row switch |
+| `SceneImageAutomationSettingReader`/`Writer` | `PostgresSceneImageAutomationStore` (`scene_image_automation_store.py`) | single-row automation rule |
 
 Store failures use the application errors `GameStateStoreError`, `GameStateNotFoundError`, `GameStateConflictError`, `GameStateConsistencyError` (re-exported in `infrastructure/persistence/errors.py` as `PersistenceError`, `PersistenceNotFoundError`, `PersistenceConflictError`, `PersistenceConsistencyError`).
 
@@ -43,6 +44,7 @@ Migrations are `001_initial.sql` … `019_world_fact_lifetime.sql`. Identity and
 | `system_prompts` | See [System prompts](#system-prompts) |
 | `llm_task_settings` | See [Model choice per task](#model-choice-per-task) |
 | `world_tracking_setting` | Single row (`id BOOLEAN PRIMARY KEY CHECK (id)`), `enabled`, `updated_at`, `updated_by`; no row means enabled |
+| `scene_image_automation_setting` | Single row (`id BOOLEAN PRIMARY KEY CHECK (id)`), `enabled`, `every_turns` (1 to 50), `updated_at`, `updated_by`; no row means off, every 5 turns |
 | `schema_migrations` | `version`, `applied_at` (written by the migration runner) |
 
 There are no tables for workflow status, model calls, raw responses, extractions, memory snapshots, proposed change sets or validation results. Workflow status is not part of `GameRun` or `GameState`.

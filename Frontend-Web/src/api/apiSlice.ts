@@ -13,6 +13,8 @@ import {
   fetchPromptHistory,
   fetchPromptProfileCatalog,
   fetchBackendVersion,
+  fetchSceneImageAutomation,
+  fetchSceneImageAutomationSetting,
   fetchSceneImageCapabilities,
   listAdminModels,
   listPromptSets,
@@ -31,6 +33,7 @@ import {
   restorePromptOption,
   resetPrompts,
   saveModelSetting,
+  saveSceneImageAutomation,
   savePromptText,
   startPlaythrough,
   replayInput,
@@ -74,6 +77,8 @@ import type {
   SaveModelSettingRequest,
   SavePromptTextRequest,
   SceneImage,
+  SceneImageAutomation,
+  SceneImageAutomationSetting,
   SceneImageCapabilities,
   PlayerInput,
   ReplayInputRequest,
@@ -96,6 +101,7 @@ export const apiSlice = createApi({
   tagTypes: [
     "Run",
     "SceneImage",
+    "SceneImageAutomation",
     "AdminPrompt",
     "AdminPromptSet",
     "AdminModel",
@@ -489,6 +495,36 @@ export const apiSlice = createApi({
         }
       },
     }),
+    sceneImageAutomation: builder.query<SceneImageAutomation, void>({
+      queryFn: async () => {
+        try {
+          return { data: await fetchSceneImageAutomation() };
+        } catch (error) {
+          return { error: toQueryError(error, "apiSlice.sceneImageAutomation") };
+        }
+      },
+      providesTags: ["SceneImageAutomation"],
+    }),
+    sceneImageAutomationSetting: builder.query<SceneImageAutomationSetting, void>({
+      queryFn: async () => {
+        try {
+          return { data: await fetchSceneImageAutomationSetting() };
+        } catch (error) {
+          return { error: toQueryError(error, "apiSlice.sceneImageAutomationSetting") };
+        }
+      },
+      providesTags: ["SceneImageAutomation"],
+    }),
+    saveSceneImageAutomation: builder.mutation<SceneImageAutomationSetting, SceneImageAutomation>({
+      queryFn: async (payload) => {
+        try {
+          return { data: await saveSceneImageAutomation(payload) };
+        } catch (error) {
+          return { error: toQueryError(error, "apiSlice.saveSceneImageAutomation") };
+        }
+      },
+      invalidatesTags: ["SceneImageAutomation"],
+    }),
     listSceneImages: builder.query<SceneImage[], string>({
       queryFn: async (runId) => {
         try {
@@ -549,7 +585,12 @@ export const {
   useImageSettingHistoryQuery,
   useBackendVersionQuery,
   useSceneImageCapabilitiesQuery,
+  useLazySceneImageCapabilitiesQuery,
+  useLazySceneImageAutomationQuery,
+  useSceneImageAutomationSettingQuery,
+  useSaveSceneImageAutomationMutation,
   useListSceneImagesQuery,
+  useLazyListSceneImagesQuery,
   useCreateSceneImageMutation,
   useArchiveSceneImageMutation,
   useListAdminModelsQuery,

@@ -17,6 +17,8 @@ import type {
 } from "../../api/types";
 import { Button } from "../../components/Button/Button";
 import { ErrorBanner } from "../../components/ErrorBanner/ErrorBanner";
+import { formatDateTime } from "../../utils/formatDateTime";
+import { ImageAutomationSettings } from "./ImageAutomationSettings";
 
 const DEFAULT_MAX_LORAS = 6;
 const MAX_LORAS_LIMIT = 10;
@@ -26,16 +28,6 @@ const DEFAULT_REFINE_STRENGTH = 0.35;
 const DEFAULT_MIN_WEIGHT = 0;
 const DEFAULT_MAX_WEIGHT = 2;
 const SDXL_REFINE = "sdxl_refine";
-
-function formatDateTime(iso: string): string {
-  return new Date(iso).toLocaleString("de-DE", {
-    day: "2-digit",
-    month: "2-digit",
-    year: "numeric",
-    hour: "2-digit",
-    minute: "2-digit",
-  });
-}
 
 /** Same rule as the backend: a LoRA fits when the model is on its list and, if the
  *  model names a LoRA kind, the kinds match. */
@@ -633,7 +625,8 @@ function SettingForm({
 }
 
 /**
- * Admin page "Bilder": import the image catalog and choose model, LoRAs,
+ * Admin page "Bilder": when images are created automatically, and below that
+ * how they are made: import the image catalog and choose model, LoRAs,
  * refinement and negative prompts used for every scene image. Every save is a
  * new version; without one the defaults from the backend configuration apply.
  */
@@ -648,6 +641,7 @@ export function ImageSettings() {
         <h2>{t("settings.images.heading")}</h2>
       </div>
       <p className="settings-muted">{t("settings.images.intro")}</p>
+      <ImageAutomationSettings />
       {(catalog.isLoading || setting.isLoading) && (
         <p className="settings-muted">{t("settings.images.loading")}</p>
       )}

@@ -34,3 +34,12 @@ export function versionsInEffectAt(images: SceneImage[], turn?: number): SceneIm
   const sequence = Math.max(...ready.map((image) => image.turn_sequence));
   return ready.filter((image) => image.turn_sequence === sequence);
 }
+
+/** Whether `turn` gets an automatic picture: at least `everyTurns` turns after
+ *  the latest turn that has one, or after the opening while there is none.
+ *  Every image counts, also one made by hand, a running one and a failed one:
+ *  a failure is not retried at once, because each attempt costs money. */
+export function isSceneImageDue(images: SceneImage[], turn: number, everyTurns: number): boolean {
+  const latest = Math.max(0, ...images.map((image) => image.turn_sequence));
+  return turn - latest >= everyTurns;
+}

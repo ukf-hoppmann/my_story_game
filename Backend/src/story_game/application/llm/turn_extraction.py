@@ -88,21 +88,28 @@ class CandidateSceneReference:
 class CandidateEntityUpdate:
     """A change to an entity that already exists.
 
-    Kind and label stay out on purpose: the domain forbids changing an entity's
-    kind, and a rename would make the entity unrecognisable across turns.
+    Kind, label and description stay out on purpose: the domain forbids changing
+    an entity's kind, a rename would make the entity unrecognisable across turns,
+    and the description says who or what it is, not what it is doing.
+    Conditions are a delta: what is not named stays.
     """
 
     handle: str
-    description: str | None = None
-    conditions: tuple[CandidateCondition, ...] | None = None
+    added_conditions: tuple[CandidateCondition, ...] = ()
+    """New or changed conditions."""
+    ended_conditions: tuple[str, ...] = ()
+    """Names of conditions that no longer hold."""
     aliases: tuple[str, ...] | None = None
     evidence: str | None = None
 
     def __post_init__(self) -> None:
         object.__setattr__(self, "evidence", _stripped_or_none(self.evidence))
         object.__setattr__(self, "handle", _required(self.handle, "Das Handle"))
-        if self.description is not None:
-            object.__setattr__(self, "description", self.description.strip())
+        object.__setattr__(
+            self,
+            "ended_conditions",
+            tuple(name.strip() for name in self.ended_conditions if name.strip()),
+        )
         if self.aliases is not None:
             aliases = tuple(alias.strip() for alias in self.aliases if alias.strip())
             if len(aliases) != len(set(aliases)):

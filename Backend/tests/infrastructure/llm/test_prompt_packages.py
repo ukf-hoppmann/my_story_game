@@ -469,16 +469,18 @@ def test_turn_extraction_prompts_explain_same_as(source: Path, task_id: str) -> 
     assert "Ist etwas wirklich neu, ist same_as null." in text
 
 
-def _lifetime_values(node: object) -> set[str]:
-    """The values the response schema allows for a fact's ``lifetime``."""
+def _lifetime_values(node: object, owner: str) -> set[str]:
+    """The ``lifetime`` values of every schema object that has the property ``owner``."""
     values: set[str] = set()
     if isinstance(node, dict):
-        values.update(node.get("properties", {}).get("lifetime", {}).get("enum", ()))
+        properties = node.get("properties", {})
+        if owner in properties:
+            values.update(properties.get("lifetime", {}).get("enum", ()))
         for value in node.values():
-            values |= _lifetime_values(value)
+            values |= _lifetime_values(value, owner)
     elif isinstance(node, list):
         for value in node:
-            values |= _lifetime_values(value)
+            values |= _lifetime_values(value, owner)
     return values
 
 
@@ -502,4 +504,6 @@ def test_turn_extraction_prompts_name_the_lifetimes_of_the_response_schema(
 
     scale = re.search(r"in lifetime ein:(.*?)Im Zweifel die kürzere Stufe\.", text)
     assert scale is not None
-    assert set(re.findall(r"„(\w+)“", scale.group(1))) == _lifetime_values(_turn_extraction_schema())
+    assert set(re.findall(r"„(\w+)“", scale.group(1))) == _lifetime_values(
+        _turn_extraction_schema(), "statement"
+    )

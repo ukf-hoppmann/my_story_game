@@ -25,6 +25,7 @@ from story_game.application.diagnostics import (
     RefShape,
     ref_shape,
 )
+from story_game.application.extraction_trace import normalize_name
 from story_game.application.llm import CandidateLifetime, TurnChangeCandidate
 from story_game.application.redirect_duplicate_entities import (
     RedirectDuplicateEntities,
@@ -424,12 +425,13 @@ class ApproveWorldChanges:
                 except DomainError as error:
                     raise _UnknownReference(str(error)) from error
                 changes: dict[str, object] = {}
-                if item.description is not None:
-                    changes["description"] = item.description
-                if item.conditions is not None:
+                if item.added_conditions or item.ended_conditions:
+                    ended = {normalize_name(name) for name in item.ended_conditions}
                     changes["conditions"] = tuple(
+                        c for c in current.conditions if normalize_name(c.name) not in ended
+                    ) + tuple(
                         Condition(condition.name, condition.description)
-                        for condition in item.conditions
+                        for condition in item.added_conditions
                     )
                 if entity_id in aliases:
                     changes["aliases"] = aliases[entity_id]

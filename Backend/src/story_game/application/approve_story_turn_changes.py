@@ -119,7 +119,10 @@ class ApproveStoryTurnChanges:
         approved = ApprovedChangeSet(
             proposal_id=proposed.id,
             base_revision=proposed.base_revision,
-            changes=tuple(change.operation for change in proposed.changes),
+            changes=(
+                *(change.operation for change in proposed.changes),
+                *result.data.expired,
+            ),
         )
         try:
             state.apply(approved)

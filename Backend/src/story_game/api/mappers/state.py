@@ -268,6 +268,7 @@ def _world_from_api(model: WorldStateModel) -> WorldState:
                     None if item.subject_id is None else StableId(item.subject_id)
                 ),
                 inactive_at=_sequence_from_api(item.inactive_at),
+                lifetime=item.lifetime,
             )
             for item in model.facts
         ),
@@ -346,6 +347,7 @@ def _world_to_api(world: WorldState) -> WorldStateModel:
                 visibility=_visibility_to_api(item.visibility),
                 subject_id=None if item.subject_id is None else item.subject_id.value,
                 inactive_at=_sequence_to_api(item.inactive_at),
+                lifetime=item.lifetime,
             )
             for item in world.facts
         ],

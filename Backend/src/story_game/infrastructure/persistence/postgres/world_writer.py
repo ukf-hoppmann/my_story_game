@@ -63,12 +63,12 @@ class WorldSnapshotWriter:
                 """
                 INSERT INTO world_facts (
                     run_id, revision, position, fact_id, statement, subject_id,
-                    visibility_scope, visibility_actor_id, inactive_at
+                    visibility_scope, visibility_actor_id, inactive_at, lifetime
                 ) VALUES (
                     %(run_id)s, %(revision)s, %(position)s, %(fact_id)s,
                     %(statement)s, %(subject_id)s,
                     %(visibility_scope)s, %(visibility_actor_id)s,
-                    %(inactive_at)s
+                    %(inactive_at)s, %(lifetime)s
                 )
                 """,
                 fact_values(run_id, revision.value, position, fact),

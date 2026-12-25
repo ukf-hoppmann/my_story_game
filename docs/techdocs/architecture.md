@@ -93,7 +93,12 @@ Domäne ab, ein Schauplatz der Szene lässt sich nicht deaktivieren. Die
 Markierung ist umkehrbar (eigene Operation zum Reaktivieren) und kein
 Löschen; „unwahr geworden“ bleibt `RemoveFact`. Das Modell meldet verbrauchte oder zerstörte Gegenstände
 über das Feld `deactivated_entities` der Zug-Extraktion (nur Gegenstände, mit
-Beleg, TASK-094); Szenen-Fakten laufen erst mit TASK-095 ab. Fortsetzungsoptionen eines Zugs gehen nur an den Client und werden nicht
+Beleg, TASK-094). Neue Fakten eines Zugs ordnet das Modell nach Lebensdauer
+ein (momentan, Szene, dauerhaft): Momentanes wird nicht gespeichert, und
+Szenen-Fakten setzt die Freigabe ohne Modellaufruf auf nicht aktiv, sobald der
+bisherige Hauptort nicht mehr zur Szene gehört (TASK-095,
+[`story-turn` Regel 4](../development/architecture/story-turn.md)). Fakten vom
+Spielstart gelten als dauerhaft. Fortsetzungsoptionen eines Zugs gehen nur an den Client und werden nicht
 gespeichert. Ist das globale Welt-Tracking aus (vorläufige
 Ausnahme für schwache lokale Modelle, Scope `llm-integration` §6c), entfallen
 Extraktion und Freigabe: Der Start baut die Welt nur aus den eingegebenen

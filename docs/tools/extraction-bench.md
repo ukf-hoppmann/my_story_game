@@ -345,7 +345,11 @@ Beispielzeile (synthetisch, gekürzt):
 ## Übereinstimmung ohne Text
 
 Eine Änderung ist ein Tupel aus Bereich, Art (Entitäts- bzw. Beziehungsart),
-Handles und „neu“. Neue Einträge heißen `+<Art>`, Einträge außerhalb der
+Handles und „neu“. Neue Fakten tragen als Art ihre Lebensdauer: `fact`
+(dauerhaft), `fact_scene` (Szene) oder `fact_momentary` (momentan). Momentanes
+speichert das Spiel nicht; es erscheint nur im Vorschlag. Szenen-Fakten, die beim
+Szenenwechsel automatisch ablaufen, sind keine Änderung des Modells und zählen
+nicht als `removed_facts`. Neue Einträge heißen `+<Art>`, Einträge außerhalb der
 Projektion `x<Kürzel>`. Verglichen wird als Mehrfachmenge. Der Vorschlag ist das
 Modellergebnis; die **Referenz „Spiel“** ist der Unterschied zwischen der Welt
 der Basisrevision und der Folgerevision des festgeschriebenen Zugs (die

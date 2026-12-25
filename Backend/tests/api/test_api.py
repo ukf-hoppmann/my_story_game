@@ -444,6 +444,7 @@ def complete_state_document() -> dict[str, object]:
                         "visibility": {"scope": "public", "actor_id": None},
                         "subject_id": None,
                         "inactive_at": None,
+                        "lifetime": "permanent",
                     }
                 ],
                 "knowledge": [],

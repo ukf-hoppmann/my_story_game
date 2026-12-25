@@ -15,6 +15,7 @@ from story_game.application.extract_story_turn_changes import (
 from story_game.application.llm import (
     CandidateEntity,
     CandidateFact,
+    CandidateLifetime,
     CandidateLink,
     CandidateRemoval,
     CandidateSceneReference,
@@ -209,3 +210,15 @@ def test_each_area_comes_only_from_the_part_that_owns_it() -> None:
 
     assert merge(stray).removed_facts == ()
     assert merge(TurnChangeCandidate(), facts=stray).removed_facts == stray.removed_facts
+
+
+def test_merging_keeps_the_lifetime_of_a_fact() -> None:
+    fact = CandidateFact("Sie brennt.", "Die Hütte", lifetime=CandidateLifetime.SCENE)
+
+    merged = merge(
+        TurnChangeCandidate(new_entities=(HUT,)),
+        TurnChangeCandidate(),
+        TurnChangeCandidate(added_facts=(fact,)),
+    )
+
+    assert merged.added_facts[0].lifetime is CandidateLifetime.SCENE

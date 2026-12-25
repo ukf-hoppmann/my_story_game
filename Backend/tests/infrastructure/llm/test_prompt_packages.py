@@ -467,3 +467,39 @@ def test_turn_extraction_prompts_explain_same_as(source: Path, task_id: str) -> 
     assert "fülle same_as aus" in text
     assert "auch unter anderem Namen" in text
     assert "Ist etwas wirklich neu, ist same_as null." in text
+
+
+def _lifetime_values(node: object) -> set[str]:
+    """The values the response schema allows for a fact's ``lifetime``."""
+    values: set[str] = set()
+    if isinstance(node, dict):
+        values.update(node.get("properties", {}).get("lifetime", {}).get("enum", ()))
+        for value in node.values():
+            values |= _lifetime_values(value)
+    elif isinstance(node, list):
+        for value in node:
+            values |= _lifetime_values(value)
+    return values
+
+
+@pytest.mark.parametrize(
+    "source",
+    [PROMPT_ROOT / "story.base" / "1.toml", *sorted((PROMPT_ROOT / "story.base" / "sets").glob("*.toml"))],
+    ids=lambda path: path.name,
+)
+@pytest.mark.parametrize("task_id", ["worldstate_extraction", "worldstate_extraction_facts"])
+def test_turn_extraction_prompts_name_the_lifetimes_of_the_response_schema(
+    source: Path, task_id: str, tmp_path: Path
+) -> None:
+    (tmp_path / "story.base").mkdir()
+    (tmp_path / "story.base" / "1.toml").write_text(
+        source.read_text(encoding="utf-8"), encoding="utf-8"
+    )
+
+    text = " ".join(
+        FilePromptPackageCatalog(tmp_path).load("story.base", "1").task(task_id).text.split()
+    )
+
+    scale = re.search(r"in lifetime ein:(.*?)Im Zweifel die kürzere Stufe\.", text)
+    assert scale is not None
+    assert set(re.findall(r"„(\w+)“", scale.group(1))) == _lifetime_values(_turn_extraction_schema())

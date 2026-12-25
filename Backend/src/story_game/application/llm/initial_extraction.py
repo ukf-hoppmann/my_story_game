@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
+from enum import StrEnum
 
 from story_game.domain import EntityKind, RelationKind
 
@@ -81,11 +82,21 @@ class CandidateLink:
         object.__setattr__(self, "description", self.description.strip())
 
 
+class CandidateLifetime(StrEnum):
+    """How long the model expects a new fact to count."""
+
+    MOMENTARY = "momentary"
+    """Only for this moment; the approval drops it."""
+    SCENE = "scene"
+    PERMANENT = "permanent"
+
+
 @dataclass(frozen=True, slots=True)
 class CandidateFact:
     statement: str
     subject_ref: str | None = None
     evidence: str | None = None
+    lifetime: CandidateLifetime = CandidateLifetime.PERMANENT
 
     def __post_init__(self) -> None:
         object.__setattr__(self, "evidence", _stripped_or_none(self.evidence))

@@ -40,6 +40,7 @@ from story_game.domain import (  # noqa: E402
     ApprovedChangeSet,
     EntityKind,
     Fact,
+    FactLifetime,
     GameConfiguration,
     GameRole,
     GameRun,
@@ -594,6 +595,35 @@ def test_inactive_facts_and_entities_roundtrip_as_history(
             for item in loaded.entities
             if item.id != lamp.id
         )
+    finally:
+        _delete_run(connections, run_id)
+
+
+def test_the_fact_lifetime_roundtrips_and_old_rows_are_permanent(
+    postgres_store: tuple[PostgresGameStore, PostgresConnectionFactory],
+) -> None:
+    store, connections = postgres_store
+    run_id = sid(f"integration-{uuid4()}")
+    run, state = initial(run_id)
+    fact = Fact(sid("f-door"), "Die Tür steht offen.", lifetime=FactLifetime.SCENE)
+    world = replace(state.world, facts=(*state.world.facts, fact))
+
+    try:
+        store.create(run, replace(state, world=world))
+        loaded = store.load_state(run_id).world
+        assert loaded.fact(fact.id).lifetime is FactLifetime.SCENE
+        assert loaded.fact(sid("dungeon-open")).lifetime is FactLifetime.PERMANENT
+
+        # A row written without the column, as before the migration.
+        with connections.connect() as connection:
+            connection.execute(
+                "INSERT INTO world_facts (run_id, revision, position, fact_id,"
+                " statement, visibility_scope)"
+                " VALUES (%s, 1, 99, %s, 'Alt.', 'public')",
+                (run_id.value, sid("f-old").value),
+            )
+        old = store.load_state(run_id).world.fact(sid("f-old"))
+        assert old.lifetime is FactLifetime.PERMANENT
     finally:
         _delete_run(connections, run_id)
 

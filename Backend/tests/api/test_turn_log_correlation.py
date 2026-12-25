@@ -49,7 +49,7 @@ def _fake_model(incoming: httpx.Request, *, evidence: bool = True) -> httpx.Resp
                 "added_links": [],
                 "removed_links": [],
                 "added_facts": [
-                    {"statement": "Der Ort ist dunkel.", "subject_ref": SECRET_REF}
+                    {"statement": "Der Ort ist dunkel.", "subject_ref": SECRET_REF, "lifetime": "dauerhaft"}
                     | ({"evidence": "dunkel"} if evidence else {})
                 ],
                 "removed_facts": [],

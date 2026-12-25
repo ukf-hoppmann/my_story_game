@@ -1,7 +1,7 @@
 """Änderungen ohne Text: Tupel (Bereich, Art, Handles, neu) und ihr Vergleich.
 
 Ein Tupel beschreibt eine Änderung nur mit Bereich, Art (Entitäts- oder
-Beziehungsart), den betroffenen Handles der Projektion und der Angabe, ob
+Beziehungsart, bei neuen Fakten die Lebensdauer), den betroffenen Handles der Projektion und der Angabe, ob
 etwas Neues beteiligt ist. Neue Einträge heißen ``+<Art>`` (z. B. ``+item``),
 Einträge außerhalb der Projektion ``x<Kürzel der ID>``. Namen, Aussagen und
 Belege kommen nie vor; damit lassen sich Ergebnisse der Varianten und die im
@@ -14,9 +14,9 @@ import re
 from collections import Counter
 from dataclasses import dataclass, replace
 
-from story_game.application.llm import TurnChangeCandidate
+from story_game.application.llm import CandidateLifetime, TurnChangeCandidate
 from story_game.application.story_prompt_sections import TurnExtractionProjection
-from story_game.domain import StableId, WorldState
+from story_game.domain import FactLifetime, StableId, WorldState
 
 AREAS = (
     "new_entities",
@@ -30,6 +30,14 @@ AREAS = (
 )
 
 ChangeTuple = tuple[str, str, tuple[str, ...], bool]
+
+# Dauerhafte heißen schlicht "fact", damit ältere Referenzen vergleichbar bleiben.
+_CANDIDATE_FACT_KINDS = {
+    CandidateLifetime.PERMANENT: "fact",
+    CandidateLifetime.SCENE: "fact_scene",
+    CandidateLifetime.MOMENTARY: "fact_momentary",
+}
+_FACT_KINDS = {FactLifetime.PERMANENT: "fact", FactLifetime.SCENE: "fact_scene"}
 
 _HANDLE = re.compile(r"[elf]\d+")
 
@@ -75,7 +83,7 @@ def candidate_tuples(
     ]
     for fact in candidate.added_facts:
         subject, is_new = ref(fact.subject_ref) if fact.subject_ref else ("", False)
-        found.append(("added_facts", "fact", (subject,), is_new))
+        found.append(("added_facts", _CANDIDATE_FACT_KINDS[fact.lifetime], (subject,), is_new))
     found += [
         ("removed_facts", "remove", (item.handle,), False)
         for item in candidate.removed_facts
@@ -150,7 +158,8 @@ def reference_tuples(
             subject, is_new = (
                 entity_ref(fact.subject_id) if fact.subject_id is not None else ("", False)
             )
-            found.append(("added_facts", "fact", (subject,), is_new))
+            found.append(("added_facts", _FACT_KINDS[fact.lifetime], (subject,), is_new))
+    # Abgelaufene Szenen-Fakten bleiben in der Welt und sind keine Entfernung.
     for fact in before.facts:
         if fact.id not in new_facts:
             found.append(

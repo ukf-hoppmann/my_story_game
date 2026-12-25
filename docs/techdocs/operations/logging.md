@@ -270,7 +270,10 @@ Codes (`story_game.domain.InvariantCode`): `unclassified`, `duplicate_id`,
 `fact_unknown_subject`, `fact_unknown`, `knowledge_actor_invalid`,
 `knowledge_unknown_fact`, `knowledge_duplicate`, `knowledge_time_order`,
 `goal_unknown_entity`, `goal_reference_duplicate`, `goal_unknown`,
-`link_unknown`, `scene_duplicate`, `scene_unknown_entity`, `scene_not_location`.
+`link_unknown`, `scene_duplicate`, `scene_unknown_entity`, `scene_not_location`,
+`momentary_fact` (kein Fehler des Modells: es hat den Fakt als momentan
+eingeordnet, deshalb wird er nicht gespeichert; automatisch abgelaufene
+Szenen-Fakten erscheinen nicht als verworfen).
 Codes werden gezählt und ausgewertet; sie werden nicht umbenannt.
 
 ## httpx

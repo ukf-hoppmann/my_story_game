@@ -152,7 +152,11 @@ def _fake_model(incoming: httpx.Request) -> httpx.Response:
             "added_links": [],
             "removed_links": [],
             "added_facts": [
-                {"statement": f"{MARKER_PROSE} dunkel.", "subject_ref": SECRET_REF}
+                {
+                    "statement": f"{MARKER_PROSE} dunkel.",
+                    "subject_ref": SECRET_REF,
+                    "lifetime": "dauerhaft",
+                }
             ],
             "removed_facts": [],
             "deactivated_entities": [],
@@ -215,6 +219,7 @@ def _lotta_model(incoming: httpx.Request) -> httpx.Response:
                 {
                     "statement": f"{MARKER_PROSE} lacht.",
                     "subject_ref": "lotta",
+                    "lifetime": "dauerhaft",
                     "evidence": f"{MARKER_EVIDENCE} lacht",
                 }
             ],

@@ -2404,3 +2404,27 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
     3. Während ein Abschnitt erzählt wird, lässt sich nichts übernehmen.
   - Summary: Länge, Stil und Ton mitten im Spiel umstellen.
   - Resolution: Vom Owner am 2026-12-22 als erledigt bestätigt.
+
+- `TASK-095` **Szenen-Fakten beim Szenenwechsel ablaufen lassen**
+  - Uid: 208eb2d8-adef-4018-b77c-c64da799c45e.
+  - Type: Task.
+  - Parent: `STORY-022`.
+  - Required for parent: Yes.
+  - Status: Completed.
+  - Created: 2026-12-21.
+  - Priority: Normal.
+  - Dependencies: `TASK-093`.
+  - Goal: Die Extraktion ordnet jedem neuen Fakt eine Lebensdauer zu
+    (momentan, Szene oder dauerhaft). Momentanes wird nicht gespeichert.
+    Beim Szenenwechsel werden alle Szenen-Fakten nach einer festen Regel ohne
+    Modellaufruf als nicht mehr aktiv markiert.
+  - Completion criteria: 1. Fakten tragen eine Lebensdauer.
+    2. Die Extraktion schlägt sie vor; als momentan eingeordnete Fakten
+    verwirft die Freigabe und protokolliert sie.
+    3. Ein Szenenwechsel markiert Szenen-Fakten als nicht mehr aktiv; die
+    Regel ist als eigene Policy umgesetzt und getestet.
+    4. Techdocs sind aktualisiert.
+  - Summary: Was nur für die aktuelle Szene zählt, verschwindet automatisch,
+    sobald die Szene wechselt.
+  - Resolution: Umgesetzt, getestet und vom Owner am 2026-12-25 als erledigt
+    bestätigt.

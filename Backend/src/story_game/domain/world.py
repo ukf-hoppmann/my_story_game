@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass, field, replace
+from enum import StrEnum
 from typing import TYPE_CHECKING
 
 from .errors import (
@@ -141,6 +142,14 @@ class EntityLink:
         object.__setattr__(self, "description", self.description.strip())
 
 
+class FactLifetime(StrEnum):
+    """How long a fact counts."""
+
+    PERMANENT = "permanent"
+    SCENE = "scene"
+    """Until the scene changes; then the fact is history."""
+
+
 @dataclass(frozen=True, slots=True)
 class Fact:
     """A confirmed canonical statement about the story world."""
@@ -151,6 +160,7 @@ class Fact:
     subject_id: StableId | None = None
     inactive_at: StorySequence | None = None
     """Story sequence from which the fact is history only; ``None`` = active."""
+    lifetime: FactLifetime = FactLifetime.PERMANENT
 
     def __post_init__(self) -> None:
         object.__setattr__(

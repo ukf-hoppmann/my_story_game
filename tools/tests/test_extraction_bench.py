@@ -11,12 +11,21 @@ import pytest
 from story_game.application.llm import (
     CandidateEntity,
     CandidateFact,
+    CandidateLifetime,
     CandidateLink,
     CandidateRemoval,
     TurnChangeCandidate,
 )
 from story_game.application.llm.turn_extraction import CandidateSceneReference
-from story_game.domain import EntityKind, EntityLink, RelationKind, StorySequence, WorldEntity
+from story_game.domain import (
+    EntityKind,
+    EntityLink,
+    Fact,
+    FactLifetime,
+    RelationKind,
+    StorySequence,
+    WorldEntity,
+)
 
 from tools.extraction_bench import changes
 from tools.extraction_bench.bench import done_keys, prepare_turn, resolve_base, run_bench
@@ -193,6 +202,52 @@ def test_reference_tuples_come_from_the_difference_of_two_worlds() -> None:
         ("removed_facts", "remove", ("f1",), False),
         ("scene", "set", (s.handle("Schwarzwald"),), False),
     )
+
+
+def test_new_facts_are_told_apart_by_their_lifetime() -> None:
+    proposed = TurnChangeCandidate(
+        added_facts=tuple(
+            CandidateFact("Text.", None, None, lifetime)
+            for lifetime in (
+                CandidateLifetime.PERMANENT,
+                CandidateLifetime.SCENE,
+                CandidateLifetime.MOMENTARY,
+            )
+        )
+    )
+
+    assert [kind for _, kind, _, _ in changes.candidate_tuples(proposed, s.projection(), s.world())] == [
+        "fact",
+        "fact_scene",
+        "fact_momentary",
+    ]
+
+
+def test_reference_tuples_take_the_kind_of_a_new_fact_from_its_lifetime() -> None:
+    before = s.world()
+    after = replace(
+        before,
+        facts=(
+            *before.facts,
+            Fact(s.sid("f-neu"), "Bleibt."),
+            Fact(s.sid("f-szene"), "Verriegelt.", lifetime=FactLifetime.SCENE),
+        ),
+    )
+
+    assert changes.reference_tuples(before, after, s.projection()) == (
+        ("added_facts", "fact", ("",), False),
+        ("added_facts", "fact_scene", ("",), False),
+    )
+
+
+def test_an_expired_scene_fact_is_not_a_removal_of_the_model() -> None:
+    before = s.world()
+    after = replace(
+        before,
+        facts=tuple(replace(fact, inactive_at=StorySequence(2)) for fact in before.facts),
+    )
+
+    assert changes.reference_tuples(before, after, s.projection()) == ()
 
 
 def test_a_deactivated_item_is_its_own_change_in_candidate_and_reference() -> None:

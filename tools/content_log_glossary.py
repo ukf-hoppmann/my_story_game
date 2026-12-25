@@ -42,6 +42,7 @@ RULE_HELP = {
     "not_inactive": "Der Eintrag ist noch aktiv und kann deshalb nicht wieder aktiviert werden.",
     "inactive_referenced": "Der Eintrag bezieht sich auf etwas, das nicht mehr aktiv ist.",
     "deactivate_not_allowed": "Ein Zug darf nur Gegenstände als verbraucht oder zerstört (nicht mehr aktiv) melden.",
+    "momentary_fact": "Momentaner Fakt: gilt nur für den Augenblick und wird nicht gespeichert.",
     "scene_location_inactive": "Ein Schauplatz der Szene ist oder wäre nicht mehr aktiv; ein Schauplatz muss aktiv bleiben.",
 }
 

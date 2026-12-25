@@ -2,8 +2,8 @@
 
 ## State
 
-- Goal/Status: `TASK-093` und `TASK-094` abgeschlossen, `TASK-092` in Arbeit (Messung offen). (2026-12-25)
-- Next step: Nach dem Testspiel aus `STORY-024` mit `TASK-095` weitermachen. (2026-12-25)
+- Goal/Status: `TASK-093`, `TASK-094` und `TASK-095` abgeschlossen, `TASK-092` in Arbeit (Messung offen). (2026-12-25)
+- Next step: Wirkung im Testspiel aus `STORY-024` ansehen; danach `TASK-096` (nach `TASK-049`). (2026-12-25)
 - Open:
   - Verhältnis zu `TASK-049`: Kriterium 2 dort (Vergessen-Operation) überschneidet sich mit dieser Story; entweder dorthin verschieben oder dort belassen (2026-12-21)
   - Wie die Extraktion Vergessen und Verlieren zuverlässig vorschlägt (Prompt und Schema) (2026-12-20)
@@ -20,7 +20,7 @@
   - `TASK-103` gehört zu dieser Story; Beschreibung schützen und Prüfregeln liegen unter `STORY-024` (Owner, 2026-12-25)
 - References: TASK-083, STORY-024, TASK-079, TASK-049, TASK-018, TASK-080, TASK-090, TASK-025, TASK-028
 
-State confirmed after entry 2026-12-25 — Zwei Tasks an STORY-024 abgegeben (0451fd2ecebe)
+State confirmed after entry 2026-12-25 — `TASK-095` vor dem Testspiel (1bdf9d910731)
 
 ## 2026-12-21 — Anlage und Übernahme aus TASK-079 und TASK-049
 
@@ -158,6 +158,20 @@ Vorgeschlagene Reihenfolge: zuerst Gegenstände (Fälle 1 und 2) und die Prompt-
 ### Decided
 
 - Umzug der beiden Tasks (Owner, 2026-12-25).
+
+### Open
+
+- Siehe Kopf.
+
+## 2026-12-25 — `TASK-095` vor dem Testspiel
+
+### Discussed
+
+- Die Reihenfolge gegenüber `STORY-024`; Gründe stehen in den Notizen von `TASK-095`.
+
+### Decided
+
+- `TASK-095` wird vor dem Testspiel umgesetzt (Owner, 2026-12-25).
 
 ### Open
 

@@ -5,6 +5,11 @@ from pathlib import Path
 
 from story_game.application import Success
 from story_game.application.llm import StoryPromptSelectionResolver
+from story_game.application.select_extraction_excerpt import (
+    ExtractionExcerptLimits,
+    SelectExtractionExcerptRequest,
+    build_extraction_excerpt_selection,
+)
 from story_game.application.story_prompt_sections import (
     configuration_text,
     extraction_projection,
@@ -113,14 +118,29 @@ def test_story_state_text_stays_readable_before_the_first_turn() -> None:
     assert text.strip() != ""
 
 
+def excerpt(narration: str = "Bertram nickt.", world=None, **limits):
+    result = build_extraction_excerpt_selection(
+        ExtractionExcerptLimits(**limits)
+    ).apply(
+        SelectExtractionExcerptRequest(world or w.world(), (w.MAREN,), narration)
+    )
+    assert isinstance(result, Success), result
+    return result.data
+
+
+def section(text: str, name: str) -> list[str]:
+    block = next(b for b in text.split("\n\n") if b.startswith(f"[{name}]\n"))
+    return block.split("\n")[1:]
+
+
 def test_the_extraction_projection_hands_out_a_handle_per_object() -> None:
-    selected = context()
+    selected = excerpt()
 
     projection = extraction_projection(selected)
 
-    assert set(projection.entity_handles.values()) == {
-        entity.id for entity in selected.entities
-    }
+    assert tuple(projection.entity_handles.values()) == tuple(
+        entity.id for entity in selected.register
+    )
     assert set(projection.link_handles.values()) == {
         link.id for link in selected.links
     }
@@ -129,32 +149,67 @@ def test_the_extraction_projection_hands_out_a_handle_per_object() -> None:
     }
 
 
-def test_every_handle_appears_in_the_rendered_text() -> None:
-    projection = extraction_projection(context())
+def test_the_register_shows_one_line_per_entry_with_kind_and_aliases() -> None:
+    projection = extraction_projection(excerpt())
 
-    for handle in projection.entity_handles:
-        assert handle in projection.text
+    lines = section(projection.text, "register")
+
+    assert len(lines) == len(w.entities())
+    assert lines[0] == "e1 character Maren"
+    assert "e3 character Bertram | der Wirt" in lines
+
+
+def test_entities_are_listed_in_full_only_when_detailed_and_keep_their_handle() -> None:
+    selected = excerpt()
+
+    projection = extraction_projection(selected)
+
+    detailed = {line.split()[0] for line in section(projection.text, "entities")}
+    assert detailed == projection.detailed_handles
+    assert {projection.entity_handles[h] for h in detailed} == {
+        item.id for item in selected.detailed
+    }
+    assert len(detailed) < len(projection.entity_handles)
+
+
+def test_the_sections_come_in_a_fixed_order() -> None:
+    text = extraction_projection(excerpt()).text
+
+    assert [b.split("\n")[0] for b in text.split("\n\n")] == [
+        "[scene]", "[register]", "[entities]", "[relations]", "[facts]"
+    ]
+
+
+def test_a_cut_register_says_that_entries_are_missing() -> None:
+    full = extraction_projection(excerpt())
+    cut = extraction_projection(excerpt(max_detailed=3, max_register=4))
+
+    note = "(weitere Einträge fehlen)"
+    assert note not in full.text
+    assert section(cut.text, "register")[-1] == note
+    assert len(section(cut.text, "register")) == 5
+    assert cut.truncated
 
 
 def test_handles_are_short_and_never_a_stable_id() -> None:
     """Long identifiers cost tokens and local models mistype them."""
-    selected = context()
+    selected = excerpt()
 
     projection = extraction_projection(selected)
 
     assert all(len(handle) <= 6 for handle in projection.entity_handles)
-    for entity in selected.entities:
+    for entity in selected.register:
         assert str(entity.id) not in projection.text
 
 
 def test_the_projection_is_deterministic() -> None:
-    selected = context()
+    selected = excerpt()
 
     assert extraction_projection(selected) == extraction_projection(selected)
 
 
 def test_handles_of_different_object_kinds_do_not_collide() -> None:
-    projection = extraction_projection(context())
+    projection = extraction_projection(excerpt())
 
     handles = (
         set(projection.entity_handles)
@@ -170,15 +225,7 @@ def test_handles_of_different_object_kinds_do_not_collide() -> None:
 
 def test_the_projection_survives_an_empty_selection() -> None:
     empty = replace(
-        context(),
-        scene_locations=(),
-        entities=(),
-        links=(),
-        facts=(),
-        knowledge=(),
-        rules=(),
-        goals=(),
-        controlled_entities=(),
+        excerpt(), register=(), detailed=(), scene_locations=(), links=(), facts=()
     )
 
     projection = extraction_projection(empty)

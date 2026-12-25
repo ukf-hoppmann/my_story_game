@@ -36,17 +36,22 @@ from story_game.application.merge_extraction_parts import (
     PartCandidate,
 )
 from story_game.application.prompt_origin import trace_prompt_origin
+from story_game.application.select_extraction_excerpt import (
+    SelectExtractionExcerpt,
+    SelectExtractionExcerptRequest,
+    build_extraction_excerpt_selection,
+)
 from story_game.application.story_prompt_sections import (
     TurnExtractionProjection,
     extraction_projection,
 )
-from story_game.application.story_turn_context_models import SelectedStoryTurnContext
+from story_game.application.story_turn_context_errors import ContextSelectionError
 from story_game.application.story_turn_errors import (
     StoryTurnError,
     StoryTurnErrorKind,
     story_model_failure,
 )
-from story_game.domain import GameConfiguration
+from story_game.domain import GameConfiguration, StableId, WorldState
 
 
 _ENTITIES = ExtractionPart.ENTITIES
@@ -61,15 +66,17 @@ PART_GROUPS: dict[int, tuple[tuple[ExtractionPart, ...], ...]] = {
 """Number of parallel calls -> the parts each call answers."""
 
 _SECTIONS = {
-    _ENTITIES: ("entities",),
-    _RELATIONS: ("scene", "entities", "relations"),
-    _FACTS: ("entities", "facts"),
+    _ENTITIES: ("register", "entities"),
+    _RELATIONS: ("scene", "register", "relations"),
+    _FACTS: ("register", "facts"),
 }
 
 
 @dataclass(frozen=True, slots=True)
 class ExtractStoryTurnChangesRequest:
-    context: SelectedStoryTurnContext
+    world: WorldState
+    """The world the narration is compared with, before this turn's changes."""
+    controlled_entity_ids: tuple[StableId, ...]
     configuration: GameConfiguration
     narration: str
     with_evidence: bool = True
@@ -111,6 +118,7 @@ class ExtractStoryTurnChanges:
         diagnostics: DiagnosticsLog = NullDiagnosticsLog(),
         *,
         parts: int = 1,
+        select_excerpt: SelectExtractionExcerpt = build_extraction_excerpt_selection(),
     ) -> None:
         if parts not in PART_GROUPS:
             raise ValueError("parts muss 1, 2 oder 3 sein")
@@ -119,11 +127,19 @@ class ExtractStoryTurnChanges:
         self._generation_configuration_resolver = generation_configuration_resolver
         self._extractor = extractor
         self._diagnostics = diagnostics
+        self._select_excerpt = select_excerpt
 
     def apply(
         self, request: ExtractStoryTurnChangesRequest
-    ) -> OperationResult[ExtractedTurnChanges, StoryTurnError]:
-        projection = extraction_projection(request.context)
+    ) -> OperationResult[ExtractedTurnChanges, StoryTurnError | ContextSelectionError]:
+        excerpt = self._select_excerpt.apply(
+            SelectExtractionExcerptRequest(
+                request.world, request.controlled_entity_ids, request.narration
+            )
+        )
+        if isinstance(excerpt, Failure):
+            return excerpt
+        projection = extraction_projection(excerpt.data)
         trace_projection(self._diagnostics, projection)
         trace_narration_mentions(self._diagnostics, projection, request.narration)
         self._diagnostics.trace(

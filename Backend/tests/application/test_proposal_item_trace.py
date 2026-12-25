@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import pytest
+
 from story_game.application.diagnostics import Ident, RefShape
 from story_game.application.llm import (
     CandidateEntity,
@@ -18,9 +20,14 @@ from tests.application import turn_context_world as w
 from tests.application.diagnostics_double import FakeDiagnosticsLog
 
 
-def run(candidate: TurnChangeCandidate) -> FakeDiagnosticsLog:
+def cut_projection():
+    """A register too small for the world, so that some entries are outside."""
+    return support.projection(max_detailed=5, max_register=6)
+
+
+def run(candidate: TurnChangeCandidate, shown=None) -> FakeDiagnosticsLog:
     diagnostics = FakeDiagnosticsLog()
-    support.approve(candidate, diagnostics)
+    support.approve(candidate, diagnostics, shown=shown)
     return diagnostics
 
 
@@ -33,7 +40,7 @@ def items(diagnostics: FakeDiagnosticsLog) -> dict[tuple[str, int], dict[str, ob
 
 
 def outside_context_entity():
-    inside = set(support.projection().entity_handles.values())
+    inside = set(cut_projection().entity_handles.values())
     return next(e for e in w.entities() if e.id not in inside)
 
 
@@ -142,7 +149,8 @@ def test_an_unknown_ref_matching_a_known_name_names_its_handle() -> None:
 def test_a_name_match_outside_the_context_is_flagged_without_a_handle() -> None:
     outside = outside_context_entity()
     diagnostics = run(
-        TurnChangeCandidate(added_facts=(CandidateFact("x", subject_ref=outside.label.upper()),))
+        TurnChangeCandidate(added_facts=(CandidateFact("x", subject_ref=outside.label.upper()),)),
+        cut_projection(),
     )
 
     fact = items(diagnostics)[("added_facts", 0)]
@@ -172,7 +180,8 @@ def test_a_new_entity_with_an_existing_name_names_the_existing_handle() -> None:
                 CandidateEntity("ne2", EntityKind.LOCATION, outside.label),
                 CandidateEntity("ne3", EntityKind.ITEM, "Völlig neu"),
             )
-        )
+        ),
+        cut_projection(),
     )
 
     seen = items(diagnostics)
@@ -181,3 +190,28 @@ def test_a_new_entity_with_an_existing_name_names_the_existing_handle() -> None:
     assert seen[("new_entities", 1)]["same_name_as"] is None
     assert seen[("new_entities", 1)]["same_name_outside_context"] is True
     assert seen[("new_entities", 2)]["same_name_count"] == 0
+
+
+@pytest.mark.parametrize(
+    ("kind", "same_as", "state", "handle"),
+    [
+        (EntityKind.CHARACTER, None, "none", None),
+        (EntityKind.CHARACTER, support.handle_of(w.MAREN), "valid", support.handle_of(w.MAREN)),
+        (EntityKind.CREATURE, support.handle_of(w.MAREN), "valid", support.handle_of(w.MAREN)),
+        (EntityKind.CHARACTER, "e999", "unknown", None),
+        (EntityKind.CHARACTER, "l1", "unknown", None),
+        (EntityKind.CHARACTER, "Geheimname", "unknown", None),
+        (EntityKind.CHARACTER, support.handle_of(w.TAVERN), "wrong_kind", None),
+    ],
+)
+def test_a_new_entity_traces_what_its_same_as_is_worth(kind, same_as, state, handle) -> None:
+    diagnostics = run(
+        TurnChangeCandidate(
+            new_entities=(CandidateEntity("ne1", kind, "Völlig neu", same_as=same_as),)
+        )
+    )
+
+    fields = items(diagnostics)[("new_entities", 0)]
+    assert fields["same_as_state"] == Ident(state)
+    assert fields["same_as"] == (None if handle is None else Ident(handle))
+    assert "Geheimname" not in repr(fields) and "Völlig neu" not in repr(fields)

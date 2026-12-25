@@ -20,11 +20,11 @@ from story_game.application.llm import (
     GenerationTask,
     ModelSelection,
 )
-from story_game.application.story_prompt_sections import extraction_projection
-from story_game.application.story_turn_context import (
-    SelectStoryTurnContextRequest,
-    build_story_turn_context_selection,
+from story_game.application.select_extraction_excerpt import (
+    SelectExtractionExcerptRequest,
+    build_extraction_excerpt_selection,
 )
+from story_game.application.story_prompt_sections import extraction_projection
 from story_game.domain import (
     ActorProfile,
     ActorRole,
@@ -114,8 +114,8 @@ def state(revision: int, world_state: WorldState | None = None) -> GameState:
 
 
 def projection():
-    selected = build_story_turn_context_selection().apply(
-        SelectStoryTurnContextRequest(state(1), (MAREN,), PLAYER_INPUT)
+    selected = build_extraction_excerpt_selection().apply(
+        SelectExtractionExcerptRequest(world(), (MAREN,), NARRATION)
     )
     assert isinstance(selected, Success)
     return extraction_projection(selected.data)
@@ -200,7 +200,7 @@ def answer(**areas: Any) -> str:
 def brot_answer() -> str:
     return answer(
         new_entities=[{
-            "local_ref": "ne1", "kind": "item", "label": "Brotlaib", "description": "",
+            "local_ref": "ne1", "kind": "item", "label": "Brotlaib", "same_as": None, "description": "",
             "conditions": [], "aliases": [], "evidence": QUOTE,
         }],
         added_links=[{

@@ -94,7 +94,7 @@ unterscheiden sich Ausschnitt und Vorgehensweise.
 
 | ID | Weltausschnitt | Prompt |
 |---|---|---|
-| V0 | wie heute (Projektion des Spiels) | Aufgabe `worldstate_extraction` des Prompt-Pakets |
+| V0 | wie heute (Extraktions-Ausschnitt des Spiels: `[register]` und Einzelheiten) | Aufgabe `worldstate_extraction` des Prompt-Pakets |
 | V1 | wie V0 | [`prompts/v1.md`](../../tools/extraction_bench/prompts/v1.md): erst Ereignisse aus der Erzählung, dann nur dafür die Handles, dann die Antwort |
 | V2 | zugeschnitten (unten) | V1 plus [`prompts/v2_zusatz.md`](../../tools/extraction_bench/prompts/v2_zusatz.md) |
 | V3 | zweistufig: Register, dann Nachschlagen (unten) | Schritt 1 [`prompts/v3_schritt1.md`](../../tools/extraction_bench/prompts/v3_schritt1.md); Schritt 2 V1 plus [`prompts/v3_schritt2.md`](../../tools/extraction_bench/prompts/v3_schritt2.md) |
@@ -107,9 +107,15 @@ wörtlich) sind aus dem Spiel-Prompt übernommen; ein Test prüft die Kernsätze
 Geändert ist die Vorgehensweise: der neue Absatz „Vorgehen“ und der Satz, die
 Zeilen des Ausschnitts nicht einzeln zu prüfen oder zu begründen.
 
+V1 bis V3 haben das Feld `same_as` im Antwortschema, ihre Prompts erklären es
+aber nicht (nur die Feldbeschreibung im Schema); das kann den Vergleich mit V0
+beeinflussen.
+
 ### Zuschnitt von V2 (ohne Modell)
 
-`excerpt.py` (`trim_excerpt`) wählt aus dem Ausschnitt des Spiels:
+`excerpt.py` (`trim_excerpt`) wählt aus dem Extraktions-Ausschnitt des Spiels.
+Wozu dieser keine Einzelheiten hat, steht auch hier nur in der Namensliste; der
+Abschnitt `[register]` entfällt, die Namensliste ersetzt ihn:
 
 - **voll:** Spielerfigur(en), aktueller Ort (Szene), alle Entitäten, die
   `ResolveMentionedEntities` (nur die Erzählung, ganze Wörter, Labels und Aliase)
@@ -205,7 +211,10 @@ betrifft.
    direkte Beziehungen samt Gegenstück und die Tatsachen zu diesen Einträgen;
    übrige Entitäten stehen als Namensliste (`[other_names]`). Die Handles bleiben
    die der vollen Projektion. Handles, die nicht zu einer Entität des Registers
-   gehören (erfunden, `l…`/`f…`), werden ignoriert und gezählt.
+   gehören (erfunden, `l…`/`f…`), werden ignoriert und gezählt. Einschränkung:
+   Zu einem genannten Eintrag, für den der Ausschnitt des Spiels keine
+   Einzelheiten gewählt hat, kann das Nachschlagen nichts ergänzen; er bleibt in
+   der Namensliste.
 3. **Schritt 2 (Modell, `step: extraction`):** Prompt V1 plus `v3_schritt2.md`;
    Eingabe ist der Ausschnitt, dahinter der Abschnitt `[events]` (je Ereignis
    Bezeichnung, Handles, neu ja/nein; ohne Zitat). Antwort im Schema
@@ -221,7 +230,8 @@ Beispiel (synthetisch): Register `e1 character Maren`, `e2 character Bertram | d
 `e6 character Ilse`. Erzählung: „Maren nimmt das Brot vom Tisch und grüßt den
 Wirt.“ Schritt 1: `[{"title": "Maren nimmt Brot", "handles": ["e1"], "new": true}, {"title": "Maren grüßt den Wirt", "handles": ["e1", "e2"], "new": false}]`.
 Ausschnitt für Schritt 2: voll `e1`, `e2`, `e3`, `e5` mit ihren Beziehungen und
-der Tatsache zum Wirtshaus; `[other_names]` mit `e4 Schwarzwald` und `e6 Ilse`;
+der Tatsache zum Wirtshaus; `[other_names]` mit `e4 Schwarzwald` und `e6 Ilse`
+(auch wenn Schritt 1 `e6` genannt hätte, siehe Einschränkung oben);
 darunter `[events]` mit zwei Zeilen.
 
 ### Prompt V3 Schritt 1 (`prompts/v3_schritt1.md`)
@@ -296,10 +306,11 @@ Fehlt sie (ältere Züge), nimmt das Tool die jüngste Revision des Laufs vor de
 Zeitpunkt des Eintrags; der Report markiert das mit `*`. Zur Kontrolle vergleicht
 das Tool den nachgebauten Weltausschnitt mit dem im Log (`world_matches_log`).
 
-Kontext und Projektion baut das Tool mit den Klassen des Spiels
-(`SelectStoryTurnContext`, `extraction_projection`, Prompt-Auflösung,
+Ausschnitt und Projektion baut das Tool mit den Klassen des Spiels
+(`SelectExtractionExcerpt`, `extraction_projection`, Prompt-Auflösung,
 `build_request`/`parse_response` des Wire-Schemas) aus der Welt der Revision,
-der gespeicherten Spielereingabe und den gesteuerten Figuren des Mitglieds.
+der Erzählung und den gesteuerten Figuren des Mitglieds. Züge aus älteren Logs
+haben einen anderen Weltausschnitt; die Meldung dazu ist dann richtig.
 
 ## Dateien
 
@@ -317,18 +328,18 @@ Felder von `bench.jsonl`:
 | `reasoning_override` | Denk-Einstellung aus `--reasoning…` (`null` = wie im Spiel; V3 mit verschiedenen Schritten `events/zuordnung`, z. B. `none/low`, `an` = ohne Angabe, also wie im Spiel) |
 | `generation` | `provider`, `model`, `temperature`, `max_tokens` (wirksam) |
 | `turn` | `narration_chars`, `base_revision`, `base_revision_estimated`, `world_matches_log`, `game_reference` (Zug im Spiel festgeschrieben) |
-| `excerpt` | `entities`, `links`, `facts` (voll im Ausschnitt), `name_list` (nur als Name; V2, V3), `truncated`, `name_hits` (Namenstreffer in der Erzählung) |
+| `excerpt` | `entities`, `links`, `facts` (voll im Ausschnitt), `name_list` (nur als Name: Register bzw. Namensliste), `truncated`, `name_hits` (Namenstreffer in der Erzählung) |
 | `two_step` | nur V3: `events`, `new_events`, `handles` (genannt), `unknown_handles`, `register_entries` |
 | `calls` | je Modellaufruf (V3: `events`, `extraction`): `step`, `duration_s`, `prompt_tokens`, `completion_tokens`, `reasoning_tokens`, `finish_reason`, `error_kind`, `http_status`, `reasoning` (Messung wie `llm.reasoning_shape`), `reasoning_effort` (gesendeter Wert oder `null`) |
 | `duration_s` | Summe der Aufrufe (Denk-Token: Summe über `calls`) |
 | `result` | `valid`, `error`, `changes_by_area`, `evidence` (`items`, `with_evidence`, `found`), `approved`, `rejection` (Code der Freigabe-Prüfung) |
-| `agreement` | `with_v0` (gegen V0 **ohne** Denk-Einstellung, also mit Denken wie im Spiel; gleiches Limit bevorzugt, sonst ein V0 mit anderem Limit; auch V0 mit Denk-Einstellung wird so verglichen), `with_game` (je `same`, `only_variant`, `only_reference`), `reference_outside_excerpt` (Referenz-Änderungen mit Handles, die die Variante nicht voll sah; bei V2/V3 zählen Namenslisten-Einträge dazu) |
+| `agreement` | `with_v0` (gegen V0 **ohne** Denk-Einstellung, also mit Denken wie im Spiel; gleiches Limit bevorzugt, sonst ein V0 mit anderem Limit; auch V0 mit Denk-Einstellung wird so verglichen), `with_game` (je `same`, `only_variant`, `only_reference`), `reference_outside_excerpt` (Referenz-Änderungen mit Handles, die die Variante nicht voll sah; Einträge, die nur im Register oder in der Namensliste stehen, zählen dazu) |
 | `changes` | die Änderungen als Tupel `[Bereich, Art, [Handles], neu]` |
 
 Beispielzeile (synthetisch, gekürzt):
 
 ```json
-{"event": "bench.run", "bench_id": "c3f4de23051d41e580f2784a3e06154e", "run_id": "1111…", "input_id": "2222…", "variant": "V0", "repeat": 1, "limit_override": null, "generation": {"provider": "lmstudio", "model": "fake-model", "temperature": 0.3, "max_tokens": 8192}, "turn": {"narration_chars": 63, "base_revision": 1, "base_revision_estimated": false, "world_matches_log": true, "game_reference": true}, "excerpt": {"entities": 5, "links": 3, "facts": 1, "truncated": false, "name_hits": 2, "name_list": 0}, "calls": [{"step": "extraction", "duration_s": 0.0, "prompt_tokens": 1800, "completion_tokens": 900, "reasoning_tokens": 700, "finish_reason": "stop", "error_kind": null, "http_status": 200}], "duration_s": 0.0, "result": {"valid": true, "error": null, "changes_by_area": {"new_entities": 1, "added_links": 1}, "evidence": {"items": 2, "with_evidence": 2, "found": 2}, "approved": true, "rejection": null}, "agreement": {"with_v0": null, "with_game": {"same": 2, "only_variant": 0, "only_reference": 0}, "reference_outside_excerpt": 0}, "changes": [["new_entities", "item", [], true], ["added_links", "possesses", ["e1", "+item"], true]]}
+{"event": "bench.run", "bench_id": "c3f4de23051d41e580f2784a3e06154e", "run_id": "1111…", "input_id": "2222…", "variant": "V0", "repeat": 1, "limit_override": null, "generation": {"provider": "lmstudio", "model": "fake-model", "temperature": 0.3, "max_tokens": 8192}, "turn": {"narration_chars": 63, "base_revision": 1, "base_revision_estimated": false, "world_matches_log": true, "game_reference": true}, "excerpt": {"entities": 4, "links": 3, "facts": 1, "truncated": false, "name_hits": 2, "name_list": 1}, "calls": [{"step": "extraction", "duration_s": 0.0, "prompt_tokens": 1800, "completion_tokens": 900, "reasoning_tokens": 700, "finish_reason": "stop", "error_kind": null, "http_status": 200}], "duration_s": 0.0, "result": {"valid": true, "error": null, "changes_by_area": {"new_entities": 1, "added_links": 1}, "evidence": {"items": 2, "with_evidence": 2, "found": 2}, "approved": true, "rejection": null}, "agreement": {"with_v0": null, "with_game": {"same": 2, "only_variant": 0, "only_reference": 0}, "reference_outside_excerpt": 0}, "changes": [["new_entities", "item", [], true], ["added_links", "possesses", ["e1", "+item"], true]]}
 ```
 
 ## Übereinstimmung ohne Text

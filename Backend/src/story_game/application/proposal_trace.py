@@ -5,7 +5,9 @@ proposal. A model-written reference appears only as its form, whether it
 resolved, and the type and actor flag of what it resolved to. For a reference
 that does not resolve, the proposal is compared with the names and aliases of
 the whole world: a hit is reported as the handle of the entity (when it is part
-of the turn's context) or as ``matched_outside_context``. Names, aliases,
+of the turn's context) or as ``matched_outside_context``. For the ``same_as``
+of a new entity only its state is written, plus the handle when it is valid.
+Names, aliases,
 quotes and statements stay out; only counts, lengths, enums and handles remain.
 """
 
@@ -16,6 +18,7 @@ from dataclasses import dataclass
 from story_game.application.diagnostics import DiagnosticsLog, Ident, ref_shape
 from story_game.application.extraction_trace import PROPOSAL_AREAS, normalize_name
 from story_game.application.llm import TurnChangeCandidate
+from story_game.application.redirect_duplicate_entities import same_kind
 from story_game.application.story_prompt_sections import TurnExtractionProjection
 from story_game.domain import EntityKind, WorldEntity
 
@@ -39,6 +42,7 @@ class _RefDescriber:
         }
         for item in candidate.new_entities:
             self._known.setdefault(item.local_ref, _Known(item.kind, False, True))
+        self._shapes = projection.entity_shapes
         self._handle_by_id = {
             entity_id: handle for handle, entity_id in projection.entity_handles.items()
         }
@@ -81,6 +85,20 @@ class _RefDescriber:
             f"{prefix}_matched_outside_context": len(in_context) < len(found),
         }
 
+    def same_as(self, kind: EntityKind, value: str | None) -> dict[str, object]:
+        """What the model's ``same_as`` is worth; its text never gets out."""
+        shape = self._shapes.get(value)
+        if value is None:
+            state = "none"
+        elif shape is None:
+            state = "unknown"
+        else:
+            state = "valid" if same_kind(kind, shape.kind) else "wrong_kind"
+        return {
+            "same_as_state": Ident(state),
+            "same_as": Ident(value) if state == "valid" else None,
+        }
+
     def same_name(self, label: str) -> dict[str, object]:
         found = self.matches(label)
         in_context = [h for h in (self.handle(e) for e in found) if h is not None]
@@ -121,6 +139,7 @@ def _item_fields(area, item, refs: _RefDescriber, projection) -> dict[str, objec
             "alias_count": len(item.aliases),
             "local_ref_shape": ref_shape(item.local_ref),
             **refs.same_name(item.label),
+            **refs.same_as(item.kind, item.same_as),
         }
     if area == "entity_updates":
         changed = tuple(

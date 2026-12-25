@@ -1,7 +1,7 @@
 """Varianten der Extraktion als Registry.
 
 Eine Variante ist: Ausschnitt-Bau + Prompt + Aufruffolge. Sie bekommt den
-vorbereiteten Zug (Welt der Basisrevision, ausgewählter Kontext des Spiels) und
+vorbereiteten Zug (Welt der Basisrevision, Extraktions-Ausschnitt des Spiels) und
 liefert einen ``VariantOutcome``. Neue Varianten (V1–V3) kommen als weitere
 Klasse mit Eintrag in ``REGISTRY`` dazu (V3 ist zweistufig); Messung, Freigabe-Prüfung, Vergleich,
 Benchmarks und Report bleiben unverändert.
@@ -40,11 +40,11 @@ from story_game.application.llm import (
     TurnChangeCandidate,
     TurnExtractionRequest,
 )
+from story_game.application.select_extraction_excerpt import ExtractionExcerpt
 from story_game.application.story_prompt_sections import (
     TurnExtractionProjection,
     extraction_projection,
 )
-from story_game.application.story_turn_context_models import SelectedStoryTurnContext
 from story_game.domain import GameState, StableId
 from story_game.infrastructure.llm.openai_compatible import to_llm_error
 
@@ -60,7 +60,8 @@ class TurnInput:
 
     turn: StoredTurn
     state: GameState
-    context: SelectedStoryTurnContext
+    selected: ExtractionExcerpt
+    """Der Ausschnitt, den das Spiel für diesen Zug bildet."""
     player_input: str
     controlled: tuple[StableId, ...]
 
@@ -148,8 +149,10 @@ def excerpt_of(capture: CaptureDiagnostics) -> Excerpt:
     projection = next(iter(capture.lines("turn_projection")), {})
     mentions = next(iter(capture.lines("narration_mentions")), {})
     handles = mentions.get("handles")
+    detailed = int(projection.get("detailed_count", 0))  # type: ignore[call-overload]
     return Excerpt(
-        entities=int(projection.get("entity_count", 0)),  # type: ignore[call-overload]
+        entities=detailed,
+        name_list=int(projection.get("entity_count", 0)) - detailed,  # type: ignore[call-overload]
         links=int(projection.get("link_count", 0)),  # type: ignore[call-overload]
         facts=int(projection.get("fact_count", 0)),  # type: ignore[call-overload]
         truncated=bool(projection.get("truncated", False)),
@@ -185,7 +188,7 @@ class V0:
         started = time.perf_counter()
         result = operation.apply(
             ExtractStoryTurnChangesRequest(
-                turn.context, turn.state.configuration, turn.turn.narration
+                turn.state.world, turn.controlled, turn.state.configuration, turn.turn.narration
             )
         )
         wall_s = time.perf_counter() - started if self.parts > 1 else None
@@ -194,9 +197,7 @@ class V0:
         if isinstance(result, Failure):
             return VariantOutcome(calls, excerpt, error=result.error.kind.value, wall_s=wall_s)
         projection = result.data.projection
-        visible = frozenset(
-            (*projection.entity_handles, *projection.link_handles, *projection.fact_handles)
-        )
+        visible = _full_handles(projection)
         return VariantOutcome(
             calls,
             excerpt,
@@ -244,7 +245,7 @@ class _Reversed:
         raise NotImplementedError
 
     def run(self, turn: TurnInput, services: Services) -> VariantOutcome:
-        projection = extraction_projection(turn.context)
+        projection = extraction_projection(turn.selected)
         text, excerpt, visible = self.excerpt(turn, projection)
         return self.extract(turn, services, projection, text, excerpt, visible)
 
@@ -303,7 +304,7 @@ class _Reversed:
 
 def _full_handles(projection: TurnExtractionProjection) -> frozenset[str]:
     return frozenset(
-        (*projection.entity_handles, *projection.link_handles, *projection.fact_handles)
+        (*projection.detailed_handles, *projection.link_handles, *projection.fact_handles)
     )
 
 
@@ -338,7 +339,8 @@ class V2(_Reversed):
         self, turn: TurnInput, projection: TurnExtractionProjection
     ) -> tuple[str, Excerpt, frozenset[str]]:
         trimmed = trim_excerpt(
-            turn.context, projection, turn.state.world, turn.turn.narration.strip()
+            turn.selected, projection, turn.state.world, turn.turn.narration.strip(),
+            turn.controlled,
         )
         excerpt = Excerpt(
             entities=len(trimmed.entities), links=len(trimmed.links), facts=len(trimmed.facts),
@@ -402,7 +404,7 @@ class V3(_Reversed):
             return None, LLMErrorKind.INVALID_RESPONSE.value, calls
 
     def run(self, turn: TurnInput, services: Services) -> VariantOutcome:
-        projection = extraction_projection(turn.context)
+        projection = extraction_projection(turn.selected)
         register_entries = len(projection.entity_handles)
         nothing = Excerpt()
         events, error, calls = self.step_one(turn, services, projection)
@@ -417,7 +419,8 @@ class V3(_Reversed):
             sum(1 for event in events if event.new), register_entries,
         )
         trimmed = trim_excerpt(
-            turn.context, projection, turn.state.world, turn.turn.narration.strip(),
+            turn.selected, projection, turn.state.world, turn.turn.narration.strip(),
+            turn.controlled,
             extra_seeds=[projection.entity_handles[handle] for handle in known],
         )
         excerpt = Excerpt(

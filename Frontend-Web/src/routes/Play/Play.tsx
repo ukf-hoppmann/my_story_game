@@ -32,6 +32,7 @@ import { PromptEntry, type OpenPrompt } from "./PromptEntry";
 import { SceneArt, SceneImageStatus, TurnImageButton } from "./SceneArt";
 import { CharactersPanel, FactsPanel, GoalsPanel } from "./SidebarPanels";
 import { StorySettings } from "./StorySettings";
+import { useAutoSceneImage } from "./useAutoSceneImage";
 import { WorldView } from "./World/WorldView";
 import { activeFacts } from "./World/worldModel";
 import "./Play.css";
@@ -126,6 +127,7 @@ export function Play() {
   const [submitTurn, submitState] = useSubmitTurnMutation();
   const [startPlaythrough, startState] = useStartPlaythroughMutation();
   const [replayInput, replayState] = useReplayInputMutation();
+  const { createIfDue: createSceneImageIfDue, error: autoImageError } = useAutoSceneImage(runId);
   // The input "Ab hier neu erzählen" refills the prompt field for; `laterTurns` is 0 for a failed input.
   const [replayTarget, setReplayTarget] = useState<{ inputId: string; text: string; laterTurns: number } | null>(null);
 
@@ -155,8 +157,11 @@ export function Play() {
       // Load the finished turn, and with it the run's new suggestions, once.
       finishedInputId.current = polled.input_id;
       refetch();
+      if (polled.result) {
+        void createSceneImageIfDue(polled.result.state.story.current_turn_sequence);
+      }
     }
-  }, [polled, refetch]);
+  }, [polled, refetch, createSceneImageIfDue]);
 
   // What the story shows after its last turn: the prompt being narrated, or
   // the failed one. A done input counts as running until the reloaded run
@@ -557,6 +562,12 @@ export function Play() {
                 )}
               </div>
             )}
+
+            <ErrorBanner
+              error={autoImageError}
+              fallbackKey="play.sceneImage.createError"
+              className="scene-art-error"
+            />
 
             {submitState.error && (
               <p className="play-error-banner">

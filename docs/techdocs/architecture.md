@@ -126,6 +126,9 @@ Modal rendert das Bild, der Client fragt den Status ab. Das Bildmodul ist ein Co
 (Modell, LoRAs, Verfeinerung, Negativ-Prompts) und speichert ihn am Bild; `GenerateSceneImage`
 ruft dann `ComposeImagePrompt` (je nach Prompt-Stil des Modells Stichworte oder Sätze, mit
 Admin-Direktiven und Genre-Stil) und `RenderImage`. Einzelne Teile lassen sich austauschen.
+Automatische Szenenbilder sind davon getrennt: Das Backend speichert nur die Regel (an/aus, alle
+x Züge), der Play-Screen prüft sie nach jedem fertigen Zug und stellt dieselbe Anfrage wie der Knopf.
+Weder der Zug-Ablauf noch die Bilderzeugung kennen die Automatik.
 
 ## Zustand und Speicherung
 
@@ -157,6 +160,8 @@ PostgreSQL ist der einzige persistente Speicher
 - Szenenbilder (`scene_images`, außerhalb des Spielzustands).
 - Globaler Schalter für Welt-Tracking (`world_tracking_setting`, höchstens
   eine Zeile; ohne Zeile ist Tracking an).
+- Regel für automatische Szenenbilder (`scene_image_automation_setting`,
+  höchstens eine Zeile; ohne Zeile ist die Automatik aus).
 - System-Prompts (`system_prompts`) und Modellwahl je Task
   (`llm_task_settings`): append-only, je Eintrag genau eine aktive Version;
   beim ersten Start aus TOML übernommen, danach gilt die Datenbank.
@@ -180,6 +185,7 @@ Provider-URLs, Secrets und der Modellkatalog bleiben in Dateien
 | Ein Zug wird atomar gespeichert; ein gescheiterter Zug hinterlässt nichts | Spielstand bleibt konsistent, kein Wiederaufnehmen halber Abläufe | [Scope persistence](../development/architecture/persistence.md) |
 | Zusammenfassung als Kette unveränderlicher Segmente | Kosten pro Zug unabhängig vom Intervall | TASK-032 |
 | Szenenbilder abschaltbar und nicht Teil des Spielzustands | Zielbetrieb erreicht Modal ggf. nicht | [Scope llm-integration §7](../development/architecture/llm-integration.md#7-extensibility-without-a-universal-model-service), STORY-012 |
+| Automatische Szenenbilder löst das Frontend aus, gezählt ab dem letzten Bild | Lose Kopplung: Zug-Ablauf und Bilderzeugung bleiben unberührt; verpasste Bilder werden nachgeholt | [TASK-039](../todo/items/TASK-039/TASK-039_notes.md) |
 | Prompts und Modellwahl in der Datenbank, Bearbeitung nur mit Rolle `admin` | Änderung zur Laufzeit ohne Neustart, mit Verlauf | [Scope llm-integration §2–3](../development/architecture/llm-integration.md#2-application-owned-prompt-meaning), STORY-013 |
 | Neue Optionen nur für Genre, Ton und Prosastil | Struktur der Prompts bleibt serverbestimmt | [http-api.md](../development/interfaces/http-api.md), [Scope prompt-profile](../development/architecture/prompt-profile.md) |
 

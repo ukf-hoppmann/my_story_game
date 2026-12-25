@@ -402,3 +402,19 @@ def test_a_render_error_is_kept_on_the_image(tmp_path, outside, run_id) -> None:
 
     assert loaded["status"] == "failed"
     assert loaded["error_message"]
+
+
+def test_the_automation_rule_an_admin_saves_is_what_players_read(tmp_path, outside, run_id) -> None:
+    """The rule only tells the frontend when to ask; storing it renders nothing."""
+    with admin_client(write_configuration(tmp_path, outside, enabled=True)) as client:
+        before = client.get("/api/v1/settings/scene-image-automation").json()
+        saved = client.put(
+            "/api/v1/admin/settings/scene-image-automation",
+            json={"enabled": True, "every_turns": 3},
+        )
+        after = client.get("/api/v1/settings/scene-image-automation").json()
+
+    assert before == {"enabled": False, "every_turns": 5}
+    assert saved.status_code == 200, saved.text
+    assert after == {"enabled": True, "every_turns": 3}
+    assert FakeOutside.requests == []

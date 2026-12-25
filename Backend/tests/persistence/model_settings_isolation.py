@@ -41,6 +41,7 @@ _IMAGE_TABLES_CHILD_FIRST = (
     "image_lora_models",
     "image_loras",
     "image_models",
+    "scene_image_automation_setting",
     "system_prompts",
 )
 
@@ -49,7 +50,7 @@ _IMAGE_TABLES_CHILD_FIRST = (
 def parked_image_control(connections: PostgresConnectionFactory) -> Iterator[None]:
     """Run with empty catalog, setting and prompt tables, then put the real rows back.
 
-    Tests that import a catalog or save an admin setting or directive through the
+    Tests that import a catalog or save an admin setting, automation rule or directive through the
     app must neither see nor leave behind the developer's own image control data.
     The rows wait in temporary tables of one held-open connection, so every column
     type comes back unchanged.

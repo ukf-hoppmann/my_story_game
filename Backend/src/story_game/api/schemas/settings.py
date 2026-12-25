@@ -23,3 +23,24 @@ class WorldTrackingStatusModel(APIModel):
     """What every player may know: only whether world tracking is on."""
 
     enabled: bool
+
+
+class SceneImageAutomationModel(APIModel):
+    """Automatic scene images; ``updated_*`` is empty until first changed."""
+
+    enabled: bool
+    every_turns: int
+    updated_at: datetime | None = None
+    updated_by: str | None = None
+
+
+class UpdateSceneImageAutomationRequestModel(APIModel):
+    enabled: bool
+    every_turns: int
+
+
+class SceneImageAutomationRuleModel(APIModel):
+    """What the play screen needs to decide whether an image is due."""
+
+    enabled: bool
+    every_turns: int

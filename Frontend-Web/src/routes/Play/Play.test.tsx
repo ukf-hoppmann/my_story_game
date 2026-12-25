@@ -7,7 +7,13 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { apiSlice } from "../../api/apiSlice";
 import { ApiError } from "../../api/client";
 import * as client from "../../api/client";
-import type { GameDocument, SceneImageCapabilities, WorldState, GameConfiguration } from "../../api/types";
+import type {
+  GameConfiguration,
+  GameDocument,
+  SceneImage,
+  SceneImageCapabilities,
+  WorldState,
+} from "../../api/types";
 import { Play } from "./Play";
 
 function buildStore() {
@@ -524,6 +530,145 @@ describe("Play", () => {
       const bubble = (await screen.findByText("Ich spreche mit Bran.")).closest(".chat-bubble");
       expect(bubble).toHaveClass("chat-bubble--player");
       expect(screen.getByText("wird erzählt…")).toBeInTheDocument();
+    });
+  });
+
+  describe("automatic scene image", () => {
+    function sceneImage(turn: number, status: SceneImage["status"] = "ready"): SceneImage {
+      return {
+        image_id: `image-${turn}`,
+        run_id: RUN_ID,
+        turn_sequence: turn,
+        status,
+        model: null,
+        prompt_style: "sentences",
+        loras: [],
+        refine: false,
+        refine_model: null,
+        refine_strength: 0.35,
+        width: 1,
+        height: 1,
+        seed: 1,
+        prompt: null,
+        compact_prompt: null,
+        error_message: null,
+        created_at: TIMESTAMP,
+        completed_at: null,
+      };
+    }
+
+    /** The answer for the finished turn 2. */
+    function doneTurnTwo() {
+      const done = doneInput();
+      done.result.state = buildDocumentWithTurn().game_state;
+      return done;
+    }
+
+    beforeEach(() => {
+      vi.mocked(client.fetchSceneImageCapabilities).mockResolvedValue({ enabled: true, turn_window: 3 });
+      vi.spyOn(client, "fetchSceneImageAutomation").mockResolvedValue({ enabled: true, every_turns: 2 });
+      vi.spyOn(client, "listSceneImages").mockResolvedValue({ images: [] });
+      vi.spyOn(client, "createSceneImage").mockResolvedValue(sceneImage(2, "pending"));
+      vi.spyOn(client, "submitTurn").mockResolvedValue({ input_id: INPUT_ID, status: "pending" });
+      vi.spyOn(client, "fetchPlayerInput").mockResolvedValue(doneTurnTwo());
+      vi.spyOn(client, "loadRun")
+        .mockResolvedValueOnce(buildDocument())
+        .mockResolvedValue(buildDocumentWithTurn());
+    });
+
+    it("creates an image for the finished turn once it is due", async () => {
+      renderPlay();
+      await submitSpeech();
+
+      await waitFor(() => expect(client.createSceneImage).toHaveBeenCalledWith(RUN_ID, 2));
+      expect(client.createSceneImage).toHaveBeenCalledTimes(1);
+    });
+
+    it("creates none while the latest image is too recent", async () => {
+      vi.mocked(client.listSceneImages).mockResolvedValue({ images: [sceneImage(1)] });
+      renderPlay();
+      await submitSpeech();
+
+      await screen.findByText("Bran nickt langsam.");
+      await waitFor(() => expect(client.fetchSceneImageAutomation).toHaveBeenCalled());
+      await waitFor(() => expect(vi.mocked(client.listSceneImages).mock.calls.length).toBeGreaterThan(1));
+      expect(client.createSceneImage).not.toHaveBeenCalled();
+    });
+
+    it("creates none while the automation is switched off", async () => {
+      vi.mocked(client.fetchSceneImageAutomation).mockResolvedValue({ enabled: false, every_turns: 1 });
+      renderPlay();
+      await submitSpeech();
+
+      await screen.findByText("Bran nickt langsam.");
+      await waitFor(() => expect(client.fetchSceneImageAutomation).toHaveBeenCalled());
+      expect(client.createSceneImage).not.toHaveBeenCalled();
+    });
+
+    it("does not even ask for the rule where scene images are off", async () => {
+      vi.mocked(client.fetchSceneImageCapabilities).mockResolvedValue(CAPABILITIES_DISABLED);
+      renderPlay();
+      await submitSpeech();
+
+      await screen.findByText("Bran nickt langsam.");
+      expect(client.fetchSceneImageAutomation).not.toHaveBeenCalled();
+      expect(client.createSceneImage).not.toHaveBeenCalled();
+    });
+
+    it("creates none just because a story is opened", async () => {
+      vi.mocked(client.loadRun).mockReset().mockResolvedValue(buildDocumentWithTurn());
+      renderPlay();
+
+      await screen.findByText("Bran nickt langsam.");
+      expect(client.fetchSceneImageAutomation).not.toHaveBeenCalled();
+      expect(client.createSceneImage).not.toHaveBeenCalled();
+    });
+
+    it("reads the rule anew for every turn, so an admin's change applies to running games", async () => {
+      vi.mocked(client.fetchSceneImageAutomation).mockResolvedValueOnce({ enabled: false, every_turns: 2 });
+      renderPlay();
+      await submitSpeech();
+      await waitFor(() => expect(client.fetchSceneImageAutomation).toHaveBeenCalledTimes(1));
+      await screen.findByText("Bran nickt langsam.");
+
+      const third = doneTurnTwo();
+      third.input_id = "in-3";
+      third.result.state.story.current_turn_sequence = 3;
+      vi.mocked(client.submitTurn).mockResolvedValue({ input_id: "in-3", status: "pending" });
+      vi.mocked(client.fetchPlayerInput).mockResolvedValue(third);
+      await submitSpeech();
+
+      await waitFor(() => expect(client.createSceneImage).toHaveBeenCalledWith(RUN_ID, 3));
+    });
+
+    it("drops the message of a failed start with the next finished turn", async () => {
+      vi.mocked(client.createSceneImage).mockRejectedValueOnce(
+        new ApiError(500, { error: "scene_image_configuration_invalid", detail: "Passt nicht zum Katalog." }),
+      );
+      renderPlay();
+      await submitSpeech();
+      await screen.findByText(/Passt nicht zum Katalog\./);
+
+      const third = doneTurnTwo();
+      third.input_id = "in-3";
+      vi.mocked(client.fetchSceneImageAutomation).mockResolvedValue({ enabled: false, every_turns: 2 });
+      vi.mocked(client.submitTurn).mockResolvedValue({ input_id: "in-3", status: "pending" });
+      vi.mocked(client.fetchPlayerInput).mockResolvedValue(third);
+      await submitSpeech();
+
+      await waitFor(() => expect(screen.queryByText(/Passt nicht zum Katalog\./)).not.toBeInTheDocument());
+    });
+
+    it("keeps the finished turn and says so when the image cannot be started", async () => {
+      vi.mocked(client.createSceneImage).mockRejectedValue(
+        new ApiError(500, { error: "scene_image_configuration_invalid", detail: "Passt nicht zum Katalog." }),
+      );
+      renderPlay();
+      await submitSpeech();
+
+      expect(await screen.findByText(/Passt nicht zum Katalog\./)).toBeInTheDocument();
+      expect(screen.getByText("Bran nickt langsam.")).toBeInTheDocument();
+      expect(screen.getByPlaceholderText("Was tust du?")).toBeEnabled();
     });
   });
 

@@ -93,7 +93,7 @@ ProposeGameRun.apply(...)
 | Operation Contract (`Success`, `Failure`, `OperationResult`, `Operation`) | `application/contracts.py` |
 | Ports owned by the application | `application/ports.py` and the `ports.py` of each operation package |
 | Composition Builders | `_compose_*` functions in `api/app.py`; the application-facing result is the frozen dataclass `ApiDependencies` in `api/dependencies.py` |
-| Startup order in `lifespan` | optional schema migration (`STORY_GAME_AUTO_MIGRATE`), prompt seed, model-settings seed, proposal store, world-tracking store, LLM clients, optional scene images, then the `_compose_*` calls |
+| Startup order in `lifespan` | optional schema migration (`STORY_GAME_AUTO_MIGRATE`), prompt seed, model-settings seed, proposal store, world-tracking store, LLM clients, optional scene images, scene-image-automation store, then the `_compose_*` calls |
 
 ### Lifecycle and removal
 

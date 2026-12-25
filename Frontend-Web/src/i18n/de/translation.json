@@ -543,9 +543,20 @@
     },
     "images": {
       "heading": "Bilder",
-      "intro": "Hier legst du fest, mit welchem Modell, welchen LoRAs und welcher Verfeinerung Szenenbilder entstehen. Spieler wählen nichts.",
+      "intro": "Hier legst du fest, wann Szenenbilder automatisch entstehen und mit welchem Modell, welchen LoRAs und welcher Verfeinerung. Spieler wählen nichts.",
       "loading": "Bild-Einstellungen werden geladen …",
       "loadError": "Die Bild-Einstellungen konnten nicht geladen werden.",
+      "automation": {
+        "title": "Automatische Szenenbilder",
+        "enabled": "Szenenbilder automatisch erzeugen",
+        "everyTurns": "Abstand in Zügen",
+        "hint": "Gezählt wird ab dem Zug des letzten Bildes; Bilder per Knopf und fehlgeschlagene Bilder zählen mit. Der Knopf bleibt immer verfügbar. Jedes Bild kostet Rechenzeit beim Bildanbieter. Die Änderung gilt für alle Spiele ab dem nächsten Zug.",
+        "featureOff": "Szenenbilder sind in der Server-Konfiguration ausgeschaltet. Die Automatik wirkt erst, wenn sie dort eingeschaltet sind.",
+        "changed": "Zuletzt geändert am {{at}} von {{by}}",
+        "save": "Automatik speichern",
+        "loading": "Automatik wird geladen …",
+        "loadError": "Die Einstellung für automatische Szenenbilder konnte nicht geladen werden."
+      },
       "emptyCatalog": "Der Katalog ist leer. Lade zuerst eine Katalogdatei hoch.",
       "historyLine": "{{model}}, {{count}} LoRA(s)",
       "promptStyle": {

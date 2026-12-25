@@ -2,15 +2,16 @@
 
 ## State
 
-- Goal/Status: Bestandsaufnahme gemacht, Vorschlag liegt beim Owner; nichts umgesetzt. (2026-12-25)
-- Next step: Antwort des Owners zum Vorschlag abwarten, dann Ziel und Kriterien anpassen. (2026-12-25)
+- Goal/Status: Umgesetzt und geprüft (Einstellung, Admin-Seite, Auslöser im Play-Screen, Tests, Doku); wartet auf die Bestätigung des Owners. (2026-12-25)
+- Next step: Der Owner probiert die Automatik im eigenen Stack aus und bestätigt den Abschluss. (2026-12-25)
 - Open:
-  - Zählweise: x Züge seit dem letzten Bild (Empfehlung) oder feste Züge (5, 10, 15 …) (2026-12-25)
-  - Auslöser im Frontend statt nach dem Zug im Backend; die Regel „bei Ortswechsel“ entfällt vorerst (2026-12-25)
-- Decided: Keine.
-- References: STORY-012, TASK-041
+  - Kein Lauf gegen echtes Modal oder ein echtes LLM; das ist `TASK-041` und braucht die Freigabe des Owners. (2026-12-25)
+- Decided:
+  - Gezählt wird ab dem letzten Bild; Bilder per Button und fehlgeschlagene Bilder zählen mit. (2026-12-25)
+  - Der Auslöser sitzt im Frontend; die Regel „bei Ortswechsel“ entfällt vorerst. (2026-12-25)
+- References: STORY-012, TASK-041, `docs/techdocs/operations/szenenbilder.md`
 
-State confirmed after entry 2026-12-25 — Bestandsaufnahme und Vorschlag (6c7c5c3ecc00)
+State confirmed after entry 2026-12-25 — Entscheidung und Umsetzung (fda19c093713)
 
 ## 2026-12-25 — Bestandsaufnahme und Vorschlag
 
@@ -29,3 +30,20 @@ State confirmed after entry 2026-12-25 — Bestandsaufnahme und Vorschlag (6c7c5
 ### Open
 
 - Empfehlung: Auslöser im Frontend, eigene globale Einstellung nach dem Muster des Welt-Trackings (Schalter und Anzahl Züge, Standard aus), Zählung seit dem letzten Bild, Button bleibt. Ein fehlgeschlagenes Bild zählt als Versuch und wird nicht wiederholt.
+
+## 2026-12-25 — Entscheidung und Umsetzung
+
+### Decided
+
+- Der Owner hat den Vorschlag freigegeben: „Los, ab letztem Bild“. Damit gilt: Zählung ab dem letzten Bild, Auslöser im Frontend, eigene globale Einstellung (Standard aus, 5 Züge), Button bleibt, „bei Ortswechsel“ entfällt vorerst.
+
+### Implemented
+
+- Backend: eigenes Paket `scene_image_automation` mit Tabelle `scene_image_automation_setting` (Migration `020`), Endpunkten für Admin und Spieler. Die Bilderzeugung und der Zug-Ablauf sind unverändert.
+- Frontend: Abschnitt „Automatische Szenenbilder“ im Tab „Bilder“; `useAutoSceneImage` prüft nach jedem fertigen Zug Regel und Bilderliste frisch und stellt dieselbe Anfrage wie der Button.
+- Ein Bild im Papierkorb zählt nicht mit, weil die Bilderliste es nicht enthält.
+
+### Verified
+
+- Alle Testsuiten von Backend (mit PostgreSQL), Werkzeugen und Frontend.
+- Ablauf im Browser mit echtem Backend und PostgreSQL, aber lokalen Ersatzdiensten für LLM, Modal und Login. Abstand 2: Bild nach Zug 2, Bild per Button zu Zug 3 zählt mit, nächstes nach Zug 5; aus: keine Bilder; neu laden allein: kein Bild; wieder an: Bild nach Zug 8.

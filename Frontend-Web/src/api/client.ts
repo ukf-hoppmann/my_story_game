@@ -34,6 +34,8 @@ import type {
   SaveModelSettingRequest,
   SavePromptTextRequest,
   SceneImage,
+  SceneImageAutomation,
+  SceneImageAutomationSetting,
   SceneImageCapabilities,
   SceneImageList,
   SubmittedTurn,
@@ -403,6 +405,26 @@ export async function saveWorldTracking(enabled: boolean): Promise<WorldTracking
 /** Whether world tracking is on; readable by every signed-in player. */
 export async function fetchWorldTrackingStatus(): Promise<WorldTrackingStatus> {
   return request("/api/v1/settings/world-tracking");
+}
+
+/** When scene images are created automatically; readable by every signed-in player. */
+export async function fetchSceneImageAutomation(): Promise<SceneImageAutomation> {
+  return request("/api/v1/settings/scene-image-automation");
+}
+
+/** The same rule with who last changed it (admin only). */
+export async function fetchSceneImageAutomationSetting(): Promise<SceneImageAutomationSetting> {
+  return request("/api/v1/admin/settings/scene-image-automation");
+}
+
+/** Changes the rule for all games, effective from the next turn. */
+export async function saveSceneImageAutomation(
+  payload: SceneImageAutomation,
+): Promise<SceneImageAutomationSetting> {
+  return request("/api/v1/admin/settings/scene-image-automation", {
+    method: "PUT",
+    body: JSON.stringify(payload),
+  });
 }
 
 /** Every version of one task's model choice, newest first. */

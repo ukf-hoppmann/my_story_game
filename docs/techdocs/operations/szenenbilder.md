@@ -76,6 +76,27 @@ Prompts, ruft `RenderImage` und speichert das Ergebnis. Fehler landen am Bild.
 Spieler wählen nichts; der Plan wird bei der Anfrage aufgelöst und am Bild gespeichert (Modell,
 Stil, LoRAs, Verfeinerung, Negativ-Prompts).
 
+## Automatische Szenenbilder
+
+Im Tab „Bilder“ der Einstellungen (Rolle `admin`) schaltet der Admin die Automatik
+ein oder aus und legt den Abstand in Zügen fest (1 bis 50). Standard: aus, alle
+5 Züge. Ein Katalog ist dafür nicht nötig. Die Regel gilt für alle Spiele, auch
+laufende, ab dem nächsten Zug. Der Knopf bleibt in jedem Fall verfügbar.
+
+- **Zählweise:** Gezählt wird ab dem Zug des letzten Bildes, ohne Bild ab der
+  Eröffnung. Bei Abstand 5 und einem Bild zu Zug 7 kommt das nächste nach Zug 12.
+  Ein Bild per Knopf zählt mit, ein Bild im Papierkorb nicht.
+- **Auslöser:** Die Spielseite prüft die Regel, wenn ein Zug fertig wird. Ist sie
+  dann geschlossen, entsteht kein Bild; der nächste fertige Zug holt es nach.
+  Das bloße Öffnen einer Geschichte erzeugt nie ein Bild.
+- **Fehler:** Ein fehlgeschlagenes Bild zählt als Versuch und wird nicht
+  wiederholt. Lässt sich ein Bild gar nicht erst anfordern, zeigt die Spielseite
+  eine Meldung; der Zug bleibt gültig.
+- **Kosten:** Jedes automatische Bild kostet GPU-Zeit wie ein Knopfdruck, je
+  Spiel und ohne Obergrenze.
+- Bei `enabled = false` in `[scene_image]` bleibt die Automatik wirkungslos; der
+  Admin-Bereich weist darauf hin.
+
 ## Versionen und Anzeige
 
 Jede Erzeugung legt ein neues Bild an, auch mehrere zum selben Zug; nichts wird
@@ -167,7 +188,7 @@ Modal-Client, kontaktiert Modal nie, die Szenenbild-Endpunkte antworten 409
 
 ## Ablauf und Fehler
 
-1. Knopfdruck (für den letzten oder einen gewählten Zug) → Bild als `pending` gespeichert, 202.
+1. Knopfdruck (für den letzten oder einen gewählten Zug) oder fällige Automatik → Bild als `pending` gespeichert, 202.
 2. Hintergrund: Bildprompt (LLM) → bei Refine Kurzprompt (LLM, ≤ 60 Wörter)
    → Modal `/generate` (Hauptmodell) → bei Refine zweiter `/generate`-Aufruf
    mit dem ersten Bild → Bild gespeichert (`ready`).

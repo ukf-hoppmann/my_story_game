@@ -129,6 +129,11 @@ from story_game.application.scene_image import (
     WriteDetailedImagePrompt,
     SelectSceneImageWorld,
 )
+from story_game.application.scene_image_automation import (
+    GetSceneImageAutomation,
+    SceneImageAutomationOperations,
+    SetSceneImageAutomation,
+)
 from story_game.application.world_tracking import (
     GetWorldTracking,
     SetWorldTracking,
@@ -212,6 +217,7 @@ from story_game.infrastructure.persistence.postgres import (
     PostgresActivePromptSetStore,
     PostgresPromptOptionUsage,
     PostgresPromptStore,
+    PostgresSceneImageAutomationStore,
     PostgresSceneImageStore,
     PostgresSchemaMigrator,
     PostgresWorldTrackingStore,
@@ -289,6 +295,7 @@ def create_app(
                 )
             image_catalog_store = PostgresImageCatalogStore(connections)
             image_setting_store = PostgresImageGenerationSettingStore(connections)
+            scene_image_automation_store = PostgresSceneImageAutomationStore(connections)
             input_store = PostgresPlayerInputStore(connections)
             turn_operations = _compose_turn_operations(
                 store,
@@ -359,6 +366,10 @@ def create_app(
                 world_tracking=WorldTrackingOperations(
                     get=GetWorldTracking(world_tracking_store),
                     set=SetWorldTracking(world_tracking_store),
+                ),
+                scene_image_automation=SceneImageAutomationOperations(
+                    get=GetSceneImageAutomation(scene_image_automation_store),
+                    set=SetSceneImageAutomation(scene_image_automation_store),
                 ),
             )
         interrupted = (

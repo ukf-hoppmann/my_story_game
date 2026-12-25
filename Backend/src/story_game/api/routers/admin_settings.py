@@ -10,8 +10,16 @@ from story_game.api.auth import VerifiedCaller
 from story_game.api.dependencies import ApiDependencies, get_api_dependencies, require_admin
 from story_game.api.results import unwrap
 from story_game.api.schemas.settings import (
+    SceneImageAutomationModel,
+    UpdateSceneImageAutomationRequestModel,
     UpdateWorldTrackingRequestModel,
     WorldTrackingModel,
+)
+from story_game.application.scene_image_automation import (
+    GetSceneImageAutomationRequest,
+    SceneImageAutomationOperations,
+    SceneImageAutomationSetting,
+    SetSceneImageAutomationRequest,
 )
 from story_game.application.world_tracking import (
     GetWorldTrackingRequest,
@@ -64,6 +72,55 @@ def update_world_tracking(
         unwrap(
             _operations(dependencies).set.apply(
                 SetWorldTrackingRequest(payload.enabled, editor)
+            )
+        )
+    )
+
+
+def _automation(dependencies: ApiDependencies) -> SceneImageAutomationOperations:
+    if dependencies.scene_image_automation is None:
+        raise RuntimeError("Die Einstellung für automatische Szenenbilder wurde nicht initialisiert")
+    return dependencies.scene_image_automation
+
+
+def _automation_to_model(setting: SceneImageAutomationSetting) -> SceneImageAutomationModel:
+    return SceneImageAutomationModel(
+        enabled=setting.enabled,
+        every_turns=setting.every_turns,
+        updated_at=setting.updated_at,
+        updated_by=setting.updated_by,
+    )
+
+
+@router.get(
+    "/scene-image-automation",
+    response_model=SceneImageAutomationModel,
+    summary="Whether scene images are created automatically, and after how many turns",
+)
+def get_scene_image_automation(
+    dependencies: Annotated[ApiDependencies, Depends(get_api_dependencies)],
+    _admin: Annotated[VerifiedCaller, Depends(require_admin)],
+) -> SceneImageAutomationModel:
+    return _automation_to_model(
+        unwrap(_automation(dependencies).get.apply(GetSceneImageAutomationRequest()))
+    )
+
+
+@router.put(
+    "/scene-image-automation",
+    response_model=SceneImageAutomationModel,
+    summary="Change the automatic scene images for all games",
+)
+def update_scene_image_automation(
+    payload: UpdateSceneImageAutomationRequestModel,
+    dependencies: Annotated[ApiDependencies, Depends(get_api_dependencies)],
+    admin: Annotated[VerifiedCaller, Depends(require_admin)],
+) -> SceneImageAutomationModel:
+    editor = admin.username or admin.initiator.subject
+    return _automation_to_model(
+        unwrap(
+            _automation(dependencies).set.apply(
+                SetSceneImageAutomationRequest(payload.enabled, payload.every_turns, editor)
             )
         )
     )

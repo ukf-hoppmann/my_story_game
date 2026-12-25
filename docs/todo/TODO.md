@@ -272,20 +272,25 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
   - Type: Task.
   - Parent: `STORY-012`.
   - Required for parent: No.
-  - Status: Open.
+  - Status: Awaiting confirmation.
   - Created: 2026-10-04.
-  - Area: Story-Workflow und API.
   - Priority: Normal.
   - Dependencies: None.
-  - Goal: Eine SceneImagePolicy entscheidet, wann ohne Knopfdruck ein Bild
-    erzeugt wird, z. B. jeden k-ten Zug oder bei Ortswechsel. Der manuelle
-    Auslöser bleibt bestehen.
-  - Completion criteria: Policy mit konfigurierbarer Regel, deren Auslösung
-    nach einem Zug das Bild asynchron startet, ohne den Zug zu blockieren
-    oder bei Fehlern scheitern zu lassen; Tests für jede Regel; Doku
-    aktualisiert.
-  - Summary: Automatische statt nur manueller Bilderzeugung, gesteuert über
-    eine Policy.
+  - Goal: Ein Admin kann einschalten, dass alle x Züge automatisch ein
+    Szenenbild entsteht. Der Play-Screen entscheidet nach jedem fertigen Zug
+    anhand dieser Einstellung und nutzt denselben Aufruf wie der Button. Der
+    manuelle Auslöser bleibt bestehen.
+  - Completion criteria: 1. Eine globale Admin-Einstellung (an/aus, alle x
+    Züge; Standard: aus, 5 Züge) wird gespeichert und ist auf der Admin-Seite
+    „Bilder“ änderbar, auch ohne Bildkatalog.
+    2. Ist sie an, startet der Play-Screen nach einem fertigen Zug ein Bild,
+    wenn seit dem Zug des letzten Bildes mindestens x Züge vergangen sind;
+    Bilder per Button und fehlgeschlagene Bilder zählen mit.
+    3. Der Zug wird weder blockiert noch durch einen Fehler der Automatik
+    beeinträchtigt; eine geänderte Einstellung gilt ab dem nächsten Zug.
+    4. Tests decken Einstellung, Regel und Auslöser ab; die Doku ist aktuell.
+  - Summary: Automatische statt nur manueller Bilderzeugung: ein Schalter mit
+    Zuganzahl in den Admin-Einstellungen, ausgelöst vom Play-Screen.
 
 - `EPIC-001` **Storygame-Datenmodell neu implementieren**
   - Uid: 90dc3881-f82f-4c37-bf75-b463bee1a88a.

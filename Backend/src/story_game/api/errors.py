@@ -35,6 +35,10 @@ from story_game.application.prompt_management import (
     PromptManagementErrorKind,
 )
 from story_game.application.scene_image import SceneImageError, SceneImageErrorKind
+from story_game.application.scene_image_automation import (
+    SceneImageAutomationError,
+    SceneImageAutomationErrorKind,
+)
 from story_game.application.world_tracking import WorldTrackingError, WorldTrackingErrorKind
 from story_game.application.start_playthrough_errors import (
     PlaythroughError,
@@ -140,6 +144,14 @@ _WORLD_TRACKING_STATUS: dict[WorldTrackingErrorKind, tuple[int, str]] = {
     WorldTrackingErrorKind.STORE_UNAVAILABLE: (503, "persistence_unavailable"),
 }
 
+_SCENE_IMAGE_AUTOMATION_STATUS: dict[SceneImageAutomationErrorKind, tuple[int, str]] = {
+    SceneImageAutomationErrorKind.INVALID_EVERY_TURNS: (
+        422,
+        "scene_image_automation_invalid_every_turns",
+    ),
+    SceneImageAutomationErrorKind.STORE_UNAVAILABLE: (503, "persistence_unavailable"),
+}
+
 
 def register_error_handlers(app: FastAPI) -> None:
     app.add_exception_handler(OperationFailed, _operation_failed)
@@ -207,6 +219,9 @@ async def _operation_failed(request: Request, exc: Exception) -> JSONResponse:
         return _error_response(422, f"image_setting_{error.kind.value}", error.message)
     if isinstance(error, WorldTrackingError):
         status_code, code = _WORLD_TRACKING_STATUS[error.kind]
+        return _error_response(status_code, code, error.message)
+    if isinstance(error, SceneImageAutomationError):
+        status_code, code = _SCENE_IMAGE_AUTOMATION_STATUS[error.kind]
         return _error_response(status_code, code, error.message)
     if isinstance(error, PromptManagementError):
         status_code, code = _PROMPT_MANAGEMENT_STATUS[error.kind]

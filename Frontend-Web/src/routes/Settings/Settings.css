@@ -282,6 +282,11 @@
   cursor: pointer;
 }
 
+.settings-automation-turns {
+  max-width: 200px;
+  margin: 12px 0 8px;
+}
+
 .settings-lora {
   --lora-selected: #5aa9ff;
   margin: 6px 0;

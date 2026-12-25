@@ -51,6 +51,7 @@ from story_game.application.game_state import (
     GameStateOperations,
     ListPlayableRuns,
     LoadGame,
+    EditRunCharacter,
     UpdateGameConfiguration,
     PromptProfileValidator,
 )
@@ -521,6 +522,7 @@ def _compose_game_state_operations(
         create=CreateGameRun(store, validator),
         load=LoadGame(store, store),
         update_configuration=UpdateGameConfiguration(store, validator),
+        edit_character=EditRunCharacter(store),
         commit_turn=CommitCompletedTurn(store, store, diagnostics),
         list_playable_runs=ListPlayableRuns(store),
     )

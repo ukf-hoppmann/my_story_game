@@ -22,6 +22,10 @@ from story_game.domain import (
 )
 
 
+CHARACTER_DESCRIPTION_MAX_LENGTH = 2000
+"""Limit for a description the user writes; stored ones are not checked."""
+
+
 class APIModel(BaseModel):
     model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
 

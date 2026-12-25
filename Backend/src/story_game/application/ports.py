@@ -11,6 +11,7 @@ from .game_models import (
     CompletedTurnPersistenceRequest,
     ConfigurationPersistenceRequest,
     RewindPersistenceRequest,
+    StateChangePersistenceRequest,
     RunSummary,
 )
 from .player_input import (
@@ -76,6 +77,16 @@ class ConfigurationRevisionWriter(Protocol):
     def update_configuration(
         self, request: ConfigurationPersistenceRequest
     ) -> GameState: ...
+
+
+class StateChangeWriter(Protocol):
+    def commit_changes(self, request: StateChangePersistenceRequest) -> GameState:
+        """Write world changes as a new revision without a turn.
+
+        ``GameStateConflictError`` for a different current revision,
+        ``GameStateTurnInProgressError`` while an input is ``pending``.
+        """
+        ...
 
 
 class CompletedTurnWriter(Protocol):

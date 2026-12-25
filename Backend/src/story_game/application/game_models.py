@@ -89,6 +89,14 @@ class ConfigurationPersistenceRequest:
 
 
 @dataclass(frozen=True, slots=True)
+class StateChangePersistenceRequest:
+    """World changes that are not part of a turn."""
+
+    run_id: StableId
+    changes: ApprovedChangeSet
+
+
+@dataclass(frozen=True, slots=True)
 class CompletedTurnPersistenceRequest:
     run_id: StableId
     changes: ApprovedChangeSet

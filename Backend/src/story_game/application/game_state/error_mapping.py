@@ -7,6 +7,7 @@ from story_game.application.ports import (
     GameStateConsistencyError,
     GameStateNotFoundError,
     GameStateStoreError,
+    GameStateTurnInProgressError,
 )
 from story_game.domain import DomainError, RevisionConflictError
 
@@ -14,6 +15,7 @@ from .errors import (
     GameStateOperationError,
     RunConflict,
     RunNotFound,
+    RunTurnInProgress,
     StateRejected,
     StateStoreUnavailable,
     StoredStateInvalid,
@@ -25,6 +27,8 @@ def map_game_state_error(error: Exception) -> GameStateOperationError:
     detail = str(error)
     if isinstance(error, GameStateNotFoundError):
         return RunNotFound(detail)
+    if isinstance(error, GameStateTurnInProgressError):
+        return RunTurnInProgress(detail)
     if isinstance(error, (GameStateConflictError, RevisionConflictError)):
         return RunConflict(detail)
     if isinstance(error, GameStateConsistencyError):

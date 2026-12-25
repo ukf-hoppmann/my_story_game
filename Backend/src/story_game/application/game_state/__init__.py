@@ -2,6 +2,7 @@
 
 from .commit_completed_turn import CommitCompletedTurn, CommitCompletedTurnRequest
 from .create_game_run import CreateGameRun, CreateGameRunRequest
+from .edit_character import EditRunCharacter, EditRunCharacterRequest
 from .errors import (
     GameStateOperationError,
     InvalidPromptPackageReference,
@@ -10,6 +11,7 @@ from .errors import (
     RunAccessDenied,
     RunConflict,
     RunNotFound,
+    RunTurnInProgress,
     StateRejected,
     StateStoreUnavailable,
     StoredStateInvalid,
@@ -36,6 +38,8 @@ __all__ = [
     "ConfigurationPersistenceRequest",
     "CreateGameRun",
     "CreateGameRunRequest",
+    "EditRunCharacter",
+    "EditRunCharacterRequest",
     "GameStateOperationError",
     "GameStateOperations",
     "LoadGame",
@@ -51,6 +55,7 @@ __all__ = [
     "RunConflict",
     "RunNotFound",
     "RunSummary",
+    "RunTurnInProgress",
     "StateRejected",
     "StateStoreUnavailable",
     "StoredStateInvalid",

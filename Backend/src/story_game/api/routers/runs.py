@@ -20,11 +20,13 @@ from story_game.api.mappers import (
     player_input_to_api,
     proposal_to_api,
 )
+from story_game.api.mappers.state import profile_from_api
 from story_game.api.results import OperationFailed, unwrap
 from story_game.api.schemas.runs import (
     CharacterDecisionModel,
     ConfirmRunProposalRequestModel,
     ContinuationModel,
+    EditCharacterRequestModel,
     ItemDecisionModel,
     PlayerInputModel,
     PlayTurnRequestModel,
@@ -57,12 +59,19 @@ from story_game.application import (
     StartPlaythroughRequest,
 )
 from story_game.application.game_state import (
+    EditRunCharacterRequest,
     LoadGameRequest,
     ListPlayableRunsRequest,
     StoredStateInvalid,
     UpdateGameConfigurationRequest,
 )
-from story_game.domain import GameConfiguration, PromptProfile, StableId, StateRevision
+from story_game.domain import (
+    EditCharacter,
+    GameConfiguration,
+    PromptProfile,
+    StableId,
+    StateRevision,
+)
 
 
 router = APIRouter()
@@ -288,6 +297,40 @@ def update_configuration(
                 run_id=StableId(run_id),
                 base_revision=StateRevision(payload.base_revision),
                 configuration=configuration,
+            )
+        )
+    )
+    return game_state_to_api(updated)
+
+
+@runs_router.patch(
+    "/{run_id}/characters/{entity_id}",
+    response_model=GameStateModel,
+    summary="Replace a character's description and profile as a new revision",
+)
+def edit_character(
+    run_id: Annotated[UUID, Path()],
+    entity_id: Annotated[UUID, Path()],
+    payload: EditCharacterRequestModel,
+    dependencies: Annotated[ApiDependencies, Depends(get_api_dependencies)],
+    initiator: Annotated[RunInitiator, Depends(get_current_initiator)],
+) -> GameStateModel:
+    # Loading is the membership check; a non-member never reaches the write.
+    unwrap(
+        dependencies.operations.load.apply(
+            LoadGameRequest(StableId(run_id), initiator.issuer, initiator.subject, None)
+        )
+    )
+    updated = unwrap(
+        dependencies.operations.edit_character.apply(
+            EditRunCharacterRequest(
+                run_id=StableId(run_id),
+                base_revision=StateRevision(payload.base_revision),
+                edit=EditCharacter(
+                    StableId(entity_id),
+                    payload.description,
+                    profile_from_api(payload.profile),
+                ),
             )
         )
     )

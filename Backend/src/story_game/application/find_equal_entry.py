@@ -13,6 +13,8 @@ from story_game.application.contracts import Success
 from story_game.domain import (
     AddFact,
     AddLink,
+    Fact,
+    FactLifetime,
     RelationKind,
     StableId,
     StateOperation,
@@ -30,9 +32,11 @@ class FindEqualEntryRequest:
 class FindEqualEntry:
     """The ID of the equal entry, else ``None``.
 
-    Facts are equal with the same subject and text (without case and
-    punctuation), links with the same ends and kind; ``related_to`` also needs
-    the same description. Other operations have no equal.
+    Facts are equal with the same text (without case and punctuation) about the
+    same subject, or when one of them names none; a permanent one is not equal
+    to one that holds only for the scene, so what outlasts the scene can still
+    be stored. Links are equal with the same ends and kind; ``related_to`` also
+    needs the same description. Other operations have no equal.
     """
 
     def apply(self, request: FindEqualEntryRequest) -> Success[StableId | None]:
@@ -40,17 +44,15 @@ class FindEqualEntry:
         if isinstance(operation, AddFact):
             fact = operation.fact
             key = comparison_key(fact.statement)
-            return Success(
-                next(
-                    (
-                        other.id
-                        for other in request.world.active_facts
-                        if other.subject_id == fact.subject_id
-                        and comparison_key(other.statement) == key
-                    ),
-                    None,
-                )
-            )
+            equal = [
+                other
+                for other in request.world.active_facts
+                if _covers(other, fact) and comparison_key(other.statement) == key
+            ]
+            # The one that lasts longest, so that a scene fact next to its
+            # permanent successor still ends with the scene.
+            equal.sort(key=lambda other: other.lifetime is FactLifetime.SCENE)
+            return Success(equal[0].id if equal else None)
         if isinstance(operation, AddLink):
             link = operation.link
             return Success(
@@ -70,6 +72,17 @@ class FindEqualEntry:
                 )
             )
         return Success(None)
+
+
+def _covers(other: Fact, fact: Fact) -> bool:
+    """Whether ``other`` is about the same and holds at least as long."""
+    if other.lifetime is FactLifetime.SCENE and fact.lifetime is not FactLifetime.SCENE:
+        return False
+    return (
+        other.subject_id == fact.subject_id
+        or other.subject_id is None
+        or fact.subject_id is None
+    )
 
 
 __all__ = ["FindEqualEntry", "FindEqualEntryRequest"]

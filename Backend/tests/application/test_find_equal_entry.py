@@ -49,7 +49,6 @@ def test_a_fact_that_still_holds_is_dropped_ignoring_case_and_punctuation() -> N
     "fact",
     [
         CandidateFact("Brin führt das Gasthaus.", subject_ref="e2"),
-        CandidateFact("Brin führt das Gasthaus."),
         CandidateFact("Brin führt das alte Gasthaus.", subject_ref="e1"),
     ],
 )
@@ -58,6 +57,21 @@ def test_another_subject_or_text_is_kept(fact) -> None:
 
     assert approval.dropped == []
     assert added(approval, AddFact) == 1
+
+
+@pytest.mark.parametrize(
+    "fact",
+    [
+        CandidateFact("Brin führt das Gasthaus."),
+        CandidateFact(
+            "Im Kamin brennt ein Feuer.",
+            subject_ref="e4",
+            lifetime=CandidateLifetime.SCENE,
+        ),
+    ],
+)
+def test_a_missing_subject_on_one_side_is_no_difference(fact) -> None:
+    assert facts(fact).dropped == DUPLICATE_FACT
 
 
 def test_the_text_is_compared_after_the_handles() -> None:
@@ -85,18 +99,51 @@ def test_two_equal_facts_of_one_proposal_are_stored_once() -> None:
     assert added(approval, AddFact) == 1
 
 
-@pytest.mark.parametrize(
-    "lifetime", [CandidateLifetime.SCENE, CandidateLifetime.PERMANENT]
-)
-def test_a_restated_scene_fact_survives_the_change_of_scene(lifetime) -> None:
+FIRE = "Im Kamin brennt ein Feuer."
+
+
+def test_a_restated_scene_fact_survives_the_change_of_scene() -> None:
     approval = facts(
-        CandidateFact("Im Kamin brennt ein Feuer.", lifetime=lifetime),
+        CandidateFact(FIRE, lifetime=CandidateLifetime.SCENE),
         scene=(CandidateSceneReference("e5"),),
     )
 
     assert approval.dropped == DUPLICATE_FACT
     assert approval.changes.expired == ()
     assert any(f.id == sid("f-fire") for f in approval.state().active_facts)
+
+
+def test_a_scene_fact_can_become_permanent() -> None:
+    approval = facts(
+        CandidateFact(FIRE), scene=(CandidateSceneReference("e5"),)
+    )
+
+    assert approval.dropped == []
+    assert [op.fact_id for op in approval.changes.expired] == [sid("f-fire")]
+    assert [
+        f.lifetime for f in approval.state().active_facts if f.statement == FIRE
+    ] == [FactLifetime.PERMANENT]
+
+
+def test_the_permanent_one_of_two_equal_facts_is_the_restated_one() -> None:
+    approval = facts(
+        CandidateFact(FIRE),
+        CandidateFact(FIRE, lifetime=CandidateLifetime.SCENE),
+        scene=(CandidateSceneReference("e5"),),
+    )
+
+    assert approval.dropped == [("added_facts", 1, DropCause.DUPLICATE)]
+    assert [op.fact_id for op in approval.changes.expired] == [sid("f-fire")]
+
+
+def test_a_permanent_fact_is_not_repeated_for_the_scene() -> None:
+    approval = facts(
+        CandidateFact(
+            "Brin führt das Gasthaus.", subject_ref="e1", lifetime=CandidateLifetime.SCENE
+        )
+    )
+
+    assert approval.dropped == DUPLICATE_FACT
 
 
 def test_another_scene_fact_does_not_keep_the_old_one() -> None:

@@ -363,7 +363,11 @@ class ApproveWorldChanges:
             if entity_id in known
         }
         return self._text_handles.apply(
-            ReplaceTextHandlesRequest(request.candidate, entities)
+            ReplaceTextHandlesRequest(
+                request.candidate,
+                entities,
+                frozenset((*request.link_handles, *request.fact_handles)),
+            )
         ).data
 
     def _expired_facts(

@@ -2,10 +2,9 @@
 
 ## State
 
-- Goal/Status: Umgesetzt und verifiziert (Backend inkl. Postgres und Frontend grün); wartet auf Bestätigung.
-- Next step: Eigentümer bestätigt; danach `TASK-062` (Frontend).
-- Open:
-  - Keine (2026-12-17)
+- Goal/Status: Abgeschlossen, vom Owner am 2026-12-17 bestätigt. (2026-12-25)
+- Next step: Keiner. (2026-12-25)
+- Open: Keine.
 - Decided:
   - `RewindPersistenceRequest` bekommt `reopen_input` und `replacement`; `rewind` setzt die Eingabe in derselben Transaktion (2026-12-17)
   - `PlayerInputStore` bekommt `reopen_failed` und `replace_failed` (je eine Transaktion) für `failed`-Ziele ohne Zug (2026-12-17)
@@ -13,7 +12,7 @@
   - Endpoint `POST …/inputs/{input_id}/replay`; die Antwort trägt dieselbe `input_id` bei unverändertem, eine neue bei geändertem Text (2026-12-17)
 - References: Spec STORY-017_spec.md; `TASK-060`; `TASK-062`
 
-State confirmed after entry 2026-12-17 — Umsetzung (57e7c57be6cd)
+State confirmed after entry 2026-12-25 — Notizen an den Ist-Stand angepasst (af0d6d657e06)
 
 ## 2026-12-17 — Umsetzung
 
@@ -29,3 +28,15 @@ State confirmed after entry 2026-12-17 — Umsetzung (57e7c57be6cd)
 
 - Ein Fehler nach dem Zurückspulen (Test mit Trigger auf `player_inputs`) lässt Revision, archivierte Zeilen und Eingabe unverändert; für `reopen` und `replace` getestet.
 - Der Hintergrund-Zug wird im Router erst nach erfolgreichem `apply` gestartet, also nach dem Commit.
+
+## 2026-12-25 — Notizen an den Ist-Stand angepasst
+
+### Discussed
+
+- Der Kopf wartete noch auf Bestätigung und nannte `TASK-062` als nächsten Schritt; beides ist erledigt.
+- Die Entscheidungen gelten unverändert.
+- Abgeglichen mit dem Code von Backend 0.6.10 und Frontend 0.6.4. An diesem Stand: Backend 2084 Tests mit PostgreSQL bestanden, 10 übersprungen (Live-LM-Studio); Frontend 345 Tests bestanden, `tsc -b` ohne Fehler. Kein echtes Modell, kein echtes Modal, kein Browser-Lauf.
+
+### Decided
+
+- Kopf an Archiv und Code angeglichen; frühere Einträge bleiben unverändert.

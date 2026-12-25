@@ -2,18 +2,19 @@
 
 ## State
 
-- Goal/Status: Umgesetzt und verifiziert (Backend inkl. Postgres und Frontend grün); wartet auf Bestätigung.
-- Next step: Eigentümer bestätigt; danach `TASK-061` (Endpoint und Replay).
-- Open:
-  - Eine Zusammenfassung, die den Zugpunkt überspannt (z. B. Zug 1–10, Ziel 8), wird ganz archiviert; die Züge davor sind danach ohne Zusammenfassung, bis die Zusammenfassungslogik sie neu bildet (2026-12-17)
+- Goal/Status: Abgeschlossen, vom Owner am 2026-12-17 bestätigt. (2026-12-25)
+- Next step: Keiner. (2026-12-25)
+- Open: Keine.
 - Decided:
   - Migration `011_archiving.sql`; Zugnummer und Segment-Kette sind nur unter aktiven Zeilen eindeutig (2026-12-17)
   - Port `RunRewinder.rewind(RewindPersistenceRequest)`, Store-Methode `rewind`, Domain-Methode `GameState.rewound_to` (2026-12-17)
   - Das Zurückspulen archiviert auch die Ziel-Eingabe selbst und jede `failed`-Eingabe; archivierte Eingaben behalten `turn_id` (2026-12-17)
-  - Leaf `RewindStoryToInput` mit `RewindError` (`rewind_multiplayer`, `turn_in_progress`, `input_not_found`); `failed`-Ziel ergibt `rewound=False` ohne Schreiben (2026-12-17)
-- References: Spec STORY-017_spec.md; `TASK-061`; `STORY-016`
+  - Leaf `RewindStoryToInput` mit `RewindError` (`rewind_multiplayer`, `turn_in_progress`, `input_not_found`) (2026-12-17)
+  - Ein `failed`-Ziel ergibt `rewound=False`: Es wird nichts zurückgespult, die Eingabe wird nur wieder geöffnet oder ersetzt (`TASK-061`) (2026-12-25)
+  - Zurückspulen leert die gespeicherten Fortsetzungsvorschläge (`TASK-073`) (2026-12-25)
+- References: Spec STORY-017_spec.md; `TASK-061`; `STORY-016`; `TASK-073`
 
-State confirmed after entry 2026-12-17 — Umsetzung (808a1fcf588d)
+State confirmed after entry 2026-12-25 — Notizen an den Ist-Stand angepasst (74fdf764e7ae)
 
 ## 2026-12-17 — Umsetzung
 
@@ -28,3 +29,16 @@ State confirmed after entry 2026-12-17 — Umsetzung (808a1fcf588d)
 
 - Abgelehnt: Zurückspulen einer `failed`-Eingabe (kein Zug, nichts zu tun) – das Leaf gibt `rewound=False` zurück.
 - Szenenbild-Leser (`get`, `list_for_run`, `load_content`, `find_active`) ignorieren archivierte Bilder.
+
+## 2026-12-25 — Notizen an den Ist-Stand angepasst
+
+### Discussed
+
+- Der Kopf wartete noch auf Bestätigung.
+- Offen vom 2026-12-17 (überspannende Zusammenfassung) erledigt: Mit der ausgelieferten Einstellung `[story_summary] interval = 1` deckt jeder Abschnitt genau einen Zug ab, es bleibt also keine Lücke. Bei größerem Intervall entsteht der archivierte Abschnitt neu, sobald sein letzter Zug wieder gespielt ist.
+- Überholt: „`failed`-Ziel ohne Schreiben“. Seit `TASK-061` wird die fehlgeschlagene Eingabe dabei wieder geöffnet oder ersetzt.
+- Abgeglichen mit dem Code von Backend 0.6.10 und Frontend 0.6.4. An diesem Stand: Backend 2084 Tests mit PostgreSQL bestanden, 10 übersprungen (Live-LM-Studio); Frontend 345 Tests bestanden, `tsc -b` ohne Fehler. Kein echtes Modell, kein echtes Modal, kein Browser-Lauf.
+
+### Decided
+
+- Kopf an Archiv und Code angeglichen; frühere Einträge bleiben unverändert.

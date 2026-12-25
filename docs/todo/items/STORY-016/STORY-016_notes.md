@@ -2,19 +2,19 @@
 
 ## State
 
-- Goal/Status: Alle drei Pflicht-Tasks umgesetzt und verifiziert; wartet auf Bestätigung (Kinder stehen auf Awaiting confirmation).
-- Next step: Eigentümer bestätigt die Tasks und die Story; danach `STORY-017`.
+- Goal/Status: Abgeschlossen, vom Owner am 2026-12-17 bestätigt; alle Pflicht-Tasks sind umgesetzt. (2026-12-25)
+- Next step: Keiner. (2026-12-25)
 - Open:
-  - Browser-Check gegen laufendes Backend steht aus (2026-12-17)
+  - Browser-Check von Fehler, Timeout und Neuladen steht aus; der Normalfall lief am 2026-12-25 im Browser mit echtem Backend und nachgestelltem LLM (`TASK-039`) (2026-12-25)
 - Decided:
   - Variante B: Eingabe wird im Backend gespeichert, nicht nur im Browser (2026-12-17)
   - Zug läuft im Hintergrund, Frontend bekommt 202 mit Eingabe-ID und fragt den Status ab (2026-12-17)
   - Bereits gespeicherte Eingaben werden nie doppelt gespeichert (2026-12-17)
   - Timeout eines LLM-Aufrufs wird als eigene Warnung mit Zeitlimit angezeigt (2026-12-17)
-  - Kein eigener Retry-Button; Wiederholen läuft über „Ab hier neu erzählen“ (2026-12-17)
-- References: `TASK-056`, `TASK-057`, `TASK-058`, `TASK-059`, `STORY-017`
+  - Kein eigener Retry-Button; Wiederholen läuft über „Ab hier neu erzählen“ (`STORY-017`) (2026-12-17)
+- References: `TASK-056`, `TASK-057`, `TASK-058`, `TASK-059`, `STORY-017`, `TASK-073`
 
-State confirmed after entry 2026-12-17 — Abschluss der Tasks (a609453a9291)
+State confirmed after entry 2026-12-25 — Notizen an den Ist-Stand angepasst (5ec185076c3b)
 
 ## 2026-12-17 — Eingabe sichern und Hintergrund-Zug
 
@@ -50,3 +50,16 @@ State confirmed after entry 2026-12-17 — Abschluss der Tasks (a609453a9291)
 ### Open
 
 - Ein Browser-Check gegen laufendes Backend steht aus (Tests laufen gegen gemockte API).
+
+## 2026-12-25 — Notizen an den Ist-Stand angepasst
+
+### Discussed
+
+- Der Kopf nannte Story und Tasks noch als unbestätigt und `STORY-017` als nächsten Schritt; alles ist abgeschlossen.
+- Offen vom 2026-12-17 (Browser-Check) teilweise erledigt: Beim Prüfen von `TASK-039` liefen Züge im Browser mit echtem Backend. Fehler, Timeout und Neuladen während eines Zugs waren nicht Teil dieses Laufs.
+- Seitdem dazugekommen: Die Fortsetzungsvorschläge überleben ein Neuladen (`TASK-073`).
+- Abgeglichen mit dem Code von Backend 0.6.10 und Frontend 0.6.4. An diesem Stand: Backend 2084 Tests mit PostgreSQL bestanden, 10 übersprungen (Live-LM-Studio); Frontend 345 Tests bestanden, `tsc -b` ohne Fehler. Kein echtes Modell, kein echtes Modal, kein Browser-Lauf.
+
+### Decided
+
+- Kopf an Archiv und Code angeglichen; frühere Einträge bleiben unverändert.

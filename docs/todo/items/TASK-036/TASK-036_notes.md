@@ -2,20 +2,21 @@
 
 ## State
 
-- Goal/Status: Diagnose-Logging (A), Log-Auswertung und leere `continuation_options` (B) sind umgesetzt; wartet auf Bestätigung des Eigentümers.
-- Next step: Eigentümer prüft die Logs mit lokalem qwen4 (`python -m tools.llm_log_report`) und bestätigt oder entscheidet über C/D.
+- Goal/Status: Abgeschlossen, vom Owner am 2026-12-17 bestätigt; Diagnose-Logging (A), Log-Auswertung und leere `continuation_options` (B) sind umgesetzt. (2026-12-25)
+- Next step: Keiner; an der Zuverlässigkeit der Extraktion arbeiten `TASK-083` und `STORY-024` weiter. (2026-12-25)
 - Open:
-  - Vorschlag C: Expliziter, begrenzter Wiederholungsversuch; braucht Regeländerung in `llm-integration.md` (2026-12-17)
-  - Vorschlag D: Messskript, das automatisch N Züge spielt; vorerst ersetzt durch die Log-Auswertung (2026-12-17)
-  - Ob der Bildadapter (`scene_image_adapters.py`) ebenfalls einen Fingerabdruck bekommt; bewusst nicht Teil dieser Umsetzung (2026-12-17)
+  - Vorschlag C, Wiederholungsversuch: Für die Erzählung gibt es keinen. Die geteilte Zug-Extraktion wiederholt einen gescheiterten Teil einmal (`TASK-055`) (2026-12-25)
+  - Vorschlag D, automatisch N Züge spielen: gibt es nicht. `tools/extraction_bench` (`STORY-020`) spielt nur gespeicherte Extraktionen nach (2026-12-25)
+  - Der Bildadapter (`scene_image_adapters.py`) schreibt weiter keinen Fingerabdruck (2026-12-17)
 - Decided:
-  - Alles Nötige wird geloggt, aber nie Prompts oder Modelltext; der debug-Modus bleibt unverändert (2026-12-17)
+  - Das Betriebslog enthält nie Prompts oder Modelltext (2026-12-17)
   - Kein Auszug der Modellantwort; stattdessen ein Struktur-Fingerabdruck ohne Inhalt (2026-12-17)
+  - Prompts und Rohantworten stehen nur im Profil `debug`, in der eigenen Datei `story-game.content.jsonl` (`STORY-019`) (2026-12-25)
   - Logging im Provider-Client und in den Adaptern verletzt keine Architekturregel (llm-integration §4: Client besitzt die technische Kommunikation) (2026-12-17)
-  - Leere `continuation_options` sind auf Contract-Ebene zulässig; Architekturregel §5/§5a („MAY“) stimmt damit überein, keine Regeländerung nötig (2026-12-17)
-- References: `TASK-033` (Herkunft); `TASK-042`, `TASK-055` (Extraktion); `TASK-057`/`TASK-059` (Hintergrund-Zug); `docs/techdocs/operations/logging.md`
+  - Leere `continuation_options` sind auf Contract-Ebene zulässig; Architekturregel §5/§5a („MAY“) stimmt damit überein (2026-12-17)
+- References: `TASK-033` (Herkunft); `TASK-042`, `TASK-055`, `TASK-083` (Extraktion); `TASK-057`/`TASK-059` (Hintergrund-Zug); `STORY-019`, `STORY-020`; `docs/techdocs/operations/logging.md`
 
-State confirmed after entry 2026-12-17 — Umsetzung Logging und leere Optionen (dd3363b26636)
+State confirmed after entry 2026-12-25 — Notizen an den Ist-Stand angepasst (59e924c8c2f0)
 
 ## 2026-12-17 — Abbrechende Züge trotz qwen4
 
@@ -91,3 +92,16 @@ State confirmed after entry 2026-12-17 — Umsetzung Logging und leere Optionen 
 ### Open
 
 - Wirkung am echten LM-Studio-Lauf prüfen (Eigentümer).
+
+## 2026-12-25 — Notizen an den Ist-Stand angepasst
+
+### Discussed
+
+- Der Kopf wartete noch auf Bestätigung und auf die Log-Prüfung durch den Owner.
+- Offen vom 2026-12-17 (welcher Schritt scheitert, Wirkung am echten LM-Studio-Lauf) erledigt: Die Logs des Owners sind ausgewertet. Es scheiterte die Extraktion bzw. ihre Freigabe, nicht die Erzählung (`TASK-083`, `TASK-081`, Tagesbericht 2026-12-21).
+- Überholt: „der debug-Modus bleibt unverändert“. Das Logging ist seit `STORY-019` in Betrieb, Analyse und Inhalt getrennt.
+- Abgeglichen mit dem Code von Backend 0.6.10 und Frontend 0.6.4. An diesem Stand: Backend 2084 Tests mit PostgreSQL bestanden, 10 übersprungen (Live-LM-Studio); Frontend 345 Tests bestanden, `tsc -b` ohne Fehler. Kein echtes Modell, kein echtes Modal, kein Browser-Lauf.
+
+### Decided
+
+- Kopf an Archiv und Code angeglichen; frühere Einträge bleiben unverändert.

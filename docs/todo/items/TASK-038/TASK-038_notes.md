@@ -2,20 +2,21 @@
 
 ## State
 
-- Goal/Status: Umgesetzt (Backend) und getestet, wartet auf Bestätigung; kein Lauf mit echtem LLM.
-- Next step: Mit einer echten Geschichte prüfen, ob die Figurenbeschreibungen Aussehen und Alter enthalten; bei Bedarf Extraktion anpassen.
+- Goal/Status: Abgeschlossen, vom Owner am 2026-12-21 bestätigt; Backend umgesetzt und getestet, kein Lauf mit echtem LLM. (2026-12-25)
+- Next step: Keiner; feste Felder für Aussehen und Alter plant `TASK-105`, den Lauf mit echtem LLM `TASK-041`. (2026-12-25)
 - Open:
-  - Gesteuerte Figur ohne Namensnennung (Ich-/Du-Perspektive) wird noch nicht automatisch aufgenommen (2026-12-17)
-  - Ob Tageszeit, Genre/Ton oder Nebenfiguren ohne Entität zusätzlich ins Bild sollen (2026-12-17)
+  - Gesteuerte Figur ohne Namensnennung (Ich-/Du-Perspektive) wird weiterhin nicht automatisch aufgenommen (2026-12-17)
+  - Ob Tageszeit, Genre/Ton oder Nebenfiguren ohne Entität zusätzlich in `[world]` sollen; der Bildstil des Genres kommt inzwischen über `image_style` in den Systemprompt (`TASK-067`) (2026-12-25)
   - Obergrenze 6 Figuren ist fest im Code, nicht konfigurierbar (2026-12-17)
 - Decided:
-  - Der Bildprompt bekommt zusätzlich die aktuell wichtigen Figuren aus dem WorldState (2026-12-17)
+  - Der Bildprompt bekommt zusätzlich die aktuell wichtigen Figuren und den Schauplatz aus dem WorldState (2026-12-17)
   - Die Geschichte hat Vorrang: bei Widerspruch gewinnt der Zugtext, im Abschnitt `[world]` selbst und im Systemprompt verankert (2026-12-17)
   - Auswahl über Namen und Aliase in den Zügen, jüngster Zug zuerst, höchstens 6; Auflösung aus der Kontextauswahl wiederverwendet (2026-12-17)
+  - Nur aktive Einträge zählen (`TASK-093`); bei einem Bild zu einem früheren Abschnitt gilt der Weltzustand dieses Zugs (2026-12-25)
   - Kein Wissen, keine Ziele, keine Regeln, keine versteckten Fakten im Bildprompt (2026-12-17)
-- References: Spec TASK-038_spec.md; STORY-012; TASK-025; TASK-040
+- References: Spec TASK-038_spec.md; STORY-012; TASK-041; TASK-067; TASK-093; TASK-105; `docs/techdocs/operations/szenenbilder.md`
 
-State confirmed after entry 2026-12-17 — Umsetzung (b8ac7d374e3b)
+State confirmed after entry 2026-12-25 — Notizen an den Ist-Stand angepasst (70698bce0801)
 
 ## 2026-12-17 — Figuren und Vorrang der Geschichte
 
@@ -66,3 +67,16 @@ State confirmed after entry 2026-12-17 — Umsetzung (b8ac7d374e3b)
 
 - Gesteuerte Figur ohne Namensnennung, weitere Informationen und die Obergrenze
   bleiben offen (siehe Kopf).
+
+## 2026-12-25 — Notizen an den Ist-Stand angepasst
+
+### Discussed
+
+- Der Kopf wartete noch auf Bestätigung.
+- Seitdem geändert: Bilder entstehen zu jedem Abschnitt (318e32a), nicht aktive Einträge bleiben außen vor (232cfba), und auch die Aufgabe für Stichwort-Modelle kennt `[world]` (61d7576).
+- Die Beschreibung einer Figur bleibt seit `TASK-101` stehen; ob sie Aussehen und Alter enthält, hängt weiter von der Extraktion ab.
+- Abgeglichen mit dem Code von Backend 0.6.10 und Frontend 0.6.4. An diesem Stand: Backend 2084 Tests mit PostgreSQL bestanden, 10 übersprungen (Live-LM-Studio); Frontend 345 Tests bestanden, `tsc -b` ohne Fehler. Kein echtes Modell, kein echtes Modal, kein Browser-Lauf.
+
+### Decided
+
+- Kopf an Archiv und Code angeglichen; frühere Einträge bleiben unverändert.

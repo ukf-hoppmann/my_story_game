@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from collections.abc import Callable
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import UTC, datetime
 from typing import Literal, TypeAlias
 
@@ -17,6 +17,7 @@ from story_game.application.run_initiator import RunInitiator
 from story_game.domain import (
     ActorProfile,
     ActorRole,
+    CharacterProfile,
     DomainError,
     EntityKind,
     GameRole,
@@ -24,8 +25,10 @@ from story_game.domain import (
     GameRunMember,
     GameRunStatus,
     GameState,
+    InvariantCode,
     StableId,
     StateRevision,
+    ValidationError,
     WorldEntity,
     WorldState,
 )
@@ -38,11 +41,17 @@ ConfirmGameRunProposalError: TypeAlias = GameStateOperationError
 
 @dataclass(frozen=True, slots=True)
 class CharacterDecision:
-    """The caller's Spieler/NPC/entfernen choice for one proposed character."""
+    """The caller's Spieler/NPC/entfernen choice for one proposed character.
+
+    ``description`` and ``profile`` replace the proposed texts as a whole;
+    ``None`` keeps them.
+    """
 
     entity_id: StableId
     role: Literal["player", "npc"]
     removed: bool = False
+    description: str | None = None
+    profile: CharacterProfile | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -168,7 +177,7 @@ def _apply_decisions(
     character_decisions: tuple[CharacterDecision, ...],
     item_decisions: tuple[ItemDecision, ...],
 ) -> WorldState:
-    """Remove rejected entities and set confirmed roles, cascading cleanly.
+    """Remove rejected entities, set confirmed roles and texts, cascading cleanly.
 
     Locations, facts without a removed subject, and links between two
     surviving entities are carried over unchanged — only characters and
@@ -177,12 +186,12 @@ def _apply_decisions(
     every Domain invariant, so a dangling reference would otherwise surface
     as the same "unknown reference" failure this feature exists to avoid.
     """
-    role_by_id = {decision.entity_id: decision.role for decision in character_decisions}
+    decision_by_id = {decision.entity_id: decision for decision in character_decisions}
     removed_ids = {decision.entity_id for decision in character_decisions if decision.removed}
     removed_ids |= {decision.entity_id for decision in item_decisions if decision.removed}
 
     entities = tuple(
-        _with_decided_role(entity, role_by_id.get(entity.id))
+        _with_decision(entity, decision_by_id.get(entity.id))
         for entity in world.entities
         if entity.id not in removed_ids
     )
@@ -207,22 +216,28 @@ def _apply_decisions(
 _ACTOR_KINDS = {EntityKind.CHARACTER, EntityKind.CREATURE, EntityKind.FACTION}
 
 
-def _with_decided_role(
-    entity: WorldEntity, role: Literal["player", "npc"] | None
-) -> WorldEntity:
-    if role is None or entity.kind not in _ACTOR_KINDS:
+def _with_decision(entity: WorldEntity, decision: CharacterDecision | None) -> WorldEntity:
+    if decision is None:
         return entity
-    new_role = ActorRole.PLAYER if role == "player" else ActorRole.NEUTRAL
-    if entity.actor is not None and entity.actor.role is new_role:
+    if entity.kind in _ACTOR_KINDS:
+        role = ActorRole.PLAYER if decision.role == "player" else ActorRole.NEUTRAL
+        entity = replace(entity, actor=ActorProfile(role))
+    if decision.description is None and decision.profile is None:
         return entity
-    return WorldEntity(
-        id=entity.id,
-        kind=entity.kind,
-        label=entity.label,
-        description=entity.description,
-        actor=ActorProfile(new_role),
-        conditions=entity.conditions,
-        aliases=entity.aliases,
+    if entity.kind is not EntityKind.CHARACTER:
+        raise ValidationError(
+            "Nur eine Figur hat Beschreibung und Steckbrief vom Nutzer",
+            code=InvariantCode.ENTITY_PROFILE_KIND,
+            subject_id=entity.id,
+        )
+    # No user edit in the sense of ``edited_by_user``: every rewind keeps the
+    # start of the game, and what a turn fills later must still go with it.
+    return replace(
+        entity,
+        description=(
+            entity.description if decision.description is None else decision.description
+        ),
+        profile=entity.profile if decision.profile is None else decision.profile,
     )
 
 

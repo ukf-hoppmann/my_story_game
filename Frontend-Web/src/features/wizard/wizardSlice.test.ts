@@ -1,10 +1,14 @@
 import { describe, expect, it } from "vitest";
 import type { RunProposal } from "../../api/types";
+import { EMPTY_PROFILE } from "../../components/CharacterProfile/characterProfile";
 import wizardReducer, {
   buildConfirmRequest,
   buildProposeRequest,
   characterAdded,
+  characterDescriptionEdited,
   characterFieldChanged,
+  characterProfileChanged,
+  characterProfileEdited,
   characterRemovalToggled,
   characterRemoved,
   characterRoleChanged,
@@ -44,7 +48,7 @@ const proposal: RunProposal = {
 describe("wizardSlice", () => {
   it("starts on the Welt step with one empty character draft", () => {
     expect(initial.step).toBe("welt");
-    expect(initial.characters).toEqual([{ name: "", description: "" }]);
+    expect(initial.characters).toEqual([{ name: "", description: "", profile: EMPTY_PROFILE }]);
   });
 
   it("updates a text field via fieldChanged", () => {
@@ -70,13 +74,13 @@ describe("wizardSlice", () => {
 
     state = wizardReducer(state, controlModeChanged("player"));
 
-    expect(state.characters).toEqual([{ name: "Elian", description: "" }]);
+    expect(state.characters).toEqual([{ name: "Elian", description: "", profile: EMPTY_PROFILE }]);
   });
 
   it("always keeps at least one character draft after removal", () => {
     const state = wizardReducer(initial, characterRemoved(0));
 
-    expect(state.characters).toEqual([{ name: "", description: "" }]);
+    expect(state.characters).toEqual([{ name: "", description: "", profile: EMPTY_PROFILE }]);
   });
 
   it("seeds decisions and run name when a proposal is received", () => {
@@ -138,6 +142,12 @@ describe("wizardSlice", () => {
     expect(isPlayerNameMissing(wizardReducer(described, controlModeChanged("director")))).toBe(false);
   });
 
+  it("asks for a name when only the profile of the player is filled", () => {
+    const profiled = wizardReducer(initial, characterProfileChanged({ index: 0, field: "age", value: "Mitte 30" }));
+
+    expect(isPlayerNameMissing(profiled)).toBe(true);
+  });
+
   it("toggles item removal", () => {
     let state = wizardReducer(initial, proposalReceived(proposal));
     state = wizardReducer(state, itemRemovalToggled("item-1"));
@@ -157,7 +167,10 @@ describe("buildProposeRequest", () => {
     ...initial,
     premise: "Ein Kurier verschwindet spurlos.",
     controlMode: "player",
-    characters: [{ name: "Elian", description: "Reisender" }, { name: "", description: "wird ignoriert" }],
+    characters: [
+      { name: "Elian", description: "Reisender", profile: EMPTY_PROFILE },
+      { name: "", description: "wird ignoriert", profile: EMPTY_PROFILE },
+    ],
     genre: "dark_fantasy",
     tone: "dark",
     proseStyle: "balanced",
@@ -191,6 +204,16 @@ describe("buildProposeRequest", () => {
     });
   });
 
+  it("sends a filled profile in player mode only", () => {
+    const profile = { ...EMPTY_PROFILE, age: "Mitte 30" };
+    const profiled = { ...filled, characters: [{ name: "Elian", description: "", profile }] };
+
+    expect(buildProposeRequest(profiled).controllable_characters).toEqual([{ name: "Elian", profile }]);
+    expect(buildProposeRequest({ ...profiled, controlMode: "director" }).controllable_characters).toEqual([
+      { name: "Elian" },
+    ]);
+  });
+
   it("omits tone from the payload when it was never set", () => {
     const withoutTone: WizardState = { ...filled, tone: "" };
 
@@ -217,6 +240,45 @@ describe("buildConfirmRequest", () => {
       ],
       item_decisions: [{ entity_id: "item-1", removed: false }],
     });
+  });
+});
+
+describe("texts of a proposed character", () => {
+  const world = {
+    ...proposal.world,
+    entities: proposal.world.entities.map((entity) =>
+      entity.id === "char-2" ? { ...entity, profile: { ...EMPTY_PROFILE, age: "Mitte 30" } } : entity,
+    ),
+  };
+  const received = wizardReducer(initial, proposalReceived({ ...proposal, world }));
+
+  it("sends only what the user touched, starting from the proposed profile", () => {
+    let state = wizardReducer(
+      received,
+      characterProfileEdited({ entityId: "char-2", field: "traits", value: "stur" }),
+    );
+    state = wizardReducer(state, characterDescriptionEdited({ entityId: "char-1", value: "Ein Kurier." }));
+
+    expect(buildConfirmRequest(state).character_decisions).toEqual([
+      { entity_id: "char-1", role: "player", removed: false, description: "Ein Kurier." },
+      {
+        entity_id: "char-2",
+        role: "npc",
+        removed: false,
+        profile: { ...EMPTY_PROFILE, age: "Mitte 30", traits: "stur" },
+      },
+    ]);
+  });
+
+  it("forgets the edits when a new proposal arrives", () => {
+    const edited = wizardReducer(
+      received,
+      characterDescriptionEdited({ entityId: "char-1", value: "Ein Kurier." }),
+    );
+
+    const state = wizardReducer(edited, proposalReceived(proposal));
+
+    expect(state.characterDecisions["char-1"].description).toBeUndefined();
   });
 });
 

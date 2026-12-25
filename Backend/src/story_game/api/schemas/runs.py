@@ -97,9 +97,16 @@ class RunProposalModel(APIModel):
 
 
 class CharacterDecisionModel(APIModel):
+    """``description`` and ``profile`` are complete new texts; a missing or
+    ``null`` one keeps what the proposal says."""
+
     entity_id: UUID
     role: Literal["player", "npc"]
     removed: bool = False
+    description: str | None = Field(
+        default=None, max_length=CHARACTER_DESCRIPTION_MAX_LENGTH
+    )
+    profile: CharacterProfileModel | None = None
 
 
 class ItemDecisionModel(APIModel):

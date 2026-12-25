@@ -136,11 +136,13 @@ leer bleiben: Dann nimmt das Modell die Hauptfigur aus der Prämisse, und der
 Spieler wählt sie im Vorschlag aus (ein bloßes „Ich“/„Du“ ist vorausgewählt).
 Ist eine Figur angelegt, gleicht danach `ReconcileSeedCharacter` die im
 Wizard angelegte Figur (Player Mode) mit der Welt ab: Gibt es schon eine Figur
-mit diesem Namen oder Alias, bleibt sie und übernimmt die Beschreibung. In
+mit diesem Namen oder Alias, bleibt sie und übernimmt die Beschreibung und die
+ausgefüllten Felder des Steckbriefs. In
 Ich- und Du-Perspektive wird sonst die vom Modell erzeugte Erzählerfigur
 („Ich“, „Du“) zusammengeführt: Sie trägt dann den Namen der angelegten Figur,
 das alte Label wird Alias, Beziehungen und Fakten bleiben. Sonst wird die Figur
-neu angelegt; ein Duplikat entfernt man bei der Bestätigung. Auch diese Figur
+neu angelegt; ein Duplikat entfernt man bei der Bestätigung. Dort lassen sich
+auch Beschreibung und Steckbrief jeder Figur ändern. Auch diese Figur
 bleibt neutral, bis sie bei der Bestätigung zur Spielerfigur wird. Neue Figuren, die die Freigabe eines Zugs anlegt, bekommen wie beim
 Spielstart die neutrale Akteursrolle (damit sie Gegenstände besitzen können);
 Orte, Gegenstände, Kreaturen und Fraktionen bleiben ohne Rolle. Bestehende

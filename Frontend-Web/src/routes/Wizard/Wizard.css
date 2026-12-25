@@ -291,6 +291,14 @@
   gap: 8px;
 }
 
+.wizard-character-texts {
+  padding-bottom: 6px;
+}
+
+.wizard-character-texts .wizard-hint {
+  margin: 0 0 6px;
+}
+
 .wizard-hint-block {
   color: var(--text-faint);
   font-size: 0.8rem;

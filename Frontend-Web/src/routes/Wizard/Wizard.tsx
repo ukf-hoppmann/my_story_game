@@ -22,6 +22,7 @@ import {
   buildProposeRequest,
   characterAdded,
   characterFieldChanged,
+  characterProfileChanged,
   characterRemovalToggled,
   characterRemoved,
   characterRoleChanged,
@@ -38,6 +39,9 @@ import {
 import { matchingPresetId, type StylePresetValues } from "../../features/wizard/stylePresets";
 import { CategoryField } from "../../components/PromptProfile/CategoryField";
 import { PresetGrid } from "../../components/PromptProfile/PresetGrid";
+import { ProfileFields } from "../../components/CharacterProfile/ProfileFields";
+import { Disclosure } from "./Disclosure";
+import { ProposedCharacterTexts } from "./ProposedCharacterTexts";
 import "./Wizard.css";
 
 const PREMISE_MAX_LENGTH = 500;
@@ -322,6 +326,14 @@ export function Wizard() {
                         }
                       />
                     </div>
+                    {wizard.controlMode === "player" && (
+                      <Disclosure label={t("wizard.profileOptional")}>
+                        <ProfileFields
+                          value={character.profile}
+                          onChange={(field, value) => dispatch(characterProfileChanged({ index, field, value }))}
+                        />
+                      </Disclosure>
+                    )}
                   </div>
                 ),
               )}
@@ -459,34 +471,37 @@ export function Wizard() {
                       return null;
                     }
                     return (
-                      <div className="wizard-decision-row" key={entity.id}>
-                        <span className="wizard-decision-name">{entity.label}</span>
-                        <div className="wizard-decision-actions">
-                          <Chip
-                            selected={decision.role === "player"}
-                            onClick={() =>
-                              dispatch(characterRoleChanged({ entityId: entity.id, role: "player" }))
-                            }
-                          >
-                            {t("wizard.rolePlayer")}
-                          </Chip>
-                          <Chip
-                            selected={decision.role === "npc"}
-                            onClick={() =>
-                              dispatch(characterRoleChanged({ entityId: entity.id, role: "npc" }))
-                            }
-                          >
-                            {t("wizard.roleNpc")}
-                          </Chip>
-                          <Chip
-                            selected={decision.removed}
-                            icon={<TrashIcon style={{ width: 13, height: 13 }} />}
-                            onClick={() => dispatch(characterRemovalToggled(entity.id))}
-                          >
-                            {t("common.remove")}
-                          </Chip>
+                      <Fragment key={entity.id}>
+                        <div className="wizard-decision-row">
+                          <span className="wizard-decision-name">{entity.label}</span>
+                          <div className="wizard-decision-actions">
+                            <Chip
+                              selected={decision.role === "player"}
+                              onClick={() =>
+                                dispatch(characterRoleChanged({ entityId: entity.id, role: "player" }))
+                              }
+                            >
+                              {t("wizard.rolePlayer")}
+                            </Chip>
+                            <Chip
+                              selected={decision.role === "npc"}
+                              onClick={() =>
+                                dispatch(characterRoleChanged({ entityId: entity.id, role: "npc" }))
+                              }
+                            >
+                              {t("wizard.roleNpc")}
+                            </Chip>
+                            <Chip
+                              selected={decision.removed}
+                              icon={<TrashIcon style={{ width: 13, height: 13 }} />}
+                              onClick={() => dispatch(characterRemovalToggled(entity.id))}
+                            >
+                              {t("common.remove")}
+                            </Chip>
+                          </div>
                         </div>
-                      </div>
+                        {!decision.removed && <ProposedCharacterTexts entity={entity} />}
+                      </Fragment>
                     );
                   })}
               </div>

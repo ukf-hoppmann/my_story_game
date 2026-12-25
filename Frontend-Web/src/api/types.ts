@@ -24,6 +24,7 @@ export type VisibilityScope = "public" | "player_known" | "actor_known" | "direc
 export interface ControllableCharacterSeed {
   name: string;
   description?: string;
+  profile?: CharacterProfile;
 }
 
 export interface RunSummary {
@@ -263,10 +264,14 @@ export interface RunProposal {
   suggested_title: string;
 }
 
+/** `description` and `profile` are complete new texts; a missing one keeps
+ *  what the proposal says. */
 export interface CharacterDecision {
   entity_id: string;
   role: "player" | "npc";
   removed: boolean;
+  description?: string;
+  profile?: CharacterProfile;
 }
 
 export interface ItemDecision {

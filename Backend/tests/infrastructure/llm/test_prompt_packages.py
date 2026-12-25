@@ -645,3 +645,15 @@ def test_turn_extraction_prompts_fill_only_what_is_missing(source: Path) -> None
     # What belongs into the profile is no fact of its own.
     assert "was in den Steckbrief einer Figur gehört" in texts["worldstate_extraction_facts"]
     assert "etwa Alter" not in texts["worldstate_initialization"]
+
+
+@pytest.mark.parametrize("source", PROMPT_SOURCES, ids=lambda path: path.name)
+def test_opening_and_turn_treat_the_profile_alike(source: Path) -> None:
+    texts = _task_texts(source)
+
+    (paragraph,) = [
+        block
+        for block in texts["story_generation"].split("\n\n")
+        if block.startswith("Was der Steckbrief einer Figur sagt, steht fest")
+    ]
+    assert texts["story_initialization"].count(paragraph.strip()) == 1

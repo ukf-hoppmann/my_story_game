@@ -68,7 +68,7 @@ Request (`ProposeRunRequestModel`):
 |---|---|---|
 | `initial_prompt` | string | min length 1 |
 | `control_mode` | `"player"` \| `"director"` | required |
-| `controllable_characters` | `[{name, description=""}]` | `player` mode: 0 or 1 entry (without one the player is chosen at confirmation); `director` mode: 0..n. Names unique (case-insensitive). |
+| `controllable_characters` | `[{name, description="", profile={}}]`; `profile` has the six optional texts of a character (at most 300 characters each), and what it fills wins over the extraction (`player` mode) | `player` mode: 0 or 1 entry (without one the player is chosen at confirmation); `director` mode: 0..n. Names unique (case-insensitive). |
 | `language` | string, optional | default `de` |
 | `prompt_profile` | object, optional | see below; omitted means the server default profile |
 
@@ -95,10 +95,11 @@ Response (`RunProposalModel`): `proposal_id`, `continuation {narration, options[
 
 #### `POST /api/v1/runs`
 
-Request (`ConfirmRunProposalRequestModel`): `proposal_id`, optional `run_name` (blank/omitted falls back to `suggested_title`), `character_decisions: [{entity_id, role: "player"|"npc", removed=false}]`, `item_decisions: [{entity_id, removed=false}]`.
+Request (`ConfirmRunProposalRequestModel`): `proposal_id`, optional `run_name` (blank/omitted falls back to `suggested_title`), `character_decisions: [{entity_id, role: "player"|"npc", removed=false, description=null, profile=null}]`, `item_decisions: [{entity_id, removed=false}]`.
 
 - Creates a `draft` `GameRun` at revision 1; the caller becomes `owner`. Characters decided as `player` become the member's controlled entities (`player` mode requires exactly one).
 - Removing an entity also drops its links and facts.
+- `description` (at most 2000 characters) and `profile` of a decision replace the proposed texts as a whole, only for a `character` (422 otherwise); `null` or missing keeps them. This is no user edit during the game (`edited_by_user` stays false).
 - A proposal can be confirmed only by the identity that created it, once. Unknown, expired and foreign proposals all give the same 404 `not_found`.
 
 #### `POST /api/v1/runs/{run_id}/playthroughs`

@@ -180,7 +180,9 @@ def propose_run(
     if validation_error is not None:
         raise OperationFailed(validation_error)
     controllable_characters = tuple(
-        ControllableCharacterSeed(item.name, item.description)
+        ControllableCharacterSeed(
+            item.name, item.description, profile_from_api(item.profile)
+        )
         for item in payload.controllable_characters
     )
     proposed = unwrap(
@@ -226,7 +228,13 @@ def confirm_run(
 
 
 def _character_decision(model: CharacterDecisionModel) -> CharacterDecision:
-    return CharacterDecision(StableId(model.entity_id), model.role, model.removed)
+    return CharacterDecision(
+        StableId(model.entity_id),
+        model.role,
+        model.removed,
+        model.description,
+        None if model.profile is None else profile_from_api(model.profile),
+    )
 
 
 def _item_decision(model: ItemDecisionModel) -> ItemDecision:

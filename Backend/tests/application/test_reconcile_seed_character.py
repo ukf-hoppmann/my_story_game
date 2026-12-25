@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+from dataclasses import replace
+
 import pytest
 
 from story_game.application import Success
@@ -11,6 +13,7 @@ from story_game.application.reconcile_seed_character import (
 from story_game.domain import (
     ActorProfile,
     ActorRole,
+    CharacterProfile,
     EntityKind,
     EntityLink,
     GameConfiguration,
@@ -167,3 +170,27 @@ def test_world_is_unchanged_when_reconciliation_does_not_apply(kwargs, seeds) ->
     world = WorldState(entities=(character("Ich"),))
 
     assert reconcile(world, seeds, **kwargs) is world
+
+
+@pytest.mark.parametrize("found", ["Maren", "Ich"])
+def test_a_filled_seed_field_wins_and_an_empty_one_keeps_the_extracted_text(found) -> None:
+    extracted = replace(
+        character(found), profile=CharacterProfile(age="20", gender="weiblich")
+    )
+    seed = ControllableCharacterSeed(
+        "Maren", profile=CharacterProfile(age="Mitte 30", traits="stur")
+    )
+
+    result = reconcile(WorldState(entities=(extracted,)), [seed])
+
+    assert result.entities[0].profile == CharacterProfile(
+        age="Mitte 30", gender="weiblich", traits="stur"
+    )
+
+
+def test_a_seed_without_a_match_brings_its_profile() -> None:
+    profile = CharacterProfile(age="Mitte 30")
+
+    result = reconcile(WorldState(), [ControllableCharacterSeed("Maren", profile=profile)])
+
+    assert result.entities[0].profile == profile

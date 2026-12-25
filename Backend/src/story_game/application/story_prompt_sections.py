@@ -14,6 +14,7 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 
 from story_game.application.llm import StoryPromptSelection
+from story_game.application.profile_text import profile_text
 from story_game.application.select_extraction_excerpt import ExtractionExcerpt
 from story_game.application.story_turn_context_models import SelectedStoryTurnContext
 from story_game.domain import (
@@ -41,16 +42,6 @@ _NO_STORY_YET = "Es gibt noch keine erzählte Vorgeschichte."
 
 _REGISTER_CUT = "(weitere Einträge fehlen)"
 _ALIAS_SEPARATOR = " | "
-
-_PROFILE_LABELS = {
-    "age": "Alter",
-    "gender": "Geschlecht",
-    "appearance": "Aussehen",
-    "background": "Hintergrund",
-    "traits": "Eigenschaften",
-    "abilities": "Fähigkeiten",
-}
-
 
 def configuration_text(selection: StoryPromptSelection) -> str:
     """Render resolved prompt meaning without exposing option IDs to the adapter."""
@@ -252,12 +243,8 @@ def _entity_line(entity: WorldEntity) -> str:
         parts.append(f"Rolle: {entity.actor.role.value}")
     if entity.aliases:
         parts.append("auch genannt: " + ", ".join(entity.aliases))
-    profile = entity.profile.filled()
-    if profile:
-        parts.append(
-            "Steckbrief: "
-            + "; ".join(f"{_PROFILE_LABELS[name]}: {text}" for name, text in profile.items())
-        )
+    if profile := profile_text(entity.profile):
+        parts.append(profile)
     if entity.description:
         parts.append(entity.description)
     if entity.conditions:

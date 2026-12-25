@@ -2,11 +2,13 @@
 
 from __future__ import annotations
 
+from story_game.application.initialization_models import ControllableCharacterSeed
 from story_game.application.llm import (
     InitialStoryText,
     LLMGenerationCall,
     StoryInitializationRequest,
 )
+from story_game.application.profile_text import profile_text
 
 from ..json_schema import strict_json_schema
 from .models import ChatMessage, ChatRequest, ChatResponse, JsonSchema
@@ -40,16 +42,22 @@ def _messages_for(request: StoryInitializationRequest) -> tuple[ChatMessage, ...
         "[initial_prompt]\n" + request.initial_prompt,
     ]
     if request.controllable_characters:
-        lines = [
-            f"- Name: {character.name}\n"
-            f"  Beschreibung: {character.description or 'Keine zusätzliche Beschreibung.'}"
-            for character in request.controllable_characters
-        ]
+        lines = [_character_lines(item) for item in request.controllable_characters]
         sections.append("[controllable_characters]\n" + "\n".join(lines))
     return (
         ChatMessage(role="system", content="\n\n".join(request.system_prompts)),
         ChatMessage(role="user", content="\n\n".join(sections)),
     )
+
+
+def _character_lines(character: ControllableCharacterSeed) -> str:
+    lines = [
+        f"- Name: {character.name}",
+        f"  Beschreibung: {character.description or 'Keine zusätzliche Beschreibung.'}",
+    ]
+    if profile := profile_text(character.profile):
+        lines.append(f"  {profile}")
+    return "\n".join(lines)
 
 
 __all__ = ["build_request", "parse_response"]

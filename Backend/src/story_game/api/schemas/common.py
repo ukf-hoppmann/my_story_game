@@ -219,6 +219,7 @@ class GameRunMemberModel(APIModel):
 class ControllableCharacterSeedModel(APIModel):
     name: str = Field(min_length=1)
     description: str = ""
+    profile: CharacterProfileModel = Field(default_factory=CharacterProfileModel)
 
 
 class GameRunModel(APIModel):

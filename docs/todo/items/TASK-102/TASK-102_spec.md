@@ -1,50 +1,78 @@
-# TASK-102 — Spezifikation
+# TASK-102 — Spezifikation: feste Regeln gegen Unnötiges und Widersprüche
+
+Freigegeben durch den Owner am 2026-12-25. Baut auf `TASK-101`
+auf (Ereignis „bereinigt“, Bedeutung eines Updates).
 
 ## Ziel
 
-Feste Regeln ohne Modell fangen in der gemeinsamen Freigabe ab, was die
-Auswertung vom 2026-12-24 (`TASK-083`) als offensichtlich falsch zeigt.
+Die gemeinsame Freigabe verwirft oder bereinigt ohne Modell, was sicher falsch
+ist. Sie gilt für Züge und Spielstart.
 
 ## Regeln
 
-1. **Doppelter Fakt:** gleiche Aussage (ohne Groß- und Kleinschreibung,
-   Leerraum und Satzzeichen am Ende), gleicher Bezug oder bei einem der beiden
-   keiner. Verglichen wird mit aktiven Fakten und früheren neuen desselben
-   Vorschlags. Der neue wird verworfen. Kein Doppel ist er, wenn der vorhandene
-   im selben Zug entfernt wird oder abläuft, oder wenn der vorhandene nur für
-   die Szene gilt und der neue dauerhaft ist.
-2. **Handles im Text:** Vor allen anderen Prüfungen werden Handles dieses
-   Aufrufs in Namen, Aliasen, Beschreibungen, Zuständen und Aussagen durch den
-   Namen ersetzt. Ein Handle in Klammern entfällt samt Klammer. Handles von
-   Beziehungen und Fakten haben keinen Namen und entfallen. Eine `local_ref`
-   wird nur ersetzt, wenn sie eine Ziffer oder einen Unterstrich enthält.
-   Belege bleiben unverändert.
-3. **Körperteil als Gegenstand:** Ein neuer Gegenstand wird verworfen, wenn sein
-   Hauptwort als ganzes Wort in einer Wortliste steht und er sonst nur
-   Eigenschaftswörter oder den Namen einer Figur oder Kreatur enthält („linke
-   Hand“, „Marens Hand“, „Hand von Maren“). Kein Treffer: „Handschuh“,
-   „Tischbein“, „Hand aus Stein“, „Auge des Drachen“ ohne eingetragenen Drachen.
-   Die Liste ist deutsch.
-4. **Stilllegen trotz Nutzung:** Das Stilllegen eines Gegenstands wird verworfen,
-   wenn derselbe Vorschlag ihn aktualisiert oder eine Beziehung zu ihm anlegt.
-   Eine entfernte Beziehung zählt nicht.
-5. **Ort ohne Ersatz:** Wird `located_in` einer Figur oder Kreatur entfernt, ohne
-   dass der Vorschlag einen neuen Ort nennt, bleibt der alte. Gegenstände sind
-   ausgenommen.
+`story-turn` Regel 4 und `llm-integration` §6a sind ergänzt und freigegeben
+(2026-12-25). Regel 4 ist dabei in Unterpunkte gegliedert, der übrige Wortlaut
+ist unverändert. Momentane Zustände und die unveränderte Beschreibung setzt
+`TASK-101` um, alles andere dieser Task.
 
-Jede Regel hat einen eigenen Code; verworfene Einträge laufen über
-`ProposalItemDropped`, ersetzte Handles über das Ereignis aus `TASK-101`. Kein
-Modelltext im Betriebs- oder Analyselog.
+## Verhalten
 
-## Abgrenzung
+In dieser Reihenfolge, jeweils in einem eigenen Baustein statt in
+`ApproveWorldChanges` (Architektur Regel 1):
 
-- Verbraucht ein Zug einen Gegenstand und nennt einen gleichnamigen neuen, bleibt
-  es bei der Umleitung (Owner, 2026-12-25). Bekommt der neue dabei eine
-  Beziehung, greift Regel 4 und der vorhandene bleibt.
-- Vorhandene falsche Einträge werden nicht bereinigt.
+1. **Handles im Text:** Ein `e`-Handle dieses Aufrufs, das allein steht, wird in
+   allen zu speichernden Texten durch den Namen ersetzt. `<Handle>:` am Anfang
+   entfällt. Steht der Name direkt davor, entfällt das Handle samt Klammer.
+   „<Handle>'s“ wird zum Namen mit Genitiv-s. Unbekannte Handles bleiben stehen.
+   Meldung: bereinigt, `handle_in_text`.
+2. **Körperteile:** Eine neue Entität der Art `item` fällt weg, wenn ihr ganzer
+   Name so aufgebaut ist: Name oder Alias einer Figur im Genitiv oder ein
+   besitzanzeigendes Fürwort, höchstens zwei kleingeschriebene Wörter, dann ein
+   Wort der Liste. Die Liste nennt Körperteile und Gesten (Hand, Arm, Schulter,
+   Griff, Blick, Lächeln, Stimme …) deutsch und englisch. „Brins linke Hand“
+   fällt weg, „Brins Buch“, „Brins Handschuh“ und „Auge des Drachen“ bleiben.
+   Abhängiges fällt mit. Grund `body_part`.
+3. **Widersprüchliches Stilllegen:** Nennt `entity_updates` oder `added_links`
+   das Handle des Gegenstands, bleibt er aktiv. Grund `still_in_use`.
+4. **Verbraucht und neu:** Gegenstände, deren Stilllegung danach gültig ist,
+   sind für die Umleitung nicht vorhanden, weder über den Namen noch über
+   `same_as`. Ein gleichnamiger neuer wird angelegt.
+5. **Aufenthaltsort:** Ein entferntes `located_in` einer Figur oder Kreatur ohne
+   genehmigten neuen Ort fällt weg; der alte Ort bleibt. Grund
+   `location_without_successor`. Für Gegenstände gilt das nicht.
+6. **Gleiches:** Verglichen wird mit dem, was nach den Entfernungen noch aktiv
+   ist, und mit früheren Einträgen desselben Vorschlags. Grund `duplicate`.
+   - Fakt: gleiches Subjekt, gleicher Text ohne Groß- und Kleinschreibung und
+     Satzzeichen, nach Schritt 1.
+   - Beziehung: gleiche Enden und Art; bei `related_to` auch gleiche
+     Beschreibung.
+   - Nennt der Zug einen Szenen-Fakt noch einmal und wechselt zugleich der
+     Schauplatz, läuft der vorhandene nicht ab, denn er gilt laut Vorschlag
+     weiter.
 
-## Prüfung
+Nur gleicher Text zählt. Ähnliche Fakten bleiben, weil eine Ähnlichkeitssuche
+auch Verschiedenes träfe.
 
-Je Regel Treffer und Gegenbeispiel, dazu das Zusammenspiel mit Umleitung,
-Umzug als Paar und Ablauf von Szenen-Fakten. Die geloggten Antworten vom
-2026-12-24 liegen nur beim Owner; der Durchlauf damit ist optional.
+## Grenzen
+
+- Geht eine Figur mit unbekanntem Ziel, bleibt ihr letzter bekannter Ort stehen.
+- Bekommt ein verbrauchter Gegenstand im selben Zug ein Update, etwa den Zustand
+  „leer“, bleibt er aktiv. Ein fälschlich verschwundener Gegenstand wäre der
+  größere Schaden.
+
+## Tests
+
+- Erst der Test, dann der Code; erfundene Beispiele gleicher Form wie im
+  ausgewerteten Spiel.
+- Je Regel ein Treffer und der nächstliegende Nicht-Treffer.
+- Zusammenspiel: Stilllegen, Update und gleichnamiger neuer Gegenstand;
+  Fakt entfernt und gleich neu angelegt; Szenen-Fakt beim Schauplatzwechsel;
+  zwei neue Orte für eine Figur.
+- Jede Regel erscheint mit eigenem Grund und ohne Modelltext im Log.
+- Danach die geloggten Antworten ohne Modell durch die Freigabe schicken.
+
+## Dokumentation
+
+`llm-integration.md` (Interface), `catalog-application.md`, `docs/techdocs/operations/logging.md`,
+`tools/content_log_glossary.py` und `tools/content_log_overview.py`, jeweils nur
+betroffene Stellen.

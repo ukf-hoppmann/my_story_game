@@ -469,17 +469,9 @@ def test_turn_extraction_prompts_explain_same_as(source: Path, task_id: str) -> 
     assert "Ist etwas wirklich neu, ist same_as null." in text
 
 
-def _lifetime_values(node: object) -> set[str]:
-    """The values the response schema allows for a fact's ``lifetime``."""
-    values: set[str] = set()
-    if isinstance(node, dict):
-        values.update(node.get("properties", {}).get("lifetime", {}).get("enum", ()))
-        for value in node.values():
-            values |= _lifetime_values(value)
-    elif isinstance(node, list):
-        for value in node:
-            values |= _lifetime_values(value)
-    return values
+def _lifetime_values(schema: object, definition: str) -> set[str]:
+    """The values the response schema allows for one ``lifetime`` field."""
+    return set(schema["$defs"][definition]["properties"]["lifetime"]["enum"])
 
 
 @pytest.mark.parametrize(
@@ -502,4 +494,54 @@ def test_turn_extraction_prompts_name_the_lifetimes_of_the_response_schema(
 
     scale = re.search(r"in lifetime ein:(.*?)Im Zweifel die kürzere Stufe\.", text)
     assert scale is not None
-    assert set(re.findall(r"„(\w+)“", scale.group(1))) == _lifetime_values(_turn_extraction_schema())
+    assert set(re.findall(r"„(\w+)“", scale.group(1))) == _lifetime_values(
+        _turn_extraction_schema(), "_WireFactWithEvidence"
+    )
+
+
+CONDITION_TASKS = (
+    "worldstate_initialization",
+    "worldstate_extraction",
+    "worldstate_extraction_entities",
+)
+
+
+@pytest.mark.parametrize("source", PROMPT_SOURCES, ids=lambda path: path.name)
+@pytest.mark.parametrize("task_id", CONDITION_TASKS)
+def test_extraction_prompts_name_the_condition_lifetimes_of_the_schema(
+    source: Path, task_id: str
+) -> None:
+    text = " ".join(_task_texts(source)[task_id].split())
+    schema = (
+        _initial_extraction_schema()
+        if task_id == "worldstate_initialization"
+        else _turn_extraction_schema()
+    )
+
+    sentence = re.search(r"Die lifetime eines Zustands ist ([^.]*)\.", text)
+    assert sentence is not None
+    assert set(re.findall(r"„(\w+)“", sentence.group(1))) == _lifetime_values(
+        schema, "WireCondition"
+    )
+    assert "Im Zweifel „momentan“." in text
+    assert "nicht was es gerade tut" in text
+
+
+@pytest.mark.parametrize("source", PROMPT_SOURCES, ids=lambda path: path.name)
+@pytest.mark.parametrize("task_id", ENTITY_TASKS)
+def test_extraction_prompts_limit_updates_to_lasting_changes(
+    source: Path, task_id: str
+) -> None:
+    text = " ".join(_task_texts(source)[task_id].split())
+
+    assert "Nur wenn etwas Anhaltendes neu ist oder endet" in text
+    assert "new_conditions" in text and "ended_conditions" in text
+    assert "Vorhandenes nicht wiederholen" in text
+    assert "Beschreibung, Zustände oder Aliase" not in text
+
+
+@pytest.mark.parametrize("source", PROMPT_SOURCES, ids=lambda path: path.name)
+def test_every_prompt_set_shares_the_initial_extraction_text(source: Path) -> None:
+    base = _task_texts(PROMPT_ROOT / "story.base" / "1.toml")
+
+    assert _task_texts(source)["worldstate_initialization"] == base["worldstate_initialization"]

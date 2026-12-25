@@ -98,7 +98,10 @@ ein (momentan, Szene, dauerhaft): Momentanes wird nicht gespeichert, und
 Szenen-Fakten setzt die Freigabe ohne Modellaufruf auf nicht aktiv, sobald der
 bisherige Hauptort nicht mehr zur Szene gehört (TASK-095,
 [`story-turn` Regel 4](../development/architecture/story-turn.md)). Fakten vom
-Spielstart gelten als dauerhaft. Fortsetzungsoptionen eines Zugs gehen nur an den Client und werden nicht
+Spielstart gelten als dauerhaft. Auch Zustände ordnet das Modell ein, bei Zügen
+und beim Spielstart: Gespeichert wird nur Anhaltendes. Ein Zug ergänzt oder beendet
+einzelne Zustände, alles übrige bleibt; die Beschreibung einer vorhandenen Entität
+ändert kein Zug (TASK-101). Fortsetzungsoptionen eines Zugs gehen nur an den Client und werden nicht
 gespeichert. Ist das globale Welt-Tracking aus (vorläufige
 Ausnahme für schwache lokale Modelle, Scope `llm-integration` §6c), entfallen
 Extraktion und Freigabe: Der Start baut die Welt nur aus den eingegebenen
@@ -112,7 +115,12 @@ keine Aliase. Ein Eintrag mit unbekannter Referenz oder verletzter
 Domänenregel fällt mit allem weg, was an ihm hängt (Beziehungen, Fakten und
 Szene einer verworfenen neuen Entität); ein Ortswechsel gilt als Paar, ebenso das Weitergeben oder Ablegen eines Gegenstands (alter Besitz endet, neuer Besitz oder Ort entsteht),
 Widersprüche im selben Vorschlag verwerfen beide Einträge, alles Übrige wird
-übernommen (TASK-091). Der Spielstart nutzt dieselbe Freigabe als eigenen
+übernommen (TASK-091). Feste Regeln ohne Modell fangen offensichtlich Falsches
+ab (TASK-102): Handles des Aufrufs in zu speichernden Texten werden durch den Namen
+ersetzt; gleiche Fakten und Beziehungen, neue Gegenstände, die nur ein Körperteil
+oder eine Geste einer Figur sind (feste Wortliste), das Stilllegen eines im selben
+Zug noch benutzten Gegenstands und das Entfernen des Orts einer Figur ohne neuen
+werden verworfen. Der Spielstart nutzt dieselbe Freigabe als eigenen
 Schritt (`ApproveInitialWorld`) nach der Extraktion: Auch dort fallen nur die
 unbrauchbaren Einträge weg, zum Beispiel zwei Besitzer desselben Gegenstands;
 eine Mindestmenge gibt es nicht. Danach gleicht `ReconcileSeedCharacter` die im

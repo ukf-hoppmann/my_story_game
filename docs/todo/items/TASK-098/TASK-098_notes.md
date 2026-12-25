@@ -7,12 +7,12 @@
 - Open:
   - Ein blankes `pytest` in `Backend` bricht in dieser Cloud-Umgebung beim Sammeln ab, `python -m pytest` läuft (2026-12-25)
 - Decided:
-  - Verbrauchter und gleichnamiger neuer Gegenstand: Umleitung bleibt (Owner, 2026-12-25)
+  - Verbrauchter und gleichnamiger neuer Gegenstand: der neue wird angelegt (Owner, 2026-12-25; mit `TASK-102`, ersetzt „Umleitung bleibt“)
   - Gegenstand: Umgeleitet wird auf den ersten gleichnamigen, dessen Besitzer passt, nicht nur auf den ersten in Weltreihenfolge (2026-12-25)
   - Macht erst die Umleitung zwei Beziehungen gleich, bleibt die erste; ein umgeleiteter Ort steht einmal in der Szene (2026-12-25)
 - References: Spec TASK-098_spec.md; STORY-024, TASK-099, TASK-100
 
-State confirmed after entry 2026-12-25 — Offene Punkte geklärt (b85d246101c4)
+State confirmed after entry 2026-12-25 — Verbrauchter Gegenstand geändert (c41210504bad)
 
 ## 2026-12-25 — Umsetzung
 
@@ -54,6 +54,20 @@ State confirmed after entry 2026-12-25 — Offene Punkte geklärt (b85d246101c4)
 ### Decided
 
 - Keine Ausnahme von der Umleitung (Owner, 2026-12-25).
+
+### Open
+
+- Siehe Kopf.
+
+## 2026-12-25 — Verbrauchter Gegenstand geändert
+
+### Discussed
+
+- Beide Umsetzungen von `TASK-102` behandelten den Fall verschieden; ohne Beziehung zum neuen Gegenstand fehlten bei der Umleitung danach beide.
+
+### Decided
+
+- Mit der gewählten Fassung von `TASK-102` zählt ein gültig verbrauchter Gegenstand nicht als vorhanden, der neue wird angelegt (Owner, 2026-12-25).
 
 ### Open
 

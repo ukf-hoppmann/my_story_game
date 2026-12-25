@@ -21,14 +21,16 @@ Anlass: In einem Spiel mit 10 Zügen entstanden 17 Einträge statt etwa 7
 
 ## Abgrenzung
 
-- Nur die Zug-Extraktion. Die Initial-Extraktion bleibt unverändert; über die
-  gemeinsame Freigabe gilt dort nur die Namenssperre im selben Vorschlag.
+- Schritt 1 ändert nur die Zug-Extraktion; über die gemeinsame Freigabe gilt am
+  Spielstart nur die Namenssperre im selben Vorschlag. Schritt 2 ändert am
+  Spielstart auch Prompt und Zustände (`TASK-101`), und die festen Regeln der
+  Freigabe gelten dort mit (`TASK-102`).
 - Der Ausschnitt für die Erzählung bleibt unverändert.
 - Kein Zusammenführen vorhandener Dubletten, keine Migration alter Spiele.
 - Keine Ähnlichkeitssuche, die selbst entscheidet.
 - Vergessen, Verlieren und die Lebensdauer von Fakten gehören zu `STORY-022`.
-- Die Abgrenzungen zur Initial-Extraktion und zur Erzählung gelten für die
-  Schritte 1 und 2. Der Steckbrief (Schritt 4) ändert beide.
+- Die Abgrenzung zur Erzählung gilt für die Schritte 1 und 2. Der Steckbrief
+  (Schritt 4) ändert sie.
 
 ## Regeln
 
@@ -66,13 +68,11 @@ zeigt dem Modell, was es sonst nicht sähe. `same_as` fängt abweichende Namen a
 
 ### Beschreibung und Prüfregeln (Schritt 2)
 
-- `TASK-101`: `entity_updates` trägt keine Beschreibung mehr;
-  Momentanes steht in `conditions`.
-- `TASK-102`: Regeln in `ApproveWorldChanges`, die Kriterien
-  stehen am Task. Körperteile über eine Wortliste erkennen; der Figurenname im
-  Gegenstand allein reicht nicht.
-- Beide ändern `story-turn` Regel 4 oder das Antwortschema; der Regeltext wird
-  vor der Umsetzung vorgelegt.
+- Beschreibung bleibt, Zustände einzeln und nur Anhaltendes:
+  [TASK-101_spec.md](../TASK-101/TASK-101_spec.md)
+- Feste Regeln der Freigabe: [TASK-102_spec.md](../TASK-102/TASK-102_spec.md)
+- Regeltext (`story-turn` Regel 4, `llm-integration` §6a) freigegeben am
+  2026-12-25. `TASK-102` baut auf `TASK-101` auf.
 
 ### Steckbrief und Entwicklung (Schritte 4 und 5)
 

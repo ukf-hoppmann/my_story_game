@@ -1,99 +1,152 @@
-# TASK-102 — Unnötiges und Widersprüchliches ohne Modell verwerfen
+# TASK-102 — Feste Regeln gegen Unnötiges und Widersprüche
 
 ## State
 
-- Goal/Status: Abgeschlossen, vom Owner bestätigt, in `main` (Backend 0.6.5). (2026-12-25)
+- Goal/Status: Abgeschlossen, vom Owner bestätigt, in `main` (Backend 0.6.7). (2026-12-25)
 - Next step: Wirkung im Testspiel `TASK-104` ansehen. (2026-12-25)
 - Open:
-  - Wortliste der Körperteile wirkt nur bei deutschen Namen (2026-12-25)
-  - Wirkung mit echtem Modell nicht gemessen; Lauf mit den geloggten Antworten nicht möglich (2026-12-25)
-  - Auch ein „Goldener Zahn“ oder eine „abgetrennte Hand“ gilt als Körperteil und wird kein Gegenstand (2026-12-25)
+  - Wirkung im Spiel mit echtem Modell, gemessen im Testspiel `TASK-104` (2026-12-25)
+  - Kleine Lücken gegenüber der ersetzten Fassung, siehe Eintrag „Zwei Umsetzungen verglichen“; Vorschlag: nachziehen (2026-12-25)
 - Decided:
-  - Verlässt eine Figur ihren Ort ohne neues Ziel, bleibt der alte Ort (Owner, 2026-12-25)
-  - Gleichnamiger neuer Gegenstand neben einem verbrauchten: Umleitung bleibt (Owner, 2026-12-25)
-- References: Spec TASK-102_spec.md; STORY-024, TASK-083, TASK-095, TASK-104
+  - Von zwei Umsetzungen bleibt die bessere, das ist diese (Owner, 2026-12-25)
+  - Regeltext für `story-turn` Regel 4 und `llm-integration` §6a (Owner, 2026-12-25)
+  - Aufenthaltsort einer Figur nur zusammen mit einem neuen entfernen (Owner, 2026-12-25)
+  - Auch gleiche Beziehungen nicht doppelt anlegen (Owner, 2026-12-25)
+  - Verbraucht und gleichnamig neu: der neue wird angelegt (Owner, 2026-12-25)
+  - Umsetzung nach `TASK-101` in neuer Session mit Sonnet (Owner, 2026-12-25)
+- References: Spec TASK-102_spec.md; STORY-024, TASK-101, TASK-083, TASK-098, TASK-100
 
-State confirmed after entry 2026-12-25 — Abgeschlossen (412d02c58791)
 
-## 2026-12-25 — Ort ohne Ziel, gleichnamiger Gegenstand
+State confirmed after entry 2026-12-25 — Zwei Umsetzungen verglichen (80ac2511a0b9)
 
-### Discussed
-
-- Ort ohne Ziel: (a) alter Ort bleibt für alle Figuren; Nachteil: Wer gegangen ist, gilt vorerst als anwesend. (b) Nur die Spielerfigur bleibt; ein Fehler des Modells lässt Nebenfiguren weiter aus der Szene fallen. Empfehlung war (a). Das ist weiter gefasst als Kriterium 5 („solange sie im Zug vorkommt“).
-- Verbrauchter Gegenstand und gleichnamiger neuer im selben Zug: Empfehlung war, den neuen anzulegen.
-
-### Decided
-
-- Ort: (a) (Owner, 2026-12-25).
-- Gleichnamiger Gegenstand: so lassen, keine Ausnahme von der Umleitung (Owner, 2026-12-25).
-
-### Open
-
-- Freigabe des Plans.
-
-## 2026-12-25 — Plan freigegeben
+## 2026-12-25 — Planung mit den geloggten Antworten
 
 ### Discussed
 
-- Plan für Schritt 2 mit Ergänzung von `story-turn` Regel 4 vorgelegt.
+Treffer der geplanten Regeln in den 7 geloggten Antworten (Züge 5 bis 10, einer doppelt):
+
+| Regel | Treffer |
+|---|---|
+| Gleicher Fakt noch aktiv | 4 von 29 neuen Fakten; 2 weitere wurden im selben Vorschlag entfernt und neu angelegt |
+| Gleiche Beziehung | 3 in einem Zug (Bekanntschaften) |
+| Handle im gespeicherten Text | in allen 7 Antworten, am Ende auch in allen 7 neuen Fakten eines Zugs |
+| Körperteil als Gegenstand | 3 im ganzen Spiel (Züge 2 und 3, nicht geloggt) |
+| Stilllegen trotz Update | 1 |
+| Aufenthaltsort ohne neuen entfernt | 2, beide falsch; danach stand zwei Züge lang keine Figur an einem Ort |
+
+**Aufenthaltsort (Kriterium 5)**
+
+- Das Kriterium sagt „solange sie im Zug vorkommt“. Das unterscheidet nicht: Wer weggeht, kommt im Zug auch vor. Die Freigabe kennt die Erzählung außerdem nicht.
+- Option A: nie ohne neuen Ort entfernen. Einfach; wer mit unbekanntem Ziel geht, behält den letzten bekannten Ort. Empfohlen.
+- Option B: das Modell ausdrücklich angeben lassen, dass die Figur weg ist. Genauer, aber ein weiteres Feld für einen seltenen Fall.
+
+**Körperteile**
+
+- Alle drei Fälle haben dieselbe Form: Figurenname im Genitiv und ein Körper- oder Gestenwort. Eine Regel auf den ganzen Namen lässt Eigentum und Artefakte wie „Auge des Drachen“ in Ruhe. Eine reine Wortliste ohne Figur wurde verworfen, weil sie solche Artefakte träfe.
+
+**Verbraucht und gleichnamig neu**
+
+- Heute wird der neue Gegenstand auf den verbrauchten umgeleitet und verschwindet mit ihm. Vorschlag: Was derselbe Zug gültig verbraucht, zählt nicht mehr als vorhanden.
+
+**Regelkonflikt**
+
+- `llm-integration` §6a verbietet, am Spielstart Figuren im Namen des Modells zu ändern, außer beim Seed-Abgleich. Die gemeinsame Freigabe bereinigt aber auch dort (Zustände, Texte). Kleinste Änderung: „and by the shared approval (§6)“ ergänzen. Alternative: Spielstart ausnehmen; dann bleiben die momentanen Zustände des Anfangs stehen.
 
 ### Decided
 
-- Plan und Regeltext freigegeben; Umsetzung in zwei Sessions nacheinander mit Sonnet, erst `TASK-101`, dann `TASK-102` (Owner, 2026-12-25).
+- Noch nichts.
 
 ### Open
 
 - Siehe Kopf.
+
+## 2026-12-25 — Freigabe
+
+### Discussed
+
+- Vorgelegt wurden Plan, Regeltext, der Regelkonflikt am Spielstart und die Empfehlungen aus dem Eintrag „Planung mit den geloggten Antworten“.
+
+### Decided
+
+- Alles wie empfohlen freigegeben (Owner, 2026-12-25). Open from 2026-12-25 (Regeltext, Aufenthaltsort, Beziehungen, verbrauchter Gegenstand) resolved. Kriterien 1 und 5 sind angepasst, Kriterium 8 ist neu, der Task hängt jetzt von `TASK-101` ab.
+
+### Open
+
+- Keine.
 
 ## 2026-12-25 — Umsetzung
 
 ### Discussed
 
-- Je Abschnitt ein Commit: Korrektur zu `TASK-101` (7eda976), Handles (925ffbc), doppelte Fakten (f24c8a9), Körperteile (2ee584c), Stilllegen (1992f50), Ort (dcfb5f1), Zusammenspiel (1e7a97d), Doku (bf16d33).
-- Neue Module: `replace_handles_in_text.py`, `drop_duplicate_facts.py`, `find_body_part_items.py`, `find_items_in_use.py`, `keep_unreplaced_places.py`.
-- Neue Codes: `handle_in_text`, `duplicate_fact`, `body_part_item`, `deactivation_in_use`, `place_without_replacement`.
-- Mit PostgreSQL 16: Backend 2000 bestanden, 10 übersprungen (Live-LM-Studio); Tools 186 bestanden. Frontend unverändert, nicht geprüft.
-- Der Commit 7eda976 entstand vor dem Installieren der Abhängigkeiten; der erste Testlauf danach (mit dieser Änderung) war grün.
-- `tools/content_log_overview.py` und `tools/extraction_bench` brauchen nichts: Beide werten die Codes allgemein aus.
+- Sechs Regeln als eigene Bausteine, in `ApproveWorldChanges` nur der Aufruf: `ReplaceTextHandles`, `FindBodyPartItems`, `CheckItemDeactivations`, `RedirectDuplicateEntities` (`used_up`), `KeepLastLocation`, `FindEqualEntry`. Der Textvergleich liegt gemeinsam in `comparison_key.py`.
+- Ergebnis: Backend ohne PostgreSQL 1898 bestanden, 116 übersprungen; Tools 187 bestanden. Kein Modelllauf.
+- Geändert wurde ein vorhandener Test (`test_a_link_stated_for_both_of_a_pair_stays_once`): die zweite gleiche Beziehung fällt jetzt als `duplicate` statt an der Invariante.
 
 ### Decided
 
-- Auslegungen in der Umsetzung, nicht mit dem Owner besprochen:
-  - Handles: Ein Bindestrich gehört zum Wort („e3-Tür“ bleibt). Register-Handles zählen nur in exakter Schreibweise, `local_ref` ohne Groß- und Kleinschreibung (beim Spielstart werden die Referenzen kleingeschrieben). Eckige Klammern zählen wie runde. Eine doppelt vergebene `local_ref` und eine, deren Name selbst nur aus Referenzen besteht, bleiben stehen. Ein Alias, der nach dem Ersetzen dem Label gleicht, entfällt.
-  - Bliebe ein Pflichttext (Label, Zustandsname, Aussage) leer, bleibt er unverändert samt Handle und wird nicht gemeldet.
-  - Doppelter Fakt: Mehrfacher Leerraum zählt als einer; Satzzeichen am Ende sind `.,;:!?…`.
-  - Körperteil: Die Prüfung läuft nach der Umleitung (ein vorhandener gleichnamiger Gegenstand bleibt Ziel). Ein großgeschriebenes erstes Wort mit Eigenschaftswort-Endung gilt als Eigenschaftswort („Eiserne Hand“ fällt, auch „Silber Hand“ fiele). Bezeichnungen mit Klammerzusatz bleiben. Ein mehrteiliger Name mit gebeugtem Eigenschaftswort („des alten Fischers“ zu „alter Fischer“) wird nicht erkannt.
-  - Stilllegen: Jede hinzugefügte Beziehung zählt, an beiden Enden, auch wenn sie selbst verworfen wird.
-  - Ort: Ein neuer Ort zählt nur, wenn sich sein Ziel auflösen lässt.
+- Wortliste: deutsche und englische Körperteile (Arm, Auge, Bein, Brust, Faust, Finger, Fuß, Gesicht, Haar, Hand, Kopf, Lippen, Mund, Nase, Ohr, Rücken, Schulter, Stirn, Wange und weitere) und Gesten (Atem, Berührung, Blick, Griff, Lächeln, Lachen, Stimme, Umarmung und weitere); vollständig in `find_body_part_items.py`.
+- „Figur“ in der Körperteil-Regel heißt Art `character`, wie in `story-turn` Regel 4; Kreaturen zählen dort nicht.
+- Das Genitiv-s wird nach Namen auf s, ß, x oder z zum Apostroph.
 
 ### Open
 
 - Siehe Kopf.
 
-## 2026-12-25 — Durchsicht
+## 2026-12-25 — Prüfung
 
 ### Discussed
 
-- Code und Doku gegen die Spec durchgesehen, Beispiele der Wortliste einzeln geprüft. Eigener Lauf mit PostgreSQL 16: Backend 2000 bestanden, 10 übersprungen; Tools 186 bestanden.
-- Folge der Regel für Körperteile: Fundstücke wie „Goldener Zahn“ oder „abgetrennte Hand“ werden ebenfalls nicht angelegt.
+- Diff gegen Spec, `story-turn` Regel 4 und `llm-integration` §6a gelesen: keine Abweichung. Die vier gemeldeten Auslegungen passen zu Spec und Regeltext.
+- Zusammengeführter Stand: Backend mit PostgreSQL 16 2004 bestanden, 10 übersprungen (Live-LM-Studio); Tools 187 bestanden.
+- Durchlauf mit den 7 geloggten Antworten ohne Modell, jede einzeln auf ihrem Ausgangsstand:
+
+| Regel | Treffer |
+|---|---|
+| Gleicher Fakt | 4 |
+| Gleiche Beziehung | 3 |
+| Aufenthaltsort ohne neuen entfernt | 2 |
+| Stillgelegt und zugleich benutzt | 1 |
+| Kürzel im Text | 7 Fakten in einem Zug |
+| Körperteil als Gegenstand | 0 in den Zügen; die 3 aus dem Spielstart erkennt die Regel |
+
+- Alle Treffer einzeln angesehen, keiner war falsch. Neue Einträge weiter 7 statt 9: Verschieden benannte Dubletten fangen diese Regeln nicht.
+- Ein Gegenstand mehr bleibt aktiv, weil ein Zug ihn stilllegen wollte und zugleich benutzte (Kriterium 4).
 
 ### Decided
 
-- Die Auslegungen der Umsetzung passen zur Spec.
+- Noch nichts Neues.
 
 ### Open
 
 - Siehe Kopf.
 
-## 2026-12-25 — Abgeschlossen
+## 2026-12-25 — Zwei Umsetzungen verglichen
 
 ### Discussed
 
-- Ergebnis und offene Punkte dem Owner vorgelegt.
+Eine zweite Session hat `TASK-101` und `TASK-102` gleichzeitig umgesetzt und als Backend 0.6.5 nach `main` gebracht (Commit 697d902). Beide liefen durch dieselben Prüfungen, ohne Modell:
+
+| Prüfung | Diese Fassung | Andere Fassung |
+|---|---|---|
+| 62 gleiche Fälle, Erwartung vorher festgelegt | 51 erfüllt | 46 erfüllt |
+| Kürzel in den geloggten Fakten („e5: …“ am Anfang, 7 Fakten) | sauberer Satz | Name steht doppelt („Name: Name …“) |
+| Gleiche Beziehung (3 in den geloggten Antworten) | verworfen | doppelt gespeichert |
+| Geste als Gegenstand (1 am geloggten Spielstart) | verworfen | angelegt |
+| Verbraucht und gleichnamig neu, ohne Beziehung | neuer da | beide weg |
+| 6000 zufällige Vorschläge | nur nicht ersetzte Kürzel neuer Einträge | dazu doppelte Beziehungen und Zustände, einmal eine Figur ohne Ort |
+| Antwortlänge | kein Beschreibungstext je Zustand (in den alten Antworten etwa 9 % der Zeichen) | Beschreibungstext bleibt Pflichtfeld |
+
+- Einige Erwartungen sind Ermessen: Diese Fassung lässt „abgetrennte Hand“ oder „Goldener Zahn“ als Gegenstand zu, die andere nicht.
+- Besser war die andere Fassung hier; in den geloggten Antworten kam davon nichts vor:
+  - Körperteile ohne Figurennamen („linke Hand“, „Hand von …“) und mehr Wörter (Unterarm, Zunge)
+  - Kürzel von neuen Einträgen, Beziehungen und Fakten im Text
+  - Ein Szenen-Fakt, der später als dauerhaft genannt wird, wird dauerhaft; hier fällt der neue als gleich weg
+  - Gleicher Fakt, einmal mit und einmal ohne Bezug
 
 ### Decided
 
-- `TASK-101` und `TASK-102` abgeschlossen, Merge auf `main` (Owner, 2026-12-25).
+- Die bessere Fassung bleibt (Owner, 2026-12-25). Damit gilt auch ihre Regel zum verbrauchten und gleichnamigen neuen Gegenstand; die gegenteilige Entscheidung aus der anderen Session ist überholt.
+- `TASK-102` ist abgeschlossen (Owner, 2026-12-25).
 
 ### Open
 

@@ -33,7 +33,48 @@ addition to architecture.md and architecture/llm-integration.md. -->
    handle, kind, label and aliases; full details only for what the narration
    names, the player character, the scene and their direct neighbours. When a
    limit leaves something out, `truncated` is set.
-4. World-change approval is one funnel (`ApproveWorldChanges`) shared by every turn extraction variant and by the initial extraction at game start. It resolves handles and local references, orders removals before additions, and checks the Domain invariants item by item before anything is written. An item that cannot be resolved or violates an invariant is dropped together with everything that depends on it (links, facts and scene entries of a dropped new entity). A move (removing the old `located_in` and adding the new one) is kept or dropped as a pair. Likewise handing over or putting down an item (removing the old `possesses` and adding the new `possesses` or a `located_in` for the same item) is kept or dropped as a pair. When two items of the same proposal contradict each other, both are dropped. A new entity that names an existing active one, or an earlier new one of the same proposal, of the same kind is not created: everything referring to it is redirected to that entity, and its other names are added as aliases. Names compare by label or alias, ignoring case and, for characters, an addition in parentheses; character and creature count as the same kind. The same applies when the proposal marks the new entity with the handle of an existing active one of the same kind. An item matched by name is redirected only if the existing one is not possessed by someone else. A redirect is reported like a dropped item. A new fact the extraction classifies as momentary is dropped. When the previous main scene location is no longer among the approved scene locations, every scene fact that was active before the turn is marked inactive by a fixed policy without a model call; facts added in the same turn stay. Everything else is approved; there is no threshold. If the scene is dropped, the previous scene stays. Every dropped item is reported with area, position and invariant code, free of model text; its text goes only to the content log.
+4. World-change approval is one funnel (`ApproveWorldChanges`) shared by every
+   turn extraction variant and by the initial extraction at game start. It
+   resolves handles and local references, orders removals before additions,
+   and checks the Domain invariants item by item before anything is written.
+   - **Dependents and pairs:** An item that cannot be resolved or violates an
+     invariant is dropped together with everything that depends on it (links,
+     facts and scene entries of a dropped new entity). A move (removing the
+     old `located_in` and adding the new one) is kept or dropped as a pair.
+     Likewise handing over or putting down an item (removing the old
+     `possesses` and adding the new `possesses` or a `located_in` for the same
+     item) is kept or dropped as a pair. When two items of the same proposal
+     contradict each other, both are dropped. The `located_in` of a character
+     or creature is removed only together with an approved new one. The
+     deactivation of an item that the same proposal updates or links is
+     dropped.
+   - **Existing entities:** A new entity that names an existing active one, or
+     an earlier new one of the same proposal, of the same kind is not created:
+     everything referring to it is redirected to that entity, and its other
+     names are added as aliases. Names compare by label or alias, ignoring
+     case and, for characters, an addition in parentheses; character and
+     creature count as the same kind. The same applies when the proposal marks
+     the new entity with the handle of an existing active one of the same
+     kind. An item whose deactivation in the same proposal is approved does
+     not count as existing. An item matched by name is redirected only if the
+     existing one is not possessed by someone else. A redirect is reported
+     like a dropped item.
+   - **What is not stored:** A new fact or condition the extraction classifies
+     as momentary is dropped. A new fact or link that equals one still active
+     after the turn is dropped. A new item that, by a fixed word list, is only
+     a body part or gesture of a character is dropped. A turn never changes
+     the description of an existing entity; it adds or ends single conditions.
+     A handle inside a text to be stored is replaced by the name of its
+     entity.
+   - **Scene:** When the previous main scene location is no longer among the
+     approved scene locations, every scene fact that was active before the
+     turn is marked inactive by a fixed policy without a model call; facts
+     added in the same turn stay. If the scene is dropped, the previous scene
+     stays.
+   - **Reporting:** Every dropped item is reported with area, position and
+     invariant code, free of model text; its text goes only to the content
+     log. Every item cleaned without being dropped is reported the same way.
+   - Everything else is approved; there is no threshold.
 5. A failed summary MUST NOT abort or discard the turn. It is reported as a
    transient `summary_failure` next to the committed turn.
 6. All model calls of a turn (story, extraction, summary) MUST complete before

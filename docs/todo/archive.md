@@ -2440,12 +2440,15 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
   - Dependencies: None.
   - Goal: Die Beschreibung sagt, wer oder was eine Entität ist, und wird nicht
     mehr von einem einzelnen Zug durch die momentane Haltung ersetzt.
-    Momentanes steht in den Zuständen. Die langsame Veränderung einer Figur
-    bleibt möglich und wird in `TASK-079` geplant.
+    Zustände halten nur Anhaltendes fest; Momentanes wird nicht gespeichert.
+    Die langsame Veränderung einer Figur bleibt möglich und wird in
+    `TASK-107` geplant.
   - Completion criteria: 1. Ein Zug ändert die Beschreibung einer vorhandenen
     Entität nicht; Antwortschema, Prompt und Freigabe passen zusammen.
     2. Anhaltende Änderungen wie eine Verletzung oder ein zerstörter Ort
-    werden als Zustand festgehalten.
+    werden als Zustand festgehalten und einzeln ergänzt oder beendet; ein
+    nicht genannter Zustand bleibt. Momentane Zustände werden nicht
+    gespeichert, auch nicht bei Spielbeginn.
     3. Die Beschreibung einer neuen Entität sagt, wer oder was sie ist, nicht
     was sie gerade tut; das gilt auch bei Spielbeginn.
     4. Dauer und Antwortlänge des Entitäten-Aufrufs sind vorher und nachher
@@ -2454,8 +2457,9 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
   - Summary: Wer eine Figur ist, bleibt stehen, statt jeden Zug durch „dreht
     den Kopf zur Seite“ ersetzt zu werden.
   - Resolution: Umgesetzt, getestet und vom Owner am 2026-12-25 als erledigt
-    bestätigt. Dauer und Antwortlänge (Kriterium 4) werden im Testspiel
-    gemessen (`TASK-104`).
+    bestätigt. Von zwei parallelen Umsetzungen blieb nach einem Vergleich die
+    bessere (Backend 0.6.7). Dauer und Antwortlänge (Kriterium 4) werden im
+    Testspiel gemessen (`TASK-104`).
 
 - `TASK-102` **Unnötiges und Widersprüchliches ohne Modell verwerfen**
   - Uid: 30f2dd95-0003-415b-a0cf-e4004578e0b2.
@@ -2465,27 +2469,31 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
   - Status: Completed.
   - Created: 2026-12-24.
   - Priority: Important.
-  - Dependencies: None.
+  - Dependencies: `TASK-101`.
   - Goal: Die Freigabe verwirft oder bereinigt nach festen Regeln, was in der
     Auswertung vom 2026-12-24 (`TASK-083`) offensichtlich falsch gespeichert
     wurde.
-  - Completion criteria: 1. Ein Fakt, der gleich schon aktiv ist, wird nicht
-    noch einmal angelegt.
+  - Completion criteria: 1. Ein Fakt oder eine Beziehung, die gleich schon
+    aktiv ist, wird nicht noch einmal angelegt.
     2. Handles stehen nicht mehr in gespeicherten Texten; sie werden durch den
     Namen ersetzt.
     3. Körperteile einer Figur werden nicht als Gegenstand angelegt; ihr
     Eigentum wie ein Buch schon.
     4. Ein Gegenstand wird nicht stillgelegt, wenn derselbe Vorschlag ihn
     aktualisiert oder verknüpft.
-    5. Der Aufenthaltsort einer Figur wird nicht ersatzlos entfernt.
+    5. Der Aufenthaltsort einer Figur wird nur zusammen mit einem neuen
+    entfernt.
     6. Jede verworfene oder bereinigte Stelle steht mit eigenem Code und ohne
     Modelltext im Log.
     7. Die nötige Ergänzung von `story-turn` Regel 4 ist vor der Umsetzung vom
     Owner freigegeben.
+    8. Verbraucht ein Zug einen Gegenstand und nennt einen gleichnamigen
+    neuen, wird der neue angelegt.
   - Summary: Einfache feste Regeln fangen ab, was das Modell trotz Prompt
     falsch macht, zum Beispiel eine Hand als Gegenstand.
   - Resolution: Umgesetzt, getestet und vom Owner am 2026-12-25 als erledigt
-    bestätigt.
+    bestätigt. Von zwei parallelen Umsetzungen blieb nach einem Vergleich die
+    bessere (Backend 0.6.7).
 
 - `TASK-039` **Szenenbild automatisch erzeugen (Policy)**
   - Uid: 78fe84cd-1a79-409c-ab50-a74ae96231a7.

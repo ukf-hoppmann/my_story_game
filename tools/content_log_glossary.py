@@ -54,17 +54,26 @@ CAUSE_HELP = {
     "conflict": "Widerspruch: der Eintrag widerspricht einem anderen Eintrag desselben Vorschlags; beide fallen.",
     "duplicate_name": "Gleicher Name: die neue Entität gibt es schon; sie wird nicht angelegt, Verweise zeigen auf die vorhandene.",
     "same_as": "Vom Modell als vorhanden markiert: die neue Entität gibt es schon; sie wird nicht angelegt, Verweise zeigen auf die vorhandene.",
+    "body_part": "Körperteil: der neue Gegenstand ist nur ein Körperteil oder eine Geste einer Figur und wird nicht angelegt.",
+    "still_in_use": "Noch benutzt: der Vorschlag legt den Gegenstand still und ändert oder verknüpft ihn zugleich; er bleibt aktiv.",
+    "location_without_successor": "Ort ohne Nachfolger: eine Figur oder Kreatur verliert ihren Ort nur zusammen mit einem neuen.",
+    "duplicate": "Gleiches: diesen Fakt oder diese Beziehung gibt es schon; er wird nicht noch einmal gespeichert.",
 }
 CAUSE_LABELS = {
     "invariant": "Regelverstoß", "unknown_reference": "Unbekannter Verweis",
     "dependency": "Abhängigkeit", "pair": "Paar (Ortswechsel, Gegenstand)", "conflict": "Widerspruch",
     "duplicate_name": "Gleicher Name (umgeleitet)",
     "same_as": "Laut Modell vorhanden (umgeleitet)",
+    "body_part": "Körperteil oder Geste",
+    "still_in_use": "Noch benutzt",
+    "location_without_successor": "Ort ohne Nachfolger",
+    "duplicate": "Gilt schon",
 }
 AREA_LABELS = {
     "added_links": "Beziehungen", "new_entities": "Neue Dinge", "added_facts": "Fakten",
     "scene": "Szene", "removed_links": "Entfernte Beziehungen",
     "entity_updates": "Änderungen an Dingen", "removed_facts": "Entfernte Fakten",
+    "deactivated_entities": "Stillgelegte Dinge",
 }
 STATUS_HELP = {
     "done": "Der Zug wurde fertig erzählt und gespeichert.",

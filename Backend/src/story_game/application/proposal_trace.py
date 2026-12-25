@@ -144,8 +144,9 @@ def _item_fields(area, item, refs: _RefDescriber, projection) -> dict[str, objec
     if area == "entity_updates":
         changed = tuple(
             Ident(name)
-            for name in ("description", "conditions", "aliases")
-            if getattr(item, name) is not None
+            for name in ("new_conditions", "ended_conditions", "aliases")
+            if getattr(item, name)
+            or (name == "aliases" and item.aliases is not None)
         )
         return {"changed_fields": changed, **refs.describe("handle", item.handle)}
     if area == "added_links":

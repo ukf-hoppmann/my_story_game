@@ -280,6 +280,14 @@ class DropCause(StrEnum):
     """A new entity that already exists under its name; redirected, not lost."""
     SAME_AS = "same_as"
     """A new entity the model itself marks as an existing one; redirected too."""
+    BODY_PART = "body_part"
+    """A new item that is only a body part or gesture of a character."""
+    STILL_IN_USE = "still_in_use"
+    """A deactivation of an item the same proposal updates or links."""
+    LOCATION_WITHOUT_SUCCESSOR = "location_without_successor"
+    """The removed place of a figure or creature that gets no new one."""
+    DUPLICATE = "duplicate"
+    """A new fact or link that equals one still active after the turn."""
 
 
 class ProposalOrigin(StrEnum):
@@ -342,6 +350,50 @@ class ProposalItemDropped:
             target_kind=None if self.target_kind is None else self.target_kind.value,
             source_new=self.source_new,
             target_new=self.target_new,
+            content_id=self.content_id,
+            run_id=self.run_id,
+        )
+
+
+class CleanCause(StrEnum):
+    """Why something was taken out of an item that was not dropped."""
+
+    MOMENTARY_CONDITION = "momentary_condition"
+    UNKNOWN_CONDITION = "unknown_condition"
+    """An ended condition the entity does not have."""
+    HANDLE_IN_TEXT = "handle_in_text"
+    """A handle of the call in a text, replaced by the name of its entity."""
+
+
+@dataclass(frozen=True, slots=True)
+class ProposalItemCleaned:
+    """Something was taken out of a proposal item, the item itself went on.
+
+    ``area`` and ``index`` name the item, ``count`` how many parts ``cause``
+    removed. ``content_id`` points to their text in the content file.
+    """
+
+    area: str
+    index: int
+    cause: CleanCause
+    count: int
+    proposal: ProposalOrigin = ProposalOrigin.TURN
+    content_id: str | None = None
+    run_id: str | None = None
+
+    def log_name(self) -> str:
+        return "proposal_item_cleaned"
+
+    def log_level(self) -> EventLevel:
+        return EventLevel.INFO
+
+    def log_fields(self) -> Mapping[str, object]:
+        return present(
+            proposal=self.proposal.value,
+            area=self.area,
+            index=self.index,
+            cause=self.cause.value,
+            count=self.count,
             content_id=self.content_id,
             run_id=self.run_id,
         )
@@ -472,6 +524,7 @@ DiagnosticEvent = (
     | SummaryGenerationFailed
     | ProposalRejected
     | ProposalItemDropped
+    | ProposalItemCleaned
     | ProposalApproved
     | ProposalPartiallyApproved
     | RevisionConflict
@@ -524,6 +577,8 @@ __all__ = [
     "ModelCallFailed",
     "NullDiagnosticsLog",
     "ProposalItemDropped",
+    "ProposalItemCleaned",
+    "CleanCause",
     "ProposalApproved",
     "ProposalPartiallyApproved",
     "DropCause",

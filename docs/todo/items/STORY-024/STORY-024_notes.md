@@ -2,12 +2,14 @@
 
 ## State
 
-- Goal/Status: Schritt 1 und 2 sind in `main` (Backend 0.6.5); Schritt 2 ist bestätigt, Schritt 1 wartet auf Bestätigung. (2026-12-25)
-- Next step: Testspiel `TASK-104` mit leerer Datenbank und Logmodus `debug`. (2026-12-25)
+- Goal/Status: Schritt 1 und 2 sind in `main` (Backend 0.6.7); Schritt 2 ist bestätigt, Schritt 1 wartet auf Bestätigung. (2026-12-25)
+- Next step: Testspiel `TASK-104` mit leerer Datenbank und Logmodus `debug` ab dem ersten Zug. (2026-12-25)
 - Open:
   - Soll das Vergleichs-Tool Züge aus einem Export-ZIP lesen? Ohne das ist die Messung nach dem Leeren der Datenbank nicht wiederholbar (2026-12-24)
 - Decided:
-  - Gleichnamiger neuer Gegenstand neben einem verbrauchten: Umleitung bleibt (Owner, 2026-12-25)
+  - Von zwei parallelen Umsetzungen von Schritt 2 bleibt die bessere (Owner, 2026-12-25)
+  - Schritt 2 nach `main` (Owner, 2026-12-25)
+  - Plan und Regeltext für Schritt 2 freigegeben; Umsetzung nacheinander in neuen Sessions mit Sonnet (Owner, 2026-12-25)
   - Schritt 1 nach `main` (Owner, 2026-12-25)
   - Plan für Schritt 1 und Regeltext (`story-turn` Regeln 3 und 4) freigegeben; Umsetzung in neuen Sessions mit Sonnet (Owner, 2026-12-25)
   - Reihenfolge: Wiedererkennen, nichts Unnötiges, Testspiel, Steckbrief, Entwicklung; alles in dieser Story (Owner, 2026-12-25)
@@ -19,7 +21,7 @@
   - Der Stand von `TASK-055` kommt nach `main` und ist die Basis (Owner, 2026-12-25)
 - References: Spec STORY-024_spec.md; TASK-083 (Befunde und Vorschläge M1 bis M4), STORY-020, STORY-022, TASK-055, TASK-079
 
-State confirmed after entry 2026-12-25 — Schritt 2 in `main` (c0012cd6c89a)
+State confirmed after entry 2026-12-25 — Schritt 2 in `main`, Fassung ausgewählt (c7abf42c3bec)
 
 ## 2026-12-24 — Anlage aus TASK-083
 
@@ -198,43 +200,47 @@ State confirmed after entry 2026-12-25 — Schritt 2 in `main` (c0012cd6c89a)
 
 - Siehe Kopf.
 
-## 2026-12-25 — Schritt 2 besprochen
+## 2026-12-25 — Schritt 2 geplant
 
 ### Discussed
 
-- Drei Fragen zu Zuständen, Ort ohne Ziel und gleichnamigem Gegenstand; Einzelheiten in `TASK-101` und `TASK-102`.
+- Entwürfe der Specs von `TASK-101` und `TASK-102`, geprüft an den geloggten Antworten des ausgewerteten Spiels. Befunde, Optionen und Empfehlungen stehen in den Notizen der beiden Tasks.
+- Reihenfolge: `TASK-101` zuerst, weil `TASK-102` auf der neuen Bedeutung eines Updates und dem Ereignis „bereinigt“ aufbaut. Beide ändern dieselbe Freigabe und laufen deshalb nacheinander.
+- Die Abgrenzung der Spec („Initial-Extraktion bleibt unverändert“) passt nicht zu Kriterium 3 von `TASK-101`. Mit der Freigabe wird sie angepasst: Prompt und Zustände am Spielstart ändern sich.
 
 ### Decided
 
-- Siehe Kopf und die beiden Tasks (Owner, 2026-12-25). Open from 2026-12-25 (verbrauchter und gleichnamiger neuer Gegenstand) resolved: keine Ausnahme.
-
-### Open
-
-- Freigabe des Plans für Schritt 2.
-
-## 2026-12-25 — Plan freigegeben
-
-### Discussed
-
-- Plan für Schritt 2 mit Ergänzung von `story-turn` Regel 4 vorgelegt.
-
-### Decided
-
-- Plan und Regeltext freigegeben; Umsetzung in zwei Sessions nacheinander mit Sonnet, erst `TASK-101`, dann `TASK-102` (Owner, 2026-12-25).
+- Noch nichts.
 
 ### Open
 
 - Siehe Kopf.
 
-## 2026-12-25 — Schritt 2 in `main`
+## 2026-12-25 — Schritt 2 freigegeben
 
 ### Discussed
 
-- Ergebnis und offene Punkte dem Owner vorgelegt.
+- Einzelheiten stehen in den Notizen von `TASK-101` und `TASK-102`.
 
 ### Decided
 
-- `TASK-101` und `TASK-102` abgeschlossen, Merge auf `main` (Owner, 2026-12-25).
+- Plan, Regeltext und alle vier Empfehlungen (Owner, 2026-12-25). Open from 2026-12-25 (verbrauchter Gegenstand mit gleichnamigem neuen) resolved: neu anlegen.
+- `story-turn` Regel 4 und `llm-integration` §6a sind ergänzt. Die Abgrenzung der Spec zur Initial-Extraktion ist angepasst.
+
+### Open
+
+- Siehe Kopf.
+
+## 2026-12-25 — Schritt 2 in `main`, Fassung ausgewählt
+
+### Discussed
+
+- Zwei Sessions haben Schritt 2 gleichzeitig geplant und umgesetzt. Vergleich und verbleibende Lücken stehen in `TASK-102`.
+
+### Decided
+
+- Die bessere Fassung bleibt, die andere (Backend 0.6.5) ist zurückgenommen (Owner, 2026-12-25).
+- `TASK-101` und `TASK-102` sind abgeschlossen (Owner, 2026-12-25).
 
 ### Open
 

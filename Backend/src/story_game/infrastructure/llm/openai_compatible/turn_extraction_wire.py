@@ -7,7 +7,6 @@ from typing import Literal
 from pydantic import BaseModel, ConfigDict, Field, create_model
 
 from story_game.application.llm import (
-    CandidateCondition,
     CandidateEntity,
     CandidateEntityUpdate,
     CandidateFact,
@@ -27,16 +26,12 @@ from ..json_schema import strict_json_schema
 from .models import ChatMessage, ChatRequest, JsonSchema
 from story_game.utils.logging.router import LogRouter
 
+from .wire_condition import WireCondition, conditions_from_wire
 from .wire_link import normalize_link_quantity
 
 
 class _WireModel(BaseModel):
     model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
-
-
-class _WireCondition(_WireModel):
-    name: str = Field(min_length=1)
-    description: str = ""
 
 
 _EVIDENCE = Field(
@@ -61,7 +56,7 @@ class _WireNewEntity(_WireModel):
         ),
     )
     description: str = ""
-    conditions: list[_WireCondition]
+    conditions: list[WireCondition]
     aliases: list[str]
 
 
@@ -70,8 +65,10 @@ class _WireEntityUpdate(_WireModel):
         min_length=1,
         description="Handle of an entity listed in the world excerpt.",
     )
-    description: str | None = None
-    conditions: list[_WireCondition] | None = None
+    new_conditions: list[WireCondition]
+    ended_conditions: list[str] = Field(
+        description="Names of existing conditions that no longer apply."
+    )
     aliases: list[str] | None = None
 
 
@@ -277,7 +274,7 @@ def _candidate_from_wire(
                 EntityKind(item.kind),
                 item.label,
                 item.description,
-                _conditions(item.conditions),
+                conditions_from_wire(item.conditions),
                 tuple(item.aliases),
                 _evidence(item),
                 item.same_as,
@@ -287,8 +284,8 @@ def _candidate_from_wire(
         entity_updates=tuple(
             CandidateEntityUpdate(
                 item.handle,
-                item.description,
-                None if item.conditions is None else _conditions(item.conditions),
+                conditions_from_wire(item.new_conditions),
+                tuple(item.ended_conditions),
                 None if item.aliases is None else tuple(item.aliases),
                 _evidence(item),
             )
@@ -338,12 +335,6 @@ def _evidence(item: _WireModel) -> str | None:
 
 def _removals(items: list[_WireRemoval]) -> tuple[CandidateRemoval, ...]:
     return tuple(CandidateRemoval(item.handle, _evidence(item)) for item in items)
-
-
-def _conditions(items: list[_WireCondition]) -> tuple[CandidateCondition, ...]:
-    return tuple(
-        CandidateCondition(condition.name, condition.description) for condition in items
-    )
 
 
 __all__ = ["build_request", "parse_response"]

@@ -2,17 +2,17 @@
 
 ## State
 
-- Goal/Status: Regeln geklärt, Plan liegt dem Owner zur Freigabe vor; nichts umgesetzt. (2026-12-25)
-- Next step: Freigabe des Plans samt Ergänzung von `story-turn` Regel 4 einholen, dann umsetzen. (2026-12-25)
-- Open:
-  - Ergänzung von `story-turn` Regel 4 (Momentanes verwerfen, Ablauf beim Szenenwechsel); braucht Freigabe des Owners (2026-12-25)
+- Goal/Status: Plan und Regeländerung freigegeben, Umsetzung läuft. (2026-12-25)
+- Next step: Teil 1 (Datenmodell, Einordnung, Ablaufregel), danach Teil 2 (Prompts, Tools, Doku, Gesamtprüfung), je in einer eigenen Session. (2026-12-25)
+- Open: Nichts.
 - Decided:
   - Einordnen statt verbieten: momentan, Szene, dauerhaft; Momentanes wird nicht gespeichert (Owner, 2026-12-24)
   - Szenenwechsel = der bisherige Hauptort kommt in den neuen Szenenorten nicht mehr vor (Owner, 2026-12-25)
   - Umsetzung vor dem Testspiel aus `STORY-024` (Owner, 2026-12-25)
+  - `story-turn` Regel 4 ergänzt (Owner, 2026-12-25)
 - References: STORY-022, STORY-024, TASK-083 (M6), TASK-092, TASK-093, TASK-104
 
-State confirmed after entry 2026-12-25 — Szenenwechsel, Zeitpunkt und Vorgaben (f7aa7984ade8)
+State confirmed after entry 2026-12-25 — Plan freigegeben (754c51d725e4)
 
 ## 2026-12-24 — Dritte Stufe „momentan“
 
@@ -46,3 +46,18 @@ State confirmed after entry 2026-12-25 — Szenenwechsel, Zeitpunkt und Vorgaben
 ### Open
 
 - Freigabe des Plans und der Regeländerung.
+
+## 2026-12-25 — Plan freigegeben
+
+### Discussed
+
+- Vorgelegt wurden fünf Schritte: Lebensdauer speichern, Einordnung durch das Modell, Ablauf beim Szenenwechsel, Prompts, Abschluss mit Tools und Doku. Nicht enthalten sind eine Anzeige der Stufe in der Weltansicht und eine Messung mit echtem Modell; Letztere kommt mit dem Testspiel (`TASK-104`).
+
+### Decided
+
+- Plan, Vorgaben und Ergänzung von `story-turn` Regel 4 sind freigegeben; die Regel ist eingetragen (Owner, 2026-12-25).
+- Umsetzung in neuen Sessions mit Sonnet (Owner, 2026-12-25). Aufteilung in zwei Teile nacheinander, weil sie auf demselben Branch aufeinander aufbauen.
+
+### Open
+
+- Nichts.

@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+from dataclasses import replace
+
 import pytest
 
 from story_game.application import Success
@@ -358,7 +360,8 @@ def test_a_rejected_local_reference_logs_area_and_shape_only() -> None:
         RefShape.HANDLE,
     )
     assert event.entity_kind is EntityKind.ITEM
-    assert handle_of(w.MAREN) not in repr(event)
+    # content_id is random and may happen to hold the few characters of a handle.
+    assert handle_of(w.MAREN) not in repr(replace(event, content_id=None))
     assert "Fälschung" not in repr(event)
 
 

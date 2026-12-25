@@ -2,8 +2,8 @@
 
 ## State
 
-- Goal/Status: Schritt 1 in `main`, Schritt 2 (`TASK-101`, `TASK-102`) auf dem Arbeitsbranch umgesetzt und geprüft; beides wartet auf Bestätigung. (2026-12-25)
-- Next step: Schritt 2 bestätigen und nach `main`, danach Testspiel `TASK-104` mit leerer Datenbank. (2026-12-25)
+- Goal/Status: Schritt 1 und 2 sind in `main` (Backend 0.6.5); Schritt 2 ist bestätigt, Schritt 1 wartet auf Bestätigung. (2026-12-25)
+- Next step: Testspiel `TASK-104` mit leerer Datenbank und Logmodus `debug`. (2026-12-25)
 - Open:
   - Soll das Vergleichs-Tool Züge aus einem Export-ZIP lesen? Ohne das ist die Messung nach dem Leeren der Datenbank nicht wiederholbar (2026-12-24)
 - Decided:
@@ -19,7 +19,7 @@
   - Der Stand von `TASK-055` kommt nach `main` und ist die Basis (Owner, 2026-12-25)
 - References: Spec STORY-024_spec.md; TASK-083 (Befunde und Vorschläge M1 bis M4), STORY-020, STORY-022, TASK-055, TASK-079
 
-State confirmed after entry 2026-12-25 — Plan freigegeben (d6d71cdaedd7)
+State confirmed after entry 2026-12-25 — Schritt 2 in `main` (c0012cd6c89a)
 
 ## 2026-12-24 — Anlage aus TASK-083
 
@@ -221,6 +221,20 @@ State confirmed after entry 2026-12-25 — Plan freigegeben (d6d71cdaedd7)
 ### Decided
 
 - Plan und Regeltext freigegeben; Umsetzung in zwei Sessions nacheinander mit Sonnet, erst `TASK-101`, dann `TASK-102` (Owner, 2026-12-25).
+
+### Open
+
+- Siehe Kopf.
+
+## 2026-12-25 — Schritt 2 in `main`
+
+### Discussed
+
+- Ergebnis und offene Punkte dem Owner vorgelegt.
+
+### Decided
+
+- `TASK-101` und `TASK-102` abgeschlossen, Merge auf `main` (Owner, 2026-12-25).
 
 ### Open
 

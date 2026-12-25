@@ -2,8 +2,8 @@
 
 ## State
 
-- Goal/Status: Umgesetzt und geprüft auf dem Arbeitsbranch; wartet auf Bestätigung. (2026-12-25)
-- Next step: Nach `TASK-102` gemeinsam bestätigen und nach `main`; Wirkung im Testspiel `TASK-104`. (2026-12-25)
+- Goal/Status: Abgeschlossen, vom Owner bestätigt, in `main` (Backend 0.6.5). (2026-12-25)
+- Next step: Wirkung sowie Dauer und Antwortlänge im Testspiel `TASK-104` ansehen. (2026-12-25)
 - Open:
   - Dauer und Antwortlänge nachher sind erst im Testspiel messbar (2026-12-25)
   - Wirkung mit echtem Modell nicht gemessen (2026-12-25)
@@ -12,7 +12,7 @@
   - Zustände einordnen; Anhaltendes bleibt, bis das Modell das Ende meldet (Owner, 2026-12-25)
 - References: Spec TASK-101_spec.md; STORY-024, TASK-083, TASK-095, TASK-104
 
-State confirmed after entry 2026-12-25 — Durchsicht (f4d52494a868)
+State confirmed after entry 2026-12-25 — Abgeschlossen (f1620f98fa3b)
 
 ## 2026-12-25 — Was mit Zuständen passiert
 
@@ -69,6 +69,20 @@ State confirmed after entry 2026-12-25 — Durchsicht (f4d52494a868)
 ### Decided
 
 - Die Auslegungen der Umsetzung passen zur Spec (Momentanes gilt wie nicht genannt; ein bekannter Alias rettet kein leeres Update).
+
+### Open
+
+- Siehe Kopf.
+
+## 2026-12-25 — Abgeschlossen
+
+### Discussed
+
+- Ergebnis und offene Punkte dem Owner vorgelegt.
+
+### Decided
+
+- `TASK-101` und `TASK-102` abgeschlossen, Merge auf `main` (Owner, 2026-12-25).
 
 ### Open
 

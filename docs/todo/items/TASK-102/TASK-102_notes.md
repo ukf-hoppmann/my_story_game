@@ -2,8 +2,8 @@
 
 ## State
 
-- Goal/Status: Umgesetzt und geprüft auf dem Arbeitsbranch; wartet auf Bestätigung. (2026-12-25)
-- Next step: Zusammen mit `TASK-101` bestätigen und nach `main`; Wirkung im Testspiel `TASK-104`. (2026-12-25)
+- Goal/Status: Abgeschlossen, vom Owner bestätigt, in `main` (Backend 0.6.5). (2026-12-25)
+- Next step: Wirkung im Testspiel `TASK-104` ansehen. (2026-12-25)
 - Open:
   - Wortliste der Körperteile wirkt nur bei deutschen Namen (2026-12-25)
   - Wirkung mit echtem Modell nicht gemessen; Lauf mit den geloggten Antworten nicht möglich (2026-12-25)
@@ -13,7 +13,7 @@
   - Gleichnamiger neuer Gegenstand neben einem verbrauchten: Umleitung bleibt (Owner, 2026-12-25)
 - References: Spec TASK-102_spec.md; STORY-024, TASK-083, TASK-095, TASK-104
 
-State confirmed after entry 2026-12-25 — Durchsicht (b43447443be8)
+State confirmed after entry 2026-12-25 — Abgeschlossen (412d02c58791)
 
 ## 2026-12-25 — Ort ohne Ziel, gleichnamiger Gegenstand
 
@@ -80,6 +80,20 @@ State confirmed after entry 2026-12-25 — Durchsicht (b43447443be8)
 ### Decided
 
 - Die Auslegungen der Umsetzung passen zur Spec.
+
+### Open
+
+- Siehe Kopf.
+
+## 2026-12-25 — Abgeschlossen
+
+### Discussed
+
+- Ergebnis und offene Punkte dem Owner vorgelegt.
+
+### Decided
+
+- `TASK-101` und `TASK-102` abgeschlossen, Merge auf `main` (Owner, 2026-12-25).
 
 ### Open
 

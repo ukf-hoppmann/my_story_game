@@ -1072,21 +1072,19 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
   - Summary: Der Duft einer Blume oder die Seiten eines Buchs sind danach
     keine eigenen Gegenstände mehr.
 
-- `NEW-zustaende-vergleichen` **Zustände nicht doppelt und nicht als Alias**
+- `NEW-zustaende-vergleichen` **Zustände nicht doppelt speichern**
   - Type: Task.
   - Parent: `STORY-024`.
   - Required for parent: Yes.
-  - Status: In progress.
+  - Status: Awaiting confirmation.
   - Created: 2026-12-25.
   - Priority: Normal.
   - Dependencies: None.
-  - Goal: Derselbe Zustand steht nur einmal bei einer Figur oder einem Ding,
-    und Zustände landen nicht in der Namensliste.
+  - Goal: Derselbe Zustand steht nur einmal bei einer Figur oder einem Ding.
   - Completion criteria: 1. „X“ und „X (Zusatz)“ gelten beim Ergänzen und
     Beenden als derselbe Zustand; zwei verschiedene Zusätze bleiben
     verschieden.
-    2. Der Name eines Zustands wird nicht als Alias gespeichert.
-    3. Beides ist ohne Modell getestet.
+    2. Das ist ohne Modell getestet.
   - Summary: Ein fester Griff steht nur einmal da und nicht noch einmal mit
     einem Zusatz in Klammern.
 

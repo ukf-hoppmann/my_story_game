@@ -1,18 +1,18 @@
-# NEW-zustaende-vergleichen — Zustände nicht doppelt und nicht als Alias
+# NEW-zustaende-vergleichen — Zustände nicht doppelt speichern
 
 ## State
 
-- Goal/Status: Vergleich der Zustände umgesetzt; der Alias-Teil ist zurückgestellt. (2026-12-25)
-- Next step: Owner entscheidet, ob Kriterium 2 (Alias) entfällt. (2026-12-25)
+- Goal/Status: Umgesetzt und geprüft, wartet auf Bestätigung. Die Alias-Regel ist gestrichen. (2026-12-25)
+- Next step: Owner bestätigt, gern nach dem zweiten Testspiel. (2026-12-25)
 - Open:
-  - Alias-Regel streichen oder umsetzen? Empfehlung: streichen (2026-12-25)
   - Griffe und Haltungen gelten oft als anhaltend (13 von 45 Zuständen); erst nach dem nächsten Testspiel entscheiden (2026-12-25)
 - Decided:
+  - Alias-Regel gestrichen; Titel, Goal und Kriterien angepasst (Owner, 2026-12-25)
   - Plan und Regeltext freigegeben, Umsetzung in dieser Session (Owner, 2026-12-25)
   - Task unter `STORY-024` anlegen und planen (Owner, 2026-12-25)
 - References: Spec NEW-zustaende-vergleichen_spec.md; STORY-024, TASK-104 (Vorschlag V4), TASK-101
 
-State confirmed after entry 2026-12-25 — Umsetzung, Alias-Teil zurückgestellt (2976418780b3)
+State confirmed after entry 2026-12-25 — Alias-Regel gestrichen (55395ca14ca4)
 
 ## 2026-12-25 — Anlage aus dem ersten Testspiel
 
@@ -63,6 +63,20 @@ State confirmed after entry 2026-12-25 — Umsetzung, Alias-Teil zurückgestellt
 ### Decided
 
 - Noch nichts.
+
+### Open
+
+- Siehe Kopf.
+
+## 2026-12-25 — Alias-Regel gestrichen
+
+### Discussed
+
+- Der Owner folgt der Empfehlung: Die Regel hätte im Testspiel nichts verhindert und einen nützlichen Alias gekostet.
+
+### Decided
+
+- Alias-Regel gestrichen (Owner, 2026-12-25). Titel, Goal, Kriterien und Spec sind angepasst.
 
 ### Open
 

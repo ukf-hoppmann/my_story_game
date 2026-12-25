@@ -1,8 +1,7 @@
-# NEW-zustaende-vergleichen — Spezifikation: Zustände und Aliase
+# NEW-zustaende-vergleichen — Spezifikation: Zustände vergleichen
 
-Freigegeben durch den Owner am 2026-12-25. Der Alias-Teil (zweiter Satz der
-Regel, Verhalten 3) ist zurückgestellt: Der Befund dahinter war falsch, siehe
-Notizen.
+Freigegeben durch den Owner am 2026-12-25. Die Alias-Regel hat der Owner am
+selben Tag gestrichen; der Grund steht in den Notizen.
 
 ## Regeltext
 
@@ -10,8 +9,7 @@ Notizen.
 the description of an existing entity; it adds or ends single conditions.“:
 
 > A condition equals one the entity already has also when only one of the two
-> names carries an addition in parentheses. The name of a condition is not
-> added as an alias.
+> names carries an addition in parentheses.
 
 ## Verhalten
 
@@ -21,13 +19,10 @@ the description of an existing entity; it adds or ends single conditions.“:
    vorhandene Name bleibt stehen.
 2. **Beenden:** Zuerst zählt der genau gleiche Name. Gibt es ihn nicht, endet
    der Zustand, der nach Punkt 1 gleich ist.
-3. **Alias:** Ein vorgeschlagener Alias entfällt, wenn er gleich heißt wie ein
-   Zustand, den eine Entität hat oder der im selben Vorschlag genannt ist, auch
-   ein momentaner. Schon gespeicherte Aliase bleiben.
 
 ## Grenzen
 
-- Aliase der Form „Name (Zusatz)“ bleiben erlaubt.
+- Aliase bleiben, wie sie sind, auch in der Form „Name (Zusatz)“.
 - Schon doppelt gespeicherte Zustände werden nicht zusammengeführt.
 
 ## Prüfung
@@ -35,4 +30,3 @@ the description of an existing entity; it adds or ends single conditions.“:
 - „fester Griff“ und „fester Griff (rechts)“ in beiden Reihenfolgen → einer.
 - „gebrochener Arm (links)“ und „gebrochener Arm (rechts)“ → zwei.
 - Beenden mit und ohne Zusatz.
-- Zustandsname als Alias in einem Update und in einem neuen Eintrag → entfällt.

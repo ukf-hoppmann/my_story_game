@@ -75,6 +75,7 @@ def _fake_model(incoming: httpx.Request) -> httpx.Response:
                         "local_ref": "ne1",
                         "kind": "item",
                         "label": NAME_MARKER,
+                        "same_as": None,
                         "description": "",
                         "conditions": [],
                         "aliases": [],

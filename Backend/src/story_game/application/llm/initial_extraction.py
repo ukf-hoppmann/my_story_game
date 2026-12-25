@@ -44,9 +44,16 @@ class CandidateEntity:
     Only turn extraction asks for it; initial extraction leaves it unset,
     because there is no earlier world its output could contradict.
     """
+    same_as: str | None = None
+    """Handle of the register entry the model says this entity already is.
+
+    Unchecked model output; the approval decides. Only turn extraction asks for
+    it, initial extraction never sets it.
+    """
 
     def __post_init__(self) -> None:
         object.__setattr__(self, "evidence", _stripped_or_none(self.evidence))
+        object.__setattr__(self, "same_as", _stripped_or_none(self.same_as))
         object.__setattr__(self, "local_ref", _required(self.local_ref, "Die lokale Referenz"))
         object.__setattr__(self, "label", _required(self.label, "Die Bezeichnung"))
         object.__setattr__(self, "description", self.description.strip())

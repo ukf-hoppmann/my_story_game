@@ -454,3 +454,16 @@ def test_every_prompt_set_shares_the_turn_extraction_texts(source: Path) -> None
     assert {key: other[key] for key in EXTRACTION_TASKS} == {
         key: base[key] for key in EXTRACTION_TASKS
     }
+
+
+ENTITY_TASKS = ("worldstate_extraction", "worldstate_extraction_entities")
+
+
+@pytest.mark.parametrize("task_id", ENTITY_TASKS)
+@pytest.mark.parametrize("source", PROMPT_SOURCES, ids=lambda path: path.name)
+def test_turn_extraction_prompts_explain_same_as(source: Path, task_id: str) -> None:
+    text = " ".join(_task_texts(source)[task_id].split())
+
+    assert "fülle same_as aus" in text
+    assert "auch unter anderem Namen" in text
+    assert "Ist etwas wirklich neu, ist same_as null." in text

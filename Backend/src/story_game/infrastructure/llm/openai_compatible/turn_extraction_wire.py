@@ -53,6 +53,12 @@ class _WireNewEntity(_WireModel):
     )
     kind: Literal["character", "location", "item", "creature", "faction"]
     label: str = Field(min_length=1)
+    same_as: str | None = Field(
+        description=(
+            "Handle of the register entry that denotes the same thing, also "
+            "under another name; otherwise null."
+        ),
+    )
     description: str = ""
     conditions: list[_WireCondition]
     aliases: list[str]
@@ -264,6 +270,7 @@ def _candidate_from_wire(
                 _conditions(item.conditions),
                 tuple(item.aliases),
                 _evidence(item),
+                item.same_as,
             )
             for item in wire.new_entities
         ),

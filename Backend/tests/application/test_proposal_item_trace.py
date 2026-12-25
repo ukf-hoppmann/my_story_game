@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import pytest
+
 from story_game.application.diagnostics import Ident, RefShape
 from story_game.application.llm import (
     CandidateEntity,
@@ -188,3 +190,28 @@ def test_a_new_entity_with_an_existing_name_names_the_existing_handle() -> None:
     assert seen[("new_entities", 1)]["same_name_as"] is None
     assert seen[("new_entities", 1)]["same_name_outside_context"] is True
     assert seen[("new_entities", 2)]["same_name_count"] == 0
+
+
+@pytest.mark.parametrize(
+    ("kind", "same_as", "state", "handle"),
+    [
+        (EntityKind.CHARACTER, None, "none", None),
+        (EntityKind.CHARACTER, support.handle_of(w.MAREN), "valid", support.handle_of(w.MAREN)),
+        (EntityKind.CREATURE, support.handle_of(w.MAREN), "valid", support.handle_of(w.MAREN)),
+        (EntityKind.CHARACTER, "e999", "unknown", None),
+        (EntityKind.CHARACTER, "l1", "unknown", None),
+        (EntityKind.CHARACTER, "Geheimname", "unknown", None),
+        (EntityKind.CHARACTER, support.handle_of(w.TAVERN), "wrong_kind", None),
+    ],
+)
+def test_a_new_entity_traces_what_its_same_as_is_worth(kind, same_as, state, handle) -> None:
+    diagnostics = run(
+        TurnChangeCandidate(
+            new_entities=(CandidateEntity("ne1", kind, "Völlig neu", same_as=same_as),)
+        )
+    )
+
+    fields = items(diagnostics)[("new_entities", 0)]
+    assert fields["same_as_state"] == Ident(state)
+    assert fields["same_as"] == (None if handle is None else Ident(handle))
+    assert "Geheimname" not in repr(fields) and "Völlig neu" not in repr(fields)

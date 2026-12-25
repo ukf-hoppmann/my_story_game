@@ -200,7 +200,7 @@ def answer(**areas: Any) -> str:
 def brot_answer() -> str:
     return answer(
         new_entities=[{
-            "local_ref": "ne1", "kind": "item", "label": "Brotlaib", "description": "",
+            "local_ref": "ne1", "kind": "item", "label": "Brotlaib", "same_as": None, "description": "",
             "conditions": [], "aliases": [], "evidence": QUOTE,
         }],
         added_links=[{

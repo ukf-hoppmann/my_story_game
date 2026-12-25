@@ -3,9 +3,9 @@
 ## State
 
 - Goal/Status: Schritt 1 (`TASK-098`, `TASK-099`, `TASK-100`) ist in `main` (Backend 0.6.4), wartet auf Bestätigung. (2026-12-25)
-- Next step: Schritt 2 planen (`TASK-101`, `TASK-102`, mit Regeltext), danach Testspiel `TASK-104`. (2026-12-25)
+- Next step: Freigabe von Plan und Regeltext für Schritt 2 (`TASK-101`, dann `TASK-102`), danach Umsetzung und Testspiel `TASK-104`. (2026-12-25)
 - Open:
-  - Verbraucht ein Zug einen Gegenstand und legt einen gleichnamigen neu an, geht der neue verloren; Vorschlag: neu anlegen, braucht einen Halbsatz in `story-turn` Regel 4 (2026-12-25)
+  - Plan und Regeltext für Schritt 2; Fragen in den Notizen von `TASK-101` und `TASK-102`, dort auch der verbrauchte Gegenstand mit gleichnamigem neuen (2026-12-25)
   - Soll das Vergleichs-Tool Züge aus einem Export-ZIP lesen? Ohne das ist die Messung nach dem Leeren der Datenbank nicht wiederholbar (2026-12-24)
 - Decided:
   - Schritt 1 nach `main` (Owner, 2026-12-25)
@@ -19,7 +19,7 @@
   - Der Stand von `TASK-055` kommt nach `main` und ist die Basis (Owner, 2026-12-25)
 - References: Spec STORY-024_spec.md; TASK-083 (Befunde und Vorschläge M1 bis M4), STORY-020, STORY-022, TASK-055, TASK-079
 
-State confirmed after entry 2026-12-25 — Schritt 1 in `main` (27c64d109228)
+State confirmed after entry 2026-12-25 — Schritt 2 geplant (1c391d1e75e6)
 
 ## 2026-12-24 — Anlage aus TASK-083
 
@@ -193,6 +193,22 @@ State confirmed after entry 2026-12-25 — Schritt 1 in `main` (27c64d109228)
 ### Decided
 
 - Merge nach `main` (Owner, 2026-12-25). Version 0.6.4 statt der vorgeschlagenen 0.6.3, weil 0.6.3 schon vergeben war.
+
+### Open
+
+- Siehe Kopf.
+
+## 2026-12-25 — Schritt 2 geplant
+
+### Discussed
+
+- Entwürfe der Specs von `TASK-101` und `TASK-102`, geprüft an den geloggten Antworten des ausgewerteten Spiels. Befunde, Optionen und Empfehlungen stehen in den Notizen der beiden Tasks.
+- Reihenfolge: `TASK-101` zuerst, weil `TASK-102` auf der neuen Bedeutung eines Updates und dem Ereignis „bereinigt“ aufbaut. Beide ändern dieselbe Freigabe und laufen deshalb nacheinander.
+- Die Abgrenzung der Spec („Initial-Extraktion bleibt unverändert“) passt nicht zu Kriterium 3 von `TASK-101`. Mit der Freigabe wird sie angepasst: Prompt und Zustände am Spielstart ändern sich.
+
+### Decided
+
+- Noch nichts.
 
 ### Open
 

@@ -2,18 +2,18 @@
 
 ## State
 
-- Goal/Status: Umgesetzt auf dem Arbeitsbranch; wartet auf die Prüfung durch die auftraggebende Session. (2026-12-25)
-- Next step: Durchsicht, dann zusammen mit `TASK-101` bestätigen und nach `main`; Wirkung im Testspiel `TASK-104`. (2026-12-25)
+- Goal/Status: Umgesetzt und geprüft auf dem Arbeitsbranch; wartet auf Bestätigung. (2026-12-25)
+- Next step: Zusammen mit `TASK-101` bestätigen und nach `main`; Wirkung im Testspiel `TASK-104`. (2026-12-25)
 - Open:
   - Wortliste der Körperteile wirkt nur bei deutschen Namen (2026-12-25)
   - Wirkung mit echtem Modell nicht gemessen; Lauf mit den geloggten Antworten nicht möglich (2026-12-25)
-  - Auslegungen der Umsetzung sind nicht mit dem Owner besprochen (2026-12-25)
+  - Auch ein „Goldener Zahn“ oder eine „abgetrennte Hand“ gilt als Körperteil und wird kein Gegenstand (2026-12-25)
 - Decided:
   - Verlässt eine Figur ihren Ort ohne neues Ziel, bleibt der alte Ort (Owner, 2026-12-25)
   - Gleichnamiger neuer Gegenstand neben einem verbrauchten: Umleitung bleibt (Owner, 2026-12-25)
 - References: Spec TASK-102_spec.md; STORY-024, TASK-083, TASK-095, TASK-104
 
-State confirmed after entry 2026-12-25 — Umsetzung (611835ed7f72)
+State confirmed after entry 2026-12-25 — Durchsicht (b43447443be8)
 
 ## 2026-12-25 — Ort ohne Ziel, gleichnamiger Gegenstand
 
@@ -65,6 +65,21 @@ State confirmed after entry 2026-12-25 — Umsetzung (611835ed7f72)
   - Körperteil: Die Prüfung läuft nach der Umleitung (ein vorhandener gleichnamiger Gegenstand bleibt Ziel). Ein großgeschriebenes erstes Wort mit Eigenschaftswort-Endung gilt als Eigenschaftswort („Eiserne Hand“ fällt, auch „Silber Hand“ fiele). Bezeichnungen mit Klammerzusatz bleiben. Ein mehrteiliger Name mit gebeugtem Eigenschaftswort („des alten Fischers“ zu „alter Fischer“) wird nicht erkannt.
   - Stilllegen: Jede hinzugefügte Beziehung zählt, an beiden Enden, auch wenn sie selbst verworfen wird.
   - Ort: Ein neuer Ort zählt nur, wenn sich sein Ziel auflösen lässt.
+
+### Open
+
+- Siehe Kopf.
+
+## 2026-12-25 — Durchsicht
+
+### Discussed
+
+- Code und Doku gegen die Spec durchgesehen, Beispiele der Wortliste einzeln geprüft. Eigener Lauf mit PostgreSQL 16: Backend 2000 bestanden, 10 übersprungen; Tools 186 bestanden.
+- Folge der Regel für Körperteile: Fundstücke wie „Goldener Zahn“ oder „abgetrennte Hand“ werden ebenfalls nicht angelegt.
+
+### Decided
+
+- Die Auslegungen der Umsetzung passen zur Spec.
 
 ### Open
 

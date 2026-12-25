@@ -106,6 +106,11 @@ def approve(candidate: TurnChangeCandidate, diagnostics=None, wide: bool = False
     )
 
 
+def without_content_id(event: ProposalItemDropped) -> ProposalItemDropped:
+    """The random content id is hex and can spell a handle such as ``e1``."""
+    return replace(event, content_id=None)
+
+
 def operations(candidate: TurnChangeCandidate):
     result = approve(candidate)
     assert isinstance(result, Success), result
@@ -365,8 +370,9 @@ def test_a_rejected_local_reference_logs_area_and_shape_only() -> None:
         RefShape.HANDLE,
     )
     assert event.entity_kind is EntityKind.ITEM
-    assert handle_of(w.MAREN) not in repr(event)
-    assert "Fälschung" not in repr(event)
+    text = repr(without_content_id(event))
+    assert handle_of(w.MAREN) not in text
+    assert "Fälschung" not in text
 
 
 def test_a_domain_violation_drops_only_that_item() -> None:
@@ -465,8 +471,9 @@ def test_a_dropped_item_logs_area_and_ref_shape_but_never_the_ref_value() -> Non
         ("added_facts", RefShape.NAME_LIKE),
         ("scene", RefShape.HANDLE),
     ]
-    assert "Geheimer Name" not in repr(dropped)
-    assert "e99" not in repr(dropped)
+    text = repr([without_content_id(event) for event in dropped])
+    assert "Geheimer Name" not in text
+    assert "e99" not in text
 
 
 def test_a_self_referencing_link_is_dropped_not_raised() -> None:

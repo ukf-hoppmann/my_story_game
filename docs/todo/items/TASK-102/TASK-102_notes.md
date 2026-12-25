@@ -14,7 +14,6 @@
   - Umsetzung nach `TASK-101` in neuer Session mit Sonnet (Owner, 2026-12-25)
 - References: Spec TASK-102_spec.md; STORY-024, TASK-101, TASK-083, TASK-098, TASK-100
 
-State confirmed after entry 2026-12-25 — Umsetzung
 
 State confirmed after entry 2026-12-25 — Umsetzung (b6ae4f7746a8)
 

@@ -67,7 +67,7 @@ Request (`ProposeRunRequestModel`):
 |---|---|---|
 | `initial_prompt` | string | min length 1 |
 | `control_mode` | `"player"` \| `"director"` | required |
-| `controllable_characters` | `[{name, description=""}]` | `player` mode: exactly one entry; `director` mode: 0..n. Names unique (case-insensitive). |
+| `controllable_characters` | `[{name, description=""}]` | `player` mode: 0 or 1 entry (without one the player is chosen at confirmation; mandatory while world tracking is off); `director` mode: 0..n. Names unique (case-insensitive). |
 | `language` | string, optional | default `de` |
 | `prompt_profile` | object, optional | see below; omitted means the server default profile |
 
@@ -257,7 +257,7 @@ Every handled error has the form `{"error": <code>, "detail": <text>, ...}` (`ap
 | 422 | `domain_validation_failed` | Domain or state rejection |
 | 422 | `invalid_prompt_selection` | Option id unknown for its category (extra keys `category`, `option_id`) |
 | 422 | `invalid_prompt_package_reference` | Referenced prompt package does not exist |
-| 422 | `invalid_player_character_seed` | Missing or duplicate controllable-character seed |
+| 422 | `invalid_player_character_seed` | Excess, duplicate, or (only while world tracking is off) missing controllable-character seed |
 | 422 | `scene_image_no_story`, `scene_image_invalid_options` | Scene-image request not satisfiable |
 | 422 | `scene_image_automation_invalid_every_turns` | Turn count of the automation rule outside 1 to 50 |
 | 422 | `invalid_prompt_text`, `invalid_prompt_option`, `invalid_model_selection`, `invalid_generation_options` | Admin input rejected |
@@ -276,7 +276,7 @@ The application returns an initialization error with a `kind` and a `stage` (`st
 | Kind | Meaning | HTTP | `error` |
 |---|---|---|---|
 | `invalid_configuration` | Invalid control mode, or `first_person`/`second_person` with `director` | 500 | `story_configuration_invalid` |
-| `missing_player_character` | `player` mode without exactly one controllable-character seed | 422 | `invalid_player_character_seed` |
+| `missing_player_character` | `player` mode with more than one controllable-character seed, or with none while world tracking is off | 422 | `invalid_player_character_seed` |
 | `duplicate_controllable_character` | Two seeds with the same name (case-insensitive) | 422 | `invalid_player_character_seed` |
 | `model_failure` | Model call failed (unreachable, timeout, authentication, …) | 502 | `story_model_unavailable` |
 | `invalid_model_response` | Model answered with unusable or unparsable output | 502 | `story_model_unavailable` |

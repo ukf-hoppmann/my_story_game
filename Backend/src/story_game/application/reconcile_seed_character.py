@@ -12,7 +12,10 @@ from story_game.application.initialization_errors import (
     StoryInitializationStage,
 )
 from story_game.application.initialization_models import ControllableCharacterSeed
-from story_game.application.initialization_policy import seed_reconciliation_applies
+from story_game.application.initialization_policy import (
+    index_of_narrator,
+    seed_reconciliation_applies,
+)
 from story_game.domain import (
     ActorProfile,
     ActorRole,
@@ -23,9 +26,6 @@ from story_game.domain import (
     WorldEntity,
     WorldState,
 )
-
-_NARRATOR_PERSPECTIVES = {"first_person", "second_person"}
-_NARRATOR_LABELS = {"ich", "du", "i", "you", "me"}
 
 
 @dataclass(frozen=True, slots=True)
@@ -64,11 +64,7 @@ class ReconcileSeedCharacter:
             if index is not None:
                 entities[index] = _named_match(entities[index], seed)
             else:
-                index = (
-                    _index_of_narrator(entities)
-                    if perspective in _NARRATOR_PERSPECTIVES
-                    else None
-                )
+                index = index_of_narrator(entities, perspective)
                 if index is not None:
                     entities[index] = _merged_narrator(entities[index], seed)
                 else:
@@ -98,13 +94,6 @@ def _index_of_named(entities: list[WorldEntity], name: str) -> int | None:
         if entity.kind is not EntityKind.CHARACTER:
             continue
         if wanted in {entity.label.casefold(), *(a.casefold() for a in entity.aliases)}:
-            return index
-    return None
-
-
-def _index_of_narrator(entities: list[WorldEntity]) -> int | None:
-    for index, entity in enumerate(entities):
-        if entity.kind is EntityKind.CHARACTER and entity.label.casefold() in _NARRATOR_LABELS:
             return index
     return None
 

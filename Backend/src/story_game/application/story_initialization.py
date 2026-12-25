@@ -20,7 +20,10 @@ from story_game.application.initialization_errors import (
     model_failure,
 )
 from story_game.application.initialization_models import ControllableCharacterSeed
-from story_game.application.initialization_policy import validate_initialization_choices
+from story_game.application.initialization_policy import (
+    player_character_is_open,
+    validate_initialization_choices,
+)
 from story_game.application.llm import (
     GenerationConfigurationResolver,
     GenerationTask,
@@ -31,6 +34,14 @@ from story_game.application.llm import (
 )
 from story_game.application.story_prompt_sections import configuration_text
 from story_game.domain import GameConfiguration, StoryInitialization, StoryState
+
+
+_PLAYER_FROM_PREMISE = """Der Spieler hat keine eigene Figur angelegt. Mache die Hauptfigur des
+Initialprompts zur Spielerfigur und behalte ihren Namen unverändert bei. Nennt
+der Initialprompt mehrere Figuren, nimm die im Mittelpunkt stehende, im Zweifel
+die zuerst genannte. Nennt er keinen Namen, gib ihr einen passenden. Lass ihren
+Namen in der Eröffnung mindestens einmal fallen, auch in der Ich- oder
+Du-Perspektive, etwa in einer Anrede."""
 
 
 @dataclass(frozen=True, slots=True)
@@ -108,6 +119,14 @@ class GenerateInitialStoryState:
                     system_prompts=(
                         selection.task.text,
                         *(directive.text for directive in selection.directives),
+                        *(
+                            (_PLAYER_FROM_PREMISE,)
+                            if player_character_is_open(
+                                request.configuration,
+                                request.controllable_characters,
+                            )
+                            else ()
+                        ),
                     ),
                     configuration=configuration_text(selection),
                     initial_prompt=request.initial_prompt,

@@ -126,7 +126,11 @@ werden verworfen. Nennt ein Zug einen Szenen-Fakt als dauerhaft, entsteht ein
 dauerhafter Fakt; der alte endet mit der Szene. Der Spielstart nutzt dieselbe Freigabe als eigenen
 Schritt (`ApproveInitialWorld`) nach der Extraktion: Auch dort fallen nur die
 unbrauchbaren Einträge weg, zum Beispiel zwei Besitzer desselben Gegenstands;
-eine Mindestmenge gibt es nicht. Danach gleicht `ReconcileSeedCharacter` die im
+eine Mindestmenge gibt es nicht. Im Player Mode darf die eigene Figur im Wizard
+leer bleiben: Dann nimmt das Modell die Hauptfigur aus der Prämisse, und der
+Spieler wählt sie im Vorschlag aus (ein bloßes „Ich“/„Du“ ist vorausgewählt). Nur
+bei ausgeschalteter Weltverfolgung bleibt der Name Pflicht, weil es sonst keine
+Figur zur Auswahl gäbe. Ist eine Figur angelegt, gleicht danach `ReconcileSeedCharacter` die im
 Wizard angelegte Figur (Player Mode) mit der Welt ab: Gibt es schon eine Figur
 mit diesem Namen oder Alias, bleibt sie und übernimmt die Beschreibung. In
 Ich- und Du-Perspektive wird sonst die vom Modell erzeugte Erzählerfigur

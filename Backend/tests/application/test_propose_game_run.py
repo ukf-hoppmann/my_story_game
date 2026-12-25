@@ -1,5 +1,9 @@
 from __future__ import annotations
 
+from dataclasses import replace
+
+import pytest
+
 from story_game.application import Failure, Success
 from story_game.application.game_models import CachedGameRunProposal
 from story_game.application.initialization_models import InitializedStory
@@ -212,3 +216,34 @@ def test_does_not_cache_anything_when_story_initialization_fails() -> None:
 
     assert result == Failure(error)
     assert store.saved == {}
+
+
+@pytest.mark.parametrize(
+    ("perspective", "expected"),
+    [("first_person", (sid("ich"),)), ("third_person_limited", ())],
+)
+def test_suggests_the_pronoun_narrator_when_player_control_has_no_seed(
+    perspective: str, expected: tuple
+) -> None:
+    entities = tuple(
+        WorldEntity(
+            id=sid(key), kind=EntityKind.CHARACTER, label=label,
+            actor=ActorProfile(ActorRole.NEUTRAL),
+        )
+        for key, label in (("lea", "Lea"), ("ich", "Ich"))
+    )
+    initializer = RecordingStoryInitializer(
+        Success(InitializedStory(StoryState(), WorldState(entities=entities)))
+    )
+    base = request(control_mode="player")
+    config = base.configuration
+    config = replace(
+        config, prompt_profile=replace(config.prompt_profile, perspective=perspective)
+    )
+
+    result = ProposeGameRun(
+        initializer, RecordingProposalStore(), new_id=lambda: sid("proposal")
+    ).apply(replace(base, configuration=config))
+
+    assert isinstance(result, Success)
+    assert result.data.suggested_player_entity_ids == expected

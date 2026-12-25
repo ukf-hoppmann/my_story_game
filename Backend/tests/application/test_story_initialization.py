@@ -162,15 +162,52 @@ def test_player_mode_supports_every_character_bound_perspective(
         "third_person_omniscient",
     ],
 )
-def test_player_mode_requires_a_character_before_calling_the_model(
+def test_player_mode_without_a_character_takes_the_player_from_the_premise(
     perspective: str,
 ) -> None:
-    generator = RecordingGenerator(Success(InitialStoryText("Nicht erreichbar.", ("Weiter",))))
+    generator = RecordingGenerator(Success(InitialStoryText("Leon blättert.", ("Weiter",))))
 
     result = operation(generator).apply(
         GenerateInitialStoryStateRequest(
             configuration(perspective, "player"),
+            "Leon lernt mit Lea für Kräuterkunde.",
+        )
+    )
+
+    assert isinstance(result, Success)
+    assert generator.call.request.controllable_characters == ()
+    assert "keine eigene Figur angelegt" in generator.call.request.system_prompts[-1]
+
+
+@pytest.mark.parametrize(
+    ("control_mode", "seeds"),
+    [("player", (ControllableCharacterSeed("Maren"),)), ("director", ())],
+)
+def test_the_premise_hint_is_absent_with_a_character_or_in_director_mode(
+    control_mode: str, seeds: tuple[ControllableCharacterSeed, ...]
+) -> None:
+    generator = RecordingGenerator(Success(InitialStoryText("Maren wartet.", ("Weiter",))))
+
+    operation(generator).apply(
+        GenerateInitialStoryStateRequest(
+            configuration(control_mode=control_mode), "Maren wartet.", seeds
+        )
+    )
+
+    assert not any(
+        "keine eigene Figur angelegt" in prompt
+        for prompt in generator.call.request.system_prompts
+    )
+
+
+def test_player_mode_rejects_more_than_one_character_before_calling_the_model() -> None:
+    generator = RecordingGenerator(Success(InitialStoryText("Nicht erreichbar.", ("Weiter",))))
+
+    result = operation(generator).apply(
+        GenerateInitialStoryStateRequest(
+            configuration(),
             "Eine Geschichte beginnt.",
+            (player_character(), ControllableCharacterSeed("Alma")),
         )
     )
 

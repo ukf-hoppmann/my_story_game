@@ -120,9 +120,7 @@ async function fillWeltStep(user: ReturnType<typeof userEvent.setup>) {
   await user.click(screen.getByRole("button", { name: "Weiter" }));
 }
 
-/** Defaults to naming a character, since player mode (the wizard's default)
- *  requires one to proceed — pass `null` to explicitly leave it blank when
- *  a test is about that behavior itself. */
+/** Defaults to naming a character — pass `null` to leave it blank. */
 async function fillFigurStep(
   user: ReturnType<typeof userEvent.setup>,
   characterName: string | null = "Elian",
@@ -229,10 +227,7 @@ describe("Wizard", () => {
     expect(screen.getByRole("button", { name: "Weiter" })).toBeEnabled();
   });
 
-  it("Figur: Ich-Charakter (player mode) requires a character name to proceed", async () => {
-    // The backend requires exactly one user-named character for player
-    // mode — it does not invent one from the premise alone (confirmed via
-    // live testing: propose fails with invalid_player_character_seed).
+  it("Figur: Ich-Charakter (player mode) proceeds without a name, but not with only a description", async () => {
     vi.spyOn(client, "fetchPromptProfileCatalog").mockResolvedValue(catalog);
     const user = userEvent.setup();
     renderWizard();
@@ -240,7 +235,12 @@ describe("Wizard", () => {
     await fillWeltStep(user);
     await user.type(await screen.findByLabelText("Prämisse"), "Ein Kurier verschwindet spurlos.");
 
+    expect(screen.getByRole("button", { name: "Weiter" })).toBeEnabled();
+
+    await user.type(screen.getByLabelText("Wer bist du?"), "Ein Reisender");
+
     expect(screen.getByRole("button", { name: "Weiter" })).toBeDisabled();
+    expect(screen.getByText(/Gib deiner Figur einen Namen/)).toBeInTheDocument();
 
     await user.type(screen.getByLabelText("Name"), "Elian");
 

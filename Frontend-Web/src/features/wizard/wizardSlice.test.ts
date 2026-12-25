@@ -11,6 +11,7 @@ import wizardReducer, {
   controlModeChanged,
   fieldChanged,
   hasPlayableCharacter,
+  isPlayerNameMissing,
   itemRemovalToggled,
   proposalReceived,
   stepChanged,
@@ -104,6 +105,37 @@ describe("wizardSlice", () => {
     state = wizardReducer(state, characterRemovalToggled("char-2"));
 
     expect(state.characterDecisions["char-2"]).toEqual({ role: "player", removed: true });
+  });
+
+  it("allows only one player in player mode and several in director mode", () => {
+    const choose = (start: WizardState) => {
+      const state = wizardReducer(start, proposalReceived(proposal));
+      return wizardReducer(state, characterRoleChanged({ entityId: "char-2", role: "player" }));
+    };
+
+    expect(choose(initial).characterDecisions["char-1"].role).toBe("npc");
+    expect(choose(initial).characterDecisions["char-2"].role).toBe("player");
+    const director = wizardReducer(initial, controlModeChanged("director"));
+    expect(choose(director).characterDecisions["char-1"].role).toBe("player");
+  });
+
+  it("preselects at most one player in player mode", () => {
+    const state = wizardReducer(
+      initial,
+      proposalReceived({ ...proposal, suggested_player_entity_ids: ["char-1", "char-2"] }),
+    );
+
+    expect(state.characterDecisions["char-2"].role).toBe("npc");
+  });
+
+  it("asks for a name only when a player description would be lost", () => {
+    expect(isPlayerNameMissing(initial)).toBe(false);
+    const described = wizardReducer(
+      initial,
+      characterFieldChanged({ index: 0, field: "description", value: "Schüler" }),
+    );
+    expect(isPlayerNameMissing(described)).toBe(true);
+    expect(isPlayerNameMissing(wizardReducer(described, controlModeChanged("director")))).toBe(false);
   });
 
   it("toggles item removal", () => {

@@ -332,3 +332,15 @@ def test_does_not_reconcile_while_world_tracking_is_disabled() -> None:
     assert isinstance(result, Success)
     assert result.data.world_state is seeded
     assert reconcile_seed.requests == []
+
+
+def test_without_world_tracking_player_control_needs_a_seed_before_any_model_call() -> None:
+    story_generation = RecordingOperation(Success(GeneratedStoryOpening(StoryState())))
+
+    result = initializer(
+        story_generation, RecordingOperation(Success(WorldState())), tracking=False
+    ).apply(InitializeStoryRequest(configuration(), "Leon lernt."))
+
+    assert isinstance(result, Failure)
+    assert result.error.kind is StoryInitializationErrorKind.MISSING_PLAYER_CHARACTER
+    assert story_generation.requests == []

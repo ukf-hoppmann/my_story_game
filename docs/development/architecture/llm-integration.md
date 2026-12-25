@@ -96,6 +96,12 @@ contract remains binding together with this scope.
   control MUST result in exactly one confirmed player-character; director
   control MAY result in zero or more confirmed player-characters. First- and
   second-person narration MUST be invalid with director control.
+- With player control the caller MAY omit the player-character seed; more than
+  one seed MUST be rejected before a model call. Without a seed the Application
+  MUST instruct the model to take the main character from the initial prompt and
+  to name it. The proposal MAY suggest a character labelled with a narrator
+  pronoun (§6a-2) as the player; the caller still decides at confirmation (§6b).
+  While world tracking is disabled, the seed stays mandatory (§6c).
 - Player agency MUST affect only player control. Director control MUST describe
   user control over a scene or cast and MUST NOT be implemented as permission
   for the model to pre-empt a player character's decisions.
@@ -275,6 +281,8 @@ scope remains binding unchanged.
   locations. No model output enters this WorldState. In this case it satisfies
   the "after successful initial Extraction" conditions of §5a and §6a, and
   §6b confirmation selects and role-assigns among these characters.
+- While disabled, player control without a seed MUST be rejected with a typed
+  failure before any model call: nobody could be confirmed as the player.
 - While disabled, a turn MUST NOT invoke turn Extraction or change approval.
   It commits an empty change set through the regular revision-checked commit
   path (root rule 5). Story summaries continue unchanged.
@@ -306,7 +314,7 @@ scope remains binding unchanged.
   cross-result aggregation where used, and the absence of partial canonical
   state writes.
 - Story-initialization tests MUST cover every supported perspective/control
-  combination, required or forbidden player-character seeds, and the absence
+  combination, omitted, single, and excess player-character seeds, and the absence
   of a model call after configuration rejection.
 - Initial-Extraction tests MUST cover empty candidate collections, characters
   in every supported perspective coming back with the neutral actor role,
@@ -335,6 +343,7 @@ scope remains binding unchanged.
   proposal.
 - Disabled-world-tracking tests MUST cover that neither initial nor turn
   Extraction is invoked, the seed-only minimal WorldState for player and
-  director control, and that a turn still commits a new revision.
+  director control, the rejection of player control without a seed before any
+  model call, and that a turn still commits a new revision.
 - Architecture tests MUST enforce inward dependency direction for model ports,
   adapters, provider clients, and composition.

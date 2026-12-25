@@ -17,7 +17,10 @@ from story_game.application.initialization_errors import (
     StoryInitializationStage,
 )
 from story_game.application.initialization_models import ControllableCharacterSeed
-from story_game.application.initialization_policy import validate_initialization_choices
+from story_game.application.initialization_policy import (
+    validate_initialization_choices,
+    validate_seed_only_world,
+)
 from story_game.domain import (
     ActorProfile,
     ActorRole,
@@ -56,6 +59,10 @@ class BuildSeedWorldState:
         self, request: BuildSeedWorldStateRequest
     ) -> OperationResult[WorldExtractionResult, StoryInitializationError]:
         invalid = validate_initialization_choices(
+            request.configuration,
+            request.controllable_characters,
+            StoryInitializationStage.WORLD_EXTRACTION,
+        ) or validate_seed_only_world(
             request.configuration,
             request.controllable_characters,
             StoryInitializationStage.WORLD_EXTRACTION,

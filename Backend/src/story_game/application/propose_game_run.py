@@ -11,10 +11,14 @@ from story_game.application.diagnostics import DiagnosticsLog, NullDiagnosticsLo
 from story_game.application.game_models import CachedGameRunProposal, GameRunProposal
 from story_game.application.initialization_errors import StoryInitializationError
 from story_game.application.initialization_models import ControllableCharacterSeed
+from story_game.application.initialization_policy import (
+    index_of_narrator,
+    player_character_is_open,
+)
 from story_game.application.initialize_story import InitializeStory, InitializeStoryRequest
 from story_game.application.ports import InitialProposalStore
 from story_game.application.run_initiator import RunInitiator
-from story_game.domain import EntityKind, GameConfiguration, StableId
+from story_game.domain import EntityKind, GameConfiguration, StableId, WorldEntity
 
 
 ProposeGameRunError: TypeAlias = StoryInitializationError
@@ -102,6 +106,7 @@ class ProposeGameRun:
                 world_state=initialized.data.world_state,
                 suggested_player_entity_ids=_suggested_player_entity_ids(
                     initialized.data.world_state.entities,
+                    request.configuration,
                     request.controllable_characters,
                 ),
                 suggested_title=initialized.data.suggested_title,
@@ -111,14 +116,23 @@ class ProposeGameRun:
 
 
 def _suggested_player_entity_ids(
-    entities: tuple, controllable_characters: tuple[ControllableCharacterSeed, ...]
+    entities: tuple[WorldEntity, ...],
+    configuration: GameConfiguration,
+    controllable_characters: tuple[ControllableCharacterSeed, ...],
 ) -> tuple[StableId, ...]:
     """Default the UI's player/NPC switch by name match against the seeds.
+
+    In player control without a seed, the pronoun-named narrator is suggested.
 
     A pure display suggestion, not a decision: nothing here assigns a player
     role. The caller confirms the actual role per character in
     ``ConfirmGameRunProposal``.
     """
+    if player_character_is_open(configuration, controllable_characters):
+        narrator = index_of_narrator(
+            entities, configuration.prompt_profile.perspective
+        )
+        return () if narrator is None else (entities[narrator].id,)
     seed_names = {seed.name.casefold() for seed in controllable_characters}
     if not seed_names:
         return ()

@@ -14,11 +14,15 @@ from story_game.application.initial_world_extraction import (
     ExtractInitialWorldState,
     ExtractInitialWorldStateRequest,
 )
-from story_game.application.initialization_errors import StoryInitializationError
+from story_game.application.initialization_errors import (
+    StoryInitializationError,
+    StoryInitializationStage,
+)
 from story_game.application.initialization_models import (
     ControllableCharacterSeed,
     InitializedStory,
 )
+from story_game.application.initialization_policy import validate_seed_only_world
 from story_game.application.reconcile_seed_character import (
     ReconcileSeedCharacter,
     ReconcileSeedCharacterRequest,
@@ -81,6 +85,17 @@ class InitializeStory:
     def apply(
         self, request: InitializeStoryRequest
     ) -> OperationResult[InitializedStory, StoryInitializationError]:
+        extraction_enabled = self._world_tracking.extraction_enabled()
+        if not extraction_enabled:
+            # Checked before the opening: otherwise a whole model call is
+            # spent on a proposal that offers nobody to play.
+            invalid = validate_seed_only_world(
+                request.configuration,
+                request.controllable_characters,
+                StoryInitializationStage.STORY_GENERATION,
+            )
+            if invalid is not None:
+                return Failure(invalid)
         self._diagnostics.trace("initialize_story.story_generation.start")
         generated = self._story_generation.apply(
             GenerateInitialStoryStateRequest(
@@ -91,7 +106,7 @@ class InitializeStory:
         )
         if isinstance(generated, Failure):
             return generated
-        if self._world_tracking.extraction_enabled():
+        if extraction_enabled:
             self._diagnostics.trace("initialize_story.world_extraction.start")
             extracted = self._world_extraction.apply(
                 ExtractInitialWorldStateRequest(

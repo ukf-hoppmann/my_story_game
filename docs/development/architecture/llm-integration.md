@@ -183,6 +183,9 @@ contract remains binding together with this scope.
   facts, and scene-location references, all using local entity references. It
   MUST NOT contain stable IDs, visibility, evidence, actor knowledge, world
   rules, or goals.
+- A candidate character MAY carry a profile (age, gender, appearance,
+  background, traits, abilities). Extraction fills only what the narration
+  states and leaves the rest empty; it MUST NOT invent a value.
 - The scene reference names where the opening is set. It is a separate
   statement from where entities are located: location links say where something
   is, the scene says where the narration currently looks. Both are required
@@ -230,6 +233,8 @@ contract remains binding together with this scope.
   label as an alias, and keeps its links and facts; (3) otherwise the seed
   becomes a new character. The caller removes a resulting duplicate at
   confirmation.
+- In all three cases a profile field the seed fills replaces the extracted one;
+  an empty field of the seed keeps it.
 - A reconciled or created character MUST carry the neutral actor role. It
   becomes the player only through the §6b confirmation. The result MUST satisfy
   all Domain invariants; a violation returns a typed failure.
@@ -251,7 +256,8 @@ contract remains binding together with this scope.
   or non-player role per extracted character, and may exclude any extracted
   character or item from the resulting world. Confirmation MUST NOT accept
   arbitrary caller-supplied WorldState content: it MAY only select and role-
-  assign among what the cached proposal already contains.
+  assign among what the cached proposal already contains, except that the
+  caller MAY edit the description and the profile of a character in it.
 - Dropping a character or item at confirmation MUST also drop every link and
   fact that referenced it, so confirmation can never produce the same class of
   dangling-reference failure Initial extraction guards against. Confirmation

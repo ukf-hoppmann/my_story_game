@@ -262,6 +262,7 @@ Bereich/Position, Ursache und Text, filterbar nach Regel, Bereich und Ursache
 
 Codes (`story_game.domain.InvariantCode`): `unclassified`, `duplicate_id`,
 `entity_alias_duplicate`, `entity_actor_kind`, `entity_kind_change`,
+`entity_profile_kind`, `entity_profile_change`, `profile_field_too_long`,
 `entity_unknown`, `link_unknown_entity`, `link_self_reference`,
 `link_quantity_not_positive`, `link_quantity_kind`,
 `located_in_target_not_location`, `located_in_duplicate`,

@@ -8,6 +8,7 @@ from .changes import (
     CreateEntity,
     DeactivateEntity,
     DeactivateFact,
+    EditCharacter,
     GrantKnowledge,
     ReactivateEntity,
     ReactivateFact,
@@ -17,6 +18,11 @@ from .changes import (
     StateOperation,
     UpdateEntity,
     UpdateGoal,
+)
+from .character_profile import (
+    PROFILE_FIELD_MAX_LENGTH,
+    PROFILE_FIELDS,
+    CharacterProfile,
 )
 from .configuration import GameConfiguration, PromptProfile
 from .errors import (
@@ -58,6 +64,10 @@ from .world import (
 )
 
 __all__ = [
+    "CharacterProfile",
+    "EditCharacter",
+    "PROFILE_FIELDS",
+    "PROFILE_FIELD_MAX_LENGTH",
     "ActorProfile",
     "ActorRole",
     "AddFact",

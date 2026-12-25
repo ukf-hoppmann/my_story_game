@@ -1116,7 +1116,7 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
   - Type: Task.
   - Parent: `STORY-024`.
   - Required for parent: Yes.
-  - Status: Open.
+  - Status: In progress.
   - Created: 2026-12-25.
   - Priority: Normal.
   - Dependencies: `TASK-101`, `TASK-104`.
@@ -1125,7 +1125,8 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
     Charaktereigenschaften werden in Worten beschrieben, nicht in Zahlen.
   - Completion criteria: 1. Die Felder sind mit dem Owner festgelegt und in
     Domäne, Datenbank und API vorhanden.
-    2. Kein Zug kann eine feste Angabe ändern; ein Test prüft das.
+    2. Kein Zug kann eine ausgefüllte Angabe ändern; ein leeres Feld darf er
+    einmal füllen; ein Test prüft das.
     3. Erzählung, Extraktion und Szenenbild nutzen die Felder.
     4. Die Welt-Ansicht zeigt sie, und der Nutzer kann feste Angaben ändern.
     5. Techdocs und Interface-Docs sind aktualisiert.
@@ -1137,18 +1138,19 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
   - Type: Task.
   - Parent: `STORY-024`.
   - Required for parent: Yes.
-  - Status: Open.
+  - Status: In progress.
   - Created: 2026-12-25.
   - Priority: Normal.
   - Dependencies: `TASK-105`.
   - Goal: Der Nutzer legt den Steckbrief seiner Figur beim Spielstart fest.
     Für andere Figuren schlägt das Modell ihn vor, und der Nutzer ergänzt und
-    bestätigt. Im Zug neu entstandene Figuren bekommen ihn einmalig.
+    bestätigt. Alle Angaben sind freiwillig; Leeres kann im Lauf des Spiels
+    gesetzt werden.
   - Completion criteria: 1. Der Startdialog erfasst den Steckbrief der
     Spielerfigur.
     2. Vorschläge für andere Figuren lassen sich vor der Bestätigung ändern.
-    3. Eine neue Figur im Zug erhält ihren Steckbrief beim Anlegen, danach ist
-    er fest.
+    3. Eine neue Figur im Zug erhält beim Anlegen, was die Erzählung nennt.
+    Leeres füllt später ein Zug oder der Nutzer; Ausgefülltes ändert kein Zug.
     4. Die nötige Änderung von `llm-integration` §6a und §6b ist vor der
     Umsetzung vom Owner freigegeben.
     5. Tests und Techdocs sind aktualisiert.

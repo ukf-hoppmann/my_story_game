@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+from dataclasses import replace
+
 from story_game.application import Success
 from story_game.application.llm import SummarizedTurn
 from story_game.application.scene_image import (
@@ -9,6 +11,7 @@ from story_game.application.scene_image import (
 from story_game.domain import (
     ActorProfile,
     ActorRole,
+    CharacterProfile,
     Condition,
     EntityKind,
     EntityLink,
@@ -109,6 +112,24 @@ def test_a_character_named_in_the_latest_turn_carries_appearance_conditions_and_
         ("Silberschwert", "Schlanke Klinge, Silbergriff."),
         ("Leinenhemd", "Helles Hemd."),
     ]
+
+
+def test_a_character_carries_what_its_profile_says_about_its_looks() -> None:
+    profile = CharacterProfile(
+        age="um die 60", gender="männlich", appearance="breit, kahl", traits="mürrisch"
+    )
+    entities = tuple(
+        replace(item, profile=profile) if item.id == BERTRAM else item
+        for item in world().entities
+    )
+
+    bertram = select(world(entities=entities), turn("Hallo.", "Bertram nickt.")).characters[0]
+
+    assert (bertram.age, bertram.gender, bertram.appearance) == (
+        "um die 60",
+        "männlich",
+        "breit, kahl",
+    )
 
 
 def test_the_scene_location_is_taken_from_the_scene_pointer() -> None:

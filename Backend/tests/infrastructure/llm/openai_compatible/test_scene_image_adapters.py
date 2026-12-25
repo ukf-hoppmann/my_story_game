@@ -66,7 +66,7 @@ WORLD = SceneImageWorldContext(
             (SceneImageConditionContext("verletzt", "Schnitt am Arm"),),
             (SceneImageItemContext("Silberschwert", "Schlanke Klinge"), SceneImageItemContext("Hemd")),
         ),
-        SceneImageCharacterContext("Alma"),
+        SceneImageCharacterContext("Alma", age="um die 70", appearance="grauer Zopf"),
     ),
 )
 
@@ -199,7 +199,8 @@ def test_the_world_section_follows_the_turns_and_says_the_texts_win() -> None:
     assert "Figur: Maren – 28 Jahre alt, dunkle Locken." in world
     assert "Zustände: verletzt (Schnitt am Arm)" in world
     assert "Besitz: Silberschwert (Schlanke Klinge), Hemd" in world
-    assert "Figur: Alma" in world
+    assert "Figur: Alma\n  Alter: um die 70\n  Aussehen: grauer Zopf" in world
+    assert "Geschlecht" not in world
 
 
 def test_without_world_data_the_request_has_no_world_section() -> None:

@@ -421,6 +421,15 @@ def complete_state_document() -> dict[str, object]:
                         "conditions": [],
                         "aliases": [],
                         "inactive_at": None,
+                        "profile": {
+                            "age": "Mitte 30",
+                            "gender": "",
+                            "appearance": "",
+                            "background": "",
+                            "traits": "",
+                            "abilities": "",
+                            "edited_by_user": False,
+                        },
                     },
                     {
                         "id": uuid_text("dungeon"),
@@ -431,6 +440,7 @@ def complete_state_document() -> dict[str, object]:
                         "conditions": [],
                         "aliases": [],
                         "inactive_at": None,
+                        "profile": None,
                     },
                 ],
                 "links": [],

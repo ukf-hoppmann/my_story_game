@@ -105,6 +105,9 @@ def _character(world: WorldState, entity: WorldEntity) -> SceneImageCharacterCon
             SceneImageItemContext(item.label, item.description)
             for item in (world.inventory(entity.id) if entity.is_actor else ())
         ),
+        age=entity.profile.age,
+        gender=entity.profile.gender,
+        appearance=entity.profile.appearance,
     )
 
 

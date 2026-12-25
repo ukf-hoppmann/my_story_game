@@ -1,6 +1,6 @@
 # TASK-105 — Spezifikation: Steckbrief als eigene Felder
 
-Entwurf, noch nicht freigegeben. Das Füllen durch Spielstart und Züge steht in
+Freigegeben durch den Owner am 2026-12-25. Das Füllen durch Spielstart und Züge steht in
 [TASK-106_spec.md](../TASK-106/TASK-106_spec.md).
 
 ## Felder
@@ -38,7 +38,7 @@ Die freie Beschreibung einer Figur bleibt als Text des Nutzers. Andere Arten
    Ausgefülltes wird mit dem Zug zurückgenommen.
 5. **Vorhandene Spiele:** Sie bleiben spielbar und starten mit leerem Steckbrief.
 
-## Regeltexte (zur Freigabe)
+## Regeltexte (freigegeben)
 
 `persistence` Regel 3, nach dem Satz zum Zurückspulen:
 

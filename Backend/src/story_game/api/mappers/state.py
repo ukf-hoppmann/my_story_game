@@ -2,8 +2,11 @@
 
 from __future__ import annotations
 
+from dataclasses import replace
+
 from story_game.api.schemas.common import (
     ActorProfileModel,
+    CharacterProfileModel,
     ConditionModel,
     EntityLinkModel,
     FactModel,
@@ -14,6 +17,7 @@ from story_game.api.schemas.common import (
     KnowledgeEntryModel,
     PlayerInputErrorModel,
     PlayerInputSummaryModel,
+    StoredCharacterProfileModel,
     StoryInitializationModel,
     StorySummarySegmentModel,
     StoryTurnModel,
@@ -31,8 +35,11 @@ from story_game.api.schemas.state import (
 from story_game.application.game_models import GameRunProposal, LoadedGame
 from story_game.application.player_input import PlayerInput
 from story_game.domain import (
+    PROFILE_FIELDS,
     ActorProfile,
+    CharacterProfile,
     Condition,
+    EntityKind,
     EntityLink,
     Fact,
     GameConfiguration,
@@ -232,6 +239,26 @@ def _sequence_to_api(sequence: StorySequence | None) -> int | None:
     return None if sequence is None else sequence.value
 
 
+def profile_from_api(model: CharacterProfileModel) -> CharacterProfile:
+    return CharacterProfile(**{name: getattr(model, name) for name in PROFILE_FIELDS})
+
+
+def _stored_profile_from_api(
+    model: StoredCharacterProfileModel | None,
+) -> CharacterProfile:
+    if model is None:
+        return CharacterProfile()
+    return replace(profile_from_api(model), edited_by_user=model.edited_by_user)
+
+
+def _profile_to_api(entity: WorldEntity) -> StoredCharacterProfileModel | None:
+    if entity.kind is not EntityKind.CHARACTER:
+        return None
+    return StoredCharacterProfileModel(
+        **entity.profile.filled(), edited_by_user=entity.profile.edited_by_user
+    )
+
+
 def _world_from_api(model: WorldStateModel) -> WorldState:
     return WorldState(
         entities=tuple(
@@ -244,6 +271,7 @@ def _world_from_api(model: WorldStateModel) -> WorldState:
                 tuple(Condition(value.name, value.description) for value in item.conditions),
                 tuple(item.aliases),
                 _sequence_from_api(item.inactive_at),
+                _stored_profile_from_api(item.profile),
             )
             for item in model.entities
         ),
@@ -325,6 +353,7 @@ def _world_to_api(world: WorldState) -> WorldStateModel:
                 ],
                 aliases=list(item.aliases),
                 inactive_at=_sequence_to_api(item.inactive_at),
+                profile=_profile_to_api(item),
             )
             for item in world.entities
         ],

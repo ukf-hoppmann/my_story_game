@@ -60,9 +60,9 @@ class GameState:
     def rewound_to(self, target: GameState) -> GameState:
         """Create the next revision as a copy of an older revision of this run.
 
-        World and story come from ``target``; the configuration stays the
-        current one, so a rewind never undoes a settings change. No StoryTurn
-        is invented.
+        World and story come from ``target``; the configuration and the
+        characters the user edited stay the current ones, so a rewind never
+        undoes a settings change or a correction. No StoryTurn is invented.
         """
         if target.run_id != self.run_id or target.revision.value >= self.revision.value:
             raise ChangeRejectedError(
@@ -72,6 +72,7 @@ class GameState:
             target,
             revision=self.revision.next(),
             configuration=self.configuration,
+            world=target.world.with_user_edits_of(self.world),
         )
 
     def complete_turn(

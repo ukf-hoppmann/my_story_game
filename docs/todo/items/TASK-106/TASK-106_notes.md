@@ -2,15 +2,16 @@
 
 ## State
 
-- Goal/Status: Geplant zusammen mit `TASK-105`; Spec und Regeltexte warten auf Freigabe. (2026-12-25)
-- Next step: Owner gibt Plan und Regeltexte frei. (2026-12-25)
+- Goal/Status: In Umsetzung zusammen mit `TASK-105`. (2026-12-25)
+- Next step: Umsetzen, prüfen, nach dem zweiten Testspiel nach `main`. (2026-12-25)
 - Open:
-  - Freigabe von Plan, Regeltexten und angepassten Kriterien (2026-12-25)
+  - Nichts.
 - Decided:
+  - Plan, Regeltexte und angepasste Kriterien freigegeben; ohne Altersvorgabe (Owner, 2026-12-25)
   - Alles freiwillig; leere Felder können im Lauf des Spiels gesetzt werden (Owner, 2026-12-25)
 - References: Spec TASK-106_spec.md; TASK-105, STORY-024, TASK-079, TASK-080, TASK-107
 
-State confirmed after entry 2026-12-25 — Wer füllt den Steckbrief? (b67033509014)
+State confirmed after entry 2026-12-25 — Freigabe (7d82bc1f49fd)
 
 ## 2026-12-25 — Wer füllt den Steckbrief?
 
@@ -31,6 +32,20 @@ State confirmed after entry 2026-12-25 — Wer füllt den Steckbrief? (b67033509
 ### Decided
 
 - Alles freiwillig; Leeres kann im Lauf des Spiels gesetzt werden (Owner, 2026-12-25).
+
+### Open
+
+- Siehe Kopf.
+
+## 2026-12-25 — Freigabe
+
+### Discussed
+
+- Der Owner gibt den Plan zur Umsetzung frei. Die angebotene Erweiterung um die Altersvorgabe wählt er nicht; sie bleibt in `TASK-080`.
+
+### Decided
+
+- Umsetzung auf dem Arbeitsbranch, mit Regeltexten und angepassten Kriterien (Owner, 2026-12-25).
 
 ### Open
 

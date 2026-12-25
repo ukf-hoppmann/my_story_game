@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+from dataclasses import replace
+
 import pytest
 
 import story_game.domain as domain
@@ -260,6 +262,20 @@ def test_rewound_to_copies_world_and_story_of_the_target_into_the_next_revision(
     assert rewound.world == target.world
     assert rewound.story == target.story
     assert rewound.configuration == current.configuration
+
+
+def test_rewound_to_keeps_what_the_user_edited_about_a_character() -> None:
+    brina = domain.WorldEntity(sid("brina"), domain.EntityKind.CHARACTER, "Brina")
+    target = replace(_state("run-1", 2), world=domain.WorldState(entities=(brina,)))
+    edit = domain.EditCharacter(brina.id, "Neu.", domain.CharacterProfile(age="50"))
+    current = replace(target, revision=domain.StateRevision(3)).apply(
+        domain.ApprovedChangeSet(sid("edit"), domain.StateRevision(3), (edit,))
+    )
+
+    rewound = current.rewound_to(target)
+
+    assert rewound.world.entity(brina.id).profile.age == "50"
+    assert rewound.world.entity(brina.id).description == "Neu."
 
 
 def test_rewound_to_rejects_a_target_that_is_not_older_or_of_another_run() -> None:

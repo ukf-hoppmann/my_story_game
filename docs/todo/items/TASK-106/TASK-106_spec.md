@@ -1,6 +1,6 @@
 # TASK-106 — Spezifikation: Steckbrief füllen
 
-Entwurf, noch nicht freigegeben. Felder und Grundregeln stehen in
+Freigegeben durch den Owner am 2026-12-25. Felder und Grundregeln stehen in
 [TASK-105_spec.md](../TASK-105/TASK-105_spec.md).
 
 ## Verhalten
@@ -24,7 +24,7 @@ Entwurf, noch nicht freigegeben. Felder und Grundregeln stehen in
    vorschlägt, wird nicht gespeichert. Das verhindert Momentaufnahmen vom
    Spielstart, die sonst das ganze Spiel stehen bleiben.
 
-## Regeltexte (zur Freigabe)
+## Regeltexte (freigegeben)
 
 `story-turn` Regel 4, nach „A turn never changes the description of an existing
 entity; it adds or ends single conditions.“:

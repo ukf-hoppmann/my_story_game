@@ -38,6 +38,13 @@ def _render_world(world: SceneImageWorldContext) -> str:
         lines.append(f"Ort: {_described(world.location.label, world.location.description)}")
     for character in world.characters:
         line = f"Figur: {_described(character.label, character.description)}"
+        for name, text in (
+            ("Alter", character.age),
+            ("Geschlecht", character.gender),
+            ("Aussehen", character.appearance),
+        ):
+            if text:
+                line += f"\n  {name}: {text}"
         if character.conditions:
             conditions = ", ".join(
                 _parenthesized(condition.name, condition.description)

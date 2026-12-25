@@ -68,10 +68,13 @@ addition to architecture.md and architecture/llm-integration.md. -->
      extraction classifies as not a thing of its own (a part of something, an
      effect, a gesture, scenery) is dropped, unless it is redirected to an
      existing entity. A turn never changes the description of an existing
-     entity; it adds or ends single conditions. A condition equals one the
-     entity already has also when only one of the two names carries an addition
-     in parentheses. A handle inside a text to be stored is replaced by the
-     name of its entity.
+     entity; it adds or ends single conditions. A turn MAY fill an empty field
+     of a character's profile with what the narration states; it never changes
+     a filled one. The description of a character comes only from the user;
+     one that an extraction proposes for a character is not stored. A condition
+     equals one the entity already has also when only one of the two names
+     carries an addition in parentheses. A handle inside a text to be stored is
+     replaced by the name of its entity.
    - **Scene:** When the previous main scene location is no longer among the
      approved scene locations, every scene fact that was active before the
      turn is marked inactive by a fixed policy without a model call; facts

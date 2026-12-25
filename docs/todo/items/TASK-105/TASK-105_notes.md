@@ -2,17 +2,17 @@
 
 ## State
 
-- Goal/Status: Geplant zusammen mit `TASK-106`; Spec und Regeltexte warten auf Freigabe. (2026-12-25)
-- Next step: Owner gibt Plan und Regeltexte frei. (2026-12-25)
+- Goal/Status: In Umsetzung zusammen mit `TASK-106`. (2026-12-25)
+- Next step: Umsetzen, prüfen, nach dem zweiten Testspiel nach `main`. (2026-12-25)
 - Open:
-  - Freigabe von Plan, Regeltexten und angepassten Kriterien (2026-12-25)
-  - Altersvorgabe für alle Genres (`TASK-080`) gleich mitnehmen? Empfehlung: ja, das Alter steht dann im Prompt (2026-12-25)
+  - Altersvorgabe für alle Genres: nicht Teil der Freigabe, bleibt in `TASK-080` offen (2026-12-25)
 - Decided:
+  - Plan, Regeltexte und angepasste Kriterien freigegeben; ohne Altersvorgabe (Owner, 2026-12-25)
   - Felder: Alter, Geschlecht, Aussehen, Rolle und Herkunft, Charakterzüge, Fähigkeiten; alle freiwillig, auch das Alter (Owner, 2026-12-25)
   - `TASK-105` und `TASK-106` jetzt planen (Owner, 2026-12-25)
 - References: Spec TASK-105_spec.md; STORY-024, TASK-079 (Vorarbeit), TASK-080, TASK-101, TASK-104, TASK-106, TASK-107
 
-State confirmed after entry 2026-12-25 — Felder und Verhalten (4335b9f17f44)
+State confirmed after entry 2026-12-25 — Freigabe (ffce1af57d29)
 
 ## 2026-12-25 — Ist der Steckbrief schon jetzt sinnvoll?
 
@@ -50,6 +50,20 @@ State confirmed after entry 2026-12-25 — Felder und Verhalten (4335b9f17f44)
 ### Decided
 
 - Felder wie oben, alle freiwillig (Owner, 2026-12-25).
+
+### Open
+
+- Siehe Kopf.
+
+## 2026-12-25 — Freigabe
+
+### Discussed
+
+- Der Owner gibt den Plan zur Umsetzung frei. Die angebotene Erweiterung um die Altersvorgabe wählt er nicht; sie bleibt in `TASK-080`.
+
+### Decided
+
+- Umsetzung auf dem Arbeitsbranch, mit Regeltexten und angepassten Kriterien (Owner, 2026-12-25).
 
 ### Open
 

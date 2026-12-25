@@ -2,8 +2,8 @@
 
 ## State
 
-- Goal/Status: Abgeschlossen, vom Owner bestätigt, in `main` (Backend 0.6.7). Die vier Lücken aus dem Vergleich sind auf dem Arbeitsbranch geschlossen, noch nicht in `main`. (2026-12-25)
-- Next step: Lücken nach `main` bringen (Freigabe des Owners), dann Wirkung im Testspiel `TASK-104` ansehen. (2026-12-25)
+- Goal/Status: Abgeschlossen, vom Owner bestätigt, in `main` (Backend 0.6.7), die vier Lücken aus dem Vergleich ebenfalls geschlossen (Backend 0.6.8). (2026-12-25)
+- Next step: Wirkung im Testspiel `TASK-104` ansehen. (2026-12-25)
 - Open:
   - Wirkung im Spiel mit echtem Modell, gemessen im Testspiel `TASK-104` (2026-12-25)
 - Decided:
@@ -17,7 +17,7 @@
 - References: Spec TASK-102_spec.md; STORY-024, TASK-101, TASK-083, TASK-098, TASK-100
 
 
-State confirmed after entry 2026-12-25 — Vier Lücken geschlossen (f9d478dff3e9)
+State confirmed after entry 2026-12-25 — Vier Lücken geschlossen (b72bb4963b80)
 
 ## 2026-12-25 — Planung mit den geloggten Antworten
 
@@ -167,6 +167,7 @@ Eine zweite Session hat `TASK-101` und `TASK-102` gleichzeitig umgesetzt und als
 ### Decided
 
 - Lücken schließen (Owner, 2026-12-25). Open from 2026-12-25 (kleine Lücken gegenüber der ersetzten Fassung) resolved: nachgezogen.
+- Nach `main` gebracht als Backend 0.6.8 (Owner, 2026-12-25).
 
 ### Open
 

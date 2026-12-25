@@ -2,8 +2,8 @@
 
 ## State
 
-- Goal/Status: Plan und Regeländerung freigegeben, Umsetzung läuft. (2026-12-25)
-- Next step: Teil 1 (Datenmodell, Einordnung, Ablaufregel), danach Teil 2 (Prompts, Tools, Doku, Gesamtprüfung), je in einer eigenen Session. (2026-12-25)
+- Goal/Status: Teil 1 (Speichern, Einordnung, Ablauf beim Szenenwechsel) ist umgesetzt und getestet; Teil 2 fehlt. (2026-12-25)
+- Next step: Teil 2 (Prompt-Texte, `tools/extraction_bench`, Techdocs, Gesamtprüfung) in eigener Session auf demselben Branch. (2026-12-25)
 - Open: Nichts.
 - Decided:
   - Einordnen statt verbieten: momentan, Szene, dauerhaft; Momentanes wird nicht gespeichert (Owner, 2026-12-24)
@@ -12,7 +12,7 @@
   - `story-turn` Regel 4 ergänzt (Owner, 2026-12-25)
 - References: STORY-022, STORY-024, TASK-083 (M6), TASK-092, TASK-093, TASK-104
 
-State confirmed after entry 2026-12-25 — Plan freigegeben (754c51d725e4)
+State confirmed after entry 2026-12-25 — Teil 1 umgesetzt (7bd23d28a10a)
 
 ## 2026-12-24 — Dritte Stufe „momentan“
 
@@ -61,3 +61,20 @@ State confirmed after entry 2026-12-25 — Plan freigegeben (754c51d725e4)
 ### Open
 
 - Nichts.
+
+## 2026-12-25 — Teil 1 umgesetzt
+
+### Discussed
+
+- Umgesetzt in drei Commits: `FactLifetime` samt Migration `019_world_fact_lifetime.sql` und API-Feld; Pflichtfeld `lifetime` (`momentan`, `szene`, `dauerhaft`) im Zug-Schema mit `CandidateLifetime` und Verwerfen über `momentary_fact`; Policy `SceneFactExpiryPolicy`, deren `DeactivateFact`-Operationen nur im `ApprovedChangeSet` stehen, nicht im Vorschlag und nicht in der Zählung.
+- Die Policy nimmt nur `active_facts`: Ein Szenen-Fakt an einer stillgelegten Entität wird nicht zusätzlich stillgelegt.
+- Die Prompt-Texte nennen die Lebensdauer noch nicht; das Schema verlangt sie bereits. Kein Lauf mit echtem Modell.
+- Außerhalb des Tasks aufgefallen: `test_a_rejected_local_reference_logs_area_and_shape_only` schlägt gelegentlich fehl, weil die zufällige `content_id` das Handle `e1` enthalten kann. Nicht geändert.
+
+### Decided
+
+- Nichts Neues.
+
+### Open
+
+- Teil 2.

@@ -43,6 +43,8 @@ Anlass: In einem Spiel mit 10 Zügen entstanden 17 Einträge statt etwa 7
 - Sichere Dublette: gleiche Art, Name oder Alias gleich ohne Groß- und
   Kleinschreibung. Verdacht: gleiches Hauptwort, auch als Wortende einer
   Zusammensetzung.
+- Zwei Wege: ohne Modell aus den gespeicherten Revisionen eines Spiels und
+  beim Nachspielen je Variante.
 - Ausgabe textfrei: nur Zahlen, Arten und Handles.
 
 ### Namenssperre (`NEW-namenssperre`)
@@ -69,7 +71,9 @@ Anlass: In einem Spiel mit 10 Zügen entstanden 17 Einträge statt etwa 7
 - Register: eine Zeile je aktiver Entität mit Handle, Art, Name und Aliasen.
   16 Einträge brauchten im Beispiel rund 400 Zeichen.
 - Volle Zeilen: Spielerfigur, Schauplatz, Genanntes, direkte Nachbarn.
-- Vorarbeit im Vergleichs-Tool: `register.py` und `excerpt.py` (V2, V3).
+- Vorarbeit im Vergleichs-Tool: `register.py` und `excerpt.py` (V2, V3). Deren
+  Listen entstehen aus dem gekürzten Ausschnitt; hier muss die Quelle die
+  ganze Welt sein.
 - Geteilte Extraktion (`TASK-055`): alle Teile bekommen das Register und
   dieselben Handles.
 

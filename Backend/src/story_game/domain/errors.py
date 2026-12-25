@@ -54,6 +54,7 @@ class InvariantCode(StrEnum):
     MOMENTARY_FACT = "momentary_fact"
     MOMENTARY_CONDITION = "momentary_condition"
     CONDITION_UNKNOWN = "condition_unknown"
+    HANDLE_IN_TEXT = "handle_in_text"
 
 
 class DomainError(Exception):

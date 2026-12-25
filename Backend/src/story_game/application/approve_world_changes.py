@@ -32,9 +32,15 @@ from story_game.application.redirect_duplicate_entities import (
     RedirectDuplicateEntitiesRequest,
     RedirectedEntities,
 )
+from story_game.application.replace_handles_in_text import (
+    ReplaceHandlesInText,
+    ReplaceHandlesInTextRequest,
+    TrimmedHandles,
+)
 from story_game.application.resolve_condition_changes import (
     ResolveConditionChanges,
     ResolveConditionChangesRequest,
+    TrimmedConditions,
     ResolvedConditions,
 )
 from story_game.application.scene_fact_expiry import (
@@ -240,17 +246,29 @@ class ApproveWorldChanges:
         redirect_duplicates: RedirectDuplicateEntities = RedirectDuplicateEntities(),
         scene_fact_expiry: SceneFactExpiryPolicy = SceneFactExpiryPolicy(),
         condition_changes: ResolveConditionChanges = ResolveConditionChanges(),
+        handles_in_text: ReplaceHandlesInText = ReplaceHandlesInText(),
     ) -> None:
         self._new_id = new_id
         self._diagnostics = diagnostics
         self._redirect_duplicates = redirect_duplicates
         self._scene_fact_expiry = scene_fact_expiry
         self._condition_changes = condition_changes
+        self._handles_in_text = handles_in_text
 
     def apply(
         self, request: ApproveWorldChangesRequest
     ) -> Success[ApprovedWorldChanges]:
         world = request.world
+        handles = self._handles_in_text.apply(
+            ReplaceHandlesInTextRequest(
+                world,
+                request.candidate,
+                request.entity_handles,
+                request.link_handles,
+                request.fact_handles,
+            )
+        ).data
+        request = replace(request, candidate=handles.candidate)
         candidate = request.candidate
         drops: dict[ItemKey, _Drop] = {}
         references = self._entity_references(request, drops)
@@ -284,7 +302,9 @@ class ApproveWorldChanges:
         expired = self._expired_facts(request, operations, folded)
 
         self._report_drops(request, entity_ids, folded.drops)
-        self._report_trimmed(request, conditions, folded.drops)
+        self._report_trimmed(
+            request, (*handles.trimmed, *conditions.trimmed), folded.drops
+        )
         total = sum(len(getattr(request.candidate, area)) for area in _AREAS)
         self._diagnostics.record(
             ProposalApproved(
@@ -758,11 +778,11 @@ class ApproveWorldChanges:
     def _report_trimmed(
         self,
         request: ApproveWorldChangesRequest,
-        conditions: ResolvedConditions,
+        parts: tuple[TrimmedHandles | TrimmedConditions, ...],
         drops: dict[ItemKey, _Drop],
     ) -> None:
         """One text-free event per kind of part removed from a kept item."""
-        for part in conditions.trimmed:
+        for part in parts:
             if (part.area, part.index) in drops:
                 continue
             content = self._diagnostics.content(

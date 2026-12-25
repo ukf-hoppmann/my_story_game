@@ -52,11 +52,13 @@ CAUSE_HELP = {
     "pair": "Paar: eine Hälfte eines Ortswechsels oder einer Weitergabe/Ablage eines Gegenstands fiel, deshalb auch diese.",
     "conflict": "Widerspruch: der Eintrag widerspricht einem anderen Eintrag desselben Vorschlags; beide fallen.",
     "duplicate_name": "Gleicher Name: die neue Entität gibt es schon; sie wird nicht angelegt, Verweise zeigen auf die vorhandene.",
+    "same_as": "Vom Modell als vorhanden markiert: die neue Entität gibt es schon; sie wird nicht angelegt, Verweise zeigen auf die vorhandene.",
 }
 CAUSE_LABELS = {
     "invariant": "Regelverstoß", "unknown_reference": "Unbekannter Verweis",
     "dependency": "Abhängigkeit", "pair": "Paar (Ortswechsel, Gegenstand)", "conflict": "Widerspruch",
     "duplicate_name": "Gleicher Name (umgeleitet)",
+    "same_as": "Laut Modell vorhanden (umgeleitet)",
 }
 AREA_LABELS = {
     "added_links": "Beziehungen", "new_entities": "Neue Dinge", "added_facts": "Fakten",

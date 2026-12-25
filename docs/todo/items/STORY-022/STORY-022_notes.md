@@ -2,8 +2,8 @@
 
 ## State
 
-- Goal/Status: `TASK-093` und `TASK-094` abgeschlossen, `TASK-092` in Arbeit (Messung offen); drei Tasks aus der Auswertung vom 2026-12-24 dazugekommen. (2026-12-24)
-- Next step: Nach den Pflicht-Tasks von `NEW-stabile-welt` mit `NEW-beschreibung-schuetzen` und `NEW-pruefregeln-freigabe` weitermachen. (2026-12-24)
+- Goal/Status: `TASK-093` und `TASK-094` abgeschlossen, `TASK-092` in Arbeit (Messung offen). (2026-12-25)
+- Next step: Nach dem Testspiel aus `NEW-stabile-welt` mit `TASK-095` weitermachen. (2026-12-25)
 - Open:
   - Verhältnis zu `TASK-049`: Kriterium 2 dort (Vergessen-Operation) überschneidet sich mit dieser Story; entweder dorthin verschieben oder dort belassen (2026-12-21)
   - Wie die Extraktion Vergessen und Verlieren zuverlässig vorschlägt (Prompt und Schema) (2026-12-20)
@@ -17,10 +17,10 @@
   - Die Story liegt unter `EPIC-002`, optional für das Epic (Owner, 2026-12-21)
   - Definition: Ein Fakt gilt über die aktuelle Szene hinaus und kann spätere Handlung beeinflussen; Handlungen, Gesprochenes, Stimmungen und momentane Lage sind keine Fakten (Owner, 2026-12-21)
   - Fünf Tasks: Prompt schärfen, Status „nicht mehr aktiv“, Verlust vorschlagen, Lebensdauer Szene, Wissen vergessen (Owner, 2026-12-21)
-  - Dazu drei Tasks aus Paket 2 von `TASK-083`: Beschreibung schützen, Prüfregeln, Handles vorgeben (Owner, 2026-12-24)
+  - `NEW-handle-auswahl` gehört zu dieser Story; Beschreibung schützen und Prüfregeln liegen unter `NEW-stabile-welt` (Owner, 2026-12-25)
 - References: TASK-083, NEW-stabile-welt, TASK-079, TASK-049, TASK-018, TASK-080, TASK-090, TASK-025, TASK-028
 
-State confirmed after entry 2026-12-24 — Paket 2 aus TASK-083 übernommen (be9690cf79e6)
+State confirmed after entry 2026-12-25 — Zwei Tasks an NEW-stabile-welt abgegeben (0451fd2ecebe)
 
 ## 2026-12-21 — Anlage und Übernahme aus TASK-079 und TASK-049
 
@@ -148,3 +148,17 @@ Vorgeschlagene Reihenfolge: zuerst Gegenstände (Fälle 1 und 2) und die Prompt-
 ### Open
 
 - Die Prüfregeln und das Verwerfen von Momentanem ändern `story-turn` Regel 4 („Everything else is approved“). Der Text wird vor der Umsetzung vorgelegt; freigegeben ist bisher nur die Namensregel.
+
+## 2026-12-25 — Zwei Tasks an NEW-stabile-welt abgegeben
+
+### Discussed
+
+- Der Owner will die Reihenfolge für die stabile Welt in einer Story haben. `NEW-beschreibung-schuetzen` und `NEW-pruefregeln-freigabe` ziehen deshalb um, die am 2026-12-24 ergänzten Kriterien 8 und 9 entfallen hier wieder.
+
+### Decided
+
+- Umzug der beiden Tasks (Owner, 2026-12-25).
+
+### Open
+
+- Siehe Kopf.

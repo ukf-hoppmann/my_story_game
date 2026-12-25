@@ -1,11 +1,11 @@
-# NEW-stabile-welt — Stabile Welt: Figuren, Orte und Gegenstände nur einmal
+# NEW-stabile-welt — Stabile Welt: alles nur einmal, nichts Unnötiges, Figuren mit festem Kern
 
 ## State
 
-- Goal/Status: Story und Tasks angelegt, Regel eingetragen, Spec steht; nichts umgesetzt. (2026-12-24)
-- Next step: Owner bestätigt die neue Reihenfolge (Eintrag vom 2026-12-25, zweiter); danach `TASK-055` übernehmen und Plan für Namensliste, Auszüge und Namenssperre vorlegen. (2026-12-25)
+- Goal/Status: Reihenfolge bestätigt, alle Schritte liegen als Tasks in dieser Story; nichts umgesetzt. (2026-12-25)
+- Next step: Schritt 1 planen: `NEW-ausschnitt-register` und `NEW-namenssperre`, vorher den Stand von `TASK-055` übernehmen. (2026-12-25)
 - Open:
-  - Zählung im Vergleichs-Tool zurückstellen (nicht erforderlich, keine Voraussetzung mehr)? Vorschlag: ja (2026-12-25)
+  - `same_as` schon in Schritt 1 statt erst nach dem Testspiel? Vorschlag: ja (2026-12-25)
   - Wie der Stand von `TASK-055` zur Basis wird: erst nach `main` mergen oder in den Arbeitsbranch übernehmen (2026-12-24)
   - Namenssperre: Gelten auch allgemeine Namen („Wache“) als dieselbe Figur? Vorschlag: ja (2026-12-25)
   - Namenssperre: Zwei gleichnamige neue Entitäten im selben Vorschlag, auch bei Spielbeginn, zu einer machen? Vorschlag: ja, braucht Ergänzung der Regel (2026-12-24)
@@ -13,13 +13,15 @@
   - Welche Teilaufrufe außer den Namen welche vollen Zeilen bekommen, siehe Eintrag vom 2026-12-25 (2026-12-25)
   - Soll das Vergleichs-Tool Züge aus einem Export-ZIP lesen? Ohne das ist die Messung nach dem Leeren der Datenbank nicht wiederholbar (2026-12-24)
 - Decided:
+  - Reihenfolge: Wiedererkennen, nichts Unnötiges, Testspiel, Steckbrief, Entwicklung; alles in dieser Story (Owner, 2026-12-25)
+  - Zählung im Vergleichs-Tool ist zurückgestellt und nicht mehr erforderlich (Owner, 2026-12-25)
   - Stabilität geht vor Steckbrief und Charakterentwicklung (Owner, 2026-12-24)
   - Namensregel freigegeben und in `story-turn` Regel 4 und `llm-integration` §6 eingetragen (Owner, 2026-12-24)
   - Kein Zusammenführen vorhandener Dubletten: Das Spiel ist im Aufbau, die Datenbank kann geleert werden (Owner, 2026-12-24)
-  - `same_as` nur, wenn die Messung nach dem Register noch Dubletten zeigt (2026-12-24)
+  - `same_as` nur, wenn nach Schritt 1 noch Dubletten auftreten (2026-12-24); neuer Vorschlag siehe Open
 - References: Spec NEW-stabile-welt_spec.md; TASK-083 (Befunde und Vorschläge M1 bis M4), STORY-020, STORY-022, TASK-055, TASK-079
 
-State confirmed after entry 2026-12-25 — Was hilft wogegen, und neue Reihenfolge (4be2f076e45d)
+State confirmed after entry 2026-12-25 — Alles in einer Story, und was `same_as` bringt (a34be95218ef)
 
 ## 2026-12-24 — Anlage aus TASK-083
 
@@ -117,3 +119,33 @@ State confirmed after entry 2026-12-25 — Was hilft wogegen, und neue Reihenfol
 ### Open
 
 - Bei Zustimmung anzupassen: `NEW-dubletten-kennzahlen` nicht mehr erforderlich und nicht mehr Voraussetzung für `NEW-ausschnitt-register`; Kriterium 1 der Story und Kriterium 5 des Registers auf Testspiel und Auswertung umstellen.
+
+## 2026-12-25 — Alles in einer Story, und was `same_as` bringt
+
+### Discussed
+
+**Aufteilung**
+
+- Der Owner will die ganze Reihenfolge in dieser Story haben. Schritt 1: `NEW-ausschnitt-register`, `NEW-namenssperre`. Schritt 2: `NEW-beschreibung-schuetzen`, `NEW-pruefregeln-freigabe` (bisher unter `STORY-022`). Schritt 3: `NEW-testspiel-auswerten`. Schritt 4: `NEW-steckbrief-felder`, `NEW-steckbrief-spielstart`. Schritt 5: `NEW-figuren-entwicklung`.
+- Nicht erforderlich: `NEW-same-as`, `NEW-dubletten-kennzahlen`. `NEW-handle-auswahl` und `TASK-095` bleiben unter `STORY-022`.
+
+**Schafft ein kleines Modell den Abgleich?**
+
+- Frage des Owners: Kann das Modell die Welt als JSON bekommen und Änderungen anhand dessen angeben, ohne zu lange zu denken?
+- Im Kern geschieht das schon: Eingabe ist eine Liste mit Handles, Antwort ist JSON mit Änderungen zu diesen Handles. Im ausgewerteten Spiel nannte das Modell rund 150 Handles, 7 davon waren unbekannt oder verwechselt. Alle 21 Extraktionsaufrufe liefen ohne Denken.
+- JSON als Eingabe bringt keine zusätzliche Information, ist aber länger: Die Namensliste dieses Spiels hat 379 Zeichen als Zeilen und 972 als JSON. Ob ein Modell JSON besser liest, ist nicht gemessen. Vorschlag: bei Zeilen bleiben.
+- Das lange Denken trat mit einem anderen, größeren Modell auf, das jeden Eintrag mehrfach durchging (`TASK-083`, 2026-12-18). Auch deshalb sollen Einzelheiten nur in Auszügen mitgehen.
+
+**Wirkung von `same_as`**
+
+- Neuer Befund: Bei beiden doppelten Nebenfiguren schrieb das Modell in die Beschreibung der neuen Figur sinngemäß, dass die vorhandene mit ihrem Handle hier erneut genannt wird. Es hatte sie also erkannt, konnte das im Antwortformat aber nicht ausdrücken.
+- Das spricht dafür, das Feld gleich mitzubauen: ein kurzes Feld je neuem Eintrag, kein zusätzlicher Aufruf, dieselbe Umleitung wie bei der Namenssperre. Es ist außerdem der einzige Weg, der eine Dublette mit anderem Namen auffängt, wenn das Modell die Liste sieht.
+- Nicht belegt: wie oft das Modell richtig antwortet. Gefahr ist eine falsche Umleitung, bei der ein echter neuer Gegenstand fehlt. Deshalb bekommt jede Umleitung im Log ihren eigenen Grund (Name oder `same_as`), damit das Testspiel beides getrennt zeigt.
+
+### Decided
+
+- Reihenfolge und Aufteilung (Owner, 2026-12-25). Open from 2026-12-25 (Reihenfolge, Zurückstellen der Zählung) resolved.
+
+### Open
+
+- Ob `NEW-same-as` in Schritt 1 vorgezogen wird; bis dahin bleibt der Task nach dem Testspiel eingeordnet.

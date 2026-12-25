@@ -14,14 +14,14 @@
 - Decided:
   - Alle Charaktereigenschaften werden beschrieben, nicht nur Charisma; keine Zahlen und keine Proben (Owner, 2026-12-24)
   - Drei Ebenen für Figuren: fest, langsam veränderlich, momentan (Owner, 2026-12-24)
-  - Steckbrief und Charakterentwicklung kommen nach der stabilen Welt aus `NEW-stabile-welt` (Owner, 2026-12-24)
+  - Steckbrief und Charakterentwicklung sind Tasks in `NEW-stabile-welt`, nach dem Testspiel (Owner, 2026-12-25)
   - Der Eintrag ist nur Sammelstelle, keine Umsetzung. (2026-12-18)
   - Verlieren von Gegenständen und Anwachsen der Welt sind als Wünsche aufgenommen (2026-12-20)
   - Der Owner legt für das Vergessen eine eigene Story an: `STORY-022` übernimmt die Entscheidungen zu Gegenständen und den Vorschlag (b) für Fakten (2026-12-21)
   - Leeres Wissen in der Welt-Ansicht ist Umfang von `TASK-049`, hier nur als Wunsch notiert. (2026-12-18)
-- References: TASK-083, NEW-stabile-welt, NEW-beschreibung-schuetzen, TASK-080, STORY-022, TASK-049, TASK-025, TASK-018, TASK-055, TASK-028, TASK-090, STORY-020
+- References: TASK-083, NEW-stabile-welt, NEW-beschreibung-schuetzen, NEW-steckbrief-felder, NEW-steckbrief-spielstart, NEW-figuren-entwicklung, TASK-080, STORY-022, TASK-049, TASK-025, TASK-018, TASK-055, TASK-028, TASK-090, STORY-020
 
-State confirmed after entry 2026-12-24 — Drei Ebenen bestätigt (8d16af1a3eb4)
+State confirmed after entry 2026-12-25 — Steckbrief und Entwicklung in Tasks überführt (046f971e8e96)
 
 ## 2026-12-18 — Start der Sammlung
 
@@ -206,3 +206,18 @@ State confirmed after entry 2026-12-24 — Drei Ebenen bestätigt (8d16af1a3eb4)
 ### Open
 
 - Felder der festen Ebene; Auslöser und Bestätigung der langsamen Veränderung.
+
+## 2026-12-25 — Steckbrief und Entwicklung in Tasks überführt
+
+### Discussed
+
+- Fester Steckbrief: `NEW-steckbrief-felder` und `NEW-steckbrief-spielstart`. Langsame Veränderung: `NEW-figuren-entwicklung`. Alle unter `NEW-stabile-welt`; die Überlegungen vom 2026-12-24 hier sind die Vorarbeit dazu.
+- Bei der Planung mitzunehmen: Zusatzfelder je Genre erst nach dem Kern; Verhältnis zu anderen Figuren gehört in Beziehungen; Alter als Pflichtangabe ist ein Vorschlag, noch keine Entscheidung (siehe auch `TASK-080`).
+
+### Decided
+
+- Die Tasks sind angelegt (Owner, 2026-12-25).
+
+### Open
+
+- Die offenen Punkte im Kopf werden bei der Planung dieser Tasks geklärt.

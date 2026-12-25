@@ -2,7 +2,9 @@
 
 ## Ziel
 
-Jede Figur, jeder Ort und jeder Gegenstand steht genau einmal in der Welt.
+Figuren, Orte und Gegenstände bleiben stabil: Jeder Eintrag steht genau einmal
+in der Welt, Unnötiges wird nicht gespeichert, und Figuren haben einen festen
+Kern, der sich nur langsam verändert.
 Anlass: In einem Spiel mit 10 Zügen entstanden 17 Einträge statt etwa 7
 (`TASK-083`, 2026-12-24).
 
@@ -23,7 +25,9 @@ Anlass: In einem Spiel mit 10 Zügen entstanden 17 Einträge statt etwa 7
 - Der Ausschnitt für die Erzählung bleibt unverändert.
 - Kein Zusammenführen vorhandener Dubletten, keine Migration alter Spiele.
 - Keine Ähnlichkeitssuche, die selbst entscheidet.
-- Relevanz (was überhaupt gespeichert wird) gehört zu `STORY-022`.
+- Vergessen, Verlieren und die Lebensdauer von Fakten gehören zu `STORY-022`.
+- Die Abgrenzungen zur Initial-Extraktion und zur Erzählung gelten für die
+  Schritte 1 und 2. Der Steckbrief (Schritt 4) ändert beide.
 
 ## Regeln
 
@@ -37,7 +41,7 @@ Anlass: In einem Spiel mit 10 Zügen entstanden 17 Einträge statt etwa 7
 
 ## Bausteine
 
-### Kennzahlen (`NEW-dubletten-kennzahlen`)
+### Kennzahlen (`NEW-dubletten-kennzahlen`, zurückgestellt)
 
 - `tools/extraction_bench/`: `changes.py`, `bench.py`, `report.py`.
 - Sichere Dublette: gleiche Art, Name oder Alias gleich ohne Groß- und
@@ -82,15 +86,33 @@ Anlass: In einem Spiel mit 10 Zügen entstanden 17 Einträge statt etwa 7
 - Pflichtfeld `same_as` je neuer Entität vor dem Namen; Handle oder „keins“.
 - Umleitung über denselben Weg wie die Namenssperre.
 
+### Beschreibung und Prüfregeln (Schritt 2)
+
+- `NEW-beschreibung-schuetzen`: `entity_updates` trägt keine Beschreibung mehr;
+  Momentanes steht in `conditions`.
+- `NEW-pruefregeln-freigabe`: Regeln in `ApproveWorldChanges`, die Kriterien
+  stehen am Task. Körperteile über eine Wortliste erkennen; der Figurenname im
+  Gegenstand allein reicht nicht.
+- Beide ändern `story-turn` Regel 4 oder das Antwortschema; der Regeltext wird
+  vor der Umsetzung vorgelegt.
+
+### Steckbrief und Entwicklung (Schritte 4 und 5)
+
+- Drei Ebenen: fest, langsam veränderlich, momentan. Eigenschaften in Worten.
+- Alte Spiele werden nicht übernommen, die Datenbank kann geleert werden.
+- Felder, Auslöser und Bestätigung sind offen; Vorarbeit in `TASK-079`.
+
 ## Reihenfolge
 
-1. Stand von `TASK-055` als Basis.
-2. Kennzahlen und Ausgangswert; die Namenssperre kann parallel entstehen, weil
-   sie ohne Modell testbar ist.
-3. Ausschnitt mit Register, messen.
-4. Entscheidung über `same_as`.
+0. Stand von `TASK-055` als Basis.
+1. Wiedererkennen: `NEW-ausschnitt-register`, `NEW-namenssperre`.
+2. Nichts Unnötiges: `NEW-beschreibung-schuetzen`, `NEW-pruefregeln-freigabe`.
+3. `NEW-testspiel-auswerten`; danach Entscheidung über `NEW-same-as`, falls es
+   nicht vorgezogen wird, und über `NEW-dubletten-kennzahlen`.
+4. `NEW-steckbrief-felder`, `NEW-steckbrief-spielstart`.
+5. `NEW-figuren-entwicklung`.
 
 ## Abnahme
 
-Kriterien der Story. Die Messungen mit echtem Modell macht der Owner, weil LM
-Studio nur auf seinem Rechner läuft.
+Kriterien der Story. Das Testspiel macht der Owner, weil LM Studio nur auf
+seinem Rechner läuft.

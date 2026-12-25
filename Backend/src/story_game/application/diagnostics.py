@@ -347,6 +347,48 @@ class ProposalItemDropped:
         )
 
 
+class CleanCause(StrEnum):
+    """Why something was taken out of an item that was not dropped."""
+
+    MOMENTARY_CONDITION = "momentary_condition"
+    UNKNOWN_CONDITION = "unknown_condition"
+    """An ended condition the entity does not have."""
+
+
+@dataclass(frozen=True, slots=True)
+class ProposalItemCleaned:
+    """Something was taken out of a proposal item, the item itself went on.
+
+    ``area`` and ``index`` name the item, ``count`` how many parts ``cause``
+    removed. ``content_id`` points to their text in the content file.
+    """
+
+    area: str
+    index: int
+    cause: CleanCause
+    count: int
+    proposal: ProposalOrigin = ProposalOrigin.TURN
+    content_id: str | None = None
+    run_id: str | None = None
+
+    def log_name(self) -> str:
+        return "proposal_item_cleaned"
+
+    def log_level(self) -> EventLevel:
+        return EventLevel.INFO
+
+    def log_fields(self) -> Mapping[str, object]:
+        return present(
+            proposal=self.proposal.value,
+            area=self.area,
+            index=self.index,
+            cause=self.cause.value,
+            count=self.count,
+            content_id=self.content_id,
+            run_id=self.run_id,
+        )
+
+
 @dataclass(frozen=True, slots=True)
 class ProposalApproved:
     """Counts of one approved turn proposal (one per turn, always).
@@ -472,6 +514,7 @@ DiagnosticEvent = (
     | SummaryGenerationFailed
     | ProposalRejected
     | ProposalItemDropped
+    | ProposalItemCleaned
     | ProposalApproved
     | ProposalPartiallyApproved
     | RevisionConflict
@@ -524,6 +567,8 @@ __all__ = [
     "ModelCallFailed",
     "NullDiagnosticsLog",
     "ProposalItemDropped",
+    "ProposalItemCleaned",
+    "CleanCause",
     "ProposalApproved",
     "ProposalPartiallyApproved",
     "DropCause",

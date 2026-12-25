@@ -191,7 +191,7 @@ Felder von `proposal_item` je Bereich:
 | Bereich | Felder |
 |---|---|
 | `new_entities` | `kind`, `role` (immer `null`: die Extraktion schlägt keine Rolle vor), `actor` (immer `false`), `alias_count`, `local_ref_shape`, `same_name_count`, `same_name_as` (Handle der bestehenden Entität mit gleichem Namen, sonst `null`), `same_name_outside_context`, `same_as_state` (Angabe des Modells „gibt es schon“: `none` keine, `valid` Handle eines Eintrags gleicher Art, `unknown` kein Eintrag des Registers, `wrong_kind` andere Art), `same_as` (das Handle, nur bei `valid`, sonst `null`) |
-| `entity_updates` | `changed_fields` (`description`, `conditions`, `aliases`), Referenzfelder mit Präfix `handle` |
+| `entity_updates` | `changed_fields` (`new_conditions`, `ended_conditions`, `aliases`), Referenzfelder mit Präfix `handle` |
 | `added_links` | `kind`, `quantity`, `description_chars`, Referenzfelder mit Präfix `source` und `target` |
 | `removed_links`, `removed_facts`, `deactivated_entities` | `handle_ref_shape`, `handle_resolved` |
 | `added_facts` | `statement_chars`, Referenzfelder mit Präfix `subject` (nur mit Subjekt) |
@@ -208,6 +208,7 @@ die Form der Referenz.
 | Ereignis | Stufe | Felder |
 |---|---|---|
 | `proposal_item_dropped` | WARNING | ein Eintrag eines Vorschlags (Zug oder Spielstart, Feld `proposal` = `turn` bzw. `initial_world`) wurde einzeln verworfen, der Rest ging weiter (Architektur `story-turn` Regel 4). Felder siehe „Felder eines verworfenen Eintrags“; kein Modelltext, der Text des Eintrags steht nur in der Inhaltsdatei unter `content_id` |
+| `proposal_item_cleaned` | INFO | aus einem Eintrag wurde etwas entfernt, ohne ihn zu verwerfen: `proposal`, `area`, `index`, `cause` (`momentary_condition` = momentaner Zustand, wird nicht gespeichert; `unknown_condition` = beendeter Zustand, den es nicht gibt), `count` (Anzahl), `content_id`; der entfernte Text steht nur in der Inhaltsdatei (`kind=approve_world_changes.cleaned`) |
 | `proposal_approved` | INFO | eine Zeile je freigegebenem Vorschlag, immer: `proposal`, `approved` und `dropped` (Anzahl Einträge) |
 | `proposal_partially_approved` | WARNING | eine Zeile je Vorschlag, nur wenn mindestens ein Eintrag verworfen wurde: `proposal`, `approved` und `dropped` (Anzahl Einträge) |
 | `proposal_rejected` | WARNING | ein Vorschlag wurde als Ganzes verworfen. Das ist nur noch eine Absicherung, falls die Abschlussprüfung eines Zugs oder der Aufbau der Spielstart-Welt nach der Freigabe doch scheitert: `reason` (Domänentext) und `code`, soweit das verursachende Item bekannt ist `area`, `index`, bei einer Beziehung außerdem `link_kind`, `source_kind`, `target_kind`, `source_new`, `target_new`; `lost_items`. Normalerweise verwirft weder ein Zug noch der Spielstart den ganzen Vorschlag (siehe `proposal_item_dropped`) |

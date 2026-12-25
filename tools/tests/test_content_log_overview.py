@@ -237,3 +237,19 @@ def test_a_dropped_item_without_a_content_entry_still_shows_rule_and_position() 
 
     (row,) = attempts[1]["dropped"]
     assert (row["area"], row["code"], row["text"]) == ("added_links", "", "")
+
+
+def test_cleaned_items_show_as_a_hint_with_cause_and_count() -> None:
+    log = [
+        *LOG,
+        {"event": "proposal_item_cleaned", "timestamp": at(9, 41), "run_id": "run1",
+         "input_id": "in1", "area": "entity_updates", "index": 0,
+         "cause": "momentary_condition", "count": 2},
+        {"event": "proposal_item_cleaned", "timestamp": at(9, 41), "run_id": "run1",
+         "input_id": "in1", "area": "entity_updates", "index": 1,
+         "cause": "unknown_condition", "count": 1},
+    ]
+
+    hints = build_overview(CONTENT, log, ANALYSIS)[0]["attempts"][1]["hints"]
+
+    assert "Einträge bereinigt: momentaner Zustand ×2, unbekannter beendeter Zustand ×1" in hints

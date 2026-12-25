@@ -4,10 +4,31 @@ import json
 
 from tests.infrastructure.log_capture import CapturedLogs
 from story_game.utils.logging.router import LogRouter
+from story_game.application import LLMGenerationCall, ModelSelection
+from story_game.application.llm import (
+    CandidateLifetime,
+    GenerationOptions,
+    InitialWorldExtractionRequest,
+)
 from story_game.domain import RelationKind
 from story_game.infrastructure.llm.openai_compatible.initial_extraction_wire import (
+    build_request,
     parse_response,
 )
+
+
+def _call() -> LLMGenerationCall[InitialWorldExtractionRequest]:
+    return LLMGenerationCall(
+        model_selection=ModelSelection("groq", "local/extraction-model"),
+        generation_options=GenerationOptions(temperature=0.1),
+        request=InitialWorldExtractionRequest(
+            system_prompts=("Extrahiere die Welt.",),
+            opening_narration="Maren steht im Kerker.",
+            language="de",
+            perspective="third_person",
+            control_mode="director",
+        ),
+    )
 
 
 def _capture() -> CapturedLogs:
@@ -73,3 +94,26 @@ def test_quantity_is_kept_for_a_possesses_link() -> None:
 
     assert candidate.links[0].kind is RelationKind.POSSESSES
     assert candidate.links[0].quantity == 2
+
+
+def test_a_condition_at_game_start_has_a_lifetime_and_no_text_of_its_own() -> None:
+    schema = build_request(_call()).response_format.schema
+    condition = schema["$defs"]["WireCondition"]
+
+    assert set(condition["properties"]) == {"name", "lifetime"}
+    assert condition["properties"]["lifetime"]["enum"] == ["momentan", "anhaltend"]
+
+
+def test_the_condition_words_become_the_application_values() -> None:
+    answer = json.loads(_candidate_json(link_kind="located_in", quantity=None))
+    answer["entities"][0]["conditions"] = [
+        {"name": "blind", "lifetime": "anhaltend"},
+        {"name": "lächelt", "lifetime": "momentan"},
+    ]
+
+    candidate = parse_response(json.dumps(answer), call_id=None, router=LogRouter.silent())
+
+    assert [c.lifetime for c in candidate.entities[0].conditions] == [
+        CandidateLifetime.PERMANENT,
+        CandidateLifetime.MOMENTARY,
+    ]

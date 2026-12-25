@@ -2,7 +2,7 @@
 
 ## State
 
-- Goal/Status: Plan und Regeltext freigegeben, Umsetzung in eigener Session gestartet. (2026-12-25)
+- Goal/Status: Umgesetzt auf `claude/task-101-beschreibung-zustaende`, noch nicht in `main`; Kriterium 4 offen. (2026-12-25)
 - Next step: Ergebnis prüfen und zusammenführen, danach `TASK-102` starten. (2026-12-25)
 - Open:
   - Kriterium 4 (Messung nachher) braucht das Testspiel `TASK-104` (2026-12-25)
@@ -12,7 +12,7 @@
   - Umsetzung in neuer Session mit Sonnet (Owner, 2026-12-25)
 - References: Spec TASK-101_spec.md; STORY-024, TASK-102, TASK-083, TASK-095, TASK-079, TASK-105
 
-State confirmed after entry 2026-12-25 — Freigabe (b7762ff52549)
+State confirmed after entry 2026-12-25 — Umsetzung (7dad110ad4cf)
 
 ## 2026-12-25 — Planung mit den geloggten Antworten
 
@@ -57,3 +57,24 @@ State confirmed after entry 2026-12-25 — Freigabe (b7762ff52549)
 ### Open
 
 - Siehe Kopf.
+
+## 2026-12-25 — Umsetzung
+
+### Discussed
+
+- Neue Bausteine: `ApplyConditionChanges` (Zustände einer Entität, auch am Spielstart), `ReportCleanedItems` (Ereignis `proposal_item_cleaned` mit `momentary_condition` und `unknown_condition`), `wire_condition.py` (gemeinsame Schema-Form). `TASK-102` ergänzt nur Gründe in `CleanCause`.
+- Abwägungen beim Umsetzen:
+  - `CandidateCondition` nutzt `CandidateLifetime`; „anhaltend“ ist `PERMANENT`, `SCENE` kommt bei Zuständen nicht vor.
+  - Wird derselbe Zustand in einem Update beendet und neu genannt, bleibt er unverändert.
+  - Ein Fakt oder Zustand, der an einem verworfenen Eintrag hängt, meldet nicht zusätzlich „bereinigt“.
+  - `proposal_item_cleaned` hat die Stufe INFO, weil momentane Zustände kein Fehler sind.
+- Die Prompts unter `prompts/story.base/others/` sind nicht angepasst; die Spec nennt nur `1.toml` und `sets/*.toml`.
+- Ergebnis: Backend ohne PostgreSQL 1809 bestanden, 116 übersprungen; Tools 187 bestanden. Kein Modelllauf.
+
+### Decided
+
+- Noch nichts Neues.
+
+### Open
+
+- Kriterium 4: Messung nachher im Testspiel `TASK-104`.

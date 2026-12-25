@@ -167,3 +167,82 @@ def test_the_schema_requires_one_of_the_three_lifetime_words() -> None:
             call_id=None,
             router=LogRouter.silent(),
         )
+
+
+def _schema(with_evidence: bool) -> dict:
+    return build_request(_call(with_evidence=with_evidence)).response_format.schema
+
+
+@pytest.mark.parametrize("with_evidence", [False, True])
+def test_an_update_names_single_conditions_and_no_description(with_evidence) -> None:
+    name = "_WireEntityUpdateWithEvidence" if with_evidence else "_WireEntityUpdate"
+    definition = _schema(with_evidence)["$defs"][name]
+
+    fields = set(definition["properties"])
+    assert fields == {"handle", "new_conditions", "ended_conditions", "aliases"} | (
+        {"evidence"} if with_evidence else set()
+    )
+    assert {"handle", "new_conditions", "ended_conditions"} <= set(definition["required"])
+    assert definition["properties"]["ended_conditions"]["items"] == {"type": "string"}
+
+
+@pytest.mark.parametrize("with_evidence", [False, True])
+def test_a_condition_is_a_name_and_one_of_two_lifetimes(with_evidence) -> None:
+    condition = _schema(with_evidence)["$defs"]["WireCondition"]
+
+    assert set(condition["properties"]) == {"name", "lifetime"}
+    assert set(condition["required"]) == {"name", "lifetime"}
+    assert condition["properties"]["lifetime"]["enum"] == ["momentan", "anhaltend"]
+
+
+def test_conditions_reach_the_candidate_with_their_lifetime() -> None:
+    answer = json.loads(_candidate_json(link_kind="knows", quantity=None))
+    answer["added_links"] = []
+    answer["entity_updates"] = [
+        {
+            "handle": "e1",
+            "new_conditions": [
+                {"name": "gefesselt", "lifetime": "anhaltend"},
+                {"name": "lächelt", "lifetime": "momentan"},
+            ],
+            "ended_conditions": ["blind", " "],
+            "aliases": None,
+        }
+    ]
+    answer["new_entities"] = [
+        {
+            "local_ref": "n1", "kind": "character", "label": "Ottilie", "same_as": None,
+            "description": "Müllerin", "aliases": [],
+            "conditions": [{"name": "döst", "lifetime": "momentan"}],
+        }
+    ]
+
+    candidate = parse_response(
+        _call(with_evidence=False), json.dumps(answer), call_id=None, router=LogRouter.silent()
+    )
+
+    (update,) = candidate.entity_updates
+    assert [(c.name, c.lifetime) for c in update.new_conditions] == [
+        ("gefesselt", CandidateLifetime.PERMANENT),
+        ("lächelt", CandidateLifetime.MOMENTARY),
+    ]
+    assert update.ended_conditions == ("blind",)
+    assert candidate.new_entities[0].conditions[0].lifetime is CandidateLifetime.MOMENTARY
+
+
+@pytest.mark.parametrize(
+    "condition",
+    [{"name": "blind"}, {"name": "blind", "lifetime": "szene"},
+     {"name": "blind", "lifetime": "anhaltend", "description": "x"}],
+)
+def test_a_condition_outside_the_schema_is_rejected(condition) -> None:
+    answer = json.loads(_candidate_json(link_kind="knows", quantity=None))
+    answer["added_links"] = []
+    answer["entity_updates"] = [
+        {"handle": "e1", "new_conditions": [condition], "ended_conditions": [], "aliases": None}
+    ]
+
+    with pytest.raises(ValidationError):
+        parse_response(
+            _call(with_evidence=False), json.dumps(answer), call_id=None, router=LogRouter.silent()
+        )

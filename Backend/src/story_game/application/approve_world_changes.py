@@ -13,8 +13,14 @@ from __future__ import annotations
 from dataclasses import dataclass, replace
 from typing import Callable, Mapping
 
+from story_game.application.apply_condition_changes import (
+    ApplyConditionChanges,
+    ApplyConditionChangesRequest,
+    ChangedConditions,
+)
 from story_game.application.contracts import Success
 from story_game.application.diagnostics import (
+    CleanCause,
     DiagnosticsLog,
     DropCause,
     NullDiagnosticsLog,
@@ -31,6 +37,11 @@ from story_game.application.redirect_duplicate_entities import (
     RedirectDuplicateEntitiesRequest,
     RedirectedEntities,
 )
+from story_game.application.report_cleaned_items import (
+    CleanedItem,
+    ReportCleanedItems,
+    ReportCleanedItemsRequest,
+)
 from story_game.application.scene_fact_expiry import (
     SceneFactExpiryPolicy,
     SceneFactExpiryRequest,
@@ -40,7 +51,6 @@ from story_game.domain import (
     ActorRole,
     AddFact,
     AddLink,
-    Condition,
     CreateEntity,
     DeactivateEntity,
     DeactivateFact,
@@ -222,8 +232,11 @@ class ApproveWorldChanges:
 
     A new entity that already exists, recognised by its name or its ``same_as``,
     is not created; what refers to it points at the existing one
-    (``RedirectDuplicateEntities``). An item that cannot be resolved or violates
-    a Domain invariant is dropped with everything that depends on it; the rest is approved. There is no
+    (``RedirectDuplicateEntities``). Conditions are added and ended one by one,
+    momentary ones are not stored (``ApplyConditionChanges``), and the
+    description of an existing entity never changes. An item that cannot be
+    resolved or violates a Domain invariant is dropped with everything that
+    depends on it; the rest is approved. There is no
     threshold, so even an almost entirely invalid candidate yields a result.
     """
 
@@ -233,11 +246,14 @@ class ApproveWorldChanges:
         diagnostics: DiagnosticsLog = NullDiagnosticsLog(),
         redirect_duplicates: RedirectDuplicateEntities = RedirectDuplicateEntities(),
         scene_fact_expiry: SceneFactExpiryPolicy = SceneFactExpiryPolicy(),
+        condition_changes: ApplyConditionChanges = ApplyConditionChanges(),
     ) -> None:
         self._new_id = new_id
         self._diagnostics = diagnostics
         self._redirect_duplicates = redirect_duplicates
         self._scene_fact_expiry = scene_fact_expiry
+        self._condition_changes = condition_changes
+        self._report_cleaned = ReportCleanedItems(diagnostics)
 
     def apply(
         self, request: ApproveWorldChangesRequest
@@ -273,6 +289,12 @@ class ApproveWorldChanges:
         expired = self._expired_facts(request, operations, folded)
 
         self._report_drops(request, entity_ids, folded.drops)
+        self._report_cleaned.apply(
+            ReportCleanedItemsRequest(
+                request.origin,
+                tuple(item for item in built.cleaned if item.key not in folded.drops),
+            )
+        )
         total = sum(len(getattr(request.candidate, area)) for area in _AREAS)
         self._diagnostics.record(
             ProposalApproved(
@@ -397,6 +419,7 @@ class ApproveWorldChanges:
             key = ("new_entities", index)
             if key in built.drops:
                 continue
+            changed = self._changed_conditions(built, key, (), item.conditions)
             built.item(key, refs, lambda: CreateEntity(
                 WorldEntity(
                     id=entities[item.local_ref],
@@ -408,36 +431,39 @@ class ApproveWorldChanges:
                         if item.kind is EntityKind.CHARACTER
                         else None
                     ),
-                    conditions=tuple(
-                        Condition(condition.name, condition.description)
-                        for condition in item.conditions
-                    ),
+                    conditions=changed.conditions,
                     aliases=aliases.get(entities[item.local_ref], item.aliases),
                 )
             ), item.evidence, unknown=InvariantCode.ENTITY_UNKNOWN)
 
+        updated: dict[StableId, WorldEntity] = {}
         for index, item in enumerate(candidate.entity_updates):
-            def update(item=item) -> StateOperation:
+            key = ("entity_updates", index)
+
+            def update(item=item, key=key) -> StateOperation | None:
                 entity_id = refs.entity(item.handle)
                 try:
-                    current = world.entity(entity_id)
+                    stored = world.entity(entity_id)
                 except DomainError as error:
                     raise _UnknownReference(str(error)) from error
-                changes: dict[str, object] = {}
-                if item.description is not None:
-                    changes["description"] = item.description
-                if item.conditions is not None:
-                    changes["conditions"] = tuple(
-                        Condition(condition.name, condition.description)
-                        for condition in item.conditions
-                    )
-                if entity_id in aliases:
-                    changes["aliases"] = aliases[entity_id]
-                return UpdateEntity(replace(current, **changes))
+                # Several updates of one entity build on each other.
+                current = updated.get(entity_id, stored)
+                changed = self._changed_conditions(
+                    built, key, current.conditions,
+                    item.new_conditions, item.ended_conditions,
+                )
+                entity = replace(
+                    current,
+                    conditions=changed.conditions,
+                    aliases=aliases.get(entity_id, current.aliases),
+                )
+                if entity == current:
+                    return None
+                updated[entity_id] = entity
+                return UpdateEntity(entity)
 
             built.item(
-                ("entity_updates", index), refs, update, item.evidence,
-                unknown=InvariantCode.ENTITY_UNKNOWN,
+                key, refs, update, item.evidence, unknown=InvariantCode.ENTITY_UNKNOWN
             )
 
         for index, item in enumerate(candidate.removed_links):
@@ -525,6 +551,21 @@ class ApproveWorldChanges:
 
         for index, item in enumerate(candidate.scene):
             built.scene_item(("scene", index), refs, item.reference, item.evidence)
+
+    def _changed_conditions(
+        self, built: "_Built", key: ItemKey, current, new, ended=()
+    ) -> ChangedConditions:
+        """The conditions after one item; what it leaves out is remembered."""
+        changed = self._condition_changes.apply(
+            ApplyConditionChangesRequest(current, new, ended)
+        ).data
+        built.cleaned.append(
+            CleanedItem(key, CleanCause.MOMENTARY_CONDITION, changed.momentary)
+        )
+        built.cleaned.append(
+            CleanedItem(key, CleanCause.UNKNOWN_CONDITION, changed.unknown)
+        )
+        return changed
 
     # ----------------------------------------------------------------- units
 
@@ -819,6 +860,7 @@ class _Built:
         self.items: list[_Item] = []
         self.scene: list[tuple[StableId, _Item]] = []
         self.attempts: dict[ItemKey, tuple[StableId, RelationKind, StableId]] = {}
+        self.cleaned: list[CleanedItem] = []
 
     def attempt(
         self, key: ItemKey, source: StableId, kind: RelationKind, target: StableId
@@ -840,7 +882,9 @@ class _Built:
             code = getattr(error, "code", InvariantCode.UNCLASSIFIED)
             self.drops[key] = _Drop(DropCause.INVARIANT, code, reason=str(error))
         else:
-            self.items.append(_Item(key, operation, evidence, refs.take_needs()))
+            # ``None``: nothing of the item is left to apply; it is not dropped.
+            if operation is not None:
+                self.items.append(_Item(key, operation, evidence, refs.take_needs()))
 
     def scene_item(self, key: ItemKey, refs, reference: str, evidence) -> None:
         refs.take_needs()

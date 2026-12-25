@@ -25,7 +25,7 @@ Application operations that write: `CreateGameRun`, `UpdateGameConfiguration`, `
 
 ### Schema
 
-Migrations are `001_initial.sql` … `018_world_inactive_at.sql`. Identity and reference columns use the native `UUID` type. Keycloak `issuer`/`subject`, prompt package id/version and prompt-profile option ids are `TEXT`.
+Migrations are `001_initial.sql` … `019_world_fact_lifetime.sql`. Identity and reference columns use the native `UUID` type. Keycloak `issuer`/`subject`, prompt package id/version and prompt-profile option ids are `TEXT`.
 
 | Table | Content |
 |---|---|
@@ -34,7 +34,7 @@ Migrations are `001_initial.sql` … `018_world_inactive_at.sql`. Identity and r
 | `game_run_member_controlled_entities` | Ordered controlled entities per membership (0..n): PK `(run_id, issuer, subject, entity_id)`, unique `(run_id, issuer, subject, position)`, FK only to `game_run_members` |
 | `game_state_revisions` | `(run_id, revision)`, `previous_revision` (`revision - 1`, `NULL` for revision 1), `committed_at` |
 | `game_state_configurations` | Per revision: `language`, the ten prompt-profile columns (`genre`, `tone` nullable, `prose_style`, `perspective`, `pacing`, `length`, `control_mode`, `player_agency`, `consequence`, `challenge`, `content_profile`), `narrative_boundaries` (JSONB), `prompt_package_id`, `prompt_package_version`. No general style ids, no model references. |
-| `world_entities`, `world_links`, `world_facts` (`world_entities` and `world_facts` carry `inactive_at`, NULL = active), `world_knowledge`, `world_rules`, `world_goals`, `world_goal_related_entities`, `world_scene_locations` | Relational snapshot of the `WorldState` per `(run_id, revision)`; order kept in `position` columns |
+| `world_entities`, `world_links`, `world_facts` (`world_entities` and `world_facts` carry `inactive_at`, NULL = active; `world_facts.lifetime` is `permanent` (default) or `scene`), `world_knowledge`, `world_rules`, `world_goals`, `world_goal_related_entities`, `world_scene_locations` | Relational snapshot of the `WorldState` per `(run_id, revision)`; order kept in `position` columns |
 | `story_state_metadata` | Per revision: `current_turn_sequence`, and the opening (`initialization_prompt`, `initialization_narration`, `initialization_completed_at`; all three set or all three null) |
 | `story_turns` | Each completed turn exactly once: `turn_id`, `sequence`, `player_input`, `narration`, `based_on_revision`, `resulting_revision`, `completed_at`, `archived_at` (set when a rewind archived the turn). The reader joins `player_inputs` (`turn_id`) to fill `StoryTurn.input_id` and ignores archived turns. Unique `(run_id, resulting_revision)`; unique `(run_id, sequence)` only among active turns (partial index `story_turns_active_sequence_idx`); check `resulting_revision = based_on_revision + 1`. |
 | `player_inputs` | One row per player input, stored before the first model call: `input_id` (PK, created by the application), `run_id` (FK `game_runs`, cascade), `issuer`/`subject`, `text` (non-empty, trimmed), `status` (`pending`/`done`/`failed`/`archived`), `error_kind` + `error_message` (set exactly when `failed`), `timeout_seconds` (only with `error_kind = model_timeout`), `turn_id` (set when `done`, kept when `archived`, otherwise null; FK `(run_id, turn_id)` to `story_turns`), `created_at`, `updated_at`, `archived_at` (set exactly when `archived`). Partial unique index: at most one `pending` row per run. Migration 010 turns every existing turn into a `done` input with `input_id = turn_id`, owned by the run owner. |

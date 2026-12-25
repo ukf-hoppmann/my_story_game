@@ -1,11 +1,17 @@
 from __future__ import annotations
 
+from dataclasses import replace
+
 import pytest
 
 from story_game.application import Success
 from story_game.application.approve_story_turn_changes import (
     ApproveStoryTurnChanges,
     ApproveStoryTurnChangesRequest,
+)
+from story_game.application.approve_world_changes import (
+    ApproveWorldChanges,
+    ApproveWorldChangesRequest,
 )
 from story_game.application.extract_story_turn_changes import ExtractedTurnChanges
 from story_game.application.llm import (
@@ -26,6 +32,7 @@ from story_game.application.story_turn_context import (
 from story_game.application.diagnostics import (
     ProposalApproved,
     ProposalItemDropped,
+    ProposalOrigin,
     ProposalPartiallyApproved,
     RefShape,
     ref_shape,
@@ -36,7 +43,9 @@ from story_game.domain import (
     AddLink,
     CreateEntity,
     DeactivateEntity,
+    DeactivateFact,
     EntityKind,
+    Fact,
     FactLifetime,
     InvariantCode,
     RelationKind,
@@ -46,9 +55,12 @@ from story_game.domain import (
     StateRevision,
     StorySequence,
     UpdateEntity,
+    WorldEntity,
+    WorldState,
 )
 from tests.application import turn_context_world as w
 from tests.application.diagnostics_double import FakeDiagnosticsLog
+from tests.ids import sid
 
 
 def state():
@@ -983,3 +995,135 @@ def test_a_momentary_fact_alone_is_dropped_and_reported_without_its_text() -> No
     (counts,) = [e for e in diagnostics.recorded if isinstance(e, ProposalApproved)]
     assert (counts.approved, counts.dropped) == (1, 1)
     assert "GEHEIMTEXT" not in repr(diagnostics.recorded) + repr(diagnostics.traced)
+
+
+# ------------------------------------------------------------ scene facts
+
+
+def _scene_world(*scene: str) -> WorldState:
+    places = tuple(
+        WorldEntity(sid(name), EntityKind.LOCATION, name) for name in ("hall", "yard")
+    )
+    return WorldState(
+        entities=places,
+        facts=(
+            Fact(sid("door"), "Die Tür steht offen.", lifetime=FactLifetime.SCENE),
+            Fact(sid("war"), "Es herrscht Krieg."),
+            Fact(
+                sid("old"),
+                "Alt.",
+                lifetime=FactLifetime.SCENE,
+                inactive_at=StorySequence(1),
+            ),
+        ),
+        scene_location_ids=tuple(sid(name) for name in scene),
+    )
+
+
+def _approve_scene(
+    candidate: TurnChangeCandidate,
+    world: WorldState | None = None,
+    sequence: StorySequence | None = StorySequence(3),
+    diagnostics: FakeDiagnosticsLog | None = None,
+):
+    result = ApproveWorldChanges(diagnostics=diagnostics or FakeDiagnosticsLog()).apply(
+        ApproveWorldChangesRequest(
+            world=world or _scene_world("hall"),
+            candidate=candidate,
+            origin=ProposalOrigin.TURN,
+            entity_handles={"e1": sid("hall"), "e2": sid("yard")},
+            fact_handles={"f1": sid("door")},
+            sequence=sequence,
+        )
+    )
+    assert isinstance(result, Success), result
+    return result.data
+
+
+def _scene(*references: str) -> tuple[CandidateSceneReference, ...]:
+    return tuple(CandidateSceneReference(reference) for reference in references)
+
+
+def test_leaving_the_main_location_deactivates_the_scene_facts_after_the_scene() -> None:
+    diagnostics = FakeDiagnosticsLog()
+
+    approved = _approve_scene(TurnChangeCandidate(scene=_scene("e2")), diagnostics=diagnostics)
+
+    assert [item.operation for item in approved.operations] == [
+        SetSceneLocations((sid("yard"),))
+    ]
+    assert approved.expired == (DeactivateFact(sid("door"), StorySequence(3)),)
+    (counts,) = [e for e in diagnostics.recorded if isinstance(e, ProposalApproved)]
+    assert (counts.approved, counts.dropped) == (1, 0)
+
+
+@pytest.mark.parametrize(
+    "references", [("e1", "e2"), ("e2", "e1"), (), ("e99",)],
+    ids=["added-place", "other-order-old-is-secondary", "no-scene", "dropped-scene"],
+)
+def test_the_scene_facts_stay_while_the_scene_does_not_change(references) -> None:
+    approved = _approve_scene(TurnChangeCandidate(scene=_scene(*references)))
+
+    assert approved.expired == ()
+
+
+def test_another_order_of_the_same_places_is_no_change() -> None:
+    approved = _approve_scene(
+        TurnChangeCandidate(scene=_scene("e2", "e1")), _scene_world("hall", "yard")
+    )
+
+    assert approved.expired == ()
+
+
+def test_without_a_previous_scene_nothing_expires() -> None:
+    approved = _approve_scene(TurnChangeCandidate(scene=_scene("e2")), _scene_world())
+
+    assert approved.expired == ()
+
+
+def test_without_a_turn_number_nothing_expires() -> None:
+    approved = _approve_scene(TurnChangeCandidate(scene=_scene("e2")), sequence=None)
+
+    assert approved.expired == ()
+
+
+def test_a_scene_fact_of_the_changing_turn_stays() -> None:
+    approved = _approve_scene(
+        TurnChangeCandidate(
+            added_facts=(CandidateFact("Es zieht.", lifetime=CandidateLifetime.SCENE),),
+            scene=_scene("e2"),
+        )
+    )
+
+    assert [op.fact_id for op in approved.expired] == [sid("door")]
+
+
+def test_a_fact_removed_by_the_same_proposal_is_not_deactivated_too() -> None:
+    approved = _approve_scene(
+        TurnChangeCandidate(removed_facts=(CandidateRemoval("f1"),), scene=_scene("e2"))
+    )
+
+    assert approved.expired == ()
+    assert RemoveFact(sid("door")) in [item.operation for item in approved.operations]
+
+
+def test_the_expiry_is_committed_but_is_no_proposal_of_the_model() -> None:
+    game_state = state()
+    fact = Fact(sid("f-scene"), "Die Tür steht offen.", lifetime=FactLifetime.SCENE)
+    world = replace(game_state.world, facts=(*game_state.world.facts, fact))
+    forest = handle_of(w.FOREST, True)
+    result = ApproveStoryTurnChanges().apply(
+        ApproveStoryTurnChangesRequest(
+            replace(game_state, world=world),
+            ExtractedTurnChanges(
+                TurnChangeCandidate(scene=_scene(forest)), projection(True)
+            ),
+        )
+    )
+
+    assert isinstance(result, Success), result
+    expiry = DeactivateFact(fact.id, StorySequence(game_state.story.current_turn_sequence + 1))
+    assert result.data.approved.changes[-1] == expiry
+    assert [change.operation for change in result.data.proposed.changes] == list(
+        result.data.approved.changes[:-1]
+    )

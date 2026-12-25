@@ -12,14 +12,15 @@ Einstellungen ändern:
 
 ```toml
 [task_models]
-story = "model.story.default"
-extraction = "model.extraction.default"
-summary = "model.summary.default"
-scene_image = "model.scene_image.default"
+story = "model.story.gemma_hauhau"
+extraction = "model.extraction.gemma_hauhau"
+summary = "model.summary.gemma_hauhau"
+scene_image = "model.scene_image.gemma_hauhau"
 ```
 
-Neben den `*.default`-Einträgen gibt es pro Aufgabe einen weiteren
-LM-Studio-Eintrag `model.<task>.qwen4` (`model.story.qwen4`,
+Voreingestellt ist `gemma-4-e4b-uncensored-hauhaucs-aggressive`. Unter den
+weiteren LM-Studio-Einträgen (darunter `model.<task>.default` mit Qwen 3.6) gibt
+es pro Aufgabe den Eintrag `model.<task>.qwen4` (`model.story.qwen4`,
 `model.extraction.qwen4`, `model.summary.qwen4`, `model.scene_image.qwen4`)
 mit der Modell-ID `qwen4-35b-a3b-abliterated`. Er ist nicht voreingestellt,
 sondern in den Einstellungen wählbar (oder über `[task_models]`); das Modell

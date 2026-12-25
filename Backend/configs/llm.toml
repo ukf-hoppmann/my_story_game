@@ -18,10 +18,10 @@ base_url = "https://generativelanguage.googleapis.com/v1beta/openai"
 timeout_seconds = 60
 
 [task_models]
-story = "model.story.default"
-extraction = "model.extraction.default"
-summary = "model.summary.default"
-scene_image = "model.scene_image.default"
+story = "model.story.gemma_hauhau"
+extraction = "model.extraction.gemma_hauhau"
+summary = "model.summary.gemma_hauhau"
+scene_image = "model.scene_image.gemma_hauhau"
 
 #story = "model.story.groq"
 #extraction = "model.extraction.gemini"

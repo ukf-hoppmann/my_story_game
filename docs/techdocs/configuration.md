@@ -96,7 +96,7 @@ ersten Start in der Datenbank.
 |---|---|---|---|---|
 | `[providers.<id>] base_url` | URL | LM Studio `http://host.docker.internal:1234/v1`, Groq, Gemini | ja je Provider | Endpunkt des OpenAI-kompatiblen Providers |
 | `[providers.<id>] timeout_seconds` | Zahl | 600 (LM Studio), 60 (Groq, Gemini) | nein | Zeitlimit je Aufruf |
-| `[task_models] <task>` | Katalog-ID | `model.<task>.default` | ja je Task | Vorgabemodell für `story`, `extraction`, `summary`, `scene_image`; nur Seed und Reset-Quelle |
+| `[task_models] <task>` | Katalog-ID | `model.<task>.gemma_hauhau` | ja je Task | Vorgabemodell für `story`, `extraction`, `summary`, `scene_image`; nur Seed und Reset-Quelle |
 | `[generation_options.<task>] temperature` | Zahl | 0,5 / 0,3 / 0,5 / 0,7 | nein | Vorgabe-Temperatur; nur Seed und Reset-Quelle |
 | `[[models]] id`, `task`, `provider_id`, `model_id` | Text | – | ja je Modell | Katalogeintrag; nur diese Modelle sind in `/settings` wählbar |
 

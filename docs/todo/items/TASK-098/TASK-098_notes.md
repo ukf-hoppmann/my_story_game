@@ -2,8 +2,8 @@
 
 ## State
 
-- Goal/Status: Umgesetzt, geprüft und auf `claude/quirky-maxwell-675v62` zusammengeführt; noch nicht in `main`. (2026-12-25)
-- Next step: `TASK-100` baut auf `redirect_duplicate_entities.py` auf; Bestätigung durch den Owner nach dem Testspiel. (2026-12-25)
+- Goal/Status: Umgesetzt, geprüft und in `main`; wartet auf Bestätigung. (2026-12-25)
+- Next step: Bestätigung durch den Owner, gern nach dem Testspiel. (2026-12-25)
 - Open:
   - Verbraucht ein Zug einen Gegenstand und legt im selben Vorschlag einen gleichnamigen neuen an, wird auf den verbrauchten umgeleitet; der neue fehlt danach. Vorschlag: Was derselbe Vorschlag stilllegt, ist kein Ziel der Umleitung (2026-12-25)
   - `test_a_rejected_local_reference_logs_area_and_shape_only` schlägt gelegentlich fehl: Er sucht das Handle im `repr` mit zufälliger `content_id` (bestand schon vorher) (2026-12-25)

@@ -2,12 +2,13 @@
 
 ## State
 
-- Goal/Status: Schritt 1 (`TASK-098`, `TASK-099`, `TASK-100`) ist umgesetzt und geprüft, liegt auf `claude/quirky-maxwell-675v62`. (2026-12-25)
-- Next step: Freigabe für den Merge nach `main`, danach Schritt 2 planen (`TASK-101`, `TASK-102`, mit Regeltext). (2026-12-25)
+- Goal/Status: Schritt 1 (`TASK-098`, `TASK-099`, `TASK-100`) ist in `main` (Backend 0.6.4), wartet auf Bestätigung. (2026-12-25)
+- Next step: Schritt 2 planen (`TASK-101`, `TASK-102`, mit Regeltext), danach Testspiel `TASK-104`. (2026-12-25)
 - Open:
   - Verbraucht ein Zug einen Gegenstand und legt einen gleichnamigen neu an, geht der neue verloren; Vorschlag: neu anlegen, braucht einen Halbsatz in `story-turn` Regel 4 (2026-12-25)
   - Soll das Vergleichs-Tool Züge aus einem Export-ZIP lesen? Ohne das ist die Messung nach dem Leeren der Datenbank nicht wiederholbar (2026-12-24)
 - Decided:
+  - Schritt 1 nach `main` (Owner, 2026-12-25)
   - Plan für Schritt 1 und Regeltext (`story-turn` Regeln 3 und 4) freigegeben; Umsetzung in neuen Sessions mit Sonnet (Owner, 2026-12-25)
   - Reihenfolge: Wiedererkennen, nichts Unnötiges, Testspiel, Steckbrief, Entwicklung; alles in dieser Story (Owner, 2026-12-25)
   - Zählung im Vergleichs-Tool ist zurückgestellt und nicht mehr erforderlich (Owner, 2026-12-25)
@@ -18,7 +19,7 @@
   - Der Stand von `TASK-055` kommt nach `main` und ist die Basis (Owner, 2026-12-25)
 - References: Spec STORY-024_spec.md; TASK-083 (Befunde und Vorschläge M1 bis M4), STORY-020, STORY-022, TASK-055, TASK-079
 
-State confirmed after entry 2026-12-25 — Plan für Schritt 1 freigegeben (d562e2b8c003)
+State confirmed after entry 2026-12-25 — Schritt 1 in `main` (27c64d109228)
 
 ## 2026-12-24 — Anlage aus TASK-083
 
@@ -176,6 +177,22 @@ State confirmed after entry 2026-12-25 — Plan für Schritt 1 freigegeben (d562
 
 - Plan und Regeltext (Owner, 2026-12-25). Open from 2026-12-25 (allgemeine Namen, gleicher Vorschlag, Figur und Kreatur, Zeilen je Teilaufruf) resolved: wie vorgeschlagen.
 - Umsetzung in neuen Sessions mit Sonnet (Owner, 2026-12-25).
+
+### Open
+
+- Siehe Kopf.
+
+## 2026-12-25 — Schritt 1 in `main`
+
+### Discussed
+
+- `main` hatte inzwischen `TASK-095` (Lebensdauer von Fakten, Backend 0.6.3). Beide änderten Freigabe, Prompts, Antwortschema und `story-turn` Regel 4 an denselben Stellen; beide Seiten sind vollständig übernommen, die Regeltexte unverändert nebeneinander.
+- Zusammenspiel geprüft und mit einem Test abgesichert: Wird der bisherige Schauplatz noch einmal als neu vorgeschlagen und umgeleitet, zählt das nicht als Szenenwechsel, Szenen-Fakten bleiben.
+- Ergebnis: Backend mit PostgreSQL 16 1840 bestanden, 10 übersprungen (Live-LM-Studio); Tools 186 bestanden. Durchlauf mit den geloggten Antworten unverändert (7 statt 9 neue Einträge).
+
+### Decided
+
+- Merge nach `main` (Owner, 2026-12-25). Version 0.6.4 statt der vorgeschlagenen 0.6.3, weil 0.6.3 schon vergeben war.
 
 ### Open
 

@@ -2,8 +2,8 @@
 
 ## State
 
-- Goal/Status: Umgesetzt, geprüft und auf `claude/quirky-maxwell-675v62` zusammengeführt; noch nicht in `main`, ohne echten Modelllauf. (2026-12-25)
-- Next step: Merge nach `main` nach Freigabe; danach Testspiel (`TASK-104`) mit leerer Datenbank. (2026-12-25)
+- Goal/Status: Umgesetzt, geprüft und in `main`, ohne echten Modelllauf; wartet auf Bestätigung. (2026-12-25)
+- Next step: Testspiel (`TASK-104`) mit leerer Datenbank, Bestätigung durch den Owner. (2026-12-25)
 - Open:
   - Wirkung mit echtem Modell ist nicht gemessen (LM Studio nur beim Owner). (2026-12-25)
   - Was passiert, wenn derselbe Vorschlag einen Gegenstand verbraucht und einen gleichnamigen neu anlegt, ist weiter offen (siehe `TASK-098`); über `same_as` gilt dasselbe (2026-12-25)

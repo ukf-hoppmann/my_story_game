@@ -2,8 +2,8 @@
 
 ## State
 
-- Goal/Status: Umgesetzt, geprüft und mit `TASK-098` auf `claude/quirky-maxwell-675v62` zusammengeführt; noch nicht in `main`, ohne echten Modelllauf. (2026-12-25)
-- Next step: `TASK-100`; danach Testspiel (`TASK-104`) mit leerer Datenbank. (2026-12-25)
+- Goal/Status: Umgesetzt, geprüft und in `main`, ohne echten Modelllauf; wartet auf Bestätigung. (2026-12-25)
+- Next step: Testspiel (`TASK-104`) mit leerer Datenbank, Bestätigung durch den Owner. (2026-12-25)
 - Open:
   - Wirkung auf doppelte Einträge ist nicht gemessen (LM Studio nur beim Owner). (2026-12-25)
   - Vergleichs-Tool: V3 kann zu Einträgen ohne Einzelheiten nichts mehr nachschlagen; ob V3 so bleibt. (2026-12-25)

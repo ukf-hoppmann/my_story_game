@@ -7,7 +7,6 @@ from typing import Literal
 from pydantic import BaseModel, ConfigDict, Field
 
 from story_game.application.llm import (
-    CandidateCondition,
     CandidateEntity,
     CandidateFact,
     CandidateLink,
@@ -21,16 +20,12 @@ from ..json_schema import strict_json_schema
 from .models import ChatMessage, ChatRequest, JsonSchema
 from story_game.utils.logging.router import LogRouter
 
+from .wire_condition import WireCondition, conditions_from_wire
 from .wire_link import normalize_link_quantity
 
 
 class _WireModel(BaseModel):
     model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
-
-
-class _WireCondition(_WireModel):
-    name: str = Field(min_length=1)
-    description: str = ""
 
 
 class _WireEntity(_WireModel):
@@ -44,7 +39,7 @@ class _WireEntity(_WireModel):
         description="Identity label; for a character use the character's proper name.",
     )
     description: str = ""
-    conditions: list[_WireCondition]
+    conditions: list[WireCondition]
     aliases: list[str]
 
 
@@ -148,10 +143,7 @@ def _candidate_from_wire(
                 EntityKind(item.kind),
                 item.label,
                 item.description,
-                tuple(
-                    CandidateCondition(condition.name, condition.description)
-                    for condition in item.conditions
-                ),
+                conditions_from_wire(item.conditions),
                 tuple(item.aliases),
             )
             for item in wire.entities

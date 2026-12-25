@@ -21,14 +21,25 @@ def _required(value: str, label: str) -> str:
     return value
 
 
+class CandidateLifetime(StrEnum):
+    """How long the model expects a new fact or condition to count.
+
+    A condition is only momentary or permanent.
+    """
+
+    MOMENTARY = "momentary"
+    """Only for this moment; the approval drops it."""
+    SCENE = "scene"
+    PERMANENT = "permanent"
+
+
 @dataclass(frozen=True, slots=True)
 class CandidateCondition:
     name: str
-    description: str = ""
+    lifetime: CandidateLifetime = CandidateLifetime.PERMANENT
 
     def __post_init__(self) -> None:
         object.__setattr__(self, "name", _required(self.name, "Der Zustandsname"))
-        object.__setattr__(self, "description", self.description.strip())
 
 
 @dataclass(frozen=True, slots=True)
@@ -80,15 +91,6 @@ class CandidateLink:
         if self.quantity is not None and self.quantity < 1:
             raise ValueError("Eine Candidate-Menge muss positiv sein")
         object.__setattr__(self, "description", self.description.strip())
-
-
-class CandidateLifetime(StrEnum):
-    """How long the model expects a new fact to count."""
-
-    MOMENTARY = "momentary"
-    """Only for this moment; the approval drops it."""
-    SCENE = "scene"
-    PERMANENT = "permanent"
 
 
 @dataclass(frozen=True, slots=True)

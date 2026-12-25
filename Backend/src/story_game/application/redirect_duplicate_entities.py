@@ -35,6 +35,8 @@ class RedirectDuplicateEntitiesRequest:
     candidate: TurnChangeCandidate
     entity_ids: Mapping[str, StableId]
     handles: Mapping[str, StableId] = field(default_factory=dict)
+    used_up: frozenset[StableId] = frozenset()
+    """Entities the proposal validly deactivates; they do not count as existing."""
 
 
 @dataclass(frozen=True, slots=True)
@@ -102,6 +104,7 @@ class RedirectDuplicateEntities:
                 entity.aliases,
             )
             for entity in request.world.active_entities
+            if entity.id not in request.used_up
         ]
         existing = {other.id: other for other in known}
         redirects: list[Redirect] = []

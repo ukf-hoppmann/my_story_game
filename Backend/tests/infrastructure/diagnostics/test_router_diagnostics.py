@@ -8,6 +8,7 @@ from story_game.application.diagnostics import (
     FrontendToolingError,
     Ident,
     ModelCallFailed,
+    ProposalItemCleaned,
     ProposalItemDropped,
     ProposalOrigin,
     ProposalPartiallyApproved,
@@ -88,7 +89,8 @@ def test_no_diagnostic_event_schema_carries_a_free_text_field() -> None:
         ModelCallFailed,
         SummaryGenerationFailed,
         ProposalRejected,
-        ProposalItemDropped,
+        ProposalItemCleaned,
+    ProposalItemDropped,
         ProposalPartiallyApproved,
         RevisionConflict,
         FrontendToolingError,
@@ -112,6 +114,8 @@ def test_no_diagnostic_event_schema_carries_a_free_text_field() -> None:
                 "int",
                 # Which kind of proposal was approved; a closed enum.
                 "ProposalOrigin",
+                # TASK-101: closed enum.
+                "CleanCause",
             ), f"{event_type.__name__}.{field.name} sieht nach Rohdaten aus"
 
 

@@ -6,7 +6,8 @@ read-only. Three sources are combined for display only (nothing is stored):
 - content file entries (``story-game.content.jsonl``): the list itself, a model
   call is its ``openai_compatible.request`` plus ``raw_response`` (same ``call_id``);
 - operational log (``story-game.log``): ``llm.call`` result, ``model_call_failed``,
-  ``proposal_rejected``, ``proposal_item_dropped``;
+  ``proposal_rejected``, ``proposal_item_dropped``,
+  ``proposal_item_cleaned``;
 - analysis file (``story-game.debug.jsonl``): ``llm.reasoning_shape``,
   ``play_story_turn.start``/``.done``.
 
@@ -308,15 +309,23 @@ def _split_attempts(
     return [bucket for bucket in buckets if bucket]
 
 
+CLEAN_CAUSES = {
+    "momentary_condition": "momentaner Zustand",
+    "unknown_condition": "unbekannter beendeter Zustand",
+    "handle_in_text": "Kürzel im Text ersetzt",
+}
+
+
 def _hint_events(log: Sequence[dict[str, object]]) -> list[dict[str, object]]:
     names = {"model_call_failed", "proposal_rejected", "proposal_item_dropped",
-             "proposal_partially_approved", "proposal_approved"}
+             "proposal_partially_approved", "proposal_approved", "proposal_item_cleaned"}
     return [e for e in log if e.get("event") in names]
 
 
 def _hints(events: list[dict[str, object]]) -> list[str]:
     hints: list[str] = []
     dropped: Counter[str] = Counter()
+    cleaned: Counter[str] = Counter()
     for event in events:
         name = event.get("event")
         if name == "model_call_failed":
@@ -328,8 +337,13 @@ def _hints(events: list[dict[str, object]]) -> list[str]:
             hints.append("Vorschlag verworfen: " + ", ".join(parts + ([where] if where else [])))
         elif name == "proposal_item_dropped":
             dropped[str(event.get("area", "?"))] += 1
+        elif name == "proposal_item_cleaned":
+            cause = str(event.get("cause", "?"))
+            cleaned[CLEAN_CAUSES.get(cause, cause)] += int(event.get("count") or 1)
     if dropped:
         hints.append("Einträge verworfen: " + ", ".join(f"{a} ×{n}" for a, n in dropped.items()))
+    if cleaned:
+        hints.append("Einträge bereinigt: " + ", ".join(f"{c} ×{n}" for c, n in cleaned.items()))
     return hints
 
 
@@ -341,6 +355,10 @@ DROP_CAUSES = {
     "conflict": "widerspricht einem anderen Eintrag",
     "duplicate_name": "gibt es unter diesem Namen schon, umgeleitet",
     "same_as": "laut Modell schon vorhanden, umgeleitet",
+    "body_part": "nur Körperteil oder Geste einer Figur",
+    "still_in_use": "stillzulegen, aber im selben Vorschlag noch benutzt",
+    "location_without_successor": "Aufenthaltsort ohne neuen entfernt, der alte bleibt",
+    "duplicate": "gilt schon",
 }
 
 

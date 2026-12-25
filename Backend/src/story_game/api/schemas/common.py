@@ -11,6 +11,7 @@ from pydantic import BaseModel, ConfigDict, Field
 from story_game.domain import (
     ActorRole,
     EntityKind,
+    FactLifetime,
     GameRole,
     GameRunStatus,
     GoalKind,
@@ -65,6 +66,7 @@ class FactModel(APIModel):
     visibility: VisibilityModel
     subject_id: UUID | None = None
     inactive_at: int | None = Field(default=None, ge=1)
+    lifetime: FactLifetime = FactLifetime.PERMANENT
 
 
 class KnowledgeEntryModel(APIModel):

@@ -90,6 +90,8 @@ export interface Fact {
   subject_id: string | null;
   /** Story-turn sequence from which the fact is history only; null or missing = active. */
   inactive_at?: number | null;
+  /** "scene" = counts until the scene changes; missing = permanent. */
+  lifetime?: "permanent" | "scene";
 }
 
 /** A fact an actor (the player, an NPC, ...) has learned — and possibly

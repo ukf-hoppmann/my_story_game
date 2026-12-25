@@ -875,7 +875,7 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
   - Type: Story.
   - Parent: `EPIC-002`.
   - Required for parent: No.
-  - Status: Open.
+  - Status: In progress.
   - Created: 2026-12-24.
   - Priority: Important.
   - Dependencies: None.
@@ -933,7 +933,7 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
   - Type: Task.
   - Parent: `STORY-024`.
   - Required for parent: Yes.
-  - Status: Open.
+  - Status: Awaiting confirmation.
   - Created: 2026-12-24.
   - Priority: Important.
   - Dependencies: None.
@@ -942,8 +942,9 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
     umgeleitet (`story-turn` Regel 4). Aliase gehen durch Updates nicht mehr
     verloren.
   - Completion criteria: 1. Neue Entität mit Name oder Alias einer aktiven
-    gleicher Art wird nicht angelegt; ihre Beziehungen, Fakten und
-    Szenenverweise zeigen auf die vorhandene.
+    oder einer früheren neuen gleicher Art wird nicht angelegt; ihre
+    Beziehungen, Fakten und Szenenverweise zeigen auf diese. Figur und
+    Kreatur gelten als gleiche Art, ein Klammerzusatz bei Figuren zählt nicht.
     2. Ein Gegenstand wird nur umgeleitet, wenn der vorhandene nicht jemand
     anderem gehört.
     3. Weitere Namen der umgeleiteten Entität werden Aliase der vorhandenen;
@@ -960,7 +961,7 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
   - Type: Task.
   - Parent: `STORY-024`.
   - Required for parent: Yes.
-  - Status: Open.
+  - Status: Awaiting confirmation.
   - Created: 2026-12-24.
   - Priority: Important.
   - Dependencies: `TASK-055`.
@@ -986,15 +987,16 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
   - Type: Task.
   - Parent: `STORY-024`.
   - Required for parent: Yes.
-  - Status: Open.
+  - Status: Awaiting confirmation.
   - Created: 2026-12-24.
   - Priority: Important.
   - Dependencies: `TASK-098`, `TASK-099`.
-  - Goal: Bei jeder neuen Entität gibt das Modell zuerst an, ob sie einem
+  - Goal: Bei jeder neuen Entität gibt das Modell an, ob sie einem
     Eintrag des Registers entspricht. So werden auch Dubletten mit
     abweichendem Namen erkannt.
-  - Completion criteria: 1. Das Antwortschema verlangt je neuer Entität vor
-    dem Namen ein Handle oder „keins“; der Prompt erklärt das Feld.
+  - Completion criteria: 1. Das Antwortschema verlangt je neuer Entität
+    direkt nach dem Namen ein Handle oder „keins“; der Prompt erklärt das
+    Feld.
     2. Bei einem gültigen Handle gleicher Art wird wie bei der Namenssperre
     umgeleitet; bei einem unbekannten oder unpassenden Handle bleibt die
     Entität neu.

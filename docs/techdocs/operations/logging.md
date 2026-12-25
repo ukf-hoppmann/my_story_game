@@ -174,7 +174,7 @@ bzw. das Schema, nie für Namen. Die Token-Schätzung ist Zeichen / 4, aufgerund
 | `llm.response_shape` | Client, nur bei erfolgreichem Aufruf | `call_id`; strukturiert: `keys_present`, `keys_missing`, `keys_extra_count`, `field_sizes` (Anzahl Einträge bzw. Länge je Schemafeld; Namen zusätzlicher Schlüssel stehen nicht drin) oder `json_error`/`json_error_pos`; Text: `chars` |
 | `llm.reasoning_shape` | Client, je Antwort mit Denktext (`reasoning_content`, sonst `reasoning`), auch bei `finish_reason: length`; ohne Denktext keine Zeile | `call_id`, `schema_name`, `finish_reason`, `chars`, `tokens` (`reasoning_tokens`), `paragraphs`, `sentences`, `repeated_sentences`, `repeated_share`, `max_sentence_repeats`, `repeated_shingle_share` (wiederholte 8-Wort-Folgen), `quarters` (je Viertel `repeated_share`, `handles`), `schema_keys` (Vorkommen je Schemaschlüssel, nur > 0), `handles` (`e`, `l`, `f`, `total`, `distinct`), `revision_markers` (`total`, `by_word`; feste Wörter wie `wait`, `but`, `warte`, `aber`), `json_drafts` (Entwürfe der Antwort im Denken). Wiederholungen werden nur über Hashes erkannt, die nicht geloggt werden; kein Wort des Denktexts steht in der Zeile |
 | `prompt_origin` | Application, je Modellaufruf (`task`: `generate_story`, `story_initialization`, `initial_world_extraction`, `extract_story_turn_changes`, `summarize_story`) | `package_id`, `package_version`, `prompt_ids` (Aufgabe, bei der Extraktion zusätzlich Option), `directive_ids` (passt eine ID nicht auf `Ident`, steht `h-<hash>`), `with_evidence` (nur Extraktion), `<abschnitt>_chars` (`system`, `configuration`, `world`, `story`, `narration`, `turns`, `input`, je nach Aufruf) |
-| `turn_projection` | Zug-Extraktion | `entity_count`, `link_count`, `fact_count`, `truncated`, `entities` (je Handle: Entitätstyp, Rolle, Akteur-Kennzeichen), `links` (je Handle: Quell-Handle, Art, Ziel-Handle; `null`, wenn ein Ende nicht im Kontext liegt) |
+| `turn_projection` | Zug-Extraktion | `entity_count` (Einträge im Register), `detailed_count` (davon mit Einzelheiten), `link_count`, `fact_count`, `truncated`, `entities` (je Handle: Entitätstyp, Rolle, Akteur-Kennzeichen), `links` (je Handle: Quell-Handle, Art, Ziel-Handle; `null`, wenn ein Ende nicht im Register liegt) |
 | `narration_mentions` | Zug-Extraktion | `narration_chars`, `handles` (Handles, deren Label oder Alias die Erzählung namentlich nennt) |
 | `evidence_check` | Zug-Extraktion, je Item | `area`, `index`, `has_evidence`, `in_narration` (Beleg steht wörtlich in der Erzählung; `null` ohne Beleg) |
 | `proposal_item` | Freigabe, je Item | `area`, `index`, Felder je Bereich (unten) |
@@ -190,7 +190,7 @@ Felder von `proposal_item` je Bereich:
 
 | Bereich | Felder |
 |---|---|
-| `new_entities` | `kind`, `role` (immer `null`: die Extraktion schlägt keine Rolle vor), `actor` (immer `false`), `alias_count`, `local_ref_shape`, `same_name_count`, `same_name_as` (Handle der bestehenden Entität mit gleichem Namen, sonst `null`), `same_name_outside_context` |
+| `new_entities` | `kind`, `role` (immer `null`: die Extraktion schlägt keine Rolle vor), `actor` (immer `false`), `alias_count`, `local_ref_shape`, `same_name_count`, `same_name_as` (Handle der bestehenden Entität mit gleichem Namen, sonst `null`), `same_name_outside_context`, `same_as_state` (Angabe des Modells „gibt es schon“: `none` keine, `valid` Handle eines Eintrags gleicher Art, `unknown` kein Eintrag des Registers, `wrong_kind` andere Art), `same_as` (das Handle, nur bei `valid`, sonst `null`) |
 | `entity_updates` | `changed_fields` (`description`, `conditions`, `aliases`), Referenzfelder mit Präfix `handle` |
 | `added_links` | `kind`, `quantity`, `description_chars`, Referenzfelder mit Präfix `source` und `target` |
 | `removed_links`, `removed_facts`, `deactivated_entities` | `handle_ref_shape`, `handle_resolved` |
@@ -242,8 +242,8 @@ verknüpft über `content_id`.
 | `proposal` | `turn` (Zug) oder `initial_world` (Spielstart) |
 | `index` | Position des Eintrags im Bereich (ab 0) |
 | `code` | Code der verletzten Invariante (`InvariantCode`, Liste unten); bei unbekannter Referenz `entity_unknown`, `link_unknown` oder `fact_unknown`; fehlt bei Folgeverwürfen |
-| `cause` | `invariant` (Regel verletzt), `unknown_reference`, `dependency` (hing an einem verworfenen Eintrag, z. B. an einer verworfenen neuen Entität), `pair` (Hälfte eines Ortswechsels, die andere fiel), `conflict` (widerspricht einem anderen Eintrag desselben Vorschlags, beide fallen) |
-| `dependency_area`, `dependency_index` | der Eintrag, an dem dieser hing bzw. mit dem er sich widersprach |
+| `cause` | `invariant` (Regel verletzt), `unknown_reference`, `dependency` (hing an einem verworfenen Eintrag, z. B. an einer verworfenen neuen Entität), `pair` (Hälfte eines Ortswechsels, die andere fiel), `conflict` (widerspricht einem anderen Eintrag desselben Vorschlags, beide fallen), `duplicate_name` (neue Entität, die es unter diesem Namen schon gibt: nicht angelegt, Verweise zeigen auf die vorhandene; `area` = `new_entities`, ohne `code`, zählt wie ein verworfener Eintrag), `same_as` (der Name passt nicht, aber das Modell nennt selbst das Handle der vorhandenen: sonst wie `duplicate_name`) |
+| `dependency_area`, `dependency_index` | der Eintrag, an dem dieser hing bzw. mit dem er sich widersprach; bei `duplicate_name` die frühere neue Entität desselben Vorschlags, auf die umgeleitet wurde |
 | `ref_shape` | Form einer nicht auflösbaren Referenz (Wert nie) |
 | `entity_kind` | `EntityKind` einer neuen Entität |
 | `link_kind` | Art der Beziehung (`RelationKind`-Wert), nur bei `added_links` |

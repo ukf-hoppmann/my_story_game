@@ -2,15 +2,14 @@
 
 ## State
 
-- Goal/Status: Reihenfolge bestätigt, alle Schritte liegen als Tasks in dieser Story; nichts umgesetzt. (2026-12-25)
-- Next step: Schritt 1 planen: `TASK-099`, `TASK-098` und `TASK-100`; Basis ist `main` mit dem Stand von `TASK-055`. (2026-12-25)
+- Goal/Status: Schritt 1 (`TASK-098`, `TASK-099`, `TASK-100`) ist in `main` (Backend 0.6.4), wartet auf Bestätigung. (2026-12-25)
+- Next step: Schritt 2 planen (`TASK-101`, `TASK-102`, mit Regeltext), danach Testspiel `TASK-104`. (2026-12-25)
 - Open:
-  - Namenssperre: Gelten auch allgemeine Namen („Wache“) als dieselbe Figur? Vorschlag: ja (2026-12-25)
-  - Namenssperre: Zwei gleichnamige neue Entitäten im selben Vorschlag, auch bei Spielbeginn, zu einer machen? Vorschlag: ja, braucht Ergänzung der Regel (2026-12-24)
-  - Namenssperre: Figur und Kreatur beim Vergleich als gleiche Art behandeln? Vorschlag: ja, braucht Ergänzung der Regel (2026-12-25)
-  - Welche Teilaufrufe außer den Namen welche vollen Zeilen bekommen, siehe Eintrag vom 2026-12-25 (2026-12-25)
+  - Verbraucht ein Zug einen Gegenstand und legt einen gleichnamigen neu an, geht der neue verloren; Vorschlag: neu anlegen, braucht einen Halbsatz in `story-turn` Regel 4 (2026-12-25)
   - Soll das Vergleichs-Tool Züge aus einem Export-ZIP lesen? Ohne das ist die Messung nach dem Leeren der Datenbank nicht wiederholbar (2026-12-24)
 - Decided:
+  - Schritt 1 nach `main` (Owner, 2026-12-25)
+  - Plan für Schritt 1 und Regeltext (`story-turn` Regeln 3 und 4) freigegeben; Umsetzung in neuen Sessions mit Sonnet (Owner, 2026-12-25)
   - Reihenfolge: Wiedererkennen, nichts Unnötiges, Testspiel, Steckbrief, Entwicklung; alles in dieser Story (Owner, 2026-12-25)
   - Zählung im Vergleichs-Tool ist zurückgestellt und nicht mehr erforderlich (Owner, 2026-12-25)
   - Stabilität geht vor Steckbrief und Charakterentwicklung (Owner, 2026-12-24)
@@ -20,7 +19,7 @@
   - Der Stand von `TASK-055` kommt nach `main` und ist die Basis (Owner, 2026-12-25)
 - References: Spec STORY-024_spec.md; TASK-083 (Befunde und Vorschläge M1 bis M4), STORY-020, STORY-022, TASK-055, TASK-079
 
-State confirmed after entry 2026-12-25 — `same_as` in Schritt 1, Basis ist `main` (0fcd6ba15939)
+State confirmed after entry 2026-12-25 — Schritt 1 in `main` (27c64d109228)
 
 ## 2026-12-24 — Anlage aus TASK-083
 
@@ -159,6 +158,41 @@ State confirmed after entry 2026-12-25 — `same_as` in Schritt 1, Basis ist `ma
 
 - `same_as` wird mit eingeplant (Owner, 2026-12-25). Open from 2026-12-25 (`same_as` vorziehen) resolved.
 - `claude/busy-archimedes-cizwge` (`TASK-055`) wird nach `main` gemergt (Owner, 2026-12-25). Open from 2026-12-24 (Basis) resolved.
+
+### Open
+
+- Siehe Kopf.
+
+## 2026-12-25 — Plan für Schritt 1 freigegeben
+
+### Discussed
+
+- Fünf Teile: Namenssperre (`TASK-098`), Ausschnitt mit Register samt Anpassung des Vergleichs-Tools (`TASK-099`), Rückfrage (`TASK-100`), Gesamtprüfung mit den geloggten Antworten ohne Modell.
+- `TASK-098` und `TASK-099` berühren verschiedene Dateien und laufen gleichzeitig; `TASK-100` baut auf beiden auf.
+- Hauptwort-Treffer für die Auswahl nachgerechnet: Die Lampe wird damit in allen geloggten Zügen (5 bis 10) in der neuen Erzählung gefunden, mit dem heutigen Abgleich erst ab Zug 9.
+- `same_as` steht direkt nach dem Namen statt davor, damit das Modell etwas Benanntes vergleicht.
+- Geänderte Prompts kommen nur in eine leere Datenbank. Vor dem Testspiel muss sie geleert werden.
+
+### Decided
+
+- Plan und Regeltext (Owner, 2026-12-25). Open from 2026-12-25 (allgemeine Namen, gleicher Vorschlag, Figur und Kreatur, Zeilen je Teilaufruf) resolved: wie vorgeschlagen.
+- Umsetzung in neuen Sessions mit Sonnet (Owner, 2026-12-25).
+
+### Open
+
+- Siehe Kopf.
+
+## 2026-12-25 — Schritt 1 in `main`
+
+### Discussed
+
+- `main` hatte inzwischen `TASK-095` (Lebensdauer von Fakten, Backend 0.6.3). Beide änderten Freigabe, Prompts, Antwortschema und `story-turn` Regel 4 an denselben Stellen; beide Seiten sind vollständig übernommen, die Regeltexte unverändert nebeneinander.
+- Zusammenspiel geprüft und mit einem Test abgesichert: Wird der bisherige Schauplatz noch einmal als neu vorgeschlagen und umgeleitet, zählt das nicht als Szenenwechsel, Szenen-Fakten bleiben.
+- Ergebnis: Backend mit PostgreSQL 16 1840 bestanden, 10 übersprungen (Live-LM-Studio); Tools 186 bestanden. Durchlauf mit den geloggten Antworten unverändert (7 statt 9 neue Einträge).
+
+### Decided
+
+- Merge nach `main` (Owner, 2026-12-25). Version 0.6.4 statt der vorgeschlagenen 0.6.3, weil 0.6.3 schon vergeben war.
 
 ### Open
 

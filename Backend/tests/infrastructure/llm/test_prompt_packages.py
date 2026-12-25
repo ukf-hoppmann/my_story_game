@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import re
+import tomllib
 from collections.abc import Callable
 from pathlib import Path
 
@@ -409,6 +410,63 @@ def test_turn_extraction_prompt_regulates_losing_items(source: Path, tmp_path: P
     assert "located_in-Beziehung auf den Ort" in text
     assert "deactivated_entities" in text
     assert "verbraucht oder zerstört" in text
+
+
+EXTRACTION_TASKS = (
+    "worldstate_extraction",
+    "worldstate_extraction_entities",
+    "worldstate_extraction_relations",
+    "worldstate_extraction_facts",
+)
+
+PROMPT_SOURCES = [
+    PROMPT_ROOT / "story.base" / "1.toml",
+    *sorted((PROMPT_ROOT / "story.base" / "sets").glob("*.toml")),
+]
+
+
+def _task_texts(source: Path) -> dict[str, str]:
+    tasks = tomllib.loads(source.read_text(encoding="utf-8"))["tasks"]
+    return {item["id"]: item["text"] for item in tasks}
+
+
+@pytest.mark.parametrize("task_id", EXTRACTION_TASKS)
+@pytest.mark.parametrize("source", PROMPT_SOURCES, ids=lambda path: path.name)
+def test_turn_extraction_prompts_explain_the_register(source: Path, task_id: str) -> None:
+    text = " ".join(_task_texts(source)[task_id].split())
+
+    assert (
+        "Der Abschnitt [register] nennt alles, was es schon gibt" in text
+    )
+    assert (
+        "Bevor du etwas für neu hältst, sieh dort nach und sprich Vorhandenes "
+        "über sein Handle an, auch wenn die Erzählung es anders nennt." in text
+    )
+    assert "im Ausschnitt fehlt" not in text
+    if "Immer anlegen" in text:
+        assert "sofern noch nicht im [register] vorhanden" in text
+
+
+@pytest.mark.parametrize("source", PROMPT_SOURCES[1:], ids=lambda path: path.name)
+def test_every_prompt_set_shares_the_turn_extraction_texts(source: Path) -> None:
+    base, other = _task_texts(PROMPT_SOURCES[0]), _task_texts(source)
+
+    assert {key: other[key] for key in EXTRACTION_TASKS} == {
+        key: base[key] for key in EXTRACTION_TASKS
+    }
+
+
+ENTITY_TASKS = ("worldstate_extraction", "worldstate_extraction_entities")
+
+
+@pytest.mark.parametrize("task_id", ENTITY_TASKS)
+@pytest.mark.parametrize("source", PROMPT_SOURCES, ids=lambda path: path.name)
+def test_turn_extraction_prompts_explain_same_as(source: Path, task_id: str) -> None:
+    text = " ".join(_task_texts(source)[task_id].split())
+
+    assert "fülle same_as aus" in text
+    assert "auch unter anderem Namen" in text
+    assert "Ist etwas wirklich neu, ist same_as null." in text
 
 
 def _lifetime_values(node: object) -> set[str]:

@@ -62,11 +62,11 @@ def test_events_parse_and_render_without_the_evidence_quote() -> None:
 
 
 def test_lookup_unites_step_one_handles_name_hits_player_and_scene() -> None:
-    state, context, projection = select(wide_world())
+    state, excerpt, projection = select(wide_world(), "Ilse winkt.")
     ilse, forest = full_handle("Ilse"), full_handle("Schwarzwald")
 
     trimmed = trim_excerpt(
-        context, projection, state.world, "Es wird still im Raum.",
+        excerpt, projection, state.world, "Es wird still im Raum.", (s.MAREN,),
         extra_seeds=[projection.entity_handles[ilse]],
     )
 
@@ -80,11 +80,24 @@ def test_lookup_unites_step_one_handles_name_hits_player_and_scene() -> None:
     assert "[other_names]" not in trimmed.text
 
 
-def test_lookup_without_extra_handles_equals_v2() -> None:
-    state, context, projection = select(wide_world())
+def test_lookup_cannot_add_details_the_excerpt_of_the_game_lacks() -> None:
+    state, excerpt, projection = select(wide_world())
+    ilse = full_handle("Ilse")
 
-    plain = trim_excerpt(context, projection, state.world, s.NARRATION)
-    same = trim_excerpt(context, projection, state.world, s.NARRATION, extra_seeds=())
+    trimmed = trim_excerpt(
+        excerpt, projection, state.world, s.NARRATION, (s.MAREN,),
+        extra_seeds=[projection.entity_handles[ilse]],
+    )
+
+    assert ilse in trimmed.names
+    assert "Kräuterhexe" not in trimmed.text
+
+
+def test_lookup_without_extra_handles_equals_v2() -> None:
+    state, excerpt, projection = select(wide_world())
+
+    plain = trim_excerpt(excerpt, projection, state.world, s.NARRATION, (s.MAREN,))
+    same = trim_excerpt(excerpt, projection, state.world, s.NARRATION, (s.MAREN,), extra_seeds=())
 
     assert plain == same
 
@@ -112,7 +125,8 @@ def test_v3_makes_two_calls_and_hands_step_two_the_trimmed_excerpt_and_events(tm
     assert step2.response_format.name == "turn_changes"
     assert prompt_text("v3_schritt2.md") in step2.messages[0].content
     world_state = step2.messages[1].content
-    assert "Kräuterhexe" in world_state  # Ilse wurde in Schritt 1 genannt und nachgeschlagen
+    # Ilse wurde in Schritt 1 genannt, der Ausschnitt des Spiels hat aber keine Einzelheiten zu ihr.
+    assert "Kräuterhexe" not in world_state and f"{ilse} Ilse" in world_state
     assert f"[events]\n1. {OLD_MAN_TITLE} | Handles: {full_handle('Maren')}, {ilse}, e99, l1" in world_state
 
     v3 = rows[1]
@@ -121,7 +135,7 @@ def test_v3_makes_two_calls_and_hands_step_two_the_trimmed_excerpt_and_events(tm
     assert v3["two_step"] == {
         "events": 1, "new_events": 1, "handles": 4, "unknown_handles": 2, "register_entries": 6
     }
-    assert v3["excerpt"]["entities"] == 6 and v3["excerpt"]["name_list"] == 0
+    assert v3["excerpt"]["entities"] == 4 and v3["excerpt"]["name_list"] == 2
     assert v3["result"]["valid"] is True and v3["result"]["approved"] is True
     assert v3["agreement"]["with_v0"]["same"] == 2
     texts = [json.loads(x) for x in content.read_text(encoding="utf-8").splitlines()][1]

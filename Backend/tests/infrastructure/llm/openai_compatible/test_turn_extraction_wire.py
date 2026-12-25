@@ -89,6 +89,40 @@ def test_quantity_is_kept_for_a_contains_link() -> None:
     assert candidate.added_links[0].quantity == 3
 
 
+@pytest.mark.parametrize("with_evidence", [False, True])
+def test_a_new_entity_states_whether_it_exists_right_after_its_name(with_evidence) -> None:
+    schema = build_request(_call(with_evidence=with_evidence)).response_format.schema
+    name = "_WireNewEntityWithEvidence" if with_evidence else "_WireNewEntity"
+    definition = schema["$defs"][name]
+
+    fields = list(definition["properties"])
+    assert fields[fields.index("label") + 1] == "same_as"
+    assert "same_as" in definition["required"]
+    described = definition["properties"]["same_as"]
+    assert {"type": "null"} in described["anyOf"]
+    assert "register" in described["description"]
+
+
+@pytest.mark.parametrize(
+    ("answered", "expected"), [("e3", "e3"), (None, None), ("", None), ("  ", None)]
+)
+def test_same_as_reaches_the_candidate_and_an_empty_one_is_none(answered, expected) -> None:
+    answer = json.loads(_candidate_json(link_kind="knows", quantity=None))
+    answer["added_links"] = []
+    answer["new_entities"] = [
+        {
+            "local_ref": "n1", "kind": "item", "label": "Zinnkrug", "same_as": answered,
+            "description": "", "conditions": [], "aliases": [],
+        }
+    ]
+
+    candidate = parse_response(
+        _call(with_evidence=False), json.dumps(answer), call_id=None, router=LogRouter.silent()
+    )
+
+    assert candidate.new_entities[0].same_as == expected
+
+
 def _facts_json(*facts: dict) -> str:
     answer = json.loads(_candidate_json(link_kind="contains", quantity=None))
     answer["added_links"] = []

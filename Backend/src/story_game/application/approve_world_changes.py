@@ -26,6 +26,11 @@ from story_game.application.diagnostics import (
     ref_shape,
 )
 from story_game.application.llm import CandidateLifetime, TurnChangeCandidate
+from story_game.application.redirect_duplicate_entities import (
+    RedirectDuplicateEntities,
+    RedirectDuplicateEntitiesRequest,
+    RedirectedEntities,
+)
 from story_game.application.scene_fact_expiry import (
     SceneFactExpiryPolicy,
     SceneFactExpiryRequest,
@@ -215,8 +220,10 @@ class _References:
 class ApproveWorldChanges:
     """Resolve and approve a candidate of world changes item by item.
 
-    An item that cannot be resolved or violates a Domain invariant is dropped
-    with everything that depends on it; the rest is approved. There is no
+    A new entity that already exists, recognised by its name or its ``same_as``,
+    is not created; what refers to it points at the existing one
+    (``RedirectDuplicateEntities``). An item that cannot be resolved or violates
+    a Domain invariant is dropped with everything that depends on it; the rest is approved. There is no
     threshold, so even an almost entirely invalid candidate yields a result.
     """
 
@@ -224,10 +231,12 @@ class ApproveWorldChanges:
         self,
         new_id: Callable[[], StableId] = StableId.new,
         diagnostics: DiagnosticsLog = NullDiagnosticsLog(),
+        redirect_duplicates: RedirectDuplicateEntities = RedirectDuplicateEntities(),
         scene_fact_expiry: SceneFactExpiryPolicy = SceneFactExpiryPolicy(),
     ) -> None:
         self._new_id = new_id
         self._diagnostics = diagnostics
+        self._redirect_duplicates = redirect_duplicates
         self._scene_fact_expiry = scene_fact_expiry
 
     def apply(
@@ -236,14 +245,25 @@ class ApproveWorldChanges:
         world = request.world
         candidate = request.candidate
         drops: dict[ItemKey, _Drop] = {}
-        references, entity_ids = self._entity_references(request, drops)
+        references = self._entity_references(request, drops)
+        redirected = self._redirect(request, references, drops)
+        entity_ids = references.entities
         built = _Built(references, drops)
-        self._build(request, references, built)
+        self._build(request, references, built, redirected.aliases)
         units = self._units(built, world)
 
-        folded = self._fold(world, units, built.scene, drops)
+        keep_names = self._alias_updates(world, redirected)
+        for operation in keep_names:
+            world = world.apply_operation(operation)
+
+        merged = frozenset(
+            entity_ids[candidate.new_entities[redirect.index].local_ref]
+            for redirect in redirected.redirects
+        )
+        folded = self._fold(world, units, built.scene, drops, merged)
         scene_ops = self._scene_operation(folded)
-        operations = [
+        operations = [ApprovedOperation(operation, None) for operation in keep_names]
+        operations += [
             ApprovedOperation(item.operation, item.evidence)
             for unit in folded.units
             for item in unit.items
@@ -298,7 +318,7 @@ class ApproveWorldChanges:
 
     def _entity_references(
         self, request: ApproveWorldChangesRequest, drops: dict[ItemKey, _Drop]
-    ) -> tuple[_References, dict[str, StableId]]:
+    ) -> _References:
         """Map every usable entity reference of this turn to a stable ID.
 
         A local reference that shadows a handle or is used twice is unusable:
@@ -327,10 +347,47 @@ class ApproveWorldChanges:
             new_entities[entities[item.local_ref]] = key
         for reference in poisoned:
             entities.pop(reference, None)
-        return _References(entities, poisoned, new_entities), entities
+        return _References(entities, poisoned, new_entities)
+
+    def _redirect(
+        self,
+        request: ApproveWorldChangesRequest,
+        refs: _References,
+        drops: dict[ItemKey, _Drop],
+    ) -> RedirectedEntities:
+        """Point duplicates at their target; each counts as a dropped item."""
+        found = self._redirect_duplicates.apply(
+            RedirectDuplicateEntitiesRequest(
+                request.world, request.candidate, refs.entities, request.entity_handles
+            )
+        ).data
+        refs.entities = dict(found.entity_ids)
+        for redirect in found.redirects:
+            target = redirect.target_index
+            drops["new_entities", redirect.index] = _Drop(
+                redirect.cause,
+                dependency=None if target is None else ("new_entities", target),
+            )
+        return found
+
+    @staticmethod
+    def _alias_updates(
+        world: WorldState, redirected: RedirectedEntities
+    ) -> tuple[StateOperation, ...]:
+        """The aliases a redirect adds, kept even if every other update falls."""
+        return tuple(
+            UpdateEntity(
+                replace(world.entity(entity_id), aliases=redirected.aliases[entity_id])
+            )
+            for entity_id in redirected.gained
+        )
 
     def _build(
-        self, request: ApproveWorldChangesRequest, refs: _References, built
+        self,
+        request: ApproveWorldChangesRequest,
+        refs: _References,
+        built: "_Built",
+        aliases: Mapping[StableId, tuple[str, ...]],
     ) -> None:
         """Turn every item into an operation; unresolvable ones are dropped."""
         candidate = request.candidate
@@ -355,7 +412,7 @@ class ApproveWorldChanges:
                         Condition(condition.name, condition.description)
                         for condition in item.conditions
                     ),
-                    aliases=item.aliases,
+                    aliases=aliases.get(entities[item.local_ref], item.aliases),
                 )
             ), item.evidence, unknown=InvariantCode.ENTITY_UNKNOWN)
 
@@ -374,8 +431,8 @@ class ApproveWorldChanges:
                         Condition(condition.name, condition.description)
                         for condition in item.conditions
                     )
-                if item.aliases is not None:
-                    changes["aliases"] = item.aliases
+                if entity_id in aliases:
+                    changes["aliases"] = aliases[entity_id]
                 return UpdateEntity(replace(current, **changes))
 
             built.item(
@@ -529,16 +586,21 @@ class ApproveWorldChanges:
         units: tuple[_Unit, ...],
         scene: list[tuple[StableId, _Item]],
         build_drops: dict[ItemKey, _Drop],
+        merged: frozenset[StableId],
     ) -> _Folded:
         """Apply the units in order to a working copy, dropping what fails.
 
         A conflict with another item of the same proposal drops both; the fold
         then starts over without them. Every restart drops at least one more
         item, so the loop is bounded by the number of units.
+
+        What a redirect made identical is not a contradiction: of two equal
+        links about a ``merged`` entity the first stays, and a ``merged`` place
+        stands in the scene once.
         """
         hard = dict(build_drops)
         for _ in range(len(units) + 1):
-            folded = self._attempt(world, units, scene, hard)
+            folded = self._attempt(world, units, scene, hard, merged)
             if folded.conflict is None:
                 return folded
             hard.update(folded.conflict)
@@ -550,6 +612,7 @@ class ApproveWorldChanges:
         units: tuple[_Unit, ...],
         scene: list[tuple[StableId, _Item]],
         hard: dict[ItemKey, _Drop],
+        merged: frozenset[StableId],
     ) -> _Folded:
         working = world
         applied: list[_Unit] = []
@@ -582,7 +645,7 @@ class ApproveWorldChanges:
                 working = before
                 failing = item
                 code = getattr(error, "code", InvariantCode.UNCLASSIFIED)
-                partner = self._conflicting(unit, failing, error, applied)
+                partner = self._conflicting(unit, failing, error, applied, merged)
                 if partner is not None:
                     other, other_item = partner
                     conflict: dict[ItemKey, _Drop] = {}
@@ -612,6 +675,8 @@ class ApproveWorldChanges:
             if missing is not None:
                 drops[item.key] = _Drop(DropCause.DEPENDENCY, dependency=missing)
                 continue
+            if location_id in merged and any(location_id == other for other, _ in kept):
+                continue
             kept.append((location_id, item))
         while kept:
             try:
@@ -638,7 +703,11 @@ class ApproveWorldChanges:
 
     @staticmethod
     def _conflicting(
-        unit: _Unit, failing: _Item, error: DomainError, applied: list[_Unit]
+        unit: _Unit,
+        failing: _Item,
+        error: DomainError,
+        applied: list[_Unit],
+        merged: frozenset[StableId],
     ) -> tuple[_Unit, _Item] | None:
         """The applied item of this proposal that a duplicate-place/owner clashes with."""
         code = getattr(error, "code", None)
@@ -652,6 +721,9 @@ class ApproveWorldChanges:
 
         def clashes(other: EntityLink) -> bool:
             if other.kind is not link.kind:
+                return False
+            ends = (link.source_id, link.target_id)
+            if (other.source_id, other.target_id) == ends and not merged.isdisjoint(ends):
                 return False
             if link.kind is RelationKind.LOCATED_IN:
                 return other.source_id == link.source_id

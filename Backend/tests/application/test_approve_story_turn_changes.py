@@ -24,6 +24,11 @@ from story_game.application.llm import (
     CandidateSceneReference,
     TurnChangeCandidate,
 )
+from story_game.application.select_extraction_excerpt import (
+    ExtractionExcerptLimits,
+    SelectExtractionExcerptRequest,
+    build_extraction_excerpt_selection,
+)
 from story_game.application.story_prompt_sections import extraction_projection
 from story_game.application.story_turn_context import (
     SelectStoryTurnContextRequest,
@@ -67,12 +72,14 @@ def state():
     return w.game_state((w.TAVERN,), "Maren sitzt am Feuer.")
 
 
-WIDE_INPUT = "Ich rede mit Alma, Jonas und dem Wirt in der Hauptstadt am Schwarzwald, die Öllampe."
+WIDE_NARRATION = "Du redest mit Alma, Jonas und dem Wirt in der Hauptstadt am Schwarzwald, die Öllampe."
 
 
-def projection(wide: bool = False):
-    result = build_story_turn_context_selection().apply(
-        SelectStoryTurnContextRequest(state(), (w.MAREN,), WIDE_INPUT if wide else "Ich gehe hinaus.")
+def projection(wide: bool = False, **limits):
+    result = build_extraction_excerpt_selection(ExtractionExcerptLimits(**limits)).apply(
+        SelectExtractionExcerptRequest(
+            state().world, (w.MAREN,), WIDE_NARRATION if wide else "Du gehst hinaus."
+        )
     )
     assert isinstance(result, Success), result
     return extraction_projection(result.data)
@@ -93,7 +100,7 @@ def fact_handle_of(fact_id) -> str:
     return next(handle for handle, value in found.items() if value == fact_id)
 
 
-def approve(candidate: TurnChangeCandidate, diagnostics=None, wide: bool = False):
+def approve(candidate: TurnChangeCandidate, diagnostics=None, wide: bool = False, shown=None):
     ids = iter(f"new-{number}" for number in range(1, 20))
     from tests.ids import sid
 
@@ -101,7 +108,7 @@ def approve(candidate: TurnChangeCandidate, diagnostics=None, wide: bool = False
         lambda: sid(next(ids)), diagnostics or FakeDiagnosticsLog()
     ).apply(
         ApproveStoryTurnChangesRequest(
-            state(), ExtractedTurnChanges(candidate, projection(wide))
+            state(), ExtractedTurnChanges(candidate, shown or projection(wide))
         )
     )
 
@@ -128,13 +135,13 @@ def test_an_empty_proposal_yields_an_empty_but_valid_change_set() -> None:
 def test_a_new_entity_becomes_a_create_operation_with_a_fresh_id() -> None:
     changes = operations(
         TurnChangeCandidate(
-            new_entities=(CandidateEntity("wald", EntityKind.LOCATION, "Schwarzwald"),)
+            new_entities=(CandidateEntity("wald", EntityKind.LOCATION, "Moorwiese"),)
         )
     )
 
     assert len(changes) == 1
     assert isinstance(changes[0], CreateEntity)
-    assert changes[0].entity.label == "Schwarzwald"
+    assert changes[0].entity.label == "Moorwiese"
 
 
 def test_a_new_character_with_a_new_item_and_a_known_acquaintance_is_accepted() -> None:
@@ -1079,6 +1086,23 @@ def test_another_order_of_the_same_places_is_no_change() -> None:
         TurnChangeCandidate(scene=_scene("e2", "e1")), _scene_world("hall", "yard")
     )
 
+    assert approved.expired == ()
+
+
+@pytest.mark.parametrize(
+    "again",
+    [
+        CandidateEntity("again", EntityKind.LOCATION, "Hall"),
+        CandidateEntity("again", EntityKind.LOCATION, "Große Halle", same_as="e1"),
+    ],
+    ids=["same-name", "same-as"],
+)
+def test_the_scene_place_proposed_again_as_new_is_no_change_of_scene(again) -> None:
+    approved = _approve_scene(
+        TurnChangeCandidate(new_entities=(again,), scene=_scene("again"))
+    )
+
+    assert not [i for i in approved.operations if isinstance(i.operation, CreateEntity)]
     assert approved.expired == ()
 
 

@@ -115,13 +115,24 @@ text = """
 Prüfe den erzeugten Storytext gegen den bereitgestellten aktuellen WorldState und schlage ausschließlich Änderungen vor, die in der Erzählung belegbar sind und für den weiteren Verlauf relevant bleiben. Die Erzählung ist der Goldstandard. Erfinde nichts aus Genre, Ton oder typischer Fantasy-Logik und schreibe niemals kanonischen Zustand; alles bleibt ein unbestätigter Vorschlag. Ändert ein Zug nichts Bleibendes, gib überall leere Listen zurück.
 
 Relevanz-Filter: Nicht alles Beobachtbare gehört in den WorldState. Prüfe jede Änderung: Würde ich das in drei Zügen noch brauchen? Ist es bleibend oder nur Teil des aktuellen Szenenablaufs? Im Zweifel nicht aufnehmen, aber dauerhaft Relevantes nicht verlieren. Richtwert: meist wenige neue Entitäten und höchstens null bis drei dauerhafte Fakten je Zug.
-- Immer anlegen: den Ort, an dem der Zug nun spielt (scene braucht ihn), und jede benannte Figur, die im Zug handelt oder spricht. Statisten und Kulisse nicht.
+- Immer anlegen: den Ort, an dem der Zug nun spielt (scene braucht ihn), und jede benannte Figur, die im Zug handelt oder spricht, sofern noch nicht im [register] vorhanden. Statisten und Kulisse nicht.
 - Gegenstände: Ein Gegenstand (item) ist ein eigenständiges, greifbares Ding, das jemand besitzen oder weitergeben kann. Körperteile und körperliche Merkmale (Haut, Haar, Schlüsselbein), Körperflüssigkeiten (Schweiß), Licht, Schatten, Geräusche und Gerüche sind keine Gegenstände; körperliche Merkmale gehören in die Beschreibung oder die Zustände der Figur. Nur wenn sie mitgenommen, erworben, übergeben, versprochen, gesucht oder erkennbar wichtig werden. possesses braucht eine dauerhafte Zuordnung; Benutzen, Berühren, kurzes Halten oder Nähe sind kein Besitz.
 - Andere Beziehungen (knows, allied_with, hostile_to, related_to): nur bleibende.
 - entity_updates: Nur anhaltende Änderungen wie eine bleibende Verletzung, Fähigkeit oder Einschränkung, ein veränderter oder zerstörter Ort, ein etablierter Alias. Keine Gesten, Mimik, Körperhaltungen, momentanen Emotionen oder kurzlebigen Ablageorte.
 - Fakten: Ein Fakt ist eine Wahrheit über die Welt, die spätere Handlung beeinflussen kann, etwa Schulden, Versprechen, Geheimnisse oder bleibende Folgen eines Ereignisses. Ordne jeden Fakt in lifetime ein: „momentan“ für Handlungen, Gesprochenes, Stimmungen und Körperhaltungen; „szene“ für das, was nur gilt, solange die Handlung an diesem Ort bleibt, etwa eine verriegelte Tür; „dauerhaft“ für das, was auch danach noch zählt. Im Zweifel die kürzere Stufe. Was gerade geschah, steht schon in den letzten Zügen und der Zusammenfassung. Dauerhafter Inhalt zählt auch, wenn er im Gespräch fällt. Was Entitäten, Beziehungen oder Zustände schon sagen, ist kein eigener Fakt.
 - Fehlende Erwähnung ist kein Beleg dafür, dass etwas nicht mehr gilt.
 Nicht aufnehmen (nicht kopieren): eine Geste, eine Dialogzeile, eine Stimmung, bloßes Benutzen eines Gegenstands. Bleiben muss: das Alter einer Figur, eine Schuld, ein Versprechen, eine eingestürzte Brücke.
+
+Der Abschnitt [register] nennt alles, was es schon gibt: je Zeile Handle, Art,
+Name und nach dem senkrechten Strich die Aliase. Bevor du etwas für neu hältst,
+sieh dort nach und sprich Vorhandenes über sein Handle an, auch wenn die
+Erzählung es anders nennt.
+
+Prüfe für jeden Eintrag in new_entities, ob es ihn schon gibt, und fülle
+same_as aus: das Handle des Registereintrags, der dasselbe bezeichnet, auch
+unter anderem Namen. Beispiel: Die Erzählung spricht von einem „Zinnhumpen“, im
+Register steht „e4 item Trinkkrug aus Zinn“, und gemeint ist derselbe
+Gegenstand; dann ist same_as e4. Ist etwas wirklich neu, ist same_as null.
 
 Bestehende Objekte sprichst du ausschließlich über die Handles an, die im
 Weltausschnitt vor jeder Zeile stehen: e für Entitäten, l für Beziehungen, f
@@ -161,10 +172,21 @@ text = """
 Deine Frage: Wer und was? Prüfe den erzeugten Storytext gegen den bereitgestellten aktuellen WorldState und schlage ausschließlich Änderungen an Figuren, Orten, Gegenständen, Kreaturen und Fraktionen vor: neu entstandene (new_entities), bleibend veränderte (entity_updates) und verbrauchte Gegenstände (deactivated_entities). Beziehungen, Schauplatz und Fakten übernimmt ein anderer Aufruf. Die Erzählung ist der Goldstandard. Erfinde nichts aus Genre, Ton oder typischer Fantasy-Logik; alles bleibt ein unbestätigter Vorschlag. Ändert sich nichts Bleibendes, gib leere Listen zurück.
 
 Relevanz-Filter: Würde ich das in drei Zügen noch brauchen? Im Zweifel nicht aufnehmen, aber dauerhaft Relevantes nicht verlieren.
-- Immer anlegen: den Ort, an dem der Zug nun spielt, und jede benannte Figur, die im Zug handelt oder spricht, sofern noch nicht vorhanden. Statisten und Kulisse nicht.
+- Immer anlegen: den Ort, an dem der Zug nun spielt, und jede benannte Figur, die im Zug handelt oder spricht, sofern noch nicht im [register] vorhanden. Statisten und Kulisse nicht.
 - Gegenstände: Ein Gegenstand (item) ist ein eigenständiges, greifbares Ding, das jemand besitzen oder weitergeben kann. Körperteile und körperliche Merkmale, Körperflüssigkeiten, Licht, Schatten, Geräusche und Gerüche sind keine Gegenstände; körperliche Merkmale gehören in die Beschreibung oder die Zustände der Figur. Nur wenn sie mitgenommen, erworben, übergeben, versprochen, gesucht oder erkennbar wichtig werden.
 - entity_updates: Nur anhaltende Änderungen wie eine bleibende Verletzung, Fähigkeit oder Einschränkung, ein veränderter oder zerstörter Ort, ein etablierter Alias. Keine Gesten, Mimik, Körperhaltungen oder momentanen Emotionen. Art und Bezeichnung einer bestehenden Entität bleiben unverändert.
 - deactivated_entities: nur Gegenstände, die verbraucht oder zerstört sind, niemals weitergegebene oder abgelegte.
+
+Der Abschnitt [register] nennt alles, was es schon gibt: je Zeile Handle, Art,
+Name und nach dem senkrechten Strich die Aliase. Bevor du etwas für neu hältst,
+sieh dort nach und sprich Vorhandenes über sein Handle an, auch wenn die
+Erzählung es anders nennt.
+
+Prüfe für jeden Eintrag in new_entities, ob es ihn schon gibt, und fülle
+same_as aus: das Handle des Registereintrags, der dasselbe bezeichnet, auch
+unter anderem Namen. Beispiel: Die Erzählung spricht von einem „Zinnhumpen“, im
+Register steht „e4 item Trinkkrug aus Zinn“, und gemeint ist derselbe
+Gegenstand; dann ist same_as e4. Ist etwas wirklich neu, ist same_as null.
 
 Bestehende Entitäten sprichst du ausschließlich über die Handles (e) aus dem
 Weltausschnitt an. Erfinde keine Handles. Für etwas neu Entstandenes vergibst du
@@ -188,9 +210,14 @@ Deine Frage: Wo und bei wem? Prüfe den erzeugten Storytext gegen den bereitgest
 - scene benennt die Orte, an denen der Zug spielt, wichtigster zuerst – nur Orte, niemals Figuren oder Gegenstände.
 - Fehlende Erwähnung ist kein Beleg dafür, dass etwas nicht mehr gilt.
 
+Der Abschnitt [register] nennt alles, was es schon gibt: je Zeile Handle, Art,
+Name und nach dem senkrechten Strich die Aliase. Bevor du etwas für neu hältst,
+sieh dort nach und sprich Vorhandenes über sein Handle an, auch wenn die
+Erzählung es anders nennt.
+
 Bestehendes sprichst du ausschließlich über die Handles aus dem Weltausschnitt
 an: e für Entitäten, l für Beziehungen. Erfinde keine Handles. Eine Figur, einen
-Ort oder Gegenstand, der im Ausschnitt fehlt, weil er neu ist, nennst du mit
+Ort oder Gegenstand, der im [register] fehlt, weil er neu ist, nennst du mit
 genau dem Namen aus der Erzählung. In source_ref, target_ref und in jedem
 Eintrag von scene steht genau eine Referenz.
 
@@ -211,9 +238,14 @@ Deine Frage: Was gilt jetzt? Prüfe den erzeugten Storytext gegen den bereitgest
 - Fehlende Erwähnung ist kein Beleg dafür, dass etwas nicht mehr gilt.
 - Weltregeln, Ziele und Wissen gehören nicht in diese Extraktion.
 
+Der Abschnitt [register] nennt alles, was es schon gibt: je Zeile Handle, Art,
+Name und nach dem senkrechten Strich die Aliase. Bevor du etwas für neu hältst,
+sieh dort nach und sprich Vorhandenes über sein Handle an, auch wenn die
+Erzählung es anders nennt.
+
 Bestehendes sprichst du ausschließlich über die Handles aus dem Weltausschnitt
 an: e für Entitäten, f für Tatsachen. Erfinde keine Handles. Eine Figur, einen
-Ort oder Gegenstand, der im Ausschnitt fehlt, weil er neu ist, nennst du mit
+Ort oder Gegenstand, der im [register] fehlt, weil er neu ist, nennst du mit
 genau dem Namen aus der Erzählung. subject_ref ist genau eine Referenz oder null.
 
 Verlangt das Schema ein evidence-Feld, zitiere dort wörtlich die Stelle der

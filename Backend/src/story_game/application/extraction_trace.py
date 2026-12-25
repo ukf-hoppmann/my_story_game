@@ -45,6 +45,7 @@ def trace_projection(diagnostics: DiagnosticsLog, projection: TurnExtractionProj
     diagnostics.trace(
         "turn_projection",
         entity_count=len(projection.entity_handles),
+        detailed_count=len(projection.detailed_handles),
         link_count=len(projection.link_handles),
         fact_count=len(projection.fact_handles),
         truncated=projection.truncated,

@@ -74,7 +74,7 @@ ohne diese Einträge zeigen weiter die bisherigen ID-Bezeichnungen.
 
 - **Verworfen:** Chips für Regel (Code, mit Anzahl), Bereich (Beziehungen, Neue
   Dinge, Fakten, Szene, Entfernte Beziehungen, …) und Ursache (Regelverstoß,
-  Abhängigkeit, Widerspruch, Paar (Ortswechsel, Gegenstand), Unbekannter Verweis); ein Klick
+  Abhängigkeit, Widerspruch, Paar (Ortswechsel, Gegenstand), Unbekannter Verweis, Gleicher Name (umgeleitet)); ein Klick
   filtert, ein zweiter hebt auf. „ohne Regelcode“ sind Folgeverwürfe. Die
   Tabelle zeigt Zug, Bereich und Position, Regelcode, Ursache und den
   Eintragstext; ein Klick öffnet rechts Regelerklärung, Ursache, „hing an“,

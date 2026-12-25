@@ -64,7 +64,7 @@ def validate_seed_only_world(
         return StoryInitializationError(
             StoryInitializationErrorKind.MISSING_PLAYER_CHARACTER,
             stage,
-            "Die Weltverfolgung ist ausgeschaltet. Gib deiner Figur deshalb "
+            "Das Welt-Tracking ist deaktiviert. Gib deiner Figur deshalb "
             "im Schritt „Figur“ einen Namen.",
         )
     return None

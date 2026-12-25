@@ -2,15 +2,15 @@
 
 ## State
 
-- Goal/Status: Spec geschrieben, Plan liegt dem Owner zur Freigabe vor; nichts umgesetzt. (2026-12-25)
-- Next step: Freigabe von Plan und Ergänzung von `story-turn` Regel 4. (2026-12-25)
+- Goal/Status: Plan und Regel freigegeben, Umsetzung läuft. (2026-12-25)
+- Next step: Umsetzung in eigener Session, danach Prüfung. (2026-12-25)
 - Open:
   - Dauer und Antwortlänge nachher sind erst im Testspiel messbar (2026-12-25)
 - Decided:
   - Zustände einordnen; Anhaltendes bleibt, bis das Modell das Ende meldet (Owner, 2026-12-25)
 - References: Spec TASK-101_spec.md; STORY-024, TASK-083, TASK-095, TASK-104
 
-State confirmed after entry 2026-12-25 — Was mit Zuständen passiert (a73b974be42e)
+State confirmed after entry 2026-12-25 — Plan freigegeben (f0f23f6bb3f7)
 
 ## 2026-12-25 — Was mit Zuständen passiert
 
@@ -25,3 +25,17 @@ State confirmed after entry 2026-12-25 — Was mit Zuständen passiert (a73b974b
 ### Open
 
 - Freigabe des Plans.
+
+## 2026-12-25 — Plan freigegeben
+
+### Discussed
+
+- Plan für Schritt 2 mit Ergänzung von `story-turn` Regel 4 vorgelegt.
+
+### Decided
+
+- Plan und Regeltext freigegeben; Umsetzung in zwei Sessions nacheinander mit Sonnet, erst `TASK-101`, dann `TASK-102` (Owner, 2026-12-25).
+
+### Open
+
+- Siehe Kopf.

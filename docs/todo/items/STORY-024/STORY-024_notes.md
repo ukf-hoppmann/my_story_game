@@ -3,7 +3,7 @@
 ## State
 
 - Goal/Status: Schritt 1 (`TASK-098`, `TASK-099`, `TASK-100`) ist in `main` (Backend 0.6.4), wartet auf Bestätigung. (2026-12-25)
-- Next step: Plan für Schritt 2 (`TASK-101`, `TASK-102`) mit Regeltext freigeben, danach Testspiel `TASK-104`. (2026-12-25)
+- Next step: `TASK-101`, dann `TASK-102` umsetzen und prüfen, danach Testspiel `TASK-104`. (2026-12-25)
 - Open:
   - Soll das Vergleichs-Tool Züge aus einem Export-ZIP lesen? Ohne das ist die Messung nach dem Leeren der Datenbank nicht wiederholbar (2026-12-24)
 - Decided:
@@ -19,7 +19,7 @@
   - Der Stand von `TASK-055` kommt nach `main` und ist die Basis (Owner, 2026-12-25)
 - References: Spec STORY-024_spec.md; TASK-083 (Befunde und Vorschläge M1 bis M4), STORY-020, STORY-022, TASK-055, TASK-079
 
-State confirmed after entry 2026-12-25 — Schritt 2 besprochen (f7889749c239)
+State confirmed after entry 2026-12-25 — Plan freigegeben (d6d71cdaedd7)
 
 ## 2026-12-24 — Anlage aus TASK-083
 
@@ -211,3 +211,17 @@ State confirmed after entry 2026-12-25 — Schritt 2 besprochen (f7889749c239)
 ### Open
 
 - Freigabe des Plans für Schritt 2.
+
+## 2026-12-25 — Plan freigegeben
+
+### Discussed
+
+- Plan für Schritt 2 mit Ergänzung von `story-turn` Regel 4 vorgelegt.
+
+### Decided
+
+- Plan und Regeltext freigegeben; Umsetzung in zwei Sessions nacheinander mit Sonnet, erst `TASK-101`, dann `TASK-102` (Owner, 2026-12-25).
+
+### Open
+
+- Siehe Kopf.

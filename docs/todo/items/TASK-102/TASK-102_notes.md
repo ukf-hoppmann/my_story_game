@@ -2,8 +2,8 @@
 
 ## State
 
-- Goal/Status: Spec geschrieben, Plan liegt dem Owner zur Freigabe vor; nichts umgesetzt. (2026-12-25)
-- Next step: Freigabe von Plan und Ergänzung von `story-turn` Regel 4. (2026-12-25)
+- Goal/Status: Plan und Regel freigegeben; beginnt nach `TASK-101`. (2026-12-25)
+- Next step: Umsetzung in eigener Session, sobald `TASK-101` geprüft ist. (2026-12-25)
 - Open:
   - Wortliste der Körperteile wirkt nur bei deutschen Namen (2026-12-25)
 - Decided:
@@ -11,7 +11,7 @@
   - Gleichnamiger neuer Gegenstand neben einem verbrauchten: Umleitung bleibt (Owner, 2026-12-25)
 - References: Spec TASK-102_spec.md; STORY-024, TASK-083, TASK-095, TASK-104
 
-State confirmed after entry 2026-12-25 — Ort ohne Ziel, gleichnamiger Gegenstand (725df278ebd0)
+State confirmed after entry 2026-12-25 — Plan freigegeben (e8860c3a8d35)
 
 ## 2026-12-25 — Ort ohne Ziel, gleichnamiger Gegenstand
 
@@ -28,3 +28,17 @@ State confirmed after entry 2026-12-25 — Ort ohne Ziel, gleichnamiger Gegensta
 ### Open
 
 - Freigabe des Plans.
+
+## 2026-12-25 — Plan freigegeben
+
+### Discussed
+
+- Plan für Schritt 2 mit Ergänzung von `story-turn` Regel 4 vorgelegt.
+
+### Decided
+
+- Plan und Regeltext freigegeben; Umsetzung in zwei Sessions nacheinander mit Sonnet, erst `TASK-101`, dann `TASK-102` (Owner, 2026-12-25).
+
+### Open
+
+- Siehe Kopf.

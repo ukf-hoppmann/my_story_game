@@ -1008,7 +1008,7 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
   - Type: Task.
   - Parent: `STORY-024`.
   - Required for parent: Yes.
-  - Status: Open.
+  - Status: In progress.
   - Created: 2026-12-24.
   - Priority: Important.
   - Dependencies: None.
@@ -1048,8 +1048,7 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
     Eigentum wie ein Buch schon.
     4. Ein Gegenstand wird nicht stillgelegt, wenn derselbe Vorschlag ihn
     aktualisiert oder verknüpft.
-    5. Der Aufenthaltsort einer Figur wird nicht ersatzlos entfernt, solange
-    sie im Zug vorkommt.
+    5. Der Aufenthaltsort einer Figur wird nicht ersatzlos entfernt.
     6. Jede verworfene oder bereinigte Stelle steht mit eigenem Code und ohne
     Modelltext im Log.
     7. Die nötige Ergänzung von `story-turn` Regel 4 ist vor der Umsetzung vom

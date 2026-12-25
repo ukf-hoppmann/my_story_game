@@ -617,7 +617,7 @@ class HumanStoryTurnSupport:
             )
             extracted = extract.apply(
                 ExtractStoryTurnChangesRequest(
-                    self.context, self.configuration, generated.data.text
+                    self.state.world, (w.MAREN,), self.configuration, generated.data.text
                 )
             )
             assert isinstance(extracted, Success), extracted

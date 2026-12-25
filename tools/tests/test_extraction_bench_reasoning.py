@@ -72,7 +72,7 @@ def run_with(tmp_path: Path, variants: str, choice: ReasoningChoice | None, repl
         written = run_bench(
             [s.stored_turn()], variants_from(variants), repeat=1, limit=None, reasoning=choice,
             world=s.FakeWorld(), services_for=lambda: services, generation_of=lambda: {},
-            bench_path=bench, content_path=content_path_for(bench), summary_segments=2, out=out,
+            bench_path=bench, content_path=content_path_for(bench), out=out,
         )
     return bench, written, spy, http
 
@@ -128,7 +128,7 @@ def matrix_run(tmp_path: Path, variants: str, replies: list[object]) -> tuple[Pa
         written = run_bench(
             [s.stored_turn()], variants_from(variants), repeat=1, limit=None, matrix=True,
             world=s.FakeWorld(), services_for=lambda: services, generation_of=lambda: {},
-            bench_path=bench, content_path=content_path_for(bench), summary_segments=2, out=out,
+            bench_path=bench, content_path=content_path_for(bench), out=out,
         )
     return bench, written, spy
 
@@ -174,7 +174,6 @@ def test_matrix_and_reasoning_options_do_not_mix(capsys) -> None:  # type: ignor
         world=lambda args: (_ for _ in ()).throw(AssertionError("keine DB")),
         services=lambda args, world: (_ for _ in ()).throw(AssertionError("kein Modell")),
         generation=lambda services: {},
-        summary_segments=lambda args: 2,
     )
     assert main(["run", "--matrix", "--reasoning", "none"], dependencies=never) == 2
     assert "--matrix" in capsys.readouterr().err

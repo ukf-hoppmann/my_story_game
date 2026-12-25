@@ -14,11 +14,11 @@ import httpx
 from story_game.api.background_turns import BackgroundTurnRunner
 from story_game.application import ApproveStoryTurnChanges, Success
 from story_game.application.execute_story_turn import ExecuteStoryTurn
-from story_game.application.story_prompt_sections import extraction_projection
-from story_game.application.story_turn_context import (
-    SelectStoryTurnContextRequest,
-    build_story_turn_context_selection,
+from story_game.application.select_extraction_excerpt import (
+    SelectExtractionExcerptRequest,
+    build_extraction_excerpt_selection,
 )
+from story_game.application.story_prompt_sections import extraction_projection
 from story_game.infrastructure.diagnostics import RouterDiagnosticsLog
 from story_game.infrastructure.llm.lmstudio import (
     LmStudioStoryGenerationAdapter,
@@ -45,8 +45,8 @@ NAME_MARKER = "ZEBRAGEGENSTAND"
 
 def _handle(entity_id) -> str:
     state = w.game_state((w.TAVERN,), "Maren sitzt am Feuer.")
-    selected = build_story_turn_context_selection().apply(
-        SelectStoryTurnContextRequest(state, (w.MAREN,), "Ich gehe hinaus.")
+    selected = build_extraction_excerpt_selection().apply(
+        SelectExtractionExcerptRequest(state.world, (w.MAREN,), "Maren geht.")
     )
     assert isinstance(selected, Success)
     handles = extraction_projection(selected.data).entity_handles

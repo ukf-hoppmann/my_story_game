@@ -14,6 +14,7 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 
 from story_game.application.llm import StoryPromptSelection
+from story_game.application.select_extraction_excerpt import ExtractionExcerpt
 from story_game.application.story_turn_context_models import SelectedStoryTurnContext
 from story_game.domain import (
     ActorRole,
@@ -37,6 +38,9 @@ model request rejects empty text. Saying so plainly beats failing the turn.
 """
 
 _NO_STORY_YET = "Es gibt noch keine erzählte Vorgeschichte."
+
+_REGISTER_CUT = "(weitere Einträge fehlen)"
+_ALIAS_SEPARATOR = " | "
 
 
 def configuration_text(selection: StoryPromptSelection) -> str:
@@ -130,11 +134,14 @@ class TurnExtractionProjection:
 
     text: str
     entity_handles: dict[str, StableId]
+    """Every entry of the register."""
     link_handles: dict[str, StableId]
     fact_handles: dict[str, StableId]
     entity_shapes: dict[str, EntityShape] = field(default_factory=dict)
     link_shapes: dict[str, LinkShape] = field(default_factory=dict)
     truncated: bool = False
+    detailed_handles: frozenset[str] = frozenset()
+    """The entries of the register that are also shown in full."""
     sections: dict[str, str] = field(default_factory=dict)
     """``text`` by section, for a call that only needs a part of the world."""
 
@@ -144,37 +151,39 @@ class TurnExtractionProjection:
         return "\n\n".join(chosen) if chosen else _NO_WORLD_DATA
 
 
-def extraction_projection(
-    context: SelectedStoryTurnContext,
-) -> TurnExtractionProjection:
-    """Render the current world slice with a handle on every addressable object."""
-    entity_handles = {f"e{index}": item.id for index, item in enumerate(context.entities, 1)}
-    link_handles = {f"l{index}": item.id for index, item in enumerate(context.links, 1)}
-    fact_handles = {f"f{index}": item.id for index, item in enumerate(context.facts, 1)}
-    labels = {item.id: item.label for item in context.entities}
+def extraction_projection(excerpt: ExtractionExcerpt) -> TurnExtractionProjection:
+    """Render the extraction excerpt with a handle on every addressable object.
+
+    ``[register]`` names everything that exists, ``[entities]`` describes the
+    detailed part of it under the same handles.
+    """
+    entity_handles = {f"e{index}": item.id for index, item in enumerate(excerpt.register, 1)}
+    link_handles = {f"l{index}": item.id for index, item in enumerate(excerpt.links, 1)}
+    fact_handles = {f"f{index}": item.id for index, item in enumerate(excerpt.facts, 1)}
+    labels = {item.id: item.label for item in excerpt.register}
     by_id = {value: key for key, value in entity_handles.items()}
 
-    scene = tuple(
-        f"{by_id[item.id]} {item.label}"
-        for item in context.scene_locations
-        if item.id in by_id
+    scene = tuple(f"{by_id[item.id]} {item.label}" for item in excerpt.scene_locations)
+    register = tuple(
+        register_line(by_id[item.id], item.kind, (item.label, *item.aliases))
+        for item in excerpt.register
     )
-    entities = tuple(
-        f"{handle} {_entity_line(_entity(context, entity_id))}"
-        for handle, entity_id in entity_handles.items()
-    )
+    if excerpt.register_truncated:
+        register += (_REGISTER_CUT,)
+    entities = tuple(f"{by_id[item.id]} {_entity_line(item)}" for item in excerpt.detailed)
     links = tuple(
-        f"{handle} {_link_line(_link(context, link_id), labels)}"
-        for handle, link_id in link_handles.items()
+        f"{handle} {_link_line(link, labels)}"
+        for handle, link in zip(link_handles, excerpt.links)
     )
     facts = tuple(
-        f"{handle} {_fact_line(_fact(context, fact_id), labels)}"
-        for handle, fact_id in fact_handles.items()
+        f"{handle} {_fact_line(fact, labels)}"
+        for handle, fact in zip(fact_handles, excerpt.facts)
     )
     sections = {
         name: _section(name, lines)
         for name, lines in (
             ("scene", scene),
+            ("register", register),
             ("entities", entities),
             ("relations", links),
             ("facts", facts),
@@ -188,15 +197,24 @@ def extraction_projection(
         link_handles=link_handles,
         fact_handles=fact_handles,
         entity_shapes={
-            handle: _entity_shape(_entity(context, entity_id))
-            for handle, entity_id in entity_handles.items()
+            by_id[item.id]: _entity_shape(item) for item in excerpt.register
         },
         link_shapes={
-            handle: _link_shape(_link(context, link_id), by_id)
-            for handle, link_id in link_handles.items()
+            handle: _link_shape(link, by_id)
+            for handle, link in zip(link_handles, excerpt.links)
         },
-        truncated=context.truncated,
+        truncated=excerpt.truncated,
+        detailed_handles=frozenset(by_id[item.id] for item in excerpt.detailed),
     )
+
+
+def register_line(handle: str, kind: EntityKind, names: tuple[str, ...]) -> str:
+    """``e3 character Bertram | der Wirt; Wirt``: label first, then the aliases."""
+    label, *aliases = names
+    line = f"{handle} {kind.value} {label}"
+    if aliases:
+        line += _ALIAS_SEPARATOR + "; ".join(aliases)
+    return line
 
 
 def _entity_shape(entity: WorldEntity) -> EntityShape:
@@ -213,18 +231,6 @@ def _link_shape(link: EntityLink, handles: dict[StableId, str]) -> LinkShape:
         kind=link.kind,
         target=handles.get(link.target_id),
     )
-
-
-def _entity(context: SelectedStoryTurnContext, entity_id: StableId) -> WorldEntity:
-    return next(item for item in context.entities if item.id == entity_id)
-
-
-def _link(context: SelectedStoryTurnContext, link_id: StableId) -> EntityLink:
-    return next(item for item in context.links if item.id == link_id)
-
-
-def _fact(context: SelectedStoryTurnContext, fact_id: StableId) -> Fact:
-    return next(item for item in context.facts if item.id == fact_id)
 
 
 def _section(name: str, lines: tuple[str, ...]) -> str:
@@ -289,6 +295,7 @@ __all__ = [
     "TurnExtractionProjection",
     "configuration_text",
     "extraction_projection",
+    "register_line",
     "story_state_text",
     "world_state_text",
 ]

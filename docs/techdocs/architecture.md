@@ -17,6 +17,11 @@ Die Zug-Extraktion läuft standardmäßig in drei gleichzeitigen Modellaufrufen
 (Entitäten, Beziehungen und Schauplatz, Fakten), deren Ergebnisse vor der
 Freigabe zusammengeführt werden (`[extraction] parts`, siehe
 [Konfiguration](configuration.md)).
+Die Extraktion bekommt nach der Erzählung einen eigenen Weltausschnitt: ein
+Register mit allen aktiven Einträgen (höchstens 100) und Einzelheiten nur zu
+dem, was die neue Erzählung nennt, zur Spielerfigur, zum Schauplatz und zu deren
+direkten Nachbarn (siehe
+[Story-Turn-Ablauf](../development/interfaces/llm-integration.md#story-turn-pipeline)).
 
 ## Leitgedanken
 

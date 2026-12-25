@@ -33,6 +33,9 @@ from story_game.application.approve_initial_world import ApproveInitialWorld
 from story_game.application.approve_story_turn_changes import ApproveStoryTurnChanges
 from story_game.application.approve_world_changes import ApproveWorldChanges
 from story_game.application.execute_story_turn import ExecuteStoryTurn
+from story_game.application.select_extraction_excerpt import (
+    build_extraction_excerpt_selection,
+)
 from story_game.application.interrupt_pending_turns import (
     InterruptPendingTurns,
     InterruptPendingTurnsRequest,
@@ -684,6 +687,7 @@ def _compose_turn_operations(
             parts=TomlAppConfigurationLoader().load_extraction_parts(
                 settings.config_path
             ),
+            select_excerpt=build_extraction_excerpt_selection(),
         ),
         ApproveStoryTurnChanges(
             diagnostics=diagnostics,

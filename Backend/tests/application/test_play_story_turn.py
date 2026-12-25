@@ -296,6 +296,17 @@ def test_the_extraction_sees_the_freshly_generated_prose() -> None:
     assert extraction_port.call.request.narration == NARRATION
 
 
+def test_the_extraction_lists_every_entry_but_never_the_player_input() -> None:
+    """Jonas is neither in the input, the old prose nor the new narration."""
+    port = FakeExtractionPort()
+    operation, _ = workflow(extraction_port=port, player_input="Ich nehme die ZEBRAKARTE.")
+
+    operation.apply(PlayStoryTurnRequest(RUN_ID, INITIATOR, INPUT_ID))
+
+    assert " character Jonas" in port.call.request.world_state
+    assert "ZEBRAKARTE" not in repr(port.call.request)
+
+
 def test_an_approved_delta_reaches_the_next_revision() -> None:
     extraction_port = FakeExtractionPort(
         Success(

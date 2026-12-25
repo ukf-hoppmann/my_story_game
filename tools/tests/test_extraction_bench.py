@@ -108,7 +108,7 @@ def committed_world() -> s.FakeWorld:
 
 
 def test_prepare_turn_rebuilds_the_projection_of_the_game_and_the_reference() -> None:
-    prepared = prepare_turn(s.stored_turn(), committed_world(), summary_segments=2)
+    prepared = prepare_turn(s.stored_turn(), committed_world())
 
     assert prepared.base_revision == 1 and not prepared.estimated
     assert prepared.world_matches_log  # nachgebauter Ausschnitt == Text im Log
@@ -122,7 +122,7 @@ def test_prepare_turn_rebuilds_the_projection_of_the_game_and_the_reference() ->
 def test_prepare_turn_flags_a_world_that_differs_from_the_log() -> None:
     turn = replace(s.stored_turn(), logged_world="anderer Weltausschnitt")
 
-    prepared = prepare_turn(turn, s.FakeWorld(), summary_segments=2)
+    prepared = prepare_turn(turn, s.FakeWorld())
 
     assert not prepared.world_matches_log
     assert prepared.reference is None  # Zug nicht festgeschrieben
@@ -132,14 +132,14 @@ def test_prepare_turn_flags_a_world_that_differs_from_the_log() -> None:
 def test_prepare_turn_names_a_different_base_as_reason_for_no_reference() -> None:
     world = s.FakeWorld({1: s.state(1), 2: s.state(2, after_world())}, committed=CommittedTurn(2, 3))
 
-    prepared = prepare_turn(s.stored_turn(), world, summary_segments=2)
+    prepared = prepare_turn(s.stored_turn(), world)
 
     assert prepared.reference is None
     assert prepared.reference_note == "keine Spiel-Referenz: Spiel schrieb auf Revision 2 fest"
 
 
 def test_prepare_turn_with_reference_has_no_note() -> None:
-    assert prepare_turn(s.stored_turn(), committed_world(), summary_segments=2).reference_note == ""
+    assert prepare_turn(s.stored_turn(), committed_world()).reference_note == ""
 
 
 # --- Tupel und Vergleich ------------------------------------------------------
@@ -273,7 +273,6 @@ def run_once(
             },
             bench_path=bench,
             content_path=content_path_for(bench),
-            summary_segments=2,
             out=out,
         )
     return bench, content_path_for(bench), written, client
@@ -298,8 +297,8 @@ def test_v0_is_built_like_the_game_and_measured(tmp_path: Path) -> None:
         "world_matches_log": True, "game_reference": True,
     }
     assert line["excerpt"] == {
-        "entities": 5, "links": 3, "facts": 1, "truncated": False, "name_hits": 2, "name_list": 0
-    }  # Maren und „der Wirt“ stehen in der Erzählung
+        "entities": 4, "links": 3, "facts": 1, "truncated": False, "name_hits": 2, "name_list": 1
+    }  # Maren und „der Wirt“ stehen in der Erzählung; der Wald steht nur im Register
     (call,) = line["calls"]
     assert call["prompt_tokens"] == 1800 and call["completion_tokens"] == 900
     assert call["reasoning_tokens"] == 700 and call["finish_reason"] == "stop"
@@ -359,7 +358,7 @@ def test_repeat_and_skipping_finished_runs(tmp_path: Path) -> None:
         again = run_bench(
             [s.stored_turn()], variants_from("V0"), repeat=3, limit=None, world=s.FakeWorld(),
             services_for=lambda: services, generation_of=lambda: {},
-            bench_path=bench, content_path=content_path_for(bench), summary_segments=2, out=out,
+            bench_path=bench, content_path=content_path_for(bench), out=out,
         )
 
     assert again == 1 and len(client.requests) == 1  # nur Wiederholung 3 fehlte
@@ -540,7 +539,6 @@ def test_cli_list_run_and_report_work_together(tmp_path: Path, capsys: pytest.Ca
         world=lambda args: s.FakeWorld(),
         services=lambda args, world: services,
         generation=lambda services: {"provider": "lmstudio", "model": "fake-model"},
-        summary_segments=lambda args: 2,
     )
     code = main(
         ["run", "--content", str(content), "--analysis", str(analysis), "--bench", str(bench),
@@ -560,7 +558,6 @@ def test_cli_rejects_bad_options_before_touching_anything(tmp_path: Path, capsys
         world=lambda args: pytest.fail("keine DB bei falschen Optionen"),
         services=lambda args, world: pytest.fail("kein Modell"),
         generation=lambda services: {},
-        summary_segments=lambda args: 2,
     )
 
     assert main(["run", "--content", str(content), "--variants", "V7"], dependencies=never) == 2

@@ -17,6 +17,11 @@ from story_game.application.llm import (
     CandidateSceneReference,
     TurnChangeCandidate,
 )
+from story_game.application.select_extraction_excerpt import (
+    ExtractionExcerptLimits,
+    SelectExtractionExcerptRequest,
+    build_extraction_excerpt_selection,
+)
 from story_game.application.story_prompt_sections import extraction_projection
 from story_game.application.story_turn_context import (
     SelectStoryTurnContextRequest,
@@ -53,12 +58,14 @@ def state():
     return w.game_state((w.TAVERN,), "Maren sitzt am Feuer.")
 
 
-WIDE_INPUT = "Ich rede mit Alma, Jonas und dem Wirt in der Hauptstadt am Schwarzwald, die Öllampe."
+WIDE_NARRATION = "Du redest mit Alma, Jonas und dem Wirt in der Hauptstadt am Schwarzwald, die Öllampe."
 
 
-def projection(wide: bool = False):
-    result = build_story_turn_context_selection().apply(
-        SelectStoryTurnContextRequest(state(), (w.MAREN,), WIDE_INPUT if wide else "Ich gehe hinaus.")
+def projection(wide: bool = False, **limits):
+    result = build_extraction_excerpt_selection(ExtractionExcerptLimits(**limits)).apply(
+        SelectExtractionExcerptRequest(
+            state().world, (w.MAREN,), WIDE_NARRATION if wide else "Du gehst hinaus."
+        )
     )
     assert isinstance(result, Success), result
     return extraction_projection(result.data)
@@ -79,7 +86,7 @@ def fact_handle_of(fact_id) -> str:
     return next(handle for handle, value in found.items() if value == fact_id)
 
 
-def approve(candidate: TurnChangeCandidate, diagnostics=None, wide: bool = False):
+def approve(candidate: TurnChangeCandidate, diagnostics=None, wide: bool = False, shown=None):
     ids = iter(f"new-{number}" for number in range(1, 20))
     from tests.ids import sid
 
@@ -87,7 +94,7 @@ def approve(candidate: TurnChangeCandidate, diagnostics=None, wide: bool = False
         lambda: sid(next(ids)), diagnostics or FakeDiagnosticsLog()
     ).apply(
         ApproveStoryTurnChangesRequest(
-            state(), ExtractedTurnChanges(candidate, projection(wide))
+            state(), ExtractedTurnChanges(candidate, shown or projection(wide))
         )
     )
 

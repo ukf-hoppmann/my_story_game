@@ -2,16 +2,16 @@
 
 ## State
 
-- Goal/Status: In Umsetzung zusammen mit `TASK-105`. (2026-12-25)
-- Next step: Umsetzen, prüfen, nach dem zweiten Testspiel nach `main`. (2026-12-25)
+- Goal/Status: Umgesetzt auf dem Arbeitsbranch, wartet auf Bestätigung. (2026-12-25)
+- Next step: Nach dem zweiten Testspiel nach `main`, mit neuer Freigabe; danach in einem Spiel prüfen, wie gut das Modell den Steckbrief füllt. (2026-12-25)
 - Open:
-  - Nichts.
+  - Wie zuverlässig das Modell den Steckbrief füllt, ist mit echtem Modell nicht gemessen (2026-12-25)
 - Decided:
   - Plan, Regeltexte und angepasste Kriterien freigegeben; ohne Altersvorgabe (Owner, 2026-12-25)
   - Alles freiwillig; leere Felder können im Lauf des Spiels gesetzt werden (Owner, 2026-12-25)
 - References: Spec TASK-106_spec.md; TASK-105, STORY-024, TASK-079, TASK-080, TASK-107
 
-State confirmed after entry 2026-12-25 — Freigabe (7d82bc1f49fd)
+State confirmed after entry 2026-12-25 — Umsetzung (dd5b4def1d59)
 
 ## 2026-12-25 — Wer füllt den Steckbrief?
 
@@ -46,6 +46,25 @@ State confirmed after entry 2026-12-25 — Freigabe (7d82bc1f49fd)
 ### Decided
 
 - Umsetzung auf dem Arbeitsbranch, mit Regeltexten und angepassten Kriterien (Owner, 2026-12-25).
+
+### Open
+
+- Siehe Kopf.
+
+## 2026-12-25 — Umsetzung
+
+### Discussed
+
+- Umgesetzt wie in der Spec, auf dem Arbeitsbranch (c79c8c5, 42fcfdb). Alle Kriterien sind erfüllt und getestet, auch der Ablauf Spielstart, Zug, Ändern, Neu-Erzählen in einem Test. Geprüft ohne echtes Modell.
+- Festlegungen dabei:
+  - Änderungen im Vorschlag zählen nicht als Bearbeitung im laufenden Spiel. Der Spielstart bleibt beim Zurückspulen ohnehin erhalten, und was ein Zug später füllt, soll mit ihm zurückgenommen werden.
+  - Als leer gelten auch Wendungen wie „Alter nicht genannt“ oder „n/a“, nicht aber Angaben mit Inhalt wie „Vater unbekannt“.
+  - Neue Log-Gründe: `character_description`, `unusable_profile_text`, `profile_already_filled`.
+- Geänderte Prompts wirken nur mit leerer Datenbank oder nach dem Zurücksetzen der Prompts.
+
+### Decided
+
+- Nichts Neues.
 
 ### Open
 

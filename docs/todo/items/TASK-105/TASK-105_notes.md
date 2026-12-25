@@ -2,8 +2,8 @@
 
 ## State
 
-- Goal/Status: In Umsetzung zusammen mit `TASK-106`. (2026-12-25)
-- Next step: Umsetzen, prüfen, nach dem zweiten Testspiel nach `main`. (2026-12-25)
+- Goal/Status: Umgesetzt auf dem Arbeitsbranch, wartet auf Bestätigung. (2026-12-25)
+- Next step: Nach dem zweiten Testspiel nach `main`, mit neuer Freigabe. (2026-12-25)
 - Open:
   - Altersvorgabe für alle Genres: nicht Teil der Freigabe, bleibt in `TASK-080` offen (2026-12-25)
 - Decided:
@@ -12,7 +12,7 @@
   - `TASK-105` und `TASK-106` jetzt planen (Owner, 2026-12-25)
 - References: Spec TASK-105_spec.md; STORY-024, TASK-079 (Vorarbeit), TASK-080, TASK-101, TASK-104, TASK-106, TASK-107
 
-State confirmed after entry 2026-12-25 — Freigabe (ffce1af57d29)
+State confirmed after entry 2026-12-25 — Umsetzung (8bdead57d9a8)
 
 ## 2026-12-25 — Ist der Steckbrief schon jetzt sinnvoll?
 
@@ -64,6 +64,23 @@ State confirmed after entry 2026-12-25 — Freigabe (ffce1af57d29)
 ### Decided
 
 - Umsetzung auf dem Arbeitsbranch, mit Regeltexten und angepassten Kriterien (Owner, 2026-12-25).
+
+### Open
+
+- Siehe Kopf.
+
+## 2026-12-25 — Umsetzung
+
+### Discussed
+
+- Umgesetzt wie in der Spec, auf dem Arbeitsbranch (3a648a9, f05e5b9, cd44954). Alle Kriterien sind erfüllt und getestet.
+- Festlegungen dabei:
+  - Das Formular in der Welt-Ansicht merkt sich nur angefasste Felder. Sonst würde Speichern ein Feld leeren, das ein Zug inzwischen gefüllt hat.
+  - Füllt ein Zug nach einer Bearbeitung durch den Nutzer ein weiteres Feld dieser Figur, bleibt auch das beim Zurückspulen stehen: Die Regel gilt für die ganze Figur, nicht je Feld.
+
+### Decided
+
+- Nichts Neues.
 
 ### Open
 

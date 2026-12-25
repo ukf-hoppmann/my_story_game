@@ -2,8 +2,8 @@
 
 ## State
 
-- Goal/Status: Plan und Regeltext freigegeben, nichts umgesetzt. (2026-12-25)
-- Next step: Umsetzung in eigener Session, sobald `TASK-101` zusammengeführt ist. (2026-12-25)
+- Goal/Status: Plan und Regeltext freigegeben, Umsetzung in eigener Session gestartet. (2026-12-25)
+- Next step: Ergebnis prüfen und zusammenführen. (2026-12-25)
 - Open: —
 - Decided:
   - Regeltext für `story-turn` Regel 4 und `llm-integration` §6a (Owner, 2026-12-25)

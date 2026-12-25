@@ -2,8 +2,8 @@
 
 ## State
 
-- Goal/Status: Umgesetzt auf `claude/task-101-beschreibung-zustaende`, noch nicht in `main`; Kriterium 4 offen. (2026-12-25)
-- Next step: Ergebnis prüfen und zusammenführen, danach `TASK-102` starten. (2026-12-25)
+- Goal/Status: Umgesetzt, geprüft und auf `claude/quirky-maxwell-675v62` zusammengeführt, noch nicht in `main`; nur Kriterium 4 ist offen. (2026-12-25)
+- Next step: Testspiel `TASK-104` mit leerer Datenbank, dort die Messung nachher; danach Bestätigung durch den Owner. (2026-12-25)
 - Open:
   - Kriterium 4 (Messung nachher) braucht das Testspiel `TASK-104` (2026-12-25)
 - Decided:
@@ -12,7 +12,7 @@
   - Umsetzung in neuer Session mit Sonnet (Owner, 2026-12-25)
 - References: Spec TASK-101_spec.md; STORY-024, TASK-102, TASK-083, TASK-095, TASK-079, TASK-105
 
-State confirmed after entry 2026-12-25 — Umsetzung (7dad110ad4cf)
+State confirmed after entry 2026-12-25 — Prüfung (e046fd9e6038)
 
 ## 2026-12-25 — Planung mit den geloggten Antworten
 
@@ -78,3 +78,19 @@ State confirmed after entry 2026-12-25 — Umsetzung (7dad110ad4cf)
 ### Open
 
 - Kriterium 4: Messung nachher im Testspiel `TASK-104`.
+
+## 2026-12-25 — Prüfung
+
+### Discussed
+
+- Diff gegen Spec, `story-turn` Regel 4 und `llm-integration` §6a gelesen: keine Abweichung, die Prompt-Texte sind in allen sechs Sätzen wortgleich.
+- Zusammengeführter Stand: Backend mit PostgreSQL 16 1915 bestanden, 10 übersprungen (Live-LM-Studio); Tools 187 bestanden.
+- Durchlauf mit den geloggten Antworten ohne Modell: unverändert 7 statt 9 neue Einträge. Die alten Antworten kennen die Einordnung der Zustände nicht, deshalb sagt der Durchlauf über deren Wirkung nichts.
+
+### Decided
+
+- Der Status bleibt „In progress“, bis Kriterium 4 im Testspiel gemessen ist.
+
+### Open
+
+- Siehe Kopf.

@@ -7,6 +7,7 @@ import pytest
 
 from story_game.application import Failure, LLMGenerationCall, ModelSelection, Success
 from story_game.application.llm import (
+    CandidateConditionLifetime,
     GenerationOptions,
     LLMErrorKind,
     TurnExtractionRequest,
@@ -79,9 +80,12 @@ def test_adapter_requests_strict_json_and_returns_a_typed_candidate() -> None:
             entity_updates=[
                 {
                     "handle": "e1",
-                    "description": "Durchnässt.",
-                    "conditions": [{"name": "erschöpft", "description": ""}],
-                    "aliases": None,
+                    "added_conditions": [
+                        {"name": "erschöpft", "description": "", "lifetime": "momentan"},
+                        {"name": "verletzt", "description": "", "lifetime": "anhaltend"},
+                    ],
+                    "ended_conditions": ["hungrig"],
+                    "aliases": [],
                     "evidence": "Maren ist durchnässt.",
                 }
             ],
@@ -109,7 +113,12 @@ def test_adapter_requests_strict_json_and_returns_a_typed_candidate() -> None:
     assert candidate.new_entities[0].local_ref == "wald"
     assert candidate.new_entities[0].kind is EntityKind.LOCATION
     assert candidate.entity_updates[0].handle == "e1"
-    assert candidate.entity_updates[0].conditions[0].name == "erschöpft"
+    update = candidate.entity_updates[0]
+    assert [(c.name, c.lifetime) for c in update.added_conditions] == [
+        ("erschöpft", CandidateConditionLifetime.MOMENTARY),
+        ("verletzt", CandidateConditionLifetime.LASTING),
+    ]
+    assert update.ended_conditions == ("hungrig",)
     assert candidate.added_links[0].kind is RelationKind.LOCATED_IN
     assert candidate.removed_links[0].handle == "l1"
     assert candidate.added_facts[0].statement == "Es regnet."

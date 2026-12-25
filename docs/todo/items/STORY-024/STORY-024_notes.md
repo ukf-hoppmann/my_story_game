@@ -2,12 +2,12 @@
 
 ## State
 
-- Goal/Status: Schritt 1 (`TASK-098`, `TASK-099`, `TASK-100`) ist in `main` (Backend 0.6.4), wartet auf Bestätigung. (2026-12-25)
-- Next step: Schritt 2 planen (`TASK-101`, `TASK-102`, mit Regeltext), danach Testspiel `TASK-104`. (2026-12-25)
+- Goal/Status: Schritt 1 und 2 sind in `main` (Backend 0.6.5); Schritt 2 ist bestätigt, Schritt 1 wartet auf Bestätigung. (2026-12-25)
+- Next step: Testspiel `TASK-104` mit leerer Datenbank und Logmodus `debug`. (2026-12-25)
 - Open:
-  - Verbraucht ein Zug einen Gegenstand und legt einen gleichnamigen neu an, geht der neue verloren; Vorschlag: neu anlegen, braucht einen Halbsatz in `story-turn` Regel 4 (2026-12-25)
   - Soll das Vergleichs-Tool Züge aus einem Export-ZIP lesen? Ohne das ist die Messung nach dem Leeren der Datenbank nicht wiederholbar (2026-12-24)
 - Decided:
+  - Gleichnamiger neuer Gegenstand neben einem verbrauchten: Umleitung bleibt (Owner, 2026-12-25)
   - Schritt 1 nach `main` (Owner, 2026-12-25)
   - Plan für Schritt 1 und Regeltext (`story-turn` Regeln 3 und 4) freigegeben; Umsetzung in neuen Sessions mit Sonnet (Owner, 2026-12-25)
   - Reihenfolge: Wiedererkennen, nichts Unnötiges, Testspiel, Steckbrief, Entwicklung; alles in dieser Story (Owner, 2026-12-25)
@@ -19,7 +19,7 @@
   - Der Stand von `TASK-055` kommt nach `main` und ist die Basis (Owner, 2026-12-25)
 - References: Spec STORY-024_spec.md; TASK-083 (Befunde und Vorschläge M1 bis M4), STORY-020, STORY-022, TASK-055, TASK-079
 
-State confirmed after entry 2026-12-25 — Schritt 1 in `main` (27c64d109228)
+State confirmed after entry 2026-12-25 — Schritt 2 in `main` (c0012cd6c89a)
 
 ## 2026-12-24 — Anlage aus TASK-083
 
@@ -193,6 +193,48 @@ State confirmed after entry 2026-12-25 — Schritt 1 in `main` (27c64d109228)
 ### Decided
 
 - Merge nach `main` (Owner, 2026-12-25). Version 0.6.4 statt der vorgeschlagenen 0.6.3, weil 0.6.3 schon vergeben war.
+
+### Open
+
+- Siehe Kopf.
+
+## 2026-12-25 — Schritt 2 besprochen
+
+### Discussed
+
+- Drei Fragen zu Zuständen, Ort ohne Ziel und gleichnamigem Gegenstand; Einzelheiten in `TASK-101` und `TASK-102`.
+
+### Decided
+
+- Siehe Kopf und die beiden Tasks (Owner, 2026-12-25). Open from 2026-12-25 (verbrauchter und gleichnamiger neuer Gegenstand) resolved: keine Ausnahme.
+
+### Open
+
+- Freigabe des Plans für Schritt 2.
+
+## 2026-12-25 — Plan freigegeben
+
+### Discussed
+
+- Plan für Schritt 2 mit Ergänzung von `story-turn` Regel 4 vorgelegt.
+
+### Decided
+
+- Plan und Regeltext freigegeben; Umsetzung in zwei Sessions nacheinander mit Sonnet, erst `TASK-101`, dann `TASK-102` (Owner, 2026-12-25).
+
+### Open
+
+- Siehe Kopf.
+
+## 2026-12-25 — Schritt 2 in `main`
+
+### Discussed
+
+- Ergebnis und offene Punkte dem Owner vorgelegt.
+
+### Decided
+
+- `TASK-101` und `TASK-102` abgeschlossen, Merge auf `main` (Owner, 2026-12-25).
 
 ### Open
 

@@ -8,6 +8,7 @@ from pydantic import BaseModel, ConfigDict, Field, create_model
 
 from story_game.application.llm import (
     CandidateCondition,
+    CandidateConditionLifetime,
     CandidateEntity,
     CandidateEntityUpdate,
     CandidateFact,
@@ -37,6 +38,7 @@ class _WireModel(BaseModel):
 class _WireCondition(_WireModel):
     name: str = Field(min_length=1)
     description: str = ""
+    lifetime: Literal["momentan", "anhaltend"]
 
 
 _EVIDENCE = Field(
@@ -70,9 +72,13 @@ class _WireEntityUpdate(_WireModel):
         min_length=1,
         description="Handle of an entity listed in the world excerpt.",
     )
-    description: str | None = None
-    conditions: list[_WireCondition] | None = None
-    aliases: list[str] | None = None
+    added_conditions: list[_WireCondition] = Field(
+        description="New or changed conditions only; what is not named stays."
+    )
+    ended_conditions: list[str] = Field(
+        description="Names, exactly as in the world excerpt, of conditions that ended."
+    )
+    aliases: list[str]
 
 
 class _WireLink(_WireModel):
@@ -189,6 +195,12 @@ _LIFETIMES = {
 }
 """The wire words are German: the prompt names exactly these."""
 
+CONDITION_LIFETIMES = {
+    "momentan": CandidateConditionLifetime.MOMENTARY,
+    "anhaltend": CandidateConditionLifetime.LASTING,
+}
+"""Wire words of a condition's ``lifetime``, shared with the initial extraction."""
+
 
 def build_request(call: LLMGenerationCall[TurnExtractionRequest]) -> ChatRequest:
     parts = call.request.parts
@@ -287,9 +299,9 @@ def _candidate_from_wire(
         entity_updates=tuple(
             CandidateEntityUpdate(
                 item.handle,
-                item.description,
-                None if item.conditions is None else _conditions(item.conditions),
-                None if item.aliases is None else tuple(item.aliases),
+                _conditions(item.added_conditions),
+                tuple(item.ended_conditions),
+                tuple(item.aliases),
                 _evidence(item),
             )
             for item in wire.entity_updates
@@ -342,7 +354,10 @@ def _removals(items: list[_WireRemoval]) -> tuple[CandidateRemoval, ...]:
 
 def _conditions(items: list[_WireCondition]) -> tuple[CandidateCondition, ...]:
     return tuple(
-        CandidateCondition(condition.name, condition.description) for condition in items
+        CandidateCondition(
+            condition.name, condition.description, CONDITION_LIFETIMES[condition.lifetime]
+        )
+        for condition in items
     )
 
 

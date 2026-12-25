@@ -170,8 +170,11 @@ Bewegt sich jemand, entferne die alte located_in-Beziehung über
 removed_links und lege die neue in added_links an. Eine Entität besitzt
 immer nur einen aktuellen Aufenthaltsort. Gilt eine Tatsache nach dem Zug nicht
 mehr, entferne sie über removed_facts, statt eine widersprechende
-danebenzustellen. entity_updates ändert nur Beschreibung, Zustände oder Aliase;
-Art und Bezeichnung einer bestehenden Entität bleiben unverändert.
+danebenzustellen. entity_updates ändert nur Zustände und Aliase; Art,
+Bezeichnung und Beschreibung bleiben. added_conditions nennt nur neue oder
+veränderte Zustände. ended_conditions nennt Zustände, die nach dem Zug nicht
+mehr gelten, mit genau dem Namen aus dem Weltausschnitt. Was du nicht nennst,
+bleibt bestehen.
 
 Beziehungsregeln: located_in zeigt immer auf eine location, für verschachtelte
 Orte ebenfalls located_in und niemals contains. possesses beginnt bei einem

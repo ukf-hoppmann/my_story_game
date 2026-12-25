@@ -15,6 +15,7 @@ from .contracts import (
 )
 from .initial_extraction import (
     CandidateCondition,
+    CandidateConditionLifetime,
     CandidateEntity,
     CandidateFact,
     CandidateLifetime,
@@ -105,6 +106,7 @@ __all__ = [
     "GenerationConfigurationResolver",
     "GenerationTask",
     "CandidateCondition",
+    "CandidateConditionLifetime",
     "CandidateEntity",
     "CandidateFact",
     "CandidateLifetime",

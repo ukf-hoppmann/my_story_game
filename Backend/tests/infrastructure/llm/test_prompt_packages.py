@@ -469,16 +469,18 @@ def test_turn_extraction_prompts_explain_same_as(source: Path, task_id: str) -> 
     assert "Ist etwas wirklich neu, ist same_as null." in text
 
 
-def _lifetime_values(node: object) -> set[str]:
-    """The values the response schema allows for a fact's ``lifetime``."""
+def _lifetime_values(node: object, owner: str) -> set[str]:
+    """The ``lifetime`` values of every schema object that has the property ``owner``."""
     values: set[str] = set()
     if isinstance(node, dict):
-        values.update(node.get("properties", {}).get("lifetime", {}).get("enum", ()))
+        properties = node.get("properties", {})
+        if owner in properties:
+            values.update(properties.get("lifetime", {}).get("enum", ()))
         for value in node.values():
-            values |= _lifetime_values(value)
+            values |= _lifetime_values(value, owner)
     elif isinstance(node, list):
         for value in node:
-            values |= _lifetime_values(value)
+            values |= _lifetime_values(value, owner)
     return values
 
 
@@ -500,6 +502,74 @@ def test_turn_extraction_prompts_name_the_lifetimes_of_the_response_schema(
         FilePromptPackageCatalog(tmp_path).load("story.base", "1").task(task_id).text.split()
     )
 
-    scale = re.search(r"in lifetime ein:(.*?)Im Zweifel die kürzere Stufe\.", text)
+    scale = re.search(r"Ordne jeden Fakt in lifetime ein:(.*?)Im Zweifel die kürzere Stufe\.", text)
     assert scale is not None
-    assert set(re.findall(r"„(\w+)“", scale.group(1))) == _lifetime_values(_turn_extraction_schema())
+    assert set(re.findall(r"„(\w+)“", scale.group(1))) == _lifetime_values(
+        _turn_extraction_schema(), "statement"
+    )
+
+
+WORLD_TASKS = ("worldstate_initialization", *ENTITY_TASKS)
+
+DESCRIPTION_SENTENCE = (
+    "Die Beschreibung sagt, wer oder was etwas ist, nicht, was es gerade tut."
+)
+CONDITION_SENTENCE = (
+    "Ordne jeden Zustand in lifetime ein: „momentan“ für Gesten, Mimik, "
+    "Körperhaltungen und flüchtige Gefühle; „anhaltend“ für das, was über den "
+    "Moment hinaus bleibt, etwa eine Verletzung, eine Fähigkeit oder ein "
+    "zerstörter Ort. Im Zweifel „momentan“."
+)
+DELTA_SENTENCE = (
+    "entity_updates ändert nur Zustände und Aliase; Art, Bezeichnung und "
+    "Beschreibung bleiben. added_conditions nennt nur neue oder veränderte "
+    "Zustände. ended_conditions nennt Zustände, die nach dem Zug nicht mehr "
+    "gelten, mit genau dem Namen aus dem Weltausschnitt. Was du nicht nennst, "
+    "bleibt bestehen."
+)
+
+
+@pytest.mark.parametrize("task_id", WORLD_TASKS)
+@pytest.mark.parametrize("source", PROMPT_SOURCES, ids=lambda path: path.name)
+def test_extraction_prompts_explain_descriptions_and_conditions(
+    source: Path, task_id: str
+) -> None:
+    text = " ".join(_task_texts(source)[task_id].split())
+
+    assert DESCRIPTION_SENTENCE in text
+    assert CONDITION_SENTENCE in text
+    assert "Nur anhaltende, keine Körperhaltungen" not in text
+    assert (DELTA_SENTENCE in text) is (task_id in ENTITY_TASKS)
+    assert "ändert nur Beschreibung" not in text
+    if task_id in ENTITY_TASKS:
+        assert "in die Beschreibung oder die Zustände" not in text
+
+
+def _condition_values(schema: object) -> set[str]:
+    return _lifetime_values(schema, "name")
+
+
+@pytest.mark.parametrize(
+    ("schema_of", "task_id"),
+    [
+        (_initial_extraction_schema, "worldstate_initialization"),
+        (_turn_extraction_schema, "worldstate_extraction"),
+        (_turn_extraction_schema, "worldstate_extraction_entities"),
+    ],
+)
+@pytest.mark.parametrize("source", PROMPT_SOURCES, ids=lambda path: path.name)
+def test_extraction_prompts_name_the_condition_lifetimes_of_the_schema(
+    source: Path, task_id: str, schema_of: Callable[[], object]
+) -> None:
+    text = " ".join(_task_texts(source)[task_id].split())
+
+    scale = re.search(r"Ordne jeden Zustand in lifetime ein:(.*?)Im Zweifel", text)
+    assert scale is not None
+    assert set(re.findall(r"„(\w+)“", scale.group(1))) == _condition_values(schema_of())
+
+
+@pytest.mark.parametrize("source", PROMPT_SOURCES[1:], ids=lambda path: path.name)
+def test_every_prompt_set_shares_the_initial_extraction_text(source: Path) -> None:
+    key = "worldstate_initialization"
+
+    assert _task_texts(source)[key] == _task_texts(PROMPT_SOURCES[0])[key]

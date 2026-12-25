@@ -394,7 +394,7 @@ def test_a_proposal_with_a_refused_item_is_partially_approved_with_the_dropped_c
 
 def test_an_unknown_handle_is_dropped_by_the_game_and_still_approved(tmp_path: Path) -> None:
     dropped = s.answer(
-        entity_updates=[{"handle": "e99", "description": "x", "conditions": None, "aliases": None, "evidence": s.QUOTE}]
+        entity_updates=[{"handle": "e99", "added_conditions": [], "ended_conditions": [], "aliases": [], "evidence": s.QUOTE}]
     )
 
     bench, _, _, _ = run_once(tmp_path, [dropped])
@@ -463,7 +463,7 @@ def strings(value: Any) -> list[str]:
 
 def test_the_benchmark_file_holds_no_text_but_the_content_file_does(tmp_path: Path) -> None:
     refused = s.answer(
-        entity_updates=[{"handle": "e99", "description": "geheim", "conditions": None, "aliases": None, "evidence": s.QUOTE}]
+        entity_updates=[{"handle": "e99", "added_conditions": [], "ended_conditions": ["geheim"], "aliases": [], "evidence": s.QUOTE}]
     )
     bench, content, _, _ = run_once(tmp_path, [s.brot_answer(), refused], repeat=2)
 

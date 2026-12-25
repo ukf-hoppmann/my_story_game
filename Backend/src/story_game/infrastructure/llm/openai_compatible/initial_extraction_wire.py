@@ -19,6 +19,7 @@ from story_game.domain import EntityKind, RelationKind
 
 from ..json_schema import strict_json_schema
 from .models import ChatMessage, ChatRequest, JsonSchema
+from .turn_extraction_wire import CONDITION_LIFETIMES
 from story_game.utils.logging.router import LogRouter
 
 from .wire_link import normalize_link_quantity
@@ -31,6 +32,7 @@ class _WireModel(BaseModel):
 class _WireCondition(_WireModel):
     name: str = Field(min_length=1)
     description: str = ""
+    lifetime: Literal["momentan", "anhaltend"]
 
 
 class _WireEntity(_WireModel):
@@ -149,7 +151,11 @@ def _candidate_from_wire(
                 item.label,
                 item.description,
                 tuple(
-                    CandidateCondition(condition.name, condition.description)
+                    CandidateCondition(
+                        condition.name,
+                        condition.description,
+                        CONDITION_LIFETIMES[condition.lifetime],
+                    )
                     for condition in item.conditions
                 ),
                 tuple(item.aliases),

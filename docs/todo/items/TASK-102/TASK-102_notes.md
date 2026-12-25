@@ -2,12 +2,12 @@
 
 ## State
 
-- Goal/Status: Abgeschlossen, vom Owner bestätigt, in `main` (Backend 0.6.7). (2026-12-25)
-- Next step: Wirkung im Testspiel `TASK-104` ansehen. (2026-12-25)
+- Goal/Status: Abgeschlossen, vom Owner bestätigt, in `main` (Backend 0.6.7). Die vier Lücken aus dem Vergleich sind auf dem Arbeitsbranch geschlossen, noch nicht in `main`. (2026-12-25)
+- Next step: Lücken nach `main` bringen (Freigabe des Owners), dann Wirkung im Testspiel `TASK-104` ansehen. (2026-12-25)
 - Open:
   - Wirkung im Spiel mit echtem Modell, gemessen im Testspiel `TASK-104` (2026-12-25)
-  - Kleine Lücken gegenüber der ersetzten Fassung, siehe Eintrag „Zwei Umsetzungen verglichen“; Vorschlag: nachziehen (2026-12-25)
 - Decided:
+  - Die vier Lücken aus dem Vergleich werden vor dem Testspiel geschlossen (Owner, 2026-12-25)
   - Von zwei Umsetzungen bleibt die bessere, das ist diese (Owner, 2026-12-25)
   - Regeltext für `story-turn` Regel 4 und `llm-integration` §6a (Owner, 2026-12-25)
   - Aufenthaltsort einer Figur nur zusammen mit einem neuen entfernen (Owner, 2026-12-25)
@@ -17,7 +17,7 @@
 - References: Spec TASK-102_spec.md; STORY-024, TASK-101, TASK-083, TASK-098, TASK-100
 
 
-State confirmed after entry 2026-12-25 — Zwei Umsetzungen verglichen (80ac2511a0b9)
+State confirmed after entry 2026-12-25 — Vier Lücken geschlossen (f9d478dff3e9)
 
 ## 2026-12-25 — Planung mit den geloggten Antworten
 
@@ -147,6 +147,26 @@ Eine zweite Session hat `TASK-101` und `TASK-102` gleichzeitig umgesetzt und als
 
 - Die bessere Fassung bleibt (Owner, 2026-12-25). Damit gilt auch ihre Regel zum verbrauchten und gleichnamigen neuen Gegenstand; die gegenteilige Entscheidung aus der anderen Session ist überholt.
 - `TASK-102` ist abgeschlossen (Owner, 2026-12-25).
+
+### Open
+
+- Siehe Kopf.
+
+## 2026-12-25 — Vier Lücken geschlossen
+
+### Discussed
+
+- Körperteile: Unterarm, Zunge, Zeh und weitere Wörter; „Hand von …“ und „Blick der …“; ohne Figurennamen nur eindeutige Körperteile („linke Hand“, „die Hand“). Fundstücke („abgetrennte Hand“, „Goldener Zahn“) und Gesten allein bleiben. „chest“ ist aus der Liste genommen, weil es auch eine Truhe sein kann.
+- Kürzel: Auch Kürzel neuer Einträge werden zum Namen; Handles von Beziehungen und Fakten entfallen. Steht das Handle vor dem Namen in Klammern, steht der Name nur noch einmal da.
+- Ein Szenen-Fakt, der später als dauerhaft genannt wird, wird als dauerhafter Fakt angelegt. Der alte endet mit der Szene, bis dahin stehen beide nebeneinander. Das passt zum vorhandenen Regeltext; ein direktes Ersetzen hätte einen neuen Satz in `story-turn` Regel 4 gebraucht.
+- Gleiche Fakten werden auch erkannt, wenn nur einer die Figur angibt. Der vorhandene bleibt, wie er ist.
+- Prüfung ohne Modell: 61 von 62 der gleichen Fälle erfüllt (vorher 51). Offen bleibt die Pfote einer Kreatur; die Regel nennt nur Figuren. Bei 6000 zufälligen Vorschlägen bleiben nur Kürzel stehen, zu denen es keinen Eintrag gibt.
+- Die geloggten Antworten ergeben denselben Endstand wie vorher; die neuen Fälle kamen darin nicht vor.
+- Backend mit PostgreSQL 16: 2086 bestanden, 10 übersprungen (Live-LM-Studio); Tools 187 bestanden. Kein Modelllauf.
+
+### Decided
+
+- Lücken schließen (Owner, 2026-12-25). Open from 2026-12-25 (kleine Lücken gegenüber der ersetzten Fassung) resolved: nachgezogen.
 
 ### Open
 

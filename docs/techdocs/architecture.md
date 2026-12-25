@@ -116,11 +116,14 @@ Domänenregel fällt mit allem weg, was an ihm hängt (Beziehungen, Fakten und
 Szene einer verworfenen neuen Entität); ein Ortswechsel gilt als Paar, ebenso das Weitergeben oder Ablegen eines Gegenstands (alter Besitz endet, neuer Besitz oder Ort entsteht),
 Widersprüche im selben Vorschlag verwerfen beide Einträge, alles Übrige wird
 übernommen (TASK-091). Feste Regeln ohne Modell fangen offensichtlich Falsches
-ab (TASK-102): Handles des Aufrufs in zu speichernden Texten werden durch den Namen
-ersetzt; gleiche Fakten und Beziehungen, neue Gegenstände, die nur ein Körperteil
-oder eine Geste einer Figur sind (feste Wortliste), das Stilllegen eines im selben
+ab (TASK-102): Handles des Aufrufs und Kürzel neuer Einträge in zu speichernden
+Texten werden durch den Namen ersetzt, Handles von Beziehungen und Fakten entfernt;
+gleiche Fakten (auch wenn nur einer die Figur angibt) und Beziehungen, neue
+Gegenstände, die nur ein Körperteil oder eine Geste einer Figur sind (feste
+Wortliste, auch ohne Figurennamen wie „linke Hand“), das Stilllegen eines im selben
 Zug noch benutzten Gegenstands und das Entfernen des Orts einer Figur ohne neuen
-werden verworfen. Der Spielstart nutzt dieselbe Freigabe als eigenen
+werden verworfen. Nennt ein Zug einen Szenen-Fakt als dauerhaft, entsteht ein
+dauerhafter Fakt; der alte endet mit der Szene. Der Spielstart nutzt dieselbe Freigabe als eigenen
 Schritt (`ApproveInitialWorld`) nach der Extraktion: Auch dort fallen nur die
 unbrauchbaren Einträge weg, zum Beispiel zwei Besitzer desselben Gegenstands;
 eine Mindestmenge gibt es nicht. Danach gleicht `ReconcileSeedCharacter` die im

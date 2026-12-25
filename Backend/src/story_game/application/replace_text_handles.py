@@ -1,12 +1,14 @@
 """Take the handles of a call out of the texts a proposal wants to store.
 
-A handle only means something within one extraction call. In a text that
-stays, it is replaced by the name of its entity (no model).
+A handle only means something within one extraction call, and so does the local
+reference of a new entity. In a text that stays, it is replaced by the name of
+its entity; the handle of a link or fact has no name and goes (no model).
 """
 
 from __future__ import annotations
 
 import re
+from collections import Counter
 from dataclasses import dataclass, replace
 from typing import Mapping
 
@@ -16,12 +18,17 @@ from story_game.application.llm import CandidateCondition, TurnChangeCandidate
 from story_game.application.report_cleaned_items import CleanedItem
 from story_game.domain import WorldEntity
 
+type _Names = tuple[str, ...]
+"""Label first, then the aliases; empty for a handle without a name."""
+
 
 @dataclass(frozen=True, slots=True)
 class ReplaceTextHandlesRequest:
     candidate: TurnChangeCandidate
     entities: Mapping[str, WorldEntity]
     """The entity behind every ``e`` handle of this call."""
+    nameless: frozenset[str] = frozenset()
+    """The handles of links and facts of this call."""
 
 
 @dataclass(frozen=True, slots=True)
@@ -34,113 +41,226 @@ class ReplacedTexts:
 class ReplaceTextHandles:
     """Replace known handles in every text to be stored.
 
-    ``<handle>:`` at the start goes, a handle right after the name of its
-    entity goes with its brackets, ``<handle>'s`` becomes the genitive of the
-    name and any other handle standing alone becomes the name. Unknown handles
-    stay. Fields that hold a reference (``handle``, ``source_ref``,
-    ``same_as`` and so on) and the evidence quotes are not touched.
+    ``<handle>:`` at the start goes, a handle next to the name of its entity
+    goes with its brackets, ``<handle>'s`` becomes the genitive of the name and
+    any other handle standing alone becomes the name. The local reference of a
+    new entity counts as its handle when it holds a digit or an underscore, so
+    that an ordinary word is never touched, and is used once. Unknown handles
+    stay, and so does a required text of which nothing would be left. Fields
+    that hold a reference (``handle``, ``source_ref``, ``same_as`` and so on)
+    and the evidence quotes are not touched.
     """
 
     def apply(self, request: ReplaceTextHandlesRequest) -> Success[ReplacedTexts]:
         cleaned: list[CleanedItem] = []
         candidate = request.candidate
-        entities = request.entities
+        texts = _Replacer(*_handles(request))
 
         def area(name: str, clean_item) -> tuple:
             items = []
             for index, item in enumerate(getattr(candidate, name)):
                 found: list[str] = []
-
-                def text(value: str, found=found) -> str:
-                    return _replace(value, entities, found)
-
-                items.append(clean_item(item, text))
+                items.append(clean_item(item, _Item(texts, found)))
                 if found:
                     cleaned.append(
                         CleanedItem((name, index), CleanCause.HANDLE_IN_TEXT, tuple(found))
                     )
             return tuple(items)
 
-        def conditions(items, text):
-            return tuple(CandidateCondition(text(c.name), c.lifetime) for c in items)
-
         result = replace(
             candidate,
             new_entities=area(
                 "new_entities",
-                lambda item, text: replace(
+                lambda item, clean: replace(
                     item,
-                    label=text(item.label),
-                    description=text(item.description),
-                    conditions=conditions(item.conditions, text),
-                    aliases=_unique(tuple(text(a) for a in item.aliases)),
+                    label=(label := clean.required(item.label)),
+                    description=clean.optional(item.description),
+                    conditions=clean.conditions(item.conditions),
+                    aliases=clean.aliases(item.aliases, label),
                 ),
             ),
             entity_updates=area(
                 "entity_updates",
-                lambda item, text: replace(
+                lambda item, clean: replace(
                     item,
-                    new_conditions=conditions(item.new_conditions, text),
-                    ended_conditions=tuple(text(n) for n in item.ended_conditions),
+                    new_conditions=clean.conditions(item.new_conditions),
+                    ended_conditions=tuple(map(clean.required, item.ended_conditions)),
                     aliases=(
-                        None
-                        if item.aliases is None
-                        else _unique(tuple(text(a) for a in item.aliases))
+                        None if item.aliases is None else clean.aliases(item.aliases)
                     ),
                 ),
             ),
             added_links=area(
                 "added_links",
-                lambda item, text: replace(item, description=text(item.description)),
+                lambda item, clean: replace(
+                    item, description=clean.optional(item.description)
+                ),
             ),
             added_facts=area(
                 "added_facts",
-                lambda item, text: replace(item, statement=text(item.statement)),
+                lambda item, clean: replace(item, statement=clean.required(item.statement)),
             ),
         )
         return Success(ReplacedTexts(result, tuple(cleaned)))
 
 
-_HANDLE = re.compile(r"(?<![\w-])(e\d+)(?![\w-])(['’]s(?!\w))?")
+def _handles(
+    request: ReplaceTextHandlesRequest,
+) -> tuple[dict[str, _Names], dict[str, _Names]]:
+    """The names behind the handles and, by case-folded spelling, behind the
+    local references. A reference spelled like the handle of a link or fact
+    means the new entity, because only that can be a subject."""
+    handles: dict[str, _Names] = {
+        handle: (entity.label, *entity.aliases)
+        for handle, entity in request.entities.items()
+    }
+    new = request.candidate.new_entities
+    uses = Counter(item.local_ref.casefold() for item in new)
+    wanted = {
+        item.local_ref.casefold(): item
+        for item in new
+        if uses[item.local_ref.casefold()] == 1
+        and item.local_ref not in handles
+        and re.search(r"[\d_]", item.local_ref)
+    }
+    handles |= {
+        handle: () for handle in request.nameless if handle.casefold() not in wanted
+    }
+    # A label may hold handles itself; it stands for its reference without them.
+    first, all_references = _Replacer(handles, {}), _Replacer({}, dict.fromkeys(wanted, ()))
+    references: dict[str, _Names] = {}
+    for reference, item in wanted.items():
+        label = first.apply(item.label, []) or item.label
+        if not all_references.holds_one(label):
+            references[reference] = (label, *item.aliases)
+    return handles, references
 
 
-def _replace(text: str, entities: Mapping[str, WorldEntity], found: list[str]) -> str:
-    """``text`` without known handles; every one taken out is added to ``found``."""
-    for handle, entity in entities.items():
-        if handle not in text:
-            continue
-        # "<handle>: …" at the start, as long as something remains.
-        text, count = re.subn(rf"^\s*{re.escape(handle)}\s*:\s*(?=\S)", "", text)
-        found.extend([handle] * count)
-        # The name right before: the handle and its brackets go.
-        names = "|".join(
-            re.escape(name)
-            for name in sorted((entity.label, *entity.aliases), key=len, reverse=True)
+class _Replacer:
+    """Replace the handles of one call in a text."""
+
+    def __init__(
+        self, handles: Mapping[str, _Names], references: Mapping[str, _Names]
+    ) -> None:
+        self._handles = handles
+        self._references = references
+        spellings = [re.escape(h) for h in sorted(handles, key=len, reverse=True)]
+        spellings += [
+            f"(?i:{re.escape(r)})" for r in sorted(references, key=len, reverse=True)
+        ]
+        one = rf"(?<![\w-])(?:{'|'.join(spellings) or '(?!)'})(?![\w-])"
+        self._one = re.compile(one)
+        self._at_start = re.compile(rf"^\s*({one})\s*:\s*(?=\S)")
+        self._before_name = re.compile(rf"({one})\s*[(\[]\s*([^()\[\]]+?)\s*[)\]]")
+        self._in_brackets = re.compile(
+            rf"(\s*)([(\[])\s*({one}(?:\s*[,;/]\s*{one})*)\s*([)\]])"
         )
-        after_name = (
-            rf"(?<![\w-])((?i:{names}))(?:\s*\(\s*{handle}\s*\)|\s*\[\s*{handle}\s*\]"
-            rf"|\s+{handle}(?![\w-]))"
+        self._alone = re.compile(rf"(\s*)({one})(['’]s(?!\w))?")
+
+    def holds_one(self, text: str) -> bool:
+        return self._one.search(text) is not None
+
+    def apply(self, text: str, found: list[str]) -> str:
+        """``text`` without handles, perhaps empty; what goes is added to ``found``."""
+        if not self.holds_one(text):
+            return text
+        gaps: list[str] = []
+
+        def at_start(match: re.Match[str]) -> str:
+            found.append(match[1])
+            return ""
+
+        def before_name(match: re.Match[str]) -> str:
+            if not _is_name(match[2], self._names(match[1])):
+                return match[0]
+            found.append(match[1])
+            return match[2]
+
+        def in_brackets(match: re.Match[str]) -> str:
+            before = match.string[: match.start()]
+            kept: list[str] = []
+            for handle in self._one.findall(match[3]):
+                found.append(handle)
+                names = self._names(handle)
+                if names and not _ends_with_name(before, names):
+                    kept.append(names[0])
+            if kept:
+                return f"{match[1]}{match[2]}{', '.join(dict.fromkeys(kept))}{match[4]}"
+            gaps.append(match[3])
+            return ""
+
+        def alone(match: re.Match[str]) -> str:
+            names = self._names(match[2])
+            found.append(match[2])
+            if not names:
+                gaps.append(match[2])
+                return ""
+            if match[1] and _ends_with_name(match.string[: match.start()], names):
+                return _ending(names[0]) if match[3] else ""
+            return match[1] + names[0] + (_ending(names[0]) if match[3] else "")
+
+        text = self._at_start.sub(at_start, text)
+        text = self._before_name.sub(before_name, text)
+        text = self._in_brackets.sub(in_brackets, text)
+        text = self._alone.sub(alone, text)
+        if gaps:
+            text = re.sub(r"^[\s,;:]+", "", text)
+        return text if any(char.isalnum() for char in text) else ""
+
+    def _names(self, handle: str) -> _Names:
+        if handle in self._handles:
+            return self._handles[handle]
+        return self._references[handle.casefold()]
+
+
+class _Item:
+    """Clean the texts of one proposal item and collect what was found."""
+
+    def __init__(self, texts: _Replacer, found: list[str]) -> None:
+        self._texts = texts
+        self._found = found
+
+    def optional(self, text: str) -> str:
+        return self._texts.apply(text, self._found)
+
+    def required(self, text: str) -> str:
+        found: list[str] = []
+        cleaned = self._texts.apply(text, found)
+        if not cleaned or cleaned == text:
+            return text
+        self._found.extend(found)
+        return cleaned
+
+    def conditions(
+        self, conditions: tuple[CandidateCondition, ...]
+    ) -> tuple[CandidateCondition, ...]:
+        return tuple(CandidateCondition(self.required(c.name), c.lifetime) for c in conditions)
+
+    def aliases(self, aliases: _Names, label: str = "") -> _Names:
+        """A replaced name can equal the label or another alias; each counts once."""
+        cleaned = [(alias, self.optional(alias).strip()) for alias in aliases]
+        return tuple(
+            dict.fromkeys(
+                name
+                for alias, name in cleaned
+                if name and (name == alias or name.casefold() != label.casefold())
+            )
         )
-        text, count = re.subn(after_name, r"\1", text)
-        found.extend([handle] * count)
-
-    def name_for(match: re.Match[str]) -> str:
-        entity = entities.get(match.group(1))
-        if entity is None:
-            return match.group(0)
-        found.append(match.group(1))
-        return _genitive(entity.label) if match.group(2) else entity.label
-
-    return _HANDLE.sub(name_for, text)
 
 
-def _genitive(name: str) -> str:
-    return f"{name}'" if name.casefold().endswith(("s", "ß", "x", "z")) else f"{name}s"
+def _is_name(text: str, names: _Names) -> bool:
+    return text.casefold() in {name.casefold() for name in names}
 
 
-def _unique(names: tuple[str, ...]) -> tuple[str, ...]:
-    """A replaced name can equal another one; the candidate allows each once."""
-    return tuple(dict.fromkeys(name.strip() for name in names))
+def _ends_with_name(text: str, names: _Names) -> bool:
+    return any(
+        re.search(rf"(?<![\w-]){re.escape(name)}\s*$", text, re.IGNORECASE)
+        for name in names
+    )
+
+
+def _ending(name: str) -> str:
+    return "'" if name.casefold().endswith(("s", "ß", "x", "z")) else "s"
 
 
 __all__ = ["ReplacedTexts", "ReplaceTextHandles", "ReplaceTextHandlesRequest"]

@@ -1,9 +1,11 @@
 """Find proposed items that are only a body part or gesture of someone (no model).
 
-The whole name has to be built that way: the name of a character in the
-genitive or a possessive pronoun, at most two lower-case words and one word of
-the fixed German and English list. So a possession ("Brins Buch") and an
-artefact ("Auge des Drachen") stay.
+The whole name has to be built that way. With an owner: the name of a character
+in the genitive or a possessive pronoun, at most two lower-case words and one
+word of the fixed German and English list; or that word followed by "von" or
+"des" and the name. Without an owner: only a plain body part, at most with an
+article and a word such as "linke". So a possession ("Brins Buch"), an artefact
+("Auge des Drachen") and a find ("abgetrennte Hand", "Goldener Zahn") stay.
 """
 
 from __future__ import annotations
@@ -16,20 +18,25 @@ from story_game.application.llm import TurnChangeCandidate
 from story_game.domain import EntityKind, WorldState
 
 _BODY_PARTS_DE = """
-    arm arme auge augen augenbraue augenbrauen bauch bein beine brust ellbogen
-    faust fäuste finger fingerspitzen fuß füße gesicht haar haare hals
-    handfläche handgelenk hand hände hüfte kinn knie kopf körper lippen mund
-    nacken nase ohr ohren rücken schulter schultern stirn wange wangen
+    arm arme auge augen augenbraue augenbrauen augenlid augenlider bauch bein
+    beine brust daumen ellbogen ellenbogen faust fäuste ferse fersen finger
+    fingernagel fingernägel fingerspitze fingerspitzen fuß füße gesicht haar
+    haare hals hand handfläche handflächen handgelenk handgelenke handrücken
+    haut hände hüfte hüften kehle kinn knie knöchel kopf körper lippe lippen
+    mund nacken nase oberarm oberarme oberschenkel ohr ohren rücken schenkel
+    schläfe schläfen schulter schultern stirn unterarm unterarme unterschenkel
+    wade waden wange wangen wimper wimpern zahn zeh zehe zehen zunge zähne
 """
 _GESTURES_DE = """
     atem berührung blick blicke flüstern geste grinsen griff haltung
     händedruck kuss lachen lächeln nicken seufzen stimme stirnrunzeln umarmung
 """
 _BODY_PARTS_EN = """
-    arm arms back belly body cheek cheeks chest chin ear ears elbow eye eyebrow
-    eyebrows eyes face feet finger fingers fingertips fist fists foot forehead
-    hair hand hands head hip hips knee knees leg legs lips mouth neck nose palm
-    shoulder shoulders wrist
+    ankle ankles arm arms back belly body cheek cheeks chin ear ears elbow eye
+    eyebrow eyebrows eyelid eyelids eyes face feet finger fingers fingertips
+    fist fists foot forearm forearms forehead hair hand hands head hip hips knee
+    knees leg legs lips mouth neck nose palm shoulder shoulders skin thigh
+    thighs throat thumb thumbs toe toes tongue tooth teeth wrist wrists
 """
 _GESTURES_EN = """
     breath embrace frown gaze gesture glance grasp grin grip handshake hug kiss
@@ -40,6 +47,29 @@ BODY_PART_WORDS = frozenset(
     for words in (_BODY_PARTS_DE, _GESTURES_DE, _BODY_PARTS_EN, _GESTURES_EN)
     for word in words.split()
 )
+
+_FINDS = frozenset("haar haare haut kopf körper zahn zähne fingernagel".split())
+PLAIN_BODY_PARTS = frozenset(
+    word.casefold()
+    for word in (
+        *(word for word in _BODY_PARTS_DE.split() if word not in _FINDS),
+        *"cheek ear ears elbow eye eyes fingers fist hands knee leg legs lips".split(),
+        *"shoulder thumb wrist".split(),
+    )
+)
+"""Words that are a body part even without an owner; what can be found, traded
+or means something else as well ("Zahn", "Griff", "palm") is left out."""
+_ARTICLES = frozenset(
+    "der die das den dem des ein eine einer einen einem the a an".split()
+)
+_PLAIN_ADJECTIVES = frozenset(
+    stem + ending
+    for stem in (
+        "link", "recht", "beid", "frei", "offen", "geöffnet", "geballt",
+        "ausgestreckt", "erhoben", "zitternd",
+    )
+    for ending in ("e", "er", "es", "en", "em")
+) | frozenset("left right both free open clenched outstretched raised trembling".split())
 
 _POSSESSIVE = re.compile(
     r"(?:(?:mein|dein|sein|ihr|unser|euer)(?:e|em|en|er|es)?"
@@ -76,12 +106,13 @@ class FindBodyPartItems:
             if entity.kind is EntityKind.CHARACTER
             for name in (entity.label, *entity.aliases)
         ]
-        owners = _owners(names)
+        owners, behind = _owners(names), _owners_behind(names)
         return Success(
             frozenset(
                 index
                 for index, item in enumerate(request.candidate.new_entities)
-                if item.kind is EntityKind.ITEM and _is_body_part(item.label, owners)
+                if item.kind is EntityKind.ITEM
+                and _is_body_part(item.label, owners, behind)
             )
         )
 
@@ -98,16 +129,58 @@ def _owners(names: list[str]) -> re.Pattern[str]:
     return re.compile(rf"(?:{'|'.join(forms)})(?=\s)", re.IGNORECASE)
 
 
-def _is_body_part(label: str, owners: re.Pattern[str]) -> bool:
-    owner = owners.match(label)
-    if owner is None:
-        return False
-    words = [word.rstrip(",") for word in label[owner.end():].rstrip(" .!").split()]
-    return (
-        1 <= len(words) <= 3
-        and words[-1].casefold() in BODY_PART_WORDS
-        and all(word.islower() for word in words[:-1])
+def _owners_behind(names: list[str]) -> re.Pattern[str]:
+    """What may stand behind: "von Brin", "der Wirtin", "des Boten"."""
+    forms = []
+    for name in names:
+        words = _ADDITION.sub("", name).split()
+        if len(words) > 1 and words[0].casefold() in _ARTICLES:
+            words = words[1:]
+        if words:
+            forms.append(re.escape(" ".join(words)))
+    if not forms:
+        return re.compile(r"(?!)")
+    return re.compile(
+        rf"\s+(?:(?:von|of)(?:\s+(?:der|dem|the))?|vom|des|der)\s+(?:{'|'.join(forms)})(?:e?s|['’])?$",
+        re.IGNORECASE,
     )
 
 
-__all__ = ["BODY_PART_WORDS", "FindBodyPartItems", "FindBodyPartItemsRequest"]
+def _is_body_part(
+    label: str, owners: re.Pattern[str], behind: re.Pattern[str]
+) -> bool:
+    label = " ".join(label.rstrip(" .!").split())
+    owner = owners.match(label)
+    if owner is not None:
+        words = _words(label[owner.end():])
+        return (
+            1 <= len(words) <= 3
+            and words[-1].casefold() in BODY_PART_WORDS
+            and all(word.islower() for word in words[:-1])
+        )
+    owner = behind.search(label)
+    words = _words(label if owner is None else label[: owner.start()])
+    if len(words) > 1 and words[0].casefold() in _ARTICLES:
+        words = words[1:]
+    if not words:
+        return False
+    *before, noun = (word.casefold() for word in words)
+    if owner is not None:
+        return (
+            noun in BODY_PART_WORDS
+            and len(before) <= 2
+            and all(word.islower() for word in words[1:-1])
+        )
+    return noun in PLAIN_BODY_PARTS and all(word in _PLAIN_ADJECTIVES for word in before)
+
+
+def _words(text: str) -> list[str]:
+    return [word.rstrip(",") for word in text.split()]
+
+
+__all__ = [
+    "BODY_PART_WORDS",
+    "PLAIN_BODY_PARTS",
+    "FindBodyPartItems",
+    "FindBodyPartItemsRequest",
+]

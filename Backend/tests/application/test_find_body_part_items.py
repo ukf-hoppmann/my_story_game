@@ -39,6 +39,13 @@ def found(label: str, kind: EntityKind = EntityKind.ITEM, more=()) -> bool:
         "Brin's left hand",
         "Brin’s smile",
         "her voice",
+        "Brins Unterarm",
+        "Brins Zunge",
+        "Hand von Brin",
+        "linke Hand von Brin",
+        "Der Blick der Wirtin",
+        "Stirn des Hans",
+        "left hand of Brin",
     ],
 )
 def test_a_body_part_or_gesture_of_a_character_is_one(label) -> None:
@@ -47,12 +54,43 @@ def test_a_body_part_or_gesture_of_a_character_is_one(label) -> None:
 
 @pytest.mark.parametrize(
     "label",
+    ["linke Hand", "Rechter Unterarm", "die Hand", "Hand", "rechter Fuß", "beide Augen", "left hand"],
+)
+def test_a_plain_body_part_needs_no_name(label) -> None:
+    assert found(label)
+
+
+@pytest.mark.parametrize(
+    "label",
+    [
+        "abgetrennte Hand",
+        "Goldener Zahn",
+        "Zahn",
+        "eiserne Faust",
+        "Haut",
+        "Griff",
+        "Stimme",
+        "linker Griff",
+        "Hand aus Stein",
+        "Tischbein",
+        "chest",
+        "Brin's chest",
+        "Körper",
+    ],
+)
+def test_what_can_be_a_find_or_a_thing_is_kept(label) -> None:
+    assert not found(label)
+
+
+@pytest.mark.parametrize(
+    "label",
     [
         "Brins Buch",
         "Brins Handschuh",
         "Auge des Drachen",
-        "Hand",
-        "die Hand",
+        "Hand von Halle",
+        "Hand des Grauwolfs",
+        "Buch von Brin",
         "Brins sehr alte linke Hand",
         "Brins Alte Hand",
         "Brins Hand aus Messing",

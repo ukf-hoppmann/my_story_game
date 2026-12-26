@@ -2,10 +2,10 @@
 
 ## State
 
-- Goal/Status: Alle 12 Tasks sind vom Owner bestätigt; die Umsetzung läuft auf `claude/dazzling-babbage-evz0k4`. (2026-12-26)
-- Next step: Umsetzung je Task in einer eigenen Session, Reihenfolge siehe Eintrag „Umsetzung in eigenen Sessions“. (2026-12-26)
+- Goal/Status: Alle 12 Tasks sind auf `claude/dazzling-babbage-evz0k4` umgesetzt und geprüft; `main` ist inzwischen weiter und wird eingearbeitet. (2026-12-26)
+- Next step: `main` in den Branch holen, alles erneut prüfen, dann den Owner nach dem Merge fragen. (2026-12-26)
 - Open:
-  - Beim Besprechen gefundener Fehler: Nach einer gescheiterten Zusammenfassung wird jeder weitere Zug abgelehnt, siehe `TASK-117` (2026-12-26)
+  - 33 Dateien mit Konflikten zu `main` und doppelte Migrationsnummer 023, siehe letzter Eintrag (2026-12-26)
 - Decided:
   - Jeder Task wird in einer eigenen neuen Session mit Sonnet umgesetzt (Owner, 2026-12-26)
   - Alle 12 Tasks umsetzen; `main` bleibt bis zur Freigabe des Merges unberührt (Owner, 2026-12-26)
@@ -13,7 +13,7 @@
   - Story „Audit“ mit einem Task je abgegrenzter Aufgabe anlegen und die Befunde übertragen (Owner, 2026-12-26)
 - References: `TASK-112` bis `TASK-123`; TASK-006 (Einführung der Operationsarchitektur), TASK-039 (automatische Szenenbilder)
 
-State confirmed after entry 2026-12-26 — Umsetzung in eigenen Sessions (55afd134633b)
+State confirmed after entry 2026-12-26 — Gesamtprüfung, `main` ist weiter (feb1047384db)
 
 ## 2026-12-26 — Befund aus dem Audit
 
@@ -118,3 +118,34 @@ State confirmed after entry 2026-12-26 — Umsetzung in eigenen Sessions (55afd1
 ### Open
 
 - Nichts.
+
+## 2026-12-26 — Gesamtprüfung, `main` ist weiter
+
+### Discussed
+
+- Messungen wiederholt (Stand `7860d40`), gleiche Skripte wie im Audit:
+
+| Prüfung | vorher (0.8.0 / 0.7.1) | nachher |
+|---|---|---|
+| Importe gegen die Schichtrichtung, Importzyklen | 0 | 0 |
+| Kopierte Zeilen Backend / Frontend | 2,19 % / 1,03 % | 0,46 % / 0,91 % |
+| Freigabe der Weltänderungen | eine Datei mit 1150 Zeilen, Klasse mit 816 | 26 Dateien in `world_approval/`, die größte mit 307 Zeilen |
+| Operationen, die sich Bausteine selbst bauen | 7 | 0 (zwei Vorgabewerte sind reine Grenzwerte) |
+| mypy | 87 Fehler | 0 |
+| Dateien der Anwendungsschicht ohne Scope | 104 | 77 (6967 Zeilen), ausdrücklich so geführt |
+| `Play.tsx` | 709 Zeilen | 344 Zeilen |
+| Backend-Tests mit PostgreSQL | 2325 | 2749 |
+| Frontend-Tests | 365 | 425 |
+| Umfang ohne Tests, Backend / Frontend | 31 881 / 8956 Zeilen | 32 758 / 9339 Zeilen |
+
+- Der Code ist insgesamt nicht kürzer geworden: Adapter und Freigabe haben Zeilen gespart, die neue Einstellung, die Aufteilung und deren Beschreibungen brauchen mehr.
+- Ganze App im Browser mit PostgreSQL, nachgebautem Modell-Server und Ersatz-Anmeldung gespielt: Anlegen, Züge, gescheiterte Zusammenfassung, geänderter Abstand, Neu-Erzählen, alle Einstellungen. Keine Fehler. Nicht geprüft: echte Anbieter, Szenenbilder, Keycloak.
+- `main` hat inzwischen einen Knopf im Spielbildschirm, eine gemeinsame Box für Weitererzähltes (`TASK-124`), das Geschlecht als Auswahl (`TASK-125`) und die parallele Zusammenfassung mit einstellbarem Ablauf (`TASK-055`), Backend 0.9.1, Frontend 0.7.5. Das trifft dieselben Stellen wie `TASK-114`, `TASK-117` und `TASK-122`: 33 Dateien mit Konflikten. Migration 023 ist auf `main` vergeben, die Zusammenfassung bekommt 024.
+
+### Decided
+
+- Nichts Neues.
+
+### Open
+
+- Siehe Kopf.

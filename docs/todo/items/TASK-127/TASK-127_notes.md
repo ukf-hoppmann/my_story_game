@@ -2,23 +2,24 @@
 
 ## State
 
-- Goal/Status: Die 13 Punkte werden einzeln mit dem Owner besprochen; Punkte 1 und 2 sind entschieden. (2026-12-26)
-- Next step: Punkt 3 (Reiterleiste der Einstellungen) entscheiden. (2026-12-26)
+- Goal/Status: Die 13 Punkte werden einzeln mit dem Owner besprochen; Punkte 1 bis 3 sind entschieden. (2026-12-26)
+- Next step: Punkt 4 (veraltete Originaltexte) entscheiden. (2026-12-26)
 - Open:
-  - Punkt 3: Reiter in einer Zeile zum Wischen oder umbrechen? (2026-12-26)
-  - Punkte 4 bis 13 besprechen (2026-12-26)
+  - Punkt 4: Nie bearbeitete Texte beim Start erneuern oder nur den Knopf beheben? (2026-12-26)
+  - Punkte 5 bis 13 besprechen (2026-12-26)
   - Eigenen Eintrag für Ziele anlegen? (2026-12-26)
   - Frage 2: Rest nach einem 20er-Fenster schon beim nächsten Zug zusammenfassen oder so lassen? (2026-12-26)
   - Frage 3: Frontend-Tests neben dem Code lassen? (2026-12-26)
   - Frage 4: Die fünf `*.d.er`-Dateien löschen? (2026-12-26)
 - Decided:
+  - Punkt 3: Reiter der Einstellungen in einer Zeile zum Wischen (Owner, 2026-12-26)
   - Punkt 2: „Ziele“ bleibt stehen, Ziele kommen nach der stabilen Welt (Owner, 2026-12-26)
   - Punkt 1: Eingabefeld beheben (Owner, 2026-12-26)
   - Alle 13 Punkte einzeln der Reihe nach besprechen (Owner, 2026-12-26)
   - Sammel-Task für die kleinen Funde anlegen (Owner, 2026-12-26)
 - References: Spec TASK-127_spec.md; STORY-025, TASK-112, TASK-115, TASK-117, TASK-120, TASK-121, TASK-122
 
-State confirmed after entry 2026-12-26 — Besprechung der 13 Punkte (12ef78535fe3)
+State confirmed after entry 2026-12-26 — Besprechung der 13 Punkte (1938e8373ebe)
 
 ## 2026-12-26 — Anlage
 
@@ -64,13 +65,25 @@ Der Owner lässt „Ziele“ stehen: Ziele gehören zu den nächsten Aufgaben, s
 
 Empfehlung: A. Dabei gemessen: Mit A passt die Seite bei 420 px bis auf 2 px bei „Bildstil“; bei 360 px sind „Modelle“, „Aufgaben“, „Optionen“, „Bildstil“ und „Direktiven“ noch 16 bis 62 px zu breit. Das gehört mit behoben.
 
+Der Owner wählt A. Verworfen: B, weil die Reiter auf dem Handy drei Zeilen bräuchten.
+
+**Punkt 4, „Auf Original zurücksetzen“ ausgegraut:** Beim Prüfen am Code zeigt sich, dass der Knopf nur das Symptom ist. Beim Start werden nur fehlende Texte übernommen, vorhandene nie erneuert, auch wenn sie niemand bearbeitet hat. Eine verbesserte Anweisung aus einem Update wirkt in einer bestehenden Datenbank also nicht, zum Beispiel die Zusammenfassung als Prosa (`TASK-117`). Einzeln zurücksetzen geht nicht, weil der Knopf nur nach einer eigenen Bearbeitung aktiv ist; „Alle … zurücksetzen“ geht, verwirft aber auch eigene Änderungen. Die Oberfläche zeigt nicht an, dass ein Text veraltet ist. Bei der Modellwahl ist der Knopf genauso gebaut (`ModelSettings.tsx`).
+
+| | Vorteil | Nachteil |
+|---|---|---|
+| A: nur der Knopf | kleinste Änderung; aktiv, sobald der Text vom Original abweicht | man muss selbst merken, dass es ein neues Original gibt, und jeden Text einzeln zurücksetzen |
+| B: nie bearbeitete Texte beim Start erneuern | Verbesserungen kommen von selbst an; der Knopf stimmt dann ohne weitere Änderung | Texte können sich durch ein Update ändern, ohne dass man etwas tut |
+
+Bei B bleiben bearbeitete Texte unberührt, und der alte Text steht weiter im Verlauf. Empfehlung: B.
+
 ### Decided
 
 - Punkt 1: beheben (Owner).
+- Punkt 3: eine Zeile zum Wischen (Owner); die Seite passt danach auch bei 360 px auf jedem Reiter.
 - Punkt 2: „Ziele“ bleibt unverändert stehen (Owner). Ziele werden als eine der nächsten Aufgaben umgesetzt, sobald die Welt stabil ist.
 
 ### Open
 
-- Punkt 3: A oder B.
-- Punkte 4 bis 13.
+- Punkt 4: A oder B.
+- Punkte 5 bis 13.
 - Einen eigenen Eintrag für Ziele anlegen? Es gibt noch keinen; Vorschlag am Ende der Besprechung.

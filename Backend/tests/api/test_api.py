@@ -436,6 +436,7 @@ def complete_state_document() -> dict[str, object]:
                 "narrative_boundaries": ["Keine sexualisierte Gewalt"],
                 "prompt_package_id": "story.base",
                 "prompt_package_version": "1",
+                "quests_enabled": False,
             },
             "world": {
                 "entities": [
@@ -497,8 +498,20 @@ def complete_state_document() -> dict[str, object]:
                         "title": "Finde das magische Schwert",
                         "description": "Almas muss das Schwert finden.",
                         "status": "open",
-                        "related_entity_ids": [uuid_text("almas")],
-                    }
+                        "owner_entity_ids": [uuid_text("almas")],
+                        "started_at": None,
+                        "ended_at": None,
+                    },
+                    {
+                        "id": uuid_text("old-errand"),
+                        "kind": "side",
+                        "title": "Den Brief überbringen",
+                        "description": "Der Brief soll zum Turm.",
+                        "status": "abandoned",
+                        "owner_entity_ids": [],
+                        "started_at": 1,
+                        "ended_at": 2,
+                    },
                 ],
                 "scene_location_ids": [uuid_text("dungeon")],
             },
@@ -1175,6 +1188,67 @@ def test_api_confirmed_run_reflects_an_explicit_prompt_profile(
         assert profile["content_profile"] == "mature"
         # control_mode still comes from the dedicated field, not the profile:
         assert profile["control_mode"] == "director"
+
+
+def _configuration_update(base_revision: int, **extra: object) -> dict[str, object]:
+    return {
+        "base_revision": base_revision,
+        "language": "de",
+        "prompt_profile": {
+            "genre": "dark_fantasy",
+            "prose_style": "balanced",
+            "perspective": "third_person_limited",
+            "pacing": "balanced",
+            "length": "standard",
+            "player_agency": "strict",
+            "consequence": "balanced",
+            "challenge": "balanced",
+            "content_profile": "teen",
+        },
+        **extra,
+    }
+
+
+def test_api_switches_quests_and_keeps_the_value_when_it_is_not_sent(
+    client: TestClient,
+) -> None:
+    run = start_draft_run(client)
+    assert run["game_state"]["configuration"]["quests_enabled"] is True
+    url = f"/api/v1/runs/{run['game_run']['id']}/configuration"
+
+    values = [
+        client.patch(url, json=_configuration_update(revision, **extra)).json()[
+            "configuration"
+        ]["quests_enabled"]
+        for revision, extra in enumerate(
+            (
+                {"quests_enabled": False},
+                {},
+                {"quests_enabled": None},
+                {"quests_enabled": True},
+            ),
+            start=1,
+        )
+    ]
+
+    assert values == [False, False, False, True]
+
+
+def test_api_starts_a_run_with_disabled_quests(store: MemoryGameStore) -> None:
+    with TestClient(dev_identity_app(build_dependencies(store))) as client:
+        proposal = client.post(
+            "/api/v1/runs/proposals",
+            json={
+                "initial_prompt": "Ein Licht brennt, wo keines brennen sollte.",
+                "control_mode": "director",
+                "quests_enabled": False,
+            },
+        ).json()
+        confirmed = client.post(
+            "/api/v1/runs", json={"proposal_id": proposal["proposal_id"]}
+        ).json()
+
+    assert confirmed["game_state"]["configuration"]["quests_enabled"] is False
 
 
 def test_api_rejects_an_invalid_prompt_selection_without_calling_the_model(

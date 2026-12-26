@@ -1,6 +1,7 @@
 # NEW-weiter-knopf — Spezifikation: Zug ohne Eingabe
 
-Stand 2026-12-26. Wortlaut der Anweisung und Regeltexte warten auf Freigabe.
+Verhalten, Wortlaut der Anweisung und Regeltexte freigegeben durch den Owner am
+2026-12-26. Die Regeltexte sind eingetragen.
 
 ## Verhalten
 
@@ -60,7 +61,7 @@ wortgleich:
 - Werkzeuge: Die Export-Übersicht zeigt die letzte Eingabe und muss `null`
   vertragen.
 
-## Regeltexte (Vorschlag, englisch wie die Regeln)
+## Regeltexte (eingetragen)
 
 `story-turn` Regel 7, am Ende:
 

@@ -82,7 +82,7 @@ ProposeGameRun.apply(...)
 
 `ConfirmGameRunProposal` is a separate Top-Level Composite: it loads a valid proposal, applies the caller's decisions and only then delegates to `CreateGameRun`. No canonical game state exists between proposal and confirmation. `StartPlaythrough` delegates to `LoadGame` and `CreateGameRun`.
 
-`PlayStoryTurn` is the Top-Level Composite of a turn. Its visible order: `LoadGame` (membership) → status must be `active` → read the stored `pending` input (`PlayerInputStore`) → select context → generate story → (when extraction is enabled) extract and approve changes, otherwise an empty change set → optional summary → `CommitCompletedTurn`. The decision whether extraction runs belongs to the `WorldTrackingPolicy`, not to the Composition Builder. The turn is split around it: `SubmitStoryTurn` (Leaf: membership, `active`, archive a `failed` input, store the new one `pending`, `turn_in_progress` otherwise) runs in the HTTP request; `ExecuteStoryTurn` (runs `PlayStoryTurn` and records `failed`) runs in a worker of `BackgroundTurnRunner`.
+`PlayStoryTurn` is the Top-Level Composite of a turn. Its visible order: `LoadGame` (membership) → status must be `active` → read the stored `pending` input (`PlayerInputStore`) → select context → generate story → (when extraction is enabled) extract and approve changes, otherwise an empty change set → optional summary, which may overlap the extraction → `CommitCompletedTurn`. The decision whether extraction runs belongs to the `WorldTrackingPolicy`, the decision which model calls overlap to the `TurnSchedulePolicy`, neither to the Composition Builder. The turn is split around it: `SubmitStoryTurn` (Leaf: membership, `active`, archive a `failed` input, store the new one `pending`, `turn_in_progress` otherwise) runs in the HTTP request; `ExecuteStoryTurn` (runs `PlayStoryTurn` and records `failed`) runs in a worker of `BackgroundTurnRunner`.
 
 ### Where things live
 
@@ -91,7 +91,7 @@ ProposeGameRun.apply(...)
 | Operation Contract (`Success`, `Failure`, `OperationResult`, `Operation`) | `application/contracts.py` |
 | Ports owned by the application | `application/ports.py` and the `ports.py` of each operation package |
 | Composition Builders | `_compose_*` functions in `api/app.py`; the application-facing result is the frozen dataclass `ApiDependencies` in `api/dependencies.py` |
-| Startup order in `lifespan` | optional schema migration (`STORY_GAME_AUTO_MIGRATE`), prompt seed, model-settings seed, proposal store, world-tracking store, LLM clients, optional scene images, scene-image-automation store, then the `_compose_*` calls |
+| Startup order in `lifespan` | optional schema migration (`STORY_GAME_AUTO_MIGRATE`), prompt seed, model-settings seed, proposal store, world-tracking store, turn-schedule store, LLM clients, optional scene images, scene-image-automation store, then the `_compose_*` calls |
 
 ### Lifecycle and removal
 

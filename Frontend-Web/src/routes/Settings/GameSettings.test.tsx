@@ -2,7 +2,7 @@ import { configureStore } from "@reduxjs/toolkit";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { Provider } from "react-redux";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { apiSlice } from "../../api/apiSlice";
 import * as client from "../../api/client";
 import { GameSettings } from "./GameSettings";
@@ -20,7 +20,27 @@ function renderGameSettings() {
 }
 
 describe("GameSettings", () => {
+  beforeEach(() => {
+    vi.spyOn(client, "fetchTurnSchedule").mockResolvedValue({
+      max_parallel_calls: 3,
+      summary_alongside_extraction: true,
+      updated_at: null,
+      updated_by: null,
+    });
+  });
   afterEach(() => vi.restoreAllMocks());
+
+  it("shows the turn schedule below world tracking", async () => {
+    vi.spyOn(client, "fetchWorldTracking").mockResolvedValue({
+      enabled: true,
+      updated_at: null,
+      updated_by: null,
+    });
+
+    renderGameSettings();
+
+    expect(await screen.findByRole("heading", { name: "Ablauf eines Zuges" })).toBeInTheDocument();
+  });
 
   it("shows world tracking as switched on by default", async () => {
     vi.spyOn(client, "fetchWorldTracking").mockResolvedValue({

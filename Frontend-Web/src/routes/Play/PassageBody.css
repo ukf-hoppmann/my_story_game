@@ -1,0 +1,42 @@
+/* The height fits the button, so nothing moves when it comes and goes. */
+.passage-line {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 12px;
+  margin: 12px 0;
+}
+
+.passage-line [role="separator"] {
+  flex: 1;
+  border-top: 1px solid var(--parchment-edge);
+}
+
+/* Quiet, because it only matters now and then; the negative margin keeps the
+   line's height while the button stays easy to hit. */
+.passage-line-replay {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  margin: -8px -6px -8px 0;
+  padding: 0;
+  color: var(--ink);
+  background: transparent;
+  border: 0;
+  border-radius: var(--radius-md);
+  opacity: 0.5;
+  cursor: pointer;
+}
+
+.passage-line-replay svg {
+  width: 16px;
+  height: 16px;
+}
+
+.passage-line-replay:hover,
+.passage-line-replay:focus-visible {
+  color: var(--wine);
+  opacity: 1;
+}

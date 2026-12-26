@@ -2768,3 +2768,38 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
     bestätigt. In `main` seit Backend 0.9.0 und Frontend 0.7.3. Ob noch
     Stimmungen in den Charakterzügen landen, zeigt das zweite Testspiel
     (`TASK-104`).
+
+- `TASK-124` **Weiter-Knopf: die Geschichte ohne eigene Eingabe fortsetzen**
+  - Uid: daf2bebe-3825-4808-9298-eea050c39ce0.
+  - Type: Task.
+  - Parent: `EPIC-002`.
+  - Required for parent: No.
+  - Status: Completed.
+  - Created: 2026-12-26.
+  - Priority: Normal.
+  - Dependencies: None.
+  - Goal: Der Spieler kann die Geschichte vom aktuellen Stand aus
+    weitererzählen lassen, ohne selbst etwas einzugeben. Seine Figur darf
+    dabei Kleinigkeiten tun, trifft aber keine Entscheidung.
+  - Completion criteria: 1. Neben dem Eingabefeld steht ein einziger
+    Knopf, dessen Text sagt, was ein Klick tut: „Weitererzählen“ bei leerem Feld
+    (startet einen Zug ohne Eingabe), „Handlung ausführen“ mit Text und „Neu
+    erzählen“, wenn ein alter Zug neu erzählt wird. Er ist aus, solange ein Zug
+    läuft; Enter bei leerem Feld startet nichts.
+    2. Das Modell bekommt statt einer Eingabe eine eigene Anweisung, die in
+    den Einstellungen bearbeitbar ist. Sie steht in allen Prompt-Sets
+    wortgleich, und der Owner hat den Wortlaut freigegeben.
+    3. Der Verlauf zeigt für so einen Zug keine Aussage des Spielers.
+    Zusammenfassung, Bildprompt und spätere Züge bekommen keine erfundene
+    Eingabe.
+    4. Der Zug lässt sich neu erzählen, unverändert oder mit einer eigenen
+    Eingabe. Scheitert er, ist der Fehler sichtbar und der Zug wiederholbar.
+    5. Vorhandene Spiele laufen weiter, ohne dass die Datenbank geleert wird.
+    6. Die nötigen Ergänzungen von `story-turn` Regel 7 und
+    `llm-integration` §5 sind vor der Umsetzung vom Owner freigegeben.
+    7. Tests, Techdocs und Interface-Docs sind aktualisiert.
+  - Summary: Ein Klick auf „Weitererzählen“ lässt die Geschichte weiterlaufen, zum
+    Beispiel um eine Antwort abzuwarten oder einem Gespräch zuzusehen.
+  - Resolution: Umgesetzt, getestet, vom Owner im Spiel ausprobiert und am
+    2026-12-26 als erledigt bestätigt. In `main` seit Backend 0.8.0 und
+    Frontend 0.7.1; ein Knopf seit Frontend 0.7.2, gemeinsame Box seit 0.7.4.

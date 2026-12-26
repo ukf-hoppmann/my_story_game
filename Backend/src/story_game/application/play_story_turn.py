@@ -5,6 +5,7 @@ from __future__ import annotations
 from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import UTC, datetime
+from functools import partial
 from typing import TypeAlias
 
 from story_game.application.approve_story_turn_changes import (
@@ -39,6 +40,8 @@ from story_game.application.story_turn_context import (
 from story_game.application.story_turn_context_errors import ContextSelectionError
 from story_game.application.story_turn_errors import StoryTurnError, StoryTurnErrorKind
 from story_game.application.summarize_story import SummarizeStory, SummarizeStoryRequest
+from story_game.application.turn_call_pool import TurnCallPool
+from story_game.application.turn_schedule import TurnSchedulePolicy
 from story_game.application.world_tracking import WorldTrackingPolicy
 from story_game.domain import (
     ApprovedChangeSet,
@@ -102,9 +105,10 @@ class PlayStoryTurnRequest:
 class PlayStoryTurn:
     """Load, select, narrate, extract, approve and commit one turn.
 
-    The order is deliberately visible here rather than hidden in wiring. Both
-    model calls happen outside the database transaction, so any failure before
-    the commit simply leaves the previous revision standing.
+    The order is deliberately visible here rather than hidden in wiring. The
+    summary needs only the narration, so the schedule may let it run next to
+    the extraction. All model calls happen outside the database transaction, so
+    any failure before the commit simply leaves the previous revision standing.
     """
 
     def __init__(
@@ -120,6 +124,7 @@ class PlayStoryTurn:
         inputs: PlayerInputStore,
         summary_interval: int = 4,
         world_tracking: WorldTrackingPolicy,
+        turn_schedule: TurnSchedulePolicy,
         new_id: Callable[[], StableId] = StableId.new,
         now: Callable[[], datetime] = lambda: datetime.now(UTC),
         diagnostics: DiagnosticsLog = NullDiagnosticsLog(),
@@ -136,6 +141,7 @@ class PlayStoryTurn:
         self._inputs = inputs
         self._summary_interval = summary_interval
         self._world_tracking = world_tracking
+        self._turn_schedule = turn_schedule
         self._new_id = new_id
         self._now = now
         self._diagnostics = diagnostics
@@ -205,55 +211,65 @@ class PlayStoryTurn:
         if isinstance(narrated, Failure):
             return narrated
 
-        if self._world_tracking.extraction_enabled():
-            extracted = self._extract_changes.apply(
-                ExtractStoryTurnChangesRequest(
-                    state.world,
-                    controlled,
-                    state.configuration,
-                    narrated.data.text,
-                    base_revision=state.revision.value,
+        summary_request = self._summary_request(state, player_input, narrated.data.text)
+        schedule = self._turn_schedule.schedule()
+        self._diagnostics.trace(
+            "play_story_turn.schedule",
+            max_parallel_calls=schedule.max_parallel_calls,
+            summary_alongside_extraction=schedule.summary_runs_alongside,
+        )
+        with TurnCallPool(schedule.max_parallel_calls) as pool:
+            if self._world_tracking.extraction_enabled():
+                summary_alongside = (
+                    pool.queue_behind(partial(self._summarize_story.apply, summary_request))
+                    if summary_request is not None and schedule.summary_runs_alongside
+                    else None
                 )
-            )
-            if isinstance(extracted, Failure):
-                return extracted
+                extracted = self._extract_changes.apply(
+                    ExtractStoryTurnChangesRequest(
+                        state.world,
+                        controlled,
+                        state.configuration,
+                        narrated.data.text,
+                        base_revision=state.revision.value,
+                        pool=pool,
+                    )
+                )
+                if isinstance(extracted, Failure):
+                    return extracted
 
-            approved = self._approve_changes.apply(
-                ApproveStoryTurnChangesRequest(state, extracted.data)
-            )
-            if isinstance(approved, Failure):
-                return approved
-            changes, proposed = approved.data.approved, approved.data.proposed
-        else:
-            # World tracking is off (llm-integration §6c): no Extraction, and
-            # the turn commits an empty change set on the regular path.
-            changes = ApprovedChangeSet(self._new_id(), state.revision)
-            proposed = None
+                approved = self._approve_changes.apply(
+                    ApproveStoryTurnChangesRequest(state, extracted.data)
+                )
+                if isinstance(approved, Failure):
+                    return approved
+                changes, proposed = approved.data.approved, approved.data.proposed
+            else:
+                # World tracking is off (llm-integration §6c): no Extraction, and
+                # the turn commits an empty change set on the regular path.
+                summary_alongside = None
+                changes = ApprovedChangeSet(self._new_id(), state.revision)
+                proposed = None
 
-        next_sequence = state.story.current_turn_sequence + 1
+            if summary_request is None:
+                summarized = None
+            elif summary_alongside is not None:
+                summarized = pool.result_of(summary_alongside)
+            else:
+                summarized = self._summarize_story.apply(summary_request)
+
         new_summary_segment: StorySummarySegment | None = None
         summary_failure: StoryTurnError | None = None
-        if next_sequence % self._summary_interval == 0:
-            window_start = next_sequence - self._summary_interval + 1
-            already_committed = state.story.turns[
-                max(0, len(state.story.turns) - self._summary_interval + 1) :
-            ]
-            window_turns = tuple(
-                SummarizedTurn(turn.player_input, turn.narration)
-                for turn in already_committed
-            ) + (SummarizedTurn(player_input, narrated.data.text),)
-            summarized = self._summarize_story.apply(
-                SummarizeStoryRequest(window_turns, state.configuration)
+        if isinstance(summarized, Failure):
+            summary_failure = summarized.error
+        elif summarized is not None:
+            next_sequence = state.story.current_turn_sequence + 1
+            new_summary_segment = StorySummarySegment(
+                StorySequence(next_sequence - self._summary_interval + 1),
+                StorySequence(next_sequence),
+                summarized.data.text,
+                state.revision.next(),
             )
-            if isinstance(summarized, Failure):
-                summary_failure = summarized.error
-            else:
-                new_summary_segment = StorySummarySegment(
-                    StorySequence(window_start),
-                    StorySequence(next_sequence),
-                    summarized.data.text,
-                    state.revision.next(),
-                )
 
         committed = self._commit_turn.apply(
             CommitCompletedTurnRequest(
@@ -282,6 +298,24 @@ class PlayStoryTurn:
                 summary_failure,
                 narrated.data.continuation_options,
             )
+        )
+
+    def _summary_request(
+        self, state: GameState, player_input: str | None, narration: str
+    ) -> SummarizeStoryRequest | None:
+        """The window to condense when this turn completes an interval."""
+        if (state.story.current_turn_sequence + 1) % self._summary_interval != 0:
+            return None
+        already_committed = state.story.turns[
+            max(0, len(state.story.turns) - self._summary_interval + 1) :
+        ]
+        return SummarizeStoryRequest(
+            tuple(
+                SummarizedTurn(turn.player_input, turn.narration)
+                for turn in already_committed
+            )
+            + (SummarizedTurn(player_input, narration),),
+            state.configuration,
         )
 
 

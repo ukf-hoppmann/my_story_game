@@ -543,6 +543,18 @@ export interface WorldTrackingStatus {
   enabled: boolean;
 }
 
+/** Which model calls of a turn overlap after the narration. */
+export interface TurnSchedule {
+  max_parallel_calls: number;
+  summary_alongside_extraction: boolean;
+}
+
+/** The same with who last changed it (admin view). */
+export interface TurnScheduleSetting extends TurnSchedule {
+  updated_at: string | null;
+  updated_by: string | null;
+}
+
 /** When a scene image is created without a click: `every_turns` turns after the latest one. */
 export interface SceneImageAutomation {
   enabled: boolean;

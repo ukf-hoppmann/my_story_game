@@ -1,5 +1,5 @@
 import { configureStore } from "@reduxjs/toolkit";
-import { cleanup, render, screen, waitFor } from "@testing-library/react";
+import { cleanup, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { Provider } from "react-redux";
 import { createMemoryRouter, RouterProvider } from "react-router-dom";
@@ -861,6 +861,7 @@ describe("Play", () => {
   describe("Weitererzählen", () => {
     const FIELD = "Was tust du?";
     const REPLAY = "Ab hier neu erzählen";
+    const REPLAY_ABOVE = "Abschnitt darüber neu erzählen";
     const member = { issuer: "i", subject: "s", game_role: "owner" as const, controlled_entity_ids: [] };
     const pendingWithoutText = () => ({ ...openInput("pending"), text: null, result: null });
 
@@ -945,12 +946,75 @@ describe("Play", () => {
       renderPlay();
       await screen.findByText("Bran nickt langsam.");
       expect(screen.getAllByText(/^Du:/)).toHaveLength(1);
-      expect(screen.getAllByRole("button", { name: REPLAY })).toHaveLength(2);
 
       await userEvent.click(screen.getByRole("button", { name: "Chat-Ansicht" }));
 
       expect(document.querySelectorAll(".chat-bubble--player")).toHaveLength(1);
-      expect(screen.getAllByRole("button", { name: REPLAY })).toHaveLength(2);
+    });
+
+    it.each([
+      ["text", ".play-turn"],
+      ["chat", ".chat-bubble--narrator"],
+    ])("shows the continued text in the same box, below a line (%s view)", async (mode, box) => {
+      localStorage.setItem("play.viewMode", mode);
+      vi.mocked(client.loadRun).mockResolvedValue(continuedDocument());
+      renderPlay();
+
+      const continued = (await screen.findByText("Bran nickt langsam.")).closest(box)!;
+
+      expect(continued).toBe(screen.getByText("Unter der Laterne glitzert ein silberner Faden.").closest(box));
+      expect(within(continued as HTMLElement).getAllByRole("separator")).toHaveLength(1);
+      // One set of buttons for the box, and a small one on the line for the text above it.
+      expect(screen.getAllByRole("button", { name: REPLAY })).toHaveLength(1);
+      expect(screen.getAllByRole("button", { name: REPLAY_ABOVE })).toHaveLength(1);
+      // The scene shown for the scroll position follows the sections in their order.
+      const marked = [...document.querySelectorAll<HTMLElement>("[data-turn]")];
+      expect(marked.map((element) => element.dataset.turn)).toEqual(["0", "1", "2"]);
+      expect(marked[1]).toHaveTextContent("Ich untersuche die Laterne.");
+    });
+
+    it("retells the text above the line with its stored input", async () => {
+      vi.mocked(client.loadRun).mockResolvedValue(continuedDocument());
+      vi.spyOn(client, "replayInput").mockResolvedValue({ input_id: "in-0", status: "pending" });
+      renderPlay();
+
+      await userEvent.click(await screen.findByRole("button", { name: REPLAY_ABOVE }));
+
+      expect(screen.getByPlaceholderText(FIELD)).toHaveValue("Ich untersuche die Laterne.");
+      expect(screen.getByRole("note")).toHaveTextContent("1 späterer Zug wird archiviert");
+      await userEvent.click(screen.getByRole("button", { name: "Neu erzählen" }));
+      expect(client.replayInput).toHaveBeenCalledWith(RUN_ID, "in-0", {
+        player_input: "Ich untersuche die Laterne.",
+      });
+    });
+
+    it("continues the opening in its box; the opening itself cannot be retold", async () => {
+      const doc = continuedDocument();
+      doc.game_state.story.turns = [{ ...doc.game_state.story.turns[1], sequence: 1 }];
+      vi.mocked(client.loadRun).mockResolvedValue(doc);
+      renderPlay();
+
+      const box = (await screen.findByText("Bran nickt langsam.")).closest(".play-turn");
+
+      expect(box).toBe(screen.getByText("Der Regen hatte die Spuren fast fortgespült.").closest(".play-turn"));
+      expect(screen.queryByRole("button", { name: REPLAY_ABOVE })).not.toBeInTheDocument();
+      expect(screen.getAllByRole("button", { name: REPLAY })).toHaveLength(1);
+    });
+
+    it.each([
+      ["text", ".play-turn"],
+      ["chat", ".chat-bubble--narrator"],
+    ])("narrates in the box of the last text (%s view)", async (mode, box) => {
+      localStorage.setItem("play.viewMode", mode);
+      renderPlay();
+      await screen.findByPlaceholderText(FIELD);
+
+      await userEvent.click(continueButton());
+
+      const status = await screen.findByText("wird erzählt…");
+      expect(status.closest(box)).toBe(
+        screen.getByText("Unter der Laterne glitzert ein silberner Faden.").closest(box),
+      );
     });
 
     it("retells a turn without input with the empty field, by click only", async () => {
@@ -959,7 +1023,7 @@ describe("Play", () => {
       renderPlay();
       await screen.findByText("Bran nickt langsam.");
 
-      await userEvent.click(screen.getAllByRole("button", { name: REPLAY })[1]);
+      await userEvent.click(screen.getByRole("button", { name: REPLAY }));
 
       expect(screen.getByPlaceholderText(FIELD)).toHaveValue("");
       expect(actionButton()).toHaveAccessibleName("Neu erzählen");
@@ -976,7 +1040,7 @@ describe("Play", () => {
       renderPlay();
       await screen.findByText("Bran nickt langsam.");
 
-      await userEvent.click(screen.getAllByRole("button", { name: REPLAY })[1]);
+      await userEvent.click(screen.getByRole("button", { name: REPLAY }));
       await userEvent.type(screen.getByPlaceholderText(FIELD), "Ich winke.");
       await userEvent.click(screen.getByRole("button", { name: "Neu erzählen" }));
 
@@ -994,11 +1058,14 @@ describe("Play", () => {
       });
       vi.spyOn(client, "replayInput").mockResolvedValue({ input_id: "in-5", status: "pending" });
       renderPlay();
-      await screen.findByText("Zeitlimit von 90 s erreicht");
+      const failure = await screen.findByText("Zeitlimit von 90 s erreicht");
+      expect(failure.closest(".play-turn")).toBe(screen.getByText("Bran nickt langsam.").closest(".play-turn"));
       expect(screen.getAllByText(/^Du:/)).toHaveLength(1);
       expect(continueButton()).toBeEnabled();
+      // The box's button repeats the failed turn; the finished texts keep theirs on the lines.
+      expect(screen.getAllByRole("button", { name: REPLAY_ABOVE })).toHaveLength(2);
 
-      await userEvent.click(screen.getAllByRole("button", { name: REPLAY })[2]);
+      await userEvent.click(screen.getByRole("button", { name: REPLAY }));
       await userEvent.click(screen.getByRole("button", { name: "Neu erzählen" }));
 
       expect(client.replayInput).toHaveBeenCalledWith(RUN_ID, "in-5", { player_input: null });

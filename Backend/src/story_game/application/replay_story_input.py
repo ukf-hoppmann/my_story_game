@@ -8,10 +8,8 @@ from typing import TypeAlias
 
 from story_game.application.contracts import Failure, Operation, OperationResult, Success
 from story_game.application.game_state.error_mapping import map_game_state_error
-from story_game.application.game_state.errors import (
-    GameStateOperationError,
-    RunAccessDenied,
-)
+from story_game.application.game_state.errors import GameStateOperationError
+from story_game.application.game_state.membership import check_run_membership
 from story_game.application.player_input import NewPlayerInput, PlayerInput
 from story_game.application.ports import (
     GameRunReader,
@@ -72,15 +70,9 @@ class ReplayStoryInput:
         initiator = request.initiator
         try:
             run = self._run_reader.load_run(request.run_id)
-            if not any(
-                member.identity == (initiator.issuer, initiator.subject)
-                for member in run.members
-            ):
-                return Failure(
-                    RunAccessDenied(
-                        "Die aufrufende Identität gehört nicht zu diesem GameRun."
-                    )
-                )
+            denied = check_run_membership(run, initiator.issuer, initiator.subject)
+            if denied is not None:
+                return Failure(denied)
             if run.status is not GameRunStatus.ACTIVE:
                 return Failure(
                     StoryTurnError(

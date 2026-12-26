@@ -256,8 +256,8 @@ def build_dependencies(
     operations = GameStateOperations(
         create=CreateGameRun(store, validator),
         load=LoadGame(store, store),
-        update_configuration=UpdateGameConfiguration(store, validator),
-        edit_character=EditRunCharacter(store),
+        update_configuration=UpdateGameConfiguration(store, store, validator),
+        edit_character=EditRunCharacter(store, store),
         commit_turn=CommitCompletedTurn(store, store),
         list_playable_runs=ListPlayableRuns(store),
     )

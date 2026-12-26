@@ -518,8 +518,8 @@ def _compose_game_state_operations(
     return GameStateOperations(
         create=CreateGameRun(store, validator),
         load=LoadGame(store, store),
-        update_configuration=UpdateGameConfiguration(store, validator),
-        edit_character=EditRunCharacter(store),
+        update_configuration=UpdateGameConfiguration(store, store, validator),
+        edit_character=EditRunCharacter(store, store),
         commit_turn=CommitCompletedTurn(store, store, diagnostics),
         list_playable_runs=ListPlayableRuns(store),
     )

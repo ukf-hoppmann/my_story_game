@@ -170,6 +170,10 @@ section makes its use discoverable from the binding architecture contract.
 - Enforced by: `tests/architecture/test_utils_is_leaf.py`,
   `tests/architecture/test_dependencies.py`.
 
+## 12. Access to a run
+
+An operation that reads or changes a run on behalf of a caller MUST take the caller's identity in its request and check the membership itself, with the shared membership check. A router or another caller MUST NOT be the only guard. Operations that run only inside such an operation are exempt.
+
 If a requirement or design does not fit these rules, the AI names the conflict
 and proposes solutions, and the project owner decides (skill
 `claude-harness:conflicts`).

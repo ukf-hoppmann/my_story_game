@@ -86,18 +86,18 @@ class WorldSnapshotReader:
             """,
             parameters,
         ).fetchall()
-        goal_references = connection.execute(
+        goal_owners = connection.execute(
             """
-            SELECT goal_id, entity_id FROM world_goal_related_entities
+            SELECT goal_id, entity_id FROM world_goal_owners
             WHERE run_id = %s AND revision = %s
             ORDER BY goal_id, position
             """,
             parameters,
         ).fetchall()
-        related_by_goal: dict[StableId, list[StableId]] = {}
-        for row in goal_references:
+        owners_by_goal: dict[StableId, list[StableId]] = {}
+        for row in goal_owners:
             goal_id = stable_id_from_row(row, "goal_id")
-            related_by_goal.setdefault(goal_id, []).append(
+            owners_by_goal.setdefault(goal_id, []).append(
                 stable_id_from_row(row, "entity_id")
             )
         return WorldState(
@@ -110,7 +110,7 @@ class WorldSnapshotReader:
                 goal_from_row(
                     row,
                     tuple(
-                        related_by_goal.get(stable_id_from_row(row, "goal_id"), ())
+                        owners_by_goal.get(stable_id_from_row(row, "goal_id"), ())
                     ),
                 )
                 for row in goals

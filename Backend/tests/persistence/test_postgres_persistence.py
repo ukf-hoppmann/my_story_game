@@ -639,9 +639,9 @@ def test_new_baseline_uses_native_uuid_for_internal_id_columns(
         ("world_rules", "visibility_actor_id"),
         ("world_goals", "run_id"),
         ("world_goals", "goal_id"),
-        ("world_goal_related_entities", "run_id"),
-        ("world_goal_related_entities", "goal_id"),
-        ("world_goal_related_entities", "entity_id"),
+        ("world_goal_owners", "run_id"),
+        ("world_goal_owners", "goal_id"),
+        ("world_goal_owners", "entity_id"),
         ("world_scene_locations", "run_id"),
         ("world_scene_locations", "location_id"),
         ("story_summary_segments", "run_id"),
@@ -673,7 +673,7 @@ def test_new_baseline_uses_native_uuid_for_internal_id_columns(
     )
 
 
-def test_goal_entity_references_are_relational_not_json(
+def test_goal_owners_are_relational_not_json(
     postgres_store: tuple[PostgresGameStore, PostgresConnectionFactory],
 ) -> None:
     _, connections = postgres_store
@@ -684,15 +684,64 @@ def test_goal_entity_references_are_relational_not_json(
             FROM information_schema.columns
             WHERE table_schema = 'public'
               AND table_name = 'world_goals'
-              AND column_name = 'related_entity_ids'
+              AND column_name IN ('related_entity_ids', 'owner_entity_ids')
             """
         ).fetchall()
-        relation_table = connection.execute(
-            "SELECT to_regclass('world_goal_related_entities') AS table_name"
+        tables = connection.execute(
+            """
+            SELECT to_regclass('world_goal_owners') AS owners,
+                   to_regclass('world_goal_related_entities') AS obsolete
+            """
         ).fetchone()
 
     assert obsolete_column == []
-    assert relation_table["table_name"] == "world_goal_related_entities"
+    assert (tables["owners"], tables["obsolete"]) == ("world_goal_owners", None)
+
+
+def test_goals_with_owners_period_and_the_quest_switch_roundtrip(
+    postgres_store: tuple[PostgresGameStore, PostgresConnectionFactory],
+) -> None:
+    store, connections = postgres_store
+    run_id = sid(f"integration-{uuid4()}")
+    run, state = initial(run_id)
+    second = WorldEntity(
+        sid("brin"),
+        EntityKind.CHARACTER,
+        "Brin",
+        actor=ActorProfile(ActorRole.PLAYER),
+    )
+    goals = (
+        Goal(
+            sid("shared"),
+            GoalKind.MAIN,
+            "Titel",
+            "Beschreibung",
+            owner_entity_ids=(second.id, sid("almas")),
+        ),
+        Goal(
+            sid("ended"),
+            GoalKind.SIDE,
+            "Alt",
+            "Vorbei",
+            GoalStatus.ABANDONED,
+            started_at=StorySequence(2),
+            ended_at=StorySequence(4),
+        ),
+    )
+    state = replace(
+        state,
+        configuration=replace(state.configuration, quests_enabled=False),
+        world=replace(
+            state.world, entities=(*state.world.entities, second), goals=goals
+        ),
+    )
+
+    try:
+        store.create(run, state)
+
+        assert store.load_state(run_id) == state
+    finally:
+        _delete_run(connections, run_id)
 
 
 def test_inactive_facts_and_entities_roundtrip_as_history(

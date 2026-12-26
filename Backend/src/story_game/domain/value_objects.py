@@ -164,3 +164,4 @@ class GoalStatus(StrEnum):
     OPEN = "open"
     COMPLETED = "completed"
     FAILED = "failed"
+    ABANDONED = "abandoned"

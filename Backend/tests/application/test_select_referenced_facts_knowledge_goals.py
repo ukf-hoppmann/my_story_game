@@ -74,7 +74,7 @@ def test_goals_referencing_a_selected_entity_are_added() -> None:
 def test_a_goal_pulls_in_the_entities_it_still_needs() -> None:
     data = select(w.ALMA)
 
-    assert w.GUILD in {item.entity_id for item in data.closure_candidates}
+    assert w.BRUDER in {item.entity_id for item in data.closure_candidates}
 
 
 def test_entities_of_an_always_included_goal_are_never_droppable() -> None:

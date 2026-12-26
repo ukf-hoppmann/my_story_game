@@ -107,7 +107,7 @@ def _world(*links: EntityLink, entities=(MARA, BOB, KEY, LAMP, HARBOR, GUILD)) -
         (
             lambda: WorldState(
                 entities=(MARA,),
-                goals=(Goal(sid("g"), GoalKind.MAIN, "t", "d", related_entity_ids=(sid("x"),)),),
+                goals=(Goal(sid("g"), GoalKind.MAIN, "t", "d", owner_entity_ids=(sid("x"),)),),
             ),
             InvariantCode.GOAL_UNKNOWN_ENTITY,
             "g",

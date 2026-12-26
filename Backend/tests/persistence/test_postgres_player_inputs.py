@@ -265,9 +265,9 @@ def test_migration_010_turns_existing_turns_into_done_inputs(
     source = Path(PostgresSchemaMigrator(scoped).migration_directory)
     try:
         for path in source.glob("*.sql"):
-            # 018, 019 and 021 only add world columns the store always writes.
+            # 018, 019, 021 and 027 only add what the store always writes.
             version = int(path.name.split("_", 1)[0])
-            if version < 10 or version in (18, 19, 21):
+            if version < 10 or version in (18, 19, 21, 27):
                 shutil.copy(path, old / path.name)
         PostgresSchemaMigrator(scoped, old).migrate()
 
@@ -495,7 +495,9 @@ def test_migration_022_keeps_existing_turns_and_allows_turns_without_input(
     migrator = PostgresSchemaMigrator(scoped)
     try:
         for path in Path(migrator.migration_directory).glob("*.sql"):
-            if int(path.name.split("_", 1)[0]) < 22:
+            # 027 only adds what the store always writes.
+            version = int(path.name.split("_", 1)[0])
+            if version < 22 or version == 27:
                 shutil.copy(path, old / path.name)
         PostgresSchemaMigrator(scoped, old).migrate()
 

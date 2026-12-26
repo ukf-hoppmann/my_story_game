@@ -103,7 +103,7 @@ class ApplySelectionBudget:
         goals = tuple(
             goal
             for goal in request.goals
-            if set(goal.related_entity_ids) <= selected
+            if set(goal.owner_entity_ids) <= selected
         )
         if len(goals) > request.budget.max_goals:
             goals = goals[: request.budget.max_goals]

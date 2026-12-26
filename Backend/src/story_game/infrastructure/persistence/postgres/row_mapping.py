@@ -58,6 +58,7 @@ def configuration_values(configuration: GameConfiguration) -> dict[str, Any]:
         "narrative_boundaries": jsonb(list(configuration.narrative_boundaries)),
         "prompt_package_id": configuration.prompt_package_id,
         "prompt_package_version": configuration.prompt_package_version,
+        "quests_enabled": configuration.quests_enabled,
     }
 
 
@@ -83,6 +84,7 @@ def configuration_from_row(row: Mapping[str, Any]) -> GameConfiguration:
         ),
         prompt_package_id=_text(row, "prompt_package_id"),
         prompt_package_version=_text(row, "prompt_package_version"),
+        quests_enabled=bool(row["quests_enabled"]),
     )
 
 
@@ -299,11 +301,13 @@ def goal_values(
         "title": goal.title,
         "description": goal.description,
         "status": goal.status.value,
+        "started_at": _sequence_value(goal.started_at),
+        "ended_at": _sequence_value(goal.ended_at),
     }
 
 
 def goal_from_row(
-    row: Mapping[str, Any], related_entity_ids: tuple[StableId, ...]
+    row: Mapping[str, Any], owner_entity_ids: tuple[StableId, ...]
 ) -> Goal:
     return Goal(
         stable_id_from_row(row, "goal_id"),
@@ -311,7 +315,9 @@ def goal_from_row(
         _text(row, "title"),
         _text(row, "description"),
         GoalStatus(_text(row, "status")),
-        related_entity_ids,
+        owner_entity_ids,
+        _optional_sequence(row, "started_at"),
+        _optional_sequence(row, "ended_at"),
     )
 
 
@@ -319,8 +325,10 @@ def _sequence_value(sequence: StorySequence | None) -> int | None:
     return None if sequence is None else sequence.value
 
 
-def _optional_sequence(row: Mapping[str, Any]) -> StorySequence | None:
-    value = row.get("inactive_at")
+def _optional_sequence(
+    row: Mapping[str, Any], column: str = "inactive_at"
+) -> StorySequence | None:
+    value = row.get(column)
     return None if value is None else StorySequence(int(value))
 
 

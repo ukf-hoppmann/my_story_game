@@ -242,17 +242,38 @@ class Goal:
     title: str
     description: str
     status: GoalStatus = GoalStatus.OPEN
-    related_entity_ids: tuple[StableId, ...] = ()
+    owner_entity_ids: tuple[StableId, ...] = ()
+    """The player characters the goal belongs to; empty: to the story."""
+    started_at: StorySequence | None = None
+    """Story sequence the goal began with; ``None``: with the opening."""
+    ended_at: StorySequence | None = None
+    """Set exactly while the goal is not open."""
 
     def __post_init__(self) -> None:
         object.__setattr__(self, "title", _require_text(self.title, "Der Zieltitel"))
         object.__setattr__(
             self, "description", _require_text(self.description, "Die Zielbeschreibung")
         )
-        if len(self.related_entity_ids) != len(set(self.related_entity_ids)):
+        if len(self.owner_entity_ids) != len(set(self.owner_entity_ids)):
             raise ValidationError(
                 "Zielreferenzen müssen eindeutig sein",
                 code=InvariantCode.GOAL_REFERENCE_DUPLICATE,
+                subject_id=self.id,
+            )
+        if (self.ended_at is None) != (self.status is GoalStatus.OPEN):
+            raise ValidationError(
+                "Genau ein beendetes Ziel hat ein Ende",
+                code=InvariantCode.GOAL_PERIOD_INVALID,
+                subject_id=self.id,
+            )
+        if (
+            self.ended_at is not None
+            and self.started_at is not None
+            and self.ended_at < self.started_at
+        ):
+            raise ValidationError(
+                "Ein Ziel darf nicht vor seinem Beginn enden",
+                code=InvariantCode.GOAL_PERIOD_INVALID,
                 subject_id=self.id,
             )
 
@@ -383,13 +404,30 @@ class WorldState:
                 )
             knowledge_keys.add(key)
 
+        open_main_quest = False
         for goal in self.goals:
-            if not set(goal.related_entity_ids).issubset(entities):
+            if not set(goal.owner_entity_ids).issubset(entities):
                 raise InvalidReferenceError(
                     "Ein Ziel muss auf vorhandene Entitäten verweisen",
                     code=InvariantCode.GOAL_UNKNOWN_ENTITY,
                     subject_id=goal.id,
                 )
+            for owner_id in goal.owner_entity_ids:
+                actor = entities[owner_id].actor
+                if actor is None or actor.role is not ActorRole.PLAYER:
+                    raise ValidationError(
+                        "Ein Ziel kann nur Spielerfiguren gehören",
+                        code=InvariantCode.GOAL_OWNER_NOT_PLAYER,
+                        subject_id=goal.id,
+                    )
+            if goal.kind is GoalKind.MAIN and goal.status is GoalStatus.OPEN:
+                if open_main_quest:
+                    raise ValidationError(
+                        "Es kann nur eine Hauptquest offen sein",
+                        code=InvariantCode.GOAL_MAIN_ALREADY_OPEN,
+                        subject_id=goal.id,
+                    )
+                open_main_quest = True
 
         if len(self.scene_location_ids) != len(set(self.scene_location_ids)):
             raise ValidationError(

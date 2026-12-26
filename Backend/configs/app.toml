@@ -31,11 +31,15 @@ content_file_backup_count = 5
 
 # How many turns one new summary segment condenses. A new segment is
 # produced only every `interval`-th turn (the rare, batched call); other
-# turns produce no segment at all.
-interval = 1
+# turns produce no segment at all. Allowed: 1 to 20, otherwise the start
+# fails. A value saved in the app (/settings, tab "Spiel") takes precedence.
+# The narration gets every turn after the latest segment verbatim (at least
+# the last 2, at most the last 20), so a larger interval makes the request
+# longer and no turn is missing in between.
+interval = 5
 # How many of the most recent segments go into the cheap, per-turn narration
-# context — independent of `interval`, so a larger interval never grows
-# every single turn's prompt.
+# context — independent of `interval`, so the number of segments in a turn's
+# prompt never grows with it.
 context_segment_count = 2
 
 [extraction]

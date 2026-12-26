@@ -84,7 +84,9 @@ Zusammenfassungssegment entsteht vor dem Speichern, je nach Einstellung neben de
 Extraktion oder danach; wie viele Modellaufrufe zugleich laufen, ist ebenfalls
 [einstellbar](configuration.md). Ob ein Segment fällig ist und welche Züge es
 abdeckt, entscheidet eine Policy; ein neues Segment schließt immer an das letzte
-an (höchstens 20 Züge), auch nach einer gescheiterten Zusammenfassung. Die
+an (höchstens 20 Züge), auch nach einer gescheiterten Zusammenfassung. Beim
+Erzählen gehen alle noch nicht zusammengefassten Züge im Wortlaut mit
+(mindestens die letzten zwei, höchstens die letzten 20). Die
 Eingabe wird vorher gespeichert
 (`SubmitStoryTurn`); der Zug selbst läuft danach in einem Hintergrund-Thread
 (`BackgroundTurnRunner`, ein Thread-Pool je Backend-Prozess), nicht im
@@ -236,7 +238,7 @@ Provider-URLs, Secrets und der Modellkatalog bleiben in Dateien
 | Komponierbare Operationsarchitektur mit `apply` und typisierten Ergebnissen | Wenige Änderungsstellen, testbare Bausteine | [Architekturregeln](../development/architecture.md), TASK-006 |
 | Anwendung besitzt den Zustand, das Modell schlägt nur vor | Konsistenz und Freigabegrenze | [domain-model.md](../development/interfaces/domain-model.md), [Scope story-turn](../development/architecture/story-turn.md) |
 | Ein Zug wird atomar gespeichert; ein gescheiterter Zug hinterlässt nichts | Spielstand bleibt konsistent, kein Wiederaufnehmen halber Abläufe | [Scope persistence](../development/architecture/persistence.md) |
-| Zusammenfassung als Kette unveränderlicher Segmente | Kosten pro Zug unabhängig vom Intervall | TASK-032 |
+| Zusammenfassung als Kette unveränderlicher Segmente | Zahl der Segmente pro Zug unabhängig vom Intervall | TASK-032 |
 | Szenenbilder abschaltbar und nicht Teil des Spielzustands | Zielbetrieb erreicht Modal ggf. nicht | [Scope llm-integration §7](../development/architecture/llm-integration.md#7-extensibility-without-a-universal-model-service), STORY-012 |
 | Automatische Szenenbilder löst das Frontend aus, gezählt ab dem letzten Bild | Lose Kopplung: Zug-Ablauf und Bilderzeugung bleiben unberührt; verpasste Bilder werden nachgeholt | [TASK-039](../todo/items/TASK-039/TASK-039_notes.md) |
 | Prompts und Modellwahl in der Datenbank, Bearbeitung nur mit Rolle `admin` | Änderung zur Laufzeit ohne Neustart, mit Verlauf | [Scope llm-integration §2–3](../development/architecture/llm-integration.md#2-application-owned-prompt-meaning), STORY-013 |

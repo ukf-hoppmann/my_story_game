@@ -61,11 +61,18 @@ class SelectAlwaysIncluded:
             )
 
         turns = state.story.turns
-        recent = (
-            turns[-request.budget.recent_turn_count :]
-            if request.budget.recent_turn_count
-            else ()
+        # Every turn after the last summary segment goes verbatim, because no
+        # segment holds it yet; between the two bounds of the budget.
+        covered = (
+            state.story.summaries[-1].through_sequence.value
+            if state.story.summaries
+            else 0
         )
+        recent_count = min(
+            max(len(turns) - covered, request.budget.recent_turn_count),
+            request.budget.max_recent_turn_count,
+        )
+        recent = turns[-recent_count:] if recent_count else ()
         profile = state.configuration.prompt_profile
         k = request.budget.summary_segment_count
         summaries = state.story.summaries[-k:] if k else ()

@@ -1,4 +1,4 @@
-# NEW-audit-reste — Kleine Funde aus dem Audit beheben
+# TASK-127 — Kleine Funde aus dem Audit beheben
 
 ## State
 
@@ -11,7 +11,7 @@
   - Frage 4: Die fünf `*.d.er`-Dateien löschen? (2026-12-26)
 - Decided:
   - Sammel-Task für die kleinen Funde anlegen (Owner, 2026-12-26)
-- References: Spec NEW-audit-reste_spec.md; STORY-025, TASK-112, TASK-115, TASK-117, TASK-120, TASK-121, TASK-122
+- References: Spec TASK-127_spec.md; STORY-025, TASK-112, TASK-115, TASK-117, TASK-120, TASK-121, TASK-122
 
 State confirmed after entry 2026-12-26 — Anlage (f4dc6c78b208)
 

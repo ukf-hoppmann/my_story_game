@@ -17,6 +17,6 @@ Items:
 - my_story_game:TASK-121
 - my_story_game:TASK-122
 - my_story_game:TASK-123
-- my_story_game:NEW-audit-reste
+- my_story_game:TASK-127
 
 Befunde aus dem Audit vom Dezember 2026: Duplikate, zu große Bausteine, Verdrahtung und fehlende Regeln oder Prüfungen.

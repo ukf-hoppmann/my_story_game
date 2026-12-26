@@ -4,7 +4,7 @@
 
 - Goal/Status: Abgeschlossen, vom Owner bestätigt. In `main` seit Backend 0.9.3 und Frontend 0.7.7. (2026-12-26)
 - Next step: Keiner. (2026-12-26)
-- Open: Nichts; die kleinen Funde stehen in `NEW-audit-reste`. (2026-12-26)
+- Open: Nichts; die kleinen Funde stehen in `TASK-127`. (2026-12-26)
 - Decided:
   - Sammel-Task für die kleinen Funde anlegen (Owner, 2026-12-26)
   - Abschluss bestätigt (Owner, 2026-12-26)
@@ -230,4 +230,4 @@ Code und Doku:
 
 ### Decided
 
-- Die kleinen Funde sind in `NEW-audit-reste` gesammelt (Owner). Die Story bleibt abgeschlossen.
+- Die kleinen Funde sind in `TASK-127` gesammelt (Owner). Die Story bleibt abgeschlossen.

@@ -991,7 +991,8 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
   - Summary: Figuren entwickeln sich durch das, was sie tun, statt jeden Zug
     umgeschrieben zu werden.
 
-- `NEW-audit-reste` **Kleine Funde aus dem Audit beheben**
+- `TASK-127` **Kleine Funde aus dem Audit beheben**
+  - Uid: f3bf7e66-4de0-4b0d-824e-0d0675b286f5.
   - Type: Task.
   - Parent: `EPIC-002`.
   - Required for parent: No.

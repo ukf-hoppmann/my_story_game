@@ -1,4 +1,4 @@
-# NEW-eigenname — Figur bekommt ihren Eigennamen, statt doppelt angelegt zu werden
+# TASK-126 — Figur bekommt ihren Eigennamen, statt doppelt angelegt zu werden
 
 ## State
 
@@ -12,7 +12,7 @@
   - Merge nach `main` und Versionen setzen (Owner, 2026-12-26)
   - Alle drei Schritte umsetzen, dazu der Satz in `story-turn` Regel 4 (Owner, 2026-12-26)
   - `persistence` Regel 3: Beim Zurückspulen bleiben auch Name und Aliase einer bearbeiteten Figur (Owner, 2026-12-26)
-- References: Spec NEW-eigenname_spec.md; STORY-024, TASK-104 (Befund), TASK-125, TASK-107, TASK-100, TASK-055
+- References: Spec TASK-126_spec.md; STORY-024, TASK-104 (Befund), TASK-125, TASK-107, TASK-100, TASK-055
 
 State confirmed after entry 2026-12-26 — Abgeschlossen (df90a844f50d)
 

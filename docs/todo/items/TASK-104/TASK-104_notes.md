@@ -2,20 +2,20 @@
 
 ## State
 
-- Goal/Status: Erstes Testspiel (8 Züge) ausgewertet, daraus sind vier Tasks geworden (2026-12-25). Zweites Testspiel (11 Züge) liegt als Export vor; ausgewertet ist bisher nur die eine doppelte Figur, daraus ist `NEW-eigenname` geworden. (2026-12-26)
+- Goal/Status: Erstes Testspiel (8 Züge) ausgewertet, daraus sind vier Tasks geworden (2026-12-25). Zweites Testspiel (11 Züge) liegt als Export vor; ausgewertet ist bisher nur die eine doppelte Figur, daraus ist `TASK-126` geworden. (2026-12-26)
 - Next step: Den Rest des zweiten Testspiels (11 Züge) auswerten. (2026-12-26)
 - Open:
   - Befund aus dem zweiten Testspiel: Frage an eine Figur ohne Antwort im selben Abschnitt, siehe `TASK-108` (2026-12-26)
   - Im zweiten Testspiel ansehen: Handlung ausgeführt (`TASK-108`, Kriterium 4), neuer Schauplatz genannt und Figuren ohne Ortsangabe (`TASK-109`), Einordnung neuer Gegenstände (`TASK-110`), Griffe und Haltungen als anhaltend (`TASK-111`), Füllung des Steckbriefs (`TASK-106`), Geschlecht richtig gewählt und keine Stimmungen in den Charakterzügen (`TASK-125`), doppelte Einträge (`TASK-099`, `TASK-100`) (2026-12-26)
-  - Im nächsten Spiel ansehen, ob das Modell den Eigennamen einer schon bekannten Figur in `new_name` nennt, und nur echte Eigennamen (`NEW-eigenname`) (2026-12-26)
-  - Im nächsten Spiel ansehen, ob bei getrennten Extraktions-Aufrufen Beziehungen oder Fakten wegfallen, weil sie eine gerade benannte Figur mit dem neuen Namen statt mit dem Handle ansprechen (`NEW-eigenname`) (2026-12-26)
+  - Im nächsten Spiel ansehen, ob das Modell den Eigennamen einer schon bekannten Figur in `new_name` nennt, und nur echte Eigennamen (`TASK-126`) (2026-12-26)
+  - Im nächsten Spiel ansehen, ob bei getrennten Extraktions-Aufrufen Beziehungen oder Fakten wegfallen, weil sie eine gerade benannte Figur mit dem neuen Namen statt mit dem Handle ansprechen (`TASK-126`) (2026-12-26)
   - Charakterzüge: Trotz geschärftem Prompt wurde ein momentaner Ausdruck zum Charakterzug, bisher ein Fall. Weiter beobachten oder das Feld nur noch dem Nutzer überlassen (`TASK-125`)? (2026-12-26)
   - Die übrigen Punkte des zweiten Testspiels sind noch nicht ausgewertet (2026-12-26)
   - Kriterium 3: `TASK-100` hat sich bewährt, Empfehlung: bleibt; `TASK-097` war hier nicht nötig (2026-12-25)
 - Decided:
-  - Doppelte Figur: N1, N2 und N3 umsetzen (`NEW-eigenname`), N4 nicht (Owner, 2026-12-26)
+  - Doppelte Figur: N1, N2 und N3 umsetzen (`TASK-126`), N4 nicht (Owner, 2026-12-26)
   - Für V1 bis V4 Tasks anlegen und planen (Owner, 2026-12-25)
-- References: STORY-024, TASK-105, TASK-106, TASK-098, TASK-099, TASK-100, TASK-101, TASK-102, TASK-095, TASK-055, TASK-083, TASK-108, TASK-109, TASK-110, TASK-111, TASK-125, NEW-eigenname
+- References: STORY-024, TASK-105, TASK-106, TASK-098, TASK-099, TASK-100, TASK-101, TASK-102, TASK-095, TASK-055, TASK-083, TASK-108, TASK-109, TASK-110, TASK-111, TASK-125, TASK-126
 
 State confirmed after entry 2026-12-26 — Doppelte Figur im zweiten Testspiel (f8c33c992231)
 
@@ -134,7 +134,7 @@ Empfehlung: N1 und N2 zusammen, danach N3. N4 nicht.
 
 ### Decided
 
-- N1, N2 und N3 umsetzen, als eigener Task `NEW-eigenname` unter `STORY-024` (Owner, 2026-12-26). N4 bleibt verworfen; langsame Veränderung ist `TASK-107`.
+- N1, N2 und N3 umsetzen, als eigener Task `TASK-126` unter `STORY-024` (Owner, 2026-12-26). N4 bleibt verworfen; langsame Veränderung ist `TASK-107`.
 
 ### Open
 

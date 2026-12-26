@@ -1,4 +1,4 @@
-# NEW-eigenname — Spezifikation
+# TASK-126 — Spezifikation
 
 Freigegeben durch den Owner am 2026-12-26. Befund und verworfene Wege stehen in
 den Notizen von `TASK-104` (Eintrag „Doppelte Figur im zweiten Testspiel“).

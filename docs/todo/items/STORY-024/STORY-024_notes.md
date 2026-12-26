@@ -2,13 +2,13 @@
 
 ## State
 
-- Goal/Status: Schritt 1 und 2, die Verbesserungen aus dem ersten Testspiel und der Steckbrief sind in `main` und bestätigt (Backend und Frontend 0.7.0). Die Korrektur am Steckbrief (`TASK-125`) ist in `main` und bestätigt (Backend 0.9.0, Frontend 0.7.3). Eine Figur, die ihren Namen nennt, wird nicht mehr doppelt angelegt (`NEW-eigenname`, in `main` und bestätigt, Backend 0.9.2, Frontend 0.7.6). Es fehlen die Auswertung des zweiten Testspiels (`TASK-104`), die Bewertung von `TASK-108` und die Entwicklung der Charakterzüge (`TASK-107`). (2026-12-26)
+- Goal/Status: Schritt 1 und 2, die Verbesserungen aus dem ersten Testspiel und der Steckbrief sind in `main` und bestätigt (Backend und Frontend 0.7.0). Die Korrektur am Steckbrief (`TASK-125`) ist in `main` und bestätigt (Backend 0.9.0, Frontend 0.7.3). Eine Figur, die ihren Namen nennt, wird nicht mehr doppelt angelegt (`TASK-126`, in `main` und bestätigt, Backend 0.9.2, Frontend 0.7.6). Es fehlen die Auswertung des zweiten Testspiels (`TASK-104`), die Bewertung von `TASK-108` und die Entwicklung der Charakterzüge (`TASK-107`). (2026-12-26)
 - Next step: Das zweite Testspiel fertig auswerten (`TASK-104`). (2026-12-26)
 - Open:
   - Soll das Vergleichs-Tool Züge aus einem Export-ZIP lesen? Ohne das ist die Messung nach dem Leeren der Datenbank nicht wiederholbar (2026-12-24)
 - Decided:
-  - `NEW-eigenname` abgeschlossen (Owner, 2026-12-26)
-  - Doppelte Figur aus dem zweiten Testspiel: Eigenname einmal als Bezeichnung, Namen aus Updates zählen beim Wiedererkennen, Name und Aliase von Hand änderbar (`NEW-eigenname`) (Owner, 2026-12-26)
+  - `TASK-126` abgeschlossen (Owner, 2026-12-26)
+  - Doppelte Figur aus dem zweiten Testspiel: Eigenname einmal als Bezeichnung, Namen aus Updates zählen beim Wiedererkennen, Name und Aliase von Hand änderbar (`TASK-126`) (Owner, 2026-12-26)
   - Steckbrief nachbessern: Geschlecht als Auswahl, keine Spielrolle und keine Stimmungen in den Feldern (`TASK-125`) (Owner, 2026-12-26)
   - `TASK-098`, `TASK-099`, `TASK-100`, `TASK-105`, `TASK-106`, `TASK-109`, `TASK-110` und `TASK-111` abgeschlossen (Owner, 2026-12-26)
   - Steckbrief vor dem zweiten Testspiel nach `main` (Owner, 2026-12-26)
@@ -301,7 +301,7 @@ State confirmed after entry 2026-12-26 — Doppelte Figur im zweiten Testspiel (
 
 ### Discussed
 
-- Kriterium 5 ist im zweiten Testspiel nicht erfüllt: Eine Nebenfigur stand zweimal in der Welt, nachdem sie ihren Namen genannt hatte. Befund in `TASK-104`, Umsetzung in `NEW-eigenname`.
+- Kriterium 5 ist im zweiten Testspiel nicht erfüllt: Eine Nebenfigur stand zweimal in der Welt, nachdem sie ihren Namen genannt hatte. Befund in `TASK-104`, Umsetzung in `TASK-126`.
 - Folge: Kriterium 5 braucht ein weiteres Spiel mit dem neuen Stand.
 
 ### Decided

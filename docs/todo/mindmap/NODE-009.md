@@ -20,6 +20,6 @@ Items:
 - my_story_game:TASK-110
 - my_story_game:TASK-111
 - my_story_game:TASK-125
-- my_story_game:NEW-eigenname
+- my_story_game:TASK-126
 
 Figuren, Orte und Gegenstände bleiben stabil: alles nur einmal, nichts Unnötiges, Figuren mit festem Kern.

@@ -990,4 +990,3 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
     5. Tests und Techdocs sind aktualisiert.
   - Summary: Figuren entwickeln sich durch das, was sie tun, statt jeden Zug
     umgeschrieben zu werden.
-

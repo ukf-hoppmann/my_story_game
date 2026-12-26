@@ -2804,7 +2804,8 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
     2026-12-26 als erledigt bestätigt. In `main` seit Backend 0.8.0 und
     Frontend 0.7.1; ein Knopf seit Frontend 0.7.2, gemeinsame Box seit 0.7.4.
 
-- `NEW-eigenname` **Figur bekommt ihren Eigennamen, statt doppelt angelegt zu werden**
+- `TASK-126` **Figur bekommt ihren Eigennamen, statt doppelt angelegt zu werden**
+  - Uid: 5506beba-bdc5-4ab4-8804-b7fd70d123e1.
   - Type: Task.
   - Parent: `STORY-024`.
   - Required for parent: Yes.

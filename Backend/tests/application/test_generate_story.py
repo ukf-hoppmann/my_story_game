@@ -109,11 +109,11 @@ def test_the_prepared_request_carries_the_projected_sections() -> None:
 
     prepared = generator.call.request
     assert prepared.user_prompt == "Ich frage den Wirt."
-    assert "Der Ton ist von Bedrohung" in prepared.configuration
+    assert "Eine raue, ressourcenarme" in prepared.configuration
     assert "Wirtshaus" in prepared.world_state
     assert "Bertram" in prepared.world_state
     assert prepared.story_state.strip() != ""
-    assert len(prepared.system_prompts) == 4
+    assert len(prepared.system_prompts) == 5
 
 
 def test_every_call_carries_the_npc_agency_directive() -> None:
@@ -123,7 +123,7 @@ def test_every_call_carries_the_npc_agency_directive() -> None:
 
     prepared = generator.call.request
     assert any(
-        "NSCs sind keine Statisten" in prompt for prompt in prepared.system_prompts
+        "Alle anderen Figuren (NSCs) handeln eigenständig" in prompt for prompt in prepared.system_prompts
     )
 
 

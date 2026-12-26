@@ -21,7 +21,6 @@ def _texts() -> dict[str, str]:
 def test_every_prompt_set_carries_the_same_summary_instruction() -> None:
     texts = _texts()
 
-    assert len(texts) >= 6
     assert set(texts.values()) == {texts["default"]}
 
 

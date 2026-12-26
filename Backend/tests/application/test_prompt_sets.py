@@ -5,7 +5,6 @@ from __future__ import annotations
 from dataclasses import replace
 
 from datetime import UTC, datetime, timedelta
-from pathlib import Path
 
 from story_game.application import Failure, Success
 from story_game.application.llm import PromptPackage
@@ -46,8 +45,9 @@ from story_game.application.prompt_sets import (
 from story_game.domain import StableId
 from story_game.infrastructure.llm import FilePromptPackageCatalog, FilePromptSetCatalog
 from tests.application.prompt_store_double import InMemoryPromptStore
+from tests.prompt_set_fixtures import prompt_root_with_sets
 
-PROMPT_ROOT = Path(__file__).parents[2] / "prompts"
+PROMPT_ROOT = prompt_root_with_sets()
 PACKAGE = "story.base"
 VERSION = "1"
 TASK = "story_generation"
@@ -159,7 +159,7 @@ def test_stored_version_encoding_round_trips_and_keeps_the_default_unchanged() -
     assert split_stored_version("1@gemini") == ("1", "gemini")
 
 
-def test_the_set_catalog_lists_the_shipped_sets_of_version_one() -> None:
+def test_the_set_catalog_lists_the_sets_of_version_one() -> None:
     references = FilePromptSetCatalog(PROMPT_ROOT).references()
 
     assert PromptSetReference(PACKAGE, VERSION, "gemini") in references
@@ -356,7 +356,7 @@ def test_a_failing_label_store_becomes_a_typed_failure() -> None:
 
 
 class _UpdatedSets:
-    """The shipped sets after an update changed one task text."""
+    """The sets after an update changed one task text."""
 
     def __init__(self, inner, text: str) -> None:  # type: ignore[no-untyped-def]
         self._inner, self._text = inner, text

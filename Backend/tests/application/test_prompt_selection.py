@@ -55,13 +55,14 @@ def test_story_selection_resolves_all_profile_options_before_the_adapter() -> No
         "content_profile",
         "length",
     ]
-    assert selection.options[0].description.startswith("Der Ton ist von Bedrohung")
+    assert selection.options[0].description.startswith("Eine raue, ressourcenarme")
     assert selection.language == "de"
     assert selection.narrative_boundaries == ("Keine sexualisierte Gewalt",)
     assert {directive.id for directive in selection.directives} == {
         "narrative_boundaries",
         "npc_agency",
         "genre_plot_variation",
+        "prose_and_dialogue_style",
     }
 
 

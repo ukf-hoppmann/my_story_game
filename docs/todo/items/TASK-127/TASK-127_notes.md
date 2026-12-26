@@ -2,16 +2,16 @@
 
 ## State
 
-- Goal/Status: Die 13 Punkte werden einzeln mit dem Owner besprochen; Punkte 1 bis 4 sind entschieden. (2026-12-26)
-- Next step: Punkt 5 (Meldung bei beschädigtem Spielstand) entscheiden. (2026-12-26)
+- Goal/Status: Die 13 Punkte werden einzeln mit dem Owner besprochen; Punkte 1 bis 5 sind entschieden. (2026-12-26)
+- Next step: Punkt 6 (Rest nach langem Rückstand) entscheiden. (2026-12-26)
 - Open:
-  - Punkt 5: Meldung bei beschädigtem Spielstand mit beheben oder weglassen? (2026-12-26)
-  - Punkte 6 bis 13 besprechen (2026-12-26)
+  - Punkte 7 bis 13 besprechen (2026-12-26)
   - Eigenen Eintrag für Ziele anlegen? (2026-12-26)
-  - Frage 2: Rest nach einem 20er-Fenster schon beim nächsten Zug zusammenfassen oder so lassen? (2026-12-26)
+  - Punkt 6 (Frage 2): Rest nach einem 20er-Fenster schon beim nächsten Zug zusammenfassen oder so lassen? (2026-12-26)
   - Frage 3: Frontend-Tests neben dem Code lassen? (2026-12-26)
   - Frage 4: Die fünf `*.d.er`-Dateien löschen? (2026-12-26)
 - Decided:
+  - Punkt 5: Meldung bei beschädigtem Spielstand mit beheben (Owner, 2026-12-26)
   - Punkt 4: Nie bearbeitete Texte und Modellwahlen beim Start erneuern (Owner, 2026-12-26)
   - Punkt 3: Reiter der Einstellungen in einer Zeile zum Wischen (Owner, 2026-12-26)
   - Punkt 2: „Ziele“ bleibt stehen, Ziele kommen nach der stabilen Welt (Owner, 2026-12-26)
@@ -20,7 +20,7 @@
   - Sammel-Task für die kleinen Funde anlegen (Owner, 2026-12-26)
 - References: Spec TASK-127_spec.md; STORY-025, TASK-112, TASK-115, TASK-117, TASK-120, TASK-121, TASK-122
 
-State confirmed after entry 2026-12-26 — Besprechung der 13 Punkte (cd813b5c78d1)
+State confirmed after entry 2026-12-26 — Besprechung der 13 Punkte (e60e0bcfd92f)
 
 ## 2026-12-26 — Anlage
 
@@ -79,17 +79,29 @@ Bei B bleiben bearbeitete Texte unberührt, und der alte Text steht weiter im Ve
 
 Der Owner wählt B, auch für die Modellwahl. Verworfen: A, weil man veraltete Texte weiter selbst finden müsste.
 
-**Punkt 5, beschädigter Spielstand:** Beim Prüfen am Code ist der Fund kleiner als aufgeschrieben. Die Figur ist seit `TASK-115` in Ordnung, das Neu-Erzählen meldet ihn auch richtig. Übrig sind das Ändern der Story-Einstellungen und das Speichern eines Zugs. Dort sieht ein beschädigter Stand wie eine ungültige Eingabe aus (422) oder wird nicht abgefangen. In der Oberfläche kommt man kaum dorthin: Ein beschädigtes Spiel lässt sich gar nicht erst öffnen, und das Laden meldet den Schaden richtig. Empfehlung: mit beheben, es sind zwei kleine Stellen, und `_read_stored_state` gibt es schon. Alternative: weglassen, weil es im Alltag nicht vorkommt.
+**Punkt 5, beschädigter Spielstand:** Beim Prüfen am Code ist der Fund kleiner als aufgeschrieben. Die Figur ist seit `TASK-115` in Ordnung, das Neu-Erzählen meldet ihn auch richtig. Übrig sind das Ändern der Story-Einstellungen und das Speichern eines Zugs. Dort sieht ein beschädigter Stand wie eine ungültige Eingabe aus (422) oder wird nicht abgefangen. In der Oberfläche kommt man kaum dorthin: Ein beschädigtes Spiel lässt sich gar nicht erst öffnen, und das Laden meldet den Schaden richtig. Empfehlung: mit beheben, es sind zwei kleine Stellen, und `_read_stored_state` gibt es schon. Alternative: weglassen, weil es im Alltag nicht vorkommt. Der Owner möchte es mit beheben.
+
+**Punkt 6, Rest nach einem Fenster von 20 Zügen:** Ein Rückstand über 20 entsteht nur, wenn Zusammenfassungen lange scheitern. Die Fensterregel durchgerechnet (Abstand N, Rückstand 25 Züge):
+
+| N | erstes Fenster | der Rest |
+|---|---|---|
+| 1 | bei Zug 25: 1 bis 20 | bei Zug 26 |
+| 4 | bei Zug 25: 1 bis 20 | bei Zug 26 |
+| 10 | bei Zug 25: 1 bis 20 | bei Zug 30 |
+| 20 | bei Zug 25: 1 bis 20 | bei Zug 40 |
+
+Der Rest wartet also höchstens so lange wie jede andere Zusammenfassung mit diesem Abstand, und kein Zug geht verloren. Empfehlung: so lassen; ungenau ist nur der Satz „der Rest folgt beim nächsten Zug“ in der Spec von `TASK-117`. Alternative: den Rest sofort beim nächsten Zug zusammenfassen, das braucht eine Sonderregel.
 
 ### Decided
 
 - Punkt 1: beheben (Owner).
 - Punkt 3: eine Zeile zum Wischen (Owner); die Seite passt danach auch bei 360 px auf jedem Reiter.
+- Punkt 5: mit beheben (Owner).
 - Punkt 4: nie bearbeitete Texte und Modellwahlen beim Start automatisch erneuern (Owner).
 - Punkt 2: „Ziele“ bleibt unverändert stehen (Owner). Ziele werden als eine der nächsten Aufgaben umgesetzt, sobald die Welt stabil ist.
 
 ### Open
 
-- Punkt 5: mit beheben oder weglassen.
-- Punkte 6 bis 13.
+- Punkt 6: so lassen oder ändern.
+- Punkte 7 bis 13.
 - Einen eigenen Eintrag für Ziele anlegen? Es gibt noch keinen; Vorschlag am Ende der Besprechung.

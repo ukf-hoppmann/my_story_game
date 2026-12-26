@@ -33,7 +33,7 @@ offenen Fragen in den Notizen; diese Funde erst nach der Entscheidung umsetzen.
 
 | Nr. | Fund | Stelle | Ergebnis |
 |---|---|---|---|
-| 5 | Ein beschädigter Spielstand sieht beim Ändern der Story-Einstellungen und beim Speichern eines Zugs wie eine ungültige Eingabe aus (422) oder wird nicht abgefangen | `update_configuration` und `commit_turn` in `Backend/src/story_game/infrastructure/persistence/postgres/store.py` lesen den Stand direkt statt über `_read_stored_state` | Offen (Notizen, Punkt 5). Falls ja: dieselbe Fehlerart wie beim Laden (500 `persistence_consistency_failed`) |
+| 5 | Ein beschädigter Spielstand sieht beim Ändern der Story-Einstellungen und beim Speichern eines Zugs wie eine ungültige Eingabe aus (422) oder wird nicht abgefangen | `update_configuration` und `commit_turn` in `Backend/src/story_game/infrastructure/persistence/postgres/store.py` lesen den Stand direkt statt über `_read_stored_state` | Dieselbe Fehlerart wie beim Laden (500 `persistence_consistency_failed`) |
 | 6 | Bleibt nach einem Zusammenfassungs-Fenster von 20 Zügen ein Rest unter N, folgt er erst, wenn wieder N Züge offen sind; die Spec von `TASK-117` sagt „beim nächsten Zug“ | `plan_summary_window` in `Backend/src/story_game/application/story_summary/policy.py` | Frage 2 |
 | 7 | `app.toml` erlaubt beim Abstand der Zusammenfassung mehr als 20, Oberfläche und API nur 1 bis 20 | `Backend/src/story_game/infrastructure/configuration/app_config.py` | Beim Start gilt dieselbe Grenze 1 bis 20, mit klarer Fehlermeldung |
 

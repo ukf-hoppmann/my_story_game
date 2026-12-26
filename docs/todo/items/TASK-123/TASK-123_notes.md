@@ -2,15 +2,16 @@
 
 ## State
 
-- Goal/Status: Umgesetzt und geprüft, wartet auf Bestätigung. (2026-12-26)
-- Next step: Owner bestätigt den Abschluss. (2026-12-26)
-- Open: nichts
+- Goal/Status: Abgeschlossen, vom Owner bestätigt. In `main` seit Frontend 0.7.7. (2026-12-26)
+- Next step: Keiner. (2026-12-26)
+- Open: Nichts. (2026-12-26)
 - Decided:
+  - Abschluss bestätigt (Owner, 2026-12-26)
   - Eine gemeinsame Verlaufsliste, Aussehen und Texte unverändert (Owner, 2026-12-26)
   - Task aus dem Audit anlegen (Owner, 2026-12-26)
 - References: Spec TASK-123_spec.md; `Frontend-Web/src/routes/Settings/`, `docs/development/interfaces/catalog-frontend.md`
 
-State confirmed after entry 2026-12-26 — Umsetzung (23ed3c7e7f3e)
+State confirmed after entry 2026-12-26 — Abschluss (157946900eb9)
 
 ## 2026-12-26 — Befund aus dem Audit
 
@@ -87,6 +88,20 @@ State confirmed after entry 2026-12-26 — Umsetzung (23ed3c7e7f3e)
 ### Decided
 
 - Nichts Neues.
+
+### Open
+
+- Nichts.
+
+## 2026-12-26 — Abschluss
+
+### Discussed
+
+- Der Owner hat den Abschluss zusammen mit der Story bestätigt.
+
+### Decided
+
+- `TASK-123` ist abgeschlossen (Owner).
 
 ### Open
 

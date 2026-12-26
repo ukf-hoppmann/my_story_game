@@ -2,17 +2,18 @@
 
 ## State
 
-- Goal/Status: Umgesetzt und geprüft, wartet auf die Bestätigung des Owners. (2026-12-26)
-- Next step: Owner prüft und bestätigt. (2026-12-26)
-- Open: nichts
+- Goal/Status: Abgeschlossen, vom Owner bestätigt. In `main` seit Backend 0.9.3. (2026-12-26)
+- Next step: Keiner. (2026-12-26)
+- Open: Nichts. (2026-12-26)
 - Decided:
+  - Abschluss bestätigt (Owner, 2026-12-26)
   - Pflegeregel für `architecture.md` freigegeben, Wortlaut in der Spec (Owner, 2026-12-26)
   - Die Tabelle wird auch gepflegt, nicht nur einmal nachgetragen (Owner, 2026-12-26)
   - Freigabe in den Ordner `application/world_approval/`, die übrigen 16 Dateien einzeln eintragen (Owner, 2026-12-26)
   - Task aus dem Audit anlegen (Owner, 2026-12-26)
 - References: Spec TASK-113_spec.md; `docs/development/architecture.md` (Scopes-Tabelle), `docs/development/architecture/story-turn.md`, `TASK-114`
 
-State confirmed after entry 2026-12-26 — Umsetzung (bcbca853fbc4)
+State confirmed after entry 2026-12-26 — Abschluss (6fb6d22955e1)
 
 ## 2026-12-26 — Befund aus dem Audit
 
@@ -114,6 +115,20 @@ State confirmed after entry 2026-12-26 — Umsetzung (bcbca853fbc4)
 ### Decided
 
 - Keine neuen Entscheidungen.
+
+### Open
+
+- Nichts.
+
+## 2026-12-26 — Abschluss
+
+### Discussed
+
+- Der Owner hat den Abschluss zusammen mit der Story bestätigt.
+
+### Decided
+
+- `TASK-113` ist abgeschlossen (Owner).
 
 ### Open
 

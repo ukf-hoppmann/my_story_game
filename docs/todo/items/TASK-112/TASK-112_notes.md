@@ -2,16 +2,17 @@
 
 ## State
 
-- Goal/Status: Umgesetzt und geprüft, wartet auf Bestätigung. (2026-12-26)
-- Next step: Owner prüft und setzt `Completed`. (2026-12-26)
-- Open: nichts
+- Goal/Status: Abgeschlossen, vom Owner bestätigt. In `main` seit Backend 0.9.3. (2026-12-26)
+- Next step: Keiner. (2026-12-26)
+- Open: Nichts. (2026-12-26)
 - Decided:
+  - Abschluss bestätigt (Owner, 2026-12-26)
   - Vorgehen passt, wenn jeder Anbieter und jedes Modell weiter eine eigene Ausgabe haben kann (Owner, 2026-12-26)
   - Bildprompt-Adapter nutzen denselben Ablauf und protokollieren ungültige Antworten (Owner, 2026-12-26)
   - Task aus dem Audit anlegen (Owner, 2026-12-26)
 - References: Spec TASK-112_spec.md; `docs/development/architecture/llm-integration.md` §4; `infrastructure/llm/openai_compatible/scene_image_adapters.py` (Vorbild)
 
-State confirmed after entry 2026-12-26 — Umsetzung (c268fc190291)
+State confirmed after entry 2026-12-26 — Abschluss (788918c1f3b0)
 
 ## 2026-12-26 — Befund aus dem Audit
 
@@ -83,6 +84,20 @@ Zuordnung alt → neu (Ordner `tests/infrastructure/llm/`, neu in `openai_compat
 ### Decided
 
 - Nichts Neues.
+
+### Open
+
+- Nichts.
+
+## 2026-12-26 — Abschluss
+
+### Discussed
+
+- Der Owner hat den Abschluss zusammen mit der Story bestätigt.
+
+### Decided
+
+- `TASK-112` ist abgeschlossen (Owner).
 
 ### Open
 

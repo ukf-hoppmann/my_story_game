@@ -2,18 +2,17 @@
 
 ## State
 
-- Goal/Status: Umgesetzt und geprüft, wartet auf Bestätigung. (2026-12-26)
-- Next step: Owner bestätigt den Task. (2026-12-26)
-- Open:
-  - Abweichungen von Regel 2, 5 (Kopien von `formatDateTime`), 6 und 7 ohne eigenen Task: beheben oder stehen lassen? (2026-12-26)
-  - Test liegt neben dem Code statt unter `Backend/tests` (Testregel des Harness); so liegen alle Frontend-Tests. Der Owner kann anders entscheiden. (2026-12-26)
+- Goal/Status: Abgeschlossen, vom Owner bestätigt. In `main` seit Frontend 0.7.7. (2026-12-26)
+- Next step: Keiner. (2026-12-26)
+- Open: Nichts für diesen Task; gesammelt in STORY-025: Abweichungen von den Frontend-Regeln und der Ort der Frontend-Tests. (2026-12-26)
 - Decided:
+  - Abschluss bestätigt (Owner, 2026-12-26)
   - Sieben Regeln ohne Zeilengrenze; Szenenbilder bleiben die einzige Ausnahme (Owner, 2026-12-26)
   - `stylePresets.ts` wird in diesem Task verschoben (Owner, 2026-12-26)
   - Task aus dem Audit anlegen (Owner, 2026-12-26)
 - References: Spec TASK-121_spec.md; `docs/development/architecture/frontend.md`, `Frontend-Web/src/importDirection.test.ts`; TASK-122, TASK-123, TASK-039, TASK-054
 
-State confirmed after entry 2026-12-26 — Umsetzung und bestehende Abweichungen (15a557fe9b31)
+State confirmed after entry 2026-12-26 — Abschluss (1a2c730e936a)
 
 ## 2026-12-26 — Befund aus dem Audit
 
@@ -113,3 +112,17 @@ State confirmed after entry 2026-12-26 — Umsetzung und bestehende Abweichungen
 ### Open
 
 - Siehe Kopf.
+
+## 2026-12-26 — Abschluss
+
+### Discussed
+
+- Der Owner hat den Abschluss zusammen mit der Story bestätigt.
+
+### Decided
+
+- `TASK-121` ist abgeschlossen (Owner).
+
+### Open
+
+- Nichts für diesen Task. In den Notizen von `STORY-025` gesammelt: Abweichungen von den Frontend-Regeln und der Ort der Frontend-Tests.

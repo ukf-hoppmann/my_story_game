@@ -2,15 +2,16 @@
 
 ## State
 
-- Goal/Status: Umgesetzt und geprüft, wartet auf Bestätigung. (2026-12-26)
-- Next step: Owner prüft und setzt `Completed`. (2026-12-26)
-- Open: nichts
+- Goal/Status: Abgeschlossen, vom Owner bestätigt. In `main` seit Backend 0.9.3. (2026-12-26)
+- Next step: Keiner. (2026-12-26)
+- Open: Nichts. (2026-12-26)
 - Decided:
+  - Abschluss bestätigt (Owner, 2026-12-26)
   - Alle Bausteine übergeben, Standardzusammenstellungen in Builder-Funktionen (Owner, 2026-12-26)
   - Task aus dem Audit anlegen (Owner, 2026-12-26)
 - References: Spec TASK-116_spec.md; `docs/development/architecture.md` Regeln 2 und 4, `docs/development/interfaces/application-composition.md`; `TASK-118` (sichert das Ergebnis)
 
-State confirmed after entry 2026-12-26 — Umsetzung (cb305b6acedc)
+State confirmed after entry 2026-12-26 — Abschluss (20780ee75c2d)
 
 ## 2026-12-26 — Befund aus dem Audit
 
@@ -109,6 +110,20 @@ State confirmed after entry 2026-12-26 — Umsetzung (cb305b6acedc)
 ### Decided
 
 - Nichts Neues.
+
+### Open
+
+- Nichts.
+
+## 2026-12-26 — Abschluss
+
+### Discussed
+
+- Der Owner hat den Abschluss zusammen mit der Story bestätigt.
+
+### Decided
+
+- `TASK-116` ist abgeschlossen (Owner).
 
 ### Open
 

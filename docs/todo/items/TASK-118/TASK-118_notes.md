@@ -2,16 +2,17 @@
 
 ## State
 
-- Goal/Status: Umgesetzt und geprüft, wartet auf Bestätigung. (2026-12-26)
-- Next step: Owner prüft und setzt `Completed`. (2026-12-26)
-- Open: nichts
+- Goal/Status: Abgeschlossen, vom Owner bestätigt. In `main` seit Backend 0.9.3. (2026-12-26)
+- Next step: Keiner. (2026-12-26)
+- Open: Nichts. (2026-12-26)
 - Decided:
+  - Abschluss bestätigt (Owner, 2026-12-26)
   - `architecture.md` nennt bei den Regeln 2, 3 und 12 den Test (Owner, 2026-12-26)
   - Vier neue Architekturtests (Owner, 2026-12-26)
   - Task aus dem Audit anlegen (Owner, 2026-12-26)
 - References: Spec TASK-118_spec.md; `Backend/tests/architecture/`, `docs/development/architecture.md` Regeln 2, 3 und 6; TASK-053 (verschiebt den Testordner)
 
-State confirmed after entry 2026-12-26 — Umsetzung (08901f0032db)
+State confirmed after entry 2026-12-26 — Abschluss (21fe7613344b)
 
 ## 2026-12-26 — Befund aus dem Audit
 
@@ -95,6 +96,20 @@ State confirmed after entry 2026-12-26 — Umsetzung (08901f0032db)
 ### Decided
 
 - Nichts Neues.
+
+### Open
+
+- Nichts.
+
+## 2026-12-26 — Abschluss
+
+### Discussed
+
+- Der Owner hat den Abschluss zusammen mit der Story bestätigt.
+
+### Decided
+
+- `TASK-118` ist abgeschlossen (Owner).
 
 ### Open
 

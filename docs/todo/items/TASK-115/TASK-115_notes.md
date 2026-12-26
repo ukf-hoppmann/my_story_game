@@ -2,11 +2,11 @@
 
 ## State
 
-- Goal/Status: Umgesetzt, um Szenenbilder und beschädigten Spielstand ergänzt und geprüft, wartet auf Bestätigung. (2026-12-26)
-- Next step: Owner bestätigt den Task. (2026-12-26)
-- Open:
-  - Andere Schreibwege übersetzen einen beschädigten Spielstand nicht in `persistence_consistency_failed` (`update_configuration`, `commit_turn`, `rewind`) (2026-12-26)
+- Goal/Status: Abgeschlossen, vom Owner bestätigt. In `main` seit Backend 0.9.3. (2026-12-26)
+- Next step: Keiner. (2026-12-26)
+- Open: Nichts für diesen Task; gesammelt in STORY-025: kein passender Fehler bei beschädigten Spielständen an drei Stellen. (2026-12-26)
 - Decided:
+  - Abschluss bestätigt (Owner, 2026-12-26)
   - Gemeinsame Mitgliedsprüfung, auch in den zwei Operationen ohne Prüfung (Owner, 2026-12-26)
   - Neue Architekturregel 12 „Access to a run“ freigegeben, Wortlaut in der Spec (Owner, 2026-12-26)
   - Task aus dem Audit anlegen (Owner, 2026-12-26)
@@ -14,7 +14,7 @@
   - `ExecuteStoryTurn` bleibt, er fällt unter die Ausnahme der Regel (Planungs-Session, 2026-12-26)
 - References: Spec TASK-115_spec.md; `Backend/src/story_game/application/game_state/membership.py`
 
-State confirmed after entry 2026-12-26 — Nacharbeit nach der Prüfung (11546426ba52)
+State confirmed after entry 2026-12-26 — Abschluss (bfd53aebddcc)
 
 ## 2026-12-26 — Befund aus dem Audit
 
@@ -107,3 +107,17 @@ State confirmed after entry 2026-12-26 — Nacharbeit nach der Prüfung (1154642
 ### Open
 
 - `update_configuration`, `commit_turn` und `rewind` lesen den Stand ohne diese Übersetzung. Nicht geändert.
+
+## 2026-12-26 — Abschluss
+
+### Discussed
+
+- Der Owner hat den Abschluss zusammen mit der Story bestätigt.
+
+### Decided
+
+- `TASK-115` ist abgeschlossen (Owner).
+
+### Open
+
+- Nichts für diesen Task. In den Notizen von `STORY-025` gesammelt: kein passender Fehler bei beschädigten Spielständen an drei Stellen.

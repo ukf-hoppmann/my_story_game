@@ -2,11 +2,11 @@
 
 ## State
 
-- Goal/Status: Alle 12 Tasks sind in `main` (Backend 0.9.3, Frontend 0.7.7) und geprüft; wartet auf Bestätigung durch den Owner. (2026-12-26)
-- Next step: Owner bestätigt `STORY-025` und `TASK-112` bis `TASK-123`. (2026-12-26)
-- Open:
-  - Kleine Funde, Owner entscheidet, ob daraus ein Task wird; Liste im Eintrag „`main` eingearbeitet, erneut geprüft“ (2026-12-26)
+- Goal/Status: Abgeschlossen, vom Owner bestätigt. In `main` seit Backend 0.9.3 und Frontend 0.7.7. (2026-12-26)
+- Next step: Keiner. (2026-12-26)
+- Open: Kleine Funde ohne eigenen Task; ob daraus einer wird, ist nicht entschieden. Liste im letzten Eintrag. (2026-12-26)
 - Decided:
+  - Abschluss bestätigt (Owner, 2026-12-26)
   - Merge nach `main` und Releases freigegeben (Owner, 2026-12-26)
   - Jeder Task wird in einer eigenen neuen Session mit Sonnet umgesetzt (Owner, 2026-12-26)
   - Alle 12 Tasks umsetzen; `main` bleibt bis zur Freigabe des Merges unberührt (Owner, 2026-12-26)
@@ -14,7 +14,7 @@
   - Story „Audit“ mit einem Task je abgegrenzter Aufgabe anlegen und die Befunde übertragen (Owner, 2026-12-26)
 - References: `TASK-112` bis `TASK-123`; TASK-006 (Einführung der Operationsarchitektur), TASK-039 (automatische Szenenbilder)
 
-State confirmed after entry 2026-12-26 — In `main` (0e22348a3e01)
+State confirmed after entry 2026-12-26 — Abschluss (823cf26e513a)
 
 ## 2026-12-26 — Befund aus dem Audit
 
@@ -190,3 +190,37 @@ State confirmed after entry 2026-12-26 — In `main` (0e22348a3e01)
 ### Open
 
 - Siehe Kopf.
+
+## 2026-12-26 — Abschluss
+
+### Discussed
+
+- Der Owner hat Story und alle zwölf Tasks als fertig bestätigt. Mit einem echten Modell, echter Anmeldung und Szenenbildern ist der Stand nicht geprüft.
+
+**Kleine Funde ohne eigenen Task, vollständige Liste.** Einen Sammel-Task hat der Owner nicht entschieden, deshalb ist keiner angelegt.
+
+Bedienung:
+- Nach dem Wechsel in „Welt“ und zurück ist ein mehrzeiliges Eingabefeld nur eine Zeile hoch, bis man tippt (`TASK-122`).
+- „Ziele“ in der Navigation hat keine Funktion (`TASK-122`).
+- Bei 420 px Breite macht die Reiterleiste die Einstellungsseite 739 px breit (`TASK-117`).
+- „Auf Original zurücksetzen“ ist ausgegraut, solange der Text nie bearbeitet wurde, auch wenn das mitgelieferte Original neuer ist (`TASK-117`).
+
+Verhalten:
+- `update_configuration`, `commit_turn` und `rewind` melden einen beschädigten Spielstand nicht als `persistence_consistency_failed` (`TASK-115`).
+- Bleibt nach einem Zusammenfassungs-Fenster von 20 Zügen ein Rest unter N, folgt er erst, wenn wieder N Züge offen sind (`TASK-117`).
+- `app.toml` erlaubt beim Abstand der Zusammenfassung mehr als 20, die Oberfläche nur 1 bis 20 (`TASK-117`).
+
+Code und Doku:
+- Abweichungen von den Frontend-Regeln 2, 5, 6 und 7; Liste in den Notizen von `TASK-121`.
+- Frontend-Tests liegen neben dem Code statt unter `Backend/tests`, wie es die Testregel des Harness sagt (`TASK-121`).
+- Das README nennt Node 20, Vitest 5 verlangt mindestens 22.12 (`TASK-120`).
+- Fehlermeldungen schreiben mal „LM-Studio-Adapter“, mal „LM Studio-Adapter“ (`TASK-112`).
+- Fünf verirrte Dateien `*.d.er` unter `Backend/src/story_game/{application,domain}/__pycache__/` sind versioniert.
+
+### Decided
+
+- `STORY-025` und `TASK-112` bis `TASK-123` sind abgeschlossen (Owner).
+
+### Open
+
+- Ob aus den kleinen Funden ein Sammel-Task wird.

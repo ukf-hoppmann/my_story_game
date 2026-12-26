@@ -2,16 +2,17 @@
 
 ## State
 
-- Goal/Status: Umgebaut und geprüft, `main` mit den Eigennamen ist eingearbeitet, wartet auf Bestätigung. (2026-12-26)
-- Next step: Owner bestätigt `Completed`. (2026-12-26)
-- Open: nichts
+- Goal/Status: Abgeschlossen, vom Owner bestätigt. In `main` seit Backend 0.9.3. (2026-12-26)
+- Next step: Keiner. (2026-12-26)
+- Open: Nichts. (2026-12-26)
 - Decided:
+  - Abschluss bestätigt (Owner, 2026-12-26)
   - Schnitt in fünf Schritte als Composite, neun Aufräumregeln einzeln weglassbar (Owner, 2026-12-26)
   - Umsetzung jetzt, vor `TASK-107` (Owner, 2026-12-26)
   - Task aus dem Audit anlegen (Owner, 2026-12-26)
 - References: Spec TASK-114_spec.md; `docs/development/architecture.md` Regel 1, `story-turn` Regel 4; STORY-024, TASK-064 (gleiches Vorgehen bei den Szenenbildern)
 
-State confirmed after entry 2026-12-26 — Merge mit den Eigennamen (8ae7144c6f6c)
+State confirmed after entry 2026-12-26 — Abschluss (d5ee531e8eb2)
 
 ## 2026-12-26 — Befund aus dem Audit
 
@@ -153,3 +154,17 @@ State confirmed after entry 2026-12-26 — Merge mit den Eigennamen (8ae7144c6f6
 ### Open
 
 - Siehe Kopf.
+
+## 2026-12-26 — Abschluss
+
+### Discussed
+
+- Der Owner hat den Abschluss zusammen mit der Story bestätigt.
+
+### Decided
+
+- `TASK-114` ist abgeschlossen (Owner).
+
+### Open
+
+- Nichts.

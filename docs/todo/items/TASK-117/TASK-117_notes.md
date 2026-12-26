@@ -2,21 +2,18 @@
 
 ## State
 
-- Goal/Status: Umgesetzt und geprüft, mit `main` zusammengeführt, wartet auf Bestätigung durch den Owner. (2026-12-26)
-- Next step: Owner prüft; in bestehenden Datenbanken den neuen Zusammenfassungs-Prompt übernehmen. (2026-12-26)
-- Open:
-  - Fensterregel: Bleibt nach einem Fenster von 20 Zügen ein Rest unter N, folgt er erst, wenn wieder N Züge offen sind, nicht schon beim nächsten Zug. (2026-12-26)
-  - `app.toml` erlaubt weiter ein `interval` über 20; die Oberfläche nur 1 bis 20. (2026-12-26)
-  - „Auf Original zurücksetzen“ ist bei nie bearbeiteten Einträgen ausgegraut, auch wenn das Original neuer ist; nicht Teil des Tasks. (2026-12-26)
-  - Einstellungen bei 420 px: Die Reiterleiste macht die Seite 739 px breit, auf allen Reitern; nicht Teil des Tasks. (2026-12-26)
+- Goal/Status: Abgeschlossen, vom Owner bestätigt. In `main` seit Backend 0.9.3 und Frontend 0.7.7. (2026-12-26)
+- Next step: Keiner. (2026-12-26)
+- Open: Nichts für diesen Task; gesammelt in STORY-025: vier Funde zur Fensterregel, zu `app.toml` und zur Einstellungsseite. (2026-12-26)
 - Decided:
+  - Abschluss bestätigt (Owner, 2026-12-26)
   - Zusammenfassung als Prosa (Owner, 2026-12-26)
   - Einstellung „alle N Züge“ unter „Spiel“, neue Fensterregel, die den Fehler behebt (Owner, 2026-12-26)
   - Das Intervall wird in den Einstellungen unter „Spiel“ änderbar; Tendenz zur reinen Anzahl der Züge (Owner, 2026-12-26)
   - Task aus dem Audit anlegen (Owner, 2026-12-26)
 - References: Spec TASK-117_spec.md; `application/story_summary/`; `docs/development/architecture.md` Regel 4, `story-turn` Regel 5
 
-State confirmed after entry 2026-12-26 — Merge mit `main` (a925d7de3c38)
+State confirmed after entry 2026-12-26 — Abschluss (35024901566f)
 
 ## 2026-12-26 — Befund aus dem Audit
 
@@ -167,3 +164,17 @@ State confirmed after entry 2026-12-26 — Merge mit `main` (a925d7de3c38)
 ### Open
 
 - Siehe Kopf.
+
+## 2026-12-26 — Abschluss
+
+### Discussed
+
+- Der Owner hat den Abschluss zusammen mit der Story bestätigt.
+
+### Decided
+
+- `TASK-117` ist abgeschlossen (Owner).
+
+### Open
+
+- Nichts für diesen Task. In den Notizen von `STORY-025` gesammelt: vier Funde zur Fensterregel, zu `app.toml` und zur Einstellungsseite.

@@ -2839,3 +2839,368 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
     bestätigt. In `main` seit Backend 0.9.2 und Frontend 0.7.6. Mit echtem
     Modell nicht geprüft; ob es den Eigennamen an der vorhandenen Figur
     nennt, zeigt das nächste Spiel (`TASK-104`).
+
+- `STORY-025` **Audit: Befunde zu Architektur, Modularität und Duplikaten beheben**
+  - Uid: bdcac35c-5cbe-4d19-950c-418ecf7d8a37.
+  - Type: Story.
+  - Parent: None.
+  - Status: Completed.
+  - Created: 2026-12-26.
+  - Priority: Normal.
+  - Dependencies: None.
+  - Goal: Die Befunde aus dem Audit vom 25.12.2026 sind abgearbeitet: Code
+    steht nur einmal da, Bausteine bleiben klein und austauschbar, und die
+    Architekturregeln werden dort geprüft, wo sie gelten.
+  - Completion criteria: 1. Provider-Adapter und Verlaufsliste gibt es nur
+    noch einmal (`TASK-112`, `TASK-123`).
+    2. Die Freigabe der Weltänderungen und die Play-Ansicht bestehen aus
+    eigenständigen, einzeln getesteten Teilen (`TASK-114`, `TASK-122`).
+    3. Zugriff, Verdrahtung und der Zeitpunkt der Zusammenfassung stehen je
+    an der Stelle, die die Architektur vorsieht (`TASK-115`, `TASK-116`,
+    `TASK-117`).
+    4. Die Regeln decken die geregelten Dateien und das Frontend ab und
+    werden automatisch geprüft (`TASK-113`, `TASK-121`, `TASK-118`,
+    `TASK-119`, `TASK-120`).
+    5. Das Verhalten der Anwendung ist unverändert, außer der zusätzlichen
+    Zugriffsprüfung (`TASK-115`), dem Log bei Bildprompts (`TASK-112`) und der
+    Zusammenfassung (`TASK-117`); alle Tests einschließlich PostgreSQL sind
+    grün.
+    6. Die Messungen aus den Notizen sind wiederholt, und die neuen Werte
+    stehen daneben.
+  - Summary: Der Aufbau ist im Kern gut. Diese Story räumt die Stellen auf, an
+    denen Code kopiert, zu groß geworden oder nicht durch Regeln geschützt
+    ist.
+  - Resolution: Umgesetzt, getestet und vom Owner am 2026-12-26 als erledigt
+    bestätigt. In `main` seit Backend 0.9.3 und Frontend 0.7.7. Kleine Funde
+    ohne eigenen Task stehen in den Notizen.
+
+- `TASK-112` **Provider-Adapter zu einem Satz für alle Anbieter zusammenlegen**
+  - Uid: e559c98a-e81b-40b9-8f09-f3298e07640a.
+  - Type: Task.
+  - Parent: `STORY-025`.
+  - Required for parent: Yes.
+  - Status: Completed.
+  - Created: 2026-12-26.
+  - Priority: Normal.
+  - Dependencies: None.
+  - Goal: Für jede der fünf Textaufgaben (Erzählen, Spielstart,
+    Start-Extraktion, Zug-Extraktion, Zusammenfassung) gibt es genau eine
+    Adapterklasse, die mit Provider-ID und Anzeigename für LM Studio, Groq und
+    Gemini gebaut wird.
+  - Completion criteria: 1. Statt 15 Adapterklassen gibt es fünf; ein weiterer
+    OpenAI-kompatibler Anbieter braucht keine neue Adapterklasse.
+    2. Fehlerarten, Fehlermeldungen und Log-Einträge (`llm.response_invalid`)
+    sind je Anbieter unverändert.
+    3. Die Adaptertests stehen einmal da und laufen für jeden Anbieter.
+    4. In `api/app.py` entstehen die Adapter aller Aufgaben aus einer
+    gemeinsamen Anbieterliste.
+    5. Interface-Docs, Katalog und Techdocs nennen die neuen Klassen.
+    6. Ein Anbieter oder ein einzelnes Modell kann ein eigenes Format für
+    Anfrage und Antwort bekommen, ohne dass sich für die anderen etwas ändert;
+    ein Test zeigt beides an einem Beispiel.
+  - Summary: Derselbe Code steht dreimal da, einmal je Modell-Anbieter. Danach
+    gibt es ihn einmal, und ein neuer Anbieter ist schnell ergänzt.
+  - Resolution: Umgesetzt, getestet und vom Owner am 2026-12-26 als erledigt
+    bestätigt. In `main` seit Backend 0.9.3. Mit echten Anbietern nicht
+    gelaufen.
+
+- `TASK-113` **Scope-Pfade an die Dateien anpassen, die sie regeln**
+  - Uid: c0d1947f-9d91-446d-833b-5ba83b43c001.
+  - Type: Task.
+  - Parent: `STORY-025`.
+  - Required for parent: Yes.
+  - Status: Completed.
+  - Created: 2026-12-26.
+  - Priority: Normal.
+  - Dependencies: None.
+  - Goal: Wer eine Datei ändert, für die ein Scope Regeln enthält, bekommt
+    diesen Scope vor der Änderung verlangt.
+  - Completion criteria: 1. Die Zuordnung der Dateien zu `story-turn` und
+    `llm-integration` ist vom Owner freigegeben.
+    2. Die Scopes-Tabelle in `architecture.md` erfasst alle zugeordneten
+    Dateien, auch künftige Regeln der Weltfreigabe.
+    3. Der Pfadabgleich des Harness (`match_path`) bestätigt das für jede
+    Datei der Liste, und der Sitzungsstart meldet keinen Tabellenfehler.
+    4. Die Tabelle bleibt gepflegt: Eine vom Owner freigegebene Regel verlangt,
+    dass jede neue, verschobene oder umbenannte Datei in derselben Änderung
+    zugeordnet wird, und ein Architekturtest schlägt fehl, wenn eine Datei
+    fehlt oder ein Eintrag ins Leere zeigt.
+  - Summary: Die Regeln für die Weltfreigabe werden ausgerechnet bei der Datei
+    nicht verlangt, die am häufigsten geändert wird. Das wird geschlossen.
+  - Resolution: Umgesetzt, getestet und vom Owner am 2026-12-26 als erledigt
+    bestätigt. In `main` seit Backend 0.9.3.
+
+- `TASK-114` **Freigabe der Weltänderungen in eigene Schritte teilen**
+  - Uid: 0e9970be-329b-404a-9751-ec1cb6220487.
+  - Type: Task.
+  - Parent: `STORY-025`.
+  - Required for parent: Yes.
+  - Status: Completed.
+  - Created: 2026-12-26.
+  - Priority: Normal.
+  - Dependencies: `TASK-113`.
+  - Goal: `ApproveWorldChanges` zeigt nur noch den Ablauf der Freigabe; Bauen,
+    Gruppieren, Anwenden und Berichten sind eigene, einzeln getestete
+    Schritte.
+  - Completion criteria: 1. Charakterisierungstests halten das heutige
+    Verhalten fest und sind vor dem Umbau grün.
+    2. `ApproveWorldChanges.apply` hat unverändert Anfrage und Ergebnis; die
+    bestehenden Freigabetests laufen ohne inhaltliche Änderung grün.
+    3. Bauen der Operationen, Bilden der Einheiten, Anwenden mit
+    Konfliktlösung und Berichten sind eigene Leaves mit eigenen Tests ohne
+    Modell.
+    4. Eine neue Freigaberegel besteht aus einem eigenen Leaf und genau einer
+    Stelle im Ablauf; das ist in den Notizen an einer vorhandenen Regel
+    gezeigt.
+    5. `story-turn` Regel 4 gilt inhaltlich unverändert; Katalog und
+    Interface-Docs sind aktualisiert.
+    6. Jeder Schritt und jede Einzelregel wird übergeben und ist austauschbar;
+    jede der neun Aufräumregeln aus der Spec lässt sich in der Verdrahtung
+    weglassen, und ein Test zeigt je Regel, dass die Freigabe ohne sie eine
+    gültige Welt liefert. Im Spiel sind alle Regeln aktiv.
+  - Summary: Die Datei, die Änderungen an der Welt prüft, wächst mit jeder
+    Regel und wird unübersichtlich. Sie wird in klare Schritte geteilt, das
+    Verhalten bleibt gleich.
+  - Resolution: Umgesetzt, getestet und vom Owner am 2026-12-26 als erledigt
+    bestätigt. In `main` seit Backend 0.9.3.
+
+- `TASK-115` **Zugriffsprüfung in die Operationen holen und nur einmal bauen**
+  - Uid: 4d179b60-f71b-4f93-b471-48af1091f9e2.
+  - Type: Task.
+  - Parent: `STORY-025`.
+  - Required for parent: Yes.
+  - Status: Completed.
+  - Created: 2026-12-26.
+  - Priority: Normal.
+  - Dependencies: None.
+  - Goal: Jede Operation, die ein Spiel im Auftrag eines Nutzers liest oder
+    ändert, prüft selbst, ob er Mitglied ist, und diese Prüfung steht nur an
+    einer Stelle im Code.
+  - Completion criteria: 1. `UpdateGameConfiguration` und `EditRunCharacter`
+    erhalten die Identität des Aufrufers und lehnen Nichtmitglieder mit
+    `RunAccessDenied` ab; je ein Test prüft das ohne Router.
+    2. Die Mitgliedsprüfung gibt es einmal; `LoadGame`, `LoadPlayerInput`,
+    `SubmitStoryTurn`, `ReplayStoryInput` und `RewindStoryToInput` benutzen
+    sie.
+    3. Der Endpunkt zum Ändern einer Figur lädt das Spiel nicht mehr allein
+    für die Prüfung.
+    4. Statuscodes und Fehlercodes der API sind unverändert.
+    5. Interface-Docs und Katalog sind aktualisiert.
+    6. Die vom Owner freigegebene Regel „Access to a run“ steht in
+    `architecture.md`.
+  - Summary: Ob jemand ein Spiel ändern darf, prüft bei zwei Funktionen nur
+    die äußere Schicht. Künftig prüft es die Funktion selbst, überall auf
+    dieselbe Weise.
+  - Resolution: Umgesetzt, getestet und vom Owner am 2026-12-26 als erledigt
+    bestätigt. In `main` seit Backend 0.9.3.
+
+- `TASK-116` **Bausteine nur noch in der Verdrahtung erzeugen**
+  - Uid: 12e3a6da-8acf-4721-a791-bbe1739f76e8.
+  - Type: Task.
+  - Parent: `STORY-025`.
+  - Required for parent: Yes.
+  - Status: Completed.
+  - Created: 2026-12-26.
+  - Priority: Normal.
+  - Dependencies: None.
+  - Goal: Welche Bausteine eine Operation benutzt, steht an einer sichtbaren
+    Stelle in der Verdrahtung; keine Operation erzeugt sich ihre Bausteine
+    selbst.
+  - Completion criteria: 1. `ExtractStoryTurnChanges` bekommt
+    `MergeExtractionParts` übergeben und erzeugt es nicht mehr in `apply`.
+    2. Keine Operation erzeugt eine andere Operation im Konstruktor, als
+    Standardwert oder in `apply`; Standardzusammenstellungen stehen in
+    benannten Builder-Funktionen.
+    3. In `api/app.py` hat jede Zusammenstellung ihren eigenen Builder, und
+    jeder Speicher wird nur einmal erzeugt.
+    4. Verhalten unverändert, alle Tests grün.
+  - Summary: An einigen Stellen holen sich Bausteine ihre Teile selbst. Danach
+    sieht man an einer Stelle, was womit zusammengebaut ist, und kann es dort
+    austauschen.
+  - Resolution: Umgesetzt, getestet und vom Owner am 2026-12-26 als erledigt
+    bestätigt. In `main` seit Backend 0.9.3.
+
+- `TASK-117` **Zeitpunkt der Zusammenfassung als eigene Policy**
+  - Uid: fd973340-8ef1-49ba-8f9e-85d7ee01f546.
+  - Type: Task.
+  - Parent: `STORY-025`.
+  - Required for parent: Yes.
+  - Status: Completed.
+  - Created: 2026-12-26.
+  - Priority: Normal.
+  - Dependencies: None.
+  - Goal: Ob nach einem Zug zusammengefasst wird und welche Züge dazugehören,
+    entscheidet eine eigene, austauschbare Policy; `PlayStoryTurn` führt nur
+    aus. Das Intervall ist in den Einstellungen änderbar, eine gescheiterte
+    Zusammenfassung hält das Spiel nicht mehr auf, und die Zusammenfassung ist
+    Prosa.
+  - Completion criteria: 1. Eine typisierte Policy entscheidet über Fälligkeit
+    und Fenster und ist ohne Modell getestet, auch an den Grenzen (erster Zug,
+    kurze Geschichte, nach dem Neu-Erzählen).
+    2. `PlayStoryTurn` rechnet weder Intervall noch Fenster aus und behandelt
+    die Policy wie `WorldTrackingPolicy`.
+    3. Ein neuer Absatz schließt immer an den letzten an: Nach einer
+    gescheiterten Zusammenfassung und nach einer Änderung des Intervalls laufen
+    die folgenden Züge weiter, und Fehlendes wird nachgeholt. Je ein Test
+    zeigt das, auch mit PostgreSQL. Bei festem Intervall ohne Fehler entstehen
+    dieselben Absätze wie bisher.
+    4. In den Einstellungen unter „Spiel“ lässt sich „Zusammenfassung alle N
+    Züge“ (1 bis 20) ändern; es gilt für alle Spiele ab dem nächsten Zug. Bis
+    etwas gespeichert ist, gilt `app.toml`.
+    5. Der Zusammenfassungs-Prompt verlangt im Standard und in allen
+    Prompt-Sätzen Prosa ohne Listen, Überschriften und Markdown und beschreibt
+    den heutigen Ablauf (neuer Absatz statt Fortschreiben).
+    6. Katalog, Interface-Docs und Techdocs sind aktualisiert.
+  - Summary: Du stellst selbst ein, alle wie viele Züge zusammengefasst wird,
+    die Zusammenfassung liest sich als Text, und ein Fehler dabei hält das
+    Spiel nicht mehr auf.
+  - Resolution: Umgesetzt, getestet und vom Owner am 2026-12-26 als erledigt
+    bestätigt. In `main` seit Backend 0.9.3 und Frontend 0.7.7. Vorhandene
+    Datenbanken behalten den alten Zusammenfassungs-Prompt, bis die Aufgabe
+    zurückgesetzt wird.
+
+- `TASK-118` **Architekturtests auf die Bauregeln ausweiten**
+  - Uid: fb2078ca-bd7f-432a-b35b-c28031e48e2f.
+  - Type: Task.
+  - Parent: `STORY-025`.
+  - Required for parent: Yes.
+  - Status: Completed.
+  - Created: 2026-12-26.
+  - Priority: Normal.
+  - Dependencies: `TASK-116`.
+  - Goal: Verstöße gegen die Bauregeln für Operationen fallen im Testlauf auf,
+    nicht erst beim nächsten Audit.
+  - Completion criteria: 1. Ein Test prüft für jede Operation der
+    Anwendungsschicht: `apply` mit genau einer typisierten Anfrage und dem
+    Ergebnis `Success` oder `Success | Failure`.
+    2. Ein Test verbietet, dass eine Operation eine andere erzeugt.
+    3. Ein Test verbietet Importe von der Infrastruktur zur API, und die
+    Importprüfung erkennt auch relative Importe über Schichtgrenzen.
+    4. Jeder neue Test ist an einem absichtlichen Verstoß geprüft.
+    5. Die Regeln in `architecture.md` nennen ihre Tests (`Enforced by`); der
+    Owner hat das freigegeben.
+  - Summary: Bisher wird automatisch nur geprüft, welche Schicht welche
+    benutzt. Künftig wird auch geprüft, ob die Bausteine richtig gebaut sind.
+  - Resolution: Umgesetzt, getestet und vom Owner am 2026-12-26 als erledigt
+    bestätigt. In `main` seit Backend 0.9.3.
+
+- `TASK-119` **Typprüfung für das Backend einrichten**
+  - Uid: 8d8db020-4734-4bf1-889d-ab032f01cb5e.
+  - Type: Task.
+  - Parent: `STORY-025`.
+  - Required for parent: Yes.
+  - Status: Completed.
+  - Created: 2026-12-26.
+  - Priority: Normal.
+  - Dependencies: `TASK-114`.
+  - Goal: Die Typangaben im Backend werden von einem Werkzeug geprüft und
+    stimmen.
+  - Completion criteria: 1. Werkzeug und Strenge sind mit dem Owner
+    entschieden und in `Backend/pyproject.toml` eingetragen.
+    2. Der Lauf über `Backend/src/story_game` ist fehlerfrei; jede Ausnahme
+    ist im Code begründet.
+    3. Der Befehl steht in der technischen Dokumentation.
+    4. Echte Fehler, die dabei auffallen, sind mit Test behoben; sonst bleibt
+    das Verhalten unverändert.
+  - Summary: Der Code gibt überall Datentypen an, aber niemand prüft sie. Ein
+    Werkzeug findet solche Fehler künftig vor dem Start.
+  - Resolution: Umgesetzt, getestet und vom Owner am 2026-12-26 als erledigt
+    bestätigt. In `main` seit Backend 0.9.3.
+
+- `TASK-120` **Automatische Prüfung bei jedem Push einrichten**
+  - Uid: 9ff92467-c3dc-4bea-ac3b-e6691038eb30.
+  - Type: Task.
+  - Parent: `STORY-025`.
+  - Required for parent: Yes.
+  - Status: Completed.
+  - Created: 2026-12-26.
+  - Priority: Normal.
+  - Dependencies: None.
+  - Goal: Jeder Push auf GitHub wird automatisch geprüft, und ein Fehler ist
+    vor dem Zusammenführen sichtbar.
+  - Completion criteria: 1. Der Owner hat entschieden, ob und wo die Prüfung
+    läuft (z. B. GitHub Actions) und bei welchen Branches.
+    2. Geprüft werden die Backend-Tests einschließlich PostgreSQL sowie
+    Typprüfung, Lint und Tests des Frontends.
+    3. Persistenztests werden dort nicht still übersprungen; Live-Tests gegen
+    Modelle oder Modal laufen nicht mit.
+    4. Ein absichtlich roter Testlauf wird als Fehler gemeldet.
+    5. Die technische Dokumentation beschreibt den Ablauf.
+  - Summary: Heute laufen Tests nur, wenn jemand sie startet. Künftig prüft
+    GitHub jede Änderung von selbst.
+  - Resolution: Umgesetzt, getestet und vom Owner am 2026-12-26 als erledigt
+    bestätigt. In `main` seit 2026-12-26.
+
+- `TASK-121` **Architekturregeln für das Frontend festlegen**
+  - Uid: 8d01400e-ca7f-4e7e-b522-20a0ae127069.
+  - Type: Task.
+  - Parent: `STORY-025`.
+  - Required for parent: Yes.
+  - Status: Completed.
+  - Created: 2026-12-26.
+  - Priority: Normal.
+  - Dependencies: None.
+  - Goal: Für `Frontend-Web` gibt es verbindliche Architekturregeln, die vor
+    Änderungen gelesen werden müssen.
+  - Completion criteria: 1. Mit dem Owner geklärt sind mindestens: Aufteilung
+    der Ordner, was eine Komponente und was ein Hook tut, wo Serverdaten und
+    Regeln liegen, wann etwas in den Katalog der Bausteine kommt.
+    2. Entschieden ist, ob das Frontend selbst entscheiden darf, wann etwas
+    passiert (heute: automatische Szenenbilder).
+    3. Ein vom Owner freigegebener Scope für `Frontend-Web/src/**` steht in
+    der Scopes-Tabelle.
+    4. Bestehende Abweichungen sind aufgelistet. Die Abweichung in der
+    Importrichtung ist behoben; größere haben, wenn sie behoben werden sollen,
+    einen eigenen Task.
+  - Summary: Die Architekturregeln gelten bisher nur für das Backend. Das
+    Frontend bekommt eigene, damit auch dort klein und wiederverwendbar gebaut
+    wird.
+  - Resolution: Umgesetzt, getestet und vom Owner am 2026-12-26 als erledigt
+    bestätigt. In `main` seit Frontend 0.7.7. Bestehende Abweichungen sind in
+    den Notizen aufgelistet, ohne eigenen Task.
+
+- `TASK-122` **Play-Ansicht in eigenständige Teile zerlegen**
+  - Uid: 7d2423aa-60ea-48c0-a6f6-9d11793fc941.
+  - Type: Task.
+  - Parent: `STORY-025`.
+  - Required for parent: Yes.
+  - Status: Completed.
+  - Created: 2026-12-26.
+  - Priority: Normal.
+  - Dependencies: `TASK-121`.
+  - Goal: `Play.tsx` setzt die Ansicht nur noch zusammen; die einzelnen
+    Aufgaben stecken in eigenen Hooks und Komponenten.
+  - Completion criteria: 1. Der laufende Zug, „Ab hier neu erzählen“, Eingabe
+    mit Vorschlägen, Lesefenster mit Scrollposition und Seitennavigation sind
+    eigene Teile mit eigenen Tests.
+    2. Der Navigationseintrag und das Merken einer Einstellung im Browser sind
+    je einmal gebaut.
+    3. Bedienung und Aussehen sind unverändert; die bestehenden Tests in
+    `Play.test.tsx` laufen ohne inhaltliche Änderung grün.
+    4. Der Frontend-Katalog nennt die wiederverwendbaren Teile.
+  - Summary: Der Spielbildschirm steckt fast komplett in einer Datei.
+    Aufgeteilt lassen sich Teile einzeln ändern, ohne den Rest zu gefährden.
+  - Resolution: Umgesetzt, getestet und vom Owner am 2026-12-26 als erledigt
+    bestätigt. In `main` seit Frontend 0.7.7.
+
+- `TASK-123` **Verlaufsliste in den Einstellungen nur einmal bauen**
+  - Uid: acc3835e-443c-456b-b9d0-14a591bcfd64.
+  - Type: Task.
+  - Parent: `STORY-025`.
+  - Required for parent: Yes.
+  - Status: Completed.
+  - Created: 2026-12-26.
+  - Priority: Normal.
+  - Dependencies: None.
+  - Goal: Prompts, Modelle und Bildeinstellungen zeigen ihren Verlauf mit
+    derselben Komponente.
+  - Completion criteria: 1. Eine gemeinsame Komponente zeigt Ladezustand,
+    Fehler und Versionen; die drei Stellen geben nur Daten und die Zeile je
+    Version hinein.
+    2. Aussehen und Texte sind unverändert; die Quelle der Version erscheint
+    weiterhin nur dort, wo es sie gibt.
+    3. Die Komponente ist getestet und steht im Frontend-Katalog.
+  - Summary: Die Liste früherer Versionen wurde dreimal fast gleich gebaut.
+    Danach gibt es sie einmal.
+  - Resolution: Umgesetzt, getestet und vom Owner am 2026-12-26 als erledigt
+    bestätigt. In `main` seit Frontend 0.7.7.

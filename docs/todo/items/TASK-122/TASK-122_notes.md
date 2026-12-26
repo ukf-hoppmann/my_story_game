@@ -2,15 +2,16 @@
 
 ## State
 
-- Goal/Status: Umgesetzt und geprüft, mit `main` zusammengeführt, wartet auf Bestätigung. (2026-12-26)
-- Next step: Owner prüft und bestätigt. (2026-12-26)
-- Open: beobachteter Fehler im Eingabefeld (nicht behoben), siehe letzter Eintrag. (2026-12-26)
+- Goal/Status: Abgeschlossen, vom Owner bestätigt. In `main` seit Frontend 0.7.7. (2026-12-26)
+- Next step: Keiner. (2026-12-26)
+- Open: Nichts für diesen Task; gesammelt in STORY-025: zwei Funde im Spielbildschirm. (2026-12-26)
 - Decided:
+  - Abschluss bestätigt (Owner, 2026-12-26)
   - Aufteilung in vier Hooks und vier Komponenten (Owner, 2026-12-26)
   - Task aus dem Audit anlegen (Owner, 2026-12-26)
 - References: Spec TASK-122_spec.md; `Frontend-Web/src/routes/Play/Play.tsx`, `docs/development/interfaces/catalog-frontend.md`
 
-State confirmed after entry 2026-12-26 — Merge mit `main` (284ee56c83ed)
+State confirmed after entry 2026-12-26 — Abschluss (f3f0962579ea)
 
 ## 2026-12-26 — Befund aus dem Audit
 
@@ -109,3 +110,17 @@ State confirmed after entry 2026-12-26 — Merge mit `main` (284ee56c83ed)
 ### Open
 
 - Siehe Kopf.
+
+## 2026-12-26 — Abschluss
+
+### Discussed
+
+- Der Owner hat den Abschluss zusammen mit der Story bestätigt.
+
+### Decided
+
+- `TASK-122` ist abgeschlossen (Owner).
+
+### Open
+
+- Nichts für diesen Task. In den Notizen von `STORY-025` gesammelt: zwei Funde im Spielbildschirm.

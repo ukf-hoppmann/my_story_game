@@ -2,15 +2,16 @@
 
 ## State
 
-- Goal/Status: Umgesetzt und auf GitHub grün gelaufen; wartet auf Bestätigung. (2026-12-26)
-- Next step: Owner bestätigt den Task. (2026-12-26)
-- Open: README nennt Node 20, das Frontend verlangt laut Vitest 5 mindestens Node 22.12; nicht geändert. (2026-12-26)
+- Goal/Status: Abgeschlossen, vom Owner bestätigt. In `main` seit 2026-12-26. (2026-12-26)
+- Next step: Keiner. (2026-12-26)
+- Open: Nichts für diesen Task; gesammelt in STORY-025: Node-Version im README. (2026-12-26)
 - Decided:
+  - Abschluss bestätigt (Owner, 2026-12-26)
   - GitHub prüft bei jedem Push, meldet nur (Owner, 2026-12-26)
   - Task aus dem Audit anlegen (Owner, 2026-12-26)
 - References: Spec TASK-120_spec.md; `.github/workflows/pruefung.yml`; `README.md` (Tests)
 
-State confirmed after entry 2026-12-26 — Umsetzung (4befa4b85c0b)
+State confirmed after entry 2026-12-26 — Abschluss (c6c612f2813d)
 
 ## 2026-12-26 — Befund aus dem Audit
 
@@ -79,3 +80,17 @@ State confirmed after entry 2026-12-26 — Umsetzung (4befa4b85c0b)
 ### Open
 
 - Siehe Kopf.
+
+## 2026-12-26 — Abschluss
+
+### Discussed
+
+- Der Owner hat den Abschluss zusammen mit der Story bestätigt.
+
+### Decided
+
+- `TASK-120` ist abgeschlossen (Owner).
+
+### Open
+
+- Nichts für diesen Task. In den Notizen von `STORY-025` gesammelt: Node-Version im README.

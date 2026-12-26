@@ -1,9 +1,9 @@
-# NEW-audit — Audit: Befunde zu Architektur, Modularität und Duplikaten beheben
+# STORY-025 — Audit: Befunde zu Architektur, Modularität und Duplikaten beheben
 
 ## State
 
 - Goal/Status: Audit gemacht, Befunde auf 12 Tasks verteilt; keine Umsetzung begonnen. (2026-12-26)
-- Next step: Owner gibt den ersten Task frei; Empfehlung `NEW-audit-provider-adapter`. (2026-12-26)
+- Next step: Owner gibt den ersten Task frei; Empfehlung `TASK-112`. (2026-12-26)
 - Open: nichts
 - Decided:
   - Story „Audit“ mit einem Task je abgegrenzter Aufgabe anlegen und die Befunde übertragen (Owner, 2026-12-26)
@@ -34,19 +34,19 @@ State confirmed after entry 2026-12-26 — Befund aus dem Audit (0055ada212ec)
 **Kein Mangel:** Die feste Reihenfolge in den Workflows (z. B. `PlayStoryTurn`) verlangt Regel 4 der Architektur. Austauschbar sind die Schritte selbst, nicht ihre Reihenfolge.
 
 **Korrekturen gegenüber dem ersten Bericht:**
-- Nicht vier, sondern sieben Operationen haben Standardbausteine im Konstruktor (`NEW-audit-verdrahtung`).
-- Mit 0.7.0 ist eine zweite Operation ohne eigene Zugriffsprüfung dazugekommen (`NEW-audit-zugriffspruefung`).
-- Dieselbe Scope-Lücke wie bei `story-turn` besteht auch bei `llm-integration` (`NEW-audit-scope-pfade`).
+- Nicht vier, sondern sieben Operationen haben Standardbausteine im Konstruktor (`TASK-116`).
+- Mit 0.7.0 ist eine zweite Operation ohne eigene Zugriffsprüfung dazugekommen (`TASK-115`).
+- Dieselbe Scope-Lücke wie bei `story-turn` besteht auch bei `llm-integration` (`TASK-113`).
 
 **Empfohlene Reihenfolge:**
-1. `NEW-audit-provider-adapter`: klar abgegrenzt, wenig Risiko.
-2. `NEW-audit-scope-pfade`, dann `NEW-audit-weltfreigabe`, bevor dort weitere Regeln dazukommen.
-3. `NEW-audit-zugriffspruefung`, `NEW-audit-verdrahtung`, `NEW-audit-zusammenfassungs-policy`, `NEW-audit-verlaufsliste` in beliebiger Folge.
-4. `NEW-audit-architekturtests`, `NEW-audit-typpruefung`, `NEW-audit-ci`.
-5. `NEW-audit-frontend-regeln`, dann `NEW-audit-play-aufteilen`.
+1. `TASK-112`: klar abgegrenzt, wenig Risiko.
+2. `TASK-113`, dann `TASK-114`, bevor dort weitere Regeln dazukommen.
+3. `TASK-115`, `TASK-116`, `TASK-117`, `TASK-123` in beliebiger Folge.
+4. `TASK-118`, `TASK-119`, `TASK-120`.
+5. `TASK-121`, dann `TASK-122`.
 
 **Gesehen, aber kein eigener Task:**
-- Automatische Szenenbilder löst das Frontend aus. Das ist so entschieden (`TASK-039`); ob Policies im Frontend liegen dürfen, klärt `NEW-audit-frontend-regeln`.
+- Automatische Szenenbilder löst das Frontend aus. Das ist so entschieden (`TASK-039`); ob Policies im Frontend liegen dürfen, klärt `TASK-121`.
 - Kleine Doppelungen, z. B. die Antwortmodelle in `initial_extraction_wire.py` und `turn_extraction_wire.py` oder die Einstellungen für Welt-Tracking und Szenenbild-Automatik: je unter 40 Zeilen, Zusammenlegen lohnt derzeit nicht.
 - Szenenbilder und Katalogeinträge lassen sich noch nicht wiederherstellen oder endgültig löschen: schon in `TASK-063` und `TASK-071`.
 - Weitere große Dateien (`prompt_management/operations.py`, `ImageSettings.tsx`, `Wizard.tsx`, `postgres/store.py`) wurden nur nach Größe erfasst, nicht im Einzelnen geprüft.

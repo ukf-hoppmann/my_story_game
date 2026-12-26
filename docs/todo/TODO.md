@@ -991,7 +991,8 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
   - Summary: Figuren entwickeln sich durch das, was sie tun, statt jeden Zug
     umgeschrieben zu werden.
 
-- `NEW-audit` **Audit: Befunde zu Architektur, Modularität und Duplikaten beheben**
+- `STORY-025` **Audit: Befunde zu Architektur, Modularität und Duplikaten beheben**
+  - Uid: bdcac35c-5cbe-4d19-950c-418ecf7d8a37.
   - Type: Story.
   - Parent: None.
   - Status: Open.
@@ -1002,16 +1003,15 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
     steht nur einmal da, Bausteine bleiben klein und austauschbar, und die
     Architekturregeln werden dort geprüft, wo sie gelten.
   - Completion criteria: 1. Provider-Adapter und Verlaufsliste gibt es nur
-    noch einmal (`NEW-audit-provider-adapter`, `NEW-audit-verlaufsliste`).
+    noch einmal (`TASK-112`, `TASK-123`).
     2. Die Freigabe der Weltänderungen und die Play-Ansicht bestehen aus
-    eigenständigen, einzeln getesteten Teilen (`NEW-audit-weltfreigabe`,
-    `NEW-audit-play-aufteilen`).
-    3. Zugriff, Verdrahtung und der Zeitpunkt der Zusammenfassung stehen je an
-    der Stelle, die die Architektur vorsieht (`NEW-audit-zugriffspruefung`,
-    `NEW-audit-verdrahtung`, `NEW-audit-zusammenfassungs-policy`).
-    4. Die Regeln decken die geregelten Dateien und das Frontend ab und werden
-    automatisch geprüft (`NEW-audit-scope-pfade`, `NEW-audit-frontend-regeln`,
-    `NEW-audit-architekturtests`, `NEW-audit-typpruefung`, `NEW-audit-ci`).
+    eigenständigen, einzeln getesteten Teilen (`TASK-114`, `TASK-122`).
+    3. Zugriff, Verdrahtung und der Zeitpunkt der Zusammenfassung stehen je
+    an der Stelle, die die Architektur vorsieht (`TASK-115`, `TASK-116`,
+    `TASK-117`).
+    4. Die Regeln decken die geregelten Dateien und das Frontend ab und
+    werden automatisch geprüft (`TASK-113`, `TASK-121`, `TASK-118`,
+    `TASK-119`, `TASK-120`).
     5. Das Verhalten der Anwendung ist unverändert, außer der zusätzlichen
     Zugriffsprüfung; alle Tests einschließlich PostgreSQL sind grün.
     6. Die Messungen aus den Notizen sind wiederholt, und die neuen Werte
@@ -1020,9 +1020,10 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
     denen Code kopiert, zu groß geworden oder nicht durch Regeln geschützt
     ist.
 
-- `NEW-audit-provider-adapter` **Provider-Adapter zu einem Satz für alle Anbieter zusammenlegen**
+- `TASK-112` **Provider-Adapter zu einem Satz für alle Anbieter zusammenlegen**
+  - Uid: e559c98a-e81b-40b9-8f09-f3298e07640a.
   - Type: Task.
-  - Parent: `NEW-audit`.
+  - Parent: `STORY-025`.
   - Required for parent: Yes.
   - Status: Open.
   - Created: 2026-12-26.
@@ -1043,9 +1044,10 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
   - Summary: Derselbe Code steht dreimal da, einmal je Modell-Anbieter. Danach
     gibt es ihn einmal, und ein neuer Anbieter ist schnell ergänzt.
 
-- `NEW-audit-scope-pfade` **Scope-Pfade an die Dateien anpassen, die sie regeln**
+- `TASK-113` **Scope-Pfade an die Dateien anpassen, die sie regeln**
+  - Uid: c0d1947f-9d91-446d-833b-5ba83b43c001.
   - Type: Task.
-  - Parent: `NEW-audit`.
+  - Parent: `STORY-025`.
   - Required for parent: Yes.
   - Status: Open.
   - Created: 2026-12-26.
@@ -1062,14 +1064,15 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
   - Summary: Die Regeln für die Weltfreigabe werden ausgerechnet bei der Datei
     nicht verlangt, die am häufigsten geändert wird. Das wird geschlossen.
 
-- `NEW-audit-weltfreigabe` **Freigabe der Weltänderungen in eigene Schritte teilen**
+- `TASK-114` **Freigabe der Weltänderungen in eigene Schritte teilen**
+  - Uid: 0e9970be-329b-404a-9751-ec1cb6220487.
   - Type: Task.
-  - Parent: `NEW-audit`.
+  - Parent: `STORY-025`.
   - Required for parent: Yes.
   - Status: Open.
   - Created: 2026-12-26.
   - Priority: Normal.
-  - Dependencies: `NEW-audit-scope-pfade`.
+  - Dependencies: `TASK-113`.
   - Goal: `ApproveWorldChanges` zeigt nur noch den Ablauf der Freigabe; Bauen,
     Gruppieren, Anwenden und Berichten sind eigene, einzeln getestete
     Schritte.
@@ -1089,9 +1092,10 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
     Regel und wird unübersichtlich. Sie wird in klare Schritte geteilt, das
     Verhalten bleibt gleich.
 
-- `NEW-audit-zugriffspruefung` **Zugriffsprüfung in die Operationen holen und nur einmal bauen**
+- `TASK-115` **Zugriffsprüfung in die Operationen holen und nur einmal bauen**
+  - Uid: 4d179b60-f71b-4f93-b471-48af1091f9e2.
   - Type: Task.
-  - Parent: `NEW-audit`.
+  - Parent: `STORY-025`.
   - Required for parent: Yes.
   - Status: Open.
   - Created: 2026-12-26.
@@ -1114,9 +1118,10 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
     die äußere Schicht. Künftig prüft es die Funktion selbst, überall auf
     dieselbe Weise.
 
-- `NEW-audit-verdrahtung` **Bausteine nur noch in der Verdrahtung erzeugen**
+- `TASK-116` **Bausteine nur noch in der Verdrahtung erzeugen**
+  - Uid: 12e3a6da-8acf-4721-a791-bbe1739f76e8.
   - Type: Task.
-  - Parent: `NEW-audit`.
+  - Parent: `STORY-025`.
   - Required for parent: Yes.
   - Status: Open.
   - Created: 2026-12-26.
@@ -1137,9 +1142,10 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
     sieht man an einer Stelle, was womit zusammengebaut ist, und kann es dort
     austauschen.
 
-- `NEW-audit-zusammenfassungs-policy` **Zeitpunkt der Zusammenfassung als eigene Policy**
+- `TASK-117` **Zeitpunkt der Zusammenfassung als eigene Policy**
+  - Uid: fd973340-8ef1-49ba-8f9e-85d7ee01f546.
   - Type: Task.
-  - Parent: `NEW-audit`.
+  - Parent: `STORY-025`.
   - Required for parent: Yes.
   - Status: Open.
   - Created: 2026-12-26.
@@ -1159,14 +1165,15 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
   - Summary: Wann die Geschichte zusammengefasst wird, steht fest im
     Zug-Ablauf. Als eigene Regel lässt es sich später leicht ändern.
 
-- `NEW-audit-architekturtests` **Architekturtests auf die Bauregeln ausweiten**
+- `TASK-118` **Architekturtests auf die Bauregeln ausweiten**
+  - Uid: fb2078ca-bd7f-432a-b35b-c28031e48e2f.
   - Type: Task.
-  - Parent: `NEW-audit`.
+  - Parent: `STORY-025`.
   - Required for parent: Yes.
   - Status: Open.
   - Created: 2026-12-26.
   - Priority: Normal.
-  - Dependencies: `NEW-audit-verdrahtung`.
+  - Dependencies: `TASK-116`.
   - Goal: Verstöße gegen die Bauregeln für Operationen fallen im Testlauf auf,
     nicht erst beim nächsten Audit.
   - Completion criteria: 1. Ein Test prüft für jede Operation der
@@ -1181,14 +1188,15 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
   - Summary: Bisher wird automatisch nur geprüft, welche Schicht welche
     benutzt. Künftig wird auch geprüft, ob die Bausteine richtig gebaut sind.
 
-- `NEW-audit-typpruefung` **Typprüfung für das Backend einrichten**
+- `TASK-119` **Typprüfung für das Backend einrichten**
+  - Uid: 8d8db020-4734-4bf1-889d-ab032f01cb5e.
   - Type: Task.
-  - Parent: `NEW-audit`.
+  - Parent: `STORY-025`.
   - Required for parent: Yes.
   - Status: Open.
   - Created: 2026-12-26.
   - Priority: Normal.
-  - Dependencies: `NEW-audit-weltfreigabe`.
+  - Dependencies: `TASK-114`.
   - Goal: Die Typangaben im Backend werden von einem Werkzeug geprüft und
     stimmen.
   - Completion criteria: 1. Werkzeug und Strenge sind mit dem Owner
@@ -1201,9 +1209,10 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
   - Summary: Der Code gibt überall Datentypen an, aber niemand prüft sie. Ein
     Werkzeug findet solche Fehler künftig vor dem Start.
 
-- `NEW-audit-ci` **Automatische Prüfung bei jedem Push einrichten**
+- `TASK-120` **Automatische Prüfung bei jedem Push einrichten**
+  - Uid: 9ff92467-c3dc-4bea-ac3b-e6691038eb30.
   - Type: Task.
-  - Parent: `NEW-audit`.
+  - Parent: `STORY-025`.
   - Required for parent: Yes.
   - Status: Open.
   - Created: 2026-12-26.
@@ -1222,9 +1231,10 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
   - Summary: Heute laufen Tests nur, wenn jemand sie startet. Künftig prüft
     GitHub jede Änderung von selbst.
 
-- `NEW-audit-frontend-regeln` **Architekturregeln für das Frontend festlegen**
+- `TASK-121` **Architekturregeln für das Frontend festlegen**
+  - Uid: 8d01400e-ca7f-4e7e-b522-20a0ae127069.
   - Type: Task.
-  - Parent: `NEW-audit`.
+  - Parent: `STORY-025`.
   - Required for parent: Yes.
   - Status: Open.
   - Created: 2026-12-26.
@@ -1245,14 +1255,15 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
     Frontend bekommt eigene, damit auch dort klein und wiederverwendbar gebaut
     wird.
 
-- `NEW-audit-play-aufteilen` **Play-Ansicht in eigenständige Teile zerlegen**
+- `TASK-122` **Play-Ansicht in eigenständige Teile zerlegen**
+  - Uid: 7d2423aa-60ea-48c0-a6f6-9d11793fc941.
   - Type: Task.
-  - Parent: `NEW-audit`.
+  - Parent: `STORY-025`.
   - Required for parent: Yes.
   - Status: Open.
   - Created: 2026-12-26.
   - Priority: Normal.
-  - Dependencies: `NEW-audit-frontend-regeln`.
+  - Dependencies: `TASK-121`.
   - Goal: `Play.tsx` setzt die Ansicht nur noch zusammen; die einzelnen
     Aufgaben stecken in eigenen Hooks und Komponenten.
   - Completion criteria: 1. Der laufende Zug, „Ab hier neu erzählen“, Eingabe
@@ -1266,9 +1277,10 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
   - Summary: Der Spielbildschirm steckt fast komplett in einer Datei.
     Aufgeteilt lassen sich Teile einzeln ändern, ohne den Rest zu gefährden.
 
-- `NEW-audit-verlaufsliste` **Verlaufsliste in den Einstellungen nur einmal bauen**
+- `TASK-123` **Verlaufsliste in den Einstellungen nur einmal bauen**
+  - Uid: acc3835e-443c-456b-b9d0-14a591bcfd64.
   - Type: Task.
-  - Parent: `NEW-audit`.
+  - Parent: `STORY-025`.
   - Required for parent: Yes.
   - Status: Open.
   - Created: 2026-12-26.

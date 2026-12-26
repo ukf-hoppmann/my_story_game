@@ -1,4 +1,4 @@
-# NEW-audit-frontend-regeln — Architekturregeln für das Frontend festlegen
+# TASK-121 — Architekturregeln für das Frontend festlegen
 
 ## State
 
@@ -17,7 +17,7 @@ State confirmed after entry 2026-12-26 — Befund aus dem Audit (2d5f2e5160d6)
 ### Discussed
 
 - Alle Scopes in `architecture.md` zeigen auf `Backend/…`. Für das Frontend gibt es nur den Katalog der Bausteine, keine Regeln; der Hook verlangt dort keinen Scope.
-- Folgen, die im Audit sichtbar wurden: `Play.tsx` ist fast eine einzige Komponente (`NEW-audit-play-aufteilen`), und die Verlaufsliste wurde dreimal gebaut (`NEW-audit-verlaufsliste`).
+- Folgen, die im Audit sichtbar wurden: `Play.tsx` ist fast eine einzige Komponente (`TASK-122`), und die Verlaufsliste wurde dreimal gebaut (`TASK-123`).
 - Regel 4 („eine Policy entscheidet, wann etwas passiert“) ist für das Frontend ungeklärt: `isSceneImageDue` in `routes/Play/sceneImages.ts` entscheidet im Browser über automatische Szenenbilder. Das ist bewusst so gewählt (`TASK-039`), hat aber zur Folge, dass ein Bild nur entsteht, solange die Play-Seite offen ist.
 
 ### Decided

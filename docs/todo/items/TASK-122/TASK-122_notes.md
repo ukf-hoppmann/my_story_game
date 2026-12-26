@@ -1,9 +1,9 @@
-# NEW-audit-play-aufteilen — Play-Ansicht in eigenständige Teile zerlegen
+# TASK-122 — Play-Ansicht in eigenständige Teile zerlegen
 
 ## State
 
 - Goal/Status: Befund dokumentiert, nicht begonnen. (2026-12-26)
-- Next step: Nach `NEW-audit-frontend-regeln` planen. (2026-12-26)
+- Next step: Nach `TASK-121` planen. (2026-12-26)
 - Open: nichts
 - Decided:
   - Task aus dem Audit anlegen (Owner, 2026-12-26)

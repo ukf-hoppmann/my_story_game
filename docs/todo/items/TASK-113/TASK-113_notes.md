@@ -1,4 +1,4 @@
-# NEW-audit-scope-pfade — Scope-Pfade an die Dateien anpassen, die sie regeln
+# TASK-113 — Scope-Pfade an die Dateien anpassen, die sie regeln
 
 ## State
 
@@ -8,7 +8,7 @@
   - Pfade ergänzen oder die Dateien in Pakete (z. B. `application/world_approval/`) verschieben und das Paket eintragen (2026-12-26)
 - Decided:
   - Task aus dem Audit anlegen (Owner, 2026-12-26)
-- References: `docs/development/architecture.md` (Scopes-Tabelle), `docs/development/architecture/story-turn.md`, `NEW-audit-weltfreigabe`
+- References: `docs/development/architecture.md` (Scopes-Tabelle), `docs/development/architecture/story-turn.md`, `TASK-114`
 
 State confirmed after entry 2026-12-26 — Befund aus dem Audit (e8b411edb671)
 
@@ -32,7 +32,7 @@ State confirmed after entry 2026-12-26 — Befund aus dem Audit (e8b411edb671)
 | Pfade einzeln ergänzen | sofort wirksam, kein Code geändert | jede neue Datei muss wieder eingetragen werden |
 | Dateien in Pakete verschieben | neue Dateien sind automatisch erfasst; ordnet die gut 60 losen Dateien der Anwendungsschicht | viele geänderte Importe |
 
-- **Empfehlung:** jetzt die Pfade ergänzen; das Paket für die Weltfreigabe zusammen mit `NEW-audit-weltfreigabe` anlegen.
+- **Empfehlung:** jetzt die Pfade ergänzen; das Paket für die Weltfreigabe zusammen mit `TASK-114` anlegen.
 
 ### Decided
 

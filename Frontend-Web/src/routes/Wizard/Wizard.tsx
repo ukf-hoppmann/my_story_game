@@ -35,6 +35,7 @@ import {
   proposalReceived,
   type WizardStep,
   type WizardTextField,
+  wizardReset,
 } from "../../features/wizard/wizardSlice";
 import { matchingPresetId, type StylePresetValues } from "../../components/PromptProfile/stylePresets";
 import { CategoryField } from "../../components/PromptProfile/CategoryField";
@@ -151,6 +152,9 @@ export function Wizard() {
     try {
       const draft = await confirmRun(buildConfirmRequest(wizard)).unwrap();
       const active = await startPlaythrough(draft.game_run.id).unwrap();
+      // The draft has become a story; the next one starts empty. A failure
+      // above keeps it, so nothing has to be typed again.
+      dispatch(wizardReset());
       navigate(`/stories/${active.game_run.id}`);
     } catch (error) {
       // Same reasoning as handleCreateProposal: confirmState.error/

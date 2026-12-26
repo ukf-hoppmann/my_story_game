@@ -27,11 +27,13 @@ function renderWizard() {
     ],
     { initialEntries: ["/new"] },
   );
+  const store = buildStore();
   render(
-    <Provider store={buildStore()}>
+    <Provider store={store}>
       <RouterProvider router={router} />
     </Provider>,
   );
+  return store;
 }
 
 function option(id: string, description = id) {
@@ -355,7 +357,7 @@ describe("Wizard", () => {
     vi.spyOn(client, "startPlaythrough").mockResolvedValue(activeDocument);
 
     const user = userEvent.setup();
-    renderWizard();
+    const store = renderWizard();
     await screen.findByRole("button", { name: "Dark Fantasy" });
 
     await fillWeltStep(user);
@@ -397,6 +399,8 @@ describe("Wizard", () => {
     await user.click(screen.getByRole("button", { name: "Geschichte beginnen" }));
 
     expect(await screen.findByText("Play-Route")).toBeInTheDocument();
+    // The next new story starts from an empty wizard.
+    expect(store.getState().wizard).toEqual(wizardReducer(undefined, { type: "@@INIT" }));
   });
 
   it("Bestätigen: disables 'Geschichte beginnen' until a character is marked as player", async () => {

@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from dataclasses import replace
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
@@ -288,3 +289,39 @@ def test_a_failing_store_becomes_a_typed_failure() -> None:
     for result in results:
         assert isinstance(result, Failure)
         assert result.error.kind == PromptManagementErrorKind.STORE_UNAVAILABLE
+
+
+class _WithoutTask:
+    """The shipped packages as they were before a task was added."""
+
+    def __init__(self, inner, task_id: str) -> None:  # type: ignore[no-untyped-def]
+        self._inner, self._task_id = inner, task_id
+
+    def references(self):  # type: ignore[no-untyped-def]
+        return self._inner.references()
+
+    def load(self, package_id: str, version: str):  # type: ignore[no-untyped-def]
+        package = self._inner.load(package_id, version)
+        return replace(
+            package,
+            tasks=tuple(task for task in package.tasks if task.id != self._task_id),
+        )
+
+
+def test_seeding_adds_the_continuation_task_to_a_database_that_lacks_it() -> None:
+    ops = _Operations()
+    SeedPromptPackages(
+        _WithoutTask(ops.source, "story_continuation"),
+        ops.store,
+        ops.store,
+        StableId.new,
+        _Clock(),
+    ).apply(SeedPromptPackagesRequest())
+    ops.edit(TASK, "Eigener Erzähl-Prompt")
+
+    ops.seeded()
+
+    assert ops.assembled().task("story_continuation") == _original().task(
+        "story_continuation"
+    )
+    assert ops.current_text(TASK) == "Eigener Erzähl-Prompt"

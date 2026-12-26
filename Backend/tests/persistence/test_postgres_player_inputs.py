@@ -1,13 +1,14 @@
 from __future__ import annotations
 
 import shutil
+from dataclasses import replace
 from datetime import UTC, datetime
 from pathlib import Path
 from uuid import uuid4
 
 import pytest
 
-pytest.importorskip("psycopg")
+psycopg = pytest.importorskip("psycopg")
 
 from story_game.application.game_models import CompletedTurnPersistenceRequest  # noqa: E402
 from story_game.application.player_input import (  # noqa: E402
@@ -24,6 +25,7 @@ from story_game.domain import (  # noqa: E402
 )
 from story_game.infrastructure.persistence.errors import (  # noqa: E402
     PersistenceConflictError,
+    PersistenceError,
     PersistenceNotFoundError,
 )
 from story_game.infrastructure.persistence.postgres import (  # noqa: E402
@@ -59,7 +61,7 @@ def run_id(stores):
     _delete_run(connections, run_id)
 
 
-def new_input(run_id: StableId, text: str = "Ich gehe.") -> NewPlayerInput:
+def new_input(run_id: StableId, text: str | None = "Ich gehe.") -> NewPlayerInput:
     return NewPlayerInput(sid(f"input-{uuid4()}"), run_id, ISSUER, "user-1", text)
 
 
@@ -425,3 +427,96 @@ def test_a_failing_replacement_leaves_the_failed_input_failed(stores, run_id) ->
         inputs.replace_failed(run_id, failed, NewPlayerInput(failed, run_id, ISSUER, "u", "X"))
 
     assert inputs.get(run_id, failed).status is PlayerInputStatus.FAILED
+
+
+def test_an_input_without_text_is_stored_committed_and_read_back_as_none(
+    stores, run_id
+) -> None:
+    store, inputs, connections = stores
+    new = new_input(run_id, None)
+
+    created = inputs.create_pending(new)
+    request = completed_request(run_id, new.input_id, sid(f"turn-{uuid4()}"))
+    store.commit_turn(replace(request, turn=replace(request.turn, player_input=None)))
+
+    assert created.text is None
+    assert inputs.get(run_id, new.input_id).text is None
+    assert store.load_state(run_id).story.turns[0].player_input is None
+    with connections.connect() as connection:
+        row = connection.execute(
+            "SELECT i.text, t.player_input FROM player_inputs i"
+            " JOIN story_turns t ON t.turn_id = i.turn_id WHERE i.input_id = %s",
+            (new.input_id.value,),
+        ).fetchone()
+    assert (row["text"], row["player_input"]) == (None, None)
+
+
+@pytest.mark.parametrize("table", ["player_inputs", "story_turns"])
+def test_the_database_still_rejects_an_empty_text(stores, run_id, table) -> None:
+    store, inputs, connections = stores
+    new = new_input(run_id)
+    inputs.create_pending(new)
+    store.commit_turn(completed_request(run_id, new.input_id, sid(f"turn-{uuid4()}")))
+    column = "text" if table == "player_inputs" else "player_input"
+
+    with pytest.raises(psycopg.errors.CheckViolation):
+        with connections.connect() as connection:
+            connection.execute(
+                f"UPDATE {table} SET {column} = '' WHERE run_id = %s", (run_id.value,)
+            )
+
+
+def test_a_failed_input_without_text_is_replaced_and_reopened(stores, run_id) -> None:
+    _, inputs, _ = stores
+    first = new_input(run_id, None)
+    inputs.create_pending(first)
+    inputs.mark_failed(run_id, first.input_id, PlayerInputFailure("model_failure", "x"))
+
+    reopened = inputs.reopen_failed(run_id, first.input_id)
+    inputs.mark_failed(run_id, first.input_id, PlayerInputFailure("model_failure", "x"))
+    replaced = inputs.replace_failed(run_id, first.input_id, new_input(run_id, None))
+
+    assert (reopened.text, replaced.text) == (None, None)
+
+
+def test_migration_022_keeps_existing_turns_and_allows_turns_without_input(
+    postgres_store, tmp_path: Path
+) -> None:
+    _, connections = postgres_store
+    schema = f"migration_test_{uuid4().hex[:8]}"
+    with connections.connect() as connection:
+        connection.execute(f"CREATE SCHEMA {schema}")
+        connection.commit()
+    scoped = PostgresConnectionFactory(
+        f"{POSTGRES_DSN}{'&' if '?' in POSTGRES_DSN else '?'}options=-csearch_path%3D{schema}"
+    )
+    old = tmp_path / "old"
+    old.mkdir()
+    migrator = PostgresSchemaMigrator(scoped)
+    try:
+        for path in Path(migrator.migration_directory).glob("*.sql"):
+            if int(path.name.split("_", 1)[0]) < 22:
+                shutil.copy(path, old / path.name)
+        PostgresSchemaMigrator(scoped, old).migrate()
+
+        run_id = sid(f"legacy-{uuid4()}")
+        run, state = initial(run_id)
+        store = PostgresGameStore(scoped)
+        store.create(run, state)
+        inputs = PostgresPlayerInputStore(scoped)
+        new = new_input(run_id, "Ich warte.")
+        inputs.create_pending(new)
+        store.commit_turn(completed_request(run_id, new.input_id, sid(f"t-{uuid4()}")))
+
+        with pytest.raises(PersistenceError):
+            inputs.create_pending(new_input(run_id, None))
+
+        migrator.migrate()
+
+        assert inputs.get(run_id, new.input_id).text == "Ich warte."
+        assert store.load_state(run_id).story.turns[0].player_input == "Ich gehe."
+        assert inputs.create_pending(new_input(run_id, None)).text is None
+    finally:
+        with connections.connect() as connection:
+            connection.execute(f"DROP SCHEMA {schema} CASCADE")
+            connection.commit()

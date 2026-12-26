@@ -37,7 +37,7 @@ class CommitCompletedTurnRequest:
     changes: ApprovedChangeSet
     turn_id: StableId
     input_id: StableId
-    player_input: str
+    player_input: str | None
     narration: str
     new_summary_segment: StorySummarySegment | None
     completed_at: datetime

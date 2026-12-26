@@ -41,8 +41,10 @@ Besonderheiten im Überblick; Einzelheiten, Anfrage- und Antwortformen und
 Fehlercodes stehen in [http-api.md](../development/interfaces/http-api.md):
 
 - `POST …/turns` speichert die Eingabe und antwortet mit 202 und der
-  `input_id`; der Zug läuft im Hintergrund. `GET …/inputs/{input_id}` liefert
-  `pending`, `done` (mit Zugergebnis) oder `failed` (mit Fehlerart, Meldung und
+  `input_id`; der Zug läuft im Hintergrund. `"player_input": null` lässt die
+  Geschichte ohne Eingabe weiterlaufen (ein fehlender oder leerer Wert ist 422);
+  Antworten liefern `player_input` und `text` dann als `null`.
+  `GET …/inputs/{input_id}` liefert `pending`, `done` (mit Zugergebnis) oder `failed` (mit Fehlerart, Meldung und
   bei `model_timeout` dem Zeitlimit). Eine zweite Eingabe, solange eine läuft,
   wird mit 409 `turn_in_progress` abgelehnt. Das Spieldokument enthält die
   offene Eingabe (`open_input`) und die zuletzt vorgeschlagenen

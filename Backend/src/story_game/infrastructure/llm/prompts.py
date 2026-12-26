@@ -22,6 +22,7 @@ from story_game.application.prompt_management import PromptPackageReference
 _TASK_IDS = {
     "story_initialization",
     "story_generation",
+    "story_continuation",
     "story_summary",
     "scene_image_prompt",
     "scene_image_prompt_tags",
@@ -134,7 +135,8 @@ def _tasks(raw: Any, path: Path) -> list[PromptTask]:
     if set(seen) != _TASK_IDS:
         raise _invalid(
             path,
-            "tasks müssen genau story_initialization, story_generation, story_summary, "
+            "tasks müssen genau story_initialization, story_generation, story_continuation, "
+            "story_summary, "
             "scene_image_prompt, scene_image_prompt_tags, scene_image_prompt_compact, "
             "worldstate_initialization, worldstate_extraction und die drei "
             "worldstate_extraction_<Teil>-Aufgaben enthalten",

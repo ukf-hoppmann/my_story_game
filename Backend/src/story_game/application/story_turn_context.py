@@ -42,7 +42,8 @@ class SelectStoryTurnContextRequest:
 
     game_state: GameState
     controlled_entity_ids: tuple[StableId, ...]
-    player_input: str
+    player_input: str | None
+    """``None`` without input: only the latest narration mentions entities."""
 
 
 class SelectStoryTurnContext:

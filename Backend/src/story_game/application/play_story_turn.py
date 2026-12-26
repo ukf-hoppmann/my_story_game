@@ -187,7 +187,7 @@ class PlayStoryTurn:
     def _play(
         self,
         request: PlayStoryTurnRequest,
-        player_input: str,
+        player_input: str | None,
         state: GameState,
         controlled: tuple[StableId, ...],
     ) -> OperationResult[PlayedStoryTurn, StoryTurnWorkflowError]:

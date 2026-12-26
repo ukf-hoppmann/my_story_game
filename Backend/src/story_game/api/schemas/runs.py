@@ -128,7 +128,10 @@ class ConfirmRunProposalRequestModel(APIModel):
 
 
 class PlayTurnRequestModel(APIModel):
-    player_input: str = Field(min_length=1)
+    """Body of ``POST …/turns``; the field is required, ``null`` lets the story
+    continue without an input."""
+
+    player_input: str | None = Field(..., min_length=1)
 
 
 class ReplayInputRequestModel(APIModel):

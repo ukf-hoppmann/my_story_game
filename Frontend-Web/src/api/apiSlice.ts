@@ -403,7 +403,7 @@ export const apiSlice = createApi({
     // from ending the polling at once. The run reloads: later turns are archived.
     replayInput: builder.mutation<
       SubmittedTurn,
-      { runId: string; inputId: string; payload: ReplayInputRequest & { player_input: string } }
+      { runId: string; inputId: string; payload: ReplayInputRequest & { player_input: string | null } }
     >({
       queryFn: async ({ runId, inputId, payload }) => {
         try {

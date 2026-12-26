@@ -37,6 +37,18 @@ offenen Fragen in den Notizen; diese Funde erst nach der Entscheidung umsetzen.
 | 6 | Bleibt nach einem Zusammenfassungs-Fenster von 20 Zügen ein Rest unter N, folgt er erst, wenn wieder N Züge offen sind; die Spec von `TASK-117` sagt „beim nächsten Zug“ | `plan_summary_window` in `Backend/src/story_game/application/story_summary/policy.py` | Keine Änderung: Der Rest folgt zum nächsten regulären Termin, nichts geht verloren (Owner) |
 | 7 | `app.toml` erlaubt beim Abstand der Zusammenfassung mehr als 20, Oberfläche und API nur 1 bis 20 | `Backend/src/story_game/infrastructure/configuration/app_config.py` | Werte außerhalb von 1 bis 20 lehnt der Start ab und nennt Datei, Einstellung und erlaubte Werte. Die Vorgabe steigt von 1 auf 5 (`Backend/configs/app.toml` und Standardwert in `StorySummarySettings`, dazu Doku). Ein in den Einstellungen gespeicherter Wert geht weiter vor (Owner) |
 
+**Zu Nr. 7, keine Lücke im Gedächtnis (Owner):**
+
+- Mit der Vorgabe 5 fehlen dem Modell sonst zeitweise bis zu zwei Züge, die
+  nicht mehr im Wortlaut mitgehen und noch nicht zusammengefasst sind.
+- Beim Erzählen gehen alle Züge nach dem letzten Absatz im Wortlaut mit,
+  mindestens die letzten zwei und höchstens die letzten 20
+  (`SelectAlwaysIncluded` in `application/select_always_included.py`, Grenzen
+  in `SelectionBudget`).
+- Zahl der Absätze (`context_segment_count`) unverändert.
+- Der Hinweistext in den Einstellungen („Ab 4 fehlen dem Modell zeitweise …“)
+  und die Doku werden angepasst.
+
 ## Code und Doku
 
 | Nr. | Fund | Stelle | Ergebnis |

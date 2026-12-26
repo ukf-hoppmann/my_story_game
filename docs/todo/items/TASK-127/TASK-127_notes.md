@@ -2,15 +2,16 @@
 
 ## State
 
-- Goal/Status: Die 13 Punkte werden einzeln mit dem Owner besprochen; Punkte 1 bis 7 sind entschieden, offen ist eine Folge von Punkt 7. (2026-12-26)
-- Next step: Punkt 7b (Lücke bei Abstand 5) entscheiden. (2026-12-26)
+- Goal/Status: Die 13 Punkte werden einzeln mit dem Owner besprochen; Punkte 1 bis 7 sind entschieden. (2026-12-26)
+- Next step: Punkt 8 (Verhalten aus der Anzeige herauslösen) entscheiden. (2026-12-26)
 - Open:
-  - Punkt 7b: Noch nicht zusammengefasste Züge alle im Wortlaut mitgeben? (2026-12-26)
-  - Punkte 8 bis 13 besprechen (2026-12-26)
+  - Punkt 8: Verhalten aus allen fünf Komponenten herauslösen oder nur das Textfeld? (2026-12-26)
+  - Punkte 9 bis 13 besprechen (2026-12-26)
   - Eigenen Eintrag für Ziele anlegen? (2026-12-26)
   - Punkt 10 (Frage 3): Frontend-Tests neben dem Code und die Tests der Werkzeuge in `tools/tests` lassen? (2026-12-26)
   - Punkt 13 (Frage 4): Die fünf `*.d.er`-Dateien löschen? (2026-12-26)
 - Decided:
+  - Punkt 7b: Noch nicht zusammengefasste Züge gehen im Wortlaut mit (Owner, 2026-12-26)
   - Punkt 7: Abstand über 20 beim Start ablehnen, Vorgabe 5 statt 1 (Owner, 2026-12-26)
   - Punkt 6: Rest nach langem Rückstand bleibt, wie er ist (Owner, 2026-12-26)
   - Punkt 5: Meldung bei beschädigtem Spielstand mit beheben (Owner, 2026-12-26)
@@ -23,7 +24,7 @@
   - Sammel-Task für die kleinen Funde anlegen (Owner, 2026-12-26)
 - References: Spec TASK-127_spec.md; STORY-025, TASK-112, TASK-115, TASK-117, TASK-120, TASK-121, TASK-122, TASK-054
 
-State confirmed after entry 2026-12-26 — Besprechung der 13 Punkte (85529a7cff6b)
+State confirmed after entry 2026-12-26 — Besprechung der 13 Punkte (8973305c3ab8)
 
 ## 2026-12-26 — Anlage
 
@@ -132,12 +133,22 @@ Die 5 erinnert also viel weiter zurück als heute, lässt aber kurz vor der näc
 | B: Lücke lassen | nichts weiter zu ändern | das Modell vergisst zeitweise, was gerade erst geschah |
 | C: Abstand 3 statt 5 | keine Lücke ohne weitere Änderung | kürzerer Rückblick, mehr Aufrufe |
 
-Empfehlung: A, begrenzt auf 20 Züge, falls Zusammenfassungen länger scheitern. Keine Architekturregel legt die Zahl der Züge im Wortlaut fest.
+Empfehlung: A, begrenzt auf 20 Züge, falls Zusammenfassungen länger scheitern. Keine Architekturregel legt die Zahl der Züge im Wortlaut fest. Der Owner wählt A. Verworfen: B und C.
+
+**Punkt 8, Verhalten in Anzeige-Komponenten:** Die Frontend-Regeln trennen Anzeige und Verhalten. Fünf ältere Stellen halten sich noch nicht daran (am Code geprüft): Nachfragen, ob das Szenenbild fertig ist; Tasten in der Bild-Großansicht; Schließen des Menüs per Klick daneben oder Escape; Vorbelegung im Startdialog; mitwachsendes Textfeld in den Einstellungen. Das mitwachsende Textfeld gibt es doppelt, die zweite Fassung ist das Eingabefeld aus Punkt 1.
+
+| | Vorteil | Nachteil |
+|---|---|---|
+| A: alle fünf herauslösen | die Regel gilt überall; Bausteine einzeln testbar und wiederverwendbar; mitwachsendes Textfeld nur noch einmal | Umbau ohne sichtbaren Nutzen, kleines Risiko |
+| B: nur das Textfeld, weil Punkt 1 es ohnehin anfasst | kleinster Umbau | vier Ausnahmen bleiben |
+
+Empfehlung: A. Es sind jeweils etwa 5 bis 20 Zeilen.
 
 ### Decided
 
 - Punkt 1: beheben (Owner).
 - Punkt 3: eine Zeile zum Wischen (Owner); die Seite passt danach auch bei 360 px auf jedem Reiter.
+- Punkt 7b: Lücke schließen, noch nicht zusammengefasste Züge gehen im Wortlaut mit (Owner).
 - Punkt 7: Werte über 20 beim Start ablehnen, Vorgabe in `app.toml` von 1 auf 5 (Owner).
 - Punkt 6: bleibt, wie es ist (Owner).
 - Punkt 5: mit beheben (Owner).
@@ -146,6 +157,6 @@ Empfehlung: A, begrenzt auf 20 Züge, falls Zusammenfassungen länger scheitern.
 
 ### Open
 
-- Punkt 7b: Lücke bei Abstand 5 mit A schließen?
-- Punkte 8 bis 13.
+- Punkt 8: A oder B.
+- Punkte 9 bis 13.
 - Einen eigenen Eintrag für Ziele anlegen? Es gibt noch keinen; Vorschlag am Ende der Besprechung.

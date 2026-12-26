@@ -167,6 +167,7 @@ export function Play() {
     }
   }
 
+  const questsOff = doc?.game_state.configuration.quests_enabled === false;
   // The Welt tab takes the whole stage; the sidebar would only repeat it.
   const showWorld = activeTab === "world";
   // Only a running game has settings to change; they take the whole stage too.
@@ -184,6 +185,7 @@ export function Play() {
           activeTab={activeTab}
           onSelect={setActiveTab}
           showSettings={doc?.game_run.status === "active"}
+          showGoals={!questsOff}
         />
 
         <div className="play-rail-foot">{t("play.railQuote")}</div>
@@ -348,7 +350,7 @@ export function Play() {
                   {t("play.worldTrackingOff")}
                 </p>
               )}
-              <GoalsPanel goals={doc.game_state.world.goals} />
+              {!questsOff && <GoalsPanel goals={doc.game_state.world.goals} />}
               <FactsPanel facts={activeFacts(doc.game_state.world)} />
               <CharactersPanel entities={doc.game_state.world.entities.filter((entity) => entity.inactive_at == null)} />
             </>

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { EntityLink, Fact, KnowledgeEntry, WorldEntity, WorldState } from "../../../../../../src/api/types";
+import type { EntityLink, Fact, Goal, KnowledgeEntry, WorldEntity, WorldState } from "../../../../../../src/api/types";
 import {
   actorsWithKnowledge,
   entitiesOfTab,
@@ -13,6 +13,7 @@ import {
   knowledgeStatusAt,
   knowledgeTurnRange,
   relationsOf,
+  openMainQuest,
 } from "../../../../../../src/routes/Play/World/worldModel";
 
 function entity(id: string, kind: WorldEntity["kind"], extra: Partial<WorldEntity> = {}): WorldEntity {
@@ -238,5 +239,28 @@ describe("inactive entries", () => {
   it("does not list relations to inactive entities or facts about them", () => {
     expect(relationsOf(w, "mara").map((relation) => relation.other.id)).toEqual(["key"]);
     expect(factsAbout(w, "lamp")).toEqual([]);
+  });
+});
+
+describe("openMainQuest", () => {
+  const goal = (id: string, kind: Goal["kind"], status: Goal["status"]): Goal => ({
+    id,
+    kind,
+    title: id,
+    description: "",
+    status,
+    owner_entity_ids: [],
+    started_at: null,
+    ended_at: null,
+  });
+
+  it("is the open goal of kind main", () => {
+    const goals = [goal("done", "main", "completed"), goal("side", "side", "open"), goal("main", "main", "open")];
+
+    expect(openMainQuest(goals)?.id).toBe("main");
+  });
+
+  it("is missing when every main quest has ended", () => {
+    expect(openMainQuest([goal("gone", "main", "abandoned")])).toBeUndefined();
   });
 });

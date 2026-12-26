@@ -76,6 +76,7 @@ const proposal: RunProposal = {
     options: [],
   },
   suggested_title: "Die Schatten von Auenfall",
+  main_quest: null,
   suggested_player_entity_ids: ["char-1"],
   world: {
     entities: [

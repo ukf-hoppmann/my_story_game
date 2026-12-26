@@ -55,6 +55,7 @@ function configuration(profile: Partial<GameConfiguration["prompt_profile"]> = {
     narrative_boundaries: [],
     prompt_package_id: "story.base",
     prompt_package_version: "1",
+    quests_enabled: true,
   };
 }
 

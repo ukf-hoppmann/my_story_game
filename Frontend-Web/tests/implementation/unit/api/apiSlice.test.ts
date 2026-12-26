@@ -102,6 +102,7 @@ const sampleProposal: RunProposal = {
   world: { entities: [], links: [], facts: [], knowledge: [], rules: [], goals: [], scene_location_ids: [] },
   suggested_player_entity_ids: [],
   suggested_title: "Die Schatten von Auenfall",
+  main_quest: null,
 };
 
 const sampleDocument: GameDocument = {

@@ -18,7 +18,9 @@ describe("GoalsPanel", () => {
         title: "Finde den verschwundenen Kurier",
         description: "Die Spur beginnt am Marktplatz.",
         status: "open",
-        related_entity_ids: [],
+        owner_entity_ids: [],
+        started_at: null,
+        ended_at: null,
       },
     ];
     render(<GoalsPanel goals={goals} />);
@@ -27,6 +29,42 @@ describe("GoalsPanel", () => {
     expect(screen.getByText("Die Spur beginnt am Marktplatz.")).toBeInTheDocument();
     expect(screen.getByText("Offen")).toBeInTheDocument();
     expect(screen.queryByRole("progressbar")).not.toBeInTheDocument();
+  });
+});
+
+describe("GoalsPanel with several goals", () => {
+  const goal = (patch: Partial<Goal>): Goal => ({
+    id: "goal",
+    kind: "main",
+    title: "",
+    description: "",
+    status: "open",
+    owner_entity_ids: [],
+    started_at: null,
+    ended_at: null,
+    ...patch,
+  });
+
+  it("shows the open main quest only", () => {
+    render(
+      <GoalsPanel
+        goals={[
+          goal({ id: "a", title: "Alte Quest", status: "completed", ended_at: 3 }),
+          goal({ id: "b", title: "Nebenbei", kind: "side" }),
+          goal({ id: "c", title: "Den Bruder finden" }),
+        ]}
+      />,
+    );
+
+    expect(screen.getByText("Den Bruder finden")).toBeInTheDocument();
+    expect(screen.queryByText("Alte Quest")).not.toBeInTheDocument();
+    expect(screen.queryByText("Nebenbei")).not.toBeInTheDocument();
+  });
+
+  it("shows the hint when no main quest is open", () => {
+    render(<GoalsPanel goals={[goal({ title: "Aufgegeben", status: "abandoned", ended_at: 2 })]} />);
+
+    expect(screen.getByText("Noch keine Ziele bekannt.")).toBeInTheDocument();
   });
 });
 

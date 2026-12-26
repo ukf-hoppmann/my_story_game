@@ -3,12 +3,14 @@ import { Panel } from "../../components/Panel/Panel";
 import { ImageSlot } from "../../components/ImageSlot/ImageSlot";
 import { BookIcon, PersonIcon, TargetIcon, UsersIcon } from "../../icons";
 import type { Fact, Goal, GoalStatus, ActorRole, WorldEntity } from "../../api/types";
+import { openMainQuest } from "./World/worldModel";
 import "./SidebarPanels.css";
 
 const GOAL_STATUS_LABEL_KEYS: Record<GoalStatus, string> = {
   open: "play.goalStatus.open",
   completed: "play.goalStatus.completed",
   failed: "play.goalStatus.failed",
+  abandoned: "play.goalStatus.abandoned",
 };
 
 const ROLE_LABEL_KEYS: Record<ActorRole, string> = {
@@ -17,25 +19,24 @@ const ROLE_LABEL_KEYS: Record<ActorRole, string> = {
   neutral: "play.role.neutral",
 };
 
-/** Ziele. Deliberately title/description/status only — the backend's Goal
- *  model has no sub-steps/progress field (see plan discussion), so there is
- *  no progress bar here, unlike the original mockup. */
+/** The open main quest. Deliberately title/description/status only — the
+ *  backend's Goal model has no sub-steps/progress field (see plan discussion),
+ *  so there is no progress bar here, unlike the original mockup. */
 export function GoalsPanel({ goals }: { goals: Goal[] }) {
   const { t } = useTranslation();
+  const quest = openMainQuest(goals);
   return (
     <Panel title={t("play.panels.goalsTitle")} icon={<TargetIcon />} className="sidebar-panel">
-      {goals.length === 0 ? (
-        <p className="sidebar-empty">{t("play.panels.noGoals")}</p>
+      {quest ? (
+        <div className="goal-block">
+          <div className="goal-title">{quest.title}</div>
+          <p className="goal-desc">{quest.description}</p>
+          <span className={`status-pill status-pill--${quest.status}`}>
+            {t(GOAL_STATUS_LABEL_KEYS[quest.status])}
+          </span>
+        </div>
       ) : (
-        goals.map((goal) => (
-          <div className="goal-block" key={goal.id}>
-            <div className="goal-title">{goal.title}</div>
-            <p className="goal-desc">{goal.description}</p>
-            <span className={`status-pill status-pill--${goal.status}`}>
-              {t(GOAL_STATUS_LABEL_KEYS[goal.status])}
-            </span>
-          </div>
-        ))
+        <p className="sidebar-empty">{t("play.panels.noGoals")}</p>
       )}
     </Panel>
   );

@@ -29,6 +29,7 @@ const proposal: RunProposal = {
   proposal_id: "33333333-3333-3333-3333-333333333333",
   continuation: { narration: "Der Regen hatte die Spuren fast fortgespült.", options: [] },
   suggested_title: "Die Schatten von Auenfall",
+  main_quest: null,
   suggested_player_entity_ids: ["char-1"],
   world: {
     entities: [

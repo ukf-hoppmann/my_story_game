@@ -9,7 +9,7 @@
   - Kriterium 3: `TASK-100` hat sich bewährt, Empfehlung: bleibt; `TASK-097` war hier nicht nötig (2026-12-25)
 - Decided:
   - Für V1 bis V4 Tasks anlegen und planen (Owner, 2026-12-25)
-- References: STORY-024, TASK-105, TASK-106, TASK-098, TASK-099, TASK-100, TASK-101, TASK-102, TASK-095, TASK-055, TASK-083, NEW-handlung-ausfuehren, NEW-schauplatzwechsel, NEW-gegenstaende-einordnen, NEW-zustaende-vergleichen
+- References: STORY-024, TASK-105, TASK-106, TASK-098, TASK-099, TASK-100, TASK-101, TASK-102, TASK-095, TASK-055, TASK-083, TASK-108, TASK-109, TASK-110, TASK-111
 
 State confirmed after entry 2026-12-25 — Vorschläge werden Tasks (d08f033fb292)
 
@@ -37,7 +37,7 @@ Was nicht gut ist:
 - **Gegenstände:** 7 neue Gegenstände in 8 Zügen, davon 5 unnötig: ein Geruch, eine Geste und drei Teile eines vorhandenen Buchs. Einer ist Kulisse und ein Grenzfall. Der Prompt verbietet Gerüche und Körperliches ausdrücklich, das Modell hält sich nicht daran.
 - **Schauplatz:** In Zug 8 verlassen alle Figuren den Raum. Der Aufruf für Figuren und Orte legte den neuen Ort richtig an. Der Aufruf für Beziehungen und Schauplatz läuft gleichzeitig, kennt den neuen Ort nicht und nannte weiter den alten als Schauplatz. Er entfernte bei allen drei Figuren den alten Aufenthaltsort, ohne einen neuen zu nennen; die feste Regel ließ den alten deshalb stehen. Der nächste Zug hätte wieder im alten Raum begonnen.
 - **Erzählung:** Der Wechsel kam schon in der Geschichte zu spät. In zwei von drei Zügen führte die Erzählung die genannte Handlung nicht aus (Einpacken, Verlassen des Raums), im dritten nur zum Teil (Weg bis zum Ziel). Einmal wiederholte sie nur die Worte des Spielers.
-- **Zustände:** 13 von 45 Zuständen galten als anhaltend, darunter Griffe und Haltungen, die Züge später noch im Prompt stehen. Zweimal steht derselbe Zustand mit einem Zusatz in Klammern doppelt da. Zustandsnamen landen auch als Aliase. (Berichtigt am 2026-12-25: Der schlechte Alias war kein Zustand, siehe `NEW-zustaende-vergleichen`.)
+- **Zustände:** 13 von 45 Zuständen galten als anhaltend, darunter Griffe und Haltungen, die Züge später noch im Prompt stehen. Zweimal steht derselbe Zustand mit einem Zusatz in Klammern doppelt da. Zustandsnamen landen auch als Aliase. (Berichtigt am 2026-12-25: Der schlechte Alias war kein Zustand, siehe `TASK-111`.)
 - **Kleineres:** Ein mitgetragener Gegenstand gilt als im Raum abgelegt. In einem Zug verwechselte das Modell Handles von Beziehungen mit denen von Figuren; 3 Beziehungen gingen verloren.
 
 Vorschläge:
@@ -67,10 +67,10 @@ Empfehlung: V1, V2a und V3, dazu V4 als Sicherung. V2b nur, wenn V2a im nächste
 
 | Vorschlag | Task |
 |---|---|
-| V1 Erzählung | `NEW-handlung-ausfuehren` |
-| V2a Schauplatz | `NEW-schauplatzwechsel` |
-| V3 Gegenstände, dazu zusammengesetzte Gesten aus V4 | `NEW-gegenstaende-einordnen` |
-| V4 Zustände und Aliase | `NEW-zustaende-vergleichen` |
+| V1 Erzählung | `TASK-108` |
+| V2a Schauplatz | `TASK-109` |
+| V3 Gegenstände, dazu zusammengesetzte Gesten aus V4 | `TASK-110` |
+| V4 Zustände und Aliase | `TASK-111` |
 
 - V2b und V2c sind nicht geplant. V2b bleibt die Ausweichlösung, falls V2a im zweiten Testspiel nicht reicht.
 - Worauf das zweite Testspiel zusätzlich achtet: ob dauerhafte Fakten überhaupt noch entstehen, ob Griffe und Haltungen weiter als anhaltend gelten, ob mitgetragene Gegenstände als abgelegt gelten und ob Handles verwechselt werden. Dafür gibt es noch keinen Task.

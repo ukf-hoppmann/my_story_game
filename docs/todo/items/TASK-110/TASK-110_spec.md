@@ -1,4 +1,4 @@
-# NEW-gegenstaende-einordnen — Spezifikation: Gegenstände einordnen
+# TASK-110 — Spezifikation: Gegenstände einordnen
 
 Freigegeben durch den Owner am 2026-12-25.
 

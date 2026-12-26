@@ -1,4 +1,4 @@
-# NEW-handlung-ausfuehren — Erzählung führt die genannte Handlung aus
+# TASK-108 — Erzählung führt die genannte Handlung aus
 
 ## State
 
@@ -9,7 +9,7 @@
 - Decided:
   - Plan und Regeltext freigegeben, Umsetzung in dieser Session (Owner, 2026-12-25)
   - Task unter `STORY-024` anlegen und planen (Owner, 2026-12-25)
-- References: Spec NEW-handlung-ausfuehren_spec.md; STORY-024, TASK-104 (Vorschlag V1), STORY-018
+- References: Spec TASK-108_spec.md; STORY-024, TASK-104 (Vorschlag V1), STORY-018
 
 State confirmed after entry 2026-12-25 — Umsetzung (93eb4f3c8fcc)
 

@@ -1,4 +1,4 @@
-# NEW-gegenstaende-einordnen — Nur eigenständige Gegenstände speichern
+# TASK-110 — Nur eigenständige Gegenstände speichern
 
 ## State
 
@@ -9,7 +9,7 @@
 - Decided:
   - Plan und Regeltext freigegeben, Umsetzung in dieser Session (Owner, 2026-12-25)
   - Task unter `STORY-024` anlegen und planen (Owner, 2026-12-25)
-- References: Spec NEW-gegenstaende-einordnen_spec.md; STORY-024, TASK-104 (Vorschläge V3 und V4), TASK-095, TASK-100, TASK-102
+- References: Spec TASK-110_spec.md; STORY-024, TASK-104 (Vorschläge V3 und V4), TASK-095, TASK-100, TASK-102
 
 State confirmed after entry 2026-12-25 — Umsetzung (05e485b7e6c9)
 

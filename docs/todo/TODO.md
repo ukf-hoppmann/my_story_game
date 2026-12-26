@@ -1006,7 +1006,8 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
   - Summary: Das Modell kann nur noch auf Einträge zeigen, die es wirklich
     gibt.
 
-- `NEW-handlung-ausfuehren` **Erzählung führt die genannte Handlung aus**
+- `TASK-108` **Erzählung führt die genannte Handlung aus**
+  - Uid: b8e7c4a0-802f-4877-a307-c6786b040bcc.
   - Type: Task.
   - Parent: `STORY-024`.
   - Required for parent: Yes.
@@ -1026,7 +1027,8 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
   - Summary: Wenn du schreibst, dass ihr den Raum verlasst, dann seid ihr am
     Ende des Abschnitts auch draußen.
 
-- `NEW-schauplatzwechsel` **Schauplatzwechsel erkennen und Figuren mitnehmen**
+- `TASK-109` **Schauplatzwechsel erkennen und Figuren mitnehmen**
+  - Uid: b31b6bbf-09bd-461c-bc79-978bd501cd81.
   - Type: Task.
   - Parent: `STORY-024`.
   - Required for parent: Yes.
@@ -1050,7 +1052,8 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
   - Summary: Geht ihr aus dem Haus auf die Straße, weiß das Spiel danach,
     dass ihr auf der Straße seid.
 
-- `NEW-gegenstaende-einordnen` **Nur eigenständige Gegenstände speichern**
+- `TASK-110` **Nur eigenständige Gegenstände speichern**
+  - Uid: 7b0cb19a-24b8-4e6a-b923-c54b23070732.
   - Type: Task.
   - Parent: `STORY-024`.
   - Required for parent: Yes.
@@ -1072,7 +1075,8 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
   - Summary: Der Duft einer Blume oder die Seiten eines Buchs sind danach
     keine eigenen Gegenstände mehr.
 
-- `NEW-zustaende-vergleichen` **Zustände nicht doppelt speichern**
+- `TASK-111` **Zustände nicht doppelt speichern**
+  - Uid: bb170f57-314f-4623-9718-dc30a0ccc087.
   - Type: Task.
   - Parent: `STORY-024`.
   - Required for parent: Yes.

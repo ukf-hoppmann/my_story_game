@@ -1,4 +1,4 @@
-# NEW-schauplatzwechsel — Spezifikation: Schauplatzwechsel
+# TASK-109 — Spezifikation: Schauplatzwechsel
 
 Freigegeben durch den Owner am 2026-12-25.
 

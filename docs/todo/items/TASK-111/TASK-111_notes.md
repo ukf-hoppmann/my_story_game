@@ -1,4 +1,4 @@
-# NEW-zustaende-vergleichen — Zustände nicht doppelt speichern
+# TASK-111 — Zustände nicht doppelt speichern
 
 ## State
 
@@ -10,7 +10,7 @@
   - Alias-Regel gestrichen; Titel, Goal und Kriterien angepasst (Owner, 2026-12-25)
   - Plan und Regeltext freigegeben, Umsetzung in dieser Session (Owner, 2026-12-25)
   - Task unter `STORY-024` anlegen und planen (Owner, 2026-12-25)
-- References: Spec NEW-zustaende-vergleichen_spec.md; STORY-024, TASK-104 (Vorschlag V4), TASK-101
+- References: Spec TASK-111_spec.md; STORY-024, TASK-104 (Vorschlag V4), TASK-101
 
 State confirmed after entry 2026-12-25 — Alias-Regel gestrichen (55395ca14ca4)
 
@@ -21,7 +21,7 @@ State confirmed after entry 2026-12-25 — Alias-Regel gestrichen (55395ca14ca4)
 - Befund (`TASK-104`): Am Spielende stand zweimal derselbe Zustand doppelt da, einmal ohne und einmal mit Zusatz in Klammern. Ein Zustand stand als Alias in der Namensliste eines Gegenstands.
 - Kernfrage 1: Klammerzusatz beim Vergleich immer weglassen? Empfehlung: nur, wenn einer von beiden keinen Zusatz hat. Sonst würden „gebrochener Arm (links)“ und „gebrochener Arm (rechts)“ zu einem Zustand.
 - Kernfrage 2: Auch „Name (Zusatz)“ nicht mehr als Alias speichern, wie in V4 vorgeschlagen? Verworfen: Solche Aliase entstehen bei richtigen Umleitungen und sorgen dafür, dass derselbe Name im nächsten Zug sofort erkannt wird.
-- Zusammengesetzte Gesten aus V4 stehen in `NEW-gegenstaende-einordnen`.
+- Zusammengesetzte Gesten aus V4 stehen in `TASK-110`.
 
 ### Decided
 

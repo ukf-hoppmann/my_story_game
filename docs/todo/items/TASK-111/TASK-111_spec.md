@@ -1,4 +1,4 @@
-# NEW-zustaende-vergleichen — Spezifikation: Zustände vergleichen
+# TASK-111 — Spezifikation: Zustände vergleichen
 
 Freigegeben durch den Owner am 2026-12-25. Die Alias-Regel hat der Owner am
 selben Tag gestrichen; der Grund steht in den Notizen.

@@ -1,4 +1,4 @@
-# NEW-schauplatzwechsel — Schauplatzwechsel erkennen und Figuren mitnehmen
+# TASK-109 — Schauplatzwechsel erkennen und Figuren mitnehmen
 
 ## State
 
@@ -10,7 +10,7 @@
 - Decided:
   - Plan und Regeltext freigegeben, Umsetzung in dieser Session (Owner, 2026-12-25)
   - Task unter `STORY-024` anlegen und planen (Owner, 2026-12-25)
-- References: Spec NEW-schauplatzwechsel_spec.md; STORY-024, TASK-104 (Vorschläge V2a bis V2c), TASK-055, TASK-102
+- References: Spec TASK-109_spec.md; STORY-024, TASK-104 (Vorschläge V2a bis V2c), TASK-055, TASK-102
 
 State confirmed after entry 2026-12-25 — Umsetzung (e2e4ff27779a)
 

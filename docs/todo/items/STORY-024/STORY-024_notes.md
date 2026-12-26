@@ -9,7 +9,7 @@
 - Decided:
   - Steckbrief vor dem zweiten Testspiel nach `main` (Owner, 2026-12-26)
   - Plan und Regelsätze für die vier Tasks freigegeben, Umsetzung in dieser Session (Owner, 2026-12-25)
-  - Aus dem ersten Testspiel vier Tasks anlegen und planen: `NEW-handlung-ausfuehren`, `NEW-schauplatzwechsel`, `NEW-gegenstaende-einordnen`, `NEW-zustaende-vergleichen` (Owner, 2026-12-25)
+  - Aus dem ersten Testspiel vier Tasks anlegen und planen: `TASK-108`, `TASK-109`, `TASK-110`, `TASK-111` (Owner, 2026-12-25)
   - Von zwei parallelen Umsetzungen von Schritt 2 bleibt die bessere (Owner, 2026-12-25)
   - Schritt 2 nach `main` (Owner, 2026-12-25)
   - Plan und Regeltext für Schritt 2 freigegeben; Umsetzung nacheinander in neuen Sessions mit Sonnet (Owner, 2026-12-25)

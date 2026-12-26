@@ -3,10 +3,11 @@
 ## State
 
 - Goal/Status: Schritt 1 und 2 sind in `main` (Backend 0.6.8, mit den vier geschlossenen Lücken aus `TASK-102`); Schritt 2 ist bestätigt, Schritt 1 wartet auf Bestätigung. (2026-12-25)
-- Next step: Zweites Testspiel mit leerer Datenbank (`TASK-104`); die vier Tasks aus dem ersten sind in `main` (Backend 0.6.11). Der Steckbrief (`TASK-105`, `TASK-106`) liegt fertig auf dem Arbeitsbranch und kommt erst danach nach `main`. (2026-12-25)
+- Next step: Zweites Testspiel mit leerer Datenbank (`TASK-104`); die vier Tasks aus dem ersten und der Steckbrief (`TASK-105`, `TASK-106`) sind in `main` (Backend und Frontend 0.7.0). (2026-12-26)
 - Open:
   - Soll das Vergleichs-Tool Züge aus einem Export-ZIP lesen? Ohne das ist die Messung nach dem Leeren der Datenbank nicht wiederholbar (2026-12-24)
 - Decided:
+  - Steckbrief vor dem zweiten Testspiel nach `main` (Owner, 2026-12-26)
   - Plan und Regelsätze für die vier Tasks freigegeben, Umsetzung in dieser Session (Owner, 2026-12-25)
   - Aus dem ersten Testspiel vier Tasks anlegen und planen: `NEW-handlung-ausfuehren`, `NEW-schauplatzwechsel`, `NEW-gegenstaende-einordnen`, `NEW-zustaende-vergleichen` (Owner, 2026-12-25)
   - Von zwei parallelen Umsetzungen von Schritt 2 bleibt die bessere (Owner, 2026-12-25)
@@ -23,7 +24,7 @@
   - Der Stand von `TASK-055` kommt nach `main` und ist die Basis (Owner, 2026-12-25)
 - References: Spec STORY-024_spec.md; TASK-083 (Befunde und Vorschläge M1 bis M4), STORY-020, STORY-022, TASK-055, TASK-079
 
-State confirmed after entry 2026-12-25 — Schritt 2 in `main`, Fassung ausgewählt (c7abf42c3bec)
+State confirmed after entry 2026-12-26 — Steckbrief in `main` (fc0580cbce30)
 
 ## 2026-12-24 — Anlage aus TASK-083
 
@@ -243,6 +244,21 @@ State confirmed after entry 2026-12-25 — Schritt 2 in `main`, Fassung ausgewä
 
 - Die bessere Fassung bleibt, die andere (Backend 0.6.5) ist zurückgenommen (Owner, 2026-12-25).
 - `TASK-101` und `TASK-102` sind abgeschlossen (Owner, 2026-12-25).
+
+### Open
+
+- Siehe Kopf.
+
+## 2026-12-26 — Steckbrief in `main`
+
+### Discussed
+
+- Der Owner lässt den Steckbrief schon vor dem zweiten Testspiel nach `main` mergen. Damit gilt die frühere Reihenfolge (erst Testspiel, dann `main`) nicht mehr.
+- Folge: Das zweite Testspiel prüft die vier Verbesserungen aus dem ersten und den Steckbrief zusammen.
+
+### Decided
+
+- Merge nach `main`, Backend und Frontend 0.7.0 (Owner, 2026-12-26).
 
 ### Open
 

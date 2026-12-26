@@ -2,16 +2,17 @@
 
 ## State
 
-- Goal/Status: Umgesetzt auf dem Arbeitsbranch, wartet auf Bestätigung. (2026-12-25)
-- Next step: Nach dem zweiten Testspiel nach `main`, mit neuer Freigabe; danach in einem Spiel prüfen, wie gut das Modell den Steckbrief füllt. (2026-12-25)
+- Goal/Status: In `main` (Backend und Frontend 0.7.0), wartet auf Bestätigung. (2026-12-26)
+- Next step: Im zweiten Testspiel mit leerer Datenbank prüfen, wie gut das Modell den Steckbrief füllt (`TASK-104`). (2026-12-26)
 - Open:
   - Wie zuverlässig das Modell den Steckbrief füllt, ist mit echtem Modell nicht gemessen (2026-12-25)
 - Decided:
+  - Steckbrief vor dem zweiten Testspiel nach `main` (Owner, 2026-12-26)
   - Plan, Regeltexte und angepasste Kriterien freigegeben; ohne Altersvorgabe (Owner, 2026-12-25)
   - Alles freiwillig; leere Felder können im Lauf des Spiels gesetzt werden (Owner, 2026-12-25)
 - References: Spec TASK-106_spec.md; TASK-105, STORY-024, TASK-079, TASK-080, TASK-107
 
-State confirmed after entry 2026-12-25 — Umsetzung (dd5b4def1d59)
+State confirmed after entry 2026-12-26 — In `main` (76fc1812050e)
 
 ## 2026-12-25 — Wer füllt den Steckbrief?
 
@@ -65,6 +66,20 @@ State confirmed after entry 2026-12-25 — Umsetzung (dd5b4def1d59)
 ### Decided
 
 - Nichts Neues.
+
+### Open
+
+- Siehe Kopf.
+
+## 2026-12-26 — In `main`
+
+### Discussed
+
+- Gemergt und als 0.7.0 veröffentlicht; Begründung und Folgen stehen in `STORY-024`.
+
+### Decided
+
+- Vor dem zweiten Testspiel nach `main` (Owner, 2026-12-26).
 
 ### Open
 

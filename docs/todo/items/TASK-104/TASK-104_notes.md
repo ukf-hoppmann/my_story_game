@@ -3,13 +3,13 @@
 ## State
 
 - Goal/Status: Erstes Testspiel (8 Züge) ausgewertet: Figuren stabil, zu viele Gegenstände, Schauplatzwechsel fehlt. Aus den Vorschlägen sind vier Tasks geworden. (2026-12-25)
-- Next step: Die vier Tasks sind in `main` (Backend 0.6.11), jetzt ein zweites Testspiel mit leerer Datenbank und mindestens 10 Zügen. (2026-12-25)
+- Next step: Zweites Testspiel mit `main` (Backend und Frontend 0.7.0), leerer Datenbank und mindestens 10 Zügen. Es prüft die vier Tasks und den Steckbrief (`TASK-105`, `TASK-106`). (2026-12-26)
 - Open:
   - Mindestens 10 Züge für Kriterium 1; dieses Spiel hatte 8 (2026-12-25)
   - Kriterium 3: `TASK-100` hat sich bewährt, Empfehlung: bleibt; `TASK-097` war hier nicht nötig (2026-12-25)
 - Decided:
   - Für V1 bis V4 Tasks anlegen und planen (Owner, 2026-12-25)
-- References: STORY-024, TASK-098, TASK-099, TASK-100, TASK-101, TASK-102, TASK-095, TASK-055, TASK-083, NEW-handlung-ausfuehren, NEW-schauplatzwechsel, NEW-gegenstaende-einordnen, NEW-zustaende-vergleichen
+- References: STORY-024, TASK-105, TASK-106, TASK-098, TASK-099, TASK-100, TASK-101, TASK-102, TASK-095, TASK-055, TASK-083, NEW-handlung-ausfuehren, NEW-schauplatzwechsel, NEW-gegenstaende-einordnen, NEW-zustaende-vergleichen
 
 State confirmed after entry 2026-12-25 — Vorschläge werden Tasks (d08f033fb292)
 

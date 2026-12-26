@@ -2,17 +2,18 @@
 
 ## State
 
-- Goal/Status: Umgesetzt auf dem Arbeitsbranch, wartet auf Bestätigung. (2026-12-25)
-- Next step: Nach dem zweiten Testspiel nach `main`, mit neuer Freigabe. (2026-12-25)
+- Goal/Status: In `main` (Backend und Frontend 0.7.0), wartet auf Bestätigung. (2026-12-26)
+- Next step: Im zweiten Testspiel mit leerer Datenbank prüfen (`TASK-104`). (2026-12-26)
 - Open:
   - Altersvorgabe für alle Genres: nicht Teil der Freigabe, bleibt in `TASK-080` offen (2026-12-25)
 - Decided:
+  - Steckbrief vor dem zweiten Testspiel nach `main` (Owner, 2026-12-26)
   - Plan, Regeltexte und angepasste Kriterien freigegeben; ohne Altersvorgabe (Owner, 2026-12-25)
   - Felder: Alter, Geschlecht, Aussehen, Rolle und Herkunft, Charakterzüge, Fähigkeiten; alle freiwillig, auch das Alter (Owner, 2026-12-25)
   - `TASK-105` und `TASK-106` jetzt planen (Owner, 2026-12-25)
 - References: Spec TASK-105_spec.md; STORY-024, TASK-079 (Vorarbeit), TASK-080, TASK-101, TASK-104, TASK-106, TASK-107
 
-State confirmed after entry 2026-12-25 — Umsetzung (8bdead57d9a8)
+State confirmed after entry 2026-12-26 — In `main` (dbd4cf0b45aa)
 
 ## 2026-12-25 — Ist der Steckbrief schon jetzt sinnvoll?
 
@@ -81,6 +82,20 @@ State confirmed after entry 2026-12-25 — Umsetzung (8bdead57d9a8)
 ### Decided
 
 - Nichts Neues.
+
+### Open
+
+- Siehe Kopf.
+
+## 2026-12-26 — In `main`
+
+### Discussed
+
+- Gemergt und als 0.7.0 veröffentlicht; Begründung und Folgen stehen in `STORY-024`.
+
+### Decided
+
+- Vor dem zweiten Testspiel nach `main` (Owner, 2026-12-26).
 
 ### Open
 

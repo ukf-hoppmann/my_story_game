@@ -574,6 +574,17 @@
       "loading": "Lade die Spiel-Einstellungen …",
       "loadError": "Die Spiel-Einstellungen konnten nicht geladen werden."
     },
+    "turnSchedule": {
+      "title": "Ablauf eines Zuges",
+      "maxParallelCalls": "Gleichzeitige Modellaufrufe",
+      "oneByOne": "1 (alles nacheinander)",
+      "callsHint": "Nach der Erzählung braucht ein Zug bis zu vier Modellaufrufe: drei für die Welt (Figuren und Orte, Beziehungen, Fakten) und einen für die Zusammenfassung. Was nicht gleichzeitig laufen darf, wartet auf einen freien Platz, die Zusammenfassung zuletzt. In LM Studio muss „Max Concurrent Predictions“ mindestens so hoch sein.",
+      "summaryAlongside": "Zusammenfassung parallel zur Welt-Erfassung",
+      "summaryHint": "Ausgeschaltet startet die Zusammenfassung erst, wenn die Welt erfasst ist. Beide Einstellungen gelten ab dem nächsten Zug, auch in laufenden Spielen.",
+      "changed": "Zuletzt geändert am {{at}} von {{by}}",
+      "loading": "Lade den Ablauf eines Zuges …",
+      "loadError": "Der Ablauf eines Zuges konnte nicht geladen werden."
+    },
     "entry": {
       "image_additions": "Zusatz-Prompt für Bilder",
       "image_restrictions": "Einschränkungen für Bilder",

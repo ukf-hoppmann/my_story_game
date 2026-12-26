@@ -11,7 +11,9 @@ from story_game.api.dependencies import ApiDependencies, get_api_dependencies, r
 from story_game.api.results import unwrap
 from story_game.api.schemas.settings import (
     SceneImageAutomationModel,
+    TurnScheduleModel,
     UpdateSceneImageAutomationRequestModel,
+    UpdateTurnScheduleRequestModel,
     UpdateWorldTrackingRequestModel,
     WorldTrackingModel,
 )
@@ -20,6 +22,12 @@ from story_game.application.scene_image_automation import (
     SceneImageAutomationOperations,
     SceneImageAutomationSetting,
     SetSceneImageAutomationRequest,
+)
+from story_game.application.turn_schedule import (
+    GetTurnScheduleRequest,
+    SetTurnScheduleRequest,
+    TurnScheduleOperations,
+    TurnScheduleSetting,
 )
 from story_game.application.world_tracking import (
     GetWorldTrackingRequest,
@@ -121,6 +129,57 @@ def update_scene_image_automation(
         unwrap(
             _automation(dependencies).set.apply(
                 SetSceneImageAutomationRequest(payload.enabled, payload.every_turns, editor)
+            )
+        )
+    )
+
+
+def _turn_schedule(dependencies: ApiDependencies) -> TurnScheduleOperations:
+    if dependencies.turn_schedule is None:
+        raise RuntimeError("Die Einstellung zum Ablauf eines Zugs wurde nicht initialisiert")
+    return dependencies.turn_schedule
+
+
+def _turn_schedule_to_model(setting: TurnScheduleSetting) -> TurnScheduleModel:
+    return TurnScheduleModel(
+        max_parallel_calls=setting.max_parallel_calls,
+        summary_alongside_extraction=setting.summary_alongside_extraction,
+        updated_at=setting.updated_at,
+        updated_by=setting.updated_by,
+    )
+
+
+@router.get(
+    "/turn-schedule",
+    response_model=TurnScheduleModel,
+    summary="How many model calls of a turn overlap, and whether the summary is one of them",
+)
+def get_turn_schedule(
+    dependencies: Annotated[ApiDependencies, Depends(get_api_dependencies)],
+    _admin: Annotated[VerifiedCaller, Depends(require_admin)],
+) -> TurnScheduleModel:
+    return _turn_schedule_to_model(
+        unwrap(_turn_schedule(dependencies).get.apply(GetTurnScheduleRequest()))
+    )
+
+
+@router.put(
+    "/turn-schedule",
+    response_model=TurnScheduleModel,
+    summary="Change which model calls of a turn overlap, for all games",
+)
+def update_turn_schedule(
+    payload: UpdateTurnScheduleRequestModel,
+    dependencies: Annotated[ApiDependencies, Depends(get_api_dependencies)],
+    admin: Annotated[VerifiedCaller, Depends(require_admin)],
+) -> TurnScheduleModel:
+    editor = admin.username or admin.initiator.subject
+    return _turn_schedule_to_model(
+        unwrap(
+            _turn_schedule(dependencies).set.apply(
+                SetTurnScheduleRequest(
+                    payload.max_parallel_calls, payload.summary_alongside_extraction, editor
+                )
             )
         )
     )

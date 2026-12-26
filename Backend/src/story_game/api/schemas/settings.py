@@ -25,6 +25,20 @@ class WorldTrackingStatusModel(APIModel):
     enabled: bool
 
 
+class TurnScheduleModel(APIModel):
+    """Which model calls of a turn overlap; ``updated_*`` is empty until first changed."""
+
+    max_parallel_calls: int
+    summary_alongside_extraction: bool
+    updated_at: datetime | None = None
+    updated_by: str | None = None
+
+
+class UpdateTurnScheduleRequestModel(APIModel):
+    max_parallel_calls: int
+    summary_alongside_extraction: bool
+
+
 class SceneImageAutomationModel(APIModel):
     """Automatic scene images; ``updated_*`` is empty until first changed."""
 

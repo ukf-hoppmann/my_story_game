@@ -42,6 +42,7 @@ Szenenbilder.
 | Szenenbilder ein- oder ausschalten | `[scene_image]` in `app.toml` | [Szenenbilder](operations/szenenbilder.md) |
 | Szenenbilder automatisch erzeugen lassen | Tab „Bilder“ in `/settings` (Rolle `admin`) | [Szenenbilder](operations/szenenbilder.md#automatische-szenenbilder) |
 | Welt-Tracking ein- oder ausschalten | Tab „Spiel“ in `/settings` (Rolle `admin`) | [Konfiguration](configuration.md) |
+| Festlegen, welche Modellaufrufe eines Zuges gleichzeitig laufen | Tab „Spiel“ in `/settings` (Rolle `admin`) | [Konfiguration](configuration.md) |
 
 Die Anwendung ist unter `http://storygame.localhost/` erreichbar. Der Browser
 nutzt die Proxy-Adressen, nicht die direkt veröffentlichten Host-Ports.

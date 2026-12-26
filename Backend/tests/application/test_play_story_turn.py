@@ -56,6 +56,7 @@ from story_game.domain import (
 from story_game.infrastructure.llm import FilePromptPackageCatalog
 from tests.application import turn_context_world as w
 from tests.application.player_input_double import InMemoryPlayerInputStore
+from tests.application.turn_schedule_double import FixedTurnSchedulePolicy
 from tests.application.world_tracking_double import FixedWorldTrackingPolicy
 from tests.ids import sid
 
@@ -160,6 +161,8 @@ def workflow(
     run=None,
     summary_interval=1,
     world_tracking=None,
+    turn_schedule=None,
+    extraction_parts=1,
     player_input="Ich gehe hinaus.",
     approve=None,
     diagnostics=None,
@@ -186,6 +189,7 @@ def workflow(
             FixedConfigurationResolver(),
             extraction_port or FakeExtractionPort(),
             *([diagnostics] if diagnostics is not None else []),
+            parts=extraction_parts,
         ),
         approve or ApproveStoryTurnChanges(lambda: sid(next(ids))),
         SummarizeStory(
@@ -197,6 +201,7 @@ def workflow(
         inputs=resolved_store.inputs,
         summary_interval=summary_interval,
         world_tracking=world_tracking or FixedWorldTrackingPolicy(True),
+        turn_schedule=turn_schedule or FixedTurnSchedulePolicy(),
         new_id=lambda: sid(next(ids)),
         now=lambda: datetime(2026, 8, 17, 12, tzinfo=UTC),
     )

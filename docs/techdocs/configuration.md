@@ -7,12 +7,27 @@ Backend-Neustart. Ausnahme: Prompts und Modellwahl je Task liegen nach dem
 ersten Start in der Datenbank und werden in `/settings` (Rolle `admin`)
 geändert, ohne Neustart. Die TOML-Werte dafür sind nur Vorgabe und Reset-Quelle.
 
-Nur in der Datenbank, ohne Datei-Gegenstück, liegen zwei Einstellungen. Der
+Nur in der Datenbank, ohne Datei-Gegenstück, liegen drei Einstellungen. Der
 Schalter **Welt-Tracking** (Tab „Spiel“ in `/settings`, Typ bool, Standard an).
 Ausgeschaltet läuft in den Zügen keine Weltextraktion, gedacht für schwache
 lokale Modelle; beim Spielstart läuft sie immer. Die Änderung gilt ab dem
 nächsten Zug. Lässt sich der Wert nicht
 lesen, bleibt Tracking an.
+
+**Ablauf eines Zuges** (Tab „Spiel“ in `/settings`): welche Modellaufrufe nach der
+Erzählung gleichzeitig laufen, also die Teile der Extraktion (`[extraction] parts`)
+und die Zusammenfassung. Die Änderung gilt für alle Spiele ab dem nächsten Zug.
+Lässt sich der Wert nicht lesen, gilt der Standard.
+
+| Einstellung | Typ | Standard | Wirkung |
+|---|---|---|---|
+| Gleichzeitige Modellaufrufe | Zahl 1–4 | 3 | Obergrenze je Zug; was nicht hineinpasst, wartet, die Zusammenfassung zuletzt. 1: alles nacheinander. LM Studio braucht „Max Concurrent Predictions“ mindestens in dieser Höhe und genug Kontext für alle Aufrufe zugleich |
+| Zusammenfassung parallel zur Welt-Erfassung | bool | an | Aus: Die Zusammenfassung startet erst nach Extraktion und Freigabe. Ohne Wirkung bei 1 oder ausgeschaltetem Welt-Tracking |
+
+Beispiele: höchstens zwei zugleich = 2; alles nacheinander = 1; erst die Extraktion
+parallel, dann die Zusammenfassung = 3 und ausgeschaltet. Der Standard ist 3, weil
+mit `gemma-4-e4b` vier gleichzeitige Aufrufe langsamer waren als drei
+([TASK-055](../todo/items/TASK-055/TASK-055_notes.md)).
 
 **Automatische Szenenbilder** (Tab „Bilder“ in `/settings`): Schalter (Typ bool,
 Standard aus) und Abstand in Zügen (Zahl 1–50, Standard 5). Die Änderung gilt für
@@ -56,7 +71,7 @@ Gesetzt in `compose.yaml`; Standardwerte gelten ohne Docker.
 | `[logging] content_file_backup_count` | Zahl | `5` | nein | Backups der Inhaltsdatei |
 | `[story_summary] interval` | Zahl | `1` | nein | Wie viele Züge ein neues Zusammenfassungssegment abdeckt |
 | `[story_summary] context_segment_count` | Zahl | `2` | nein | Wie viele neueste Segmente in den Erzählkontext gehen |
-| `[extraction] parts` | Zahl 1–3 | `3` | nein | In wie viele gleichzeitige Modellaufrufe die Zug-Extraktion geteilt wird (1: ein gemeinsamer Aufruf; 2: Entitäten, Schauplatz und Beziehungen / Fakten; 3: Entitäten und Schauplatz / Beziehungen / Fakten). LM Studio braucht „Max Concurrent Predictions“ mindestens in dieser Höhe und genug Kontext für alle Aufrufe zugleich |
+| `[extraction] parts` | Zahl 1–3 | `3` | nein | In wie viele Modellaufrufe die Zug-Extraktion geteilt wird (1: ein gemeinsamer Aufruf; 2: Entitäten, Schauplatz und Beziehungen / Fakten; 3: Entitäten und Schauplatz / Beziehungen / Fakten). Wie viele davon gleichzeitig laufen, steht unter „Ablauf eines Zuges“ (oben) |
 | `[scene_image] enabled` | Boolesch | im Code `false`, im Repo `true` | nein | Szenenbilder ein/aus; aus: Capability meldet `enabled: false`, andere Endpunkte 409 |
 | `[scene_image] provider` | Text | `modal` | nein | Bildanbieter |
 | `[scene_image] turn_window` | Zahl | `3` | nein | Aus wie vielen letzten Zügen der Bildprompt entsteht |

@@ -76,8 +76,10 @@ Der Browser meldet sich per Keycloak an (`keycloak-js`, stiller
 `check-sso` beim Start; die Landing-Page ist ohne Login erreichbar) und ruft
 die API mit dem Bearer-Token auf. Ein Zug läuft in der Application als sichtbar
 zusammengesetzte Kette: Kontext auswählen → Erzählung erzeugen → Änderungen
-extrahieren → fachlich prüfen und freigeben → speichern → bei Bedarf
-Zusammenfassungssegment erzeugen. Die Eingabe wird vorher gespeichert
+extrahieren → fachlich prüfen und freigeben → speichern. Ein fälliges
+Zusammenfassungssegment entsteht vor dem Speichern, je nach Einstellung neben der
+Extraktion oder danach; wie viele Modellaufrufe zugleich laufen, ist ebenfalls
+[einstellbar](configuration.md). Die Eingabe wird vorher gespeichert
 (`SubmitStoryTurn`); der Zug selbst läuft danach in einem Hintergrund-Thread
 (`BackgroundTurnRunner`, ein Thread-Pool je Backend-Prozess), nicht im
 HTTP-Request. Das Frontend fragt den Status der Eingabe ab. Im Reiter „Story-Einstellungen“ eines laufenden Spiels lässt sich das Story-Profil dieses Laufs ändern (Voreinstellungen, Einzelwerte, Genre, Ton, Inhaltsprofil, Perspektive, Spielerfreiheit; die Steuerung bleibt fest). „Übernehmen“ schreibt über `PATCH …/configuration` eine neue Revision und gilt ab dem nächsten Zug; während eines laufenden Zugs ist es gesperrt, ein Zurückspulen behält die Einstellungen. Im Reiter „Welt“ lassen sich Beschreibung und Steckbrief einer Figur (Alter, Geschlecht als Auswahl, Aussehen, Hintergrund, Charakterzüge, Fähigkeiten; alles freiwillig) ändern; das schreibt ebenso eine neue Revision ohne Zug, ist während eines Zugs gesperrt und bleibt beim Zurückspulen erhalten. Züge füllen nur leere Felder des Steckbriefs, ein ausgefülltes ändert kein Zug. Neben dem Eingabefeld steht ein Knopf, dessen Text mit dem Feld wechselt: Mit Text heißt er „Handlung ausführen“, bei leerem Feld „Weitererzählen“ und lässt die Geschichte ohne eigene Eingabe weiterlaufen (nur per Klick, nicht mit Enter): ein normaler Zug mit `player_input: null`, der statt der Eingabe die Anweisung `story_continuation` an das Modell schickt; der Verlauf zeigt dafür keine Aussage des Spielers. An jedem Prompt eines Laufs mit genau einem Mitglied (außer solange eine Eingabe läuft) bietet es „Ab hier neu erzählen“ an: ein Icon-Button, der den Prompt in das normale Eingabefeld schreibt (bearbeitbar, mit Hinweis, wie viele spätere Züge archiviert werden, und Abbrechen); beim Absenden ruft das Frontend den Replay-Endpunkt statt eines neuen Zugs auf, danach lädt es den Lauf neu und fragt die zurückgegebene Eingabe wie bei einem neuen Zug ab. Der Kontext enthält Fakten, Wissen und Ziele
@@ -193,6 +195,8 @@ PostgreSQL ist der einzige persistente Speicher
 - Szenenbilder (`scene_images`, außerhalb des Spielzustands).
 - Globaler Schalter für Welt-Tracking (`world_tracking_setting`, höchstens
   eine Zeile; ohne Zeile ist Tracking an).
+- Ablauf eines Zuges (`turn_schedule_setting`, höchstens eine Zeile; ohne Zeile
+  drei gleichzeitige Modellaufrufe, Zusammenfassung parallel).
 - Regel für automatische Szenenbilder (`scene_image_automation_setting`,
   höchstens eine Zeile; ohne Zeile ist die Automatik aus).
 - System-Prompts (`system_prompts`) und Modellwahl je Task

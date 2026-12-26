@@ -2,19 +2,21 @@
 
 ## State
 
-- Goal/Status: Umgesetzt, in `main` und in einem ganzen Spiel mit echtem Modell gelaufen; Vergleich mit der gemeinsamen Extraktion fehlt. (2026-12-25)
+- Goal/Status: Umgesetzt, in `main` und in einem ganzen Spiel mit echtem Modell gelaufen; Vergleich mit der gemeinsamen Extraktion fehlt. Zusammenfassung parallel und Ablauf einstellbar: fertig auf dem Branch, nicht mit echtem Modell geprüft. (2026-12-26)
 - Next step: Owner entscheidet nach dem Testspiel aus `STORY-024`, ob 3 Aufrufe Standard bleiben und ob V0 gegen V4 noch gemessen wird. (2026-12-25)
 - Open:
   - Gewinn und Qualität mit dem Extraktionsmodell sind nicht gemessen; ob 3 der Standard bleibt. (2026-12-21)
+  - Dauer eines Zugs mit paralleler Zusammenfassung ist mit echtem Modell nicht gemessen. (2026-12-26)
   - Die Fehlermeldung an den Spieler nennt den gescheiterten Teil nicht, nur das Log. (2026-12-21)
 - Decided:
   - Aufteilung nach Fragen: Entitäten, Beziehungen und Szene, Fakten. (2026-12-21)
   - Anzahl flexibel, Standard 3. (2026-12-21)
   - Regeländerungen `prompt-profile` 4 und `llm-integration` §6 freigegeben. (2026-12-21)
   - Je gescheitertem Teil genau eine Wiederholung. (2026-12-21)
+  - Zusammenfassung parallel zur Extraktion; was gleichzeitig läuft, stellt der Admin im Tab „Spiel“ ein. (2026-12-26)
 - References: Spec TASK-055_spec.md; TASK-083, STORY-020, STORY-024
 
-State confirmed after entry 2026-12-25 — In `main`, erstes ganzes Spiel (d8d261b1d0cb)
+State confirmed after entry 2026-12-26 — Zusammenfassung parallel, Ablauf einstellbar (d13c69935586)
 
 ## 2026-12-21 — Aufteilung und Messung
 
@@ -69,3 +71,22 @@ State confirmed after entry 2026-12-25 — In `main`, erstes ganzes Spiel (d8d26
 ### Open
 
 - Qualität und Dauer im Vergleich zur gemeinsamen Extraktion sind weiter nicht gemessen.
+
+## 2026-12-26 — Zusammenfassung parallel, Ablauf einstellbar
+
+### Discussed
+
+- Frage des Owners: Kann die Zusammenfassung parallel zur Extraktion laufen? Ja, sie braucht nur die Züge ihres Fensters und die Konfiguration, nichts aus Extraktion oder Freigabe.
+- Nachteil: Scheitert die Extraktion, kann ein Zusammenfassungs-Aufruf umsonst gelaufen sein.
+- Zwei Einstellungen statt fester Abläufe: Obergrenze gleichzeitiger Aufrufe (1 bis 4) und Zusammenfassung parallel oder danach. Damit gehen alle vom Owner genannten Fälle (nur zwei zugleich, alles nacheinander, erst Extraktion parallel und dann Zusammenfassung).
+- Standard 3 statt 4, weil in der Messung vom 2026-12-21 vier Aufrufe langsamer waren als drei. Die Zusammenfassung wartet dann auf den ersten freien Platz.
+- `[extraction] parts` bleibt in `app.toml`: Es legt fest, wie die Extraktion geteilt wird, nicht wie viel zugleich läuft.
+- Geprüft mit nachgestelltem Modell (Wartezeiten, echter HTTP-Client, PostgreSQL): alle fünf Kombinationen laufen wie eingestellt.
+
+### Decided
+
+- Zusammenfassung parallel, dazu die Einstellung im Tab „Spiel“ (Owner, 2026-12-26).
+
+### Open
+
+- Messung mit echtem Modell. `TASK-117` (Zeitpunkt der Zusammenfassung als Policy) ändert dieselbe Stelle in `PlayStoryTurn` und ist weiter offen.

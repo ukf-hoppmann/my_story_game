@@ -2,18 +2,20 @@
 
 ## State
 
-- Goal/Status: Erstes Testspiel (8 Züge) ausgewertet: Figuren stabil, zu viele Gegenstände, Schauplatzwechsel fehlt. Aus den Vorschlägen sind vier Tasks geworden. (2026-12-25)
-- Next step: Zweites Testspiel mit `main` (Backend 0.9.0, Frontend 0.7.3), leerer Datenbank und mindestens 10 Zügen. Es prüft die vier Tasks und den Steckbrief (`TASK-105`, `TASK-106`, `TASK-125`). (2026-12-26)
+- Goal/Status: Erstes Testspiel (8 Züge) ausgewertet, daraus sind vier Tasks geworden (2026-12-25). Zweites Testspiel (11 Züge) liegt als Export vor; ausgewertet ist bisher nur die eine doppelte Figur. (2026-12-26)
+- Next step: Owner entscheidet über die Vorschläge N1 bis N3; danach den Rest des zweiten Testspiels (11 Züge) auswerten. (2026-12-26)
 - Open:
-  - Zweites Testspiel läuft; erster Befund: Frage an eine Figur ohne Antwort im selben Abschnitt, siehe `TASK-108` (2026-12-26)
+  - Befund aus dem zweiten Testspiel: Frage an eine Figur ohne Antwort im selben Abschnitt, siehe `TASK-108` (2026-12-26)
   - Im zweiten Testspiel ansehen: Handlung ausgeführt (`TASK-108`, Kriterium 4), neuer Schauplatz genannt und Figuren ohne Ortsangabe (`TASK-109`), Einordnung neuer Gegenstände (`TASK-110`), Griffe und Haltungen als anhaltend (`TASK-111`), Füllung des Steckbriefs (`TASK-106`), Geschlecht richtig gewählt und keine Stimmungen in den Charakterzügen (`TASK-125`), doppelte Einträge (`TASK-099`, `TASK-100`) (2026-12-26)
-  - Mindestens 10 Züge für Kriterium 1; dieses Spiel hatte 8 (2026-12-25)
+  - Eigenname einer schon bekannten Figur: Vorschläge N1 bis N3 liegen beim Owner, siehe Eintrag „Doppelte Figur im zweiten Testspiel“ (2026-12-26)
+  - Charakterzüge: Trotz geschärftem Prompt wurde ein momentaner Ausdruck zum Charakterzug, bisher ein Fall. Weiter beobachten oder das Feld nur noch dem Nutzer überlassen (`TASK-125`)? (2026-12-26)
+  - Die übrigen Punkte des zweiten Testspiels sind noch nicht ausgewertet (2026-12-26)
   - Kriterium 3: `TASK-100` hat sich bewährt, Empfehlung: bleibt; `TASK-097` war hier nicht nötig (2026-12-25)
 - Decided:
   - Für V1 bis V4 Tasks anlegen und planen (Owner, 2026-12-25)
 - References: STORY-024, TASK-105, TASK-106, TASK-098, TASK-099, TASK-100, TASK-101, TASK-102, TASK-095, TASK-055, TASK-083, TASK-108, TASK-109, TASK-110, TASK-111, TASK-125
 
-State confirmed after entry 2026-12-26 — Umfang des zweiten Testspiels (44daae6c2459)
+State confirmed after entry 2026-12-26 — Doppelte Figur im zweiten Testspiel (a5edcb9b068d)
 
 ## 2026-12-25 — Auswertung des ersten Testspiels
 
@@ -94,6 +96,43 @@ Empfehlung: V1, V2a und V3, dazu V4 als Sicherung. V2b nur, wenn V2a im nächste
 ### Decided
 
 - Nichts Neues.
+
+### Open
+
+- Siehe Kopf.
+
+## 2026-12-26 — Doppelte Figur im zweiten Testspiel
+
+### Discussed
+
+Grundlage: Export mit Datenbank und Logs vom 2026-12-26, 11 Züge, Logmodus `debug`, Modell Gemma 4 E4B. Züge 1 bis 7 liefen noch mit den alten Prompts, ab Zug 8 mit denen aus Backend 0.9.0.
+
+**Befund**
+
+- Eine Nebenfigur steht unter ihrer Bezeichnung in der Welt. In Zug 11 nennt sie auf Nachfrage ihren Namen. Danach gibt es sie zweimal: einmal mit der Bezeichnung, einmal mit dem Namen.
+- Das Modell hat in derselben Antwort beides geliefert: ein Update der vorhandenen Figur und eine neue Figur mit dem Eigennamen. Beide Steckbriefe sind in allen vier gefüllten Feldern gleich. `same_as` war leer, Aliase auch.
+- Der Prompt trägt dazu bei: Er verlangt, jede benannte Figur anzulegen, die nicht im Register steht. Einen Platz für „diese Figur heißt jetzt so“ gibt es nur versteckt als Alias im Update.
+- Lücke in der Freigabe, mit der echten Freigabe nachgestellt: Auch wenn das Update den Namen als Alias nennt, entsteht die zweite Figur. Namen aus Updates zählen beim Wiedererkennen nicht mit.
+- Sonst stimmt das Wiedererkennen: 13 von 13 Umleitungen waren richtig. Alle hätte schon der Namensvergleich gefunden. Dass `same_as` etwas unter anderem Namen erkennt, ist in diesem Spiel also nicht belegt.
+
+**Soll ein Zug ausgefüllte Felder ändern dürfen?** (Frage des Owners)
+
+- Gegen die Dublette hilft das nicht: Der Steckbrief hat kein Feld für den Namen.
+- In 12 Extraktionen wollte das Modell genau einmal ein ausgefülltes Feld ändern, und zwar in eine Stimmung. In Zug 11 wurde ein momentaner Ausdruck zum Charakterzug, trotz des geschärften Prompts.
+
+| Nr. | Vorschlag | Für | Gegen |
+|---|---|---|---|
+| N1 | Der Steckbrief bekommt das Feld Name. Nennt ein Zug den Eigennamen einer vorhandenen Figur, wird er ihre Bezeichnung, die alte wird Alias; höchstens einmal je Figur, danach nur noch Alias | das Modell füllt den Steckbrief der richtigen Figur schon zuverlässig; alle alten Namen bleiben auffindbar | Satz in `story-turn` Regel 4; ob das Modell das Feld füllt, zeigt erst ein Lauf |
+| N1a | Wie N1, aber der Name wird nur Alias | kleinere Änderung | Welt-Ansicht und Prompts nennen die Figur weiter bei der alten Bezeichnung |
+| N2 | Namen und Aliase aus Updates zählen beim Wiedererkennen neuer Einträge | feste Regel ohne Modell, schließt die Lücke | allein wirkungslos, solange das Modell den Namen nicht am Update nennt |
+| N3 | Der Nutzer kann Name und Aliase in der Welt-Ansicht ändern | Fehler des Modells sind von Hand korrigierbar | API und Formular ändern sich; eine schon vorhandene Dublette entfernt das nicht |
+| N4 | Ein Zug darf alle Felder ändern | Falsches kann sich berichtigen | Stimmungen überschreiben Feststehendes; langsame Veränderung ist `TASK-107` |
+
+Empfehlung: N1 und N2 zusammen, danach N3. N4 nicht.
+
+### Decided
+
+- Noch nichts.
 
 ### Open
 

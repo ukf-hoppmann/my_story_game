@@ -57,6 +57,10 @@ from story_game.application.llm import (
     CandidateProfile,
     TurnChangeCandidate,
 )
+from story_game.application.name_characters import (
+    NameCharacters,
+    NameCharactersRequest,
+)
 from story_game.application.redirect_duplicate_entities import (
     RedirectDuplicateEntities,
     RedirectDuplicateEntitiesRequest,
@@ -270,7 +274,8 @@ class ApproveWorldChanges:
     description of an existing entity never changes. A profile only fills the
     empty fields of a character (``FillCharacterProfile``), also when a
     redirected duplicate brings it; a description proposed for a character is
-    not stored. Fixed rules without a
+    not stored. An update may give a character its proper name once
+    (``NameCharacters``); that and every new alias count for the redirect. Fixed rules without a
     model drop or clean what is certainly wrong, in this order: handles in
     texts (``ReplaceTextHandles``), body parts proposed as items
     (``FindBodyPartItems``), deactivating an item that is still used
@@ -298,6 +303,7 @@ class ApproveWorldChanges:
         last_location: KeepLastLocation = KeepLastLocation(),
         equal_entry: FindEqualEntry = FindEqualEntry(),
         fill_profile: FillCharacterProfile = FillCharacterProfile(),
+        name_characters: NameCharacters = NameCharacters(),
     ) -> None:
         self._new_id = new_id
         self._diagnostics = diagnostics
@@ -311,6 +317,7 @@ class ApproveWorldChanges:
         self._last_location = last_location
         self._equal_entry = equal_entry
         self._fill_profile = fill_profile
+        self._name_characters = name_characters
         self._report_cleaned = ReportCleanedItems(diagnostics)
 
     def apply(
@@ -319,11 +326,15 @@ class ApproveWorldChanges:
         world = request.world
         # Before anything compares a text: no handle of this call stays in one.
         replaced = self._replace_handles(request)
-        request = replace(request, candidate=replaced.candidate)
+        # Before the redirect: a new entity may be the character just named.
+        named = self._name_characters.apply(
+            NameCharactersRequest(world, replaced.candidate, request.entity_handles)
+        ).data
+        request = replace(request, candidate=named.candidate)
         drops: dict[ItemKey, _Drop] = {}
         references = self._entity_references(request, drops)
         used_up = self._used_up_items(request, drops)
-        redirected = self._redirect(request, references, drops, used_up)
+        redirected = self._redirect(request, references, drops, used_up, named.labels)
         self._drop_no_things(request.candidate, references, drops)
         entity_ids = references.entities
         # Needs the redirects: a "new" scene may be the place that was left.
@@ -335,16 +346,18 @@ class ApproveWorldChanges:
         request = replace(request, candidate=followed.candidate)
         candidate = request.candidate
         built = _Built(references, drops)
-        built.cleaned.extend(replaced.cleaned)
+        built.cleaned.extend((*replaced.cleaned, *named.cleaned))
         built.cleaned.extend(
             CleanedItem(("removed_links", index), CleanCause.FOLLOWED_SCENE, (followed.place,))
             for index in followed.followed
         )
         profiles = self._redirected_profiles(candidate, redirected)
-        kept = self._redirect_updates(world, redirected, profiles)
+        kept = self._redirect_updates(world, redirected, profiles, named.labels)
         for operation in kept:
             world = world.apply_operation(operation)
-        self._build(request, world, references, built, redirected.aliases, profiles)
+        self._build(
+            request, world, references, built, redirected.aliases, profiles, named.labels
+        )
         units = self._units(built, world)
 
         merged = frozenset(
@@ -490,6 +503,7 @@ class ApproveWorldChanges:
         refs: _References,
         drops: dict[ItemKey, _Drop],
         used_up: frozenset[StableId],
+        labels: Mapping[StableId, str],
     ) -> RedirectedEntities:
         """Point duplicates at their target; each counts as a dropped item."""
         found = self._redirect_duplicates.apply(
@@ -499,6 +513,7 @@ class ApproveWorldChanges:
                 refs.entities,
                 request.entity_handles,
                 used_up,
+                labels,
             )
         ).data
         refs.entities = dict(found.entity_ids)
@@ -540,18 +555,21 @@ class ApproveWorldChanges:
         world: WorldState,
         redirected: RedirectedEntities,
         profiles: Mapping[StableId, list[CandidateProfile]],
+        labels: Mapping[StableId, str],
     ) -> tuple[StateOperation, ...]:
-        """What redirects add to existing entities (aliases, empty profile
-        fields), kept even if every other update falls."""
+        """What redirects add to existing entities (aliases with the name they
+        go with, empty profile fields), kept even if every other update falls."""
         updates: list[StateOperation] = []
         for entity in world.entities:
             changed = entity
             if entity.id in redirected.gained:
-                changed = replace(changed, aliases=redirected.aliases[entity.id])
+                changed = replace(
+                    _with_name(changed, labels), aliases=redirected.aliases[entity.id]
+                )
             if entity.kind is EntityKind.CHARACTER:
                 changed = replace(
                     changed,
-                    profile=self._filled(entity.profile, profiles.get(entity.id, ())),
+                    profile=self._filled(changed.profile, profiles.get(entity.id, ())),
                 )
             if changed != entity:
                 updates.append(UpdateEntity(changed))
@@ -574,6 +592,7 @@ class ApproveWorldChanges:
         built: "_Built",
         aliases: Mapping[StableId, tuple[str, ...]],
         profiles: Mapping[StableId, list[CandidateProfile]],
+        labels: Mapping[StableId, str],
     ) -> None:
         """Turn every item into an operation; unresolvable ones are dropped.
 
@@ -622,16 +641,17 @@ class ApproveWorldChanges:
                     raise _UnknownReference(str(error)) from error
                 # Several updates of one entity build on each other.
                 current = updated.get(entity_id, stored)
+                named = _with_name(current, labels)
                 changed = self._changed_conditions(
                     built, key, current.conditions,
                     item.new_conditions, item.ended_conditions,
                 )
                 entity = replace(
-                    current,
+                    named,
                     conditions=changed.conditions,
                     aliases=aliases.get(entity_id, current.aliases),
                     profile=self._changed_profile(
-                        built, key, current.kind, current.profile, item.profile
+                        built, key, current.kind, named.profile, item.profile
                     ),
                 )
                 if entity == current:
@@ -1139,6 +1159,14 @@ _PLACEMENT = (RelationKind.LOCATED_IN, RelationKind.POSSESSES)
 def _thing(kind: RelationKind, source: StableId, target: StableId) -> StableId:
     """The thing a placement link is about: the item for ``possesses``, else the source."""
     return target if kind is RelationKind.POSSESSES else source
+
+
+def _with_name(entity: WorldEntity, labels: Mapping[StableId, str]) -> WorldEntity:
+    """``entity`` under the name this turn gives it, which is settled then."""
+    label = labels.get(entity.id, entity.label)
+    if label == entity.label:
+        return entity
+    return replace(entity, label=label, profile=replace(entity.profile, name_settled=True))
 
 
 def _resolve(reference: str, known: dict[str, StableId]) -> StableId:

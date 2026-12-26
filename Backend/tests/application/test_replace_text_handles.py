@@ -155,6 +155,7 @@ def test_every_text_to_store_is_cleaned_and_reference_fields_stay() -> None:
                     "e1",
                     new_conditions=(CandidateCondition("böse auf e2"),),
                     aliases=("e1", "die Schankfrau"),
+                    new_name="e1: Brinhild",
                 ),
             ),
             added_links=(
@@ -171,13 +172,13 @@ def test_every_text_to_store_is_cleaned_and_reference_fields_stay() -> None:
     assert chest.aliases == ("Truhe von Hans",)
     brin = state.entity(BRIN)
     assert [c.name for c in brin.conditions] == ["böse auf Hans"]
-    assert brin.aliases == ("die Wirtin", "die Schankfrau")
+    assert (brin.label, brin.aliases) == ("Brinhild", ("Brin", "die Wirtin", "die Schankfrau"))
     assert any(link.description == "Brin hütet sie" for link in state.links)
     assert any(fact.statement == "traut Hans nicht." for fact in state.facts)
     assert approval.dropped == []
     assert approval.cleaned == [
         ("new_entities", 0, CleanCause.HANDLE_IN_TEXT, 4),
-        ("entity_updates", 0, CleanCause.HANDLE_IN_TEXT, 2),
+        ("entity_updates", 0, CleanCause.HANDLE_IN_TEXT, 3),
         ("added_links", 0, CleanCause.HANDLE_IN_TEXT, 1),
         ("added_facts", 0, CleanCause.HANDLE_IN_TEXT, 2),
     ]

@@ -15,6 +15,9 @@ PROFILE_TEXT_FIELDS = tuple(name for name in PROFILE_FIELDS if name != "gender")
 
 PROFILE_FIELD_MAX_LENGTH = 300
 
+CHARACTER_NAME_MAX_LENGTH = 100
+"""For a name a turn or the user gives; older labels may be longer."""
+
 
 class Gender(StrEnum):
     MALE = "male"
@@ -42,6 +45,9 @@ class CharacterProfile:
     abilities: str = ""
     edited_by_user: bool = False
     """The user changed this character during the game; a rewind keeps it."""
+    name_settled: bool = False
+    """The label of the character is its settled name: the user set it or a turn
+    gave it once. No turn changes it again."""
 
     def __post_init__(self) -> None:
         for name in PROFILE_TEXT_FIELDS:
@@ -63,13 +69,19 @@ class CharacterProfile:
         return replace(self, **(other.filled() | self.filled()))
 
     def keeps(self, earlier: CharacterProfile) -> bool:
-        """Whether nothing filled in ``earlier`` was changed or emptied."""
-        return self.edited_by_user is earlier.edited_by_user and all(
-            getattr(self, name) == value for name, value in earlier.filled().items()
+        """Whether nothing filled in ``earlier`` was changed or emptied and a
+        settled name stayed settled."""
+        return (
+            self.edited_by_user is earlier.edited_by_user
+            and (self.name_settled or not earlier.name_settled)
+            and all(
+                getattr(self, name) == value for name, value in earlier.filled().items()
+            )
         )
 
 
 __all__ = [
+    "CHARACTER_NAME_MAX_LENGTH",
     "PROFILE_FIELDS",
     "PROFILE_FIELD_MAX_LENGTH",
     "PROFILE_TEXT_FIELDS",

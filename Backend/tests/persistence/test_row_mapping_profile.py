@@ -40,3 +40,13 @@ def test_free_text_of_an_older_game_counts_only_when_it_is_a_choice(
     read = _profile_from_row({"profile": {"age": "40", "gender": text}})
 
     assert read == CharacterProfile(age="40", gender=gender)
+
+
+@pytest.mark.parametrize("settled", [True, False])
+def test_a_settled_name_is_stored_only_when_set(settled: bool) -> None:
+    profile = CharacterProfile(age="40", name_settled=settled)
+
+    stored = json.loads(json.dumps(_profile_values(profile)))
+
+    assert stored == {"age": "40"} | ({"name_settled": True} if settled else {})
+    assert _profile_from_row({"profile": stored}) == profile

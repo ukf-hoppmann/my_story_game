@@ -406,7 +406,10 @@ def test_a_role_changes_nothing_else_about_a_character() -> None:
 
 
 def test_the_callers_texts_replace_those_of_the_proposal() -> None:
-    before = replace(maren(), profile=CharacterProfile(age="Mitte 30", gender=Gender.FEMALE))
+    before = replace(
+        maren(),
+        profile=CharacterProfile(age="Mitte 30", gender=Gender.FEMALE, name_settled=True),
+    )
     wanted = CharacterProfile(age="Ende 20", traits="stur")
 
     _, creator = confirmed_world(
@@ -418,7 +421,7 @@ def test_the_callers_texts_replace_those_of_the_proposal() -> None:
 
     (after,) = creator.requests[0].state.world.entities
     assert after.description == "Kartografin."
-    assert after.profile == wanted
+    assert after.profile == replace(wanted, name_settled=True)
     assert not after.profile.edited_by_user
 
 

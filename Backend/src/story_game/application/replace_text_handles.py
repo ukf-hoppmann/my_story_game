@@ -88,6 +88,7 @@ class ReplaceTextHandles:
                 "entity_updates",
                 lambda item, clean: replace(
                     item,
+                    new_name=clean.optional(item.new_name),
                     new_conditions=clean.conditions(item.new_conditions),
                     ended_conditions=tuple(map(clean.required, item.ended_conditions)),
                     aliases=(

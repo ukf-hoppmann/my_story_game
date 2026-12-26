@@ -232,12 +232,15 @@ def _with_decision(entity: WorldEntity, decision: CharacterDecision | None) -> W
         )
     # No user edit in the sense of ``edited_by_user``: every rewind keeps the
     # start of the game, and what a turn fills later must still go with it.
+    profile = entity.profile
+    if decision.profile is not None:
+        profile = replace(decision.profile, name_settled=profile.name_settled)
     return replace(
         entity,
         description=(
             entity.description if decision.description is None else decision.description
         ),
-        profile=entity.profile if decision.profile is None else decision.profile,
+        profile=profile,
     )
 
 

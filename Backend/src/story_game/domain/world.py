@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from collections.abc import Iterable
 from dataclasses import dataclass, field, replace
 from enum import StrEnum
 from typing import TYPE_CHECKING
@@ -25,7 +26,7 @@ from .value_objects import (
 )
 
 if TYPE_CHECKING:
-    from .changes import StateOperation
+    from .changes import EditCharacter, StateOperation
 
 
 def _require_text(value: str, field_name: str) -> str:
@@ -33,6 +34,29 @@ def _require_text(value: str, field_name: str) -> str:
     if not value:
         raise ValidationError(f"{field_name} darf nicht leer sein")
     return value
+
+
+def distinct_aliases(label: str, aliases: Iterable[str]) -> tuple[str, ...]:
+    """``aliases`` in order, without blanks, the label and repeated names; case
+    does not count."""
+    seen = {label.strip().casefold()}
+    kept: list[str] = []
+    for alias in aliases:
+        key = alias.strip().casefold()
+        if key and key not in seen:
+            seen.add(key)
+            kept.append(alias.strip())
+    return tuple(kept)
+
+
+def _gives_the_name(entity: WorldEntity, current: WorldEntity) -> bool:
+    """Whether the new label is the one name a turn may give a character."""
+    return (
+        current.kind is EntityKind.CHARACTER
+        and not current.profile.name_settled
+        and entity.profile.name_settled
+        and current.label in entity.aliases
+    )
 
 
 def _unique_ids(items: tuple[object, ...], field_name: str) -> None:
@@ -571,6 +595,13 @@ class WorldState:
                 code=InvariantCode.ENTITY_KIND_CHANGE,
                 subject_id=entity.id,
             )
+        if entity.label != current.label and not _gives_the_name(entity, current):
+            raise ValidationError(
+                "Ein Zug gibt nur einer Figur einmal ihren Namen und behält die "
+                "alte Bezeichnung als Alias",
+                code=InvariantCode.ENTITY_LABEL_CHANGE,
+                subject_id=entity.id,
+            )
         if not entity.profile.keeps(current.profile):
             raise ValidationError(
                 "Eine ausgefüllte Angabe im Steckbrief ändert nur der Nutzer",
@@ -579,17 +610,26 @@ class WorldState:
             )
         return self._replace_entity(entity)
 
-    def edit_character(
-        self, entity_id: StableId, description: str, profile: CharacterProfile
-    ) -> WorldState:
-        """Replace what the user may change about a character, outside a turn."""
-        current = self.entity(entity_id)
-        self._require_active_entity(entity_id)
+    def edit_character(self, edit: EditCharacter) -> WorldState:
+        """Replace what the user may change about a character, outside a turn.
+
+        A new name is settled with that; the former one stays only when the user
+        lists it as an alias."""
+        current = self.entity(edit.entity_id)
+        self._require_active_entity(edit.entity_id)
+        label = current.label if edit.name is None else " ".join(edit.name.split())
+        aliases = current.aliases if edit.aliases is None else edit.aliases
         return self._replace_entity(
             replace(
                 current,
-                description=description,
-                profile=replace(profile, edited_by_user=True),
+                label=label,
+                description=edit.description,
+                aliases=distinct_aliases(label, aliases),
+                profile=replace(
+                    edit.profile,
+                    edited_by_user=True,
+                    name_settled=current.profile.name_settled or label != current.label,
+                ),
             )
         )
 
@@ -603,6 +643,8 @@ class WorldState:
             entities=tuple(
                 replace(
                     item,
+                    label=edited[item.id].label,
+                    aliases=edited[item.id].aliases,
                     description=edited[item.id].description,
                     profile=edited[item.id].profile,
                 )
@@ -730,9 +772,7 @@ class WorldState:
         if isinstance(operation, UpdateEntity):
             return self.update_entity(operation.entity)
         if isinstance(operation, EditCharacter):
-            return self.edit_character(
-                operation.entity_id, operation.description, operation.profile
-            )
+            return self.edit_character(operation)
         if isinstance(operation, AddLink):
             return self.add_link(operation.link)
         if isinstance(operation, RemoveLink):

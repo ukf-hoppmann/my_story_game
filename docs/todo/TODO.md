@@ -1296,3 +1296,35 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
     3. Die Komponente ist getestet und steht im Frontend-Katalog.
   - Summary: Die Liste früherer Versionen wurde dreimal fast gleich gebaut.
     Danach gibt es sie einmal.
+
+- `NEW-eigenname` **Figur bekommt ihren Eigennamen, statt doppelt angelegt zu werden**
+  - Type: Task.
+  - Parent: `STORY-024`.
+  - Required for parent: Yes.
+  - Status: Awaiting confirmation.
+  - Created: 2026-12-26.
+  - Priority: Important.
+  - Dependencies: None.
+  - Goal: Nennt eine Figur, die bisher unter einer Bezeichnung in der Welt
+    steht, ihren Namen, bleibt sie dieselbe Figur und heißt danach so. Der
+    Nutzer kann Name und Aliase einer Figur selbst ändern.
+  - Completion criteria: 1. Nennt ein Zug den Eigennamen einer vorhandenen
+    Figur, wird er ihre Bezeichnung und die alte ein Alias. Das geschieht
+    höchstens einmal je Figur; jeder weitere Name wird nur Alias.
+    2. Was kein Eigenname ist (Fürwort, Beschreibung, Platzhalter), einer
+    anderen Figur gehört oder für zwei Figuren zugleich genannt wird, ändert
+    nichts und steht im Log.
+    3. Namen und Aliase, die ein Zug einer vorhandenen Figur gibt, zählen im
+    selben Zug beim Wiedererkennen: Eine neue Figur dieses Namens wird auf die
+    vorhandene umgeleitet.
+    4. Der Nutzer kann Name und Aliase einer Figur in der Welt-Ansicht ändern.
+    Einen Namen vom Nutzer ersetzt kein Zug, und beim Zurückspulen bleiben
+    Name und Aliase einer bearbeiteten Figur.
+    5. Die Extraktions-Prompts erklären das neue Feld, in allen Prompt-Sets
+    gleich.
+    6. Vorhandene Spiele laden weiter, ohne Migration.
+    7. `story-turn` Regel 4 und `persistence` Regel 3 sind wie freigegeben
+    ergänzt; Tests, Techdocs und Interface-Docs sind aktualisiert.
+  - Summary: Eine Nebenfigur stand zweimal in der Welt, nachdem sie ihren Namen
+    genannt hatte. Jetzt heißt sie danach einfach so, und du kannst Namen auch
+    selbst ändern.

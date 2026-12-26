@@ -373,6 +373,8 @@ class CleanCause(StrEnum):
     """A placeholder, a text that is too long, or a profile for another kind."""
     PROFILE_ALREADY_FILLED = "profile_already_filled"
     """A text for a profile field that already says something else."""
+    UNUSABLE_NAME = "unusable_name"
+    """No proper name, or the name of someone else."""
 
 
 @dataclass(frozen=True, slots=True)

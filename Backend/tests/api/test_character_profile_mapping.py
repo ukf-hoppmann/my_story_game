@@ -31,16 +31,23 @@ def test_the_profile_survives_the_api_roundtrip() -> None:
         entities=(
             brina,
             WorldEntity(sid("odo"), EntityKind.CHARACTER, "Odo"),
+            WorldEntity(
+                sid("marte"),
+                EntityKind.CHARACTER,
+                "Marte",
+                profile=CharacterProfile(name_settled=True),
+            ),
             WorldEntity(sid("lamp"), EntityKind.ITEM, "Lampe"),
         )
     )
 
     model = _world_to_api(world)
 
-    first, second, lamp = model.entities
+    first, second, third, lamp = model.entities
     assert first.profile is not None and first.profile.age == "Mitte 30"
     assert first.profile.edited_by_user
     assert second.profile is not None and second.profile.age == ""
+    assert (second.profile.name_settled, third.profile.name_settled) == (False, True)
     assert lamp.profile is None
     assert _world_from_api(model) == world
 

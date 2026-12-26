@@ -136,6 +136,8 @@ def _profile_values(profile: CharacterProfile) -> dict[str, Any]:
     values: dict[str, Any] = dict(profile.filled())
     if profile.edited_by_user:
         values["edited_by_user"] = True
+    if profile.name_settled:
+        values["name_settled"] = True
     return values
 
 
@@ -152,6 +154,7 @@ def _profile_from_row(row: Mapping[str, Any]) -> CharacterProfile:
         gender=_STORED_GENDERS.get(str(values.get("gender") or "").casefold()),
         **{name: str(values.get(name) or "") for name in PROFILE_TEXT_FIELDS},
         edited_by_user=bool(values.get("edited_by_user")),
+        name_settled=bool(values.get("name_settled")),
     )
 
 

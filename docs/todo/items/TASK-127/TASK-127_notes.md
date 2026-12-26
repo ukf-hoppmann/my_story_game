@@ -2,14 +2,15 @@
 
 ## State
 
-- Goal/Status: Die 13 Punkte werden einzeln mit dem Owner besprochen; Punkte 1 bis 9 sind entschieden. (2026-12-26)
-- Next step: Punkt 10 (Ort der Tests) entscheiden. (2026-12-26)
+- Goal/Status: Die 13 Punkte werden einzeln mit dem Owner besprochen; Punkte 1 bis 9 sind entschieden, bei Punkt 10 ist der Weg offen. (2026-12-26)
+- Next step: Klären, ob der Umzug der Frontend-Tests ein eigener Task wird. (2026-12-26)
 - Open:
   - Punkte 11 bis 13 besprechen (2026-12-26)
   - Eigenen Eintrag für Ziele anlegen? (2026-12-26)
-  - Punkt 10 (Frage 3): Frontend-Tests neben dem Code und die Tests der Werkzeuge in `tools/tests` lassen? (2026-12-26)
+  - Punkt 10 (Frage 3): Umzug der Frontend-Tests als eigener Task? Satz zum Ort der Tests in die Architekturregeln? (2026-12-26)
   - Punkt 13 (Frage 4): Die fünf `*.d.er`-Dateien löschen? (2026-12-26)
 - Decided:
+  - Punkt 10: Frontend-Tests ziehen nach `Frontend-Web/tests`, `tools/tests` bleibt (Owner, 2026-12-26)
   - Punkt 9: Beispiel „z. B. melancholisch“ (Owner, 2026-12-26)
   - Punkt 8: Verhalten aus allen fünf Komponenten herauslösen (Owner, 2026-12-26)
   - Punkt 7b: Noch nicht zusammengefasste Züge gehen im Wortlaut mit (Owner, 2026-12-26)
@@ -25,7 +26,7 @@
   - Sammel-Task für die kleinen Funde anlegen (Owner, 2026-12-26)
 - References: Spec TASK-127_spec.md; STORY-025, TASK-112, TASK-115, TASK-117, TASK-120, TASK-121, TASK-122, TASK-054
 
-State confirmed after entry 2026-12-26 — Besprechung der 13 Punkte (5506b793e3a8)
+State confirmed after entry 2026-12-26 — Besprechung der 13 Punkte (69fa54758e80)
 
 ## 2026-12-26 — Anlage
 
@@ -158,10 +159,19 @@ Alles nach `Backend/tests` kommt nicht infrage: Das Frontend ist ein eigenes Pro
 
 Empfehlung: A, mit einem Satz in Abschnitt 6 der Architekturregeln: „Backend tests live in `Backend/tests`, frontend tests next to the file they test, and tests of the tools in `tools/tests`.“ Er ist eine Regeländerung und braucht die Freigabe des Owners.
 
+Der Owner wählt B: Die Frontend-Tests ziehen um, die Tests der Werkzeuge bleiben. Verworfen: A.
+
+**Umfang des Umzugs** (am Code geprüft): 56 Testdateien und `setupTests.ts` nach `Frontend-Web/tests/`, nach dem Schema der Testregel (`implementation/unit` spiegelt `src`, `implementation/integration` für ganze Ansichten, `README.md` mit den Befehlen). Dazu 166 relative Verweise in den Tests, der Pfad in `vite.config.ts`, `include` in `tsconfig.app.json`, das Suchmuster in `importDirection.test.ts` und der Verweis darauf in `architecture/frontend.md`. Der GitHub-Lauf ruft nur `npm test` auf und bleibt gleich.
+
+Vorschlag: eigener Task neben `TASK-053` (gleicher Umzug im Backend), umgesetzt nach `TASK-127`. Sonst vermischen sich verschobene und geänderte Tests, und die Prüfung der übrigen Punkte wird unübersichtlich. Alternative: gleich hier mit umziehen, ein Eintrag weniger.
+
+Der Satz für Abschnitt 6 der Architekturregeln heißt dann: „Backend tests live in `Backend/tests`, frontend tests in `Frontend-Web/tests`, and tests of the tools in `tools/tests`.“ Freigabe durch den Owner steht aus.
+
 ### Decided
 
 - Punkt 1: beheben (Owner).
 - Punkt 3: eine Zeile zum Wischen (Owner); die Seite passt danach auch bei 360 px auf jedem Reiter.
+- Punkt 10: Frontend-Tests nach `Frontend-Web/tests` umziehen, `tools/tests` bleibt (Owner).
 - Punkt 9: Beispiel „z. B. melancholisch“ aus der Übersetzungsdatei (Owner).
 - Punkt 8: alle fünf Stellen herauslösen (Owner).
 - Punkt 7b: Lücke schließen, noch nicht zusammengefasste Züge gehen im Wortlaut mit (Owner).
@@ -173,6 +183,6 @@ Empfehlung: A, mit einem Satz in Abschnitt 6 der Architekturregeln: „Backend t
 
 ### Open
 
-- Punkt 10: A oder B, bei A mit dem Satz in den Architekturregeln.
+- Punkt 10: eigener Task für den Umzug oder hier; Satz in den Architekturregeln.
 - Punkte 11 bis 13.
 - Einen eigenen Eintrag für Ziele anlegen? Es gibt noch keinen; Vorschlag am Ende der Besprechung.

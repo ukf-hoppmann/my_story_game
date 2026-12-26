@@ -76,7 +76,7 @@ class FakeOutside(BaseHTTPRequestHandler):
             self._send(200, json.dumps(reply).encode(), "application/json")
         elif self.path == "/generate" and FakeOutside.generate_status != 200:
             self._send(FakeOutside.generate_status, b"boom", "text/plain")
-        elif self.path == "/generate":
+        elif self.path in ("/generate", "/studio/generate"):
             self._send(200, PNG, "image/png")
         else:
             self._send(404, b"", "text/plain")
@@ -402,6 +402,73 @@ def test_a_render_error_is_kept_on_the_image(tmp_path, outside, run_id) -> None:
 
     assert loaded["status"] == "failed"
     assert loaded["error_message"]
+
+
+# --- Mehrere Modal-Konten ----------------------------------------------------------------
+
+
+def add_studio_account(tmp_path: Path, base: str) -> None:
+    """A second account beside ``[modal]``; the fake plays it below ``/studio``."""
+    with (tmp_path / "scene_image.secrets.toml").open("a", encoding="utf-8") as secrets:
+        secrets.write(
+            f'[accounts.studio]\nlabel = "Studio"\nurl = "{base}/studio"\n'
+            'key = "wk-studio"\nsecret = "ws-studio"\n'
+        )
+
+
+def rendered_with() -> list[tuple[str, str]]:
+    return [
+        (path, {k.lower(): v for k, v in headers.items()}["authorization"])
+        for _, path, headers, _ in FakeOutside.requests
+        if path.endswith("/generate")
+    ]
+
+
+def test_a_new_account_can_be_selected_and_renders_the_next_image_without_a_restart(
+    tmp_path, outside, run_id
+) -> None:
+    with admin_client(write_configuration(tmp_path, outside, enabled=True)) as client:
+        before = client.get("/api/v1/admin/image/accounts").json()
+        first = generate_image(client, run_id)
+        with_standard = rendered_with()
+        FakeOutside.requests = []
+
+        add_studio_account(tmp_path, outside)
+        selected = client.put("/api/v1/admin/image/accounts/active", json={"account_id": "studio"})
+        second = generate_image(client, run_id)
+        with_studio = rendered_with()
+
+    assert before["accounts"] == [{"account_id": "standard", "label": "Standard"}]
+    assert before["active_account_id"] == "standard"
+    assert (first["status"], second["status"]) == ("ready", "ready")
+    assert with_standard == [("/generate", "Bearer wk-test.ws-test")] * 2  # both stages
+    assert selected.status_code == 200, selected.text
+    assert selected.json()["accounts"] == [
+        {"account_id": "standard", "label": "Standard"},
+        {"account_id": "studio", "label": "Studio"},
+    ]
+    assert "wk-" not in selected.text and outside not in selected.text
+    assert with_studio == [("/studio/generate", "Bearer wk-studio.ws-studio")] * 2
+
+
+def test_a_selected_account_that_was_removed_is_refused_without_any_call(
+    tmp_path, outside, run_id
+) -> None:
+    settings = write_configuration(tmp_path, outside, enabled=True)
+    secrets = tmp_path / "scene_image.secrets.toml"
+    standard_only = secrets.read_text(encoding="utf-8")
+    add_studio_account(tmp_path, outside)
+    with admin_client(settings) as client:
+        client.put("/api/v1/admin/image/accounts/active", json={"account_id": "studio"})
+        secrets.write_text(standard_only, encoding="utf-8")
+        response = client.post(f"/api/v1/runs/{run_id}/scene-images")
+        view = client.get("/api/v1/admin/image/accounts").json()
+
+    assert response.status_code == 500
+    assert response.json()["error"] == "scene_image_configuration_invalid"
+    assert "nicht mehr eingerichtet" in response.json()["detail"]
+    assert view["active_account_id"] == "studio"
+    assert FakeOutside.requests == []
 
 
 def test_the_automation_rule_an_admin_saves_is_what_players_read(tmp_path, outside, run_id) -> None:

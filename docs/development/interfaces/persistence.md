@@ -2,7 +2,7 @@
 
 ## Purpose
 
-PostgreSQL stores completed `GameRun` / `GameState` data, scene images, versioned system prompts, the per-task model choice, the global world-tracking switch, the summary interval, the turn schedule and the scene-image automation rule. The application sees only narrow ports (`application/ports.py` and the ports of the prompt-management, model-settings, scene-image, scene-image-automation, story-summary, turn-schedule and world-tracking packages); it must not depend on PostgreSQL details. Owner: infrastructure layer, `Backend/src/story_game/infrastructure/persistence/postgres/` (SQL in `migrations/`). Proposals before confirmation are not stored in PostgreSQL (see [http-api.md](./http-api.md)).
+PostgreSQL stores completed `GameRun` / `GameState` data, scene images, versioned system prompts, the per-task model choice, the global world-tracking switch, the summary interval, the turn schedule, the scene-image automation rule and the selected image account. The application sees only narrow ports (`application/ports.py` and the ports of the prompt-management, model-settings, image-accounts, scene-image, scene-image-automation, story-summary, turn-schedule and world-tracking packages); it must not depend on PostgreSQL details. Owner: infrastructure layer, `Backend/src/story_game/infrastructure/persistence/postgres/` (SQL in `migrations/`). Proposals before confirmation are not stored in PostgreSQL (see [http-api.md](./http-api.md)).
 
 ## Use
 
@@ -19,6 +19,7 @@ PostgreSQL stores completed `GameRun` / `GameState` data, scene images, versione
 | `TurnScheduleSettingReader`/`Writer` | `PostgresTurnScheduleStore` (`turn_schedule_store.py`) | single-row turn schedule |
 | `StorySummarySettingReader`/`Writer` | `PostgresStorySummarySettingStore` (`story_summary_setting_store.py`) | single-row summary interval |
 | `SceneImageAutomationSettingReader`/`Writer` | `PostgresSceneImageAutomationStore` (`scene_image_automation_store.py`) | single-row automation rule |
+| `ImageAccountSelectionReader`/`Writer` | `PostgresImageAccountSelectionStore` (`image_account_store.py`) | single-row account selection |
 
 A stored state that cannot be read back is a `GameStateConsistencyError` in `load_state`, `update_configuration`, `commit_changes` and `commit_turn`.
 
@@ -30,7 +31,7 @@ Application operations that write: `CreateGameRun`, `UpdateGameConfiguration`, `
 
 ### Schema
 
-Migrations are `001_initial.sql` … `024_story_summary_setting.sql`. Identity and reference columns use the native `UUID` type. Keycloak `issuer`/`subject`, prompt package id/version and prompt-profile option ids are `TEXT`.
+Migrations are `001_initial.sql` … `025_image_account.sql`. Identity and reference columns use the native `UUID` type. Keycloak `issuer`/`subject`, prompt package id/version and prompt-profile option ids are `TEXT`.
 
 | Table | Content |
 |---|---|
@@ -51,6 +52,7 @@ Migrations are `001_initial.sql` … `024_story_summary_setting.sql`. Identity a
 | `turn_schedule_setting` | Single row (`id BOOLEAN PRIMARY KEY CHECK (id)`), `max_parallel_calls` (1 to 4), `summary_alongside_extraction`, `updated_at`, `updated_by`; no row means 3 calls with the summary alongside |
 | `story_summary_setting` | Single row (`id BOOLEAN PRIMARY KEY CHECK (id)`), `turn_interval` (1 to 20), `updated_at`, `updated_by`; no row means the interval of `app.toml`; migration 024 |
 | `scene_image_automation_setting` | Single row (`id BOOLEAN PRIMARY KEY CHECK (id)`), `enabled`, `every_turns` (1 to 50), `updated_at`, `updated_by`; no row means off, every 5 turns |
+| `image_account_selection` | Single row (`id BOOLEAN PRIMARY KEY CHECK (id)`), `account_id`, `updated_at`, `updated_by`; no row means the first configured account; migration 025. Only the id is stored: address and token stay in `scene_image.secrets.toml`, so the id can name an account that no longer exists |
 | `schema_migrations` | `version`, `applied_at` (written by the migration runner) |
 
 There are no tables for workflow status, model calls, raw responses, extractions, memory snapshots, proposed change sets or validation results. Workflow status is not part of `GameRun` or `GameState`.
@@ -71,7 +73,7 @@ There are no tables for workflow status, model calls, raw responses, extractions
 
 ### Scene images
 
-Table `scene_images`: `image_id` (PK), `run_id` (`ON DELETE CASCADE`), `turn_sequence` (≥ 0), `status` (`pending`/`ready`/`failed`), `model`, `refine`, `refine_model`, `refine_strength`, `prompt_style`, `loras` (JSONB), `negative_prompt`, `refine_negative_prompt` (migration `015`), `width`, `height`, `seed`, `prompt`, `compact_prompt`, `error_message`, `image` (`bytea`), `content_type`, `created_at`, `completed_at`, `archived_at`. Indexes on `(run_id, created_at DESC)` and `(run_id, turn_sequence)`. Every reader (`get`, `list_for_run`, `load_content`, `find_active`) ignores archived images. `archive(image_id, archived_at)` sets `archived_at` once (user trash action, besides the rewind archiving); bytes and prompts stay.
+Table `scene_images`: `image_id` (PK), `run_id` (`ON DELETE CASCADE`), `turn_sequence` (≥ 0), `status` (`pending`/`ready`/`failed`), `model`, `refine`, `refine_model`, `refine_strength`, `prompt_style`, `loras` (JSONB), `negative_prompt`, `refine_negative_prompt` (migration `015`), `account_id` (migration `025`: the account the image was planned for, null for older images or when none was configured), `width`, `height`, `seed`, `prompt`, `compact_prompt`, `error_message`, `image` (`bytea`), `content_type`, `created_at`, `completed_at`, `archived_at`. Indexes on `(run_id, created_at DESC)` and `(run_id, turn_sequence)`. Every reader (`get`, `list_for_run`, `load_content`, `find_active`) ignores archived images. `archive(image_id, archived_at)` sets `archived_at` once (user trash action, besides the rewind archiving); bytes and prompts stay.
 
 - Not part of the canonical `GameState`: no revision reference, no state entry.
 - Check constraints: `ready` iff image data and content type are present; `failed` iff `error_message` is present; `pending` iff `completed_at` is null.

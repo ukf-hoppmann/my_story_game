@@ -101,3 +101,22 @@ class ImageGenerationSettingResponseModel(APIModel):
 
 class ImageGenerationSettingHistoryModel(APIModel):
     versions: list[ImageGenerationSettingVersionModel] = Field(default_factory=list)
+
+
+class ImageAccountModel(APIModel):
+    account_id: str
+    label: str
+
+
+class ImageAccountsModel(APIModel):
+    """The configured accounts, never with address or token."""
+
+    accounts: list[ImageAccountModel] = Field(default_factory=list)
+    active_account_id: str | None = None
+    """Renders the next image; can name an account that is no longer configured."""
+    updated_at: datetime | None = None
+    updated_by: str | None = None
+
+
+class SelectImageAccountRequestModel(APIModel):
+    account_id: str

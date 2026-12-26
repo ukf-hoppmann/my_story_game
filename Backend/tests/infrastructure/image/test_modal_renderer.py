@@ -12,33 +12,50 @@ from story_game.application.scene_image import (
     ImageRefinement,
     ImageRenderRequest,
 )
-from story_game.infrastructure.configuration import ModalCredentials, ModalSettings
+from story_game.infrastructure.configuration import (
+    AppConfigurationError,
+    ModalAccount,
+    ModalCredentials,
+    ModalSettings,
+)
 from story_game.infrastructure.image import ModalSceneImageRenderer
 
 SETTINGS = ModalSettings(
-    url="https://gpu.example",
+    url="https://unused.example",
     control_url="https://control.example",
     model="z-image-turbo",
     timeout_seconds=30,
     negative_prompt="blurry",
     refine_negative_prompt="ugly",
 )
-CREDENTIALS = ModalCredentials("wk-1", "ws-2")
+PRIVATE = ModalAccount(
+    "privat", "Privat", "https://gpu.example", ModalCredentials("wk-1", "ws-2")
+)
+STUDIO = ModalAccount(
+    "studio", "Studio", "https://studio.example", ModalCredentials("wk-3", "ws-4")
+)
 PNG = b"\x89PNG-first"
 REFINED = b"\x89PNG-refined"
 
 
-def renderer(handler, *, credentials=CREDENTIALS, settings=SETTINGS) -> ModalSceneImageRenderer:
+def renderer(handler, *, accounts=(PRIVATE, STUDIO)) -> ModalSceneImageRenderer:
     return ModalSceneImageRenderer(
-        lambda: settings,
-        lambda: credentials,
+        lambda: SETTINGS,
+        lambda: accounts,
         httpx.Client(transport=httpx.MockTransport(handler)),
     )
 
 
-def request(refinement=None, model="z-image-turbo") -> ImageRenderRequest:
+def request(refinement=None, model="z-image-turbo", account_id="privat") -> ImageRenderRequest:
     return ImageRenderRequest(
-        "a tavern", 42, 1024, 768, model, negative_prompt="blurry", refinement=refinement
+        "a tavern",
+        42,
+        1024,
+        768,
+        model,
+        negative_prompt="blurry",
+        refinement=refinement,
+        account_id=account_id,
     )
 
 
@@ -144,17 +161,54 @@ def test_an_empty_or_non_image_response_is_invalid(response: httpx.Response) -> 
     assert result.error.kind is ImageGenErrorKind.INVALID_RESPONSE
 
 
-def test_missing_credentials_fail_without_any_http_call() -> None:
+def test_both_stages_go_to_the_account_of_the_request() -> None:
+    seen: list[httpx.Request] = []
+
+    def handler(http_request: httpx.Request) -> httpx.Response:
+        seen.append(http_request)
+        return httpx.Response(200, content=PNG, headers={"content-type": "image/png"})
+
+    renderer(handler).render(
+        request(ImageRefinement("tavern", "refine-x", 0.4), account_id="studio")
+    )
+
+    assert [(str(r.url), r.headers["authorization"]) for r in seen] == [
+        ("https://studio.example/generate", "Bearer wk-3.ws-4"),
+        ("https://studio.example/generate", "Bearer wk-3.ws-4"),
+    ]
+
+
+@pytest.mark.parametrize(
+    ("accounts", "account_id", "message"),
+    [
+        ((), None, "kein Modal-Konto eingerichtet"),
+        ((PRIVATE,), "studio", "„studio“"),
+    ],
+)
+def test_a_missing_account_fails_without_any_http_call(accounts, account_id, message) -> None:
     calls = []
 
     def handler(http_request: httpx.Request) -> httpx.Response:
         calls.append(http_request)
         return httpx.Response(200, content=PNG, headers={"content-type": "image/png"})
 
-    result = renderer(handler, credentials=None).render(request())
+    result = renderer(handler, accounts=accounts).render(request(account_id=account_id))
 
+    assert isinstance(result, Failure)
     assert result.error.kind is ImageGenErrorKind.CONFIGURATION
+    assert message in result.error.message
     assert calls == []
+
+
+def test_an_invalid_secrets_file_is_a_configuration_failure() -> None:
+    def broken() -> tuple[ModalAccount, ...]:
+        raise AppConfigurationError("/app/configs/x.toml: accounts.privat.url fehlt")
+
+    result = ModalSceneImageRenderer(lambda: SETTINGS, broken).render(request())
+
+    assert isinstance(result, Failure)
+    assert result.error.kind is ImageGenErrorKind.CONFIGURATION
+    assert "/app/configs" not in result.error.message
 
 
 def test_a_failed_refine_stage_fails_the_whole_render() -> None:
@@ -186,6 +240,7 @@ def test_loras_and_the_planned_negative_prompt_are_sent() -> None:
         ImageRenderRequest(
             "a tavern", 42, 1024, 768, "z-image-turbo",
             loras=(RenderLora("hat.safetensors", 0.8),), negative_prompt="no hats",
+            account_id="privat",
         )
     )
 

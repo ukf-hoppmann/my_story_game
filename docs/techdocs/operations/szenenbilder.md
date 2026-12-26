@@ -33,13 +33,15 @@ timeout_seconds = 900
 Modell, LoRAs, Verfeinerung und Negativprompts legt der Admin fest (Bildkatalog importieren,
 Einstellung speichern: [HTTP-API](../../development/interfaces/http-api.md), Abschnitt "Admin: image").
 Spieler wählen nichts. Die Angaben oben gelten nur, solange keine Einstellung gespeichert ist.
-Der Plan wird bei jeder Anfrage aufgelöst und am Bild gespeichert. Der Prompt-Stil des Modells
+Der Plan wird bei jeder Anfrage aufgelöst und am Bild gespeichert, zusammen mit dem
+[Modal-Konto](#modal-konten). Der Prompt-Stil des Modells
 (`tags` für SDXL, `sentences` für Qwen u. a.) wählt die Prompt-Aufgabe; Trigger-Wörter der LoRAs
 werden am Ende angehängt. Admin-Vorgaben `image_restrictions` und `image_additions` sowie der
 Genre-Stil `image_style` gehen als Systemprompt an das LLM.
 
 Bei `enabled = true` ist `[scene_image.modal]` Pflicht (`url`, `control_url`,
 `model`); unbekannte Felder und ungültige Werte lassen den Start scheitern.
+`url` ist die Adresse des Kontos „Standard“ (siehe [Modal-Konten](#modal-konten)).
 Die Konfiguration wird beim Start gelesen: Änderungen brauchen einen Neustart.
 
 Der Bildprompt wird mit dem Modell der Aufgabe `scene_image` aus
@@ -163,21 +165,52 @@ Löschen gibt es noch nicht; ein archiviertes Bild lässt sich derzeit nur in
 der Datenbank zurückholen. Auch das Zurückspulen („Ab hier neu erzählen“)
 archiviert Bilder der verworfenen Züge auf demselben Weg.
 
-## Zugangsdaten
+## Modal-Konten
 
-Das Modal-Proxy-Token gehört **nicht** in `app.toml`. Lege
+Bilder können über mehrere Modal-Konten laufen. Der Admin wählt unter
+„Einstellungen → Bilder“, welches davon neue Bilder rendert. Adressen und
+Proxy-Tokens gehören **nicht** in `app.toml`. Lege dafür
 `Backend/configs/scene_image.secrets.toml` an (gitignoriert; Vorlage:
 `scene_image.secrets.toml.example`):
 
 ```toml
-[modal]
+[accounts.privat]
+label = "Privat"
+url = "https://…--image-refiner-gen.modal.run"
+key = "wk-…"
+secret = "ws-…"
+
+[accounts.studio]
+label = "Studio"
+url = "https://…--image-refiner-gen.modal.run"
 key = "wk-…"
 secret = "ws-…"
 ```
 
-Es wird bei jedem Aufruf neu gelesen, ein getauschtes Token wirkt ohne
-Neustart. Fehlt die Datei, schlägt eine Erzeugung mit einer Konfigurations-
-Fehlermeldung am Bild fehl (nicht der Start).
+- **Kennung:** Der Teil nach `accounts.` (Buchstaben, Ziffern, `-`, `_`). Die
+  gespeicherte Auswahl verweist darauf; den Anzeigenamen (`label`) kannst du
+  jederzeit ändern, die Kennung nicht ohne neue Auswahl.
+- **Voraussetzung je Konto:** Der Bilddienst (`image_refiner`) läuft dort, mit
+  den Modellen und LoRAs aus dem Bildkatalog. Katalog und Bild-Einstellung
+  gelten für alle Konten gemeinsam.
+- **Ein einzelnes Konto** geht auch kurz mit `[modal]` (`key`, `secret`). Es
+  erscheint als „Standard“ und nutzt die Adresse `[scene_image.modal] url` aus
+  `app.toml`. Beide Formen dürfen zusammen in der Datei stehen.
+- **Ohne Auswahl** gilt „Standard“, sonst das erste Konto der Datei.
+- **Wirkung:** Die Datei wird bei jedem Bild neu gelesen. Neue Konten und
+  getauschte Tokens gelten ohne Neustart.
+- **Wechsel:** Die Auswahl gilt für alle Spiele ab dem nächsten Bild. Das Konto
+  wird beim Anfordern am Bild gespeichert, beide Stufen (Hauptbild und
+  Verfeinerung) laufen darüber. Ein Bild in Arbeit bleibt bei seinem Konto.
+- **Kein stiller Wechsel:** Fehlt das ausgewählte Konto in der Datei, werden
+  neue Bilder mit einer Meldung abgelehnt, bis der Admin ein anderes speichert.
+  Die App nimmt nie von sich aus ein anderes Konto.
+- **Fehler in der Datei** zeigt der Admin-Bereich mit Stelle, aber ohne Token;
+  Bilder werden solange abgelehnt. Fehlt die Datei, schlägt eine Erzeugung mit
+  einer Meldung am Bild fehl (nicht der Start).
+
+Tokens lassen sich nicht in der Oberfläche eingeben: Sie bleiben in der Datei
+auf dem Server und gelangen weder in die Datenbank noch in den Browser.
 
 ## Ausschalten
 

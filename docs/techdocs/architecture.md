@@ -171,7 +171,7 @@ und dem Katalog in `llm.toml` auf. Szenenbilder laufen asynchron: die API
 antwortet mit 202, ein Hintergrundschritt erzeugt über das Modell den Bildprompt,
 Modal rendert das Bild, der Client fragt den Status ab. Das Bildmodul ist ein Composite:
 `ResolveImageGenerationPlan` löst beim Anfordern aus Admin-Einstellung und Bildkatalog den Plan auf
-(Modell, LoRAs, Verfeinerung, Negativ-Prompts) und speichert ihn am Bild; `GenerateSceneImage`
+(Modell, LoRAs, Verfeinerung, Negativ-Prompts, dazu das gewählte Modal-Konto) und speichert ihn am Bild; `GenerateSceneImage`
 ruft dann `ComposeImagePrompt` (je nach Prompt-Stil des Modells Stichworte oder Sätze, mit
 Admin-Direktiven und Genre-Stil) und `RenderImage`. Einzelne Teile lassen sich austauschen.
 Automatische Szenenbilder sind davon getrennt: Das Backend speichert nur die Regel (an/aus, alle
@@ -217,6 +217,9 @@ PostgreSQL ist der einzige persistente Speicher
   drei gleichzeitige Modellaufrufe, Zusammenfassung parallel).
 - Regel für automatische Szenenbilder (`scene_image_automation_setting`,
   höchstens eine Zeile; ohne Zeile ist die Automatik aus).
+- Gewähltes Modal-Konto (`image_account_selection`, höchstens eine Zeile; ohne
+  Zeile das erste eingerichtete Konto). Gespeichert ist nur die Kennung, Adresse
+  und Token stehen allein in `scene_image.secrets.toml`.
 - System-Prompts (`system_prompts`) und Modellwahl je Task
   (`llm_task_settings`): append-only, je Eintrag genau eine aktive Version;
   beim ersten Start aus TOML übernommen, danach gilt die Datenbank.

@@ -7,6 +7,11 @@ from pathlib import Path
 from story_game.application import Failure, RunInitiator, Success
 from story_game.application.game_state import LoadGame
 from story_game.application.ports import GameStateNotFoundError, GameStateStoreError
+from story_game.application.image_accounts import (
+    ImageAccountDirectoryError,
+    ImageAccountSelection,
+    ImageAccountStoreError,
+)
 from story_game.application.image_catalog import (
     ImageGenerationSetting,
     ImageGenerationSettingVersion,
@@ -71,6 +76,12 @@ from story_game.domain import (
 )
 from story_game.infrastructure.llm import FilePromptPackageCatalog
 from tests.application import turn_context_world as w
+from tests.application.image_account_double import (
+    PRIVATE,
+    STUDIO,
+    InMemoryImageAccountDirectory,
+    InMemoryImageAccountSelectionStore,
+)
 from tests.ids import sid
 from story_game.application.scene_image.request_scene_image import build_request_scene_image
 
@@ -142,6 +153,7 @@ class FakeImageStore:
             loras=plan.loras,
             negative_prompt=plan.negative_prompt,
             refine_negative_prompt=None if refine is None else refine.negative_prompt,
+            account_id=plan.account_id,
         )
         self.records[image.image_id] = record
         return record
@@ -285,7 +297,14 @@ DEFAULTS = SceneImageDefaults(
 
 
 def request_operation(
-    state=None, store=None, defaults=DEFAULTS, setting=None, catalog=None, by_revision=None
+    state=None,
+    store=None,
+    defaults=DEFAULTS,
+    setting=None,
+    catalog=None,
+    by_revision=None,
+    accounts=None,
+    account_selection=None,
 ):
     game = FakeGameStore(
         state or w.game_state((w.TAVERN,), "eins", "zwei", "drei", "vier"), by_revision
@@ -297,7 +316,11 @@ def request_operation(
             LoadGame(game, game),
             images,
             ResolveImageGenerationPlan(
-                FakeSettingReader(setting), catalog or FakeCatalogReader(), defaults
+                FakeSettingReader(setting),
+                catalog or FakeCatalogReader(),
+                defaults,
+                accounts or InMemoryImageAccountDirectory(PRIVATE, STUDIO),
+                account_selection or InMemoryImageAccountSelectionStore(),
             ),
             defaults,
             new_id=lambda: next(ids),
@@ -601,6 +624,70 @@ def test_an_unreadable_setting_is_a_store_failure() -> None:
     assert store.records == {}
 
 
+def selected(account_id: str) -> InMemoryImageAccountSelectionStore:
+    return InMemoryImageAccountSelectionStore(ImageAccountSelection(account_id, NOW, "admin"))
+
+
+def test_the_plan_names_the_selected_account_with_and_without_a_setting() -> None:
+    fallback, _ = request_operation(account_selection=selected("studio"))
+    planned, _ = request_operation(
+        setting=ImageGenerationSetting("sdxl.modal"),
+        catalog=CATALOG,
+        account_selection=selected("studio"),
+    )
+
+    assert accepted(fallback).record.account_id == "studio"
+    assert accepted(planned).record.account_id == "studio"
+
+
+def test_without_a_selected_account_the_first_one_is_planned() -> None:
+    operation, _ = request_operation()
+
+    assert accepted(operation).record.account_id == "privat"
+
+
+def test_without_any_account_the_plan_names_none() -> None:
+    operation, _ = request_operation(accounts=InMemoryImageAccountDirectory())
+
+    assert accepted(operation).record.account_id is None
+
+
+def test_a_selected_account_that_is_gone_is_refused_instead_of_using_another() -> None:
+    operation, store = request_operation(account_selection=selected("weg"))
+
+    result = operation.apply(request())
+
+    assert isinstance(result, Failure)
+    assert result.error.kind is SceneImageErrorKind.CONFIGURATION
+    assert "nicht mehr eingerichtet" in result.error.message
+    assert store.records == {}
+
+
+def test_unreadable_accounts_are_refused_without_telling_the_player_the_reason() -> None:
+    accounts = InMemoryImageAccountDirectory(PRIVATE)
+    accounts.fail_with = ImageAccountDirectoryError("/app/configs/x.toml: accounts.privat.url")
+    operation, store = request_operation(accounts=accounts)
+
+    result = operation.apply(request())
+
+    assert isinstance(result, Failure)
+    assert result.error.kind is SceneImageErrorKind.CONFIGURATION
+    assert "/app/configs" not in result.error.message
+    assert store.records == {}
+
+
+def test_an_unreadable_account_selection_is_a_store_failure() -> None:
+    selection = InMemoryImageAccountSelectionStore()
+    selection.fail_with = ImageAccountStoreError("down")
+    operation, store = request_operation(account_selection=selection)
+
+    result = operation.apply(request())
+
+    assert isinstance(result, Failure)
+    assert result.error.kind is SceneImageErrorKind.STORE_UNAVAILABLE
+    assert store.records == {}
+
+
 def test_a_non_member_is_denied_before_anything_is_stored() -> None:
     operation, store = request_operation()
 
@@ -869,6 +956,19 @@ def test_the_render_leaf_adds_a_refinement_only_with_a_compact_prompt() -> None:
     assert renderer.request.refinement is None
     leaf.apply(RenderImageRequest(job.record, ComposedImagePrompts("haupt", "kurz")))
     assert renderer.request.refinement.prompt == "kurz"
+
+
+def test_the_render_leaf_uses_the_account_of_the_plan() -> None:
+    job, _ = job_for()
+    renderer = FakeRenderer()
+
+    RenderImage(renderer).apply(
+        RenderImageRequest(
+            replace(job.record, account_id="studio"), ComposedImagePrompts("haupt", None)
+        )
+    )
+
+    assert renderer.request.account_id == "studio"
 
 
 # --- reads -----------------------------------------------------------------

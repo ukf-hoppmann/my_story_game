@@ -23,6 +23,7 @@ from story_game.application.initialization_errors import (
     StoryInitializationError,
     StoryInitializationErrorKind,
 )
+from story_game.application.image_accounts import ImageAccountError, ImageAccountErrorKind
 from story_game.application.image_catalog import (
     ImageCatalogError,
     ImageCatalogErrorKind,
@@ -143,6 +144,12 @@ _IMAGE_CATALOG_STATUS: dict[ImageCatalogErrorKind, tuple[int, str]] = {
     ImageCatalogErrorKind.STORE_UNAVAILABLE: (503, "persistence_unavailable"),
 }
 
+_IMAGE_ACCOUNT_STATUS: dict[ImageAccountErrorKind, tuple[int, str]] = {
+    ImageAccountErrorKind.UNKNOWN_ACCOUNT: (422, "image_account_unknown"),
+    ImageAccountErrorKind.ACCOUNTS_UNREADABLE: (500, "image_accounts_unreadable"),
+    ImageAccountErrorKind.STORE_UNAVAILABLE: (503, "persistence_unavailable"),
+}
+
 _WORLD_TRACKING_STATUS: dict[WorldTrackingErrorKind, tuple[int, str]] = {
     WorldTrackingErrorKind.STORE_UNAVAILABLE: (503, "persistence_unavailable"),
 }
@@ -230,6 +237,9 @@ async def _operation_failed(request: Request, exc: Exception) -> JSONResponse:
         return _error_response(status_code, code, error.message)
     if isinstance(error, ImageCatalogError):
         status_code, code = _IMAGE_CATALOG_STATUS[error.kind]
+        return _error_response(status_code, code, error.message)
+    if isinstance(error, ImageAccountError):
+        status_code, code = _IMAGE_ACCOUNT_STATUS[error.kind]
         return _error_response(status_code, code, error.message)
     if isinstance(error, ImageSettingError):
         if error.kind is ImageSettingErrorKind.STORE_UNAVAILABLE:

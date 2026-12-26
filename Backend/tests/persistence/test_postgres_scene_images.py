@@ -34,6 +34,7 @@ def options(**changes) -> ImageGenerationPlan:
         width=1024,
         height=768,
         seed=42,
+        account_id="studio",
     )
     values.update(changes)
     return ImageGenerationPlan(**values)
@@ -80,6 +81,7 @@ def test_a_pending_image_roundtrips_without_pixels(stores) -> None:
     assert record.prompt_style is PromptStyle.TAGS
     assert record.loras == (PlannedLora("hat.safetensors", 0.9, ("fancyhat", "hat")),)
     assert (record.negative_prompt, record.refine_negative_prompt) == ("blurry", "ugly")
+    assert record.account_id == "studio"
     assert record.created_at == CREATED and record.completed_at is None
     assert store.get(run_id, image.image_id) == record
     assert store.load_content(run_id, image.image_id) is None

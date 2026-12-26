@@ -2,6 +2,7 @@
 
 from .connection import PostgresConnectionFactory
 from .migrations import PostgresSchemaMigrator
+from .image_account_store import PostgresImageAccountSelectionStore
 from .image_catalog_store import PostgresImageCatalogStore
 from .image_setting_store import PostgresImageGenerationSettingStore
 from .model_settings_store import PostgresModelSettingsStore
@@ -20,6 +21,7 @@ __all__ = [
     "PostgresActivePromptSetStore",
     "PostgresConnectionFactory",
     "PostgresGameStore",
+    "PostgresImageAccountSelectionStore",
     "PostgresImageCatalogStore",
     "PostgresImageGenerationSettingStore",
     "PostgresModelSettingsStore",

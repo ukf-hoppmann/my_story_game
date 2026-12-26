@@ -21,6 +21,7 @@ from story_game.application.llm import PromptPackageCatalog
 from story_game.application.model_settings import ModelSettingsOperations
 from story_game.application.prompt_management import PromptManagementOperations
 from story_game.application.prompt_sets import PromptSetOperations
+from story_game.application.image_accounts import ImageAccountOperations
 from story_game.application.image_catalog import ImageCatalogOperations
 from story_game.application.scene_image import SceneImageOperations
 from story_game.application.scene_image_automation import SceneImageAutomationOperations
@@ -79,6 +80,8 @@ class ApiDependencies:
     """Set by the composition root; ``None`` in tests that never read the setting."""
     image_catalog: ImageCatalogOperations | None = None
     """Set by the composition root; ``None`` in tests that never reach the admin routes."""
+    image_accounts: ImageAccountOperations | None = None
+    """``None`` when the scene-image feature is disabled by configuration."""
 
 
 def get_api_dependencies(request: Request) -> ApiDependencies:

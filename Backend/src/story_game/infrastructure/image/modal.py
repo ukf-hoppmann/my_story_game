@@ -10,8 +10,10 @@ Wire format (Modal web endpoints behind a proxy auth token):
   the first stage), ``image_strength`` (closeness to the input — the inverse
   of how much the refine may change), ``refine_model`` and the short prompt.
 
-Settings and credentials are resolved per call so edited configuration takes
-effect without a restart. Provider objects and status codes stay in here.
+Every request names the account it is rendered with; both stages go to its
+address with its token. Settings and accounts are resolved per call, so a new
+account or a rotated token takes effect without a restart. Provider objects
+and status codes stay in here.
 """
 
 from __future__ import annotations
@@ -30,18 +32,22 @@ from story_game.application.scene_image import (
     RenderedImage,
     SceneImageRenderer,
 )
-from story_game.infrastructure.configuration import ModalCredentials, ModalSettings
+from story_game.infrastructure.configuration import (
+    AppConfigurationError,
+    ModalAccount,
+    ModalSettings,
+)
 
 
 class ModalSceneImageRenderer(SceneImageRenderer):
     def __init__(
         self,
         resolve_settings: Callable[[], ModalSettings],
-        resolve_credentials: Callable[[], ModalCredentials | None],
+        load_accounts: Callable[[], tuple[ModalAccount, ...]],
         http_client: httpx.Client | None = None,
     ) -> None:
         self._resolve_settings = resolve_settings
-        self._resolve_credentials = resolve_credentials
+        self._load_accounts = load_accounts
         self._http = http_client or httpx.Client()
 
     def close(self) -> None:
@@ -50,10 +56,11 @@ class ModalSceneImageRenderer(SceneImageRenderer):
     def render(
         self, request: ImageRenderRequest
     ) -> OperationResult[RenderedImage, ImageGenError]:
-        prepared = self._prepare()
-        if isinstance(prepared, Failure):
-            return prepared
-        settings, headers = prepared.data
+        found = self._account(request.account_id)
+        if isinstance(found, Failure):
+            return found
+        account = found.data
+        timeout = self._resolve_settings().timeout_seconds
         body: dict[str, Any] = {
             "prompt": request.prompt,
             "seed": request.seed,
@@ -66,7 +73,7 @@ class ModalSceneImageRenderer(SceneImageRenderer):
             body["loras"] = [{"file": lora.file, "weight": lora.weight} for lora in request.loras]
         if request.negative_prompt:
             body["negative_prompt"] = request.negative_prompt
-        first = self._generate(settings, headers, body)
+        first = self._generate(account, timeout, body)
         if isinstance(first, Failure) or request.refinement is None:
             return first
 
@@ -81,33 +88,38 @@ class ModalSceneImageRenderer(SceneImageRenderer):
             refine_body["refine_model"] = refinement.model
         if refinement.negative_prompt:
             refine_body["negative_prompt"] = refinement.negative_prompt
-        return self._generate(settings, headers, refine_body)
+        return self._generate(account, timeout, refine_body)
 
-    def _prepare(
-        self,
-    ) -> OperationResult[tuple[ModalSettings, dict[str, str]], ImageGenError]:
-        credentials = self._resolve_credentials()
-        if credentials is None:
+    def _account(self, account_id: str | None) -> OperationResult[ModalAccount, ImageGenError]:
+        if account_id is None:
             return _failure(
                 ImageGenErrorKind.CONFIGURATION,
-                "Die Modal-Zugangsdaten fehlen (scene_image.secrets.toml).",
+                "Es ist kein Modal-Konto eingerichtet (scene_image.secrets.toml).",
             )
-        return Success(
-            (
-                self._resolve_settings(),
-                {"Authorization": f"Bearer {credentials.bearer}"},
+        try:
+            accounts = self._load_accounts()
+        except AppConfigurationError:
+            return _failure(
+                ImageGenErrorKind.CONFIGURATION,
+                "Die Modal-Konten konnten nicht gelesen werden (scene_image.secrets.toml).",
             )
+        for account in accounts:
+            if account.account_id == account_id:
+                return Success(account)
+        return _failure(
+            ImageGenErrorKind.CONFIGURATION,
+            f"Das Modal-Konto „{account_id}“ fehlt (scene_image.secrets.toml).",
         )
 
     def _generate(
-        self, settings: ModalSettings, headers: dict[str, str], body: dict[str, Any]
+        self, account: ModalAccount, timeout_seconds: float, body: dict[str, Any]
     ) -> OperationResult[RenderedImage, ImageGenError]:
         response = self._send(
             lambda: self._http.post(
-                f"{settings.url}/generate",
+                f"{account.url}/generate",
                 json=body,
-                headers=headers,
-                timeout=settings.timeout_seconds,
+                headers={"Authorization": f"Bearer {account.credentials.bearer}"},
+                timeout=timeout_seconds,
             )
         )
         if isinstance(response, Failure):

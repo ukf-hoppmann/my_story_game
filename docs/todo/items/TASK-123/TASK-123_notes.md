@@ -10,7 +10,7 @@
   - Task aus dem Audit anlegen (Owner, 2026-12-26)
 - References: `Frontend-Web/src/routes/Settings/`, `docs/development/interfaces/catalog-frontend.md`
 
-State confirmed after entry 2026-12-26 — Vorgehen (3d00d45228e5)
+State confirmed after entry 2026-12-26 — Genauer erklärt (85697c348081)
 
 ## 2026-12-26 — Befund aus dem Audit
 
@@ -35,6 +35,23 @@ State confirmed after entry 2026-12-26 — Vorgehen (3d00d45228e5)
 - Eine gemeinsame Komponente zeigt Ladezustand, Fehler und Versionen. Die drei Stellen geben nur ihre Daten und den Text je Version hinein.
 - Aussehen und Texte bleiben gleich. Die Bildeinstellungen zeigen weiterhin keine Quelle der Version, weil es dort keine gibt.
 - Unabhängig von den Frontend-Regeln (`TASK-121`) umsetzbar.
+
+### Decided
+
+- Noch nichts.
+
+### Open
+
+- Siehe Kopf.
+
+## 2026-12-26 — Genauer erklärt
+
+### Discussed
+
+- Der Owner wünscht eine bessere Erklärung.
+- Gemeint ist der aufklappbare Verlauf in den Einstellungen: je Prompt, je Modell-Aufgabe und bei den Bildern die Liste gespeicherter Versionen mit Datum, Bearbeiter und Kennzeichen „aktiv“.
+- Der Code dafür steht dreimal da. Unterschiedlich sind nur die geladene Liste, die Textzeile je Version (Prompttext, Modell mit Optionen, Bildmodell mit Anzahl LoRAs) und das Kennzeichen der Herkunft, das bei den Bildern fehlt.
+- Folge heute: Eine Änderung an der Liste, etwa ein Knopf „Wiederherstellen“, müsste dreimal gebaut werden.
 
 ### Decided
 

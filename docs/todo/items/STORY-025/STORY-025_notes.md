@@ -4,7 +4,8 @@
 
 - Goal/Status: Die 12 Tasks werden einzeln mit dem Owner durchgesprochen; bestätigt sind `TASK-112` bis `TASK-115`. Keine Umsetzung begonnen. (2026-12-26)
 - Next step: `TASK-116`, `TASK-117` und `TASK-123` besprechen, danach die übrigen. (2026-12-26)
-- Open: nichts
+- Open:
+  - Beim Besprechen gefundener Fehler: Nach einer gescheiterten Zusammenfassung wird jeder weitere Zug abgelehnt, siehe `TASK-117` (2026-12-26)
 - Decided:
   - Tasks einzeln durchgehen; passt alles, werden alle am Stück umgesetzt (Owner, 2026-12-26)
   - Story „Audit“ mit einem Task je abgegrenzter Aufgabe anlegen und die Befunde übertragen (Owner, 2026-12-26)

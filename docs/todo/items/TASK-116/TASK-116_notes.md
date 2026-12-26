@@ -10,7 +10,7 @@
   - Task aus dem Audit anlegen (Owner, 2026-12-26)
 - References: `docs/development/architecture.md` Regeln 2 und 4, `docs/development/interfaces/application-composition.md`; `TASK-118` (sichert das Ergebnis)
 
-State confirmed after entry 2026-12-26 — Vorgehen (7eb46324b3d3)
+State confirmed after entry 2026-12-26 — Welche Bausteine, Python oder TOML (9c0b41ba1b81)
 
 ## 2026-12-26 — Befund aus dem Audit
 
@@ -47,6 +47,32 @@ State confirmed after entry 2026-12-26 — Vorgehen (7eb46324b3d3)
 - In `api/app.py` bekommen Prompt-Sätze, Bildkatalog, Welt-Tracking und Szenenbild-Automatik eigene Builder, die Speicher werden je einmal erzeugt. `app.py` bleibt die eine Stelle für die Verdrahtung.
 - Ausnahme: `NullDiagnosticsLog()` als Standard bleibt. Es ist kein fachlicher Baustein, sondern „nicht protokollieren“, und erspart Tests viel Aufbau.
 - Der Builder für die Freigabe entsteht schon mit `TASK-114`.
+
+### Decided
+
+- Noch nichts.
+
+### Open
+
+- Siehe Kopf.
+
+## 2026-12-26 — Welche Bausteine, Python oder TOML
+
+### Discussed
+
+- Frage des Owners: Um welche Bausteine geht es, und gehören sie in Python-Dateien oder in TOML wie bei den Prompts?
+
+| Operation | eingebauter Baustein | Aufgabe |
+|---|---|---|
+| `ExtractStoryTurnChanges` | `SelectExtractionExcerpt`, `MergeExtractionParts` | Ausschnitt der Welt für das Modell wählen, Teilantworten zusammenführen |
+| `ApproveWorldChanges` | zehn Einzelregeln, `ReportCleanedItems` | Änderungen prüfen und bereinigen |
+| `ApproveStoryTurnChanges`, `ApproveInitialWorld` | `ApproveWorldChanges` | gemeinsame Freigabe |
+| `InitializeStory` | `ReconcileSeedCharacter` | eigene Figur mit der erkannten abgleichen |
+| `RequestSceneImage` | `SelectSceneImageWorld` | Figuren und Orte für das Bild wählen |
+| `SelectSceneImageWorld` | `ResolveMentionedEntities` | im Text genannte Einträge finden |
+
+- Python: Es sind Programmschritte mit Logik, keine Texte oder Werte. In TOML oder der Datenbank stehen Texte (Prompts), Zahlen, Modellnamen und Schalter.
+- Einige Zahlen stehen heute fest im Code, etwa wie viele Einträge und Züge das Modell sieht (`SelectionBudget`, `ExtractionExcerptLimits`). Sie könnten in `app.toml`; das ist nicht Teil dieses Tasks.
 
 ### Decided
 

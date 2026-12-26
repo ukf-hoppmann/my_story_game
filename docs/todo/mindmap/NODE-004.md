@@ -6,4 +6,4 @@ Deleted:
 Items:
 - my_story_game:TASK-006
 - my_story_game:TASK-024
-- my_story_game:NEW-frontend-tests-umzug
+- my_story_game:TASK-128

@@ -573,7 +573,8 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
   - Summary: Figuren entwickeln sich durch das, was sie tun, statt jeden Zug
     umgeschrieben zu werden.
 
-- `NEW-ziele` **Ziele im Spiel erkennen, anzeigen und abschließen**
+- `STORY-026` **Ziele im Spiel erkennen, anzeigen und abschließen**
+  - Uid: 36b4f0f2-3d5c-4891-85c3-0d3ded6c760a.
   - Type: Story.
   - Parent: `EPIC-002`.
   - Required for parent: No.
@@ -594,7 +595,8 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
   - Summary: Du siehst, was deine Figuren vorhaben und was davon erledigt ist.
     Kommt dran, sobald die Welt stabil ist.
 
-- `NEW-modal-konten` **Mehrere Modal-Konten für Szenenbilder, Auswahl in der Oberfläche**
+- `TASK-129` **Mehrere Modal-Konten für Szenenbilder, Auswahl in der Oberfläche**
+  - Uid: 7e2b4ba6-55c7-4136-a8ae-a1e2cc88747f.
   - Type: Task.
   - Parent: `STORY-012`.
   - Required for parent: No.

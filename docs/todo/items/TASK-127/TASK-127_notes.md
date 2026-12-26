@@ -3,7 +3,7 @@
 ## State
 
 - Goal/Status: Abgeschlossen, auf `main` (Backend 0.9.5, Frontend 0.7.11). (2026-12-26)
-- Next step: Keiner; weiter mit `NEW-frontend-tests-umzug`, sobald freigegeben. (2026-12-26)
+- Next step: Keiner; weiter mit `TASK-128`, sobald freigegeben. (2026-12-26)
 - Open: Nichts. (2026-12-26)
 - Decided:
   - Abgeschlossen (Owner, 2026-12-26)
@@ -12,7 +12,7 @@
   - Punkt 13: Die fünf `*.d.er`-Dateien löschen (Owner, 2026-12-26)
   - Punkt 12: überall „LM-Studio-Adapter“ (Owner, 2026-12-26)
   - Punkt 11: überall Node 24 (Owner, 2026-12-26)
-  - Punkt 10: Frontend-Tests ziehen im eigenen Task `NEW-frontend-tests-umzug` um, `tools/tests` bleibt (Owner, 2026-12-26)
+  - Punkt 10: Frontend-Tests ziehen im eigenen Task `TASK-128` um, `tools/tests` bleibt (Owner, 2026-12-26)
   - Punkt 9: Beispiel „z. B. melancholisch“ (Owner, 2026-12-26)
   - Punkt 8: Verhalten aus allen fünf Komponenten herauslösen (Owner, 2026-12-26)
   - Punkt 7b: Noch nicht zusammengefasste Züge gehen im Wortlaut mit (Owner, 2026-12-26)
@@ -167,7 +167,7 @@ Der Owner wählt B: Die Frontend-Tests ziehen um, die Tests der Werkzeuge bleibe
 
 Vorschlag: eigener Task neben `TASK-053` (gleicher Umzug im Backend), umgesetzt nach `TASK-127`. Sonst vermischen sich verschobene und geänderte Tests, und die Prüfung der übrigen Punkte wird unübersichtlich. Alternative: gleich hier mit umziehen, ein Eintrag weniger.
 
-Der Satz für Abschnitt 6 der Architekturregeln heißt dann: „Backend tests live in `Backend/tests`, frontend tests in `Frontend-Web/tests`, and tests of the tools in `tools/tests`.“ Der Owner wählt den eigenen Task und gibt den Satz frei: `NEW-frontend-tests-umzug`.
+Der Satz für Abschnitt 6 der Architekturregeln heißt dann: „Backend tests live in `Backend/tests`, frontend tests in `Frontend-Web/tests`, and tests of the tools in `tools/tests`.“ Der Owner wählt den eigenen Task und gibt den Satz frei: `TASK-128`.
 
 **Punkt 11, Node-Version im README:** Das README nennt Node 20. Das Testwerkzeug Vitest 5 verlangt laut Paketdatei 22.12 oder neuer (23 und 25 ausgenommen), Vite, oxlint und das React-Plugin 20.19 oder neuer; der GitHub-Lauf nutzt 22. Mit 20.20 liefen die Tests hier trotzdem. Node braucht nur, wer die Frontend-Tests ohne Docker startet.
 
@@ -195,7 +195,7 @@ Mit Node 24.24 hier ausgeführt: 459 Frontend-Tests bestanden, Typprüfung und L
 - Punkt 13: Dateien löschen (Owner).
 - Punkt 12: überall „LM-Studio-Adapter“, Sonderfunktion entfällt (Owner).
 - Punkt 11: überall Node 24 (Owner).
-- Punkt 10: Frontend-Tests nach `Frontend-Web/tests` umziehen, `tools/tests` bleibt; eigener Task `NEW-frontend-tests-umzug`, Satz in den Architekturregeln (Owner).
+- Punkt 10: Frontend-Tests nach `Frontend-Web/tests` umziehen, `tools/tests` bleibt; eigener Task `TASK-128`, Satz in den Architekturregeln (Owner).
 - Punkt 9: Beispiel „z. B. melancholisch“ aus der Übersetzungsdatei (Owner).
 - Punkt 8: alle fünf Stellen herauslösen (Owner).
 - Punkt 7b: Lücke schließen, noch nicht zusammengefasste Züge gehen im Wortlaut mit (Owner).
@@ -222,12 +222,12 @@ Mit Node 24.24 hier ausgeführt: 459 Frontend-Tests bestanden, Typprüfung und L
 | B | 4, 5, 12, 13 | Backend: Einstellungen, Fehlermeldungen, Aufräumen |
 | C | 7, 11 | Zusammenfassung und Gedächtnis, Node-Version |
 
-- Punkt 10 bleibt der eigene Task `NEW-frontend-tests-umzug` und kommt danach.
+- Punkt 10 bleibt der eigene Task `TASK-128` und kommt danach.
 
 ### Decided
 
 - Umsetzung der zehn Punkte in neuen Sessions mit Sonnet (Owner).
-- Story `NEW-ziele` angelegt (Owner).
+- Story `STORY-026` angelegt (Owner).
 
 ### Open
 

@@ -1,4 +1,4 @@
-# NEW-frontend-tests-umzug — Frontend-Tests nach `Frontend-Web/tests` umziehen
+# TASK-128 — Frontend-Tests nach `Frontend-Web/tests` umziehen
 
 ## State
 
@@ -11,7 +11,7 @@
   - Satz zum Ort der Tests in die Architekturregeln (Owner, 2026-12-26)
   - Eigener Task, umgesetzt nach `TASK-127` (Owner, 2026-12-26)
   - Frontend-Tests ziehen nach `Frontend-Web/tests`, `tools/tests` bleibt (Owner, 2026-12-26)
-- References: Spec NEW-frontend-tests-umzug_spec.md; TASK-127, TASK-054, TASK-053
+- References: Spec TASK-128_spec.md; TASK-127, TASK-054, TASK-053
 
 State confirmed after entry 2026-12-26 — Abschluss (6b4ebdf95493)
 

@@ -22,6 +22,6 @@ Items:
 - my_story_game:TASK-072
 - my_story_game:TASK-085
 - my_story_game:TASK-086
-- my_story_game:NEW-modal-konten
+- my_story_game:TASK-129
 
 Szenenbilder erzeugen, steuern und prüfen: Bildprompt, Modell, LoRAs, Refine und die Admin-Einstellungen dazu.

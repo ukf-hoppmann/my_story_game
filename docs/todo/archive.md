@@ -3693,9 +3693,10 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
   - Resolution: Vom Owner am 2026-12-26 als erledigt bestätigt. Zehn Punkte
     behoben in Backend 0.9.5 und Frontend 0.7.11 (Merge ed1d893). Die Punkte
     2 und 6 bleiben mit Begründung in den Notizen unverändert, Punkt 10 ist
-    der eigene Task `NEW-frontend-tests-umzug`.
+    der eigene Task `TASK-128`.
 
-- `NEW-frontend-tests-umzug` **Frontend-Tests nach `Frontend-Web/tests` umziehen**
+- `TASK-128` **Frontend-Tests nach `Frontend-Web/tests` umziehen**
+  - Uid: 9285654c-96e4-4ad8-8299-a43d8b8884a1.
   - Type: Task.
   - Parent: None.
   - Status: Completed.

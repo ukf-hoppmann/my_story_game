@@ -8,12 +8,10 @@ import {
 } from "../../api/apiSlice";
 import { toQueryError } from "../../api/queryError";
 import { Button } from "../../components/Button/Button";
-import {
-  ArrowRightIcon,
-  CompassIcon,
-} from "../../icons";
+import { ArrowRightIcon, CompassIcon } from "../../icons";
 import { ErrorBanner } from "../../components/ErrorBanner/ErrorBanner";
 import type { StoryTurn } from "../../api/types";
+import { useStoredChoice } from "../../utils/useStoredChoice";
 import { ActionArea } from "./ActionArea";
 import { allowedActions } from "./actionRules";
 import { ChatBackgroundControls, ChatBackgroundLayer, DEFAULT_CHAT_OPACITY } from "./ChatBackground";
@@ -33,7 +31,6 @@ import { useAutoSceneImage } from "./useAutoSceneImage";
 import { useRunningTurn } from "./useRunningTurn";
 import { WorldView } from "./World/WorldView";
 import { activeFacts } from "./World/worldModel";
-import { useStoredChoice } from "../../utils/useStoredChoice";
 import "./Play.css";
 
 type ViewMode = "text" | "chat";

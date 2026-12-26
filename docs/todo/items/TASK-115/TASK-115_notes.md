@@ -2,16 +2,19 @@
 
 ## State
 
-- Goal/Status: Vorgehen und Architekturregel vom Owner bestätigt, nicht begonnen. (2026-12-26)
-- Next step: Umsetzen, sobald alle Tasks der Story besprochen sind. (2026-12-26)
-- Open: nichts
+- Goal/Status: Umgesetzt und geprüft, wartet auf Bestätigung. (2026-12-26)
+- Next step: Owner bestätigt den Task und entscheidet die offenen Punkte, spätestens vor `TASK-118`. (2026-12-26)
+- Open:
+  - Szenenbilder lesen und archivieren filtert nach Mitglied erst im Datenbankadapter, nicht mit der gemeinsamen Prüfung; passt nicht zum Wortlaut von Regel 12 (2026-12-26)
+  - `ExecuteStoryTurn` schreibt ohne eigene Prüfung den Fehlstatus der Eingabe (2026-12-26)
+  - Figur ändern bei beschädigtem Spielstand antwortet anders als früher (2026-12-26)
 - Decided:
   - Gemeinsame Mitgliedsprüfung, auch in den zwei Operationen ohne Prüfung (Owner, 2026-12-26)
   - Neue Architekturregel 12 „Access to a run“ freigegeben, Wortlaut in der Spec (Owner, 2026-12-26)
   - Task aus dem Audit anlegen (Owner, 2026-12-26)
-- References: Spec TASK-115_spec.md; `Backend/src/story_game/api/routers/runs.py`, `Backend/src/story_game/application/game_state/`
+- References: Spec TASK-115_spec.md; `Backend/src/story_game/application/game_state/membership.py`
 
-State confirmed after entry 2026-12-26 — Bestätigt (a7680cfdd04e)
+State confirmed after entry 2026-12-26 — Umsetzung (d97c335f16a4)
 
 ## 2026-12-26 — Befund aus dem Audit
 
@@ -68,3 +71,22 @@ State confirmed after entry 2026-12-26 — Bestätigt (a7680cfdd04e)
 ### Open
 
 - Nichts.
+
+## 2026-12-26 — Umsetzung
+
+### Discussed
+
+- Die Prüfung steht in `game_state/membership.py` (`check_run_membership`, `load_member_run`); alle Stellen der Spec benutzen sie, dazu `LoadContinuationOptions`. Die Einstellungen prüfen vor der Validierung.
+- Tests: Backend 2535 bestanden, 10 übersprungen; Tools 187 bestanden; mypy unverändert. Neu sind ein API-Test je Endpunkt zur Reihenfolge der Ablehnungen und Operationstests für Nichtmitglieder.
+- Durchsicht der übrigen Operationen mit `run_id`: Keine schreibt die Prüfung sonst noch aus. `StartPlaythrough`, `PlayStoryTurn` und `RequestSceneImage` prüfen über `LoadGame`. `_controlled_entity_ids` in `PlayStoryTurn` bleibt, es ermittelt die gesteuerten Figuren.
+- Reihenfolge bei „laufender Zug“ und „veralteter Stand“ zugleich (Figur): PostgreSQL meldet zuerst den veralteten Stand, das Testdouble den laufenden Zug. Durch den Task unverändert.
+
+### Decided
+
+- Nichts.
+
+### Open
+
+- `ListSceneImages`, `LoadSceneImage`, `LoadSceneImageContent`, `ArchiveSceneImage`: Die Identität steht in der Anfrage, gefiltert wird aber in `PostgresSceneImageStore` (Nichtmitglied: leere Liste bzw. „nicht gefunden“ statt 403). Nichts ist ungeschützt. Empfehlung: vor `TASK-118` entscheiden, ob die Regel diesen Weg zulässt oder die Operationen umgebaut werden.
+- `ExecuteStoryTurn` umschließt `PlayStoryTurn` und setzt nach jedem Fehlschlag die Eingabe auf `failed`, auch nach einer Ablehnung. Es läuft heute nur nach `SubmitStoryTurn` oder `ReplayStoryInput`.
+- Figur ändern: Früher meldete das Laden einen beschädigten Spielstand als 500 `persistence_consistency_failed`. Jetzt liest ihn nur noch der Schreibweg, der ihn nicht so übersetzt (422 oder ungefangener Fehler). Nur bei kaputten Daten.

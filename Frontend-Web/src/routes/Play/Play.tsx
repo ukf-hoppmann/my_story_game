@@ -3,7 +3,6 @@ import { useNavigate, useParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import {
   useLoadRunQuery,
-  useReplayInputMutation,
   useStartPlaythroughMutation,
   useWorldTrackingStatusQuery,
 } from "../../api/apiSlice";
@@ -17,7 +16,6 @@ import {
   ChevronDownIcon,
   CompassIcon,
   GlobeIcon,
-  RewindIcon,
   ScrollIcon,
   SlidersIcon,
   TargetIcon,
@@ -28,6 +26,8 @@ import { ChatBackgroundControls, ChatBackgroundLayer, DEFAULT_CHAT_OPACITY } fro
 import { ChatFeed } from "./ChatFeed";
 import { PromptEntry } from "./PromptEntry";
 import { SceneArt, SceneImageStatus, TurnImageButton } from "./SceneArt";
+import { ReplayButton, TurnActions } from "./TurnActions";
+import { useReplay } from "./useReplay";
 import { CharactersPanel, FactsPanel, GoalsPanel } from "./SidebarPanels";
 import { StorySettings } from "./StorySettings";
 import { useAutoSceneImage } from "./useAutoSceneImage";
@@ -92,16 +92,7 @@ export function Play() {
   const continuationOptions = doc?.continuation_options ?? [];
   const { data: worldTracking } = useWorldTrackingStatusQuery();
   const [startPlaythrough, startState] = useStartPlaythroughMutation();
-  const [replayInput, replayState] = useReplayInputMutation();
   const { createIfDue: createSceneImageIfDue, error: autoImageError } = useAutoSceneImage(runId);
-  // The input "Ab hier neu erzählen" refills the prompt field for; `laterTurns` is 0 for a failed input.
-  // A `null` text is a turn the story continued without an input.
-  const [replayTarget, setReplayTarget] = useState<{
-    inputId: string;
-    text: string | null;
-    laterTurns: number;
-  } | null>(null);
-
   const turns = doc?.game_state.story.turns ?? [];
   const running = useRunningTurn({
     runId,
@@ -111,70 +102,38 @@ export function Play() {
     onFinished: createSceneImageIfDue,
   });
   const { openPrompt, turnRunning } = running;
+  const replay = useReplay({
+    runId,
+    refetch,
+    follow: running.follow,
+    onStart: (text) => {
+      setInput(text ?? "");
+      setActiveOption(null);
+      inputRef.current?.focus();
+    },
+    onDone: () => setInput(""),
+  });
   const inputEmpty = input.trim().length === 0;
   // Retelling a turn without input needs no text; every other submission does.
   const canSubmit =
-    !turnRunning && !replayState.isLoading && (!inputEmpty || replayTarget?.text === null);
+    !turnRunning && !replay.isSending && (!inputEmpty || replay.target?.text === null);
   const canContinue =
-    inputEmpty && !turnRunning && !replayState.isLoading && !running.isSubmitting && !replayTarget;
+    inputEmpty && !turnRunning && !replay.isSending && !running.isSubmitting && !replay.target;
   // Replaying rewinds the run, which only a single player may do (the backend refuses otherwise).
   const canReplay = doc?.game_run.members.length === 1 && !turnRunning;
 
-  function replayButton(inputId: string, text: string | null, laterTurns: number) {
+  function replayTurn(turn: StoryTurn) {
     if (!canReplay) {
-      return null;
+      return undefined;
     }
-    return (
-      <button
-        type="button"
-        className="play-replay-icon"
-        title={t("play.replay.button")}
-        aria-label={t("play.replay.button")}
-        onClick={() => {
-          replayState.reset();
-          setReplayTarget({ inputId, text, laterTurns });
-          setInput(text ?? "");
-          setActiveOption(null);
-          inputRef.current?.focus();
-        }}
-      >
-        <RewindIcon aria-hidden="true" />
-      </button>
-    );
-  }
-
-  function turnReplayButton(turn: StoryTurn) {
     const later = turns.filter((other) => other.sequence > turn.sequence).length;
-    return replayButton(turn.input_id ?? turn.id, turn.player_input, later);
-  }
-
-  function handleCancelReplay() {
-    replayState.reset();
-    setReplayTarget(null);
-    setInput("");
-  }
-
-  async function handleConfirmReplay(target: { inputId: string }, text: string | null) {
-    const result = await replayInput({
-      runId,
-      inputId: target.inputId,
-      payload: { player_input: text },
-    });
-    if ("error" in result) {
-      // The run may have changed under us (e.g. a revision conflict); show it as it is now.
-      refetch();
-      return;
-    }
-    // Follow the returned input like a new background turn.
-    running.follow(result.data.input_id, text);
-    setInput("");
-    setReplayTarget(null);
+    return () => replay.start(turn.input_id ?? turn.id, turn.player_input, later);
   }
 
   // A failed input has no turn: replaying it only reopens or replaces it.
-  const failedReplayButton = running.failedInput
-    ? replayButton(running.failedInput.inputId, running.failedInput.text, 0)
-    : null;
+  const failed = running.failedInput;
+  const failedReplayButton =
+    canReplay && failed ? <ReplayButton onClick={() => replay.start(failed.inputId, failed.text, 0)} /> : null;
 
   // Grow the field with its content; the CSS max-height caps it and lets the
   // rest scroll. Reset first so the field also shrinks again.
@@ -236,8 +195,8 @@ export function Play() {
     if (!canSubmit) {
       return;
     }
-    if (replayTarget) {
-      await handleConfirmReplay(replayTarget, inputEmpty ? null : input);
+    if (replay.target) {
+      await replay.confirm(inputEmpty ? null : input);
       return;
     }
     await submitNewTurn(input);
@@ -453,10 +412,7 @@ export function Play() {
                       <p className="play-turn-input">{t("play.turnInputPrefix", { input: turn.player_input })}</p>
                     )}
                     <Paragraphs text={turn.narration} />
-                    <div className="play-turn-actions">
-                      <TurnImageButton runId={runId} turn={turn.sequence} />
-                      {canReplay && turnReplayButton(turn)}
-                    </div>
+                    <TurnActions runId={runId} turn={turn.sequence} onReplay={replayTurn(turn)} />
                   </div>
                 ))}
                 {openPrompt && <PromptEntry prompt={openPrompt} variant="text" actions={failedReplayButton} />}
@@ -476,10 +432,7 @@ export function Play() {
                       story={doc.game_state.story}
                       name={doc.game_run.name}
                       turnActions={(turn) => (
-                        <div className="play-turn-actions">
-                          <TurnImageButton runId={runId} turn={turn.sequence} />
-                          {canReplay && turnReplayButton(turn)}
-                        </div>
+                        <TurnActions runId={runId} turn={turn.sequence} onReplay={replayTurn(turn)} />
                       )}
                       tail={openPrompt && <PromptEntry prompt={openPrompt} variant="chat" actions={failedReplayButton} />}
                     />
@@ -543,22 +496,22 @@ export function Play() {
               </div>
             )}
 
-            {replayTarget && (
+            {replay.target && (
               <div className="play-replay-note" role="note">
                 <span>
                   {t("play.replay.title")}
-                  {replayTarget.laterTurns > 0 && ` – ${t("play.replay.laterTurns", { count: replayTarget.laterTurns })}`}
+                  {replay.target.laterTurns > 0 && ` – ${t("play.replay.laterTurns", { count: replay.target.laterTurns })}`}
                 </span>
-                <Button variant="ghost" onClick={handleCancelReplay}>
+                <Button variant="ghost" onClick={replay.cancel}>
                   {t("common.cancel")}
                 </Button>
               </div>
             )}
 
-            {Boolean(replayState.error) && replayTarget && (
+            {Boolean(replay.error) && replay.target && (
               <p className="play-error-banner" role="alert">
                 <ErrorBanner
-                  error={replayState.error}
+                  error={replay.error}
                   knownCodes={REPLAY_ERROR_KEYS}
                   fallbackKey="play.replay.errors.generic"
                   bare
@@ -588,9 +541,9 @@ export function Play() {
                 disabled={!canSubmit}
                 onClick={handleSubmitTurn}
               >
-                {turnRunning || replayState.isLoading
+                {turnRunning || replay.isSending
                   ? t("play.submitting")
-                  : replayTarget
+                  : replay.target
                     ? t("play.replay.confirm")
                     : t("play.submitTurn")}
               </Button>

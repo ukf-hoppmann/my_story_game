@@ -2,18 +2,19 @@
 
 ## State
 
-- Goal/Status: Umgesetzt, getestet und in `main` (Backend 0.9.2, Frontend 0.7.6). Mit echtem Modell nicht geprüft. Wartet auf Bestätigung. (2026-12-26)
-- Next step: Owner bestätigt; im nächsten Spiel ansehen, ob das Modell `new_name` füllt (`TASK-104`). (2026-12-26)
+- Goal/Status: Abgeschlossen, vom Owner bestätigt, in `main` (Backend 0.9.2, Frontend 0.7.6). Mit echtem Modell nicht geprüft. (2026-12-26)
+- Next step: Im nächsten Spiel ansehen, ob das Modell `new_name` füllt (`TASK-104`). (2026-12-26)
 - Open:
   - Füllt Gemma 4 E4B `new_name` am Update der vorhandenen Figur, und nennt es dort nur Eigennamen? Zeigt erst ein Spiel (2026-12-26)
   - Bei getrennten Aufrufen: Sprechen Beziehungen und Fakten eine gerade benannte Figur mit dem neuen Namen an, fallen sie weg. Eine Ausnahme bräuchte eine Regeländerung in `llm-integration` §6; Empfehlung: erst beobachten (2026-12-26)
 - Decided:
+  - Task abgeschlossen (Owner, 2026-12-26)
   - Merge nach `main` und Versionen setzen (Owner, 2026-12-26)
   - Alle drei Schritte umsetzen, dazu der Satz in `story-turn` Regel 4 (Owner, 2026-12-26)
   - `persistence` Regel 3: Beim Zurückspulen bleiben auch Name und Aliase einer bearbeiteten Figur (Owner, 2026-12-26)
 - References: Spec NEW-eigenname_spec.md; STORY-024, TASK-104 (Befund), TASK-125, TASK-107, TASK-100, TASK-055
 
-State confirmed after entry 2026-12-26 — Umsetzung (5b03c0700d81)
+State confirmed after entry 2026-12-26 — Abgeschlossen (df90a844f50d)
 
 ## 2026-12-26 — Umsetzung
 
@@ -48,6 +49,21 @@ State confirmed after entry 2026-12-26 — Umsetzung (5b03c0700d81)
 ### Decided
 
 - Siehe Kopf.
+
+### Open
+
+- Siehe Kopf.
+
+## 2026-12-26 — Abgeschlossen
+
+### Discussed
+
+- Der Owner hat den Task bestätigt, ohne dass ein Spiel mit echtem Modell gelaufen ist. Die beiden offenen Punkte aus dem Kopf zeigt erst so ein Spiel, sie stehen deshalb auch bei `TASK-104`.
+
+### Decided
+
+- Merge nach `main`, Backend 0.9.2 und Frontend 0.7.6 (Owner, 2026-12-26).
+- Erledigt (Owner, 2026-12-26).
 
 ### Open
 

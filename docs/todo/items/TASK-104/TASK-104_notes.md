@@ -7,7 +7,8 @@
 - Open:
   - Befund aus dem zweiten Testspiel: Frage an eine Figur ohne Antwort im selben Abschnitt, siehe `TASK-108` (2026-12-26)
   - Im zweiten Testspiel ansehen: Handlung ausgeführt (`TASK-108`, Kriterium 4), neuer Schauplatz genannt und Figuren ohne Ortsangabe (`TASK-109`), Einordnung neuer Gegenstände (`TASK-110`), Griffe und Haltungen als anhaltend (`TASK-111`), Füllung des Steckbriefs (`TASK-106`), Geschlecht richtig gewählt und keine Stimmungen in den Charakterzügen (`TASK-125`), doppelte Einträge (`TASK-099`, `TASK-100`) (2026-12-26)
-  - Im nächsten Spiel ansehen, ob das Modell den Eigennamen einer schon bekannten Figur in `new_name` nennt (`NEW-eigenname`) (2026-12-26)
+  - Im nächsten Spiel ansehen, ob das Modell den Eigennamen einer schon bekannten Figur in `new_name` nennt, und nur echte Eigennamen (`NEW-eigenname`) (2026-12-26)
+  - Im nächsten Spiel ansehen, ob bei getrennten Extraktions-Aufrufen Beziehungen oder Fakten wegfallen, weil sie eine gerade benannte Figur mit dem neuen Namen statt mit dem Handle ansprechen (`NEW-eigenname`) (2026-12-26)
   - Charakterzüge: Trotz geschärftem Prompt wurde ein momentaner Ausdruck zum Charakterzug, bisher ein Fall. Weiter beobachten oder das Feld nur noch dem Nutzer überlassen (`TASK-125`)? (2026-12-26)
   - Die übrigen Punkte des zweiten Testspiels sind noch nicht ausgewertet (2026-12-26)
   - Kriterium 3: `TASK-100` hat sich bewährt, Empfehlung: bleibt; `TASK-097` war hier nicht nötig (2026-12-25)

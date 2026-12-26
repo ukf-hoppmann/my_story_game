@@ -2,15 +2,15 @@
 
 ## State
 
-- Goal/Status: Vorgehen vom Owner bestätigt, nicht begonnen. (2026-12-26)
-- Next step: Umsetzen, sobald alle Tasks der Story besprochen sind. (2026-12-26)
+- Goal/Status: Umgesetzt und geprüft, wartet auf Bestätigung. (2026-12-26)
+- Next step: Owner bestätigt den Abschluss. (2026-12-26)
 - Open: nichts
 - Decided:
   - Eine gemeinsame Verlaufsliste, Aussehen und Texte unverändert (Owner, 2026-12-26)
   - Task aus dem Audit anlegen (Owner, 2026-12-26)
 - References: Spec TASK-123_spec.md; `Frontend-Web/src/routes/Settings/`, `docs/development/interfaces/catalog-frontend.md`
 
-State confirmed after entry 2026-12-26 — Bestätigt (c4a47b4cd328)
+State confirmed after entry 2026-12-26 — Umsetzung (23ed3c7e7f3e)
 
 ## 2026-12-26 — Befund aus dem Audit
 
@@ -70,6 +70,23 @@ State confirmed after entry 2026-12-26 — Bestätigt (c4a47b4cd328)
 ### Decided
 
 - Bestätigt (Owner, 2026-12-26).
+
+### Open
+
+- Nichts.
+
+## 2026-12-26 — Umsetzung
+
+### Discussed
+
+- `components/VersionHistory` zeigt Ladezustand, Fehler und Versionen; die drei Stellen geben Daten und Textzeile hinein.
+- Die Regeln für Kennzeichen, Hinweis und Fehlerzeile nutzen die Einstellungen mit; sie liegen jetzt in `styles/settingsText.css`, das Ansicht und Komponente laden. Die Regeln des Verlaufs liegen bei der Komponente.
+- Die Tests des heutigen Verhaltens waren vor dem Umbau grün und blieben unverändert grün (Vitest 379, `tsc -b` ohne Fehler, oxlint 2 bekannte Warnungen).
+- Bildvergleich der drei Verläufe: in vier von fünf Läufen pixelgleich; der erste Lauf wich in der Kopfzeile um höchstens 9 von 255 Helligkeitsstufen ab.
+
+### Decided
+
+- Nichts Neues.
 
 ### Open
 

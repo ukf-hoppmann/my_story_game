@@ -2,10 +2,11 @@
 
 ## State
 
-- Goal/Status: `TASK-064` bis `TASK-070` sind umgesetzt und bestätigt (2026-12-18); offen sind `TASK-071` und `TASK-072`.
-- Next step: `TASK-071` und `TASK-072` nach Go des Owners; Live-Test in `TASK-041`.
-- Open: Keine.
+- Goal/Status: Abgeschlossen, vom Owner bestätigt. (2026-12-26)
+- Next step: Keiner; `TASK-071` und `TASK-072` laufen unter `STORY-012` weiter. (2026-12-26)
+- Open: Nichts. (2026-12-26)
 - Decided:
+  - Abschluss bestätigt; `TASK-071` und `TASK-072` gehören jetzt zu `STORY-012` (Owner, 2026-12-26)
   - Nur der Admin legt Bildmodell und LoRAs fest; Spieler wählen nichts (2026-12-17)
   - Katalog liegt in der Datenbank, Quelle ist eine lokale, nie eingecheckte TOML-Datei, die der Admin hochlädt; Modal wird nicht abgefragt (2026-12-17)
   - Gemeinsame Datei mit `image_refiner` für alle Modelle und LoRAs; das Story-Game liest nur Bildmodelle mit Adapter Modal und Bild-LoRAs (2026-12-17)
@@ -23,7 +24,7 @@
   - Negativ-Prompts liegen in der Admin-Einstellung und wirken nur bei Modellen mit Standard-Guidance über 0 (2026-12-17)
 - References: Spec STORY-018_spec.md; Tasks TASK-064, TASK-065, TASK-066, TASK-067, TASK-068, TASK-069, TASK-070, TASK-071, TASK-072; verwandt: STORY-012, TASK-040, TASK-041, STORY-013; Code image_refiner (cloud/lora.py, generator/server.py, src/refiner/modules/models/loras.py)
 
-State confirmed after entry 2026-12-18 — Backlog-Abgleich (50ff8d4e3443)
+State confirmed after entry 2026-12-26 — Backlog bereinigt (6bd85533b5c4)
 
 ## 2026-12-17 — Themenplan
 
@@ -185,3 +186,18 @@ State confirmed after entry 2026-12-18 — Backlog-Abgleich (50ff8d4e3443)
 ### Open
 
 - Keine.
+
+## 2026-12-26 — Backlog bereinigt
+
+### Discussed
+
+- Alle erforderlichen Kinder sind fertig. Offen waren nur die zwei optionalen, auf später gelegten Erweiterungen `TASK-071` (Katalogpflege) und `TASK-072` (LoRA-Auswahl durch eine LLM).
+- Beide passen zur Story der Szenenbilder, `STORY-012`, die wegen des Livetests (`TASK-041`) ohnehin offen bleibt. Spec und Notizen dieser Story gelten für beide weiter.
+
+### Decided
+
+- Die Story wird abgeschlossen, die beiden Tasks ziehen um (Owner).
+
+### Open
+
+- Nichts.

@@ -2,16 +2,11 @@
 
 ## State
 
-- Goal/Status: Sammelstelle für Wünsche zum WorldState; Planung noch nicht begonnen. (2026-12-18)
-- Next step: Wünsche des Owners sammeln; Planung erst auf Zuruf starten. (2026-12-18)
-- Open:
-  - Ob `TASK-049` vor oder innerhalb der Überarbeitung umgesetzt wird (2026-12-18)
-  - Soll veraltetes Anfangswissen aus dem Prompt verschwinden, aus dem WorldState entfernt oder nur archiviert werden? (2026-12-18)
-  - Vergessen und Verlieren (Fakten, Wissen, Gegenstände) sind nach `STORY-022` verschoben; dort stehen auch die offenen Fragen dazu (2026-12-21)
-  - Wie stellt man sicher, dass nur relevante Dinge in die Welt kommen (wichtige Fakten, Orte, Gegenstände mit Zukunft), nicht alles Erwähnte? (2026-12-21)
-  - Welche Felder gehören in die feste Ebene? (2026-12-24)
-  - Wodurch und wie oft verändert sich eine Figur, und wer bestätigt das? (2026-12-24)
+- Goal/Status: Sammelstelle aufgelöst, vom Owner bestätigt. (2026-12-26)
+- Next step: Keiner. (2026-12-26)
+- Open: Nichts hier; offene Fragen führen die Items unter References. (2026-12-26)
 - Decided:
+  - Abschluss bestätigt (Owner, 2026-12-26)
   - Alle Charaktereigenschaften werden beschrieben, nicht nur Charisma; keine Zahlen und keine Proben (Owner, 2026-12-24)
   - Drei Ebenen für Figuren: fest, langsam veränderlich, momentan (Owner, 2026-12-24)
   - Steckbrief und Charakterentwicklung sind Tasks in `STORY-024`, nach dem Testspiel (Owner, 2026-12-25)
@@ -19,9 +14,9 @@
   - Verlieren von Gegenständen und Anwachsen der Welt sind als Wünsche aufgenommen (2026-12-20)
   - Der Owner legt für das Vergessen eine eigene Story an: `STORY-022` übernimmt die Entscheidungen zu Gegenständen und den Vorschlag (b) für Fakten (2026-12-21)
   - Leeres Wissen in der Welt-Ansicht ist Umfang von `TASK-049`, hier nur als Wunsch notiert. (2026-12-18)
-- References: TASK-083, STORY-024, TASK-101, TASK-105, TASK-106, TASK-107, TASK-080, STORY-022, TASK-049, TASK-025, TASK-018, TASK-055, TASK-028, TASK-090, STORY-020
+- References: TASK-083, STORY-024, TASK-101, TASK-105, TASK-106, TASK-107, TASK-080, STORY-022, TASK-049, TASK-025, TASK-018, TASK-055, TASK-028, TASK-090, STORY-020, TASK-092, TASK-102, TASK-110
 
-State confirmed after entry 2026-12-25 — Steckbrief und Entwicklung in Tasks überführt (046f971e8e96)
+State confirmed after entry 2026-12-26 — Backlog bereinigt (868b54b299ef)
 
 ## 2026-12-18 — Start der Sammlung
 
@@ -221,3 +216,18 @@ State confirmed after entry 2026-12-25 — Steckbrief und Entwicklung in Tasks �
 ### Open
 
 - Die offenen Punkte im Kopf werden bei der Planung dieser Tasks geklärt.
+
+## 2026-12-26 — Backlog bereinigt
+
+### Discussed
+
+- Die Wünsche sind verteilt: Vergessen und Verlieren in `STORY-022`, stabile Figuren, Steckbrief und Entwicklung in `STORY-024` (`TASK-101`, `TASK-105` bis `TASK-107`), Relevanz in `TASK-092`, `TASK-102` und `TASK-110`, Wissen und Sichtbarkeit in `TASK-049`.
+- Die offenen Fragen aus dem Kopf sind dort beantwortet oder werden dort geführt; hier bleibt nichts übrig.
+
+### Decided
+
+- Der Sammel-Eintrag wird geschlossen (Owner).
+
+### Open
+
+- Nichts.

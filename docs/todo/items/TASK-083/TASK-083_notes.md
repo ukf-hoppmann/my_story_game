@@ -2,12 +2,12 @@
 
 ## State
 
-- Goal/Status: Dubletten und Belangloses sind ausgewertet und in Items überführt (`STORY-024`, `STORY-022`); offen bleiben die Fragen zum langen Denken. (2026-12-24)
-- Next step: Umsetzung in den neuen Items; danach entscheiden, ob die Fragen zum Denken noch zählen oder dieser Eintrag abgelöst ist. (2026-12-24)
+- Goal/Status: Sammelstelle aufgelöst, vom Owner bestätigt. (2026-12-26)
+- Next step: Keiner. (2026-12-26)
 - Open:
-  - Woran hängt das lange Denken: Regeln, Bezüge, Belege oder Schleifen? (2026-12-18)
-  - Belege behalten, kürzen oder weglassen? Nur nach Vergleich auf denselben Zügen entscheiden. (2026-12-18)
+  - Idee ohne eigenen Task: das Denken (`reasoning_effort`) je Aufgabe einstellbar machen; das Spiel sendet den Parameter heute nicht (2026-12-26)
 - Decided:
+  - Abschluss bestätigt (Owner, 2026-12-26)
   - Stabile Figuren, Orte und Gegenstände ohne Dubletten und ohne Unnötiges gehen vor Steckbrief und Charakterentwicklung. (Owner, 2026-12-24)
   - Paket 1 wird die Story `STORY-024`, Paket 2 geht an `STORY-022`, Paket 3 entfällt. (Owner, 2026-12-24)
   - Der Denkmodus bleibt an; ohne Denken werden die Texte abgehackt. (2026-12-18)
@@ -15,7 +15,7 @@
   - Der Eintrag ist nur Sammelstelle, keine Umsetzung. (2026-12-18)
 - References: STORY-024, STORY-020, STORY-019, STORY-022, TASK-055, TASK-079, TASK-092, TASK-095, TASK-026, TASK-078, TASK-081
 
-State confirmed after entry 2026-12-24 — In Items überführt (ced8d38deb31)
+State confirmed after entry 2026-12-26 — Backlog bereinigt (7e5133b892c8)
 
 ## 2026-12-18 — Befunde aus dem Debug-Log (Lauf `71c6af0b…`)
 
@@ -226,3 +226,19 @@ Idee: eine Einstellung „Denken“ pro Aufgabe in den Modelleinstellungen, z. B
 ### Open
 
 - Basis `TASK-055` oder `main`: weitergeführt in `STORY-024`.
+
+## 2026-12-26 — Backlog bereinigt
+
+### Discussed
+
+- Dubletten und Belangloses sind in `STORY-024` und `STORY-022` überführt.
+- Open from 2026-12-18 (Woran hängt das lange Denken?) resolved: entfällt. Die Messungen betrafen ein anderes Modell; das heutige Extraktionsmodell lief in den Testspielen ohne Denken.
+- Open from 2026-12-18 (Belege behalten, kürzen oder weglassen?) resolved: Belege bleiben, wie sie sind; einen Anlass für die Messung gibt es nicht mehr.
+
+### Decided
+
+- Der Sammel-Eintrag wird geschlossen (Owner).
+
+### Open
+
+- Die Idee, das Denken je Aufgabe einstellbar zu machen (Messung in diesen Notizen), hat keinen eigenen Task. Bei Bedarf neu anlegen.

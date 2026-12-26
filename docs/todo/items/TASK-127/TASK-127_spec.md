@@ -27,7 +27,7 @@ offenen Fragen in den Notizen; diese Funde erst nach der Entscheidung umsetzen.
 |---|---|---|---|
 | 8 | Frontend-Regel 2: Verhalten steckt in Komponenten | Abfrage in `SceneArt.tsx`, Tasten in `SceneImageLightbox.tsx`, Außenklick in `HeaderMenu.tsx`, Vorbelegung in `Wizard.tsx`, Feldhöhe in `Settings.tsx` | Eigene Hooks mit Tests; Bedienung und Aussehen unverändert |
 | 9 | Frontend-Regel 7: fester Text statt Übersetzung | Platzhalter „melancholic“ in `NewOptionForm.tsx` | Text steht in der Übersetzungsdatei |
-| 10 | Frontend-Tests liegen neben dem Code, die Testregel des Harness verlangt `Backend/tests` | `Frontend-Web/src/**/*.test.ts(x)` | Frage 3 |
+| 10 | Frontend-Tests liegen neben dem Code und die Tests der Werkzeuge in `tools/tests`, die Testregel des Harness verlangt `Backend/tests` (aus `TASK-054`) | `Frontend-Web/src/**/*.test.ts(x)`, `tools/tests/` | Frage 3 |
 | 11 | Das README nennt Node 20, Vitest 5 verlangt mindestens 22.12 (GitHub prüft mit 22) | `README.md` | README nennt die richtige Version |
 | 12 | Beim falschen Anbieter heißt es mal „LM-Studio-Adapter“, mal „LM Studio-Adapter“ | `_adapter_name` in `task_adapter.py` und `scene_image_adapters.py` (`Backend/src/story_game/infrastructure/llm/openai_compatible/`) | Überall „LM-Studio-Adapter“, die zweite Fassung entfällt |
 | 13 | Fünf verirrte Dateien sind versioniert | `Backend/src/story_game/{application,domain}/__pycache__/*.d.er` | Frage 4 |

@@ -16,22 +16,21 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
   - Required for parent: No.
   - Status: Open.
   - Created: 2026-10-14.
-  - Area: WorldState-Extraktion und Story-Workflow.
   - Priority: Normal.
   - Dependencies: None.
-  - Goal: Wissenseinträge (wer erfährt welchen Fakt in welchem Zug),
-    Vergessen und die Sichtbarkeit von Fakten werden bei Initialisierung und
-    Storyzug tatsächlich befüllt, statt nur im Modell zu existieren.
+  - Goal: Wissenseinträge (wer erfährt welchen Fakt in welchem Zug) und die
+    Sichtbarkeit von Fakten werden bei Initialisierung und Storyzug
+    tatsächlich befüllt, statt nur im Modell zu existieren. Das Vergessen von
+    Wissen gehört zu `TASK-096`.
   - Completion criteria: 1. Initial- und Turn-Extraktion erzeugen
-    GrantKnowledge-Operationen mit learned_at = Zugnummer. 2. Es gibt eine
-    Domänenoperation zum Vergessen, die forgotten_at setzt, und die
-    Extraktion kann sie vorschlagen. 3. Neue Fakten erhalten eine von der
-    Extraktion bestimmte Sichtbarkeit (public, player_known, actor_known mit
-    actor_id, director_only) statt pauschal public. 4. Tests decken Freigabe
-    und Persistenz der drei Punkte ab.
-  - Summary: Heute legt niemand Wissenseinträge an, Vergessen gibt es nicht,
-    und alle Fakten sind öffentlich. Die neue Welt-Ansicht kann Wissen und
-    Sichtbarkeit erst sinnvoll zeigen, wenn das Backend sie befüllt.
+    GrantKnowledge-Operationen mit learned_at = Zugnummer.
+    2. Neue Fakten erhalten eine von der Extraktion bestimmte Sichtbarkeit
+    (public, player_known, actor_known mit actor_id, director_only) statt
+    pauschal public.
+    3. Tests decken Freigabe und Persistenz beider Punkte ab.
+  - Summary: Heute legt niemand Wissenseinträge an, und alle Fakten sind
+    öffentlich. Welt-Ansicht und Story-Prompt können Wissen und Sichtbarkeit
+    erst sinnvoll nutzen, wenn das Backend sie befüllt.
 
 - `STORY-012` **Szenenbild per Knopfdruck erzeugen (Modal Z-Image)**
   - Uid: 05a487c8-1beb-4751-b425-34bd22c10f87.
@@ -70,39 +69,34 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
   - Parent: None.
   - Status: Open.
   - Created: 2026-09-17.
-  - Area: API und Web-Frontend (Play).
   - Priority: Important.
   - Dependencies: None.
-  - Goal: `GameStateModel`/`StoryStateModel.turns`
-    ([state.py:36-37](Backend/src/story_game/api/schemas/state.py:36))
-    liefert aktuell bei jedem Laden des Zustands (initiales `GET
-    /api/v1/runs/{run_id}` sowie das im `TurnResultModel` eingebettete
-    `state` nach `POST /api/v1/runs/{run_id}/turns`,
-    [runs.py:134-148](Backend/src/story_game/api/schemas/runs.py:134)) die
-    vollständige Turn-Liste seit Spielbeginn. Das soll durch dynamisches
-    Nachladen ersetzt werden: standardmäßig nur die letzten N Turns (z. B.
-    3), mit einer Möglichkeit für die Play-Chronik-Ansicht
-    ([Play.tsx](Frontend-Web/src/routes/Play/Play.tsx)), beim Scrollen
-    ältere Turns zusätzlich nachzuladen. Zu klären ist außerdem, ob `POST
-    .../turns` weiterhin den vollständigen `state` zurückgeben soll oder nur
-    noch Erfolg/Fehler meldet, woraufhin das Frontend den (dann paginierten)
-    Zustand separat über den GET-Pfad nachlädt — das würde das Nachladen
-    beim Scrollen und das initiale Laden auf denselben Mechanismus
-    vereinheitlichen, ändert aber das bestehende `TurnResultModel`-Vertrag
-    und dessen Konsumenten.
-  - Completion criteria: Entschieden und dokumentiert ist, (1) ob und wie
+  - Goal: Beim Laden des Spielzustands kommt immer die vollständige Turn-Liste
+    seit Spielbeginn mit (`StoryStateModel.turns` in
+    `Backend/src/story_game/api/schemas/state.py`): bei `GET
+    /api/v1/runs/{run_id}` und im `state` des `TurnResultModel`, das `GET
+    …/inputs/{input_id}` nach einem fertigen Zug liefert. Das soll durch
+    dynamisches Nachladen ersetzt werden: standardmäßig nur die letzten N
+    Turns (z. B. 3), mit einer Möglichkeit für die Play-Chronik
+    (`Frontend-Web/src/routes/Play/`), beim Scrollen ältere Turns
+    nachzuladen. `POST …/turns` ist davon nicht mehr betroffen: Es liefert
+    seit der Umstellung auf Hintergrund-Züge nur noch die ID der Eingabe.
+  - Completion criteria: 1. Entschieden und dokumentiert ist, ob und wie
     ein Turn-Pagination-Parameter am GET-Endpunkt aussieht (Cursor oder
-    Offset, Seitengröße, Sortierrichtung), (2) ob `POST .../turns` weiterhin
-    den vollständigen `state` liefert oder auf Erfolg/Fehler reduziert wird,
-    und (3) wie das mit der bereits abschnittsweisen `story.summaries`-Kette
-    aus `TASK-032` zusammenspielt (Zusammenfassungsabschnitte sind bereits
-    kompakt und müssten von einer Turn-Pagination nicht zwingend betroffen
-    sein). Nach Umsetzung: Ein Laden des Zustands überträgt nicht mehr
-    sämtliche Turns seit Spielbeginn; die Play-Chronik kann ältere Turns bei
-    Bedarf nachladen (z. B. beim Scrollen ans obere Ende); bestehende
-    Turn-Reihenfolge und lückenlose Sequenznummern bleiben für den Client
-    nachvollziehbar. Tests belegen Pagination-Verhalten (Grenzen,
-    leere/kurze Chronik, Nachladen) sowohl API- als auch frontendseitig.
+    Offset, Seitengröße, Sortierrichtung).
+    2. Entschieden und dokumentiert ist, ob das Ergebnis eines fertigen Zugs
+    (`GET …/inputs/{input_id}`) weiter den ganzen `state` trägt.
+    3. Entschieden und dokumentiert ist, wie das mit der abschnittsweisen
+    `story.summaries`-Kette aus `TASK-032` zusammenspielt (die Abschnitte
+    sind bereits kompakt und müssten nicht zwingend betroffen sein).
+    4. Ein Laden des Zustands überträgt nicht mehr sämtliche Turns seit
+    Spielbeginn; die Play-Chronik kann ältere Turns bei Bedarf nachladen
+    (z. B. beim Scrollen ans obere Ende); Reihenfolge und lückenlose
+    Sequenznummern bleiben für den Client nachvollziehbar.
+    5. Tests belegen das Pagination-Verhalten (Grenzen, leere/kurze Chronik,
+    Nachladen) sowohl API- als auch frontendseitig.
+  - Summary: Bei jedem Laden wird die ganze Geschichte übertragen. Danach
+    kommen zuerst nur die letzten Züge, ältere erst beim Hochscrollen.
 
 - `TASK-041` **Szenenbild live gegen Modal verifizieren**
   - Uid: 17677b86-afc6-4fd7-8e0b-6d8f224cd973.
@@ -131,29 +125,6 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
   - Summary: Manueller Livetest gegen Modal, nur mit Freigabe, weil
     kostenpflichtig.
 
-- `TASK-018` **Verdecktes Wissen im Story-Prompt kennzeichnen**
-  - Uid: 18537bcb-be2d-470b-b2a4-3b4673705d5d.
-  - Type: Task.
-  - Parent: `EPIC-002`.
-  - Required for parent: No.
-  - Status: Open.
-  - Created: 2026-08-17.
-  - Area: Story-Workflow und Promptgestaltung.
-  - Priority: Prospective.
-  - Dependencies: `TASK-017`.
-  - Goal: Entscheiden und umsetzen, wie dem Modell im Story-Prompt kenntlich
-    gemacht wird, dass ein Teil des Kontexts der Spielerseite noch nicht
-    bekannt ist. Die Kontextauswahl filtert bewusst nicht nach `Visibility`,
-    damit das Modell auf verdeckte Ziele hinarbeiten kann; der erste Wurf
-    von `TASK-017` kennzeichnet den Unterschied im Prompt jedoch bewusst gar
-    nicht. Beobachtet werden muss, ob das Modell dadurch verdeckte
-    Plotpunkte vorzeitig ausspricht.
-  - Completion criteria: Es ist entschieden, welche Sichtbarkeitsstufen als
-    verdeckt gelten — mindestens `director_only`, gegebenenfalls auch Wissen
-    anderer Figuren — und wie sie im Prompt erscheinen; die Regel für den
-    Director Mode ohne Spielerfigur ist festgelegt; Projektion und
-    Promptpaket setzen sie um und sind getestet.
-
 - `TASK-025` **Historische Daten in den Turn-Kontext aufnehmen**
   - Uid: 192f7c71-f6b3-48f1-9725-ec143d3d5179.
   - Type: Task.
@@ -178,139 +149,33 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
     historischen Daten ist im Prompt als solche erkennbar, damit das Modell
     Vergangenes nicht als Gegenwart erzählt.
 
-- `TASK-037` **Strikte JSON-Schema-Ausgabe der Erzähl-Calls live gegen alle drei Provider verifizieren**
+- `TASK-037` **Strikte JSON-Schema-Ausgabe der Erzähl-Calls live gegen Gemini und Groq verifizieren**
   - Uid: 1c1a96d9-7629-4d29-852b-0bc833405ace.
   - Type: Task.
   - Parent: None.
   - Status: Open.
   - Created: 2026-09-21.
-  - Area: Story-Workflow und LLM-Integration.
   - Priority: Important.
   - Dependencies: `TASK-033`.
   - Goal: `TASK-033` hat `story_generation` und `story_initialization` von
     Fließtext auf striktes `response_format.json_schema` umgestellt
-    ([narration_wire.py](Backend/src/story_game/infrastructure/llm/openai_compatible/narration_wire.py),
-    [story_generation_wire.py](Backend/src/story_game/infrastructure/llm/openai_compatible/story_generation_wire.py),
-    [story_initialization_wire.py](Backend/src/story_game/infrastructure/llm/openai_compatible/story_initialization_wire.py)).
-    Verifiziert wurde das bisher ausschließlich mit Mocks und Doubles — ob
-    LM Studio (`openai_compatible`), Gemini und Groq das strikte Schema real
-    zuverlässig einhalten, ist offen. Gerade bei Groq und Gemini ist die
-    Schema-Treue erfahrungsgemäß das Risiko, und ein Verstoß träfe jeden
-    Zug, nicht nur Randfälle.
-  - Completion criteria: Für alle drei Provider ist mit echten Aufrufen
+    (`narration_wire.py`, `story_generation_wire.py` und
+    `story_initialization_wire.py` in
+    `Backend/src/story_game/infrastructure/llm/openai_compatible/`). Mit LM
+    Studio liefen damit inzwischen ganze Testspiele (`TASK-104`). Ob Gemini
+    und Groq das strikte Schema real zuverlässig einhalten, ist offen: Dort
+    ist nur mit Mocks und Doubles geprüft. Ein Verstoß träfe jeden Zug, nicht
+    nur Randfälle.
+  - Completion criteria: 1. Für Gemini und Groq ist mit echten Aufrufen
     belegt, dass Erzählung und `continuation_options` schemakonform
-    zurückkommen; abweichendes Verhalten je Provider ist dokumentiert und,
-    wo nötig, im jeweiligen Wire behandelt (z. B. Fallback oder
-    provider-spezifische Schema-Formulierung). Die Live-Prüfung ist als
-    ausführbarer, standardmäßig übersprungener Test hinterlegt, analog zu
-    den bestehenden `--run-lmstudio-live`-Tests.
-
-- `TASK-028` **Repetition-Loop und Entitäts-Relevanz bei der Initial-Extraction beheben**
-  - Uid: 57390a71-da8f-40d6-a3f1-700698f84a18.
-  - Type: Task.
-  - Parent: `EPIC-002`.
-  - Required for parent: No.
-  - Status: Open.
-  - Created: 2026-08-18.
-  - Area: LLM-Integration, Initial-Extraction (Prompt und Sampling).
-  - Priority: Important.
-  - Dependencies: `STORY-009`, `TASK-009`, `TASK-012`.
-  - Goal: Der Live-Test `test_state_extract` schlägt reproduzierbar fehl,
-    weil das Extraction-Modell (`llama@q4_k_m`, Temperature 0.1, striktes
-    JSON-Schema) in eine Wiederholungsschleife läuft und dieselbe Handvoll
-    Entitäten wiederholt ausgibt, bis das Kontextlimit erreicht und die
-    Antwort abgeschnitten wird. Unabhängig davon fragmentiert der Prompt
-    Objekte zu grob in Teil-Entitäten (z. B. "Griff des Schwertes" statt
-    "Schwert") und extrahiert auch narrativ irrelevante, transiente
-    Requisiten (z. B. ein Buttermesser beim Brotschmieren), während
-    plotrelevante Gegenstände (ein Schwert, ein Messer als Waffe) korrekt
-    als Entität geführt werden sollen. `TASK-012` hat Temperatur 0.1 ohne
-    Tokenlimit bewusst bestätigt; diese Entscheidung muss im Licht des
-    Repetition-Loops erneut geprüft werden, nicht stillschweigend
-    überschrieben werden.
-  - Completion criteria: Entschieden und umgesetzt ist, wie die
-    Wiederholungs- schleife verhindert wird (z. B. Sampling-Anpassung,
-    Modellwahl oder eine neue Generation-Option) und wie der Prompt Objekte
-    nach narrativer Relevanz statt nach bloßer Erwähnung extrahiert, ohne
-    plotrelevante Gegenstände wie Waffen zu verlieren. Der Live-Test
-    `test_state_extract` läuft wiederholt ohne Abschneiden durch; der
-    resultierende WorldState enthält keine künstlich fragmentierten
-    Teil-Entitäten und keine transienten Requisiten ohne erwartbare
-    Wiederverwendung. Jede Sampling- oder Modelländerung ist mit Begründung
-    dokumentiert und gegen die in `TASK-012` bestätigte Entscheidung
-    abgeglichen.
-
-- `TASK-042` **Unbekannte Referenzen im Turn-Approval sauber behandeln (Übergangslösung ersetzen)**
-  - Uid: 6b95f867-3117-4f9d-a0a0-6815abfedfcf.
-  - Type: Task.
-  - Parent: `EPIC-002`.
-  - Required for parent: No.
-  - Status: Open.
-  - Created: 2026-10-04.
-  - Area: Story-Workflow und LLM-Integration.
-  - Priority: Important.
-  - Dependencies: None.
-  - Goal: Der Turn-Approval geht mit erfundenen oder falsch geschriebenen
-    Handles/Referenzen des Modells auf eine bewusste, dokumentierte Weise
-    um, ohne dass ein einzelner Fehler den ganzen Zug verwirft und ohne dass
-    Änderungen still verschwinden.
-  - Completion criteria: 1. Die Übergangslösung
-    (`ApproveStoryTurnChanges._each`, Event `ProposalItemDropped`) ist durch
-    eine saubere Lösung ersetzt, z. B. Reparaturversuch mit Fehlermeldung
-    und gültigen Handles, geschärfter Prompt und/oder Label-Fallback bei
-    eindeutigem Treffer. 2. Das Verhalten ist in `llm-integration.md` §6
-    festgehalten (Retry-/Teilfehler-Verhalten explizit, Architekturregel
-    'Retrying ... MUST be explicit'). 3. Tests decken Wiederherstellung und
-    endgültiges Scheitern ab.
-  - Summary: Aktuell wird bei einer unbekannten Referenz nur das betroffene
-    Element des Zugs verworfen (Warnung im Log), damit schwächere Modelle
-    nicht ständig den ganzen Zug verlieren. Das ist nur eine Notlösung und
-    muss sauber umgebaut werden.
-
-- `EPIC-001` **Storygame-Datenmodell neu implementieren**
-  - Uid: 90dc3881-f82f-4c37-bf75-b463bee1a88a.
-  - Type: Epic.
-  - Status: In progress.
-  - Created: 2026-08-04.
-  - Area: Domainmodell, Persistenz und API.
-  - Priority: Important.
-  - Dependencies: None.
-  - Goal: Das beschlossene Datenmodell für ein Storygame in einer Onion
-    Architecture umsetzen. Die Umsetzung erfolgt schrittweise: zuerst
-    fachliche Domain-Entities, danach Datenbankanbindung und anschließend
-    die produktive API.
-  - Completion criteria: Die zentralen Storygame-Daten können über fachliche
-    Domain-Entities modelliert, anschließend dauerhaft gespeichert und
-    schließlich über eine API erstellt, gelesen und verändert werden.
-    Kanonische Zustandsänderungen werden ausschließlich über geprüfte
-    Anwendungslogik übernommen; das LLM erhält keinen direkten
-    Schreibzugriff auf den GameState.
-
-- `TASK-026` **Automatischen Review der Änderungsvorschläge einführen**
-  - Uid: a8b5f985-59d4-4591-b142-16bba7941397.
-  - Type: Task.
-  - Parent: `EPIC-002`.
-  - Required for parent: No.
-  - Status: Open.
-  - Created: 2026-08-17.
-  - Area: Story-Workflow und Diagnose.
-  - Priority: Important.
-  - Dependencies: `TASK-021`.
-  - Goal: Vorgeschlagene Änderungen automatisch und ohne nennenswerte
-    Rechenlast auf Plausibilität prüfen, statt sie nur strukturell zu
-    validieren. Der Review läuft ohne Benutzereingriff und hält den
-    Spielfluss nicht an; seine Befunde sollen optional anzeigbar sein, damit
-    sichtbar wird, wie oft und wobei das Modell danebenliegt.
-  - Completion criteria: Das Delta-Schema führt je Änderung einen Beleg als
-    wörtliches Zitat aus der Erzählung. Deterministische Prüfungen erzeugen
-    je Änderung Befunde: der Beleg kommt in der Erzählung tatsächlich vor;
-    die Bezeichnung einer neu vorgeschlagenen Entität ist in der Erzählung
-    auffindbar; ein neuer Schauplatz ist genannt oder unverändert. Die
-    vorhandene deutschsprachige Namenserkennung wird dafür wiederverwendet,
-    statt eine zweite zu bauen. Befunde sind Hinweise, keine Ablehnung —
-    strukturelle Fehler und Domainverstöße verwerfen den Vorschlag weiterhin
-    ganz. Die Befunde sind abrufbar und im Live-Test sichtbar. Dokumentiert
-    ist, was der automatische Review ausdrücklich nicht leisten kann.
+    zurückkommen.
+    2. Abweichendes Verhalten je Provider ist dokumentiert und, wo nötig, im
+    jeweiligen Wire behandelt (z. B. Fallback oder provider-spezifische
+    Schema-Formulierung).
+    3. Die Live-Prüfung ist als ausführbarer, standardmäßig übersprungener
+    Test hinterlegt, analog zu den bestehenden `--run-lmstudio-live`-Tests.
+  - Summary: Mit LM Studio funktioniert die feste Antwortform. Ob Gemini und
+    Groq sie auch einhalten, ist noch nie mit echten Aufrufen geprüft.
 
 - `TASK-031` **Gegenstände im Wizard-Review einer Figur zuordnen können**
   - Uid: df1cf00a-e9ff-4062-9bdb-04209b75b753.
@@ -318,55 +183,43 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
   - Parent: None.
   - Status: Open.
   - Created: 2026-09-14.
-  - Area: Web-Frontend (Wizard), API und Domainmodell.
   - Priority: Important.
   - Dependencies: None.
   - Goal: Im Review-Schritt des Wizards kann ein vorgeschlagener Gegenstand
-    aktuell nur entfernt werden
-    ([Wizard.tsx:533-557](Frontend-Web/src/routes/Wizard/Wizard.tsx:533),
-    `ItemDecisionState` in
-    [wizardSlice.ts:24](Frontend-Web/src/features/wizard/wizardSlice.ts:24)
-    kennt nur `removed`; ebenso serverseitig `ItemDecision` in
-    [confirm_game_run_proposal.py:49](Backend/src/story_game/application/confirm_game_run_proposal.py:49)).
-    Stattdessen soll jeder Gegenstand bei der Erstellung frei einer
-    beliebigen vorgeschlagenen Figur (Spieler oder NPC) zugeordnet werden
-    können, analog zur bestehenden Spieler/NPC-Rollenwahl bei Figuren
-    ([Wizard.tsx:501-527](Frontend-Web/src/routes/Wizard/Wizard.tsx:501)).
+    aktuell nur entfernt werden (`itemDecisions` in
+    `Frontend-Web/src/features/wizard/wizardSlice.ts`, `ItemDecisionModel` in
+    `Backend/src/story_game/api/schemas/runs.py` und `ItemDecision` in
+    `Backend/src/story_game/application/confirm_game_run_proposal.py` kennen
+    nur `removed`). Stattdessen soll jeder Gegenstand bei der Erstellung frei
+    einer beliebigen vorgeschlagenen Figur (Spieler oder NPC) zugeordnet
+    werden können, analog zur bestehenden Spieler/NPC-Rollenwahl bei Figuren.
     Zusätzlich wird eine neue Warnung eingeführt, wenn ein Gegenstand noch
-    keiner Figur zugeordnet ist — diese Warnung darf frühestens erscheinen,
-    nachdem der Nutzer die Rollenwahl der Figuren (Spieler/NPC)
-    abgeschlossen hat, nicht schon vorher (z. B. nicht sofort beim Laden des
-    Vorschlags oder während die Figuren noch unentschieden sind). -
-    Ergänzung (2026-09-17): Ein Sonderfall der Zuordenbarkeit ist bislang
-    nicht abgedeckt: Der Spielercharakter existiert als eigene
-    vorgeschlagene Figur nur, wenn er im Story-Text explizit genannt/erwähnt
-    wurde; wurde er nicht explizit genannt, gibt es zum Zeitpunkt des
-    Reviews noch keine Figur-Entity für den Spieler, der ein Gegenstand
-    zugeordnet werden könnte. Ohne Sonderbehandlung würde ein Gegenstand,
-    der eigentlich dem Spieler gehören soll, in diesem Fall zwangsläufig
-    unzugeordnet bleiben (und die neue Warnung auslösen), obwohl der Nutzer
-    inhaltlich weiß, wem er gehört. Zu klären: ob/wie eine
-    "Spieler"-Zuordnungsoption auch dann angeboten wird, wenn (noch) keine
-    explizite Spielerfigur im Vorschlag existiert (z. B. durch implizites
-    Anlegen der Spielerfigur bei Bedarf, oder durch eine generische "gehört
-    dem Spieler"-Option unabhängig von der Figurenliste).
-  - Completion criteria: `ItemDecision` (Frontend und Backend) trägt
+    keiner Figur zugeordnet ist. Diese Warnung darf frühestens erscheinen,
+    nachdem der Nutzer die Rollenwahl der Figuren (Spieler/NPC) abgeschlossen
+    hat, nicht schon vorher (z. B. nicht sofort beim Laden des Vorschlags).
+    Sonderfall Spielerfigur: Gibt der Nutzer eine Figur an, steht sie immer im
+    Vorschlag (`ReconcileSeedCharacter`, `llm-integration` §6a-2). Offen ist
+    nur noch, was gilt, wenn der Nutzer keine Figur angibt und im Vorschlag
+    keine passende steht.
+  - Completion criteria: 1. `ItemDecision` (Frontend und Backend) trägt
     zusätzlich zu `removed` eine optionale Besitzer-Entity-ID; die Wizard-UI
     bietet pro Gegenstand eine Auswahl aus den nicht entfernten Figuren,
-    analog zu den Chips der Charakter-Zuordnung. `ConfirmGameRunProposal`
-    übernimmt die gewählte Zuordnung als `POSSESSES`-Beziehung im
-    persistierten WorldState (siehe `RelationKind.POSSESSES` in
-    [value_objects.py:88](Backend/src/story_game/domain/value_objects.py:88));
-    eine fehlende Zuordnung bleibt zulässig (Gegenstand ohne Besitzer bleibt
-    möglich), löst aber die neue Warnung aus. Die Warnung erscheint
-    nachweislich (Test) nicht, solange noch nicht jede Figur eine
-    Spieler/NPC-Rolle zugewiesen bekommen hat, und erscheint danach für
-    jeden noch nicht zugeordneten Gegenstand. Tests belegen Zuordnung,
-    Warnung-Timing und die Übernahme der Besitzbeziehung im WorldState.
-    Zusätzlich entschieden und getestet: Eine Zuordnung zum Spieler ist auch
-    dann möglich, wenn der Spielercharakter im Vorschlag nicht als explizit
-    genannte Figur vorkommt (kein Gegenstand bleibt allein aus diesem Grund
-    zwangsweise unzugeordnet).
+    analog zu den Chips der Charakter-Zuordnung.
+    2. `ConfirmGameRunProposal` übernimmt die gewählte Zuordnung als
+    `POSSESSES`-Beziehung (`RelationKind.POSSESSES`) im persistierten
+    WorldState; eine fehlende Zuordnung bleibt zulässig, löst aber die neue
+    Warnung aus.
+    3. Die Warnung erscheint nachweislich (Test) nicht, solange noch nicht
+    jede Figur eine Spieler/NPC-Rolle hat, und erscheint danach für jeden
+    noch nicht zugeordneten Gegenstand.
+    4. Eine Zuordnung zum Spieler ist auch dann möglich, wenn der
+    Spielercharakter im Vorschlag nicht als Figur vorkommt (entschieden und
+    getestet).
+    5. Tests belegen Zuordnung, Zeitpunkt der Warnung und die Übernahme der
+    Besitzbeziehung im WorldState.
+  - Summary: Beim Anlegen eines Spiels lässt sich ein Gegenstand bisher nur
+    entfernen. Danach kann man ihn einer Figur geben und wird gewarnt, wenn
+    einer niemandem gehört.
 
 - `EPIC-002` **LLM-Anbindung und Storyzug-Workflow**
   - Uid: f8e04710-5469-47bc-87c2-b92e8076acb9.
@@ -389,46 +242,6 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
     einen abgeschlossenen StoryTurn mit der resultierenden
     GameState-Revision persistieren. Modellaufrufe, Rohantworten,
     ProposedChangeSets und Validierungsergebnisse bleiben transient.
-
-- `TASK-052` **Cloud-Test des Harness (Testeintrag, darf beendet werden)**
-  - Uid: e330a499-4821-49c5-bd52-3da5bd62f039.
-  - Type: Task.
-  - Parent: `EPIC-002`.
-  - Required for parent: No.
-  - Status: Open.
-  - Created: 2026-10-22.
-  - Area: Betrieb und Diagnose.
-  - Priority: Prospective.
-  - Dependencies: None.
-  - Goal: Der Eintrag dient als Nachweis, dass ein in der Cloud angelegter
-    Backlog-Eintrag nach dem Zusammenführen im ToDo-Viewer ankommt.
-  - Completion criteria: 1. Der Eintrag erscheint nach Pull und Sync im
-    ToDo-Viewer mit Label und Uid. 2. Der Eintrag darf danach beendet
-    werden.
-  - Summary: Testeintrag aus einer Cloud-Sitzung, um den Weg von der Cloud
-    in den ToDo-Viewer zu belegen. Er hat keinen fachlichen Inhalt.
-
-- `TASK-054` **Ablage der Frontend-Tests klären**
-  - Uid: 2bc66fa4-865d-421d-88ab-a384793a406f.
-  - Type: Task.
-  - Parent: None.
-  - Status: Open.
-  - Created: 2026-11-25.
-  - Priority: Normal.
-  - Dependencies: None.
-  - Goal: Es ist entschieden, wo die Tests von `Frontend-Web` (derzeit rund
-    30 `*.test.*`-Dateien direkt in `Frontend-Web/src`) und `tools/tests`
-    liegen, da die Harness-Config nur einen Testordner (`Backend/tests`)
-    kennt.
-  - Completion criteria: 1. Die Optionen (z. B. Frontend als Teilprojekt mit
-    eigenem Testordner, bewusste Ausnahme für co-lokalisierte Tests, Umzug
-    nach `Frontend-Web/tests`) sind mit Vor- und Nachteilen in den Notizen
-    festgehalten.
-    2. Der Owner hat entschieden; die Entscheidung ist in den Notizen und,
-    falls nötig, in Config oder Architekturregeln umgesetzt.
-    3. Bei einem Umzug ist dafür ein eigener Umsetzungseintrag angelegt.
-  - Summary: Die Frontend-Tests liegen neben dem Quellcode, der Harness
-    erwartet einen getrennten Testordner; das muss entschieden werden.
 
 - `TASK-053` **Backend-Tests nach dem Harness-Testschema umstrukturieren**
   - Uid: a8b3ef66-ddce-4e12-b205-c58195b5de32.
@@ -459,36 +272,6 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
   - Summary: Die Backend-Tests sind noch nach Schichten sortiert und sollen
     in die Ordnerstruktur der Harness-Testregel umziehen.
 
-- `TASK-055` **Spezialisierte WorldState-Extraktion (mehrere fokussierte Aufrufe) prüfen**
-  - Uid: 8f7aebfc-daed-4ffb-b93e-a2da998601b1.
-  - Type: Task.
-  - Parent: `EPIC-002`.
-  - Required for parent: No.
-  - Status: In progress.
-  - Created: 2026-11-25.
-  - Priority: Prospective.
-  - Dependencies: None.
-  - Goal: Die Extraktion eines Zugs kann statt eines gemeinsamen
-    Modellaufrufs mehrere fokussierte Aufrufe je Bereich ausführen (Figuren,
-    Gegenstände, Orte und Beziehungen, Fakten und Wissen, Ziele), um
-    schwächere bzw. lokale Modelle zuverlässiger zu machen. Die
-    Teilergebnisse werden zu demselben gemeinsamen Änderungsvorschlag
-    zusammengeführt; Prüfung, Freigabe und atomares Speichern bleiben
-    unverändert.
-  - Completion criteria: 1. Entschieden ist, ob und für welche Modelle bzw.
-    Tasks die spezialisierte Extraktion genutzt wird (gegen die gemeinsame
-    Extraktion abgewogen: Qualität, Kosten, Laufzeit).
-    2. Bei Umsetzung: je Bereich ein eigener Request mit eigenem
-    Systemprompt; ein sichtbarer Aggregationsschritt löst Duplikate und
-    Querverweise zwischen den Teilergebnissen auf.
-    3. Fehlgeschlagene Bereiche können einzeln wiederholt werden; ein Zug
-    wird nie mit teilweise extrahierten Änderungen gespeichert.
-    4. Validierung, Freigabe und Persistenz werden nicht doppelt
-    implementiert; der allgemeine LLM-Vertrag bleibt unverändert.
-  - Summary: Perspektivische Option aus dem früheren LLM-Plan: die
-    Extraktion auf mehrere kleine Aufrufe je Bereich aufteilen statt eines
-    großen.
-
 - `TASK-063` **Szenenbild-Papierkorb: Ansicht, Wiederherstellen und endgültiges Löschen planen**
   - Uid: 93767526-f831-469f-b1fe-f808c47a45fb.
   - Type: Task.
@@ -512,50 +295,11 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
     Doku sind aktualisiert.
   - Summary: Folgearbeit zum Papierkorb für Szenenbilder: Ansicht der
     gelöschten Bilder, Wiederherstellen und endgültiges Löschen.
-- `STORY-018` **Bildmodell, LoRAs und Bildprompt vom Admin steuern**
-  - Uid: 5274fbbf-f1c9-4009-9998-5e55d28c1e04.
-  - Type: Story.
-  - Parent: `EPIC-002`.
-  - Required for parent: No.
-  - Status: Open.
-  - Created: 2026-12-17.
-  - Priority: Normal.
-  - Dependencies: None.
-  - Goal: Ein Admin legt in den Einstellungen fest, mit welchem Bildmodell,
-    welchen LoRAs und ob mit Refine (und welchem Modell) Szenenbilder
-    entstehen. Der Bildprompt wird je Modell-Stil (kurze Begriffe oder
-    ausführliche Sätze) geschrieben und vom Admin über Zusatz-Prompt,
-    Einschränkungen und einen Bildstil je Genre beeinflusst. Spieler wählen
-    nichts mehr. Die Bausteine sind lose gekoppelt: Modelle unterscheiden sich
-    in Daten, der Ablauf ist ein Composite hinter dem unveränderten Aufruf.
-  - Completion criteria: 1. Modelle und Bild-LoRAs liegen in der Datenbank und
-    werden vom Admin aus einer lokalen, nicht eingecheckten TOML-Datei
-    importiert; Modal wird dafür nicht abgefragt.
-    2. Der Admin wählt Bildmodell, bis zu `max_loras` LoRAs mit Gewicht,
-    Refine (an/aus, Modell, Stärke) und optionale Negativ-Prompts;
-    Auswahlregeln (Art, Modellzuordnung, Gewichtsgrenzen) werden serverseitig
-    erzwungen, jede Änderung ist versioniert.
-    3. Das Bild wird nach dem Prompt-Stil des Modells geschrieben (TAGS oder
-    SENTENCES), Trigger-Wörter der LoRAs stehen im Prompt, die LoRAs gehen als
-    `loras: [{file, weight}]` an Modal.
-    4. Admin-Zusatz-Prompt (`image_additions`), Einschränkungen
-    (`image_restrictions`) und der Bildstil des Genres erreichen die LLM, die
-    den Bildprompt schreibt, und sind in den Prompt-Einstellungen versioniert
-    editierbar.
-    5. Spieler können weder Modell noch LoRAs noch Refine wählen; die API und
-    das Frontend bieten das nicht mehr an.
-    6. `GenerateSceneImage` ist ein Composite mit Leaves; Tests belegen
-    Reihenfolge, Verzweigung und Fehlerverhalten; Architekturtests grün.
-    7. Technische Doku, Interface-Kataloge und Tagesbericht sind aktuell; die
-    Katalogdatei steht in `.gitignore`.
-  - Summary: Der Admin steuert Bildmodell, LoRAs, Refine, Zusatz-Prompt und
-    Bildstil je Genre; der Katalog kommt aus einer lokalen Datei in die
-    Datenbank, der Bildablauf wird zu einem lose gekoppelten Composite.
 
 - `TASK-071` **Katalogeinträge archivieren, wiederherstellen und löschen (Bildmodelle und LoRAs)**
   - Uid: 40300613-45f0-4944-b58c-e92cab69cf2f.
   - Type: Task.
-  - Parent: `STORY-018`.
+  - Parent: `STORY-012`.
   - Required for parent: No.
   - Status: Open.
   - Created: 2026-12-17.
@@ -575,7 +319,7 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
 - `TASK-072` **LoRA-Auswahl durch eine LLM (Erweiterung der Bildsteuerung)**
   - Uid: fae138e4-c711-49b2-8c6c-d72f22237b8a.
   - Type: Task.
-  - Parent: `STORY-018`.
+  - Parent: `STORY-012`.
   - Required for parent: No.
   - Status: Open.
   - Created: 2026-12-17.
@@ -593,79 +337,6 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
   - Summary: Später: Die LLM wählt passende LoRAs zur Szene, der Rahmen dafür
     ist vorbereitet.
 
-- `STORY-019` **Extraktionsfehler im Debug-Modus gezielt auswerten**
-  - Uid: a99b514f-9c9d-4ea5-86b0-bfff5756bc9b.
-  - Type: Story.
-  - Parent: `EPIC-002`.
-  - Required for parent: No.
-  - Status: Open.
-  - Created: 2026-12-18.
-  - Priority: Important.
-  - Dependencies: None.
-  - Goal: Im Logmodus `debug` entstehen zwei Dateien: eine harmlose
-    Analysedatei ohne jeden Prompt-, Story- oder Modelltext und eine
-    Inhaltsdatei, die nur über IDs an der ersten hängt. Allein mit der
-    Analysedatei lässt sich jeder Fehler eines Zugs einem Zug, einem
-    Modellaufruf und einem Vorschlags-Item zuordnen und nach Ursache zählen,
-    damit Prompt, Schema und Freigabe gezielt nachgeschärft werden können.
-  - Completion criteria: 1. Die Analysedatei enthält keinen Prompt-, Story-
-    oder Modelltext und keine Namen; ein Wächtertest prüft das.
-    2. Jede Ablehnung nennt einen stabilen Code, das betroffene Item und die
-    Typen von Quelle und Ziel.
-    3. Jeder Eintrag der Inhaltsdatei ist über `content_id` aus der
-    Analysedatei auffindbar; alle Zeilen eines Zugs tragen `run_id`,
-    `input_id` und je Modellaufruf eine `call_id`.
-    4. `tools/llm_log_report` fasst Ablehnungscodes, Ref-Formen und
-    Zug-Ergebnisse zusammen.
-    5. Das prod-Log enthält keine Story-Inhalte mehr (z. B. Ref-Werte).
-    6. Technikdoku `docs/techdocs/operations/logging.md` beschreibt beide
-    Dateien und ihre Felder.
-  - Summary: Damit wir sehen, warum die Welt-Extraktion so oft scheitert,
-    schreibt der Debug-Modus ein ausführliches, aber textfreies
-    Analyse-Log plus eine getrennte Datei mit Prompts und Antworten.
-
-- `TASK-078` **Ablauf je Zug loggen und Auswertung erweitern**
-  - Uid: e757c08c-d86e-44e3-adcf-a8cc2e0c3ff1.
-  - Type: Task.
-  - Parent: `STORY-019`.
-  - Required for parent: Yes.
-  - Status: Open.
-  - Created: 2026-12-18.
-  - Priority: Normal.
-  - Dependencies: `TASK-076`, `TASK-077`.
-  - Goal: Jeder Zug (und die Initialisierung) hinterlässt je Schritt eine
-    Zeile mit Dauer und Ergebnis sowie Weltkennzahlen; das Auswertungsskript
-    fasst Ablehnungscodes, Ref-Formen und Zug-Ergebnisse zusammen.
-  - Completion criteria: 1. Schrittzeilen für Kontextauswahl, Erzählung,
-    Extraktion, Freigabe, Zusammenfassung und Commit (Test).
-    2. `tools/llm_log_report` wertet die neuen Zeilen aus (Test mit
-    Beispiel-Log).
-    3. `docs/techdocs/operations/logging.md` ist aktualisiert.
-  - Summary: Ein Bericht zeigt auf einen Blick, wie viele Züge scheitern und
-    woran.
-
-- `TASK-079` **Weltwissen überarbeiten: Wünsche sammeln und Verbesserung planen**
-  - Uid: 81110d37-0026-4665-9359-33631f20add3.
-  - Type: Task.
-  - Parent: `EPIC-002`.
-  - Required for parent: No.
-  - Status: Open.
-  - Created: 2026-12-18.
-  - Priority: Prospective.
-  - Dependencies: None.
-  - Goal: Sammelstelle für Wünsche, Beobachtungen und Probleme rund um den
-    WorldState (Weltwissen), bis die Planung der Überarbeitung beginnt. Aus
-    der Sammlung entstehen später eine Planung und konkrete Stories oder
-    Tasks; dieser Eintrag setzt selbst nichts um.
-  - Completion criteria: 1. Die gesammelten Wünsche sind gesichtet und
-    gruppiert.
-    2. Die Planung der Überarbeitung ist mit dem Owner abgestimmt.
-    3. Aus der Planung sind Stories oder Tasks angelegt (oder der Eintrag
-    ist einer Story zugeordnet), und dieser Eintrag ist abgelöst.
-  - Summary: Hier werden Wünsche für den WorldState gesammelt, zum Beispiel
-    dass altes Anfangswissen im Spiel liegen bleibt, obwohl es nicht mehr
-    relevant ist. Geplant und umgesetzt wird erst danach.
-
 - `TASK-080` **Story-Prompt überarbeiten**
   - Uid: ecb024c9-f141-43c0-851d-0a8b81510845.
   - Type: Task.
@@ -677,18 +348,26 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
   - Dependencies: None.
   - Goal: Sammelbecken für alles, was am Prompt des nächsten Story-Texts
     (`generate_story.py`, `story_prompt_sections.py`, Prompt-Paket
-    `story.base`) auffällt und überarbeitet werden muss. Zuerst das
-    Weltwissen: Das Modell erfährt heute nicht, wer die Spielerfigur ist,
-    und kann Verborgenes nicht von Bekanntem unterscheiden.
+    `story.base`) auffällt und überarbeitet werden muss. Die Spielerfigur ist
+    im Weltausschnitt inzwischen gekennzeichnet (`TASK-125`). Zuerst kommt die
+    Altersvorgabe für romantische Szenen, die heute nur im Genre Romantik
+    gilt. Danach vor allem: Verborgenes von Bekanntem trennen, Wissenszeilen
+    mit Inhalt, Welt-Prämisse, Kürzen nach Wichtigkeit und ein längeres
+    Gedächtnis.
   - Completion criteria: 1. Die gesammelten Punkte sind bewertet und
     entweder umgesetzt oder als eigene Items ausgegliedert.
     2. Der Story-Prompt benennt die Spielerfigur ausdrücklich und bindet
     `[user_prompt]` an sie.
-    3. Der Story-Prompt trennt Wissen der Spielerfigur von verborgenem Wissen.
-    4. Die Änderungen sind getestet und in den Techdocs beschrieben.
-  - Summary: Sammel-Task für Mängel am Story-Prompt; Befunde: Die
-    Spielerfigur wird im Prompt nicht benannt, Sichtbarkeit fehlt, und die
-    Story wird mit der Zeit konfus und schreibt unsinnige Sätze.
+    3. Der Story-Prompt trennt Wissen der Spielerfigur von verborgenem
+    Wissen. Festgelegt ist, welche Sichtbarkeitsstufen als verborgen gelten
+    und was im Director Mode ohne Spielerfigur gilt (aus `TASK-018`).
+    4. An romantischen und erotischen Momenten sind nur Erwachsene beteiligt:
+    Die Vorgabe gilt unabhängig von Genre und Inhaltsprofil in allen
+    Prompt-Sätzen, für Eröffnung, Züge und Szenenbilder.
+    5. Die Änderungen sind getestet und in den Techdocs beschrieben.
+  - Summary: Sammel-Task für Mängel am Story-Prompt. Zuerst die Altersvorgabe
+    für romantische Szenen in allen Genres; danach verborgenes Wissen,
+    Gedächtnis und die Frage, warum die Story mit der Zeit konfus wird.
 
 - `TASK-081` **Neue Kreaturen und Fraktionen aus der Zug-Extraktion als Akteure anlegen**
   - Uid: 947efac5-8496-4587-9571-84d5580c74b4.
@@ -714,59 +393,6 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
   - Summary: Ein im Spiel auftauchender Wolf oder eine Gilde soll später auch
     etwas besitzen und jemanden kennen können; Figuren kommen zuerst in einem
     eigenen Task.
-
-- `TASK-083` **Extraktion zuverlässiger machen: Befunde sammeln und Lösung planen**
-  - Uid: a2e82c95-6417-401e-b50c-af37b8639d42.
-  - Type: Task.
-  - Parent: `EPIC-002`.
-  - Required for parent: No.
-  - Status: Open.
-  - Created: 2026-12-18.
-  - Priority: Important.
-  - Dependencies: None.
-  - Goal: Sammelstelle für Befunde (Indizien aus Logs, Messungen, Tests)
-    dazu, warum die Zug-Extraktion scheitert oder zu groß wird, bis ein
-    klares Bild entsteht. Daraus entsteht eine abgestimmte Planung mit
-    konkreten Stories oder Tasks (z. B. Aufgabe konkreter stellen,
-    Weltausschnitt zuschneiden, Belege anpassen, Aufteilen nach `TASK-055`).
-    Der Denkmodus bleibt an, und ein größerer Kontext gilt nicht als Lösung.
-    Dieser Eintrag setzt selbst nichts um.
-  - Completion criteria: 1. Die Befunde sind mit Datum und Quelle (Log,
-    `call_id`, Messung) in den Notes gesammelt, ohne Story-Text.
-    2. Die Ursachen sind bewertet und mit dem Owner abgestimmt.
-    3. Aus der Planung sind Stories oder Tasks angelegt, und dieser Eintrag
-    ist abgelöst.
-  - Summary: Sammel-Task für Indizien zur scheiternden oder zu großen
-    Zug-Extraktion; erster Befund: das Modell denkt sich bis an die
-    Token-Grenze und kommt nicht zur Antwort.
-
-- `STORY-020` **Extraktionsvarianten mit einem Vergleichs-Tool messen**
-  - Uid: 6cb8cca1-c548-422d-a14a-13d2b98b6227.
-  - Type: Story.
-  - Parent: `EPIC-002`.
-  - Required for parent: No.
-  - Status: Open.
-  - Created: 2026-12-18.
-  - Priority: Important.
-  - Dependencies: None.
-  - Goal: Ein eigenständiges Tool spielt gespeicherte Zug-Extraktionen mit
-    mehreren Varianten gegen das lokale Modell nach (V0 heute, V1
-    umgedrehte Aufgabe, V2 V1 mit zugeschnittenem Weltausschnitt, V3
-    zweistufig mit Register) und schreibt textfreie Benchmarks, damit der
-    Owner auf gleicher Eingabe entscheiden kann, welche Variante ins Spiel
-    kommt. Befunde aus `TASK-083`.
-  - Completion criteria: 1. Das Tool lädt gespeicherte Züge (Erzählung und
-    Welt der Basisrevision) und spielt jede Variante mehrfach nach, ohne das
-    Spiel oder die Datenbank zu verändern.
-    2. Je Lauf entstehen textfreie Benchmarks (Token, Denken, Dauer,
-    Ergebnis, Änderungen je Bereich, Übereinstimmung, Domänenprüfung) und
-    getrennt davon eine Inhaltsdatei mit Prompts und Antworten.
-    3. Ein Report vergleicht die Varianten je Zug und insgesamt.
-    4. Der Owner hat auf Basis der Zahlen entschieden; die Entscheidung
-    steht in den Notes, und für die Übernahme ins Spiel ist eine eigene
-    Task angelegt.
-  - Summary: Vergleichs-Tool für Extraktionsvarianten auf gleicher Eingabe,
-    damit die Entscheidung für eine schnellere Extraktion auf Zahlen beruht.
 
 - `STORY-022` **Vergessen und Verlieren: Wissen, Fakten und Gegenstände**
   - Uid: 8f87e3c1-55ae-431f-90f1-b5510d7035dc.
@@ -801,29 +427,6 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
     Fakten aufnehmen, Überholtes ausblenden, aber zum Nachvollziehen
     behalten.
 
-- `TASK-092` **Zweck von Fakten festlegen und Extraktions-Prompt schärfen**
-  - Uid: 1855070c-f8be-410f-8d26-bff7782d564d.
-  - Type: Task.
-  - Parent: `STORY-022`.
-  - Required for parent: Yes.
-  - Status: In progress.
-  - Created: 2026-12-21.
-  - Priority: Normal.
-  - Dependencies: None.
-  - Goal: Die Extraktion nimmt nur noch Fakten auf, die über die aktuelle
-    Szene hinaus gelten und spätere Handlung beeinflussen können.
-    Handlungen, Gesprochenes, Stimmungen und die momentane Lage werden nicht
-    mehr als Fakten abgelegt.
-  - Completion criteria: 1. Der Zweck von Fakten ist im Domänenmodell
-    (Interface-Doku) beschrieben.
-    2. Der Extraktions-Prompt (Initial und Zug, alle Prompt-Sätze) enthält
-    die Definition, eine Ausschlussliste und Beispiele.
-    3. Das Vergleichs-Tool zeigt für dieselben Züge weniger Fakten je Zug
-    als vorher, ohne dass dauerhafte Fakten wie das Alter einer Figur
-    fehlen; das Ergebnis ist in den Notizen festgehalten.
-  - Summary: Die KI soll nur noch wichtige, dauerhafte Fakten speichern,
-    nicht jede Handlung und jeden Satz.
-
 - `TASK-096` **Wissen einer Figur vergessen**
   - Uid: 9eb3baf9-3a7f-4f4e-9484-b91f440dad02.
   - Type: Task.
@@ -841,7 +444,8 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
     speichert es.
     3. Vergessenes Wissen fehlt in den Prompt-Eingaben und erscheint in der
     Welt-Ansicht als vergessen.
-    4. Die Abgrenzung zu Kriterium 2 von `TASK-049` ist geklärt.
+    4. Das Vergessen liegt vollständig hier; `TASK-049` legt Wissen nur an
+    (geklärt vom Owner am 2026-12-26).
   - Summary: Figuren können Dinge vergessen; setzt voraus, dass Wissen
     überhaupt erfasst wird.
 
@@ -880,28 +484,6 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
   - Summary: Heute taucht dieselbe Lampe sechsmal und jede Hauptfigur doppelt
     auf, und Beschreibungen wechseln jeden Zug. Danach steht alles nur einmal
     in der Welt, und Figuren bleiben sie selbst.
-
-- `TASK-097` **Vergleichs-Tool: Dubletten, neue Entitäten und neue Fakten je Zug zählen**
-  - Uid: fa3b8dd1-b6ce-4b0c-954d-d9cf418a6ed2.
-  - Type: Task.
-  - Parent: `STORY-024`.
-  - Required for parent: No.
-  - Status: Open.
-  - Created: 2026-12-24.
-  - Priority: Prospective.
-  - Dependencies: None.
-  - Goal: Das Vergleichs-Tool zeigt je Zug und Variante, wie viele Entitäten
-    und Fakten neu entstehen und wie viele davon Dubletten sind, damit jede
-    weitere Änderung an Zahlen gemessen wird.
-  - Completion criteria: 1. Je Lauf stehen textfrei in den Benchmarks: neue
-    Entitäten je Art, neue Fakten, Updates, sichere Dubletten (gleicher Name
-    oder Alias, gleiche Art) und Verdachtsfälle (gleiches Hauptwort).
-    2. Der Report zeigt die Werte je Variante und je Zug.
-    3. Der Ausgangswert mit dem heutigen Stand und dem Extraktionsmodell des
-    Owners ist in den Notizen der Story festgehalten.
-    4. Tests laufen ohne Datenbank und ohne echtes Modell.
-  - Summary: Hilft später beim Feinschliff der Prompts, wenn Unterschiede
-    klein sind. Für die ersten Schritte reicht ein Testspiel.
 
 - `TASK-103` **Erlaubte Handles im Antwortschema vorgeben**
   - Uid: 48d8b935-0312-443c-84b9-1ca6e3019a3b.

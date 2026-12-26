@@ -2,13 +2,12 @@
 
 ## State
 
-- Goal/Status: Umgesetzt, in `main` und in einem ganzen Spiel mit echtem Modell gelaufen; Vergleich mit der gemeinsamen Extraktion fehlt. Zusammenfassung parallel und Ablauf einstellbar: in `main` (Backend 0.9.1, Frontend 0.7.5), nicht mit echtem Modell geprüft. (2026-12-26)
-- Next step: Owner entscheidet nach dem Testspiel aus `STORY-024`, ob 3 Aufrufe Standard bleiben und ob V0 gegen V4 noch gemessen wird. (2026-12-25)
+- Goal/Status: Abgeschlossen, vom Owner bestätigt. Drei Aufrufe bleiben Standard. (2026-12-26)
+- Next step: Keiner. (2026-12-26)
 - Open:
-  - Gewinn und Qualität mit dem Extraktionsmodell sind nicht gemessen; ob 3 der Standard bleibt. (2026-12-21)
-  - Dauer eines Zugs mit paralleler Zusammenfassung ist mit echtem Modell nicht gemessen. (2026-12-26)
-  - Die Fehlermeldung an den Spieler nennt den gescheiterten Teil nicht, nur das Log. (2026-12-21)
+  - Bekannte Lücken ohne eigenen Task: Vergleich mit der gemeinsamen Extraktion und Dauer mit paralleler Zusammenfassung nicht gemessen; die Fehlermeldung an den Spieler nennt den gescheiterten Teil nicht (2026-12-26)
 - Decided:
+  - Abschluss bestätigt; drei Aufrufe bleiben Standard (Owner, 2026-12-26)
   - Aufteilung nach Fragen: Entitäten, Beziehungen und Szene, Fakten. (2026-12-21)
   - Anzahl flexibel, Standard 3. (2026-12-21)
   - Regeländerungen `prompt-profile` 4 und `llm-integration` §6 freigegeben. (2026-12-21)
@@ -16,7 +15,7 @@
   - Zusammenfassung parallel zur Extraktion; was gleichzeitig läuft, stellt der Admin im Tab „Spiel“ ein. (2026-12-26)
 - References: Spec TASK-055_spec.md; TASK-083, STORY-020, STORY-024
 
-State confirmed after entry 2026-12-26 — Zusammenfassung parallel, Ablauf einstellbar (da75134ecc16)
+State confirmed after entry 2026-12-26 — Backlog bereinigt (d42c03acaf37)
 
 ## 2026-12-21 — Aufteilung und Messung
 
@@ -91,3 +90,17 @@ State confirmed after entry 2026-12-26 — Zusammenfassung parallel, Ablauf eins
 ### Open
 
 - Messung mit echtem Modell. `TASK-117` (Zeitpunkt der Zusammenfassung als Policy) ändert dieselbe Stelle in `PlayStoryTurn` und ist weiter offen.
+
+## 2026-12-26 — Backlog bereinigt
+
+### Discussed
+
+- Open from 2026-12-21 (ob 3 der Standard bleibt) resolved: ja. Im ersten Testspiel lief in den geloggten Zügen jeder Teilaufruf durch; ein Umstieg zurück ist jederzeit über `[extraction] parts` möglich.
+
+### Decided
+
+- Drei Aufrufe bleiben Standard; der Task wird abgeschlossen, ohne V0 gegen V4 zu messen (Owner).
+
+### Open
+
+- Siehe Kopf.

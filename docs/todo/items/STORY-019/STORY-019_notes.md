@@ -2,12 +2,12 @@
 
 ## State
 
-- Goal/Status: `TASK-074` bis `TASK-077` abgeschlossen und auf `main`; `TASK-078` offen (2026-12-18)
-- Next step: `TASK-078` planen; parallel `TASK-081` (Befund aus `TASK-076`) (2026-12-18)
+- Goal/Status: Abgeschlossen, vom Owner bestätigt. (2026-12-26)
+- Next step: Keiner. (2026-12-26)
 - Open:
-  - `TASK-075` ist nicht gegen echte Modelle oder PostgreSQL gelaufen (2026-12-18)
-  - Initial-Extraktion loggt bei Domänen-Ablehnung weiter nur `reason`, ohne `code`/Item; bei Bedarf Folgearbeit (2026-12-18)
+  - Bekannte Lücken ohne eigenen Task: Dauer der Schritte ohne Modellaufruf, Ablehnungen in `tools/llm_log_report` (2026-12-26)
 - Decided:
+  - Abschluss bestätigt; `TASK-078` abgelehnt und nicht mehr erforderlich, Kriterium 4 nennt den Log-Viewer (Owner, 2026-12-26)
   - Erst Logging schärfen, dann Zuverlässigkeit (Freigabe, Retry, Prompt) als Folgearbeit (2026-12-18)
   - Debug-Modus schreibt zwei Dateien: Analyse ohne Text, Inhalt über `content_id` verknüpft (2026-12-18)
   - Technischer Aufbau von Prompts, Antworten und Beziehungen gehört in die Analysedatei; Details in der Spec (2026-12-18)
@@ -18,9 +18,9 @@
   - Profil hängt am Logmodus, nicht am Level; structlog entfällt im eigenen Code; Infrastruktur meldet über denselben `LogRouter` wie die Application (2026-12-18)
   - Der Logger-Baukasten liegt in `utils/logging` (Architekturregel 11, vom Owner freigegeben); der Port-Adapter bleibt Infrastruktur (2026-12-18)
   - Reihenfolge `TASK-077` vor `TASK-076`; Domänenfehler beim Zusammenbau der Änderungen werden in `TASK-077` zu sauberen Ablehnungen (2026-12-18)
-- References: Spec STORY-019_spec.md; `TASK-074`, `TASK-075`, `TASK-076`, `TASK-077`, `TASK-078`; verwandt `TASK-024`, `TASK-042`
+- References: Spec STORY-019_spec.md; `TASK-074`, `TASK-075`, `TASK-076`, `TASK-077`, `TASK-078`; verwandt `TASK-024`, `TASK-042`, `STORY-021`
 
-State confirmed after entry 2026-12-18 — TASK-076 abgeschlossen, Befund Akteursrolle (eafe72d88f16)
+State confirmed after entry 2026-12-26 — Backlog bereinigt (16442210d0f9)
 
 ## 2026-12-18 — Log-Analyse und Logging-Konzept
 
@@ -227,3 +227,19 @@ State confirmed after entry 2026-12-18 — TASK-076 abgeschlossen, Befund Akteur
 ### Open
 
 - Keine neuen.
+
+## 2026-12-26 — Backlog bereinigt
+
+### Discussed
+
+- `TASK-078` war erforderlich und ist nicht umgesetzt. Seit `STORY-021` zeigt der Log-Viewer Ablauf, Ergebnis und verworfene Einträge je Zug, nach Code und Bereich gefiltert. Ein zweiter Bericht in `tools/llm_log_report` lohnt nicht.
+- Damit die Story schließen kann: `TASK-078` wird `Required for parent: No`, und Kriterium 4 verweist auf den Log-Viewer statt auf `tools/llm_log_report`.
+- Open from 2026-12-18 (Initial-Extraktion loggt Ablehnungen ohne Code) resolved: Der Spielstart nutzt seit `TASK-114` dieselbe Freigabe Eintrag für Eintrag.
+
+### Decided
+
+- `TASK-078` ablehnen, Kriterium 4 anpassen, Story abschließen (Owner).
+
+### Open
+
+- Siehe Kopf.

@@ -3205,3 +3205,465 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
     Danach gibt es sie einmal.
   - Resolution: Umgesetzt, getestet und vom Owner am 2026-12-26 als erledigt
     bestätigt. In `main` seit Frontend 0.7.7.
+
+- `TASK-052` **Cloud-Test des Harness (Testeintrag, darf beendet werden)**
+  - Uid: e330a499-4821-49c5-bd52-3da5bd62f039.
+  - Type: Task.
+  - Parent: `EPIC-002`.
+  - Required for parent: No.
+  - Status: Completed.
+  - Created: 2026-10-22.
+  - Priority: Prospective.
+  - Dependencies: None.
+  - Goal: Der Eintrag dient als Nachweis, dass ein in der Cloud angelegter
+    Backlog-Eintrag nach dem Zusammenführen im ToDo-Viewer ankommt.
+  - Completion criteria: 1. Der Eintrag erscheint nach Pull und Sync im
+    ToDo-Viewer mit Label und Uid. 2. Der Eintrag darf danach beendet
+    werden.
+  - Summary: Testeintrag aus einer Cloud-Sitzung, um den Weg von der Cloud
+    in den ToDo-Viewer zu belegen. Er hat keinen fachlichen Inhalt.
+  - Resolution: Vom Owner am 2026-12-26 als erledigt bestätigt. Der Eintrag ist mit
+    Label und Uid im Backlog angekommen und hat seinen Zweck erfüllt.
+
+- `EPIC-001` **Storygame-Datenmodell neu implementieren**
+  - Uid: 90dc3881-f82f-4c37-bf75-b463bee1a88a.
+  - Type: Epic.
+  - Status: Completed.
+  - Created: 2026-08-04.
+  - Priority: Important.
+  - Dependencies: None.
+  - Goal: Das beschlossene Datenmodell für ein Storygame in einer Onion
+    Architecture umsetzen. Die Umsetzung erfolgt schrittweise: zuerst
+    fachliche Domain-Entities, danach Datenbankanbindung und anschließend
+    die produktive API.
+  - Completion criteria: Die zentralen Storygame-Daten können über fachliche
+    Domain-Entities modelliert, anschließend dauerhaft gespeichert und
+    schließlich über eine API erstellt, gelesen und verändert werden.
+    Kanonische Zustandsänderungen werden ausschließlich über geprüfte
+    Anwendungslogik übernommen; das LLM erhält keinen direkten
+    Schreibzugriff auf den GameState.
+  - Resolution: Vom Owner am 2026-12-26 als erledigt bestätigt. Domäne, Persistenz
+    und API sind umgesetzt, alle Kinder abgeschlossen; Änderungen am Zustand
+    laufen nur über die Freigabe.
+
+- `TASK-042` **Unbekannte Referenzen im Turn-Approval sauber behandeln (Übergangslösung ersetzen)**
+  - Uid: 6b95f867-3117-4f9d-a0a0-6815abfedfcf.
+  - Type: Task.
+  - Parent: `EPIC-002`.
+  - Required for parent: No.
+  - Status: Completed.
+  - Created: 2026-10-04.
+  - Priority: Important.
+  - Dependencies: None.
+  - Goal: Der Turn-Approval geht mit erfundenen oder falsch geschriebenen
+    Handles/Referenzen des Modells auf eine bewusste, dokumentierte Weise
+    um, ohne dass ein einzelner Fehler den ganzen Zug verwirft und ohne dass
+    Änderungen still verschwinden.
+  - Completion criteria: 1. Die Übergangslösung
+    (`ApproveStoryTurnChanges._each`, Event `ProposalItemDropped`) ist durch
+    eine saubere Lösung ersetzt, z. B. Reparaturversuch mit Fehlermeldung
+    und gültigen Handles, geschärfter Prompt und/oder Label-Fallback bei
+    eindeutigem Treffer. 2. Das Verhalten ist in `llm-integration.md` §6
+    festgehalten (Retry-/Teilfehler-Verhalten explizit, Architekturregel
+    'Retrying ... MUST be explicit'). 3. Tests decken Wiederherstellung und
+    endgültiges Scheitern ab.
+  - Summary: Aktuell wird bei einer unbekannten Referenz nur das betroffene
+    Element des Zugs verworfen (Warnung im Log), damit schwächere Modelle
+    nicht ständig den ganzen Zug verlieren. Das ist nur eine Notlösung und
+    muss sauber umgebaut werden.
+  - Resolution: Vom Owner am 2026-12-26 als erledigt bestätigt. Durch andere Tasks
+    umgesetzt: Einträge werden einzeln verworfen und protokolliert
+    (`TASK-091`), Bekanntes wird umgeleitet (`TASK-098`, `TASK-100`), die
+    Freigabe hat eigene Schritte (`TASK-114`). Das Verhalten steht in
+    `llm-integration` §6 und `story-turn` Regel 4. Einen Reparaturversuch
+    beim Modell gibt es nicht.
+
+- `TASK-028` **Repetition-Loop und Entitäts-Relevanz bei der Initial-Extraction beheben**
+  - Uid: 57390a71-da8f-40d6-a3f1-700698f84a18.
+  - Type: Task.
+  - Parent: `EPIC-002`.
+  - Required for parent: No.
+  - Status: Completed.
+  - Created: 2026-08-18.
+  - Priority: Important.
+  - Dependencies: `STORY-009`, `TASK-009`, `TASK-012`.
+  - Goal: Der Live-Test `test_state_extract` schlägt reproduzierbar fehl,
+    weil das Extraction-Modell (`llama@q4_k_m`, Temperature 0.1, striktes
+    JSON-Schema) in eine Wiederholungsschleife läuft und dieselbe Handvoll
+    Entitäten wiederholt ausgibt, bis das Kontextlimit erreicht und die
+    Antwort abgeschnitten wird. Unabhängig davon fragmentiert der Prompt
+    Objekte zu grob in Teil-Entitäten (z. B. "Griff des Schwertes" statt
+    "Schwert") und extrahiert auch narrativ irrelevante, transiente
+    Requisiten (z. B. ein Buttermesser beim Brotschmieren), während
+    plotrelevante Gegenstände (ein Schwert, ein Messer als Waffe) korrekt
+    als Entität geführt werden sollen. `TASK-012` hat Temperatur 0.1 ohne
+    Tokenlimit bewusst bestätigt; diese Entscheidung muss im Licht des
+    Repetition-Loops erneut geprüft werden, nicht stillschweigend
+    überschrieben werden.
+  - Completion criteria: Entschieden und umgesetzt ist, wie die
+    Wiederholungs- schleife verhindert wird (z. B. Sampling-Anpassung,
+    Modellwahl oder eine neue Generation-Option) und wie der Prompt Objekte
+    nach narrativer Relevanz statt nach bloßer Erwähnung extrahiert, ohne
+    plotrelevante Gegenstände wie Waffen zu verlieren. Der Live-Test
+    `test_state_extract` läuft wiederholt ohne Abschneiden durch; der
+    resultierende WorldState enthält keine künstlich fragmentierten
+    Teil-Entitäten und keine transienten Requisiten ohne erwartbare
+    Wiederverwendung. Jede Sampling- oder Modelländerung ist mit Begründung
+    dokumentiert und gegen die in `TASK-012` bestätigte Entscheidung
+    abgeglichen.
+  - Resolution: Vom Owner am 2026-12-26 als erledigt bestätigt. Die Relevanz regelt
+    der Filter aus `TASK-092`, auch bei der Initial-Extraktion. Die
+    Wiederholungsschleife betraf `llama@q4_k_m`; dieses Modell ist nicht mehr
+    eingestellt. `test_state_extract` wurde nicht erneut live ausgeführt.
+
+- `TASK-079` **Weltwissen überarbeiten: Wünsche sammeln und Verbesserung planen**
+  - Uid: 81110d37-0026-4665-9359-33631f20add3.
+  - Type: Task.
+  - Parent: `EPIC-002`.
+  - Required for parent: No.
+  - Status: Completed.
+  - Created: 2026-12-18.
+  - Priority: Prospective.
+  - Dependencies: None.
+  - Goal: Sammelstelle für Wünsche, Beobachtungen und Probleme rund um den
+    WorldState (Weltwissen), bis die Planung der Überarbeitung beginnt. Aus
+    der Sammlung entstehen später eine Planung und konkrete Stories oder
+    Tasks; dieser Eintrag setzt selbst nichts um.
+  - Completion criteria: 1. Die gesammelten Wünsche sind gesichtet und
+    gruppiert.
+    2. Die Planung der Überarbeitung ist mit dem Owner abgestimmt.
+    3. Aus der Planung sind Stories oder Tasks angelegt (oder der Eintrag
+    ist einer Story zugeordnet), und dieser Eintrag ist abgelöst.
+  - Summary: Hier werden Wünsche für den WorldState gesammelt, zum Beispiel
+    dass altes Anfangswissen im Spiel liegen bleibt, obwohl es nicht mehr
+    relevant ist. Geplant und umgesetzt wird erst danach.
+  - Resolution: Vom Owner am 2026-12-26 als erledigt bestätigt. Die gesammelten
+    Wünsche stehen in eigenen Items: `STORY-022`, `STORY-024` und
+    `TASK-049`.
+
+- `TASK-083` **Extraktion zuverlässiger machen: Befunde sammeln und Lösung planen**
+  - Uid: a2e82c95-6417-401e-b50c-af37b8639d42.
+  - Type: Task.
+  - Parent: `EPIC-002`.
+  - Required for parent: No.
+  - Status: Completed.
+  - Created: 2026-12-18.
+  - Priority: Important.
+  - Dependencies: None.
+  - Goal: Sammelstelle für Befunde (Indizien aus Logs, Messungen, Tests)
+    dazu, warum die Zug-Extraktion scheitert oder zu groß wird, bis ein
+    klares Bild entsteht. Daraus entsteht eine abgestimmte Planung mit
+    konkreten Stories oder Tasks (z. B. Aufgabe konkreter stellen,
+    Weltausschnitt zuschneiden, Belege anpassen, Aufteilen nach `TASK-055`).
+    Der Denkmodus bleibt an, und ein größerer Kontext gilt nicht als Lösung.
+    Dieser Eintrag setzt selbst nichts um.
+  - Completion criteria: 1. Die Befunde sind mit Datum und Quelle (Log,
+    `call_id`, Messung) in den Notes gesammelt, ohne Story-Text.
+    2. Die Ursachen sind bewertet und mit dem Owner abgestimmt.
+    3. Aus der Planung sind Stories oder Tasks angelegt, und dieser Eintrag
+    ist abgelöst.
+  - Summary: Sammel-Task für Indizien zur scheiternden oder zu großen
+    Zug-Extraktion; erster Befund: das Modell denkt sich bis an die
+    Token-Grenze und kommt nicht zur Antwort.
+  - Resolution: Vom Owner am 2026-12-26 als erledigt bestätigt. Die Befunde sind in
+    `STORY-024` und `STORY-022` überführt. Die offenen Fragen zum langen
+    Denken entfallen, weil das heutige Extraktionsmodell ohne Denken läuft.
+
+- `STORY-020` **Extraktionsvarianten mit einem Vergleichs-Tool messen**
+  - Uid: 6cb8cca1-c548-422d-a14a-13d2b98b6227.
+  - Type: Story.
+  - Parent: `EPIC-002`.
+  - Required for parent: No.
+  - Status: Completed.
+  - Created: 2026-12-18.
+  - Priority: Important.
+  - Dependencies: None.
+  - Goal: Ein eigenständiges Tool spielt gespeicherte Zug-Extraktionen mit
+    mehreren Varianten gegen das lokale Modell nach (V0 heute, V1
+    umgedrehte Aufgabe, V2 V1 mit zugeschnittenem Weltausschnitt, V3
+    zweistufig mit Register) und schreibt textfreie Benchmarks, damit der
+    Owner auf gleicher Eingabe entscheiden kann, welche Variante ins Spiel
+    kommt. Befunde aus `TASK-083`.
+  - Completion criteria: 1. Das Tool lädt gespeicherte Züge (Erzählung und
+    Welt der Basisrevision) und spielt jede Variante mehrfach nach, ohne das
+    Spiel oder die Datenbank zu verändern.
+    2. Je Lauf entstehen textfreie Benchmarks (Token, Denken, Dauer,
+    Ergebnis, Änderungen je Bereich, Übereinstimmung, Domänenprüfung) und
+    getrennt davon eine Inhaltsdatei mit Prompts und Antworten.
+    3. Ein Report vergleicht die Varianten je Zug und insgesamt.
+    4. Der Owner hat auf Basis der Zahlen entschieden; die Entscheidung
+    steht in den Notes, und für die Übernahme ins Spiel ist eine eigene
+    Task angelegt.
+  - Summary: Vergleichs-Tool für Extraktionsvarianten auf gleicher Eingabe,
+    damit die Entscheidung für eine schnellere Extraktion auf Zahlen beruht.
+  - Resolution: Vom Owner am 2026-12-26 als erledigt bestätigt. Das Tool ist fertig
+    (`TASK-087` bis `TASK-089`). Ins Spiel kommen die geteilte Extraktion
+    (`TASK-055`) und das Register aller Einträge (`TASK-099`). Ein Vergleich
+    V0 gegen V4 wurde nicht gemessen.
+
+- `TASK-055` **Spezialisierte WorldState-Extraktion (mehrere fokussierte Aufrufe) prüfen**
+  - Uid: 8f7aebfc-daed-4ffb-b93e-a2da998601b1.
+  - Type: Task.
+  - Parent: `EPIC-002`.
+  - Required for parent: No.
+  - Status: Completed.
+  - Created: 2026-11-25.
+  - Priority: Prospective.
+  - Dependencies: None.
+  - Goal: Die Extraktion eines Zugs kann statt eines gemeinsamen
+    Modellaufrufs mehrere fokussierte Aufrufe je Bereich ausführen (Figuren,
+    Gegenstände, Orte und Beziehungen, Fakten und Wissen, Ziele), um
+    schwächere bzw. lokale Modelle zuverlässiger zu machen. Die
+    Teilergebnisse werden zu demselben gemeinsamen Änderungsvorschlag
+    zusammengeführt; Prüfung, Freigabe und atomares Speichern bleiben
+    unverändert.
+  - Completion criteria: 1. Entschieden ist, ob und für welche Modelle bzw.
+    Tasks die spezialisierte Extraktion genutzt wird (gegen die gemeinsame
+    Extraktion abgewogen: Qualität, Kosten, Laufzeit).
+    2. Bei Umsetzung: je Bereich ein eigener Request mit eigenem
+    Systemprompt; ein sichtbarer Aggregationsschritt löst Duplikate und
+    Querverweise zwischen den Teilergebnissen auf.
+    3. Fehlgeschlagene Bereiche können einzeln wiederholt werden; ein Zug
+    wird nie mit teilweise extrahierten Änderungen gespeichert.
+    4. Validierung, Freigabe und Persistenz werden nicht doppelt
+    implementiert; der allgemeine LLM-Vertrag bleibt unverändert.
+  - Summary: Perspektivische Option aus dem früheren LLM-Plan: die
+    Extraktion auf mehrere kleine Aufrufe je Bereich aufteilen statt eines
+    großen.
+  - Resolution: Vom Owner am 2026-12-26 als erledigt bestätigt. Drei Aufrufe bleiben
+    Standard (`[extraction] parts = 3`). In `main` und in ganzen Spielen
+    gelaufen; ein Vergleich mit der gemeinsamen Extraktion wurde nicht
+    gemessen.
+
+- `TASK-092` **Zweck von Fakten festlegen und Extraktions-Prompt schärfen**
+  - Uid: 1855070c-f8be-410f-8d26-bff7782d564d.
+  - Type: Task.
+  - Parent: `STORY-022`.
+  - Required for parent: Yes.
+  - Status: Completed.
+  - Created: 2026-12-21.
+  - Priority: Normal.
+  - Dependencies: None.
+  - Goal: Die Extraktion nimmt nur noch Fakten auf, die über die aktuelle
+    Szene hinaus gelten und spätere Handlung beeinflussen können.
+    Handlungen, Gesprochenes, Stimmungen und die momentane Lage werden nicht
+    mehr als Fakten abgelegt.
+  - Completion criteria: 1. Der Zweck von Fakten ist im Domänenmodell
+    (Interface-Doku) beschrieben.
+    2. Der Extraktions-Prompt (Initial und Zug, alle Prompt-Sätze) enthält
+    die Definition, eine Ausschlussliste und Beispiele.
+    3. Das Vergleichs-Tool zeigt für dieselben Züge weniger Fakten je Zug
+    als vorher, ohne dass dauerhafte Fakten wie das Alter einer Figur
+    fehlen; das Ergebnis ist in den Notizen festgehalten.
+  - Summary: Die KI soll nur noch wichtige, dauerhafte Fakten speichern,
+    nicht jede Handlung und jeden Satz.
+  - Resolution: Vom Owner am 2026-12-26 als erledigt bestätigt. Zweck und Prompts
+    sind umgesetzt. Der Vorher/Nachher-Vergleich aus Kriterium 3 entfällt:
+    `TASK-095`, `TASK-101`, `TASK-102` und `TASK-110` haben die Extraktion
+    seither geändert; die Wirkung zeigt das Testspiel (`TASK-104`).
+
+- `STORY-018` **Bildmodell, LoRAs und Bildprompt vom Admin steuern**
+  - Uid: 5274fbbf-f1c9-4009-9998-5e55d28c1e04.
+  - Type: Story.
+  - Parent: `EPIC-002`.
+  - Required for parent: No.
+  - Status: Completed.
+  - Created: 2026-12-17.
+  - Priority: Normal.
+  - Dependencies: None.
+  - Goal: Ein Admin legt in den Einstellungen fest, mit welchem Bildmodell,
+    welchen LoRAs und ob mit Refine (und welchem Modell) Szenenbilder
+    entstehen. Der Bildprompt wird je Modell-Stil (kurze Begriffe oder
+    ausführliche Sätze) geschrieben und vom Admin über Zusatz-Prompt,
+    Einschränkungen und einen Bildstil je Genre beeinflusst. Spieler wählen
+    nichts mehr. Die Bausteine sind lose gekoppelt: Modelle unterscheiden sich
+    in Daten, der Ablauf ist ein Composite hinter dem unveränderten Aufruf.
+  - Completion criteria: 1. Modelle und Bild-LoRAs liegen in der Datenbank und
+    werden vom Admin aus einer lokalen, nicht eingecheckten TOML-Datei
+    importiert; Modal wird dafür nicht abgefragt.
+    2. Der Admin wählt Bildmodell, bis zu `max_loras` LoRAs mit Gewicht,
+    Refine (an/aus, Modell, Stärke) und optionale Negativ-Prompts;
+    Auswahlregeln (Art, Modellzuordnung, Gewichtsgrenzen) werden serverseitig
+    erzwungen, jede Änderung ist versioniert.
+    3. Das Bild wird nach dem Prompt-Stil des Modells geschrieben (TAGS oder
+    SENTENCES), Trigger-Wörter der LoRAs stehen im Prompt, die LoRAs gehen als
+    `loras: [{file, weight}]` an Modal.
+    4. Admin-Zusatz-Prompt (`image_additions`), Einschränkungen
+    (`image_restrictions`) und der Bildstil des Genres erreichen die LLM, die
+    den Bildprompt schreibt, und sind in den Prompt-Einstellungen versioniert
+    editierbar.
+    5. Spieler können weder Modell noch LoRAs noch Refine wählen; die API und
+    das Frontend bieten das nicht mehr an.
+    6. `GenerateSceneImage` ist ein Composite mit Leaves; Tests belegen
+    Reihenfolge, Verzweigung und Fehlerverhalten; Architekturtests grün.
+    7. Technische Doku, Interface-Kataloge und Tagesbericht sind aktuell; die
+    Katalogdatei steht in `.gitignore`.
+  - Summary: Der Admin steuert Bildmodell, LoRAs, Refine, Zusatz-Prompt und
+    Bildstil je Genre; der Katalog kommt aus einer lokalen Datei in die
+    Datenbank, der Bildablauf wird zu einem lose gekoppelten Composite.
+  - Resolution: Vom Owner am 2026-12-26 als erledigt bestätigt. `TASK-064` bis
+    `TASK-070` sind umgesetzt. Die späteren Erweiterungen `TASK-071` und
+    `TASK-072` gehören jetzt zu `STORY-012`.
+
+- `TASK-078` **Ablauf je Zug loggen und Auswertung erweitern**
+  - Uid: e757c08c-d86e-44e3-adcf-a8cc2e0c3ff1.
+  - Type: Task.
+  - Parent: `STORY-019`.
+  - Required for parent: No.
+  - Status: Rejected.
+  - Created: 2026-12-18.
+  - Priority: Normal.
+  - Dependencies: `TASK-076`, `TASK-077`.
+  - Goal: Jeder Zug (und die Initialisierung) hinterlässt je Schritt eine
+    Zeile mit Dauer und Ergebnis sowie Weltkennzahlen; das Auswertungsskript
+    fasst Ablehnungscodes, Ref-Formen und Zug-Ergebnisse zusammen.
+  - Completion criteria: 1. Schrittzeilen für Kontextauswahl, Erzählung,
+    Extraktion, Freigabe, Zusammenfassung und Commit (Test).
+    2. `tools/llm_log_report` wertet die neuen Zeilen aus (Test mit
+    Beispiel-Log).
+    3. `docs/techdocs/operations/logging.md` ist aktualisiert.
+  - Summary: Ein Bericht zeigt auf einen Blick, wie viele Züge scheitern und
+    woran.
+  - Resolution: Vom Owner am 2026-12-26 abgelehnt: Der Log-Viewer
+    (`STORY-021`) zeigt Ablauf, Ergebnis und Ablehnungen je Zug. Nicht
+    umgesetzt bleiben die Dauer der Schritte ohne Modellaufruf und die
+    Auswertung der Ablehnungen in `tools/llm_log_report`.
+
+- `STORY-019` **Extraktionsfehler im Debug-Modus gezielt auswerten**
+  - Uid: a99b514f-9c9d-4ea5-86b0-bfff5756bc9b.
+  - Type: Story.
+  - Parent: `EPIC-002`.
+  - Required for parent: No.
+  - Status: Completed.
+  - Created: 2026-12-18.
+  - Priority: Important.
+  - Dependencies: None.
+  - Goal: Im Logmodus `debug` entstehen zwei Dateien: eine harmlose
+    Analysedatei ohne jeden Prompt-, Story- oder Modelltext und eine
+    Inhaltsdatei, die nur über IDs an der ersten hängt. Allein mit der
+    Analysedatei lässt sich jeder Fehler eines Zugs einem Zug, einem
+    Modellaufruf und einem Vorschlags-Item zuordnen und nach Ursache zählen,
+    damit Prompt, Schema und Freigabe gezielt nachgeschärft werden können.
+  - Completion criteria: 1. Die Analysedatei enthält keinen Prompt-, Story-
+    oder Modelltext und keine Namen; ein Wächtertest prüft das.
+    2. Jede Ablehnung nennt einen stabilen Code, das betroffene Item und die
+    Typen von Quelle und Ziel.
+    3. Jeder Eintrag der Inhaltsdatei ist über `content_id` aus der
+    Analysedatei auffindbar; alle Zeilen eines Zugs tragen `run_id`,
+    `input_id` und je Modellaufruf eine `call_id`.
+    4. Der Log-Viewer (`tools/content_log_web.py`, `STORY-021`) zeigt je Zug
+    das Ergebnis und die verworfenen Einträge mit Ablehnungscode, Ursache und
+    den Arten von Quelle und Ziel.
+    5. Das prod-Log enthält keine Story-Inhalte mehr (z. B. Ref-Werte).
+    6. Technikdoku `docs/techdocs/operations/logging.md` beschreibt beide
+    Dateien und ihre Felder.
+  - Summary: Damit wir sehen, warum die Welt-Extraktion so oft scheitert,
+    schreibt der Debug-Modus ein ausführliches, aber textfreies
+    Analyse-Log plus eine getrennte Datei mit Prompts und Antworten.
+  - Resolution: Vom Owner am 2026-12-26 als erledigt bestätigt. Umgesetzt mit
+    `TASK-074` bis `TASK-077`, `TASK-082` und `TASK-084`; die Auswertung
+    leistet der Log-Viewer (`STORY-021`), `TASK-078` ist abgelehnt.
+
+- `TASK-097` **Vergleichs-Tool: Dubletten, neue Entitäten und neue Fakten je Zug zählen**
+  - Uid: fa3b8dd1-b6ce-4b0c-954d-d9cf418a6ed2.
+  - Type: Task.
+  - Parent: `STORY-024`.
+  - Required for parent: No.
+  - Status: Rejected.
+  - Created: 2026-12-24.
+  - Priority: Prospective.
+  - Dependencies: None.
+  - Goal: Das Vergleichs-Tool zeigt je Zug und Variante, wie viele Entitäten
+    und Fakten neu entstehen und wie viele davon Dubletten sind, damit jede
+    weitere Änderung an Zahlen gemessen wird.
+  - Completion criteria: 1. Je Lauf stehen textfrei in den Benchmarks: neue
+    Entitäten je Art, neue Fakten, Updates, sichere Dubletten (gleicher Name
+    oder Alias, gleiche Art) und Verdachtsfälle (gleiches Hauptwort).
+    2. Der Report zeigt die Werte je Variante und je Zug.
+    3. Der Ausgangswert mit dem heutigen Stand und dem Extraktionsmodell des
+    Owners ist in den Notizen der Story festgehalten.
+    4. Tests laufen ohne Datenbank und ohne echtes Modell.
+  - Summary: Hilft später beim Feinschliff der Prompts, wenn Unterschiede
+    klein sind. Für die ersten Schritte reicht ein Testspiel.
+  - Resolution: Vom Owner am 2026-12-26 abgelehnt: Die Zählung war für die
+    Auswertung der Testspiele nicht nötig.
+
+- `TASK-054` **Ablage der Frontend-Tests klären**
+  - Uid: 2bc66fa4-865d-421d-88ab-a384793a406f.
+  - Type: Task.
+  - Parent: None.
+  - Status: Rejected.
+  - Created: 2026-11-25.
+  - Priority: Normal.
+  - Dependencies: None.
+  - Goal: Es ist entschieden, wo die Tests von `Frontend-Web` (derzeit rund
+    30 `*.test.*`-Dateien direkt in `Frontend-Web/src`) und `tools/tests`
+    liegen, da die Harness-Config nur einen Testordner (`Backend/tests`)
+    kennt.
+  - Completion criteria: 1. Die Optionen (z. B. Frontend als Teilprojekt mit
+    eigenem Testordner, bewusste Ausnahme für co-lokalisierte Tests, Umzug
+    nach `Frontend-Web/tests`) sind mit Vor- und Nachteilen in den Notizen
+    festgehalten.
+    2. Der Owner hat entschieden; die Entscheidung ist in den Notizen und,
+    falls nötig, in Config oder Architekturregeln umgesetzt.
+    3. Bei einem Umzug ist dafür ein eigener Umsetzungseintrag angelegt.
+  - Summary: Die Frontend-Tests liegen neben dem Quellcode, der Harness
+    erwartet einen getrennten Testordner; das muss entschieden werden.
+  - Resolution: Vom Owner am 2026-12-26 abgelehnt: doppelt. Die Ablage der
+    Frontend-Tests ist Frage 3 in `TASK-127`, `tools/tests` ist dort
+    aufgenommen.
+
+- `TASK-018` **Verdecktes Wissen im Story-Prompt kennzeichnen**
+  - Uid: 18537bcb-be2d-470b-b2a4-3b4673705d5d.
+  - Type: Task.
+  - Parent: `EPIC-002`.
+  - Required for parent: No.
+  - Status: Rejected.
+  - Created: 2026-08-17.
+  - Priority: Prospective.
+  - Dependencies: `TASK-017`.
+  - Goal: Entscheiden und umsetzen, wie dem Modell im Story-Prompt kenntlich
+    gemacht wird, dass ein Teil des Kontexts der Spielerseite noch nicht
+    bekannt ist. Die Kontextauswahl filtert bewusst nicht nach `Visibility`,
+    damit das Modell auf verdeckte Ziele hinarbeiten kann; der erste Wurf
+    von `TASK-017` kennzeichnet den Unterschied im Prompt jedoch bewusst gar
+    nicht. Beobachtet werden muss, ob das Modell dadurch verdeckte
+    Plotpunkte vorzeitig ausspricht.
+  - Completion criteria: Es ist entschieden, welche Sichtbarkeitsstufen als
+    verdeckt gelten — mindestens `director_only`, gegebenenfalls auch Wissen
+    anderer Figuren — und wie sie im Prompt erscheinen; die Regel für den
+    Director Mode ohne Spielerfigur ist festgelegt; Projektion und
+    Promptpaket setzen sie um und sind getestet.
+  - Resolution: Vom Owner am 2026-12-26 abgelehnt: doppelt. Das Kennzeichnen
+    von verborgenem Wissen ist Kriterium 3 von `TASK-080`, samt den offenen
+    Fragen zu Sichtbarkeitsstufen und Director Mode.
+
+- `TASK-026` **Automatischen Review der Änderungsvorschläge einführen**
+  - Uid: a8b5f985-59d4-4591-b142-16bba7941397.
+  - Type: Task.
+  - Parent: `EPIC-002`.
+  - Required for parent: No.
+  - Status: Rejected.
+  - Created: 2026-08-17.
+  - Priority: Important.
+  - Dependencies: `TASK-021`.
+  - Goal: Vorgeschlagene Änderungen automatisch und ohne nennenswerte
+    Rechenlast auf Plausibilität prüfen, statt sie nur strukturell zu
+    validieren. Der Review läuft ohne Benutzereingriff und hält den
+    Spielfluss nicht an; seine Befunde sollen optional anzeigbar sein, damit
+    sichtbar wird, wie oft und wobei das Modell danebenliegt.
+  - Completion criteria: Das Delta-Schema führt je Änderung einen Beleg als
+    wörtliches Zitat aus der Erzählung. Deterministische Prüfungen erzeugen
+    je Änderung Befunde: der Beleg kommt in der Erzählung tatsächlich vor;
+    die Bezeichnung einer neu vorgeschlagenen Entität ist in der Erzählung
+    auffindbar; ein neuer Schauplatz ist genannt oder unverändert. Die
+    vorhandene deutschsprachige Namenserkennung wird dafür wiederverwendet,
+    statt eine zweite zu bauen. Befunde sind Hinweise, keine Ablehnung —
+    strukturelle Fehler und Domainverstöße verwerfen den Vorschlag weiterhin
+    ganz. Die Befunde sind abrufbar und im Live-Test sichtbar. Dokumentiert
+    ist, was der automatische Review ausdrücklich nicht leisten kann.
+  - Resolution: Vom Owner am 2026-12-26 abgelehnt: Belege (`TASK-027`),
+    Belegprüfung (`TASK-076`), feste Regeln (`TASK-102`, `TASK-110`) und die
+    Anzeige (`STORY-021`) gibt es inzwischen. Offen war nur noch, ob der Name
+    einer neuen Entität in der Erzählung steht. Laut Auswertung in
+    `TASK-083` sagen Belege nichts über die Relevanz.

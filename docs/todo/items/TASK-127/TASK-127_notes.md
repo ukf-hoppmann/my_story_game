@@ -7,13 +7,14 @@
 - Open:
   - Frage 1: „Ziele“ in der Navigation entfernen oder mit Funktion füllen? (2026-12-26)
   - Frage 2: Rest nach einem 20er-Fenster schon beim nächsten Zug zusammenfassen oder so lassen? (2026-12-26)
-  - Frage 3: Frontend-Tests neben dem Code lassen? (2026-12-26)
+  - Frage 3: Frontend-Tests neben dem Code und die Tests der Werkzeuge in `tools/tests` lassen? (2026-12-26)
   - Frage 4: Die fünf `*.d.er`-Dateien löschen? (2026-12-26)
 - Decided:
+  - `TASK-054` (Ablage der Tests) geht in Frage 3 auf (Owner, 2026-12-26)
   - Sammel-Task für die kleinen Funde anlegen (Owner, 2026-12-26)
-- References: Spec TASK-127_spec.md; STORY-025, TASK-112, TASK-115, TASK-117, TASK-120, TASK-121, TASK-122
+- References: Spec TASK-127_spec.md; STORY-025, TASK-112, TASK-115, TASK-117, TASK-120, TASK-121, TASK-122, TASK-054
 
-State confirmed after entry 2026-12-26 — Anlage (f4dc6c78b208)
+State confirmed after entry 2026-12-26 — Ablage der Tests aus TASK-054 (7fe3327e2515)
 
 ## 2026-12-26 — Anlage
 
@@ -37,3 +38,19 @@ State confirmed after entry 2026-12-26 — Anlage (f4dc6c78b208)
 ### Open
 
 - Die vier Fragen oben.
+
+## 2026-12-26 — Ablage der Tests aus TASK-054
+
+### Discussed
+
+- `TASK-054` stellte dieselbe Frage wie Frage 3 und nahm zusätzlich `tools/tests` mit. Die Harness-Config kennt nur einen Testordner, `Backend/tests`.
+- Möglichkeiten aus `TASK-054`: Frontend als Teilprojekt mit eigenem Testordner, bewusste Ausnahme für Tests neben dem Code, Umzug nach `Frontend-Web/tests`. Bei einem Umzug braucht es einen eigenen Eintrag für die Umsetzung.
+- Empfehlung bleibt: neben dem Code lassen, `tools/tests` ebenso, und beides als bewusste Ausnahme festhalten.
+
+### Decided
+
+- `TASK-054` hier zusammenführen (Owner).
+
+### Open
+
+- Frage 3 mit `tools/tests`, siehe Kopf.

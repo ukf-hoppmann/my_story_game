@@ -2,21 +2,17 @@
 
 ## State
 
-- Goal/Status: Prompts geschärft und in `1.toml` und `sets/` übernommen, Tests grün; Messung steht aus. (2026-12-21)
-- Next step: Mit dem Vergleichs-Tool vorher und nachher messen (Original aus Git gegen neuen Stand); Ergebnis in die Notizen. (2026-12-21)
-- Open:
-  - Welche Prompt-Dateien geändert werden: nur das aktive Paket `story.base/1.toml` oder auch alle Sätze in `sets/` und `others/` (2026-12-21)
-  - Ob die Initial-Extraktion denselben Fakt-Filter bekommt wie die Zug-Extraktion (2026-12-21)
-  - Messung mit dem Vergleichs-Tool steht aus (2026-12-21)
-  - Ob der Prompt allein genügt: Mit `gemma-4-e4b` ist rund die Hälfte der neuen Fakten weiter momentan, Vorschläge M5 bis M7 in `TASK-083` (2026-12-24)
-  - Ob das Schema ein Feld braucht, an dem die Messung Fakten erkennt, oder ob Zählen je Zug genügt (2026-12-21)
+- Goal/Status: Abgeschlossen, vom Owner bestätigt. (2026-12-26)
+- Next step: Keiner; die Wirkung zeigt das Testspiel (`TASK-104`). (2026-12-26)
+- Open: Nichts. (2026-12-26)
 - Decided:
+  - Abschluss bestätigt; die Vorher/Nachher-Messung entfällt (Owner, 2026-12-26)
   - Prompts werden von Gemini und ChatGPT geschärft, Auftrag von Claude vorbereitet (Owner, 2026-12-21)
   - Gestraffte Kombination aus beiden übernommen für `1.toml` und alle Sätze unter `sets/`; Körperteile sind keine Gegenstände (Owner, 2026-12-21)
   - Definition: Ein Fakt gilt über die aktuelle Szene hinaus und kann spätere Handlung beeinflussen; Handlungen, Gesprochenes, Stimmungen und momentane Lage sind keine Fakten (Owner, 2026-12-21, aus `STORY-022`)
-- References: STORY-022, STORY-020, TASK-083, TASK-093, TASK-095
+- References: STORY-022, STORY-020, TASK-083, TASK-093, TASK-095, TASK-102, TASK-104, TASK-110
 
-State confirmed after entry 2026-12-24 — Beobachtung im Spiel mit `gemma-4-e4b` (7b0ecedbdb0e)
+State confirmed after entry 2026-12-26 — Backlog bereinigt (d4e9dfa0881e)
 
 ## 2026-12-21 — Planungsbefund
 
@@ -118,3 +114,19 @@ State confirmed after entry 2026-12-24 — Beobachtung im Spiel mit `gemma-4-e4b
 ### Open
 
 - Ob zusätzlich zum Prompt eine Einordnung nach Dauer (M6) und Prüfregeln ohne Modell (M7) nötig sind.
+
+## 2026-12-26 — Backlog bereinigt
+
+### Discussed
+
+- Kriterium 3 ist überholt: `TASK-095`, `TASK-101`, `TASK-102` und `TASK-110` haben Prompt, Antwortformat und Freigabe seither geändert. Ein Vergleich des alten mit dem neuen Prompt sagt über den heutigen Stand nichts mehr.
+- Open from 2026-12-21 (Prompt-Dateien; Initial-Extraktion) resolved: Der Filter steht in `1.toml` und allen Sätzen unter `sets/`, für Zug und Spielstart.
+- Open from 2026-12-24 (Einordnung nach Dauer, Prüfregeln ohne Modell) resolved: umgesetzt mit `TASK-095` und `TASK-102`.
+
+### Decided
+
+- Der Task wird ohne diese Messung abgeschlossen (Owner).
+
+### Open
+
+- Nichts.

@@ -991,7 +991,8 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
   - Summary: Figuren entwickeln sich durch das, was sie tun, statt jeden Zug
     umgeschrieben zu werden.
 
-- `NEW-steckbrief-auswahl` **Steckbrief: Geschlecht als Auswahl, keine falschen Werte vom Modell**
+- `TASK-125` **Steckbrief: Geschlecht als Auswahl, keine falschen Werte vom Modell**
+  - Uid: f7c982a5-a4c1-49e3-8eb1-0efc3b51bebc.
   - Type: Task.
   - Parent: `STORY-024`.
   - Required for parent: Yes.

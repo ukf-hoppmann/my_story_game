@@ -1,4 +1,4 @@
-# NEW-steckbrief-auswahl — Spezifikation
+# TASK-125 — Spezifikation
 
 Freigegeben durch den Owner am 2026-12-26. Baut auf
 [TASK-105_spec.md](../TASK-105/TASK-105_spec.md) (Felder) und

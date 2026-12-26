@@ -1,4 +1,4 @@
-# NEW-steckbrief-auswahl — Steckbrief: Geschlecht als Auswahl, keine falschen Werte vom Modell
+# TASK-125 — Steckbrief: Geschlecht als Auswahl, keine falschen Werte vom Modell
 
 ## State
 
@@ -11,7 +11,7 @@
   - Alle fünf Punkte wie vorgeschlagen, vor dem zweiten Testspiel (Owner, 2026-12-26)
   - Geschlecht als Auswahl mit männlich, weiblich, divers (Owner, 2026-12-26)
   - Alter bleibt Freitext (Owner, 2026-12-26)
-- References: Spec NEW-steckbrief-auswahl_spec.md; STORY-024, TASK-080, TASK-104, TASK-105, TASK-106, TASK-107
+- References: Spec TASK-125_spec.md; STORY-024, TASK-080, TASK-104, TASK-105, TASK-106, TASK-107
 
 State confirmed after entry 2026-12-26 — In `main` (5fb8d11d2b1b)
 

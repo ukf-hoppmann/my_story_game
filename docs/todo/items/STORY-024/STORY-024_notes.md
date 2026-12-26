@@ -2,12 +2,12 @@
 
 ## State
 
-- Goal/Status: Schritt 1 und 2, die Verbesserungen aus dem ersten Testspiel und der Steckbrief sind in `main` und bestätigt (Backend und Frontend 0.7.0). Die Korrektur am Steckbrief (`NEW-steckbrief-auswahl`) ist in `main` (Backend 0.9.0, Frontend 0.7.3) und wartet auf Bestätigung. Es fehlen das zweite Testspiel (`TASK-104`), die Bewertung von `TASK-108` und die Entwicklung der Charakterzüge (`TASK-107`). (2026-12-26)
+- Goal/Status: Schritt 1 und 2, die Verbesserungen aus dem ersten Testspiel und der Steckbrief sind in `main` und bestätigt (Backend und Frontend 0.7.0). Die Korrektur am Steckbrief (`TASK-125`) ist in `main` (Backend 0.9.0, Frontend 0.7.3) und wartet auf Bestätigung. Es fehlen das zweite Testspiel (`TASK-104`), die Bewertung von `TASK-108` und die Entwicklung der Charakterzüge (`TASK-107`). (2026-12-26)
 - Next step: Zweites Testspiel mit leerer Datenbank (`TASK-104`). (2026-12-26)
 - Open:
   - Soll das Vergleichs-Tool Züge aus einem Export-ZIP lesen? Ohne das ist die Messung nach dem Leeren der Datenbank nicht wiederholbar (2026-12-24)
 - Decided:
-  - Steckbrief nachbessern: Geschlecht als Auswahl, keine Spielrolle und keine Stimmungen in den Feldern (`NEW-steckbrief-auswahl`) (Owner, 2026-12-26)
+  - Steckbrief nachbessern: Geschlecht als Auswahl, keine Spielrolle und keine Stimmungen in den Feldern (`TASK-125`) (Owner, 2026-12-26)
   - `TASK-098`, `TASK-099`, `TASK-100`, `TASK-105`, `TASK-106`, `TASK-109`, `TASK-110` und `TASK-111` abgeschlossen (Owner, 2026-12-26)
   - Steckbrief vor dem zweiten Testspiel nach `main` (Owner, 2026-12-26)
   - Plan und Regelsätze für die vier Tasks freigegeben, Umsetzung in dieser Session (Owner, 2026-12-25)
@@ -284,7 +284,7 @@ State confirmed after entry 2026-12-26 — Steckbrief nachgebessert (e8cfeacd283
 
 ### Discussed
 
-- Im Spiel standen unbrauchbare Werte dauerhaft im Steckbrief. Befund, Optionen und Umsetzung stehen in `NEW-steckbrief-auswahl`.
+- Im Spiel standen unbrauchbare Werte dauerhaft im Steckbrief. Befund, Optionen und Umsetzung stehen in `TASK-125`.
 - Folge für `TASK-104`: Das zweite Testspiel zeigt auch, ob noch Stimmungen in den Charakterzügen landen.
 
 ### Decided

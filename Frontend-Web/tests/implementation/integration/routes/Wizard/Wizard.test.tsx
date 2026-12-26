@@ -425,6 +425,38 @@ describe("Wizard", () => {
     expect(store.getState().wizard).toEqual(wizardReducer(undefined, { type: "@@INIT" }));
   });
 
+  it("walks through the wizard with a main quest and sends the changed title", async () => {
+    const confirmRun = vi.spyOn(client, "confirmRun").mockResolvedValue(activeDocument);
+    vi.spyOn(client, "startPlaythrough").mockResolvedValue(activeDocument);
+    const user = await openReview(mainQuest);
+    expect(client.proposeRun).toHaveBeenCalledWith(expect.objectContaining({ quests_enabled: true }));
+
+    await user.clear(screen.getByLabelText("Titel"));
+    await user.type(screen.getByLabelText("Titel"), "Lio finden");
+    await user.click(screen.getByRole("button", { name: "Geschichte beginnen" }));
+
+    expect(await screen.findByText("Play-Route")).toBeInTheDocument();
+    expect(confirmRun).toHaveBeenCalledWith({
+      proposal_id: proposal.proposal_id,
+      run_name: "Die Schatten von Auenfall",
+      character_decisions: [{ entity_id: "char-1", role: "player", removed: false }],
+      item_decisions: [{ entity_id: "item-1", removed: false }],
+      main_quest: { title: "Lio finden" },
+    });
+  });
+
+  it("walks through the wizard without quests and sends none", async () => {
+    const confirmRun = vi.spyOn(client, "confirmRun").mockResolvedValue(activeDocument);
+    vi.spyOn(client, "startPlaythrough").mockResolvedValue(activeDocument);
+    const user = await openReview(null, false);
+    expect(client.proposeRun).toHaveBeenCalledWith(expect.objectContaining({ quests_enabled: false }));
+
+    await user.click(screen.getByRole("button", { name: "Geschichte beginnen" }));
+
+    expect(await screen.findByText("Play-Route")).toBeInTheDocument();
+    expect(confirmRun.mock.calls[0][0]).not.toHaveProperty("main_quest");
+  });
+
   it("Bestätigen: disables 'Geschichte beginnen' until a character is marked as player", async () => {
     vi.spyOn(client, "fetchPromptProfileCatalog").mockResolvedValue(catalog);
     vi.spyOn(client, "proposeRun").mockResolvedValue(proposalWithoutSuggestedPlayer);

@@ -28,6 +28,7 @@ import {
   characterRoleChanged,
   controlModeChanged,
   fieldChanged,
+  hasCompleteMainQuest,
   hasPlayableCharacter,
   isPlayerNameMissing,
   itemRemovalToggled,
@@ -45,6 +46,7 @@ import { ToggleField } from "../../components/ToggleField/ToggleField";
 import { ProfileFields } from "../../components/CharacterProfile/ProfileFields";
 import { Disclosure } from "./Disclosure";
 import { ProposedCharacterTexts } from "./ProposedCharacterTexts";
+import { ProposedMainQuest } from "./ProposedMainQuest";
 import { useCatalogDefaults } from "./useCatalogDefaults";
 import "./Wizard.css";
 
@@ -129,7 +131,8 @@ export function Wizard() {
   }
 
   const selectedPresetId = matchingPresetId(wizard);
-  const canStart = hasPlayableCharacter(wizard);
+  const hasPlayer = hasPlayableCharacter(wizard);
+  const questComplete = hasCompleteMainQuest(wizard);
   const playerNameMissing = isPlayerNameMissing(wizard);
   const canProceedFromFigur = wizard.premise.trim().length > 0 && !playerNameMissing;
 
@@ -437,6 +440,8 @@ export function Wizard() {
                 />
               </div>
 
+              <ProposedMainQuest />
+
               <div className="wizard-field">
                 <label>{t("wizard.labels.characters")}</label>
                 {wizard.proposal.world.entities
@@ -508,7 +513,8 @@ export function Wizard() {
                   })}
               </div>
 
-              {!canStart && <p className="wizard-error">{t("wizard.noPlayerSelected")}</p>}
+              {!hasPlayer && <p className="wizard-error">{t("wizard.noPlayerSelected")}</p>}
+              {!questComplete && <p className="wizard-error">{t("wizard.mainQuest.textMissing")}</p>}
               <ErrorBanner
                 error={confirmState.error ?? startState.error}
                 fallbackKey="wizard.startError"
@@ -538,7 +544,7 @@ export function Wizard() {
                 <Button
                   icon={<ArrowRightIcon />}
                   disabled={
-                    !canStart || proposeState.isLoading || confirmState.isLoading || startState.isLoading
+                    !hasPlayer || !questComplete || proposeState.isLoading || confirmState.isLoading || startState.isLoading
                   }
                   onClick={handleConfirmAndStart}
                 >

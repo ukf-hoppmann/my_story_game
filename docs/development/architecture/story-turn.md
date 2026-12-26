@@ -92,7 +92,12 @@ addition to architecture.md and architecture/llm-integration.md. -->
 7. A turn is submitted by storing its player input and runs in the
    background. The caller gets the input id at once and reads the input's
    status (`pending`, `done`, `failed`) by that id; a model timeout is
-   reported as its own error kind with the configured limit.
+   reported as its own error kind with the configured limit. An input MAY have
+   no text: the player lets the story continue. It is stored, run, re-run and
+   committed like any other input. Its story request carries the continuation
+   instruction of the prompt package instead of a player input; the player's
+   character may do small things that follow from the scene, but makes no
+   decision.
 8. A turn is re-run only from a stored input ("Ab hier neu erzählen"). An
    unchanged input is set back to `pending` and never stored a second time; a
    changed text archives the old input and stores the new one in its place.

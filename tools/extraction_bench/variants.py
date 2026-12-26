@@ -62,7 +62,7 @@ class TurnInput:
     state: GameState
     selected: ExtractionExcerpt
     """Der Ausschnitt, den das Spiel für diesen Zug bildet."""
-    player_input: str
+    player_input: str | None
     controlled: tuple[StableId, ...]
 
 

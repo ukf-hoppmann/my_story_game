@@ -46,7 +46,9 @@ def _messages_for(request: StoryGenerationRequest) -> tuple[ChatMessage, ...]:
             "[configuration]\n" + request.configuration,
             "[world_state]\n" + request.world_state,
             "[story_state]\n" + request.story_state,
-            "[user_prompt]\n" + request.user_prompt,
+            "[user_prompt]\n" + request.user_prompt
+            if request.user_prompt is not None
+            else "[continue]\n" + request.continuation_instruction,
         )
     )
     return (

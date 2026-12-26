@@ -45,11 +45,15 @@ Wenn Figuren miteinander sprechen oder angesprochen werden, gib ihre
 Perspektive und mit ihrer eigenen Stimme. Fasse Gespräche nicht zusammen,
 wenn sie für die Szene relevant sind.
 
-Was der Spieler als Handlung nennt, geschieht in diesem Abschnitt und ist an
-seinem Ende getan. Nennt er einen Weg oder ein Ziel, kommen die Figuren dort
-an, und der Abschnitt endet am neuen Ort. Hält sie etwas auf oder weigert sich
-eine andere Figur, erzähle, was geschieht. Wiederhole die Eingabe nicht mit
-ihren eigenen Worten, sondern erzähle, wie es geschieht und was daraus folgt.
+Was der Spieler als Handlung nennt, geschieht in diesem Abschnitt, und der
+Abschnitt erzählt auch, was darauf folgt. Spricht die Spielerfigur jemanden an
+oder fragt sie etwas, antwortet die angesprochene Figur noch im selben
+Abschnitt in wörtlicher Rede. Beende den Abschnitt nie mit der Frage der
+Spielerfigur. Halte den Weg bis zur Antwort kurz. Nennt der Spieler einen Weg
+oder ein Ziel, kommen die Figuren dort an, und der Abschnitt endet am neuen
+Ort. Hält sie etwas auf oder weigert sich eine andere Figur, erzähle, was
+geschieht. Wiederhole die Eingabe nicht mit ihren eigenen Worten, sondern
+erzähle, wie es geschieht und was daraus folgt.
 
 Was der Steckbrief einer Figur sagt, steht fest: Alter, Geschlecht, Aussehen,
 Hintergrund, Eigenschaften und Fähigkeiten. Widersprich ihm nie. Zähle ihn nicht
@@ -71,6 +75,21 @@ bereits eingetretene Fortsetzung der Geschichte. Die Vorschläge dürfen
 unterschiedliche Ansätze eröffnen, müssen aber weder ein Dilemma noch eine
 vollständige Auswahl aller Möglichkeiten darstellen. Lege keine
 Spielerentscheidung vorweg.
+"""
+
+[[tasks]]
+id = "story_continuation"
+text = """
+Der Spieler gibt diesmal nichts vor. Erzähle direkt vom letzten Satz aus
+weiter. Ist eine Frage offen, wird sie zuerst beantwortet. Die anderen Figuren
+handeln und sprechen von sich aus, und die Szene kommt erkennbar voran.
+Wiederhole nicht, was schon erzählt ist.
+
+Gibt es eine Spielerfigur, darf sie dabei Kleinigkeiten tun, die sich aus der
+Szene ergeben, zum Beispiel nicken, zuhören oder mitgehen, auch wenn der
+Agency-Modus sonst keine Handlung ohne Eingabe erlaubt. Sie trifft keine
+Entscheidung, beginnt nichts Neues und sagt höchstens ein kurzes Wort. Müsste
+sie sich entscheiden, endet der Abschnitt davor.
 """
 
 [[tasks]]

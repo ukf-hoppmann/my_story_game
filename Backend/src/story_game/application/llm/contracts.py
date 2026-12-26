@@ -102,14 +102,24 @@ class StoryGenerationRequest:
     configuration: str
     world_state: str
     story_state: str
-    user_prompt: str
+    user_prompt: str | None = None
+    continuation_instruction: str | None = None
+    """Exactly one of ``user_prompt`` and this is set: the instruction to let the
+    story continue takes the place of the input the player did not give."""
 
     def __post_init__(self) -> None:
         prompts = tuple(prompt.strip() for prompt in self.system_prompts if prompt.strip())
         if not prompts:
             raise ValueError("Mindestens ein Systemprompt ist erforderlich")
         object.__setattr__(self, "system_prompts", prompts)
-        for name in ("configuration", "world_state", "story_state", "user_prompt"):
+        if (self.user_prompt is None) == (self.continuation_instruction is None):
+            raise ValueError(
+                "Genau eines von user_prompt und continuation_instruction ist erforderlich"
+            )
+        current = (
+            "continuation_instruction" if self.user_prompt is None else "user_prompt"
+        )
+        for name in ("configuration", "world_state", "story_state", current):
             value = getattr(self, name).strip()
             if not value:
                 raise ValueError(f"{name} darf nicht leer sein")

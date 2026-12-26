@@ -295,7 +295,7 @@ def _to_input(row: dict[str, Any]) -> PlayerInput:
         run_id=StableId(row["run_id"]),
         issuer=str(row["issuer"]),
         subject=str(row["subject"]),
-        text=str(row["text"]),
+        text=None if row["text"] is None else str(row["text"]),
         status=PlayerInputStatus(str(row["status"])),
         created_at=row["created_at"],
         updated_at=row["updated_at"],

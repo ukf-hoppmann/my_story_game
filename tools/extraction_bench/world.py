@@ -18,7 +18,7 @@ from story_game.domain import GameState, StableId, StateRevision
 
 @dataclass(frozen=True, slots=True)
 class StoredInput:
-    text: str
+    text: str | None
     issuer: str
     subject: str
 

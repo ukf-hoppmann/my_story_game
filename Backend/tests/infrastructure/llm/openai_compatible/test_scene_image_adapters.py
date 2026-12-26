@@ -209,3 +209,22 @@ def test_without_world_data_the_request_has_no_world_section() -> None:
     OpenAiCompatibleSceneImagePromptAdapter(client, "gemini", "Gemini").write(prompt_call())
 
     assert "[world]" not in client.request.messages[1].content
+
+
+def test_a_turn_without_input_has_no_player_line_in_the_image_prompt_request() -> None:
+    call = LLMGenerationCall(
+        ModelSelection("gemini", "image-model"),
+        GenerationOptions(),
+        SceneImagePromptRequest(
+            ("Write an image prompt.",),
+            (SummarizedTurn(None, "Odo zündet die Lampe an."),),
+            "de",
+        ),
+    )
+    client = FakeClient()
+
+    OpenAiCompatibleSceneImagePromptAdapter(client, "gemini", "Gemini").write(call)
+
+    user = client.request.messages[1].content
+    assert "[turn 1]\nErzählung: Odo zündet die Lampe an." in user
+    assert "Spieler:" not in user

@@ -14,6 +14,7 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 
 from story_game.application.llm import StoryPromptSelection
+from story_game.application.llm.turn_text import exchange_text
 from story_game.application.profile_text import profile_text
 from story_game.application.select_extraction_excerpt import ExtractionExcerpt
 from story_game.application.story_turn_context_models import SelectedStoryTurnContext
@@ -85,9 +86,7 @@ def story_state_text(context: SelectedStoryTurnContext) -> str:
             _section("summary", tuple(segment.text for segment in context.summaries))
         )
     turns = tuple(
-        f"Zug {turn.sequence.value}\n"
-        f"Spieler: {turn.player_input}\n"
-        f"Erzählung: {turn.narration}"
+        f"Zug {turn.sequence.value}\n{exchange_text(turn.player_input, turn.narration)}"
         for turn in context.recent_turns
     )
     if turns:

@@ -69,7 +69,8 @@ contract remains binding together with this scope.
 
 - A Story-generation request MUST distinguish system prompts, relevant game and
   narrative configuration, relevant WorldState data, relevant StoryState data,
-  and the current user prompt.
+  and the current user prompt or, when the player gave none, the continuation
+  instruction.
 - The Application layer MUST assemble those values before invoking the model
   port. The adapter MUST only render and transport the prepared meaning.
 - A successful Story-generation result MUST contain normalized story prose.

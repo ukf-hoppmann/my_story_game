@@ -51,7 +51,7 @@ class StorySnapshotReader:
             StoryTurn(
                 stable_id_from_row(row, "turn_id"),
                 StorySequence(int(row["sequence"])),
-                str(row["player_input"]),
+                None if row["player_input"] is None else str(row["player_input"]),
                 str(row["narration"]),
                 StateRevision(int(row["based_on_revision"])),
                 StateRevision(int(row["resulting_revision"])),

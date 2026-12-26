@@ -1309,9 +1309,11 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
   - Goal: Der Spieler kann die Geschichte vom aktuellen Stand aus
     weitererzählen lassen, ohne selbst etwas einzugeben. Seine Figur darf
     dabei Kleinigkeiten tun, trifft aber keine Entscheidung.
-  - Completion criteria: 1. Ein Knopf „Weiter“ neben dem Absenden startet
-    einen Zug ohne Eingabe. Er ist nur aktiv, wenn das Textfeld leer ist, kein
-    Zug läuft und nicht gerade ein alter Zug neu erzählt wird.
+  - Completion criteria: 1. Neben dem Eingabefeld steht ein einziger
+    Knopf, dessen Text sagt, was ein Klick tut: „Weitererzählen“ bei leerem Feld
+    (startet einen Zug ohne Eingabe), „Handlung ausführen“ mit Text und „Neu
+    erzählen“, wenn ein alter Zug neu erzählt wird. Er ist aus, solange ein Zug
+    läuft; Enter bei leerem Feld startet nichts.
     2. Das Modell bekommt statt einer Eingabe eine eigene Anweisung, die in
     den Einstellungen bearbeitbar ist. Sie steht in allen Prompt-Sets
     wortgleich, und der Owner hat den Wortlaut freigegeben.
@@ -1324,5 +1326,5 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
     6. Die nötigen Ergänzungen von `story-turn` Regel 7 und
     `llm-integration` §5 sind vor der Umsetzung vom Owner freigegeben.
     7. Tests, Techdocs und Interface-Docs sind aktualisiert.
-  - Summary: Ein Klick auf „Weiter“ lässt die Geschichte weiterlaufen, zum
+  - Summary: Ein Klick auf „Weitererzählen“ lässt die Geschichte weiterlaufen, zum
     Beispiel um eine Antwort abzuwarten oder einem Gespräch zuzusehen.

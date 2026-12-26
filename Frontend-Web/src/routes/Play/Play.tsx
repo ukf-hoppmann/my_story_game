@@ -17,6 +17,7 @@ import {
   ArrowRightIcon,
   BookIcon,
   ChevronDownIcon,
+  ChevronsRightIcon,
   CompassIcon,
   GlobeIcon,
   RewindIcon,
@@ -185,11 +186,11 @@ export function Play() {
   }
   const turnRunning = openPrompt?.status === "pending";
   const inputEmpty = input.trim().length === 0;
-  // Retelling a turn without input needs no text; every other submission does.
+  // Without an own text the button beside the field lets the story continue.
+  const offersContinue = inputEmpty && !replayTarget;
+  // Only the retelling of a turn that had an input needs a text.
   const canSubmit =
-    !turnRunning && !replayState.isLoading && (!inputEmpty || replayTarget?.text === null);
-  const canContinue =
-    inputEmpty && !turnRunning && !replayState.isLoading && !submitState.isLoading && !replayTarget;
+    !turnRunning && !replayState.isLoading && (offersContinue || !inputEmpty || replayTarget?.text === null);
   // Replaying rewinds the run, which only a single player may do (the backend refuses otherwise).
   const canReplay = doc?.game_run.members.length === 1 && !turnRunning;
 
@@ -323,13 +324,17 @@ export function Play() {
       await handleConfirmReplay(replayTarget, inputEmpty ? null : input);
       return;
     }
-    await submitNewTurn(input);
+    await submitNewTurn(inputEmpty ? null : input);
   }
 
-  async function handleContinue() {
-    if (canContinue) {
-      await submitNewTurn(null);
+  function actionLabel() {
+    if (turnRunning || replayState.isLoading) {
+      return t("play.submitting");
     }
+    if (replayTarget) {
+      return t("play.replay.confirm");
+    }
+    return offersContinue ? t("play.continue") : t("play.submitTurn");
   }
 
   function handleInputChange(value: string) {
@@ -662,24 +667,22 @@ export function Play() {
                   onKeyDown={(event) => {
                     if (event.key === "Enter" && !event.shiftKey) {
                       event.preventDefault();
-                      handleSubmitTurn();
+                      // An empty field needs a click, so no turn starts by accident.
+                      if (!inputEmpty) {
+                        handleSubmitTurn();
+                      }
                     }
                   }}
                 />
               </label>
               <Button
-                icon={<ArrowRightIcon />}
+                className="play-action-button"
+                variant={offersContinue ? "ghost" : "primary"}
+                icon={offersContinue ? <ChevronsRightIcon /> : <ArrowRightIcon />}
                 disabled={!canSubmit}
                 onClick={handleSubmitTurn}
               >
-                {turnRunning || replayState.isLoading
-                  ? t("play.submitting")
-                  : replayTarget
-                    ? t("play.replay.confirm")
-                    : t("play.submitTurn")}
-              </Button>
-              <Button variant="ghost" disabled={!canContinue} onClick={handleContinue}>
-                {t("play.continue")}
+                {actionLabel()}
               </Button>
             </div>
           </>

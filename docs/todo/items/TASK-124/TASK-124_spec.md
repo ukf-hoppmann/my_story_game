@@ -5,7 +5,7 @@ Verhalten, Wortlaut der Anweisung und Regeltexte freigegeben durch den Owner am
 
 ## Verhalten
 
-- „Weiter“ startet einen normalen Zug ohne Eingabe: Erzählung, Extraktion,
+- „Weitererzählen“ startet einen normalen Zug ohne Eingabe: Erzählung, Extraktion,
   Zusammenfassung, Vorschläge, automatisches Szenenbild und Dauer sind wie bei
   jedem Zug. Mehrmals hintereinander ist erlaubt, auch direkt nach der Eröffnung.
 - Die eigene Figur darf Kleinigkeiten tun, die sich aus der Szene ergeben. Sie
@@ -56,7 +56,11 @@ wortgleich:
   gemeinsamer Baustein statt heute drei gleicher Stellen; ohne Eingabe entfällt
   die Zeile.
 - Kontextauswahl: Ohne Eingabe zählt nur die letzte Erzählung.
-- Oberfläche: Knopf „Weiter“ neben „Handlung ausführen“ in `Play.tsx`. Beim
+- Oberfläche: ein Knopf neben dem Eingabefeld in `Play.tsx`, dessen Text sagt,
+  was ein Klick tut: „Weitererzählen“ bei leerem Feld (nur mit Rahmen),
+  „Handlung ausführen“ mit Text und „Neu erzählen“ beim Neu-Erzählen (rot). Er
+  ist in jedem Zustand gleich breit; passt er nicht neben das Feld, füllt er die
+  Zeile darunter. Enter sendet nur einen Text ab, nie das leere Feld. Beim
   Neu-Erzählen eines Zugs ohne Eingabe darf das Feld leer bleiben.
 - Werkzeuge: Die Export-Übersicht zeigt die letzte Eingabe und muss `null`
   vertragen.

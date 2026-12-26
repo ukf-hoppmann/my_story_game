@@ -2,17 +2,18 @@
 
 ## State
 
-- Goal/Status: In `main` (Backend 0.8.0, Frontend 0.7.1), wartet auf Bestätigung. (2026-12-26)
-- Next step: „Weiter“ im Spiel mit echtem Modell ausprobieren, dann bestätigen. (2026-12-26)
+- Goal/Status: Zug ohne Eingabe in `main` (Backend 0.8.0, Frontend 0.7.1); der eine Knopf ist auf dem Arbeitsbranch umgesetzt; wartet auf Bestätigung. (2026-12-26)
+- Next step: Owner gibt den Merge nach `main` frei, dann „Weitererzählen“ im Spiel mit echtem Modell ausprobieren und bestätigen. (2026-12-26)
 - Open:
   - Ob das Modell die Szene voranbringt und die Figur zurückhaltend bleibt, zeigt erst ein Spiel (2026-12-26)
 - Decided:
+  - Ein Knopf, dessen Text mit dem Feld wechselt (Variante A); Kriterium 1 angepasst (Owner, 2026-12-26)
   - Plan, Wortlaut der Anweisung und beide Regeltexte freigegeben; Umsetzung in einer neuen Session mit Sonnet (Owner, 2026-12-26)
   - Die eigene Figur darf beim Weitererzählen Kleinigkeiten tun (Owner, 2026-12-26)
   - Task anlegen und planen (Owner, 2026-12-26)
 - References: Spec TASK-124_spec.md; TASK-108 (Anlass), TASK-104, STORY-016, STORY-017
 
-State confirmed after entry 2026-12-26 — Merge nach `main` (00491af8d274)
+State confirmed after entry 2026-12-26 — Ein Knopf statt zwei (1bf3eac7118c)
 
 ## 2026-12-26 — Anlage und Planung
 
@@ -105,6 +106,44 @@ Anlass: Im zweiten Testspiel endete ein Abschnitt mit der Frage der Spielerfigur
 ### Decided
 
 - Merge nach `main` freigegeben (Owner, 2026-12-26).
+
+### Open
+
+- Siehe Kopf.
+
+## 2026-12-26 — Form der Knöpfe
+
+### Discussed
+
+Dem Owner gefallen zwei Knöpfe nebeneinander nicht. Seine Ideen: ein Knopf, der bei leerem Feld „Handlung erweitern“ und sonst „Handlung ausführen“ heißt, oder beide als Icons. Varianten im Stil der App gezeigt:
+
+| Variante | Für | Gegen |
+|---|---|---|
+| A: ein Knopf, Text wechselt mit dem Feld (Empfehlung) | erklärt sich selbst, nie ein toter Knopf; „Neu erzählen“ wechselt schon heute im selben Knopf | auf dem Handy eigene Zeile |
+| B: ein Icon im Feld | am aufgeräumtesten, auch auf dem Handy eine Zeile | „Weiter“ als Icon muss man kennen; auch „Neu erzählen“ braucht ein Icon |
+| C: zwei Icons neben dem Feld | wenig Platz | weiter zwei Knöpfe, einer davon immer aus; zwei ähnliche Pfeile |
+
+Vorschläge für A und B: Beschriftung „Weitererzählen“ statt „Handlung erweitern“, weil „Handlung“ sonst einmal die eigene Tat und einmal die Geschichte meint. Enter bei leerem Feld tut nichts, damit kein Zug aus Versehen startet. Gleiche Breite in jedem Zustand, damit nichts springt.
+
+### Decided
+
+- Noch nichts.
+
+### Open
+
+- Welche Variante; danach Kriterium 1 anpassen, das heute einen Knopf „Weiter“ neben dem Absenden verlangt.
+
+## 2026-12-26 — Ein Knopf statt zwei
+
+### Discussed
+
+- Umgesetzt: ein Knopf „Weitererzählen“ / „Handlung ausführen“ / „Neu erzählen“, gleiche Breite in jedem Zustand, auf schmalen Bildschirmen über die ganze Zeile. Enter sendet nur mit Text.
+- Geprüft: Vitest 366 bestanden, `tsc` ohne Fehler; im Browser bei 1280 und 420 px, Fließtext und Chat: Lage und Breite bleiben gleich, ein Doppelklick startet nur einen Zug.
+
+### Decided
+
+- Variante A mit den Vorschlägen zu Text, Farbe, Enter und Breite (Owner, 2026-12-26). Damit gilt Kriterium 1 in der neuen Fassung.
+- Abgelehnt: B (ein Icon im Feld) und C (zwei Icons), siehe Eintrag „Form der Knöpfe“.
 
 ### Open
 

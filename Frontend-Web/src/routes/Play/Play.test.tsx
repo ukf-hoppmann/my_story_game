@@ -858,7 +858,7 @@ describe("Play", () => {
     });
   });
 
-  describe("Weiter", () => {
+  describe("Weitererzählen", () => {
     const FIELD = "Was tust du?";
     const REPLAY = "Ab hier neu erzählen";
     const member = { issuer: "i", subject: "s", game_role: "owner" as const, controlled_entity_ids: [] };
@@ -873,7 +873,13 @@ describe("Play", () => {
       return doc;
     }
 
-    const continueButton = () => screen.getByRole("button", { name: "Weiter" });
+    const continueButton = () => screen.getByRole("button", { name: "Weitererzählen" });
+    /** The one button beside the field; its name says what a click does. */
+    const actionButton = () => {
+      const buttons = document.querySelectorAll<HTMLButtonElement>(".play-action-row button");
+      expect(buttons).toHaveLength(1);
+      return buttons[0];
+    };
 
     beforeEach(() => {
       vi.spyOn(client, "loadRun").mockResolvedValue(buildDocument());
@@ -881,16 +887,32 @@ describe("Play", () => {
       vi.spyOn(client, "fetchPlayerInput").mockResolvedValue(pendingWithoutText());
     });
 
-    it("is active only while the field is empty", async () => {
+    it("shares one button with the action, named after what the field holds", async () => {
       renderPlay();
       const field = await screen.findByPlaceholderText(FIELD);
-      expect(continueButton()).toBeEnabled();
+      const button = actionButton();
+      expect(button).toHaveAccessibleName("Weitererzählen");
+      expect(button).toBeEnabled();
 
       await userEvent.type(field, "Ich warte.");
-      expect(continueButton()).toBeDisabled();
+      expect(actionButton()).toBe(button);
+      expect(button).toHaveAccessibleName("Handlung ausführen");
+      expect(button).toBeEnabled();
 
       await userEvent.clear(field);
-      expect(continueButton()).toBeEnabled();
+      await userEvent.type(field, "   ");
+      expect(button).toHaveAccessibleName("Weitererzählen");
+    });
+
+    it("needs a click: Enter in the empty field sends nothing", async () => {
+      renderPlay();
+      const field = await screen.findByPlaceholderText(FIELD);
+
+      await userEvent.type(field, "{Enter}");
+      expect(client.submitTurn).not.toHaveBeenCalled();
+
+      await userEvent.type(field, "Ich warte.{Enter}");
+      expect(client.submitTurn).toHaveBeenCalledWith(RUN_ID, { player_input: "Ich warte." });
     });
 
     it("sends a turn without input and shows no player line while it runs", async () => {
@@ -902,7 +924,8 @@ describe("Play", () => {
       expect(client.submitTurn).toHaveBeenCalledWith(RUN_ID, { player_input: null });
       expect(await screen.findByText("wird erzählt…")).toBeInTheDocument();
       expect(screen.getAllByText(/^Du:/)).toHaveLength(1);
-      expect(continueButton()).toBeDisabled();
+      expect(actionButton()).toHaveAccessibleName("Wird ausgeführt …");
+      expect(actionButton()).toBeDisabled();
       expect(screen.getByPlaceholderText(FIELD)).toBeDisabled();
     });
 
@@ -930,7 +953,7 @@ describe("Play", () => {
       expect(screen.getAllByRole("button", { name: REPLAY })).toHaveLength(2);
     });
 
-    it("retells a turn without input with the empty field and is off meanwhile", async () => {
+    it("retells a turn without input with the empty field, by click only", async () => {
       vi.mocked(client.loadRun).mockResolvedValue(continuedDocument());
       vi.spyOn(client, "replayInput").mockResolvedValue({ input_id: INPUT_ID, status: "pending" });
       renderPlay();
@@ -939,7 +962,9 @@ describe("Play", () => {
       await userEvent.click(screen.getAllByRole("button", { name: REPLAY })[1]);
 
       expect(screen.getByPlaceholderText(FIELD)).toHaveValue("");
-      expect(continueButton()).toBeDisabled();
+      expect(actionButton()).toHaveAccessibleName("Neu erzählen");
+      await userEvent.type(screen.getByPlaceholderText(FIELD), "{Enter}");
+      expect(client.replayInput).not.toHaveBeenCalled();
       await userEvent.click(screen.getByRole("button", { name: "Neu erzählen" }));
       expect(client.replayInput).toHaveBeenCalledWith(RUN_ID, INPUT_ID, { player_input: null });
       expect(client.submitTurn).not.toHaveBeenCalled();

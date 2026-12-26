@@ -7,7 +7,6 @@ import {
   useWorldTrackingStatusQuery,
 } from "../../api/apiSlice";
 import { toQueryError } from "../../api/queryError";
-import { Paragraphs } from "../../components/Paragraphs";
 import { Button } from "../../components/Button/Button";
 import {
   ArrowRightIcon,
@@ -19,14 +18,16 @@ import { ActionArea } from "./ActionArea";
 import { allowedActions } from "./actionRules";
 import { ChatBackgroundControls, ChatBackgroundLayer, DEFAULT_CHAT_OPACITY } from "./ChatBackground";
 import { ChatFeed } from "./ChatFeed";
+import { Chronicle } from "./Chronicle";
 import { PlayNav, type PlayTab } from "./PlayNav";
 import { PromptEntry } from "./PromptEntry";
-import { SceneArt, SceneImageStatus, TurnImageButton } from "./SceneArt";
+import { SceneArt, SceneImageStatus } from "./SceneArt";
 import { ReplayButton, TurnActions } from "./TurnActions";
 import { useReplay } from "./useReplay";
 import { useReadingWindow } from "./useReadingWindow";
 import { CharactersPanel, FactsPanel, GoalsPanel } from "./SidebarPanels";
 import { StorySettings } from "./StorySettings";
+import { TextFeed } from "./TextFeed";
 import { useActionDraft } from "./useActionDraft";
 import { useAutoSceneImage } from "./useAutoSceneImage";
 import { useRunningTurn } from "./useRunningTurn";
@@ -256,26 +257,14 @@ export function Play() {
             )}
 
             {activeTab === "story" && viewMode === "text" && (
-              <div className="play-story-feed" ref={feedRef} onScroll={onScroll}>
-                {doc.game_state.story.initialization && (
-                  <div className="play-turn" data-turn={0}>
-                    <Paragraphs text={doc.game_state.story.initialization.narration} />
-                    <div className="play-turn-actions">
-                      <TurnImageButton runId={runId} turn={0} />
-                    </div>
-                  </div>
-                )}
-                {doc.game_state.story.turns.map((turn) => (
-                  <div className="play-turn" data-turn={turn.sequence} key={turn.id}>
-                    {turn.player_input !== null && (
-                      <p className="play-turn-input">{t("play.turnInputPrefix", { input: turn.player_input })}</p>
-                    )}
-                    <Paragraphs text={turn.narration} />
-                    <TurnActions runId={runId} turn={turn.sequence} onReplay={replayTurn(turn)} />
-                  </div>
-                ))}
-                {openPrompt && <PromptEntry prompt={openPrompt} variant="text" actions={failedReplayButton} />}
-              </div>
+              <TextFeed
+                runId={runId}
+                story={doc.game_state.story}
+                feedRef={feedRef}
+                onScroll={onScroll}
+                replayTurn={replayTurn}
+                tail={openPrompt && <PromptEntry prompt={openPrompt} variant="text" actions={failedReplayButton} />}
+              />
             )}
 
             {activeTab === "story" && viewMode === "chat" && (
@@ -302,17 +291,7 @@ export function Play() {
             )}
 
             {activeTab === "chronicle" && (
-              <div className="play-story-feed play-chronicle" ref={feedRef}>
-                {doc.game_state.story.summaries.length === 0 ? (
-                  <p className="play-status">{t("play.chronicle.empty")}</p>
-                ) : (
-                  doc.game_state.story.summaries.map((segment) => (
-                    <div className="play-turn" key={segment.through_sequence}>
-                      <Paragraphs text={segment.text} />
-                    </div>
-                  ))
-                )}
-              </div>
+              <Chronicle summaries={doc.game_state.story.summaries} feedRef={feedRef} />
             )}
 
             <ErrorBanner

@@ -3,16 +3,17 @@
 ## State
 
 - Goal/Status: Alle 12 Tasks sind vom Owner bestätigt; die Umsetzung läuft auf `claude/dazzling-babbage-evz0k4`. (2026-12-26)
-- Next step: Reihenfolge 113, 114, 116, 115, 117, 112, 118, 119, 120, 121, 123, 122. (2026-12-26)
+- Next step: Umsetzung je Task in einer eigenen Session, Reihenfolge siehe Eintrag „Umsetzung in eigenen Sessions“. (2026-12-26)
 - Open:
   - Beim Besprechen gefundener Fehler: Nach einer gescheiterten Zusammenfassung wird jeder weitere Zug abgelehnt, siehe `TASK-117` (2026-12-26)
 - Decided:
+  - Jeder Task wird in einer eigenen neuen Session mit Sonnet umgesetzt (Owner, 2026-12-26)
   - Alle 12 Tasks umsetzen; `main` bleibt bis zur Freigabe des Merges unberührt (Owner, 2026-12-26)
   - Tasks einzeln durchgehen; passt alles, werden alle am Stück umgesetzt (Owner, 2026-12-26)
   - Story „Audit“ mit einem Task je abgegrenzter Aufgabe anlegen und die Befunde übertragen (Owner, 2026-12-26)
 - References: `TASK-112` bis `TASK-123`; TASK-006 (Einführung der Operationsarchitektur), TASK-039 (automatische Szenenbilder)
 
-State confirmed after entry 2026-12-26 — Abgleich mit `main` vor der Umsetzung (0c21f6a8b7c6)
+State confirmed after entry 2026-12-26 — Umsetzung in eigenen Sessions (55afd134633b)
 
 ## 2026-12-26 — Befund aus dem Audit
 
@@ -97,6 +98,22 @@ State confirmed after entry 2026-12-26 — Abgleich mit `main` vor der Umsetzung
 ### Decided
 
 - Alle 12 Tasks umsetzen (Owner, 2026-12-26).
+
+### Open
+
+- Nichts.
+
+## 2026-12-26 — Umsetzung in eigenen Sessions
+
+### Discussed
+
+- Jeder Task läuft in einer eigenen Session mit Sonnet und arbeitet auf `claude/dazzling-babbage-evz0k4`. Diese Planungs-Session startet sie, prüft jedes Ergebnis und startet dann den nächsten Task.
+- Reihenfolge: zuerst 113. Danach zwei Stränge nebeneinander, die verschiedene Dateien ändern: Backend 114, 116, 115, 117, 112, 118, 119 und Frontend 121, 123, 122. Zuletzt 120 und die Gesamtprüfung.
+- Ausgangsstand (Backend 0.8.0): Backend mit PostgreSQL 2325 bestanden, 10 übersprungen (Live-Tests); Tools 187 bestanden.
+
+### Decided
+
+- Jeweils eine neue Session mit Sonnet (Owner, 2026-12-26).
 
 ### Open
 

@@ -5,18 +5,20 @@
 - Goal/Status: Sammelbecken für Mängel am Story-Prompt; Kennzeichnung der Spielerfigur ist erledigt (`TASK-125`), der Rest offen. (2026-12-26)
 - Next step: Altersvorgabe als erstes Stück planen und dem Owner den Wortlaut vorlegen. (2026-12-26)
 - Open:
+  - Ob „Dialoglastig“ mit dem neuen Text spürbar mehr Gespräch bringt; mit einem Modell nicht geprüft (2026-12-26)
   - Wortlaut der Altersvorgabe; Vorschlag vom 2026-12-24: keine Romantik oder Erotik mit Figuren unter 18 oder ohne geklärtes Alter (2026-12-26)
   - Welche Sichtbarkeitsstufen als verborgen gelten (mindestens `director_only`, eventuell Wissen anderer Figuren), wie sie im Prompt erscheinen und was im Director Mode ohne Spielerfigur gilt; wirkt erst nach `TASK-049` (2026-12-26)
   - Gedächtnis: Abstand der Zusammenfassung auf 3 stellen oder die Vorgaben in `app.toml` ändern (2026-12-26)
   - Wie die Welt-Prämisse (Punkt 4) gespeichert wird; berührt `GameConfiguration`, Persistenz und Architektur (2026-12-18)
   - Was das Konfus-Werden verursacht (Hypothesen A–E im Eintrag vom 2026-12-18) und welche Gegenmaßnahme zuerst kommt (2026-12-18)
 - Decided:
+  - `prose_style` bestimmt die Menge an Dialog und geht den allgemeinen Stilregeln vor; `dialogue_driven` verlangt etwa ein Viertel bis drei Viertel wörtliche Rede, wenn es etwas zu besprechen gibt (Owner, 2026-12-26)
   - Die Altersvorgabe gehört zu diesem Task (Kriterium 4) und kommt zuerst (Owner, 2026-12-26)
   - `TASK-018` geht in Kriterium 3 auf (Owner, 2026-12-26)
   - Dieses Item sammelt weitere Auffälligkeiten am Story-Prompt (2026-12-18)
 - References: TASK-018, TASK-049, TASK-079; Code `application/generate_story.py`, `application/story_prompt_sections.py`, `application/select_always_included.py`, `application/apply_selection_budget.py`, `infrastructure/llm/openai_compatible/story_generation_wire.py`, `Backend/prompts/story.base/1.toml`, TASK-117, TASK-125
 
-State confirmed after entry 2026-12-26 — Backlog bereinigt (bb816332b0ae)
+State confirmed after entry 2026-12-26 — „Dialoglastig“ bringt kaum mehr Dialog (632ca6ec0bf0)
 
 
 ## 2026-12-18 — Analyse: Welches Wissen geht in den Story-Prompt
@@ -120,3 +122,23 @@ Ideen, was man tun kann (alle ungeprüft, nach Aufwand sortiert):
 ### Open
 
 - Siehe Kopf.
+
+## 2026-12-26 — „Dialoglastig“ bringt kaum mehr Dialog
+
+### Discussed
+
+- Beobachtung des Owners: Mit „Dialoglastig & Persönlich“ kommt nicht spürbar mehr Dialog als mit den anderen Stilen. Geprüft sind nur die Texte, nicht echte Ausgaben.
+- Die Auswahl kommt beim Modell an. Der Stil hing aber an einem einzigen Satz (91 Zeichen, ohne Menge) gegen gut 6.000 Zeichen allgemeine Regeln in `gemini_combined`; kein Satz gab dem Prosa-Stil Vorrang.
+- „Dialoglastig“ hat die Länge `standard` („ein bis zwei Absätze“). In `gemini_combined`, `chatgpt` und `chatgpt_gemini` verlangte dagegen die Länge `long`, die zu „Episch“ gehört, ausdrücklich mehr Raum für Dialoge.
+- Wörtliche Rede ist in allen Stilen Pflicht, deshalb ist der Abstand klein.
+- Vorschlag: neuer Text für `dialogue_driven`, ein Satz zum Vorrang des Prosa-Stils in Eröffnung und Zug, „Dialoge“ aus `long` streichen; alles in allen sechs Prompt-Dateien.
+- Verworfen: fest mindestens zwei Drittel wörtliche Rede. Der Owner will eine Spanne; ohne sinnvolles Thema soll die Szene auch nur beschrieben werden dürfen, mit Thema soll aber wirklich etwas kommen.
+- Unverändert: Bei Agency `strict` sagt die Spielerfigur nichts von sich aus; mehr Gespräch kommt von den anderen Figuren.
+
+### Decided
+
+- Spanne von etwa einem Viertel bis drei Viertel, die beiden anderen Änderungen wie vorgeschlagen (Owner).
+
+### Open
+
+- Wirkung mit einem echten Modell; vorhandene Datenbanken behalten die alten Texte bis zum Zurücksetzen.

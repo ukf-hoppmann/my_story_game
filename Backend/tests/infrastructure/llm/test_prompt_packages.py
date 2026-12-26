@@ -735,3 +735,59 @@ def test_the_profile_is_explained_with_the_same_words_everywhere() -> None:
     assert len(lines) == 1
     # A lasting trait is told apart from a mood by examples of both.
     assert re.search(r"traits \(bleibende Charakterzüge.*keine Stimmung", lines.pop())
+
+
+STYLE_PRIORITY_PARAGRAPH = (
+    "Der Prosa-Stil (prose_style) in [configuration] entscheidet, wie viel Raum "
+    "wörtliche Rede, Handlung und Beschreibung bekommen. Er geht den allgemeinen "
+    "Stilregeln vor."
+)
+
+DIALOGUE_STYLE = (
+    "Gespräche stehen im Mittelpunkt. Ist jemand da und gibt es etwas zu besprechen, "
+    "etwa eine Frage, ein Anliegen, einen Streit oder etwas Persönliches, dann führen "
+    "die Figuren das Gespräch wirklich: Je nach Szene besteht etwa ein Viertel bis drei "
+    "Viertel des Abschnitts aus wörtlicher Rede, mit mehreren Redebeiträgen statt einer "
+    "einzelnen Antwort. Die anderen Figuren sprechen von sich aus, fragen nach, "
+    "widersprechen, erzählen von sich und reden auch miteinander. Gestik und Umgebung "
+    "stützen die Rede dabei in kurzen Sätzen. Wörtliche Rede zählt nicht zu den Absätzen "
+    "der gewählten Länge. Gibt es gerade nichts Sinnvolles zu besprechen, beschreibe "
+    "einfach die Szene; erfinde dafür weder eine Figur noch belangloses Gerede. Gibt es "
+    "eine Spielerfigur, sagt sie weiter nur, was der Spieler vorgibt."
+)
+
+
+def _option_text(source: Path, category_id: str, option_id: str) -> str:
+    categories = tomllib.loads(source.read_text(encoding="utf-8"))["categories"]
+    (text,) = [
+        option["description"]
+        for category in categories
+        if category["id"] == category_id
+        for option in category["options"]
+        if option["id"] == option_id
+    ]
+    return " ".join(text.split())
+
+
+@pytest.mark.parametrize("task_id", ["story_initialization", "story_generation"])
+@pytest.mark.parametrize("source", PROMPT_SOURCES, ids=lambda path: path.name)
+def test_opening_and_turn_let_the_prose_style_win(source: Path, task_id: str) -> None:
+    text = _task_texts(source)[task_id]
+
+    paragraphs = [" ".join(block.split()) for block in text.split("\n\n")]
+    assert paragraphs.count(STYLE_PRIORITY_PARAGRAPH) == 1
+
+
+@pytest.mark.parametrize("source", PROMPT_SOURCES, ids=lambda path: path.name)
+def test_the_dialogue_style_asks_for_talk_only_where_there_is_something_to_say(
+    source: Path,
+) -> None:
+    assert _option_text(source, "prose_style", "dialogue_driven") == DIALOGUE_STYLE
+
+
+@pytest.mark.parametrize("option_id", ["short", "standard", "long"])
+@pytest.mark.parametrize("source", PROMPT_SOURCES, ids=lambda path: path.name)
+def test_the_length_leaves_the_amount_of_dialogue_to_the_prose_style(
+    source: Path, option_id: str
+) -> None:
+    assert "Dialog" not in _option_text(source, "length", option_id)

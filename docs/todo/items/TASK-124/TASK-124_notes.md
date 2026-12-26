@@ -2,11 +2,11 @@
 
 ## State
 
-- Goal/Status: In `main` (Backend 0.8.0; Frontend 0.7.2 ein Knopf, 0.7.4 gemeinsame Box), wartet auf Bestätigung. (2026-12-26)
-- Next step: Owner probiert „Weitererzählen“ im Spiel aus und bestätigt die Task. (2026-12-26)
-- Open:
-  - Ob das Modell die Szene voranbringt und die Figur zurückhaltend bleibt, zeigt erst ein Spiel (2026-12-26)
+- Goal/Status: Abgeschlossen, vom Owner bestätigt. In `main` (Backend 0.8.0; Frontend 0.7.2 ein Knopf, 0.7.4 gemeinsame Box). (2026-12-26)
+- Next step: Keiner. (2026-12-26)
+- Open: Nichts. (2026-12-26)
 - Decided:
+  - Abschluss bestätigt: Strich deutlich genug, „Weitererzählen“ bringt die Szene auch mehrmals hintereinander voran (Owner, 2026-12-26)
   - Weitererzähltes steht in der Box des Textes davor; dünne Linie mit kleinem „Neu erzählen“ (Variante A; Owner, 2026-12-26)
   - Ein Knopf, dessen Text mit dem Feld wechselt (Variante A); Kriterium 1 angepasst (Owner, 2026-12-26)
   - Plan, Wortlaut der Anweisung und beide Regeltexte freigegeben; Umsetzung in einer neuen Session mit Sonnet (Owner, 2026-12-26)
@@ -14,7 +14,7 @@
   - Task anlegen und planen (Owner, 2026-12-26)
 - References: Spec TASK-124_spec.md; TASK-108 (Anlass), TASK-104, STORY-016, STORY-017
 
-State confirmed after entry 2026-12-26 — Gemeinsame Box umgesetzt (abe976e02567)
+State confirmed after entry 2026-12-26 — Abschluss (29d1bbc772c5)
 
 ## 2026-12-26 — Anlage und Planung
 
@@ -209,3 +209,17 @@ Geprüft: Tests zuerst rot (9), danach Vitest, Typen und Lint; acht absichtliche
 ### Open
 
 - Ausprobieren im Spiel. Der Merge nach `main` ist erledigt (d1684ab, Frontend 0.7.4).
+
+## 2026-12-26 — Abschluss
+
+### Discussed
+
+Zwei Fragen waren nach dem Merge noch offen: ob der Strich deutlich genug ist und ob „Weitererzählen“ die Szene auch beim zweiten oder dritten Mal hintereinander voranbringt. Der Owner hat beides im Spiel ausprobiert, es passt. Das ist sein Eindruck aus dem Spiel, keine Messung.
+
+### Decided
+
+- `TASK-124` ist abgeschlossen (Owner).
+
+### Open
+
+- Nichts.

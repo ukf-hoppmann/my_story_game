@@ -28,6 +28,7 @@ import { PromptEntry } from "./PromptEntry";
 import { SceneArt, SceneImageStatus, TurnImageButton } from "./SceneArt";
 import { ReplayButton, TurnActions } from "./TurnActions";
 import { useReplay } from "./useReplay";
+import { useReadingWindow } from "./useReadingWindow";
 import { CharactersPanel, FactsPanel, GoalsPanel } from "./SidebarPanels";
 import { StorySettings } from "./StorySettings";
 import { useAutoSceneImage } from "./useAutoSceneImage";
@@ -74,10 +75,6 @@ export function Play() {
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const [activeTab, setActiveTab] = useState<PlayTab>("story");
   const [viewMode, setViewMode] = useStoredChoice(VIEW_MODE_KEY, readViewMode);
-  const feedRef = useRef<HTMLDivElement>(null);
-  // The story turn at the top of the flowing-text feed; undefined while the
-  // feed sits at its end, where the newest picture belongs.
-  const [visibleTurn, setVisibleTurn] = useState<number | undefined>(undefined);
   const [activeOption, setActiveOption] = useState<string | null>(null);
   // Folding the suggestions away leaves more room for the story; remembered.
   const [optionsHidden, setOptionsHidden] = useStoredChoice(OPTIONS_HIDDEN_KEY, readOptionsHidden);
@@ -149,33 +146,9 @@ export function Play() {
   // Like a chat: land on the newest turn on load, on a new turn and on a switch.
   const turnCount = doc?.game_state.story.turns.length;
   const hasFeed = doc?.game_run.status === "active";
-  useLayoutEffect(() => {
-    const feed = feedRef.current;
-    if (feed) {
-      feed.scrollTop = feed.scrollHeight;
-    }
-    setVisibleTurn(undefined);
-  }, [turnCount, hasFeed, viewMode, activeTab, openPrompt?.status]);
-
-  function handleFeedScroll() {
-    const feed = feedRef.current;
-    if (!feed) {
-      return;
-    }
-    if (feed.scrollTop + feed.clientHeight >= feed.scrollHeight - 4) {
-      setVisibleTurn(undefined);
-      return;
-    }
-    const lineY = feed.getBoundingClientRect().top + 40;
-    let current = 0;
-    for (const element of feed.querySelectorAll<HTMLElement>("[data-turn]")) {
-      if (element.getBoundingClientRect().top > lineY) {
-        break;
-      }
-      current = Number(element.dataset.turn);
-    }
-    setVisibleTurn(current);
-  }
+  const { feedRef, visibleTurn, onScroll } = useReadingWindow(
+    [turnCount, hasFeed, viewMode, activeTab, openPrompt?.status].join("|"),
+  );
 
   function handleToggleViewMode() {
     setViewMode(viewMode === "text" ? "chat" : "text");
@@ -397,7 +370,7 @@ export function Play() {
             )}
 
             {activeTab === "story" && viewMode === "text" && (
-              <div className="play-story-feed" ref={feedRef} onScroll={handleFeedScroll}>
+              <div className="play-story-feed" ref={feedRef} onScroll={onScroll}>
                 {doc.game_state.story.initialization && (
                   <div className="play-turn" data-turn={0}>
                     <Paragraphs text={doc.game_state.story.initialization.narration} />
@@ -426,7 +399,7 @@ export function Play() {
                   style={{ "--chat-opacity": chatOpacity / 100 } as CSSProperties}
                 >
                   {chatBackground && <ChatBackgroundLayer runId={runId} turn={visibleTurn} />}
-                  <div className="play-story-feed play-chat" ref={feedRef} onScroll={handleFeedScroll}>
+                  <div className="play-story-feed play-chat" ref={feedRef} onScroll={onScroll}>
                     <ChatFeed
                       runId={runId}
                       story={doc.game_state.story}

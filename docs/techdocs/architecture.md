@@ -172,7 +172,10 @@ PostgreSQL ist der einzige persistente Speicher
   Zug-Commit setzt sie atomar auf `done`, ein fehlgeschlagener Zug (auch ein
   LLM-Timeout) auf `failed` mit Fehlerart und Meldung. Beim Start des Backends
   werden noch laufende Eingaben auf `failed` (`interrupted`) gesetzt; ein
-  halber Zug wird nie fortgesetzt.
+  halber Zug wird nie fortgesetzt. Lässt der Spieler die Geschichte ohne
+  Eingabe weiterlaufen, ist der Text `NULL` (hier und in `story_turns`;
+  Migration `022_turns_without_player_input.sql`), nie leer und nie ein fester
+  Ersatztext.
 - Zurückspulen (Backend-Grundlage von „Ab hier neu erzählen“): `rewind` im
   Store schreibt in einer Transaktion eine neue Revision als Kopie des Standes
   vor der gewählten Eingabe (Konfiguration bleibt die aktuelle) und archiviert

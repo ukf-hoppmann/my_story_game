@@ -42,9 +42,12 @@ class NewPlayerInput:
     run_id: StableId
     issuer: str
     subject: str
-    text: str
+    text: str | None
+    """``None`` lets the story continue without an input; empty is invalid."""
 
     def __post_init__(self) -> None:
+        if self.text is None:
+            return
         text = self.text.strip()
         if not text:
             raise ValueError("Die Spielereingabe darf nicht leer sein")
@@ -57,7 +60,7 @@ class PlayerInput:
     run_id: StableId
     issuer: str
     subject: str
-    text: str
+    text: str | None
     status: PlayerInputStatus
     created_at: datetime
     updated_at: datetime

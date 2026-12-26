@@ -18,11 +18,12 @@ def _required(value: str, label: str) -> str:
 
 @dataclass(frozen=True, slots=True)
 class StoryTurn:
-    """Immutable player input and narration committed as one completed turn."""
+    """Immutable narration, with the player input if any, committed as one turn."""
 
     id: StableId
     sequence: StorySequence
-    player_input: str
+    player_input: str | None
+    """``None`` when the player let the story continue; never an empty text."""
     narration: str
     based_on_revision: StateRevision
     resulting_revision: StateRevision
@@ -32,9 +33,10 @@ class StoryTurn:
     built outside persistence (the reader always sets it)."""
 
     def __post_init__(self) -> None:
-        object.__setattr__(
-            self, "player_input", _required(self.player_input, "Die Spielereingabe")
-        )
+        if self.player_input is not None:
+            object.__setattr__(
+                self, "player_input", _required(self.player_input, "Die Spielereingabe")
+            )
         object.__setattr__(self, "narration", _required(self.narration, "Die Erzählung"))
         if self.resulting_revision != self.based_on_revision.next():
             raise ValidationError("Ein StoryTurn muss genau eine State-Revision erzeugen")

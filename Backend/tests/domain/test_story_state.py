@@ -178,3 +178,25 @@ def test_story_state_appends_a_new_segment_without_touching_earlier_ones() -> No
     updated = story.add_turn(second_turn, new_summary_segment=second_segment)
 
     assert updated.summaries == (first_segment, second_segment)
+
+
+def _turn(player_input: str | None) -> "domain.StoryTurn":
+    return domain.StoryTurn(
+        id=sid("turn-1"),
+        sequence=domain.StorySequence(1),
+        player_input=player_input,
+        narration="Brina wartet am Tor.",
+        based_on_revision=domain.StateRevision(1),
+        resulting_revision=domain.StateRevision(2),
+        completed_at=datetime(2026, 8, 6, tzinfo=UTC),
+    )
+
+
+def test_a_turn_without_player_input_keeps_none() -> None:
+    assert _turn(None).player_input is None
+
+
+@pytest.mark.parametrize("empty", ["", "   "])
+def test_an_empty_player_input_of_a_turn_stays_invalid(empty: str) -> None:
+    with pytest.raises(domain.ValidationError):
+        _turn(empty)

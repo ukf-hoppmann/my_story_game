@@ -576,7 +576,7 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
 - `NEW-frontend-tests-umzug` **Frontend-Tests nach `Frontend-Web/tests` umziehen**
   - Type: Task.
   - Parent: None.
-  - Status: Open.
+  - Status: In progress.
   - Created: 2026-12-26.
   - Priority: Normal.
   - Dependencies: `TASK-127`.

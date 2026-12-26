@@ -4,8 +4,9 @@
 
 - Goal/Status: Abgeschlossen, vom Owner bestätigt. In `main` seit Backend 0.9.3 und Frontend 0.7.7. (2026-12-26)
 - Next step: Keiner. (2026-12-26)
-- Open: Kleine Funde ohne eigenen Task; ob daraus einer wird, ist nicht entschieden. Liste im letzten Eintrag. (2026-12-26)
+- Open: Nichts; die kleinen Funde stehen in `NEW-audit-reste`. (2026-12-26)
 - Decided:
+  - Sammel-Task für die kleinen Funde anlegen (Owner, 2026-12-26)
   - Abschluss bestätigt (Owner, 2026-12-26)
   - Merge nach `main` und Releases freigegeben (Owner, 2026-12-26)
   - Jeder Task wird in einer eigenen neuen Session mit Sonnet umgesetzt (Owner, 2026-12-26)
@@ -14,7 +15,7 @@
   - Story „Audit“ mit einem Task je abgegrenzter Aufgabe anlegen und die Befunde übertragen (Owner, 2026-12-26)
 - References: `TASK-112` bis `TASK-123`; TASK-006 (Einführung der Operationsarchitektur), TASK-039 (automatische Szenenbilder)
 
-State confirmed after entry 2026-12-26 — Abschluss (823cf26e513a)
+State confirmed after entry 2026-12-26 — Sammel-Task angelegt (8f50c01fadf0)
 
 ## 2026-12-26 — Befund aus dem Audit
 
@@ -224,3 +225,9 @@ Code und Doku:
 ### Open
 
 - Ob aus den kleinen Funden ein Sammel-Task wird.
+
+## 2026-12-26 — Sammel-Task angelegt
+
+### Decided
+
+- Die kleinen Funde sind in `NEW-audit-reste` gesammelt (Owner). Die Story bleibt abgeschlossen.

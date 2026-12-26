@@ -990,3 +990,25 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
     5. Tests und Techdocs sind aktualisiert.
   - Summary: Figuren entwickeln sich durch das, was sie tun, statt jeden Zug
     umgeschrieben zu werden.
+
+- `NEW-audit-reste` **Kleine Funde aus dem Audit beheben**
+  - Type: Task.
+  - Parent: `EPIC-002`.
+  - Required for parent: No.
+  - Status: Open.
+  - Created: 2026-12-26.
+  - Priority: Normal.
+  - Dependencies: None.
+  - Goal: Die kleinen Funde, die bei der Umsetzung von `STORY-025`
+    aufgefallen sind und dort nicht dazugehörten, sind behoben oder mit
+    Begründung verworfen.
+  - Completion criteria: 1. Die offenen Fragen aus den Notizen sind mit dem
+    Owner entschieden.
+    2. Jeder Fund aus der Spec ist behoben oder mit Begründung in den Notizen
+    verworfen.
+    3. Behobenes Verhalten ist mit einem Test abgesichert, der vorher
+    fehlschlägt.
+    4. Alle Tests, Typprüfung und Lint sind grün; betroffene Doku ist
+    aktualisiert.
+  - Summary: Ein paar Kleinigkeiten in Bedienung, Fehlermeldungen und Doku, die
+    beim Audit aufgefallen sind. Dringend ist nichts davon.

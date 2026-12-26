@@ -92,8 +92,14 @@ Details: [Szenenbilder betreiben](operations/szenenbilder.md).
 Testfunktion, um mehrere Prompt-Texte derselben Paketversion zu vergleichen.
 Jede Datei hat den Aufbau von `<Version>.toml` (`package.id` und
 `package.version = "1"`); der Dateiname ist das Label (`a-z`, `0-9`, `_`,
-nicht `default`). Beim Start wird jeder Satz einmal in die Datenbank
-importiert und danach nicht überschrieben. Der Admin wählt den aktiven Satz
+nicht `default`). Beim Start wird jeder Satz in die Datenbank übernommen:
+Fehlendes wird importiert, und nie in der Oberfläche bearbeitete Einträge, die
+von der Datei abweichen, werden erneuert (der alte Text bleibt im Verlauf).
+Dasselbe gilt für `<Version>.toml`. In der Oberfläche bearbeitete Einträge,
+selbst angelegte Optionen, der Papierkorb und aus der Datei entfernte Einträge
+bleiben unberührt. Erneuert wird nur der Text; eine in der Datei geänderte
+Vorgabe-Option oder Aufgabenzuordnung einer Direktive wirkt in einer
+bestehenden Datenbank nicht. Der Admin wählt den aktiven Satz
 in den Einstellungen über die Auswahl „Aktiver Prompt-Satz“ oberhalb der Prompt-Reiter (Aufgaben, Optionen, Bildstil, Direktiven; API: `PUT /api/v1/admin/prompt-sets`); er gilt sofort für alle Spiele. Der
 Prompt-Editor bearbeitet den aktiven Satz, „zurücksetzen“ stellt dessen
 Datei-Original wieder her. `default` ist die Datei `<Version>.toml`. Ein Satz
@@ -110,15 +116,18 @@ in einer vorhandenen Datenbank, wird sie beim Start nachgetragen.
 ## Backend/configs/llm.toml
 
 Provider, Modellkatalog und Vorgaben je Task. Provider, URLs und der Katalog
-werden bei jedem Modellaufruf frisch gelesen; die Wahl je Task steht nach dem
-ersten Start in der Datenbank.
+werden bei jedem Modellaufruf frisch gelesen; die Wahl je Task steht in der
+Datenbank. Beim Start werden fehlende Tasks ergänzt, und eine nie in der
+Oberfläche geänderte Wahl (Modell, Temperatur, Ausgabelänge) folgt der Datei;
+der alte Stand bleibt im Verlauf. Eine in der Oberfläche geänderte Wahl
+bleibt.
 
 | Einstellung | Typ | Standard | Pflicht | Wirkung |
 |---|---|---|---|---|
 | `[providers.<id>] base_url` | URL | LM Studio `http://host.docker.internal:1234/v1`, Groq, Gemini | ja je Provider | Endpunkt des OpenAI-kompatiblen Providers |
 | `[providers.<id>] timeout_seconds` | Zahl | 600 (LM Studio), 60 (Groq, Gemini) | nein | Zeitlimit je Aufruf |
-| `[task_models] <task>` | Katalog-ID | `model.<task>.gemma_hauhau` | ja je Task | Vorgabemodell für `story`, `extraction`, `summary`, `scene_image`; nur Seed und Reset-Quelle |
-| `[generation_options.<task>] temperature` | Zahl | 0,5 / 0,3 / 0,5 / 0,7 | nein | Vorgabe-Temperatur; nur Seed und Reset-Quelle |
+| `[task_models] <task>` | Katalog-ID | `model.<task>.gemma_hauhau` | ja je Task | Vorgabemodell für `story`, `extraction`, `summary`, `scene_image`; Vorgabe für nie geänderte Wahl und Reset-Quelle |
+| `[generation_options.<task>] temperature` | Zahl | 0,5 / 0,3 / 0,5 / 0,7 | nein | Vorgabe-Temperatur; Vorgabe für nie geänderte Wahl und Reset-Quelle |
 | `[[models]] id`, `task`, `provider_id`, `model_id` | Text | – | ja je Modell | Katalogeintrag; nur diese Modelle sind in `/settings` wählbar |
 
 Anleitungen je Anbieter: [LM Studio](operations/lmstudio.md),

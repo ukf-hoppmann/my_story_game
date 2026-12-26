@@ -69,14 +69,15 @@ class SeedModelSettingsRequest:
 @dataclass(frozen=True, slots=True)
 class SeedModelSettingsResult:
     seeded: bool
-    """Whether at least one task had no stored setting and was imported."""
+    """Whether at least one task's setting was imported or renewed."""
 
 
 class SeedModelSettings:
-    """Import the shipped setting of every task that has no stored version yet.
+    """Bring the stored settings up to date with the shipped ones.
 
-    A restart therefore never overwrites an edit; getting the original back is
-    an explicit reset.
+    A task without a stored version gets the shipped setting. So does a task
+    whose setting was never edited in the UI and differs from the shipped one;
+    the old setting stays in the history. A UI edit is never overwritten.
     """
 
     def __init__(
@@ -97,19 +98,24 @@ class SeedModelSettings:
         self, request: SeedModelSettingsRequest
     ) -> OperationResult[SeedModelSettingsResult, ModelSettingsError]:
         try:
-            stored = {version.setting.task for version in self._reader.list_active()}
-            missing = tuple(s for s in self._originals.originals() if s.task not in stored)
-            if missing:
+            stored = {version.setting.task: version for version in self._reader.list_active()}
+            due = tuple(
+                original
+                for original in self._originals.originals()
+                if (current := stored.get(original.task)) is None
+                or (current.source is not ModelSettingSource.UI and current.setting != original)
+            )
+            if due:
                 self._writer.append_versions(
                     _new_versions(
-                        missing, ModelSettingSource.TOML_SEED, None, self._new_id, self._clock()
+                        due, ModelSettingSource.TOML_SEED, None, self._new_id, self._clock()
                     )
                 )
         except ModelSettingsSourceError:
             return _source_unavailable()
         except ModelSettingsStoreError:
             return _store_unavailable()
-        return Success(SeedModelSettingsResult(bool(missing)))
+        return Success(SeedModelSettingsResult(bool(due)))
 
 
 @dataclass(frozen=True, slots=True)

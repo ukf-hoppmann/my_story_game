@@ -68,7 +68,7 @@ The catalog ports are owned by the application (`PromptPackageCatalog` in `Backe
 At runtime the prompts come from the database, not from the files:
 
 - `DbPromptPackageCatalog` (`Backend/src/story_game/infrastructure/persistence/postgres/prompt_store.py`) reads the append-only table `system_prompts` (migration `007_system_prompts.sql`).
-- At startup `SeedPromptPackages` loads the files through `FilePromptPackageCatalog` and writes a package only when the database holds no version of it. A restart never overwrites an admin's edits; a seed failure is fatal.
+- At startup `SeedPromptPackages` loads the files through `FilePromptPackageCatalog` imports what the database lacks and renews every never-edited entry (active `source` is not `ui`) whose text differs from the file, as a new `toml_seed` version. Entries edited in the UI, trashed entries and entries the files no longer ship stay; a seed failure is fatal.
 - The files stay the originals for `ResetPromptText`, for archive protection of shipped options, and for telling shipped options from custom ones.
 
 ### llm.toml
@@ -80,7 +80,7 @@ At runtime the prompts come from the database, not from the files:
 - `[generation_options.<task>]` with `temperature` and optional `max_output_tokens`.
 - `[[models]]` catalog entries with `id`, `task`, `provider_id`, `model_id`. Duplicate ids are rejected, the provider must be configured, and a model selected for a task must belong to that task. `LlmConfiguration.resolve(logical_id)` returns the `ModelSelection`.
 
-A task selects its model through its logical id in `[task_models]`. At runtime the effective model and options per task come from the database table `llm_task_settings` (migration `008_llm_task_settings.sql`), resolved by `ManagedGenerationConfigurationResolver` (`Backend/src/story_game/application/model_settings/resolver.py`); `TomlModelSettingsSource` (`Backend/src/story_game/infrastructure/configuration/model_settings.py`) exposes `llm.toml` as the model catalog and as the originals, and `SeedModelSettings` writes the tasks that have no database row at startup. The admin screen changes the stored settings, not the file.
+A task selects its model through its logical id in `[task_models]`. At runtime the effective model and options per task come from the database table `llm_task_settings` (migration `008_llm_task_settings.sql`), resolved by `ManagedGenerationConfigurationResolver` (`Backend/src/story_game/application/model_settings/resolver.py`); `TomlModelSettingsSource` (`Backend/src/story_game/infrastructure/configuration/model_settings.py`) exposes `llm.toml` as the model catalog and as the originals, and `SeedModelSettings` writes at startup the tasks that have no database row and those whose never-edited setting differs from the file. The admin screen changes the stored settings, not the file.
 
 ### Providers and secrets
 

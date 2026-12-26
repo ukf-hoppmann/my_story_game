@@ -44,7 +44,7 @@ Szenenbilder.
 | Welt-Tracking ein- oder ausschalten | Tab „Spiel“ in `/settings` (Rolle `admin`) | [Konfiguration](configuration.md) |
 | Festlegen, welche Modellaufrufe eines Zuges gleichzeitig laufen | Tab „Spiel“ in `/settings` (Rolle `admin`) | [Konfiguration](configuration.md) |
 | Festlegen, nach wie vielen Zügen zusammengefasst wird | Tab „Spiel“ in `/settings` (Rolle `admin`) | [Konfiguration](configuration.md) |
-| Geänderte mitgelieferte Prompts in eine bestehende Datenbank übernehmen | Sie kommen nicht von selbst. In `/settings` beim aktiven Prompt-Satz: „Auf Original zurücksetzen“ am Eintrag ist erst nach einer eigenen Bearbeitung aktiv, also etwas ändern, speichern, zurücksetzen; oder „Alle … zurücksetzen“ (verwirft auch die übrigen Bearbeitungen dieses Reiters, der Verlauf bleibt). Je weiterem Satz umschalten und wiederholen | [Schnittstellen](interfaces.md) |
+| Geänderte mitgelieferte Prompts in eine bestehende Datenbank übernehmen | Neustart des Backends: Nie bearbeitete Einträge (in allen Prompt-Sätzen) und Modellwahlen werden dabei erneuert. In der Oberfläche bearbeitete bleiben; für sie „Auf Original zurücksetzen“ in `/settings` (je Prompt-Satz) | [Konfiguration](configuration.md) |
 
 Die Anwendung ist unter `http://storygame.localhost/` erreichbar. Der Browser
 nutzt die Proxy-Adressen, nicht die direkt veröffentlichten Host-Ports.

@@ -2,18 +2,19 @@
 
 ## State
 
-- Goal/Status: In `main` (Backend 0.9.0, Frontend 0.7.3), wartet auf Bestätigung. Mit echtem Modell nicht geprüft. (2026-12-26)
-- Next step: Im zweiten Testspiel ansehen (`TASK-104`); Owner bestätigt. (2026-12-26)
+- Goal/Status: Abgeschlossen, vom Owner bestätigt, in `main` (Backend 0.9.0, Frontend 0.7.3). Mit echtem Modell nicht geprüft. (2026-12-26)
+- Next step: Im zweiten Testspiel ansehen, ob noch Stimmungen in den Charakterzügen landen (`TASK-104`). (2026-12-26)
 - Open:
   - Reicht der geschärfte Prompt gegen Stimmungen in den Charakterzügen? Sonst füllt das Feld nur noch der Nutzer; zeigt das Testspiel (`TASK-104`) (2026-12-26)
 - Decided:
+  - Task abgeschlossen (Owner, 2026-12-26)
   - Merge nach `main` (Owner, 2026-12-26)
   - Alle fünf Punkte wie vorgeschlagen, vor dem zweiten Testspiel (Owner, 2026-12-26)
   - Geschlecht als Auswahl mit männlich, weiblich, divers (Owner, 2026-12-26)
   - Alter bleibt Freitext (Owner, 2026-12-26)
 - References: Spec TASK-125_spec.md; STORY-024, TASK-080, TASK-104, TASK-105, TASK-106, TASK-107
 
-State confirmed after entry 2026-12-26 — In `main` (5fb8d11d2b1b)
+State confirmed after entry 2026-12-26 — Abgeschlossen (e2726d51b85b)
 
 ## 2026-12-26 — Steckbrief nach dem ersten Blick im Spiel
 
@@ -76,6 +77,20 @@ State confirmed after entry 2026-12-26 — In `main` (5fb8d11d2b1b)
 ### Decided
 
 - Merge nach `main` (Owner, 2026-12-26).
+
+### Open
+
+- Siehe Kopf.
+
+## 2026-12-26 — Abgeschlossen
+
+### Discussed
+
+- Der Owner hat den Task vor dem zweiten Testspiel bestätigt. Die Wirkung mit einem echten Modell wird dort angesehen und steht deshalb jetzt auch bei `TASK-104`.
+
+### Decided
+
+- Erledigt (Owner, 2026-12-26).
 
 ### Open
 

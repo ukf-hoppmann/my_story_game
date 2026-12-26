@@ -3,15 +3,15 @@
 ## State
 
 - Goal/Status: Erstes Testspiel (8 Züge) ausgewertet: Figuren stabil, zu viele Gegenstände, Schauplatzwechsel fehlt. Aus den Vorschlägen sind vier Tasks geworden. (2026-12-25)
-- Next step: Zweites Testspiel mit `main` (Backend und Frontend 0.7.0), leerer Datenbank und mindestens 10 Zügen. Es prüft die vier Tasks und den Steckbrief (`TASK-105`, `TASK-106`). (2026-12-26)
+- Next step: Zweites Testspiel mit `main` (Backend 0.9.0, Frontend 0.7.3), leerer Datenbank und mindestens 10 Zügen. Es prüft die vier Tasks und den Steckbrief (`TASK-105`, `TASK-106`, `TASK-125`). (2026-12-26)
 - Open:
   - Zweites Testspiel läuft; erster Befund: Frage an eine Figur ohne Antwort im selben Abschnitt, siehe `TASK-108` (2026-12-26)
-  - Im zweiten Testspiel ansehen: Handlung ausgeführt (`TASK-108`, Kriterium 4), neuer Schauplatz genannt und Figuren ohne Ortsangabe (`TASK-109`), Einordnung neuer Gegenstände (`TASK-110`), Griffe und Haltungen als anhaltend (`TASK-111`), Füllung des Steckbriefs (`TASK-106`), doppelte Einträge (`TASK-099`, `TASK-100`) (2026-12-26)
+  - Im zweiten Testspiel ansehen: Handlung ausgeführt (`TASK-108`, Kriterium 4), neuer Schauplatz genannt und Figuren ohne Ortsangabe (`TASK-109`), Einordnung neuer Gegenstände (`TASK-110`), Griffe und Haltungen als anhaltend (`TASK-111`), Füllung des Steckbriefs (`TASK-106`), Geschlecht richtig gewählt und keine Stimmungen in den Charakterzügen (`TASK-125`), doppelte Einträge (`TASK-099`, `TASK-100`) (2026-12-26)
   - Mindestens 10 Züge für Kriterium 1; dieses Spiel hatte 8 (2026-12-25)
   - Kriterium 3: `TASK-100` hat sich bewährt, Empfehlung: bleibt; `TASK-097` war hier nicht nötig (2026-12-25)
 - Decided:
   - Für V1 bis V4 Tasks anlegen und planen (Owner, 2026-12-25)
-- References: STORY-024, TASK-105, TASK-106, TASK-098, TASK-099, TASK-100, TASK-101, TASK-102, TASK-095, TASK-055, TASK-083, TASK-108, TASK-109, TASK-110, TASK-111
+- References: STORY-024, TASK-105, TASK-106, TASK-098, TASK-099, TASK-100, TASK-101, TASK-102, TASK-095, TASK-055, TASK-083, TASK-108, TASK-109, TASK-110, TASK-111, TASK-125
 
 State confirmed after entry 2026-12-26 — Umfang des zweiten Testspiels (44daae6c2459)
 

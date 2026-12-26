@@ -2733,3 +2733,38 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
     einem Zusatz in Klammern.
   - Resolution: Umgesetzt, getestet und vom Owner am 2026-12-26 als erledigt
     bestätigt. In `main` seit Backend 0.6.11.
+
+- `TASK-125` **Steckbrief: Geschlecht als Auswahl, keine falschen Werte vom Modell**
+  - Uid: f7c982a5-a4c1-49e3-8eb1-0efc3b51bebc.
+  - Type: Task.
+  - Parent: `STORY-024`.
+  - Required for parent: Yes.
+  - Status: Completed.
+  - Created: 2026-12-26.
+  - Priority: Important.
+  - Dependencies: None.
+  - Goal: Der Steckbrief enthält nur Brauchbares: Das Geschlecht ist eine
+    feste Auswahl, und technische Angaben oder Stimmungen landen nicht mehr
+    dauerhaft in den Feldern.
+  - Completion criteria: 1. Das Geschlecht ist männlich, weiblich, divers oder
+    leer, im Formular und in der Antwort des Modells. Ein Fürwort im Text
+    genügt dem Modell weiterhin.
+    2. Vorhandene Spiele laden weiter: Ein gespeichertes Geschlecht, das zur
+    Auswahl passt, bleibt; alles andere gilt als leer.
+    3. Das Alter bleibt Freitext.
+    4. Das Modell bekommt keine technische Rolle mehr zu lesen, sondern
+    „Spielerfigur“. Schlägt es so eine Angabe als Hintergrund vor, bleibt das
+    Feld leer.
+    5. „Rolle und Herkunft“ heißt überall „Hintergrund“, „Eigenschaften“
+    überall „Charakterzüge“. Der Prompt grenzt Charakterzüge mit
+    Gegenbeispielen von Stimmungen ab, in allen Prompt-Sets gleich.
+    6. Der Hinweis im Formular sagt, dass die Angaben für die weitere
+    Geschichte gelten und nicht überschrieben werden.
+    7. Tests, Techdocs und Interface-Docs sind aktualisiert.
+  - Summary: Im Steckbrief standen „er“ als Geschlecht und „player“ als
+    Herkunft. Danach wählst du das Geschlecht aus einer Liste, und solche
+    Werte kommen nicht mehr hinein.
+  - Resolution: Umgesetzt, getestet und vom Owner am 2026-12-26 als erledigt
+    bestätigt. In `main` seit Backend 0.9.0 und Frontend 0.7.3. Ob noch
+    Stimmungen in den Charakterzügen landen, zeigt das zweite Testspiel
+    (`TASK-104`).

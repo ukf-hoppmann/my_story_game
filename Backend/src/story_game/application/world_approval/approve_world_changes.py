@@ -11,26 +11,26 @@ state.
 from __future__ import annotations
 
 from dataclasses import replace
-from typing import Callable, Mapping
+from typing import Callable
 
 from story_game.application.world_approval.approval_data import (
     ApprovedWorldChanges,
     ApproveWorldChangesRequest,
     Drop,
-    Item,
     ItemKey,
-    SceneEntry,
 )
 from story_game.application.world_approval.references import (
     References,
-    UnknownReference,
-    UnusableReference,
-    resolve,
 )
 from story_game.application.world_approval.apply_condition_changes import (
     ApplyConditionChanges,
-    ApplyConditionChangesRequest,
-    ChangedConditions,
+)
+from story_game.application.world_approval.build_changes import (
+    BuildChanges,
+    BuildChangesRequest,
+)
+from story_game.application.world_approval.build_entity_changes import (
+    BuildEntityChanges,
 )
 from story_game.application.world_approval.check_item_deactivations import (
     CheckItemDeactivations,
@@ -46,7 +46,6 @@ from story_game.application.diagnostics import (
 )
 from story_game.application.world_approval.fill_character_profile import (
     FillCharacterProfile,
-    FillCharacterProfileRequest,
 )
 from story_game.application.world_approval.find_body_part_items import (
     FindBodyPartItems,
@@ -64,8 +63,6 @@ from story_game.application.world_approval.group_changes import (
 )
 from story_game.application.world_approval.keep_last_location import KeepLastLocation
 from story_game.application.llm import (
-    CandidateLifetime,
-    CandidateProfile,
     TurnChangeCandidate,
 )
 from story_game.application.world_approval.redirect_duplicate_entities import (
@@ -88,29 +85,8 @@ from story_game.application.world_approval.report_cleaned_items import (
 )
 from story_game.application.world_approval.scene_fact_expiry import SceneFactExpiryPolicy
 from story_game.domain import (
-    ActorProfile,
-    ActorRole,
-    AddFact,
-    AddLink,
-    CharacterProfile,
-    CreateEntity,
-    DeactivateEntity,
-    DomainError,
-    EntityKind,
-    EntityLink,
-    Fact,
-    FactLifetime,
     InvariantCode,
-    RelationKind,
-    RemoveFact,
-    RemoveLink,
-    SetSceneLocations,
     StableId,
-    StateOperation,
-    UpdateEntity,
-    ValidationError,
-    WorldEntity,
-    WorldState,
 )
 
 
@@ -154,15 +130,16 @@ class ApproveWorldChanges:
         fill_profile: FillCharacterProfile = FillCharacterProfile(),
     ) -> None:
         self._new_id = new_id
+        self._build_changes = BuildChanges(
+            new_id, BuildEntityChanges(condition_changes, fill_profile)
+        )
         self._diagnostics = diagnostics
         self._redirect_duplicates = redirect_duplicates
-        self._condition_changes = condition_changes
         self._text_handles = text_handles
         self._body_parts = body_parts
         self._deactivations = deactivations
         self._follow_scene = follow_scene
         self._group_changes = GroupChanges(last_location)
-        self._fill_profile = fill_profile
         self._apply_changes = ApplyChanges(equal_entry, scene_fact_expiry)
         self._report_changes = ReportChanges(
             diagnostics, ReportCleanedItems(diagnostics)
@@ -189,19 +166,19 @@ class ApproveWorldChanges:
         ).data
         request = replace(request, candidate=followed.candidate)
         candidate = request.candidate
-        built = _Built(references, drops)
-        built.cleaned.extend(replaced.cleaned)
-        built.cleaned.extend(
-            CleanedItem(("removed_links", index), CleanCause.FOLLOWED_SCENE, (followed.place,))
-            for index in followed.followed
+        built = self._build_changes.apply(
+            BuildChangesRequest(request, references, redirected, drops)
+        ).data
+        cleaned = (
+            *replaced.cleaned,
+            *(
+                CleanedItem(("removed_links", index), CleanCause.FOLLOWED_SCENE, (followed.place,))
+                for index in followed.followed
+            ),
+            *built.cleaned,
         )
-        profiles = self._redirected_profiles(candidate, redirected)
-        kept = self._redirect_updates(world, redirected, profiles)
-        for operation in kept:
-            world = world.apply_operation(operation)
-        self._build(request, world, references, built, redirected.aliases, profiles)
         grouped = self._group_changes.apply(
-            GroupChangesRequest(world, tuple(built.items), built.attempts, drops)
+            GroupChangesRequest(built.world, built.items, built.attempts, built.drops)
         ).data
 
         merged = frozenset(
@@ -211,10 +188,10 @@ class ApproveWorldChanges:
         applied = self._apply_changes.apply(
             ApplyChangesRequest(
                 request.world,
-                world,
-                kept,
+                built.world,
+                built.kept,
                 grouped.units,
-                tuple(built.scene),
+                built.scene,
                 grouped.drops,
                 merged,
                 request.sequence,
@@ -228,7 +205,7 @@ class ApproveWorldChanges:
                 request.candidate,
                 entity_ids,
                 applied.drops,
-                tuple(built.cleaned),
+                cleaned,
             )
         ).data
         return Success(
@@ -345,311 +322,3 @@ class ApproveWorldChanges:
                 drops[key] = Drop(DropCause.NOT_A_THING)
                 refs.poisoned.setdefault(item.local_ref, key)
                 refs.entities.pop(item.local_ref, None)
-
-    @staticmethod
-    def _redirected_profiles(
-        candidate: TurnChangeCandidate, redirected: RedirectedEntities
-    ) -> dict[StableId, list[CandidateProfile]]:
-        """The profiles redirected duplicates bring along, by their target."""
-        profiles: dict[StableId, list[CandidateProfile]] = {}
-        for redirect in redirected.redirects:
-            item = candidate.new_entities[redirect.index]
-            if item.profile is not None:
-                target = redirected.entity_ids[item.local_ref]
-                profiles.setdefault(target, []).append(item.profile)
-        return profiles
-
-    def _redirect_updates(
-        self,
-        world: WorldState,
-        redirected: RedirectedEntities,
-        profiles: Mapping[StableId, list[CandidateProfile]],
-    ) -> tuple[StateOperation, ...]:
-        """What redirects add to existing entities (aliases, empty profile
-        fields), kept even if every other update falls."""
-        updates: list[StateOperation] = []
-        for entity in world.entities:
-            changed = entity
-            if entity.id in redirected.gained:
-                changed = replace(changed, aliases=redirected.aliases[entity.id])
-            if entity.kind is EntityKind.CHARACTER:
-                changed = replace(
-                    changed,
-                    profile=self._filled(entity.profile, profiles.get(entity.id, ())),
-                )
-            if changed != entity:
-                updates.append(UpdateEntity(changed))
-        return tuple(updates)
-
-    def _filled(self, profile: CharacterProfile, proposed) -> CharacterProfile:
-        """``profile`` with its empty fields filled; a dropped duplicate is not
-        also reported as cleaned."""
-        for item in proposed:
-            profile = self._fill_profile.apply(
-                FillCharacterProfileRequest(profile, item)
-            ).data.profile
-        return profile
-
-    def _build(
-        self,
-        request: ApproveWorldChangesRequest,
-        world: WorldState,
-        refs: References,
-        built: "_Built",
-        aliases: Mapping[StableId, tuple[str, ...]],
-        profiles: Mapping[StableId, list[CandidateProfile]],
-    ) -> None:
-        """Turn every item into an operation; unresolvable ones are dropped.
-
-        ``world`` already holds what the redirects add."""
-        candidate = request.candidate
-        entities = refs.entities
-        for index, item in enumerate(candidate.new_entities):
-            key = ("new_entities", index)
-            if key in built.drops:
-                continue
-            changed = self._changed_conditions(built, key, (), item.conditions)
-            is_character = item.kind is EntityKind.CHARACTER
-            if is_character and item.description:
-                built.cleaned.append(
-                    CleanedItem(key, CleanCause.CHARACTER_DESCRIPTION, (item.description,))
-                )
-            profile = self._changed_profile(
-                built, key, item.kind, CharacterProfile(), item.profile
-            )
-            if is_character:
-                profile = self._filled(
-                    profile, profiles.get(entities[item.local_ref], ())
-                )
-            built.item(key, refs, lambda: CreateEntity(
-                WorldEntity(
-                    id=entities[item.local_ref],
-                    kind=item.kind,
-                    label=item.label,
-                    description="" if is_character else item.description,
-                    actor=ActorProfile(ActorRole.NEUTRAL) if is_character else None,
-                    conditions=changed.conditions,
-                    aliases=aliases.get(entities[item.local_ref], item.aliases),
-                    profile=profile,
-                )
-            ), item.evidence, unknown=InvariantCode.ENTITY_UNKNOWN)
-
-        updated: dict[StableId, WorldEntity] = {}
-        for index, item in enumerate(candidate.entity_updates):
-            key = ("entity_updates", index)
-
-            def update(item=item, key=key) -> StateOperation | None:
-                entity_id = refs.entity(item.handle)
-                try:
-                    stored = world.entity(entity_id)
-                except DomainError as error:
-                    raise UnknownReference(str(error)) from error
-                # Several updates of one entity build on each other.
-                current = updated.get(entity_id, stored)
-                changed = self._changed_conditions(
-                    built, key, current.conditions,
-                    item.new_conditions, item.ended_conditions,
-                )
-                entity = replace(
-                    current,
-                    conditions=changed.conditions,
-                    aliases=aliases.get(entity_id, current.aliases),
-                    profile=self._changed_profile(
-                        built, key, current.kind, current.profile, item.profile
-                    ),
-                )
-                if entity == current:
-                    return None
-                updated[entity_id] = entity
-                return UpdateEntity(entity)
-
-            built.item(
-                key, refs, update, item.evidence, unknown=InvariantCode.ENTITY_UNKNOWN
-            )
-
-        for index, item in enumerate(candidate.removed_links):
-            built.item(
-                ("removed_links", index),
-                refs,
-                lambda item=item: RemoveLink(resolve(item.handle, request.link_handles)),
-                item.evidence,
-                unknown=InvariantCode.LINK_UNKNOWN,
-            )
-
-        for index, item in enumerate(candidate.added_links):
-            key = ("added_links", index)
-
-            def link(item=item, key=key) -> StateOperation:
-                link_id = self._new_id()
-                source = refs.entity(item.source_ref)
-                target = refs.entity(item.target_ref)
-                built.attempt(key, source, item.kind, target)
-                return AddLink(
-                    EntityLink(
-                        id=link_id,
-                        source_id=source,
-                        target_id=target,
-                        kind=item.kind,
-                        quantity=item.quantity,
-                        description=item.description,
-                    )
-                )
-
-            built.item(key, refs, link, item.evidence, unknown=InvariantCode.ENTITY_UNKNOWN)
-
-        for index, item in enumerate(candidate.removed_facts):
-            built.item(
-                ("removed_facts", index),
-                refs,
-                lambda item=item: RemoveFact(resolve(item.handle, request.fact_handles)),
-                item.evidence,
-                unknown=InvariantCode.FACT_UNKNOWN,
-            )
-
-        for index, item in enumerate(candidate.added_facts):
-            def fact(item=item) -> StateOperation:
-                if item.lifetime is CandidateLifetime.MOMENTARY:
-                    raise ValidationError(
-                        "Momentane Fakten werden nicht gespeichert",
-                        code=InvariantCode.MOMENTARY_FACT,
-                    )
-                fact_id = self._new_id()
-                subject = None if item.subject_ref is None else refs.entity(item.subject_ref)
-                lifetime = (
-                    FactLifetime.SCENE
-                    if item.lifetime is CandidateLifetime.SCENE
-                    else FactLifetime.PERMANENT
-                )
-                return AddFact(
-                    Fact(
-                        id=fact_id,
-                        statement=item.statement,
-                        subject_id=subject,
-                        lifetime=lifetime,
-                    )
-                )
-
-            built.item(
-                ("added_facts", index), refs, fact, item.evidence,
-                unknown=InvariantCode.ENTITY_UNKNOWN,
-            )
-
-        for index, item in enumerate(candidate.deactivated_entities):
-            if ("deactivated_entities", index) in built.drops:
-                continue
-
-            def deactivate(item=item) -> StateOperation:
-                entity_id = resolve(item.handle, request.entity_handles)
-                if request.sequence is None or world.entity(entity_id).kind is not EntityKind.ITEM:
-                    raise ValidationError(
-                        "Nur Gegenstände können in einem Zug stillgelegt werden",
-                        code=InvariantCode.DEACTIVATE_NOT_ALLOWED,
-                        subject_id=entity_id,
-                    )
-                return DeactivateEntity(entity_id, request.sequence)
-
-            built.item(
-                ("deactivated_entities", index), refs, deactivate, item.evidence,
-                unknown=InvariantCode.ENTITY_UNKNOWN,
-            )
-
-        for index, item in enumerate(candidate.scene):
-            built.scene_item(("scene", index), refs, item.reference, item.evidence)
-
-    def _changed_conditions(
-        self, built: "_Built", key: ItemKey, current, new, ended=()
-    ) -> ChangedConditions:
-        """The conditions after one item; what it leaves out is remembered."""
-        changed = self._condition_changes.apply(
-            ApplyConditionChangesRequest(current, new, ended)
-        ).data
-        built.cleaned.append(
-            CleanedItem(key, CleanCause.MOMENTARY_CONDITION, changed.momentary)
-        )
-        built.cleaned.append(
-            CleanedItem(key, CleanCause.UNKNOWN_CONDITION, changed.unknown)
-        )
-        return changed
-
-    def _changed_profile(
-        self,
-        built: "_Built",
-        key: ItemKey,
-        kind: EntityKind,
-        current: CharacterProfile,
-        proposed: CandidateProfile | None,
-    ) -> CharacterProfile:
-        """The profile after one item; what it leaves out is remembered."""
-        if proposed is None:
-            return current
-        filled = self._fill_profile.apply(
-            FillCharacterProfileRequest(current, proposed)
-        ).data
-        if kind is not EntityKind.CHARACTER:
-            texts = (*filled.profile.filled().values(), *filled.unusable)
-            built.cleaned.append(CleanedItem(key, CleanCause.UNUSABLE_PROFILE_TEXT, texts))
-            return current
-        built.cleaned.append(
-            CleanedItem(key, CleanCause.UNUSABLE_PROFILE_TEXT, filled.unusable)
-        )
-        built.cleaned.append(
-            CleanedItem(key, CleanCause.PROFILE_ALREADY_FILLED, filled.already_filled)
-        )
-        return filled.profile
-
-
-class _Built:
-    """The items that could be built, plus what could not."""
-
-    def __init__(self, refs: References, drops: dict[ItemKey, Drop]) -> None:
-        self._refs = refs
-        self.drops = drops
-        self.items: list[Item] = []
-        self.scene: list[SceneEntry] = []
-        self.attempts: dict[ItemKey, tuple[StableId, RelationKind, StableId]] = {}
-        self.cleaned: list[CleanedItem] = []
-
-    def attempt(
-        self, key: ItemKey, source: StableId, kind: RelationKind, target: StableId
-    ) -> None:
-        """Remember an added link by its ends, so a move or handover can be paired even if it fails."""
-        self.attempts[key] = (source, kind, target)
-
-    def item(self, key: ItemKey, refs, build, evidence, *, unknown: InvariantCode) -> None:
-        refs.take_needs()
-        try:
-            operation = build()
-        except UnusableReference as error:
-            self.drops[key] = Drop(DropCause.DEPENDENCY, dependency=error.entity)
-        except UnknownReference as error:
-            self.drops[key] = Drop(
-                DropCause.UNKNOWN_REFERENCE, unknown, error.shape, reason=str(error)
-            )
-        except DomainError as error:
-            code = getattr(error, "code", InvariantCode.UNCLASSIFIED)
-            self.drops[key] = Drop(DropCause.INVARIANT, code, reason=str(error))
-        else:
-            # ``None``: nothing of the item is left to apply; it is not dropped.
-            if operation is not None:
-                self.items.append(Item(key, operation, evidence, refs.take_needs()))
-
-    def scene_item(self, key: ItemKey, refs, reference: str, evidence) -> None:
-        refs.take_needs()
-        try:
-            location = refs.entity(reference)
-        except UnusableReference as error:
-            self.drops[key] = Drop(DropCause.DEPENDENCY, dependency=error.entity)
-        except UnknownReference as error:
-            self.drops[key] = Drop(
-                DropCause.UNKNOWN_REFERENCE,
-                InvariantCode.ENTITY_UNKNOWN,
-                error.shape,
-                reason=str(error),
-            )
-        else:
-            self.scene.append(
-                SceneEntry(
-                    location,
-                    Item(key, SetSceneLocations((location,)), evidence, refs.take_needs()),
-                )
-            )

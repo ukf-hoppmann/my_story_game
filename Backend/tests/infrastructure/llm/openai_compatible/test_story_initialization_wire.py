@@ -109,5 +109,5 @@ def test_the_opening_gets_only_the_filled_profile_fields() -> None:
     )
 
     text = request.messages[1].content
-    assert "Steckbrief: Alter: Mitte 30; Eigenschaften: stur" in text
+    assert "Steckbrief: Alter: Mitte 30; Charakterzüge: stur" in text
     assert text.count("Steckbrief:") == 1

@@ -10,6 +10,7 @@ from story_game.application.select_extraction_excerpt import (
     SelectExtractionExcerptRequest,
     build_extraction_excerpt_selection,
 )
+from story_game.application.profile_text import profile_text
 from story_game.application.story_prompt_sections import (
     configuration_text,
     extraction_projection,
@@ -20,7 +21,7 @@ from story_game.application.story_turn_context import (
     SelectStoryTurnContextRequest,
     build_story_turn_context_selection,
 )
-from story_game.domain import CharacterProfile
+from story_game.domain import CharacterProfile, Gender
 from story_game.infrastructure.llm import FilePromptPackageCatalog
 from tests.application import turn_context_world as w
 
@@ -90,6 +91,25 @@ def test_world_state_text_names_only_the_filled_fields_of_a_profile() -> None:
     assert "Steckbrief: Alter: um die 60; Fähigkeiten: kennt jeden im Ort" in text
     assert text.count("Steckbrief:") == 1
     assert "Geschlecht" not in text
+
+
+def test_a_profile_is_named_in_the_words_of_the_prompt() -> None:
+    profile = CharacterProfile(gender=Gender.DIVERSE, background="Botin", traits="stur")
+
+    assert profile_text(profile) == (
+        "Steckbrief: Geschlecht: divers; Hintergrund: Botin; Charakterzüge: stur"
+    )
+
+
+def test_only_the_player_character_is_marked_and_no_technical_role_is_shown() -> None:
+    selected = context()
+
+    text = world_state_text(selected)
+
+    # A model copied "Rolle: player" into the background of the character.
+    assert "Maren (character) — Spielerfigur" in text
+    assert text.count("Spielerfigur") == 1
+    assert not [word for word in ("Rolle:", "player", "neutral", "npc") if word in text]
 
 
 def test_world_state_text_names_the_scene() -> None:

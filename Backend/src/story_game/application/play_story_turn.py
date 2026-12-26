@@ -5,6 +5,7 @@ from __future__ import annotations
 from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import UTC, datetime
+from functools import partial
 from typing import TypeAlias
 
 from story_game.application.world_approval.approve_story_turn_changes import (
@@ -40,6 +41,8 @@ from story_game.application.story_turn_context_errors import ContextSelectionErr
 from story_game.application.story_turn_errors import StoryTurnError, StoryTurnErrorKind
 from story_game.application.story_summary import SummaryPolicy
 from story_game.application.summarize_story import SummarizeStory, SummarizeStoryRequest
+from story_game.application.turn_call_pool import TurnCallPool
+from story_game.application.turn_schedule import TurnSchedulePolicy
 from story_game.application.world_tracking import WorldTrackingPolicy
 from story_game.domain import (
     ApprovedChangeSet,
@@ -102,9 +105,10 @@ class PlayStoryTurnRequest:
 class PlayStoryTurn:
     """Load, select, narrate, extract, approve and commit one turn.
 
-    The order is deliberately visible here rather than hidden in wiring. Both
-    model calls happen outside the database transaction, so any failure before
-    the commit simply leaves the previous revision standing.
+    The order is deliberately visible here rather than hidden in wiring. The
+    summary needs only the narration, so the schedule may let it run next to
+    the extraction. All model calls happen outside the database transaction, so
+    any failure before the commit simply leaves the previous revision standing.
     """
 
     def __init__(
@@ -120,6 +124,7 @@ class PlayStoryTurn:
         inputs: PlayerInputStore,
         summary_policy: SummaryPolicy,
         world_tracking: WorldTrackingPolicy,
+        turn_schedule: TurnSchedulePolicy,
         new_id: Callable[[], StableId] = StableId.new,
         now: Callable[[], datetime] = lambda: datetime.now(UTC),
         diagnostics: DiagnosticsLog = NullDiagnosticsLog(),
@@ -134,6 +139,7 @@ class PlayStoryTurn:
         self._inputs = inputs
         self._summary_policy = summary_policy
         self._world_tracking = world_tracking
+        self._turn_schedule = turn_schedule
         self._new_id = new_id
         self._now = now
         self._diagnostics = diagnostics
@@ -203,49 +209,71 @@ class PlayStoryTurn:
         if isinstance(narrated, Failure):
             return narrated
 
-        if self._world_tracking.extraction_enabled():
-            extracted = self._extract_changes.apply(
-                ExtractStoryTurnChangesRequest(
-                    state.world,
-                    controlled,
-                    state.configuration,
-                    narrated.data.text,
-                    base_revision=state.revision.value,
-                )
-            )
-            if isinstance(extracted, Failure):
-                return extracted
-
-            approved = self._approve_changes.apply(
-                ApproveStoryTurnChangesRequest(state, extracted.data)
-            )
-            if isinstance(approved, Failure):
-                return approved
-            changes, proposed = approved.data.approved, approved.data.proposed
-        else:
-            # World tracking is off (llm-integration §6c): no Extraction, and
-            # the turn commits an empty change set on the regular path.
-            changes = ApprovedChangeSet(self._new_id(), state.revision)
-            proposed = None
-
-        new_summary_segment: StorySummarySegment | None = None
-        summary_failure: StoryTurnError | None = None
         window = self._summary_policy.window(
             state.story, SummarizedTurn(player_input, narrated.data.text)
         )
-        if window is not None:
-            summarized = self._summarize_story.apply(
-                SummarizeStoryRequest(window.turns, state.configuration)
-            )
-            if isinstance(summarized, Failure):
-                summary_failure = summarized.error
-            else:
-                new_summary_segment = StorySummarySegment(
-                    window.from_sequence,
-                    window.through_sequence,
-                    summarized.data.text,
-                    state.revision.next(),
+        summary_request = (
+            SummarizeStoryRequest(window.turns, state.configuration)
+            if window is not None
+            else None
+        )
+        schedule = self._turn_schedule.schedule()
+        self._diagnostics.trace(
+            "play_story_turn.schedule",
+            max_parallel_calls=schedule.max_parallel_calls,
+            summary_alongside_extraction=schedule.summary_runs_alongside,
+        )
+        with TurnCallPool(schedule.max_parallel_calls) as pool:
+            if self._world_tracking.extraction_enabled():
+                summary_alongside = (
+                    pool.queue_behind(partial(self._summarize_story.apply, summary_request))
+                    if summary_request is not None and schedule.summary_runs_alongside
+                    else None
                 )
+                extracted = self._extract_changes.apply(
+                    ExtractStoryTurnChangesRequest(
+                        state.world,
+                        controlled,
+                        state.configuration,
+                        narrated.data.text,
+                        base_revision=state.revision.value,
+                        pool=pool,
+                    )
+                )
+                if isinstance(extracted, Failure):
+                    return extracted
+
+                approved = self._approve_changes.apply(
+                    ApproveStoryTurnChangesRequest(state, extracted.data)
+                )
+                if isinstance(approved, Failure):
+                    return approved
+                changes, proposed = approved.data.approved, approved.data.proposed
+            else:
+                # World tracking is off (llm-integration §6c): no Extraction, and
+                # the turn commits an empty change set on the regular path.
+                summary_alongside = None
+                changes = ApprovedChangeSet(self._new_id(), state.revision)
+                proposed = None
+
+            if summary_request is None:
+                summarized = None
+            elif summary_alongside is not None:
+                summarized = pool.result_of(summary_alongside)
+            else:
+                summarized = self._summarize_story.apply(summary_request)
+
+        new_summary_segment: StorySummarySegment | None = None
+        summary_failure: StoryTurnError | None = None
+        if isinstance(summarized, Failure):
+            summary_failure = summarized.error
+        elif summarized is not None and window is not None:
+            new_summary_segment = StorySummarySegment(
+                window.from_sequence,
+                window.through_sequence,
+                summarized.data.text,
+                state.revision.next(),
+            )
 
         committed = self._commit_turn.apply(
             CommitCompletedTurnRequest(

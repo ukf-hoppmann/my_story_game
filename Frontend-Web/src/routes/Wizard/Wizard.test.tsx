@@ -8,6 +8,7 @@ import { apiSlice } from "../../api/apiSlice";
 import * as client from "../../api/client";
 import { ApiError } from "../../api/client";
 import type { GameDocument, PromptProfileCatalog, RunProposal, GameConfiguration } from "../../api/types";
+import { EMPTY_PROFILE } from "../../components/CharacterProfile/characterProfile";
 import wizardReducer from "../../features/wizard/wizardSlice";
 import { Wizard } from "./Wizard";
 
@@ -274,7 +275,7 @@ describe("Wizard", () => {
 
   it("Bestätigen: shows what is known about a character and sends the changes", async () => {
     const [elian, ...others] = proposal.world.entities;
-    const profile = { age: "Mitte 30", gender: "", appearance: "", background: "", traits: "stur", abilities: "" };
+    const profile = { ...EMPTY_PROFILE, age: "Mitte 30", gender: "female" as const, traits: "stur" };
     vi.spyOn(client, "fetchPromptProfileCatalog").mockResolvedValue(catalog);
     vi.spyOn(client, "proposeRun").mockResolvedValue({
       ...proposal,
@@ -289,7 +290,7 @@ describe("Wizard", () => {
     await fillFigurStep(user);
     await user.click(screen.getByRole("button", { name: "Vorschlag erstellen" }));
 
-    expect(await screen.findByText("Ein Kurier. · Mitte 30 · stur")).toBeInTheDocument();
+    expect(await screen.findByText("Ein Kurier. · Mitte 30 · weiblich · stur")).toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "Angaben zu Elian" }));
     await user.clear(screen.getByLabelText("Alter"));
     await user.type(screen.getByLabelText("Alter"), "Ende 20");

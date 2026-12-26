@@ -82,6 +82,7 @@ from story_game.domain import (
     GameRunMember,
     GameRunStatus,
     GameState,
+    Gender,
     StableId,
     StateRevision,
 )
@@ -91,6 +92,7 @@ from story_game.infrastructure.persistence.in_memory_proposal_store import (
 )
 from tests.application.player_input_double import InMemoryPlayerInputStore
 from tests.application.story_summary_double import fixed_interval_policy
+from tests.application.turn_schedule_double import FixedTurnSchedulePolicy
 from tests.application.world_tracking_double import FixedWorldTrackingPolicy
 from tests.ids import sid, uuid_text
 
@@ -303,6 +305,7 @@ def build_dependencies(
         inputs=store.inputs,
         summary_policy=fixed_interval_policy(4),
         world_tracking=FixedWorldTrackingPolicy(True),
+        turn_schedule=FixedTurnSchedulePolicy(),
     )
     start_playthrough = StartPlaythrough(
         LoadGame(store, store), CreateGameRun(store, validator), store
@@ -687,7 +690,7 @@ def test_api_takes_a_profile_from_the_seed_and_from_the_confirmation(
                             "a",
                             EntityKind.CHARACTER,
                             "Brina",
-                            profile=CandidateProfile(age="20", gender="weiblich"),
+                            profile=CandidateProfile(age="20", gender=Gender.FEMALE),
                         ),
                         CandidateEntity("b", EntityKind.CHARACTER, "Odo"),
                     )
@@ -712,7 +715,7 @@ def test_api_takes_a_profile_from_the_seed_and_from_the_confirmation(
             },
         ).json()
         brina, odo = proposal["world"]["entities"]
-        assert brina["profile"] == profile(age="Mitte 30", gender="weiblich")
+        assert brina["profile"] == profile(age="Mitte 30", gender="female")
 
         confirmed = client.post(
             "/api/v1/runs",
@@ -732,7 +735,7 @@ def test_api_takes_a_profile_from_the_seed_and_from_the_confirmation(
 
     assert confirmed.status_code == 201
     first, second = confirmed.json()["game_state"]["world"]["entities"]
-    assert first["profile"] == profile(age="Mitte 30", gender="weiblich")
+    assert first["profile"] == profile(age="Mitte 30", gender="female")
     assert (second["description"], second["profile"]) == (
         "Hütet den Turm.",
         profile(traits="wortkarg"),
@@ -1254,7 +1257,7 @@ def test_api_edits_a_character_as_a_new_revision_without_a_turn(
         json={
             "base_revision": 1,
             "description": "Sucht das magische Schwert.",
-            "profile": {"gender": "männlich", "abilities": "liest alte Schriften"},
+            "profile": {"gender": "male", "abilities": "liest alte Schriften"},
         },
     )
 
@@ -1266,7 +1269,7 @@ def test_api_edits_a_character_as_a_new_revision_without_a_turn(
     assert almas["description"] == "Sucht das magische Schwert."
     assert almas["profile"] == {
         "age": "",
-        "gender": "männlich",
+        "gender": "male",
         "appearance": "",
         "background": "",
         "traits": "",
@@ -1290,6 +1293,7 @@ def test_api_rejects_a_character_edit_it_cannot_apply(
     assert error(dungeon, profile={"age": "alt"}) == (422, "domain_validation_failed")
     assert error(nobody) == (422, "domain_validation_failed")
     assert error(url, profile={"age": "x" * 301})[0] == 422
+    assert error(url, profile={"gender": "er"})[0] == 422
     assert error(url, profile={"charisma": "hoch"})[0] == 422
     store.inputs.create_pending(
         NewPlayerInput(sid("open"), sid("run-1"), DEV_ISSUER, DEV_SUBJECT, "Weiter")
@@ -1399,7 +1403,7 @@ def test_api_keeps_a_character_the_same_from_the_start_through_turn_edit_and_rep
                     entities=(
                         CandidateEntity(
                             "a", EntityKind.CHARACTER, "Brina", "Steht am Tor.",
-                            profile=CandidateProfile(age="20", gender="weiblich"),
+                            profile=CandidateProfile(age="20", gender=Gender.FEMALE),
                         ),
                         CandidateEntity("b", EntityKind.CHARACTER, "Odo"),
                     )
@@ -1413,7 +1417,7 @@ def test_api_keeps_a_character_the_same_from_the_start_through_turn_edit_and_rep
             (
                 {
                     "Brina": CandidateProfile(age="50", abilities="schwimmt"),
-                    "Odo": CandidateProfile(age="um die 60", gender="unbekannt"),
+                    "Odo": CandidateProfile(age="um die 60", abilities="unbekannt"),
                 },
                 {"Odo": CandidateProfile(age="um die 70")},
             )
@@ -1468,7 +1472,7 @@ def test_api_keeps_a_character_the_same_from_the_start_through_turn_edit_and_rep
         run = client.post(f"/api/v1/runs/{draft['game_run']['id']}/playthroughs").json()
         run_id = run["game_run"]["id"]
         assert characters(run["game_state"]) == {
-            "Brina": {"description": "", "age": "Mitte 30", "gender": "weiblich"},
+            "Brina": {"description": "", "age": "Mitte 30", "gender": "female"},
             "Odo": {"description": "", "traits": "wortkarg"},
         }
 
@@ -1476,7 +1480,7 @@ def test_api_keeps_a_character_the_same_from_the_start_through_turn_edit_and_rep
         told = turn["result"]["state"]
         assert characters(told) == {
             "Brina": {
-                "description": "", "age": "Mitte 30", "gender": "weiblich",
+                "description": "", "age": "Mitte 30", "gender": "female",
                 "abilities": "schwimmt",
             },
             "Odo": {"description": "", "age": "um die 60", "traits": "wortkarg"},

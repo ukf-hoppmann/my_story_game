@@ -22,7 +22,9 @@ from .changes import (
 from .character_profile import (
     PROFILE_FIELD_MAX_LENGTH,
     PROFILE_FIELDS,
+    PROFILE_TEXT_FIELDS,
     CharacterProfile,
+    Gender,
 )
 from .configuration import GameConfiguration, PromptProfile
 from .errors import (
@@ -68,6 +70,7 @@ __all__ = [
     "EditCharacter",
     "PROFILE_FIELDS",
     "PROFILE_FIELD_MAX_LENGTH",
+    "PROFILE_TEXT_FIELDS",
     "ActorProfile",
     "ActorRole",
     "AddFact",
@@ -88,6 +91,7 @@ __all__ = [
     "GameRunMember",
     "GameRunStatus",
     "GameState",
+    "Gender",
     "Goal",
     "GoalKind",
     "GoalStatus",

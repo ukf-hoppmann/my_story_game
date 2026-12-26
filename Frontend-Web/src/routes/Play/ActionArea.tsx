@@ -3,7 +3,7 @@ import { useTranslation } from "react-i18next";
 import { Button } from "../../components/Button/Button";
 import { Chip } from "../../components/Chip/Chip";
 import { ErrorBanner } from "../../components/ErrorBanner/ErrorBanner";
-import { ArrowRightIcon, ChevronDownIcon } from "../../icons";
+import { ArrowRightIcon, ChevronDownIcon, ChevronsRightIcon } from "../../icons";
 import type { ReplayTarget } from "./useReplay";
 
 /** Recovery copy for the refusals of "Ab hier neu erzählen" (`ErrorBanner`'s `knownCodes`). */
@@ -25,17 +25,17 @@ const TURN_ERROR_KEYS: Record<string, string> = {
 };
 
 /** Everything below the story that leads to the next turn: the suggestions,
- *  the note and refusals of a retelling, the prompt field, submit and
- *  „Weiter“. Shows what it is given and passes events on. */
+ *  the note and refusals of a retelling, the prompt field and the one button
+ *  beside it. Shows what it is given and passes events on. */
 export function ActionArea({
   input,
   inputRef,
   onInputChange,
   turnRunning,
+  inputEmpty,
+  offersContinue,
   canSubmit,
-  canContinue,
   onSubmit,
-  onContinue,
   submitError,
   options,
   optionsHidden,
@@ -51,10 +51,11 @@ export function ActionArea({
   inputRef: RefObject<HTMLTextAreaElement | null>;
   onInputChange: (value: string) => void;
   turnRunning: boolean;
+  inputEmpty: boolean;
+  /** The button lets the story continue instead of submitting the text. */
+  offersContinue: boolean;
   canSubmit: boolean;
-  canContinue: boolean;
   onSubmit: () => void;
-  onContinue: () => void;
   submitError: unknown;
   /** Suggested next moves; a second click on the picked one submits it. */
   options: string[];
@@ -68,6 +69,16 @@ export function ActionArea({
   onCancelReplay: () => void;
 }) {
   const { t } = useTranslation();
+
+  function actionLabel() {
+    if (turnRunning || isReplaying) {
+      return t("play.submitting");
+    }
+    if (replayTarget) {
+      return t("play.replay.confirm");
+    }
+    return offersContinue ? t("play.continue") : t("play.submitTurn");
+  }
 
   return (
     <>
@@ -139,20 +150,22 @@ export function ActionArea({
             onKeyDown={(event) => {
               if (event.key === "Enter" && !event.shiftKey) {
                 event.preventDefault();
-                onSubmit();
+                // An empty field needs a click, so no turn starts by accident.
+                if (!inputEmpty) {
+                  onSubmit();
+                }
               }
             }}
           />
         </label>
-        <Button icon={<ArrowRightIcon />} disabled={!canSubmit} onClick={onSubmit}>
-          {turnRunning || isReplaying
-            ? t("play.submitting")
-            : replayTarget
-              ? t("play.replay.confirm")
-              : t("play.submitTurn")}
-        </Button>
-        <Button variant="ghost" disabled={!canContinue} onClick={onContinue}>
-          {t("play.continue")}
+        <Button
+          className="play-action-button"
+          variant={offersContinue ? "ghost" : "primary"}
+          icon={offersContinue ? <ChevronsRightIcon /> : <ArrowRightIcon />}
+          disabled={!canSubmit}
+          onClick={onSubmit}
+        >
+          {actionLabel()}
         </Button>
       </div>
     </>

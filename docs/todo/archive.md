@@ -2733,3 +2733,73 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
     einem Zusatz in Klammern.
   - Resolution: Umgesetzt, getestet und vom Owner am 2026-12-26 als erledigt
     bestätigt. In `main` seit Backend 0.6.11.
+
+- `TASK-125` **Steckbrief: Geschlecht als Auswahl, keine falschen Werte vom Modell**
+  - Uid: f7c982a5-a4c1-49e3-8eb1-0efc3b51bebc.
+  - Type: Task.
+  - Parent: `STORY-024`.
+  - Required for parent: Yes.
+  - Status: Completed.
+  - Created: 2026-12-26.
+  - Priority: Important.
+  - Dependencies: None.
+  - Goal: Der Steckbrief enthält nur Brauchbares: Das Geschlecht ist eine
+    feste Auswahl, und technische Angaben oder Stimmungen landen nicht mehr
+    dauerhaft in den Feldern.
+  - Completion criteria: 1. Das Geschlecht ist männlich, weiblich, divers oder
+    leer, im Formular und in der Antwort des Modells. Ein Fürwort im Text
+    genügt dem Modell weiterhin.
+    2. Vorhandene Spiele laden weiter: Ein gespeichertes Geschlecht, das zur
+    Auswahl passt, bleibt; alles andere gilt als leer.
+    3. Das Alter bleibt Freitext.
+    4. Das Modell bekommt keine technische Rolle mehr zu lesen, sondern
+    „Spielerfigur“. Schlägt es so eine Angabe als Hintergrund vor, bleibt das
+    Feld leer.
+    5. „Rolle und Herkunft“ heißt überall „Hintergrund“, „Eigenschaften“
+    überall „Charakterzüge“. Der Prompt grenzt Charakterzüge mit
+    Gegenbeispielen von Stimmungen ab, in allen Prompt-Sets gleich.
+    6. Der Hinweis im Formular sagt, dass die Angaben für die weitere
+    Geschichte gelten und nicht überschrieben werden.
+    7. Tests, Techdocs und Interface-Docs sind aktualisiert.
+  - Summary: Im Steckbrief standen „er“ als Geschlecht und „player“ als
+    Herkunft. Danach wählst du das Geschlecht aus einer Liste, und solche
+    Werte kommen nicht mehr hinein.
+  - Resolution: Umgesetzt, getestet und vom Owner am 2026-12-26 als erledigt
+    bestätigt. In `main` seit Backend 0.9.0 und Frontend 0.7.3. Ob noch
+    Stimmungen in den Charakterzügen landen, zeigt das zweite Testspiel
+    (`TASK-104`).
+
+- `TASK-124` **Weiter-Knopf: die Geschichte ohne eigene Eingabe fortsetzen**
+  - Uid: daf2bebe-3825-4808-9298-eea050c39ce0.
+  - Type: Task.
+  - Parent: `EPIC-002`.
+  - Required for parent: No.
+  - Status: Completed.
+  - Created: 2026-12-26.
+  - Priority: Normal.
+  - Dependencies: None.
+  - Goal: Der Spieler kann die Geschichte vom aktuellen Stand aus
+    weitererzählen lassen, ohne selbst etwas einzugeben. Seine Figur darf
+    dabei Kleinigkeiten tun, trifft aber keine Entscheidung.
+  - Completion criteria: 1. Neben dem Eingabefeld steht ein einziger
+    Knopf, dessen Text sagt, was ein Klick tut: „Weitererzählen“ bei leerem Feld
+    (startet einen Zug ohne Eingabe), „Handlung ausführen“ mit Text und „Neu
+    erzählen“, wenn ein alter Zug neu erzählt wird. Er ist aus, solange ein Zug
+    läuft; Enter bei leerem Feld startet nichts.
+    2. Das Modell bekommt statt einer Eingabe eine eigene Anweisung, die in
+    den Einstellungen bearbeitbar ist. Sie steht in allen Prompt-Sets
+    wortgleich, und der Owner hat den Wortlaut freigegeben.
+    3. Der Verlauf zeigt für so einen Zug keine Aussage des Spielers.
+    Zusammenfassung, Bildprompt und spätere Züge bekommen keine erfundene
+    Eingabe.
+    4. Der Zug lässt sich neu erzählen, unverändert oder mit einer eigenen
+    Eingabe. Scheitert er, ist der Fehler sichtbar und der Zug wiederholbar.
+    5. Vorhandene Spiele laufen weiter, ohne dass die Datenbank geleert wird.
+    6. Die nötigen Ergänzungen von `story-turn` Regel 7 und
+    `llm-integration` §5 sind vor der Umsetzung vom Owner freigegeben.
+    7. Tests, Techdocs und Interface-Docs sind aktualisiert.
+  - Summary: Ein Klick auf „Weitererzählen“ lässt die Geschichte weiterlaufen, zum
+    Beispiel um eine Antwort abzuwarten oder einem Gespräch zuzusehen.
+  - Resolution: Umgesetzt, getestet, vom Owner im Spiel ausprobiert und am
+    2026-12-26 als erledigt bestätigt. In `main` seit Backend 0.8.0 und
+    Frontend 0.7.1; ein Knopf seit Frontend 0.7.2, gemeinsame Box seit 0.7.4.

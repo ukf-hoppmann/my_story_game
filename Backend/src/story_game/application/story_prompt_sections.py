@@ -238,8 +238,9 @@ def _section(name: str, lines: tuple[str, ...]) -> str:
 
 def _entity_line(entity: WorldEntity) -> str:
     parts = [f"{entity.label} ({entity.kind.value})"]
-    if entity.actor is not None:
-        parts.append(f"Rolle: {entity.actor.role.value}")
+    # Never the technical role: a model copied "player" into the background.
+    if entity.actor is not None and entity.actor.role is ActorRole.PLAYER:
+        parts.append("Spielerfigur")
     if entity.aliases:
         parts.append("auch genannt: " + ", ".join(entity.aliases))
     if profile := profile_text(entity.profile):

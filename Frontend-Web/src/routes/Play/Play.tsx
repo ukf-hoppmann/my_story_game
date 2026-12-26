@@ -17,10 +17,11 @@ import { allowedActions } from "./actionRules";
 import { ChatBackgroundControls, ChatBackgroundLayer, DEFAULT_CHAT_OPACITY } from "./ChatBackground";
 import { ChatFeed } from "./ChatFeed";
 import { Chronicle } from "./Chronicle";
+import { placeOpenPrompt, storyPassages, type Passage, type PassageSection } from "./passages";
 import { PlayNav, type PlayTab } from "./PlayNav";
 import { PromptEntry } from "./PromptEntry";
 import { SceneArt, SceneImageStatus } from "./SceneArt";
-import { ReplayButton, TurnActions } from "./TurnActions";
+import { LineReplayButton, PassageActions, ReplayButton } from "./TurnActions";
 import { useReplay } from "./useReplay";
 import { useReadingWindow } from "./useReadingWindow";
 import { CharactersPanel, FactsPanel, GoalsPanel } from "./SidebarPanels";
@@ -80,11 +81,10 @@ export function Play() {
     },
     onDone: () => draft.setInput(""),
   });
-  const { inputEmpty, canSubmit, canContinue } = allowedActions({
+  const { inputEmpty, offersContinue, canSubmit } = allowedActions({
     input: draft.input,
     turnRunning,
     isReplaying: replay.isSending,
-    isSubmitting: running.isSubmitting,
     replayText: replay.target?.text,
   });
   // Replaying rewinds the run, which only a single player may do (the backend refuses otherwise).
@@ -100,8 +100,23 @@ export function Play() {
 
   // A failed input has no turn: replaying it only reopens or replaces it.
   const failed = running.failedInput;
-  const failedReplayButton =
-    canReplay && failed ? <ReplayButton onClick={() => replay.start(failed.inputId, failed.text, 0)} /> : null;
+  const retryFailed =
+    canReplay && failed ? () => replay.start(failed.inputId, failed.text, 0) : undefined;
+  const failedReplayButton = retryFailed ? <ReplayButton onClick={retryFailed} /> : null;
+
+  const passages = doc ? storyPassages(doc.game_state.story) : [];
+  const { continuation, separatePrompt } = placeOpenPrompt(passages, openPrompt);
+  const passageActions = (passage: Passage) => (
+    <PassageActions
+      runId={runId}
+      passage={passage}
+      replayTurn={replayTurn}
+      retryFailed={continuation && passage === passages.at(-1) ? retryFailed : undefined}
+    />
+  );
+  const lineAction = (section: PassageSection) => (
+    <LineReplayButton section={section} replayTurn={replayTurn} />
+  );
 
   // Like a chat: land on the newest turn on load, on a new turn and on a switch.
   const turnCount = doc?.game_state.story.turns.length;
@@ -131,13 +146,7 @@ export function Play() {
       await replay.confirm(inputEmpty ? null : draft.input);
       return;
     }
-    await submitNewTurn(draft.input);
-  }
-
-  async function handleContinue() {
-    if (canContinue) {
-      await submitNewTurn(null);
-    }
+    await submitNewTurn(inputEmpty ? null : draft.input);
   }
 
   function handleToggleOptions() {
@@ -255,12 +264,17 @@ export function Play() {
 
             {activeTab === "story" && viewMode === "text" && (
               <TextFeed
-                runId={runId}
-                story={doc.game_state.story}
+                passages={passages}
                 feedRef={feedRef}
                 onScroll={onScroll}
-                replayTurn={replayTurn}
-                tail={openPrompt && <PromptEntry prompt={openPrompt} variant="text" actions={failedReplayButton} />}
+                continuation={continuation}
+                actions={passageActions}
+                lineAction={lineAction}
+                tail={
+                  separatePrompt && (
+                    <PromptEntry prompt={separatePrompt} variant="text" actions={failedReplayButton} />
+                  )
+                }
               />
             )}
 
@@ -274,12 +288,16 @@ export function Play() {
                   <div className="play-story-feed play-chat" ref={feedRef} onScroll={onScroll}>
                     <ChatFeed
                       runId={runId}
-                      story={doc.game_state.story}
+                      passages={passages}
                       name={doc.game_run.name}
-                      turnActions={(turn) => (
-                        <TurnActions runId={runId} turn={turn.sequence} onReplay={replayTurn(turn)} />
-                      )}
-                      tail={openPrompt && <PromptEntry prompt={openPrompt} variant="chat" actions={failedReplayButton} />}
+                      continuation={continuation}
+                      actions={passageActions}
+                      lineAction={lineAction}
+                      tail={
+                        separatePrompt && (
+                          <PromptEntry prompt={separatePrompt} variant="chat" actions={failedReplayButton} />
+                        )
+                      }
                     />
                   </div>
                 </div>
@@ -302,10 +320,10 @@ export function Play() {
               inputRef={draft.inputRef}
               onInputChange={draft.type}
               turnRunning={turnRunning}
+              inputEmpty={inputEmpty}
+              offersContinue={offersContinue}
               canSubmit={canSubmit}
-              canContinue={canContinue}
               onSubmit={handleSubmitTurn}
-              onContinue={handleContinue}
               submitError={running.submitError}
               options={continuationOptions}
               optionsHidden={optionsHidden}

@@ -17,6 +17,7 @@ from story_game.domain import (
     EntityKind,
     EntityLink,
     GameConfiguration,
+    Gender,
     PromptProfile,
     RelationKind,
     StableId,
@@ -175,7 +176,7 @@ def test_world_is_unchanged_when_reconciliation_does_not_apply(kwargs, seeds) ->
 @pytest.mark.parametrize("found", ["Maren", "Ich"])
 def test_a_filled_seed_field_wins_and_an_empty_one_keeps_the_extracted_text(found) -> None:
     extracted = replace(
-        character(found), profile=CharacterProfile(age="20", gender="weiblich")
+        character(found), profile=CharacterProfile(age="20", gender=Gender.FEMALE)
     )
     seed = ControllableCharacterSeed(
         "Maren", profile=CharacterProfile(age="Mitte 30", traits="stur")
@@ -184,7 +185,7 @@ def test_a_filled_seed_field_wins_and_an_empty_one_keeps_the_extracted_text(foun
     result = reconcile(WorldState(entities=(extracted,)), [seed])
 
     assert result.entities[0].profile == CharacterProfile(
-        age="Mitte 30", gender="weiblich", traits="stur"
+        age="Mitte 30", gender=Gender.FEMALE, traits="stur"
     )
 
 

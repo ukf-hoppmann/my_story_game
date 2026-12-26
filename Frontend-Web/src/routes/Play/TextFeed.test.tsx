@@ -1,12 +1,8 @@
-import { configureStore } from "@reduxjs/toolkit";
 import { render, screen } from "@testing-library/react";
-import userEvent from "@testing-library/user-event";
 import { createRef } from "react";
-import { Provider } from "react-redux";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { apiSlice } from "../../api/apiSlice";
-import * as client from "../../api/client";
+import { describe, expect, it, vi } from "vitest";
 import type { StoryState, StoryTurn } from "../../api/types";
+import { storyPassages } from "./passages";
 import { TextFeed } from "./TextFeed";
 
 const turn = (sequence: number, input: string | null) =>
@@ -18,34 +14,40 @@ const story = {
 } as StoryState;
 
 describe("TextFeed", () => {
-  beforeEach(() => {
-    vi.spyOn(client, "fetchSceneImageCapabilities").mockResolvedValue({ enabled: false, turn_window: null });
-  });
-  afterEach(() => vi.restoreAllMocks());
-
-  it("shows the opening, each turn with its input, the tail, and retells a turn", async () => {
-    const replay = vi.fn();
+  it("shows the opening, each passage with its input and buttons, and the tail", () => {
     const ref = createRef<HTMLDivElement>();
-    const store = configureStore({
-      reducer: { [apiSlice.reducerPath]: apiSlice.reducer },
-      middleware: (getDefault) => getDefault().concat(apiSlice.middleware),
-    });
     render(
-      <Provider store={store}>
-        <TextFeed
-          runId="r"
-          story={story}
-          feedRef={ref}
-          onScroll={vi.fn()}
-          replayTurn={(item) => (item.sequence === 2 ? () => replay(item.sequence) : undefined)}
-          tail={<p>Offen.</p>}
-        />
-      </Provider>,
+      <TextFeed
+        passages={storyPassages(story)}
+        feedRef={ref}
+        onScroll={vi.fn()}
+        actions={(passage) => <span>[{passage.sections.length}]</span>}
+        lineAction={(section) => <i>({section.sequence})</i>}
+        tail={<p>Offen.</p>}
+      />,
     );
 
-    expect(ref.current?.textContent).toBe("Anfang.Du: Ich gehe.Abschnitt 1.Abschnitt 2.Offen.");
-    expect(ref.current?.querySelectorAll("[data-turn]")).toHaveLength(3);
-    await userEvent.click(screen.getByRole("button", { name: "Ab hier neu erzählen" }));
-    expect(replay).toHaveBeenCalledWith(2);
+    // The turn without input continues the box of turn 1, below a line.
+    expect(ref.current?.textContent).toBe("Anfang.[1]Du: Ich gehe.Abschnitt 1.(1)Abschnitt 2.[2]Offen.");
+    expect(ref.current?.querySelectorAll(".play-turn")).toHaveLength(2);
+    expect([...(ref.current?.querySelectorAll("[data-turn]") ?? [])].map((node) => node.getAttribute("data-turn"))).toEqual(
+      ["0", "1", "2"],
+    );
+  });
+
+  it("shows a running continuation inside the last box only", () => {
+    render(
+      <TextFeed
+        passages={storyPassages(story)}
+        feedRef={createRef<HTMLDivElement>()}
+        onScroll={vi.fn()}
+        continuation={{ text: null, status: "pending", error: null }}
+      />,
+    );
+
+    const boxes = document.querySelectorAll(".play-turn");
+    expect(boxes[0].querySelector("[data-open-prompt]")).toBeNull();
+    expect(boxes[1].querySelector("[data-open-prompt]")).toBeInTheDocument();
+    expect(screen.getByRole("status")).toBeInTheDocument();
   });
 });

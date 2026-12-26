@@ -41,6 +41,7 @@ from story_game.application.scene_image_automation import (
     SceneImageAutomationErrorKind,
 )
 from story_game.application.story_summary import StorySummaryError, StorySummaryErrorKind
+from story_game.application.turn_schedule import TurnScheduleError, TurnScheduleErrorKind
 from story_game.application.world_tracking import WorldTrackingError, WorldTrackingErrorKind
 from story_game.application.start_playthrough_errors import (
     PlaythroughError,
@@ -151,6 +152,14 @@ _STORY_SUMMARY_STATUS: dict[StorySummaryErrorKind, tuple[int, str]] = {
     StorySummaryErrorKind.STORE_UNAVAILABLE: (503, "persistence_unavailable"),
 }
 
+_TURN_SCHEDULE_STATUS: dict[TurnScheduleErrorKind, tuple[int, str]] = {
+    TurnScheduleErrorKind.INVALID_MAX_PARALLEL_CALLS: (
+        422,
+        "turn_schedule_invalid_max_parallel_calls",
+    ),
+    TurnScheduleErrorKind.STORE_UNAVAILABLE: (503, "persistence_unavailable"),
+}
+
 _SCENE_IMAGE_AUTOMATION_STATUS: dict[SceneImageAutomationErrorKind, tuple[int, str]] = {
     SceneImageAutomationErrorKind.INVALID_EVERY_TURNS: (
         422,
@@ -231,6 +240,9 @@ async def _operation_failed(request: Request, exc: Exception) -> JSONResponse:
         return _error_response(status_code, code, error.message)
     if isinstance(error, StorySummaryError):
         status_code, code = _STORY_SUMMARY_STATUS[error.kind]
+        return _error_response(status_code, code, error.message)
+    if isinstance(error, TurnScheduleError):
+        status_code, code = _TURN_SCHEDULE_STATUS[error.kind]
         return _error_response(status_code, code, error.message)
     if isinstance(error, SceneImageAutomationError):
         status_code, code = _SCENE_IMAGE_AUTOMATION_STATUS[error.kind]

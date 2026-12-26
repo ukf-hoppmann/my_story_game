@@ -6,6 +6,7 @@ import { Button } from "../../../components/Button/Button";
 import {
   CHARACTER_DESCRIPTION_MAX_LENGTH,
   PROFILE_FIELDS,
+  profileFieldText,
   profileTexts,
 } from "../../../components/CharacterProfile/characterProfile";
 import { ProfileFields } from "../../../components/CharacterProfile/ProfileFields";
@@ -48,7 +49,7 @@ export function CharacterProfileSection({ entity, editing }: { entity: WorldEnti
             {filled.map((field) => (
               <div key={field}>
                 <dt>{t(`characterProfile.fields.${field}`)}</dt>
-                <dd>{profile[field]}</dd>
+                <dd>{profileFieldText(t, profile, field)}</dd>
               </div>
             ))}
           </dl>

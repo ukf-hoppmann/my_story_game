@@ -15,6 +15,7 @@ from story_game.domain import (
     FactLifetime,
     GameRole,
     GameRunStatus,
+    Gender,
     GoalKind,
     GoalStatus,
     RelationKind,
@@ -45,10 +46,10 @@ class ActorProfileModel(APIModel):
 
 
 class CharacterProfileModel(APIModel):
-    """What is fixed about a character, in words; every field may be empty."""
+    """What is fixed about a character; every field may be empty."""
 
     age: str = Field(default="", max_length=PROFILE_FIELD_MAX_LENGTH)
-    gender: str = Field(default="", max_length=PROFILE_FIELD_MAX_LENGTH)
+    gender: Gender | Literal[""] = ""
     appearance: str = Field(default="", max_length=PROFILE_FIELD_MAX_LENGTH)
     background: str = Field(default="", max_length=PROFILE_FIELD_MAX_LENGTH)
     traits: str = Field(default="", max_length=PROFILE_FIELD_MAX_LENGTH)

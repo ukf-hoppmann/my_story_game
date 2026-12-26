@@ -42,6 +42,8 @@ import type {
   SubmittedTurn,
   EditCharacterRequest,
   UpdateConfigurationRequest,
+  TurnSchedule,
+  TurnScheduleSetting,
   WorldTrackingSetting,
   WorldTrackingStatus,
 } from "./types";
@@ -430,6 +432,19 @@ export async function saveStorySummarySetting(interval: number): Promise<StorySu
   return request("/api/v1/admin/settings/story-summary", {
     method: "PUT",
     body: JSON.stringify({ interval }),
+  });
+}
+
+/** Which model calls of a turn overlap, with who last changed it (admin only). */
+export async function fetchTurnSchedule(): Promise<TurnScheduleSetting> {
+  return request("/api/v1/admin/settings/turn-schedule");
+}
+
+/** Changes the turn schedule for all games, effective from the next turn. */
+export async function saveTurnSchedule(payload: TurnSchedule): Promise<TurnScheduleSetting> {
+  return request("/api/v1/admin/settings/turn-schedule", {
+    method: "PUT",
+    body: JSON.stringify(payload),
   });
 }
 

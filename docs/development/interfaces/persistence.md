@@ -2,7 +2,7 @@
 
 ## Purpose
 
-PostgreSQL stores completed `GameRun` / `GameState` data, scene images, versioned system prompts, the per-task model choice, the global world-tracking switch, the summary interval and the scene-image automation rule. The application sees only narrow ports (`application/ports.py` and the ports of the prompt-management, model-settings, scene-image, scene-image-automation, story-summary and world-tracking packages); it must not depend on PostgreSQL details. Owner: infrastructure layer, `Backend/src/story_game/infrastructure/persistence/postgres/` (SQL in `migrations/`). Proposals before confirmation are not stored in PostgreSQL (see [http-api.md](./http-api.md)).
+PostgreSQL stores completed `GameRun` / `GameState` data, scene images, versioned system prompts, the per-task model choice, the global world-tracking switch, the summary interval, the turn schedule and the scene-image automation rule. The application sees only narrow ports (`application/ports.py` and the ports of the prompt-management, model-settings, scene-image, scene-image-automation, story-summary, turn-schedule and world-tracking packages); it must not depend on PostgreSQL details. Owner: infrastructure layer, `Backend/src/story_game/infrastructure/persistence/postgres/` (SQL in `migrations/`). Proposals before confirmation are not stored in PostgreSQL (see [http-api.md](./http-api.md)).
 
 ## Use
 
@@ -16,6 +16,7 @@ PostgreSQL stores completed `GameRun` / `GameState` data, scene images, versione
 | `PromptVersionReader`/`Writer`, `PromptOptionUsage`, `PromptPackageCatalog` | `PostgresPromptStore`, `PostgresPromptOptionUsage`, `DbPromptPackageCatalog` (`prompt_store.py`) | versioned prompts, archive/restore/purge |
 | `ModelSettingsReader`/`Writer` | `PostgresModelSettingsStore` (`model_settings_store.py`) | versioned per-task model choice |
 | `WorldTrackingSettingReader`/`Writer` | `PostgresWorldTrackingStore` (`world_tracking_store.py`) | single-row switch |
+| `TurnScheduleSettingReader`/`Writer` | `PostgresTurnScheduleStore` (`turn_schedule_store.py`) | single-row turn schedule |
 | `StorySummarySettingReader`/`Writer` | `PostgresStorySummarySettingStore` (`story_summary_setting_store.py`) | single-row summary interval |
 | `SceneImageAutomationSettingReader`/`Writer` | `PostgresSceneImageAutomationStore` (`scene_image_automation_store.py`) | single-row automation rule |
 
@@ -29,7 +30,7 @@ Application operations that write: `CreateGameRun`, `UpdateGameConfiguration`, `
 
 ### Schema
 
-Migrations are `001_initial.sql` … `023_story_summary_setting.sql`. Identity and reference columns use the native `UUID` type. Keycloak `issuer`/`subject`, prompt package id/version and prompt-profile option ids are `TEXT`.
+Migrations are `001_initial.sql` … `024_story_summary_setting.sql`. Identity and reference columns use the native `UUID` type. Keycloak `issuer`/`subject`, prompt package id/version and prompt-profile option ids are `TEXT`.
 
 | Table | Content |
 |---|---|
@@ -38,7 +39,7 @@ Migrations are `001_initial.sql` … `023_story_summary_setting.sql`. Identity a
 | `game_run_member_controlled_entities` | Ordered controlled entities per membership (0..n): PK `(run_id, issuer, subject, entity_id)`, unique `(run_id, issuer, subject, position)`, FK only to `game_run_members` |
 | `game_state_revisions` | `(run_id, revision)`, `previous_revision` (`revision - 1`, `NULL` for revision 1), `committed_at` |
 | `game_state_configurations` | Per revision: `language`, the ten prompt-profile columns (`genre`, `tone` nullable, `prose_style`, `perspective`, `pacing`, `length`, `control_mode`, `player_agency`, `consequence`, `challenge`, `content_profile`), `narrative_boundaries` (JSONB), `prompt_package_id`, `prompt_package_version`. No general style ids, no model references. |
-| `world_entities`, `world_links`, `world_facts` (`world_entities` and `world_facts` carry `inactive_at`, NULL = active; `world_facts.lifetime` is `permanent` (default) or `scene`; `world_entities.profile` is JSONB with only the filled profile fields and, when set, `edited_by_user`; default `{}`, migration 021), `world_knowledge`, `world_rules`, `world_goals`, `world_goal_related_entities`, `world_scene_locations` | Relational snapshot of the `WorldState` per `(run_id, revision)`; order kept in `position` columns |
+| `world_entities`, `world_links`, `world_facts` (`world_entities` and `world_facts` carry `inactive_at`, NULL = active; `world_facts.lifetime` is `permanent` (default) or `scene`; `world_entities.profile` is JSONB with only the filled profile fields and, when set, `edited_by_user`; default `{}`, migration 021; `gender` holds the `Gender` value, and in older rows free text, of which only the German words of the choice are still read, anything else as not known), `world_knowledge`, `world_rules`, `world_goals`, `world_goal_related_entities`, `world_scene_locations` | Relational snapshot of the `WorldState` per `(run_id, revision)`; order kept in `position` columns |
 | `story_state_metadata` | Per revision: `current_turn_sequence`, and the opening (`initialization_prompt`, `initialization_narration`, `initialization_completed_at`; all three set or all three null) |
 | `story_turns` | Each completed turn exactly once: `turn_id`, `sequence`, `player_input` (NULL for a turn without input, otherwise non-empty), `narration`, `based_on_revision`, `resulting_revision`, `completed_at`, `archived_at` (set when a rewind archived the turn). The reader joins `player_inputs` (`turn_id`) to fill `StoryTurn.input_id` and ignores archived turns. Unique `(run_id, resulting_revision)`; unique `(run_id, sequence)` only among active turns (partial index `story_turns_active_sequence_idx`); check `resulting_revision = based_on_revision + 1`. |
 | `player_inputs` | One row per player input, stored before the first model call: `input_id` (PK, created by the application), `run_id` (FK `game_runs`, cascade), `issuer`/`subject`, `text` (NULL when the player let the story continue, otherwise non-empty and trimmed; migration 022), `status` (`pending`/`done`/`failed`/`archived`), `error_kind` + `error_message` (set exactly when `failed`), `timeout_seconds` (only with `error_kind = model_timeout`), `turn_id` (set when `done`, kept when `archived`, otherwise null; FK `(run_id, turn_id)` to `story_turns`), `created_at`, `updated_at`, `archived_at` (set exactly when `archived`). Partial unique index: at most one `pending` row per run. Migration 010 turns every existing turn into a `done` input with `input_id = turn_id`, owned by the run owner. |
@@ -47,7 +48,8 @@ Migrations are `001_initial.sql` … `023_story_summary_setting.sql`. Identity a
 | `system_prompts` | See [System prompts](#system-prompts) |
 | `llm_task_settings` | See [Model choice per task](#model-choice-per-task) |
 | `world_tracking_setting` | Single row (`id BOOLEAN PRIMARY KEY CHECK (id)`), `enabled`, `updated_at`, `updated_by`; no row means enabled |
-| `story_summary_setting` | Single row (`id BOOLEAN PRIMARY KEY CHECK (id)`), `turn_interval` (1 to 20), `updated_at`, `updated_by`; no row means the interval of `app.toml`; migration 023 |
+| `turn_schedule_setting` | Single row (`id BOOLEAN PRIMARY KEY CHECK (id)`), `max_parallel_calls` (1 to 4), `summary_alongside_extraction`, `updated_at`, `updated_by`; no row means 3 calls with the summary alongside |
+| `story_summary_setting` | Single row (`id BOOLEAN PRIMARY KEY CHECK (id)`), `turn_interval` (1 to 20), `updated_at`, `updated_by`; no row means the interval of `app.toml`; migration 024 |
 | `scene_image_automation_setting` | Single row (`id BOOLEAN PRIMARY KEY CHECK (id)`), `enabled`, `every_turns` (1 to 50), `updated_at`, `updated_by`; no row means off, every 5 turns |
 | `schema_migrations` | `version`, `applied_at` (written by the migration runner) |
 

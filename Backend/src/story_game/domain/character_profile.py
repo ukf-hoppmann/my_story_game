@@ -1,21 +1,32 @@
-"""What is fixed about a character, described in words."""
+"""What is fixed about a character: its gender and short texts."""
 
 from __future__ import annotations
 
 from collections.abc import Mapping
 from dataclasses import dataclass, replace
+from enum import StrEnum
 
 from .errors import InvariantCode, ValidationError
 
 PROFILE_FIELDS = ("age", "gender", "appearance", "background", "traits", "abilities")
 """The fields of a profile in the order they are shown."""
 
+PROFILE_TEXT_FIELDS = tuple(name for name in PROFILE_FIELDS if name != "gender")
+"""The fields that hold a free text; the gender is a choice."""
+
 PROFILE_FIELD_MAX_LENGTH = 300
+
+
+class Gender(StrEnum):
+    MALE = "male"
+    FEMALE = "female"
+    DIVERSE = "diverse"
 
 
 @dataclass(frozen=True, slots=True)
 class CharacterProfile:
-    """Short free texts without game values; every field may be empty.
+    """The gender and short free texts without game values; every field may be
+    empty.
 
     A story turn fills an empty field once and never changes a filled one
     (``WorldState.update_entity``). Only the user changes or empties a field
@@ -23,17 +34,18 @@ class CharacterProfile:
     """
 
     age: str = ""
-    gender: str = ""
+    gender: Gender | None = None
     appearance: str = ""
     background: str = ""
-    """Role and origin."""
+    """Occupation and origin, not the role in the game."""
     traits: str = ""
+    """Lasting character traits, not a mood."""
     abilities: str = ""
     edited_by_user: bool = False
     """The user changed this character during the game; a rewind keeps it."""
 
     def __post_init__(self) -> None:
-        for name in PROFILE_FIELDS:
+        for name in PROFILE_TEXT_FIELDS:
             value = " ".join(getattr(self, name).split())
             if len(value) > PROFILE_FIELD_MAX_LENGTH:
                 raise ValidationError(
@@ -52,11 +64,15 @@ class CharacterProfile:
         return self.with_fields(other.filled() | self.filled())
 
     def with_fields(self, values: Mapping[str, str]) -> CharacterProfile:
-        """This profile with the fields named in ``values`` set to them."""
+        """This profile with the fields named in ``values`` set to them.
+
+        The value of ``gender`` is the value of a ``Gender``.
+        """
+        gender = values.get("gender")
         return replace(
             self,
             age=values.get("age", self.age),
-            gender=values.get("gender", self.gender),
+            gender=self.gender if gender is None else Gender(gender),
             appearance=values.get("appearance", self.appearance),
             background=values.get("background", self.background),
             traits=values.get("traits", self.traits),
@@ -70,4 +86,10 @@ class CharacterProfile:
         )
 
 
-__all__ = ["PROFILE_FIELDS", "PROFILE_FIELD_MAX_LENGTH", "CharacterProfile"]
+__all__ = [
+    "PROFILE_FIELDS",
+    "PROFILE_FIELD_MAX_LENGTH",
+    "PROFILE_TEXT_FIELDS",
+    "CharacterProfile",
+    "Gender",
+]

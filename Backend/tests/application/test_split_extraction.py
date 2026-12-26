@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 import threading
+import time
+from dataclasses import replace
 from pathlib import Path
 
 import pytest
@@ -31,6 +33,7 @@ from story_game.application.merge_extraction_parts import (
     MergeExtractionPartsRequest,
     PartCandidate,
 )
+from story_game.application.turn_call_pool import TurnCallPool
 from story_game.domain import EntityKind, RelationKind
 from story_game.infrastructure.llm import FilePromptPackageCatalog
 from story_game.utils.logging import log_context
@@ -256,3 +259,25 @@ def test_the_wiring_decides_how_the_parts_are_merged() -> None:
     )
 
     assert split.apply(request()).data.candidate is merged
+
+
+@pytest.mark.parametrize("limit", [1, 2])
+def test_a_shared_pool_limits_the_calls_that_run_at_the_same_time(limit: int) -> None:
+    running, most = [], []
+    lock = threading.Lock()
+
+    class Counting(PartExtractor):
+        def extract(self, call):
+            with lock:
+                running.append(call)
+                most.append(len(running))
+            time.sleep(0.02)
+            with lock:
+                running.pop()
+            return super().extract(call)
+
+    with TurnCallPool(limit) as pool:
+        result = operation(Counting(), 3).apply(replace(request(), pool=pool))
+
+    assert isinstance(result, Success)
+    assert max(most) <= limit

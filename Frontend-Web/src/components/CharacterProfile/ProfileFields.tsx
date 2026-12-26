@@ -1,7 +1,7 @@
 import { useId } from "react";
 import { useTranslation } from "react-i18next";
 import type { CharacterProfile } from "../../api/types";
-import { PROFILE_FIELD_MAX_LENGTH, PROFILE_FIELDS, type ProfileField } from "./characterProfile";
+import { GENDERS, PROFILE_FIELD_MAX_LENGTH, PROFILE_FIELDS, type ProfileField } from "./characterProfile";
 import "./ProfileFields.css";
 
 const SHORT_FIELDS: ReadonlySet<ProfileField> = new Set(["age", "gender"]);
@@ -26,14 +26,30 @@ export function ProfileFields({ value, onChange, disabled }: ProfileFieldsProps)
         return (
           <div className={SHORT_FIELDS.has(field) ? "profile-field profile-field--short" : "profile-field"} key={field}>
             <label htmlFor={id}>{t(`characterProfile.fields.${field}`)}</label>
-            <Input
-              id={id}
-              value={value[field]}
-              maxLength={PROFILE_FIELD_MAX_LENGTH}
-              disabled={disabled}
-              placeholder={t(`characterProfile.placeholders.${field}`)}
-              onChange={(event) => onChange(field, event.target.value)}
-            />
+            {field === "gender" ? (
+              <select
+                id={id}
+                value={value.gender}
+                disabled={disabled}
+                onChange={(event) => onChange(field, event.target.value)}
+              >
+                <option value="">{t("characterProfile.genders.unknown")}</option>
+                {GENDERS.map((gender) => (
+                  <option key={gender} value={gender}>
+                    {t(`characterProfile.genders.${gender}`)}
+                  </option>
+                ))}
+              </select>
+            ) : (
+              <Input
+                id={id}
+                value={value[field]}
+                maxLength={PROFILE_FIELD_MAX_LENGTH}
+                disabled={disabled}
+                placeholder={t(`characterProfile.placeholders.${field}`)}
+                onChange={(event) => onChange(field, event.target.value)}
+              />
+            )}
           </div>
         );
       })}

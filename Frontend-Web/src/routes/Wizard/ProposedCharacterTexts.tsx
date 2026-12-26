@@ -5,6 +5,7 @@ import type { WorldEntity } from "../../api/types";
 import {
   CHARACTER_DESCRIPTION_MAX_LENGTH,
   PROFILE_FIELDS,
+  profileFieldText,
   profileTexts,
 } from "../../components/CharacterProfile/characterProfile";
 import { ProfileFields } from "../../components/CharacterProfile/ProfileFields";
@@ -20,7 +21,9 @@ export function ProposedCharacterTexts({ entity }: { entity: WorldEntity }) {
   const decision = useAppSelector((state) => state.wizard.characterDecisions[entity.id]);
   const description = decision?.description ?? entity.description;
   const profile = decision?.profile ?? profileTexts(entity.profile);
-  const known = [description, ...PROFILE_FIELDS.map((field) => profile[field])].filter((text) => text.trim());
+  const known = [description, ...PROFILE_FIELDS.map((field) => profileFieldText(t, profile, field))].filter((text) =>
+    text.trim(),
+  );
 
   return (
     <div className="wizard-character-texts">

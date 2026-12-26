@@ -2,7 +2,7 @@
 
 ## Purpose
 
-REST/JSON API of the backend (FastAPI, prefix `/api/v1`). It covers the full run lifecycle (propose, confirm, fork a playthrough, play turns, load, list, reconfigure), scene images, the global world-tracking switch and scene-image automation rule, admin management of prompts and per-task model choice, and frontend diagnostics. Owner: API layer, `Backend/src/story_game/api/` (routers in `api/routers/`, transport models in `api/schemas/`, error mapping in `api/errors.py`). The API only translates transport shapes and calls application operations; it holds no business rules.
+REST/JSON API of the backend (FastAPI, prefix `/api/v1`). It covers the full run lifecycle (propose, confirm, fork a playthrough, play turns, load, list, reconfigure), scene images, the global world-tracking switch, turn schedule and scene-image automation rule, admin management of prompts and per-task model choice, and frontend diagnostics. Owner: API layer, `Backend/src/story_game/api/` (routers in `api/routers/`, transport models in `api/schemas/`, error mapping in `api/errors.py`). The API only translates transport shapes and calls application operations; it holds no business rules.
 
 ## Use
 
@@ -39,6 +39,7 @@ REST/JSON API of the backend (FastAPI, prefix `/api/v1`). It covers the full run
 | GET | `/api/v1/settings/world-tracking` | user | 200 `{enabled}` | Whether world tracking is on. |
 | GET / PUT | `/api/v1/admin/settings/world-tracking` | admin | 200 `{enabled, updated_at, updated_by}` | Read / switch world tracking for all games. PUT body `{enabled: bool}`. |
 | GET / PUT | `/api/v1/admin/settings/story-summary` | admin | 200 `{interval, updated_at, updated_by}` | Read / change after how many turns the story is summarized, for all games, from the next turn. PUT body `{interval: int}`; 1 to 20, otherwise 422 `story_summary_invalid_interval`. Never saved: the value of `app.toml`, `updated_*` null. |
+| GET / PUT | `/api/v1/admin/settings/turn-schedule` | admin | 200 `{max_parallel_calls, summary_alongside_extraction, updated_at, updated_by}` | Read / change which model calls of a turn overlap after the narration, for all games from the next turn. PUT body `{max_parallel_calls: int, summary_alongside_extraction: bool}`; `max_parallel_calls` 1 to 4, otherwise 422 `turn_schedule_invalid_max_parallel_calls`. Never saved: 3, `true`. |
 | GET | `/api/v1/settings/scene-image-automation` | user | 200 `{enabled, every_turns}` | The rule for automatic scene images. The backend only stores it; the play screen applies it and requests a due image through the normal scene-image `POST`. |
 | GET / PUT | `/api/v1/admin/settings/scene-image-automation` | admin | 200 `{enabled, every_turns, updated_at, updated_by}` | Read / change the rule for all games. PUT body `{enabled: bool, every_turns: int}`; `every_turns` 1 to 50, otherwise 422 `scene_image_automation_invalid_every_turns`. Never saved: `enabled` false, `every_turns` 5. |
 | GET / PUT / POST | `/api/v1/admin/prompts`, `…/history`, `…/reset`, `…/options`, `…/options/**` | admin | see [Admin: prompts](#admin-prompts) | Manage system prompts and prompt options. |
@@ -69,7 +70,7 @@ Request (`ProposeRunRequestModel`):
 |---|---|---|
 | `initial_prompt` | string | min length 1 |
 | `control_mode` | `"player"` \| `"director"` | required |
-| `controllable_characters` | `[{name, description="", profile={}}]`; `profile` has the six optional texts of a character (at most 300 characters each), and what it fills wins over the extraction (`player` mode) | `player` mode: 0 or 1 entry (without one the player is chosen at confirmation); `director` mode: 0..n. Names unique (case-insensitive). |
+| `controllable_characters` | `[{name, description="", profile={}}]`; `profile` has the six optional fields of a character (`gender` is `male`, `female`, `diverse` or `""`; the others are texts of at most 300 characters), and what it fills wins over the extraction (`player` mode) | `player` mode: 0 or 1 entry (without one the player is chosen at confirmation); `director` mode: 0..n. Names unique (case-insensitive). |
 | `language` | string, optional | default `de` |
 | `prompt_profile` | object, optional | see below; omitted means the server default profile |
 
@@ -136,7 +137,7 @@ Request: `{base_revision (≥1), language, prompt_profile}`; the profile is comp
 `GameDocument = {schema_version: 1, game_run, game_state, open_input, continuation_options}`. `continuation_options` (`list[str]`, empty when none) are the run's latest suggested next moves, stored beside the game state and replaced by every committed turn; a rewind ("Ab hier neu erzählen") empties them. Only `GET /runs/{run_id}` fills them; confirm and playthrough responses carry `[]`. `open_input` (`PlayerInputModel` without `result`, or `null`) is the run's latest `pending` or `failed` input; a client shows it after a reload and keeps polling when it is `pending`.
 
 - `game_run` (`GameRunModel`): `id`, `name`, `status`, `current_revision`, `members[{issuer, subject, game_role, controlled_entity_ids[]}]`, `created_at`, `updated_at`.
-- `game_state` (`GameStateModel`): `run_id`, `revision`, `configuration` (language, full prompt profile, `narrative_boundaries`, `prompt_package_id`, `prompt_package_version`), `world` (`entities`, `links`, `facts`, `knowledge`, `rules`, `goals`, `scene_location_ids`), `story` (`turns`, `summaries`, `current_turn_sequence`, optional `initialization`). Each turn in `story.turns` has `id`, `sequence`, `player_input` (`string | null`), `narration`, `based_on_revision`, `resulting_revision`, `completed_at` and `input_id` (the stored input it answers). Each fact in `world.facts` has `subject_id` and `inactive_at` (both nullable) and `lifetime` (`permanent`, default, or `scene`; see [domain-model.md](./domain-model.md)). Each entity in `world.entities` has `profile` (`age`, `gender`, `appearance`, `background`, `traits`, `abilities`, each a string of at most 300 characters, empty = unknown, and `edited_by_user`); it is `null` for every kind but `character`.
+- `game_state` (`GameStateModel`): `run_id`, `revision`, `configuration` (language, full prompt profile, `narrative_boundaries`, `prompt_package_id`, `prompt_package_version`), `world` (`entities`, `links`, `facts`, `knowledge`, `rules`, `goals`, `scene_location_ids`), `story` (`turns`, `summaries`, `current_turn_sequence`, optional `initialization`). Each turn in `story.turns` has `id`, `sequence`, `player_input` (`string | null`), `narration`, `based_on_revision`, `resulting_revision`, `completed_at` and `input_id` (the stored input it answers). Each fact in `world.facts` has `subject_id` and `inactive_at` (both nullable) and `lifetime` (`permanent`, default, or `scene`; see [domain-model.md](./domain-model.md)). Each entity in `world.entities` has `profile` (`age`, `appearance`, `background`, `traits`, `abilities`, each a string of at most 300 characters, `gender` with `male`, `female` or `diverse`, all with `""` = unknown, and `edited_by_user`); it is `null` for every kind but `character`.
 - `schema_version` increases only on breaking changes (removed or renamed field, changed type or meaning). Adding a field with a default is additive.
 - Semantics of the contained fields: [domain-model.md](./domain-model.md).
 
@@ -267,13 +268,14 @@ Every handled error has the form `{"error": <code>, "detail": <text>, ...}` (`ap
 | 422 | `invalid_player_character_seed` | Excess or duplicate controllable-character seed |
 | 422 | `scene_image_no_story`, `scene_image_invalid_options` | Scene-image request not satisfiable |
 | 422 | `scene_image_automation_invalid_every_turns` | Turn count of the automation rule outside 1 to 50 |
+| 422 | `turn_schedule_invalid_max_parallel_calls` | Number of simultaneous calls outside 1 to 4 |
 | 422 | `invalid_prompt_text`, `invalid_prompt_option`, `invalid_model_selection`, `invalid_generation_options` | Admin input rejected |
 | 500 | `story_configuration_invalid` | Server-side configuration for story generation is invalid |
 | 500 | `story_initialization_inconsistent`, `story_turn_inconsistent` | Model output passed parsing but is internally inconsistent |
 | 500 | `prompt_package_configuration_invalid`, `scene_image_configuration_invalid`, `prompt_source_unavailable`, `model_catalog_unavailable`, `persistence_consistency_failed` | Server-side configuration or stored-data problem |
 | 502 | `story_model_unavailable` | Model unreachable or unusable output |
 | 502 | `scene_image_failed` | Prompt or render step failed |
-| 503 | `persistence_unavailable` | Store unreachable (also for prompt, model-setting, world-tracking, story-summary and scene-image-automation stores) |
+| 503 | `persistence_unavailable` | Store unreachable (also for prompt, model-setting, world-tracking, story-summary, turn-schedule and scene-image-automation stores) |
 | any | `http_error` | Other `HTTPException` |
 
 ### Initialization failures (proposal creation)

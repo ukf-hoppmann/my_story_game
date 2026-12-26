@@ -5,7 +5,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from enum import StrEnum
 
-from story_game.domain import EntityKind, RelationKind
+from story_game.domain import EntityKind, Gender, RelationKind
 
 
 def _stripped_or_none(value: str | None) -> str | None:
@@ -65,7 +65,7 @@ class CandidateProfile:
     """
 
     age: str = ""
-    gender: str = ""
+    gender: Gender | None = None
     appearance: str = ""
     background: str = ""
     traits: str = ""

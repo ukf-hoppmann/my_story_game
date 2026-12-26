@@ -26,8 +26,24 @@ function failureText(error: PlayerInputError | null, t: ReturnType<typeof useTra
   return t("play.errors.generic");
 }
 
+/** "wird erzählt…" while the turn runs, the failure once it failed. */
+export function PromptStatus({ prompt }: { prompt: OpenPrompt }) {
+  const { t } = useTranslation();
+  return prompt.status === "pending" ? (
+    <p className="play-turn-status" role="status">
+      {t("play.turn.narrating")}
+    </p>
+  ) : (
+    <p className="play-turn-failure" role="alert">
+      {failureText(prompt.error, t)}
+    </p>
+  );
+}
+
 /** The prompt of a turn that is still running or failed, shown at the end of
- *  the story: the player's text plus "wird erzählt…" or the failure.
+ *  the story: the player's text plus "wird erzählt…" or the failure. A
+ *  continuation of the last text is shown in that text's box instead
+ *  (`PassageBody`).
  *
  *  `actions` is the slot for buttons that belong to this prompt (a later
  *  "Ab hier neu erzählen" hangs there); it renders below the status in the
@@ -42,16 +58,7 @@ export function PromptEntry({
   actions?: ReactNode;
 }) {
   const { t } = useTranslation();
-  const status =
-    prompt.status === "pending" ? (
-      <p className="play-turn-status" role="status">
-        {t("play.turn.narrating")}
-      </p>
-    ) : (
-      <p className="play-turn-failure" role="alert">
-        {failureText(prompt.error, t)}
-      </p>
-    );
+  const status = <PromptStatus prompt={prompt} />;
   const actionRow = actions ? <div className="play-turn-actions">{actions}</div> : null;
 
   if (variant === "chat") {

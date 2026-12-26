@@ -1,27 +1,28 @@
 import { describe, expect, it } from "vitest";
 import { allowedActions } from "./actionRules";
 
-const idle = { input: "", turnRunning: false, isReplaying: false, isSubmitting: false, replayText: undefined };
+const idle = { input: "", turnRunning: false, isReplaying: false, replayText: undefined };
 
 describe("allowedActions", () => {
-  it("offers „Weiter“ for an empty field and submitting for a text", () => {
-    expect(allowedActions(idle)).toMatchObject({ canSubmit: false, canContinue: true, inputEmpty: true });
-    expect(allowedActions({ ...idle, input: "  " })).toMatchObject({ canSubmit: false, canContinue: true });
-    expect(allowedActions({ ...idle, input: "Los." })).toMatchObject({ canSubmit: true, canContinue: false });
+  it("offers to let the story continue for an empty field and submitting for a text", () => {
+    expect(allowedActions(idle)).toEqual({ canSubmit: true, offersContinue: true, inputEmpty: true });
+    expect(allowedActions({ ...idle, input: "  " })).toMatchObject({ canSubmit: true, offersContinue: true });
+    expect(allowedActions({ ...idle, input: "Los." })).toMatchObject({ canSubmit: true, offersContinue: false });
   });
 
   it("allows nothing while a turn runs or a retelling is sent", () => {
     for (const busy of [{ turnRunning: true }, { isReplaying: true }]) {
-      expect(allowedActions({ ...idle, input: "Los.", ...busy })).toMatchObject({ canSubmit: false, canContinue: false });
+      expect(allowedActions({ ...idle, input: "Los.", ...busy }).canSubmit).toBe(false);
+      expect(allowedActions({ ...idle, ...busy }).canSubmit).toBe(false);
     }
   });
 
-  it("holds „Weiter“ back while submitting or retelling", () => {
-    expect(allowedActions({ ...idle, isSubmitting: true }).canContinue).toBe(false);
-    expect(allowedActions({ ...idle, replayText: "Alt." })).toMatchObject({ canSubmit: false, canContinue: false });
+  it("needs a text to retell a turn that had an input", () => {
+    expect(allowedActions({ ...idle, replayText: "Alt." })).toMatchObject({ canSubmit: false, offersContinue: false });
+    expect(allowedActions({ ...idle, input: "Neu.", replayText: "Alt." }).canSubmit).toBe(true);
   });
 
   it("retells a turn without input with an empty field", () => {
-    expect(allowedActions({ ...idle, replayText: null })).toMatchObject({ canSubmit: true, canContinue: false });
+    expect(allowedActions({ ...idle, replayText: null })).toMatchObject({ canSubmit: true, offersContinue: false });
   });
 });

@@ -93,7 +93,6 @@ export function useRunningTurn({
       openPrompt?.status === "failed" && known?.status === "failed"
         ? { inputId: known.input_id, text: known.text }
         : null,
-    isSubmitting: submitState.isLoading,
     submitError: submitState.error,
     submit,
     follow,

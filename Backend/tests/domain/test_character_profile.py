@@ -9,11 +9,13 @@ import pytest
 from story_game.domain import (
     PROFILE_FIELD_MAX_LENGTH,
     PROFILE_FIELDS,
+    PROFILE_TEXT_FIELDS,
     ActorProfile,
     ActorRole,
     CharacterProfile,
     EditCharacter,
     EntityKind,
+    Gender,
     InvalidReferenceError,
     InvariantCode,
     StorySequence,
@@ -38,7 +40,7 @@ WORLD = WorldState(entities=(BRINA, LAMP))
 
 def test_every_field_is_optional_and_trimmed() -> None:
     assert CharacterProfile().filled() == {}
-    assert CharacterProfile(gender="  weiblich \n ").gender == "weiblich"
+    assert CharacterProfile(age="  Mitte \n 30 ").age == "Mitte 30"
     assert WorldEntity(sid("x"), EntityKind.CHARACTER, "X").profile == CharacterProfile()
 
 
@@ -66,20 +68,20 @@ def test_a_value_that_is_too_long_is_rejected() -> None:
 def test_filling_keeps_what_is_there() -> None:
     old = CharacterProfile(age="40", edited_by_user=True)
 
-    filled = old.filled_from(CharacterProfile(age="20", gender="männlich"))
+    filled = old.filled_from(CharacterProfile(age="20", gender=Gender.MALE))
 
-    assert filled == CharacterProfile(age="40", gender="männlich", edited_by_user=True)
+    assert filled == CharacterProfile(age="40", gender=Gender.MALE, edited_by_user=True)
 
 
 @pytest.mark.parametrize("name", PROFILE_FIELDS)
 def test_with_fields_sets_each_field_and_keeps_the_rest(name: str) -> None:
-    before = CharacterProfile(
-        **{field: f"alt {field}" for field in PROFILE_FIELDS}, edited_by_user=True
-    )
+    old = {field: f"alt {field}" for field in PROFILE_TEXT_FIELDS}
+    before = CharacterProfile(**old, gender=Gender.MALE, edited_by_user=True)
+    new = Gender.FEMALE if name == "gender" else "neu"
 
-    changed = before.with_fields({name: "neu"})
+    changed = before.with_fields({name: new})
 
-    assert changed == replace(before, **{name: "neu"})
+    assert changed == replace(before, **{name: new})
 
 
 def test_only_a_character_has_a_profile() -> None:
@@ -89,11 +91,11 @@ def test_only_a_character_has_a_profile() -> None:
 
 
 def test_a_turn_may_fill_an_empty_field() -> None:
-    entity = replace(BRINA, profile=replace(BRINA.profile, gender="weiblich"))
+    entity = replace(BRINA, profile=replace(BRINA.profile, gender=Gender.FEMALE))
 
     world = WORLD.apply_operation(UpdateEntity(entity))
 
-    assert world.entity(BRINA.id).profile.gender == "weiblich"
+    assert world.entity(BRINA.id).profile.gender is Gender.FEMALE
 
 
 @pytest.mark.parametrize(
@@ -112,12 +114,12 @@ def test_a_turn_never_changes_a_filled_field(profile: CharacterProfile) -> None:
 
 def test_the_user_may_change_and_empty_everything() -> None:
     world = WORLD.apply_operation(
-        EditCharacter(BRINA.id, "Führt die Bibliothek.", CharacterProfile(gender="weiblich"))
+        EditCharacter(BRINA.id, "Führt die Bibliothek.", CharacterProfile(gender=Gender.FEMALE))
     )
 
     edited = world.entity(BRINA.id)
     assert edited.description == "Führt die Bibliothek."
-    assert edited.profile == CharacterProfile(gender="weiblich", edited_by_user=True)
+    assert edited.profile == CharacterProfile(gender=Gender.FEMALE, edited_by_user=True)
     assert (edited.label, edited.actor) == (BRINA.label, BRINA.actor)
 
 

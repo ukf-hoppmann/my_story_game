@@ -3,11 +3,14 @@ import { useSaveWorldTrackingMutation, useWorldTrackingQuery } from "../../api/a
 import { ErrorBanner } from "../../components/ErrorBanner/ErrorBanner";
 import { formatDateTime } from "../../utils/formatDateTime";
 import { StorySummarySettings } from "./StorySummarySettings";
+import { TurnScheduleSettings } from "./TurnScheduleSettings";
 
 /**
  * Global game switches. World tracking can be turned off for weak local
  * models: then no world extraction runs on turns (a story start always
  * extracts), and the change applies from the next turn, also in running games.
+ * Below it: which model calls of a turn run at the same time, and after how
+ * many turns the story is summarized.
  */
 export function GameSettings() {
   const { t } = useTranslation();
@@ -48,6 +51,7 @@ export function GameSettings() {
           />
         </div>
       )}
+      <TurnScheduleSettings />
       <StorySummarySettings />
     </section>
   );

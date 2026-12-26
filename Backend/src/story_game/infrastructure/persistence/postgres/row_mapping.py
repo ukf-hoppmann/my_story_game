@@ -8,8 +8,9 @@ from uuid import UUID
 
 from psycopg.types.json import Jsonb
 
+from story_game.application.profile_text import gender_text
 from story_game.domain import (
-    PROFILE_FIELDS,
+    PROFILE_TEXT_FIELDS,
     ActorProfile,
     ActorRole,
     CharacterProfile,
@@ -19,6 +20,7 @@ from story_game.domain import (
     Fact,
     FactLifetime,
     GameConfiguration,
+    Gender,
     Goal,
     GoalKind,
     GoalStatus,
@@ -137,10 +139,18 @@ def _profile_values(profile: CharacterProfile) -> dict[str, Any]:
     return values
 
 
+_STORED_GENDERS = {gender.value: gender for gender in Gender} | {
+    gender_text(gender): gender for gender in Gender
+}
+"""Before the gender was a choice, rows held free text. The German words of the
+choice still count; any other text ("er") reads as not known."""
+
+
 def _profile_from_row(row: Mapping[str, Any]) -> CharacterProfile:
     values = row.get("profile") or {}
     return CharacterProfile(
-        **{name: str(values.get(name) or "") for name in PROFILE_FIELDS},
+        gender=_STORED_GENDERS.get(str(values.get("gender") or "").casefold()),
+        **{name: str(values.get(name) or "") for name in PROFILE_TEXT_FIELDS},
         edited_by_user=bool(values.get("edited_by_user")),
     )
 

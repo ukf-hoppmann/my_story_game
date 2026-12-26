@@ -20,7 +20,7 @@ from story_game.application.llm import (
     TurnChangeCandidate,
 )
 from story_game.application.world_approval.report_cleaned_items import CleanedItem
-from story_game.domain import PROFILE_FIELDS, WorldEntity
+from story_game.domain import WorldEntity
 
 type _Names = tuple[str, ...]
 """Label first, then the aliases; empty for a handle without a name."""
@@ -245,8 +245,13 @@ class _Item:
     def profile(self, profile: CandidateProfile | None) -> CandidateProfile | None:
         if profile is None:
             return None
-        return CandidateProfile(
-            **{name: self.optional(getattr(profile, name)) for name in PROFILE_FIELDS}
+        return replace(
+            profile,
+            age=self.optional(profile.age),
+            appearance=self.optional(profile.appearance),
+            background=self.optional(profile.background),
+            traits=self.optional(profile.traits),
+            abilities=self.optional(profile.abilities),
         )
 
     def aliases(self, aliases: _Names, label: str = "") -> _Names:

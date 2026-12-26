@@ -11,10 +11,10 @@ function show(overrides: Partial<ComponentProps<typeof ActionArea>> = {}) {
     inputRef: createRef<HTMLTextAreaElement>(),
     onInputChange: vi.fn(),
     turnRunning: false,
+    inputEmpty: false,
+    offersContinue: false,
     canSubmit: true,
-    canContinue: true,
     onSubmit: vi.fn(),
-    onContinue: vi.fn(),
     submitError: undefined,
     options: [],
     optionsHidden: false,
@@ -34,7 +34,7 @@ function show(overrides: Partial<ComponentProps<typeof ActionArea>> = {}) {
 const field = () => screen.getByPlaceholderText("Was tust du?");
 
 describe("ActionArea", () => {
-  it("passes typing, Enter, both buttons on, and Shift+Enter breaks the line", async () => {
+  it("passes typing, Enter and the button on, and Shift+Enter breaks the line", async () => {
     const props = show();
     await userEvent.type(field(), "a");
     expect(props.onInputChange).toHaveBeenCalledWith("a");
@@ -43,8 +43,16 @@ describe("ActionArea", () => {
     await userEvent.type(field(), "{Enter}");
     await userEvent.click(screen.getByRole("button", { name: /Handlung ausführen/ }));
     expect(props.onSubmit).toHaveBeenCalledTimes(2);
-    await userEvent.click(screen.getByRole("button", { name: "Weiter" }));
-    expect(props.onContinue).toHaveBeenCalledTimes(1);
+    expect(screen.queryByRole("button", { name: "Weitererzählen" })).not.toBeInTheDocument();
+  });
+
+  it("lets the story continue by a click on the one button, never by Enter", async () => {
+    const props = show({ inputEmpty: true, offersContinue: true });
+    await userEvent.type(field(), "{Enter}");
+    expect(props.onSubmit).not.toHaveBeenCalled();
+    await userEvent.click(screen.getByRole("button", { name: "Weitererzählen" }));
+    expect(props.onSubmit).toHaveBeenCalledTimes(1);
+    expect(screen.queryByRole("button", { name: /Handlung ausführen/ })).not.toBeInTheDocument();
   });
 
   it("locks the field while a turn runs and hides the suggestions", () => {

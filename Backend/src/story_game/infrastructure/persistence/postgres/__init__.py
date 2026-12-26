@@ -12,6 +12,7 @@ from .scene_image_automation_store import PostgresSceneImageAutomationStore
 from .scene_image_store import PostgresSceneImageStore
 from .store import PostgresGameStore
 from .story_summary_setting_store import PostgresStorySummarySettingStore
+from .turn_schedule_store import PostgresTurnScheduleStore
 from .world_tracking_store import PostgresWorldTrackingStore
 
 __all__ = [
@@ -29,5 +30,6 @@ __all__ = [
     "PostgresSceneImageStore",
     "PostgresSchemaMigrator",
     "PostgresStorySummarySettingStore",
+    "PostgresTurnScheduleStore",
     "PostgresWorldTrackingStore",
 ]

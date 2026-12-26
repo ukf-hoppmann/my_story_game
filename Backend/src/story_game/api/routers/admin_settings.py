@@ -14,6 +14,8 @@ from story_game.api.schemas.settings import (
     StorySummarySettingModel,
     UpdateSceneImageAutomationRequestModel,
     UpdateStorySummarySettingRequestModel,
+    TurnScheduleModel,
+    UpdateTurnScheduleRequestModel,
     UpdateWorldTrackingRequestModel,
     WorldTrackingModel,
 )
@@ -28,6 +30,12 @@ from story_game.application.story_summary import (
     SetStorySummarySettingRequest,
     StorySummaryOperations,
     StorySummarySetting,
+)
+from story_game.application.turn_schedule import (
+    GetTurnScheduleRequest,
+    SetTurnScheduleRequest,
+    TurnScheduleOperations,
+    TurnScheduleSetting,
 )
 from story_game.application.world_tracking import (
     GetWorldTrackingRequest,
@@ -148,6 +156,21 @@ def _summary_to_model(setting: StorySummarySetting) -> StorySummarySettingModel:
     )
 
 
+def _turn_schedule(dependencies: ApiDependencies) -> TurnScheduleOperations:
+    if dependencies.turn_schedule is None:
+        raise RuntimeError("Die Einstellung zum Ablauf eines Zugs wurde nicht initialisiert")
+    return dependencies.turn_schedule
+
+
+def _turn_schedule_to_model(setting: TurnScheduleSetting) -> TurnScheduleModel:
+    return TurnScheduleModel(
+        max_parallel_calls=setting.max_parallel_calls,
+        summary_alongside_extraction=setting.summary_alongside_extraction,
+        updated_at=setting.updated_at,
+        updated_by=setting.updated_by,
+    )
+
+
 @router.get(
     "/story-summary",
     response_model=StorySummarySettingModel,
@@ -159,6 +182,20 @@ def get_story_summary_setting(
 ) -> StorySummarySettingModel:
     return _summary_to_model(
         unwrap(_summary(dependencies).get.apply(GetStorySummarySettingRequest()))
+    )
+
+
+@router.get(
+    "/turn-schedule",
+    response_model=TurnScheduleModel,
+    summary="How many model calls of a turn overlap, and whether the summary is one of them",
+)
+def get_turn_schedule(
+    dependencies: Annotated[ApiDependencies, Depends(get_api_dependencies)],
+    _admin: Annotated[VerifiedCaller, Depends(require_admin)],
+) -> TurnScheduleModel:
+    return _turn_schedule_to_model(
+        unwrap(_turn_schedule(dependencies).get.apply(GetTurnScheduleRequest()))
     )
 
 
@@ -177,6 +214,28 @@ def update_story_summary_setting(
         unwrap(
             _summary(dependencies).set.apply(
                 SetStorySummarySettingRequest(payload.interval, editor)
+            )
+        )
+    )
+
+
+@router.put(
+    "/turn-schedule",
+    response_model=TurnScheduleModel,
+    summary="Change which model calls of a turn overlap, for all games",
+)
+def update_turn_schedule(
+    payload: UpdateTurnScheduleRequestModel,
+    dependencies: Annotated[ApiDependencies, Depends(get_api_dependencies)],
+    admin: Annotated[VerifiedCaller, Depends(require_admin)],
+) -> TurnScheduleModel:
+    editor = admin.username or admin.initiator.subject
+    return _turn_schedule_to_model(
+        unwrap(
+            _turn_schedule(dependencies).set.apply(
+                SetTurnScheduleRequest(
+                    payload.max_parallel_calls, payload.summary_alongside_extraction, editor
+                )
             )
         )
     )

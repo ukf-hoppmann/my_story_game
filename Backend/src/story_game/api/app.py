@@ -148,6 +148,13 @@ from story_game.application.story_summary import (
     StorySummaryOperations,
     SummaryPolicy,
 )
+from story_game.application.turn_schedule import (
+    GetTurnSchedule,
+    SetTurnSchedule,
+    StoredTurnSchedulePolicy,
+    TurnScheduleOperations,
+    TurnSchedulePolicy,
+)
 from story_game.application.world_tracking import (
     GetWorldTracking,
     SetWorldTracking,
@@ -231,6 +238,7 @@ from story_game.infrastructure.persistence.postgres import (
     PostgresSceneImageStore,
     PostgresSchemaMigrator,
     PostgresStorySummarySettingStore,
+    PostgresTurnScheduleStore,
     PostgresWorldTrackingStore,
 )
 
@@ -291,6 +299,7 @@ def create_app(
             summary_policy = StoredSummaryPolicy(
                 story_summary_store, default_summary_interval, diagnostics
             )
+            turn_schedule_store = PostgresTurnScheduleStore(connections)
             image_catalog_store = PostgresImageCatalogStore(connections)
             image_setting_store = PostgresImageGenerationSettingStore(connections)
             llm_clients = _build_llm_clients(resolved_settings, router=log_router)
@@ -326,6 +335,7 @@ def create_app(
                 llm_clients,
                 world_tracking_policy,
                 summary_policy,
+                StoredTurnSchedulePolicy(turn_schedule_store, diagnostics),
                 diagnostics,
             )
             resolved = ApiDependencies(
@@ -368,6 +378,7 @@ def create_app(
                 story_summary=_compose_story_summary(
                     story_summary_store, default_summary_interval
                 ),
+                turn_schedule=_compose_turn_schedule(turn_schedule_store),
                 scene_image_automation=_compose_scene_image_automation(
                     scene_image_automation_store
                 ),
@@ -522,6 +533,13 @@ def _compose_story_summary(
     return StorySummaryOperations(
         get=GetStorySummarySetting(store, default_interval),
         set=SetStorySummarySetting(store),
+    )
+
+
+def _compose_turn_schedule(store: PostgresTurnScheduleStore) -> TurnScheduleOperations:
+    return TurnScheduleOperations(
+        get=GetTurnSchedule(store),
+        set=SetTurnSchedule(store),
     )
 
 
@@ -704,6 +722,7 @@ def _compose_turn_operations(
     clients: _LlmClients,
     world_tracking: WorldTrackingPolicy,
     summary_policy: SummaryPolicy,
+    turn_schedule: TurnSchedulePolicy,
     diagnostics: DiagnosticsLog,
 ) -> TurnOperations:
     summary_settings = TomlAppConfigurationLoader().load_story_summary(
@@ -755,6 +774,7 @@ def _compose_turn_operations(
         inputs=inputs,
         summary_policy=summary_policy,
         world_tracking=world_tracking,
+        turn_schedule=turn_schedule,
         diagnostics=diagnostics,
     )
     return TurnOperations(

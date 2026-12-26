@@ -14,7 +14,13 @@ from zipfile import ZIP_DEFLATED, ZipFile
 
 from .compose import ComposeError, ComposeRunner
 
-GLOBAL_TABLES = ("system_prompts", "llm_task_settings", "active_prompt_set", "world_tracking_setting")
+GLOBAL_TABLES = (
+    "system_prompts",
+    "llm_task_settings",
+    "active_prompt_set",
+    "world_tracking_setting",
+    "turn_schedule_setting",
+)
 """Tables without a run_id whose rows apply to every story."""
 
 IDENTITY_COLUMNS = frozenset({"issuer", "subject", "created_by", "updated_by"})

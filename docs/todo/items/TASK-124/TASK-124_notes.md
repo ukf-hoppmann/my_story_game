@@ -2,8 +2,8 @@
 
 ## State
 
-- Goal/Status: Zug ohne Eingabe in `main` (Backend 0.8.0, Frontend 0.7.1); der eine Knopf ist auf dem Arbeitsbranch umgesetzt; wartet auf Bestätigung. (2026-12-26)
-- Next step: Owner gibt den Merge nach `main` frei, dann „Weitererzählen“ im Spiel mit echtem Modell ausprobieren und bestätigen. (2026-12-26)
+- Goal/Status: In `main` (Backend 0.8.0, Frontend 0.7.2 mit dem einen Knopf), wartet auf Bestätigung. (2026-12-26)
+- Next step: „Weitererzählen“ im Spiel mit echtem Modell ausprobieren, dann bestätigen. (2026-12-26)
 - Open:
   - Ob das Modell die Szene voranbringt und die Figur zurückhaltend bleibt, zeigt erst ein Spiel (2026-12-26)
 - Decided:
@@ -13,7 +13,7 @@
   - Task anlegen und planen (Owner, 2026-12-26)
 - References: Spec TASK-124_spec.md; TASK-108 (Anlass), TASK-104, STORY-016, STORY-017
 
-State confirmed after entry 2026-12-26 — Ein Knopf statt zwei (1bf3eac7118c)
+State confirmed after entry 2026-12-26 — Der eine Knopf in `main` (6746afc0155a)
 
 ## 2026-12-26 — Anlage und Planung
 
@@ -144,6 +144,20 @@ Vorschläge für A und B: Beschriftung „Weitererzählen“ statt „Handlung e
 
 - Variante A mit den Vorschlägen zu Text, Farbe, Enter und Breite (Owner, 2026-12-26). Damit gilt Kriterium 1 in der neuen Fassung.
 - Abgelehnt: B (ein Icon im Feld) und C (zwei Icons), siehe Eintrag „Form der Knöpfe“.
+
+### Open
+
+- Siehe Kopf.
+
+## 2026-12-26 — Der eine Knopf in `main`
+
+### Discussed
+
+- Frontend 0.7.2, Patch, weil eine vorhandene Funktion verbessert wird; Backend unverändert.
+
+### Decided
+
+- Merge nach `main` freigegeben (Owner, 2026-12-26).
 
 ### Open
 

@@ -20,7 +20,7 @@ in [catalog-frontend.md](../interfaces/catalog-frontend.md).
 1. Imports MUST point in one direction: `routes` → `app` → `features` →
    `components` → `api`, `icons`, `utils`, `i18n`. A screen MUST NOT import
    from another screen. Enforced by a test.
-   Enforced by: `Frontend-Web/src/importDirection.test.ts`.
+   Enforced by: `Frontend-Web/tests/implementation/unit/importDirection.test.ts`.
 2. A component shows data and passes events on. Behavior over time (polling, a
    running turn, scroll position, remembered choices) MUST live in a hook. A
    calculation or rule MUST be a plain function without React and have its own

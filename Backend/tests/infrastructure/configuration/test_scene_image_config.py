@@ -6,10 +6,11 @@ import pytest
 
 from story_game.infrastructure.configuration import (
     AppConfigurationError,
+    ModalAccount,
     ModalCredentials,
     SceneImageSettings,
     TomlAppConfigurationLoader,
-    load_modal_credentials,
+    load_modal_accounts,
 )
 
 
@@ -95,25 +96,91 @@ def test_invalid_sections_are_rejected(tmp_path: Path, document: str) -> None:
         TomlAppConfigurationLoader().load_scene_image(write(tmp_path, document))
 
 
-def test_credentials_come_from_the_sibling_secrets_file(tmp_path: Path) -> None:
+STANDARD_URL = "https://gpu.example"
+
+
+def accounts(tmp_path: Path, secrets: str) -> tuple[ModalAccount, ...]:
     config = write(tmp_path, ENABLED)
-    (tmp_path / "scene_image.secrets.toml").write_text(
-        '[modal]\nkey = "wk-1"\nsecret = "ws-2"\n', encoding="utf-8"
+    (tmp_path / "scene_image.secrets.toml").write_text(secrets, encoding="utf-8")
+    return load_modal_accounts(config, STANDARD_URL)
+
+
+MODAL = '[modal]\nkey = "wk-1"\nsecret = "ws-2"\n'
+PRIVATE = """
+[accounts.privat]
+label = "Privat"
+url = "https://privat.example/"
+key = "wk-3"
+secret = "ws-4"
+"""
+STUDIO = """
+[accounts.a-studio]
+url = "https://studio.example"
+key = "wk-5"
+secret = "ws-6"
+"""
+
+
+def test_a_single_modal_token_is_the_standard_account_at_the_configured_url(
+    tmp_path: Path,
+) -> None:
+    assert accounts(tmp_path, MODAL) == (
+        ModalAccount("standard", "Standard", STANDARD_URL, ModalCredentials("wk-1", "ws-2")),
     )
 
-    assert load_modal_credentials(config) == ModalCredentials("wk-1", "ws-2")
+
+def test_every_account_brings_its_own_url_and_token(tmp_path: Path) -> None:
+    assert accounts(tmp_path, PRIVATE) == (
+        ModalAccount(
+            "privat", "Privat", "https://privat.example", ModalCredentials("wk-3", "ws-4")
+        ),
+    )
 
 
-def test_missing_credentials_file_yields_none(tmp_path: Path) -> None:
-    assert load_modal_credentials(write(tmp_path, ENABLED)) is None
+def test_the_standard_account_comes_first_then_the_order_of_the_file(tmp_path: Path) -> None:
+    loaded = accounts(tmp_path, PRIVATE + STUDIO + MODAL)
+
+    assert [account.account_id for account in loaded] == ["standard", "privat", "a-studio"]
 
 
-def test_an_incomplete_credentials_file_is_rejected(tmp_path: Path) -> None:
-    config = write(tmp_path, ENABLED)
-    (tmp_path / "scene_image.secrets.toml").write_text('[modal]\nkey = "wk-1"\n', encoding="utf-8")
+def test_an_account_without_a_label_is_shown_by_its_id(tmp_path: Path) -> None:
+    (account,) = accounts(tmp_path, STUDIO)
 
-    with pytest.raises(AppConfigurationError):
-        load_modal_credentials(config)
+    assert account.label == "a-studio"
+
+
+def test_a_missing_or_empty_secrets_file_has_no_accounts(tmp_path: Path) -> None:
+    assert load_modal_accounts(write(tmp_path, ENABLED), STANDARD_URL) == ()
+    assert accounts(tmp_path, "") == ()
+
+
+@pytest.mark.parametrize(
+    "secrets",
+    [
+        "not toml",
+        "modal = 1\n",
+        "accounts = 1\n",
+        "[accounts]\nprivat = 1\n",
+        "[other]\n",
+        '[modal]\nkey = "wk-1"\n',
+        MODAL + 'url = "https://gpu.example"\n',
+        PRIVATE.replace('url = "https://privat.example/"', ""),
+        PRIVATE.replace("https://privat.example/", "not a url"),
+        PRIVATE.replace('key = "wk-3"', ""),
+        PRIVATE.replace('secret = "ws-4"', ""),
+        PRIVATE.replace('label = "Privat"', 'label = " "'),
+        PRIVATE + 'extra = "x"\n',
+        PRIVATE.replace("[accounts.privat]", '[accounts."mit leerzeichen"]'),
+        MODAL + PRIVATE.replace("[accounts.privat]", "[accounts.standard]"),
+    ],
+)
+def test_an_invalid_secrets_file_is_rejected_without_naming_a_token(
+    tmp_path: Path, secrets: str
+) -> None:
+    with pytest.raises(AppConfigurationError) as raised:
+        accounts(tmp_path, secrets)
+
+    assert "wk-" not in str(raised.value) and "ws-" not in str(raised.value)
 
 
 def test_the_repository_configuration_is_complete_whether_or_not_the_feature_is_on() -> None:

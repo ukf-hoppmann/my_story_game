@@ -3693,4 +3693,32 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
   - Resolution: Vom Owner am 2026-12-26 als erledigt bestätigt. Zehn Punkte
     behoben in Backend 0.9.5 und Frontend 0.7.11 (Merge ed1d893). Die Punkte
     2 und 6 bleiben mit Begründung in den Notizen unverändert, Punkt 10 ist
+<<<<<<< HEAD
     der eigene Task `TASK-128`.
+=======
+    der eigene Task `NEW-frontend-tests-umzug`.
+
+- `NEW-frontend-tests-umzug` **Frontend-Tests nach `Frontend-Web/tests` umziehen**
+  - Type: Task.
+  - Parent: None.
+  - Status: Completed.
+  - Created: 2026-12-26.
+  - Priority: Normal.
+  - Dependencies: `TASK-127`.
+  - Goal: Alle Tests der Oberfläche liegen in einem eigenen Ordner statt neben
+    dem Code, und die Architekturregeln nennen für jeden Teil des Projekts den
+    Ort seiner Tests.
+  - Completion criteria: 1. Unter `Frontend-Web/src` liegt keine Testdatei
+    mehr; alle liegen nach dem Schema der Testregel unter
+    `Frontend-Web/tests`.
+    2. Es laufen dieselben Tests wie vorher und sind grün; am Verhalten der
+    Oberfläche ändert sich nichts.
+    3. Typprüfung und Lint prüfen auch die umgezogenen Tests und sind grün.
+    4. `Frontend-Web/tests/README.md` nennt die Befehle.
+    5. Der Satz zum Ort der Tests steht in Abschnitt 6 der Architekturregeln.
+  - Summary: Die Tests der Oberfläche ziehen in einen eigenen Ordner um, damit
+    alle Tests leicht zu finden sind. Am Spiel ändert sich nichts.
+  - Resolution: Vom Owner am 2026-12-26 als erledigt bestätigt. Umgezogen mit
+    49026d2, Regeln und Anleitung mit 6230368 (Merge 89a9a76). Keine neue
+    Version, weil sich am Spiel nichts ändert.
+>>>>>>> 69495f5603a0855d9c0cfd221a30341650f258d9

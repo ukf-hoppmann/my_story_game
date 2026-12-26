@@ -61,6 +61,7 @@ class RenderImage:
                     if compact_prompt is not None
                     else None
                 ),
+                account_id=record.account_id,
             )
         )
         if isinstance(rendered, Failure):

@@ -6,6 +6,7 @@
 - Next step: Altersvorgabe als erstes Stück planen und dem Owner den Wortlaut vorlegen. (2026-12-26)
 - Open:
   - Ob „Dialoglastig“ mit dem neuen Text spürbar mehr Gespräch bringt; mit einem Modell nicht geprüft (2026-12-26)
+  - Szenenbilder: Sperre vor dem Rendern und Altersprüfung am fertigen Bild, siehe Eintrag „Alterstest für Szenenbilder“ (2026-12-26)
   - Wortlaut der Altersvorgabe; Vorschlag vom 2026-12-24: keine Romantik oder Erotik mit Figuren unter 18 oder ohne geklärtes Alter (2026-12-26)
   - Welche Sichtbarkeitsstufen als verborgen gelten (mindestens `director_only`, eventuell Wissen anderer Figuren), wie sie im Prompt erscheinen und was im Director Mode ohne Spielerfigur gilt; wirkt erst nach `TASK-049` (2026-12-26)
   - Gedächtnis: Abstand der Zusammenfassung auf 3 stellen oder die Vorgaben in `app.toml` ändern (2026-12-26)
@@ -18,7 +19,7 @@
   - Dieses Item sammelt weitere Auffälligkeiten am Story-Prompt (2026-12-18)
 - References: TASK-018, TASK-049, TASK-079; Code `application/generate_story.py`, `application/story_prompt_sections.py`, `application/select_always_included.py`, `application/apply_selection_budget.py`, `infrastructure/llm/openai_compatible/story_generation_wire.py`, `Backend/prompts/story.base/1.toml`, TASK-117, TASK-125
 
-State confirmed after entry 2026-12-26 — „Dialoglastig“ bringt kaum mehr Dialog (632ca6ec0bf0)
+State confirmed after entry 2026-12-26 — Alterstest für Szenenbilder (d7869498003c)
 
 
 ## 2026-12-18 — Analyse: Welches Wissen geht in den Story-Prompt
@@ -142,3 +143,23 @@ Ideen, was man tun kann (alle ungeprüft, nach Aufwand sortiert):
 ### Open
 
 - Wirkung mit einem echten Modell; vorhandene Datenbanken behalten die alten Texte bis zum Zurücksetzen.
+
+## 2026-12-26 — Alterstest für Szenenbilder
+
+### Discussed
+
+- Frage des Owners: Gibt es einen Test, welches Alter die dargestellten Personen haben? Nein, weder vor dem Rendern noch am fertigen Bild.
+- Stand im Code: Das Alter aus dem Steckbrief geht als Freitext in den Bildprompt, wenn es ausgefüllt ist. Automatische Tests prüfen nur diese Weitergabe. „Ausschließlich erwachsene Figuren“ steht nur im Bildstil des Genres `romance`; die Direktive `image_restrictions` wird leer ausgeliefert.
+- Vorschlag in drei Stufen:
+  1. Feste Vorgabe für alle Genres in Eröffnung, Zug und Szenenbild (Kriterium 4). Klein, aber das Modell kann sie missachten.
+  2. Sperre vor dem Rendern: Der Schritt, der den Bildprompt schreibt, meldet zusätzlich, ob die Szene intim ist und ob alle Sichtbaren eindeutig erwachsen sind. Intim und jemand unter 18 oder mit unklarem Alter: kein Bild, Meldung am Bild, kein Aufruf bei Modal. Verlässt sich auf das Urteil des Modells.
+  3. Altersschätzung am fertigen Bild mit einem Bildmodell. Erfasst als einzige das wirkliche Ergebnis, ist aber nahe 18 und bei gemalten Stilen ungenau; braucht einen Sicherheitsabstand, kostet je Bild einen weiteren Aufruf.
+- Empfehlung: Stufe 1 und 2 zusammen, danach Stufe 3 mit echten Bildern ausprobieren.
+
+### Decided
+
+- Noch nichts.
+
+### Open
+
+- Ob Stufe 1 und 2 umgesetzt werden und ob Stufe 3 folgt.

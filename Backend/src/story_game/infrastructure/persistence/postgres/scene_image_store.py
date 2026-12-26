@@ -32,7 +32,8 @@ _RECORD_COLUMNS = """
     s.image_id, s.run_id, s.turn_sequence, s.status, s.model, s.refine,
     s.refine_model, s.refine_strength, s.width, s.height, s.seed, s.prompt,
     s.compact_prompt, s.error_message, s.created_at, s.completed_at,
-    s.prompt_style, s.loras, s.negative_prompt, s.refine_negative_prompt
+    s.prompt_style, s.loras, s.negative_prompt, s.refine_negative_prompt,
+    s.account_id
 """
 class PostgresSceneImageStore(SceneImageWriter, SceneImageReader, SceneImageArchiver):
     def __init__(self, connections: PostgresConnectionFactory) -> None:
@@ -46,8 +47,8 @@ class PostgresSceneImageStore(SceneImageWriter, SceneImageReader, SceneImageArch
             INSERT INTO scene_images AS s (
                 image_id, run_id, turn_sequence, status, model, refine,
                 refine_model, refine_strength, width, height, seed, created_at,
-                prompt_style, loras, negative_prompt, refine_negative_prompt
-            ) VALUES (%s, %s, %s, 'pending', %s, %s, %s, %s, %s, %s, %s, %s, %s, %s::jsonb, %s, %s)
+                prompt_style, loras, negative_prompt, refine_negative_prompt, account_id
+            ) VALUES (%s, %s, %s, 'pending', %s, %s, %s, %s, %s, %s, %s, %s, %s, %s::jsonb, %s, %s, %s)
             RETURNING {_RECORD_COLUMNS}
             """,
             (
@@ -71,6 +72,7 @@ class PostgresSceneImageStore(SceneImageWriter, SceneImageReader, SceneImageArch
                 ),
                 plan.negative_prompt,
                 None if refine is None else refine.negative_prompt,
+                plan.account_id,
             ),
             "Das Szenenbild konnte nicht angelegt werden",
         )
@@ -227,6 +229,7 @@ def _record(row: dict[str, Any]) -> SceneImageRecord:
         ),
         negative_prompt=row["negative_prompt"],
         refine_negative_prompt=row["refine_negative_prompt"],
+        account_id=row["account_id"],
         prompt=row["prompt"],
         compact_prompt=row["compact_prompt"],
         error_message=row["error_message"],

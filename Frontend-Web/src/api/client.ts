@@ -13,6 +13,7 @@ import type {
   ConfirmRunProposalRequest,
   GameDocument,
   GameState,
+  ImageAccounts,
   ImageCatalog,
   ImageCatalogImportResult,
   ImageSettingFields,
@@ -402,6 +403,19 @@ export async function saveImageSetting(payload: ImageSettingFields): Promise<Ima
 
 export async function fetchImageSettingHistory(): Promise<ImageSettingHistory> {
   return request("/api/v1/admin/image/setting/history");
+}
+
+/** The Modal accounts set up on the server, without address or token. */
+export async function fetchImageAccounts(): Promise<ImageAccounts> {
+  return request("/api/v1/admin/image/accounts");
+}
+
+/** Selects the account for new images of all games, effective from the next image. */
+export async function selectImageAccount(accountId: string): Promise<ImageAccounts> {
+  return request("/api/v1/admin/image/accounts/active", {
+    method: "PUT",
+    body: JSON.stringify({ account_id: accountId }),
+  });
 }
 
 /** Whether world extraction runs, with who last changed it (admin only). */

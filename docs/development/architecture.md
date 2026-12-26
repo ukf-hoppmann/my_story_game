@@ -88,6 +88,8 @@ sense.
 - A behavior-preserving refactor MUST retain characterization tests for the
   observable contract. New behavior and bug fixes remain subject to the
   project's test-first rule.
+- Backend tests live in `Backend/tests`, frontend tests in
+  `Frontend-Web/tests`, and tests of the tools in `tools/tests`.
 
 ## Scopes
 

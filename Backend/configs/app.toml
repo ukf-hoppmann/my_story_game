@@ -55,8 +55,8 @@ parts = 3
 # Scene images (a picture of the current scene, generated on request).
 # Without this section the feature is off; this repository switches it on.
 # Set `enabled = false` where the image provider is not reachable.
-# Provider credentials never go here — put them in the gitignored
-# configs/scene_image.secrets.toml (copy scene_image.secrets.toml.example).
+# Provider accounts and their credentials never go here — put them in the
+# gitignored configs/scene_image.secrets.toml (copy scene_image.secrets.toml.example).
 enabled = true
 provider = "modal"
 # How many of the latest turns the image prompt is written from.
@@ -72,6 +72,8 @@ refine_strength = 0.35
 compact_prompt_max_words = 60
 
 [scene_image.modal]
+# Address of the account given by [modal] in the secrets file. Accounts under
+# [accounts.<id>] there bring their own address.
 url = "https://ukf-hoppmann--image-refiner-gen.modal.run"
 control_url = "https://ukf-hoppmann--image-refiner-control.modal.run"
 model = "z-image-turbo"

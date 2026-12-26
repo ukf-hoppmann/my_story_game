@@ -2,7 +2,7 @@
 
 ## Purpose
 
-REST/JSON API of the backend (FastAPI, prefix `/api/v1`). It covers the full run lifecycle (propose, confirm, fork a playthrough, play turns, load, list, reconfigure), scene images, the global world-tracking switch, turn schedule and scene-image automation rule, admin management of prompts and per-task model choice, and frontend diagnostics. Owner: API layer, `Backend/src/story_game/api/` (routers in `api/routers/`, transport models in `api/schemas/`, error mapping in `api/errors.py`). The API only translates transport shapes and calls application operations; it holds no business rules.
+REST/JSON API of the backend (FastAPI, prefix `/api/v1`). It covers the full run lifecycle (propose, confirm, fork a playthrough, play turns, load, list, reconfigure), scene images, the global world-tracking switch, turn schedule and scene-image automation rule, admin management of prompts, per-task model choice and the image account, and frontend diagnostics. Owner: API layer, `Backend/src/story_game/api/` (routers in `api/routers/`, transport models in `api/schemas/`, error mapping in `api/errors.py`). The API only translates transport shapes and calls application operations; it holds no business rules.
 
 ## Use
 
@@ -45,7 +45,7 @@ REST/JSON API of the backend (FastAPI, prefix `/api/v1`). It covers the full run
 | GET / PUT / POST | `/api/v1/admin/prompts`, `…/history`, `…/reset`, `…/options`, `…/options/**` | admin | see [Admin: prompts](#admin-prompts) | Manage system prompts and prompt options. |
 | GET / PUT / POST | `/api/v1/admin/models`, `…/history`, `…/reset` | admin | see [Admin: models](#admin-models) | Manage the model choice per task. |
 | GET / PUT | `/api/v1/admin/prompt-sets` | admin | see [Admin: prompt sets](#admin-prompt-sets) | List and switch the active prompt set (test feature). |
-| GET / POST / PUT | `/api/v1/admin/image/catalog`, `…/catalog/import`, `…/setting`, `…/setting/history` | admin | see [Admin: image](#admin-image) | Image catalog and the image-generation setting. |
+| GET / POST / PUT | `/api/v1/admin/image/catalog`, `…/catalog/import`, `…/setting`, `…/setting/history`, `…/accounts`, `…/accounts/active` | admin | see [Admin: image](#admin-image) | Image catalog, the image-generation setting, and the account that renders new images. |
 | POST | `/api/v1/diagnostics/frontend-errors` | user | 204 | Report a frontend tooling error. |
 
 "member" means: valid token and the caller `(issuer, subject)` is a member of the run (checked by the application operation behind the endpoint, not by the router; otherwise 403 `not_a_run_member`). `GET /api/v1/runs` filters by `(issuer, subject)` directly. Exception: the scene-image `GET` and `DELETE` endpoints answer a non-member and an unknown run like a run without images (empty list, else 404 `not_found`), never 403.
@@ -218,6 +218,10 @@ The image catalog (models and LoRAs) comes from a local file the admin uploads; 
 | `GET /api/v1/admin/image/setting` | – | `{setting}`: the active version or `null` |
 | `PUT /api/v1/admin/image/setting` | `{model_key, loras[{file, weight}], max_loras, refine_enabled, refine_model_key?, refine_strength, negative_prompt?, refine_negative_prompt?}` | New active version. A rule violation is a 422 with the error `image_setting_<kind>` (`unknown_model`, `unknown_lora`, `lora_not_compatible`, `weight_out_of_range`, `duplicate_lora`, `too_many_loras`, `invalid_max_loras`, `invalid_refine`, `invalid_value`); the first violation is reported. |
 | `GET /api/v1/admin/image/setting/history` | – | `{versions[]}`, newest first |
+| `GET /api/v1/admin/image/accounts` | – | `{accounts[{account_id, label}], active_account_id, updated_at, updated_by}`: the accounts configured on the server and the one that renders new images. Never saved: the first account, `updated_at` and `updated_by` null. No account configured: `[]` and `null`. |
+| `PUT /api/v1/admin/image/accounts/active` | `{account_id}` | Same shape. Applies to all games from the next image; an account that is not configured: 422 `image_account_unknown`. |
+
+The accounts live in `configs/scene_image.secrets.toml` and are read per call. No response carries their address or token. `active_account_id` can name an account missing from `accounts` (removed from the file after it was selected): scene-image requests then fail with 500 `scene_image_configuration_invalid` until another one is selected; no other account is used in its place. With scene images switched off both account calls answer 409 `scene_image_disabled`. The account is not part of the player's `SceneImageModel`.
 
 ### Frontend diagnostics
 
@@ -268,14 +272,15 @@ Every handled error has the form `{"error": <code>, "detail": <text>, ...}` (`ap
 | 422 | `invalid_player_character_seed` | Excess or duplicate controllable-character seed |
 | 422 | `scene_image_no_story`, `scene_image_invalid_options` | Scene-image request not satisfiable |
 | 422 | `scene_image_automation_invalid_every_turns` | Turn count of the automation rule outside 1 to 50 |
+| 422 | `image_account_unknown` | Selected image account is not configured on the server |
 | 422 | `turn_schedule_invalid_max_parallel_calls` | Number of simultaneous calls outside 1 to 4 |
 | 422 | `invalid_prompt_text`, `invalid_prompt_option`, `invalid_model_selection`, `invalid_generation_options` | Admin input rejected |
 | 500 | `story_configuration_invalid` | Server-side configuration for story generation is invalid |
 | 500 | `story_initialization_inconsistent`, `story_turn_inconsistent` | Model output passed parsing but is internally inconsistent |
-| 500 | `prompt_package_configuration_invalid`, `scene_image_configuration_invalid`, `prompt_source_unavailable`, `model_catalog_unavailable`, `persistence_consistency_failed` | Server-side configuration or stored-data problem |
+| 500 | `prompt_package_configuration_invalid`, `scene_image_configuration_invalid`, `image_accounts_unreadable`, `prompt_source_unavailable`, `model_catalog_unavailable`, `persistence_consistency_failed` | Server-side configuration or stored-data problem |
 | 502 | `story_model_unavailable` | Model unreachable or unusable output |
 | 502 | `scene_image_failed` | Prompt or render step failed |
-| 503 | `persistence_unavailable` | Store unreachable (also for prompt, model-setting, world-tracking, story-summary, turn-schedule and scene-image-automation stores) |
+| 503 | `persistence_unavailable` | Store unreachable (also for prompt, model-setting, world-tracking, story-summary, turn-schedule, scene-image-automation and image-account stores) |
 | any | `http_error` | Other `HTTPException` |
 
 ### Initialization failures (proposal creation)

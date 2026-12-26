@@ -1,10 +1,17 @@
-"""Leaf: turn the admin's setting and the catalog into one image's plan."""
+"""Leaf: turn the admin's settings and the catalog into one image's plan."""
 
 from __future__ import annotations
 
 from dataclasses import dataclass
 
 from story_game.application.contracts import Failure, OperationResult, Success
+from story_game.application.image_accounts import (
+    ImageAccountDirectory,
+    ImageAccountDirectoryError,
+    ImageAccountSelectionReader,
+    ImageAccountStoreError,
+    active_account_id,
+)
 from story_game.application.image_catalog import (
     ImageCatalogReader,
     ImageCatalogStoreError,
@@ -34,6 +41,11 @@ class ResolveImageGenerationPlan:
     catalog again, because the catalog can change after the setting was saved.
     A negative prompt is planned only for a model with guidance above 0:
     models without guidance ignore it, so sending it would only mislead.
+
+    The account is part of the plan, so changing it never affects an image
+    that is already being made. A selected account that is no longer
+    configured is refused; no other account is used in its place. Without any
+    account the plan names none, and rendering it fails.
     """
 
     def __init__(
@@ -41,18 +53,25 @@ class ResolveImageGenerationPlan:
         settings: ImageGenerationSettingReader,
         catalog: ImageCatalogReader,
         defaults: SceneImageDefaults,
+        accounts: ImageAccountDirectory,
+        account_selection: ImageAccountSelectionReader,
     ) -> None:
         self._settings = settings
         self._catalog = catalog
         self._defaults = defaults
+        self._accounts = accounts
+        self._account_selection = account_selection
 
     def apply(
         self, request: ResolveImageGenerationPlanRequest
     ) -> OperationResult[ImageGenerationPlan, SceneImageError]:
+        account = self._account()
+        if isinstance(account, Failure):
+            return account
         try:
             active = self._settings.active()
             if active is None:
-                return Success(self._fallback(request.seed))
+                return Success(self._fallback(request.seed, account.data))
             models = self._catalog.list_models()
             loras = self._catalog.list_loras()
         except (ImageSettingStoreError, ImageCatalogStoreError):
@@ -70,7 +89,35 @@ class ResolveImageGenerationPlan:
                     "Die Bild-Einstellung passt nicht mehr zum Katalog.",
                 )
             )
-        return Success(self._plan(setting, models, loras, request.seed))
+        return Success(self._plan(setting, models, loras, request.seed, account.data))
+
+    def _account(self) -> OperationResult[str | None, SceneImageError]:
+        try:
+            accounts = self._accounts.list_accounts()
+            active = active_account_id(accounts, self._account_selection.load())
+        except ImageAccountDirectoryError:
+            # The reason names server files; only the admin's page shows it.
+            return Failure(
+                SceneImageError(
+                    SceneImageErrorKind.CONFIGURATION,
+                    "Die Konten für Szenenbilder sind auf dem Server nicht richtig eingerichtet.",
+                )
+            )
+        except ImageAccountStoreError:
+            return Failure(
+                SceneImageError(
+                    SceneImageErrorKind.STORE_UNAVAILABLE,
+                    "Das Konto für Szenenbilder konnte nicht gelesen werden.",
+                )
+            )
+        if active is not None and active not in {account.account_id for account in accounts}:
+            return Failure(
+                SceneImageError(
+                    SceneImageErrorKind.CONFIGURATION,
+                    "Das ausgewählte Konto für Szenenbilder ist nicht mehr eingerichtet.",
+                )
+            )
+        return Success(active)
 
     def _plan(
         self,
@@ -78,6 +125,7 @@ class ResolveImageGenerationPlan:
         models: tuple[ImageModelEntry, ...],
         loras: tuple[ImageLoraEntry, ...],
         seed: int,
+        account_id: str | None,
     ) -> ImageGenerationPlan:
         by_key = {model.key: model for model in models}
         by_file = {lora.file: lora for lora in loras}
@@ -102,9 +150,10 @@ class ResolveImageGenerationPlan:
             width=self._defaults.width,
             height=self._defaults.height,
             seed=seed,
+            account_id=account_id,
         )
 
-    def _fallback(self, seed: int) -> ImageGenerationPlan:
+    def _fallback(self, seed: int, account_id: str | None) -> ImageGenerationPlan:
         defaults = self._defaults
         refine = (
             PlannedRefine(
@@ -122,6 +171,7 @@ class ResolveImageGenerationPlan:
             width=defaults.width,
             height=defaults.height,
             seed=seed,
+            account_id=account_id,
         )
 
 

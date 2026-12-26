@@ -6,10 +6,11 @@ from .app_config import (
     TomlAppConfigurationLoader,
 )
 from .scene_image import (
+    ModalAccount,
     ModalCredentials,
     ModalSettings,
     SceneImageSettings,
-    load_modal_credentials,
+    load_modal_accounts,
 )
 from .model_settings import TomlModelSettingsSource
 from .llm import (
@@ -24,10 +25,11 @@ from .llm import (
 )
 
 __all__ = [
+    "ModalAccount",
     "ModalCredentials",
     "ModalSettings",
     "SceneImageSettings",
-    "load_modal_credentials",
+    "load_modal_accounts",
     "AppConfigurationError",
     "LlmConfiguration",
     "LlmConfigurationError",

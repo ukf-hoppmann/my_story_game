@@ -80,7 +80,7 @@ Gesetzt in `compose.yaml`; Standardwerte gelten ohne Docker.
 | `[scene_image] refine_model` | Text | `juggernaut-xl-ragnarok` | nein | Rückfall (siehe oben): SDXL-Modell der Verfeinerung |
 | `[scene_image] refine_strength` | Zahl 0,1–0,8 | `0.35` | nein | Rückfall (siehe oben): wie stark die Verfeinerung ändern darf |
 | `[scene_image] compact_prompt_max_words` | Zahl | `60` | nein | Maximale Länge des Prompts der Verfeinerung |
-| `[scene_image.modal] url`, `control_url` | URL | – | ja bei `enabled = true` | Modal-Endpunkte (`control_url` wird nicht mehr genutzt, bleibt aber Pflicht) |
+| `[scene_image.modal] url`, `control_url` | URL | – | ja bei `enabled = true` | Modal-Endpunkte. `url` gehört zum Konto `[modal]` der Geheimnisdatei; Konten unter `[accounts.<kennung>]` haben eine eigene Adresse (`control_url` wird nicht mehr genutzt, bleibt aber Pflicht) |
 | `[scene_image.modal] model` | Text | `z-image-turbo` | ja bei `enabled = true` | Rückfall-Bildmodell, solange keine Admin-Einstellung existiert |
 | `[scene_image.modal] timeout_seconds` | Zahl | `900` | nein | Zeitlimit je Erzeugung |
 | `[scene_image.modal] negative_prompt`, `refine_negative_prompt` | Text | leer | nein | Negativprompts |
@@ -156,14 +156,14 @@ mindestens einem importierten Modell gehören; alles andere wird mit Grund über
 - Unbekannte Felder und Tabellen sind erlaubt; ein wiederholter Import ist sicher, Einträge,
   die in der Datei fehlen, bleiben bestehen.
 
-Der Import läuft über `POST /api/v1/admin/image/catalog/import`; welches Modell, welche LoRAs und welche Verfeinerung gelten, legt der Admin über `PUT /api/v1/admin/image/setting` fest (versioniert, mit Verlauf). Ohne gespeicherte Einstellung gelten die Werte aus `app.toml`.
+Der Import läuft über `POST /api/v1/admin/image/catalog/import`; welches Modell, welche LoRAs und welche Verfeinerung gelten, legt der Admin über `PUT /api/v1/admin/image/setting` fest (versioniert, mit Verlauf). Ohne gespeicherte Einstellung gelten die Werte aus `app.toml`. Welches Modal-Konto die Bilder rendert, wählt der Admin getrennt davon ([Modal-Konten](operations/szenenbilder.md#modal-konten)).
 
 ## Geheimnisse (nicht versioniert)
 
 | Datei | Inhalt | Pflicht | Wirkung |
 |---|---|---|---|
 | `Backend/configs/llm.secrets.toml` | `[providers.groq] api_key`, `[providers.gemini] api_key` | nur für diese Provider | API-Keys; Vorlage `llm.secrets.toml.example` |
-| `Backend/configs/scene_image.secrets.toml` | `[modal] key`, `[modal] secret` | bei Szenenbildern | Modal-Proxy-Token (`Authorization: Bearer <key>.<secret>`); Vorlage `scene_image.secrets.toml.example` |
+| `Backend/configs/scene_image.secrets.toml` | Je Modal-Konto `[accounts.<kennung>]` mit `url`, `key`, `secret` und optional `label` (sonst die Kennung); für ein einzelnes Konto auch `[modal] key`, `secret` | bei Szenenbildern | Adressen und Proxy-Tokens (`Authorization: Bearer <key>.<secret>`) der Konten, aus denen der Admin wählt; wird bei jedem Bild neu gelesen. Vorlage `scene_image.secrets.toml.example`, Regeln: [Modal-Konten](operations/szenenbilder.md#modal-konten) |
 
 ## Compose (`compose.yaml`, Umgebungsvariablen des Hosts)
 

@@ -1,6 +1,6 @@
 # TASK-128 — Spezifikation
 
-Stand geprüft an Frontend 0.7.7. Reiner Umzug: keine Tests ändern, streichen
+Stand geprüft an Frontend 0.7.11 (62 Testdateien, 472 Tests). Reiner Umzug: keine Tests ändern, streichen
 oder ergänzen, außer Pfaden.
 
 ## Ziel
@@ -22,9 +22,9 @@ eine Ansicht mit mehreren echten Bausteinen zusammen, gehört er zu
 
 | Stelle | Änderung |
 |---|---|
-| 56 Dateien `Frontend-Web/src/**/*.test.ts(x)`, `src/setupTests.ts` | mit `git mv` verschieben, damit der Verlauf erhalten bleibt |
-| rund 166 relative Verweise in den Tests (Importe und `vi.mock`) | an den neuen Ort anpassen |
-| `Frontend-Web/vite.config.ts` | Pfad von `setupFiles` |
+| 62 Dateien `Frontend-Web/src/**/*.test.ts(x)`, `src/setupTests.ts` | mit `git mv` verschieben, damit der Verlauf erhalten bleibt |
+| alle relativen Verweise in den Tests (Importe und `vi.mock`) | an den neuen Ort anpassen |
+| `Frontend-Web/vite.config.ts` | Pfad von `setupFiles`; Suchmuster nicht einschränken, damit ein Test unter `src` nicht still wegfällt |
 | `Frontend-Web/tsconfig.app.json` | `include` um `tests` ergänzen |
 | `importDirection.test.ts` | Suchmuster zeigt auf `src`; Tests fallen dort weg |
 | `docs/development/architecture/frontend.md`, Regel 1 | Verweis auf den Test |

@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from collections.abc import AsyncIterator
+from collections.abc import AsyncIterator, Callable
 from contextlib import asynccontextmanager
 from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
@@ -110,6 +110,11 @@ from story_game.application.prompt_management import (
     SeedPromptPackagesRequest,
     UpdatePromptText,
 )
+from story_game.application.image_accounts import (
+    GetImageAccounts,
+    ImageAccountOperations,
+    SelectImageAccount,
+)
 from story_game.application.image_catalog import (
     GetImageGenerationSetting,
     ImageCatalogOperations,
@@ -167,9 +172,10 @@ from story_game.application.story_initialization import GenerateInitialStoryStat
 from story_game.application.story_turn_context import build_story_turn_context_selection
 from story_game.application.story_turn_context_models import SelectionBudget
 from story_game.infrastructure.configuration import (
+    ModalAccount,
     SceneImageSettings,
     TomlAppConfigurationLoader,
-    load_modal_credentials,
+    load_modal_accounts,
     TomlModelSettingsSource,
     TomlLlmConfigurationLoader,
 )
@@ -179,7 +185,7 @@ from story_game.infrastructure.llm.gemini import gemini_settings
 from story_game.infrastructure.llm.groq import groq_settings
 from story_game.infrastructure.llm.lmstudio import lmstudio_settings
 from story_game.infrastructure.configuration.image_catalog import TomlImageCatalogParser
-from story_game.infrastructure.image import ModalSceneImageRenderer
+from story_game.infrastructure.image import ModalImageAccountDirectory, ModalSceneImageRenderer
 from story_game.infrastructure.llm.openai_compatible import (
     OpenAiCompatibleClient,
     OpenAiCompatibleSettings,
@@ -227,6 +233,7 @@ from story_game.infrastructure.persistence.postgres import (
     DbPromptPackageCatalog,
     PostgresConnectionFactory,
     PostgresGameStore,
+    PostgresImageAccountSelectionStore,
     PostgresImageCatalogStore,
     PostgresImageGenerationSettingStore,
     PostgresModelSettingsStore,
@@ -307,15 +314,22 @@ def create_app(
                 resolved_settings.config_path
             )
             scene_images = None
+            image_accounts = None
             if scene_image_settings.enabled:
-                modal_renderer = _build_modal_renderer(
+                load_accounts = _modal_accounts_loader(
                     scene_image_settings, resolved_settings.config_path
                 )
+                modal_renderer = _build_modal_renderer(scene_image_settings, load_accounts)
+                account_directory = ModalImageAccountDirectory(load_accounts)
+                account_store = PostgresImageAccountSelectionStore(connections)
+                image_accounts = _compose_image_accounts(account_directory, account_store)
                 scene_images = _compose_scene_images(
                     store,
                     PostgresSceneImageStore(connections),
                     image_setting_store,
                     image_catalog_store,
+                    account_directory,
+                    account_store,
                     modal_renderer,
                     scene_image_settings,
                     resolved_settings,
@@ -374,6 +388,7 @@ def create_app(
                 prompt_sets=_compose_prompt_sets(prompt_sets, prompt_store, active_set),
                 model_settings=_compose_model_settings(model_source, model_store),
                 image_catalog=_compose_image_catalog(image_catalog_store, image_setting_store),
+                image_accounts=image_accounts,
                 world_tracking=_compose_world_tracking(world_tracking_store),
                 story_summary=_compose_story_summary(
                     story_summary_store, default_summary_interval
@@ -518,6 +533,15 @@ def _compose_image_catalog(
             catalog_store, setting_store, setting_store, StableId.new, clock
         ),
         setting_history=ListImageGenerationSettingHistory(setting_store),
+    )
+
+
+def _compose_image_accounts(
+    directory: ModalImageAccountDirectory, store: PostgresImageAccountSelectionStore
+) -> ImageAccountOperations:
+    return ImageAccountOperations(
+        get=GetImageAccounts(directory, store),
+        select=SelectImageAccount(directory, store),
     )
 
 
@@ -791,17 +815,21 @@ def _compose_turn_operations(
     )
 
 
-def _build_modal_renderer(
+def _modal_accounts_loader(
     scene_settings: SceneImageSettings, config_path: str
-) -> ModalSceneImageRenderer:
+) -> Callable[[], tuple[ModalAccount, ...]]:
+    """Reads the file per call: a new account or a rotated token needs no restart."""
     modal = scene_settings.modal
     assert modal is not None  # the loader rejects an enabled feature without it
-    return ModalSceneImageRenderer(
-        lambda: modal,
-        # Reloaded per call so a rotated token takes effect without a restart.
-        lambda: load_modal_credentials(config_path),
-        httpx.Client(),
-    )
+    return lambda: load_modal_accounts(config_path, modal.url)
+
+
+def _build_modal_renderer(
+    scene_settings: SceneImageSettings, load_accounts: Callable[[], tuple[ModalAccount, ...]]
+) -> ModalSceneImageRenderer:
+    modal = scene_settings.modal
+    assert modal is not None
+    return ModalSceneImageRenderer(lambda: modal, load_accounts, httpx.Client())
 
 
 def _compose_scene_images(
@@ -809,6 +837,8 @@ def _compose_scene_images(
     image_store: PostgresSceneImageStore,
     setting_store: PostgresImageGenerationSettingStore,
     catalog_store: PostgresImageCatalogStore,
+    account_directory: ModalImageAccountDirectory,
+    account_store: PostgresImageAccountSelectionStore,
     renderer: ModalSceneImageRenderer,
     scene_settings: SceneImageSettings,
     settings: ApiSettings,
@@ -849,7 +879,9 @@ def _compose_scene_images(
         request=build_request_scene_image(
             LoadGame(game_store, game_store),
             image_store,
-            ResolveImageGenerationPlan(setting_store, catalog_store, defaults),
+            ResolveImageGenerationPlan(
+                setting_store, catalog_store, defaults, account_directory, account_store
+            ),
             defaults,
             new_id=lambda: StableId(uuid4()),
             now=lambda: datetime.now(UTC),

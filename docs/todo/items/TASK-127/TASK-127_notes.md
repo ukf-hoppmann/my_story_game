@@ -2,15 +2,15 @@
 
 ## State
 
-- Goal/Status: Die 13 Punkte werden einzeln mit dem Owner besprochen; Punkte 1 bis 8 sind entschieden. (2026-12-26)
-- Next step: Punkt 9 (Beispieltext im Formular „Neue Option“) entscheiden. (2026-12-26)
+- Goal/Status: Die 13 Punkte werden einzeln mit dem Owner besprochen; Punkte 1 bis 9 sind entschieden. (2026-12-26)
+- Next step: Punkt 10 (Ort der Tests) entscheiden. (2026-12-26)
 - Open:
-  - Punkt 9: Beispieltext „melancholic“ eindeutschen? (2026-12-26)
-  - Punkte 10 bis 13 besprechen (2026-12-26)
+  - Punkte 11 bis 13 besprechen (2026-12-26)
   - Eigenen Eintrag für Ziele anlegen? (2026-12-26)
   - Punkt 10 (Frage 3): Frontend-Tests neben dem Code und die Tests der Werkzeuge in `tools/tests` lassen? (2026-12-26)
   - Punkt 13 (Frage 4): Die fünf `*.d.er`-Dateien löschen? (2026-12-26)
 - Decided:
+  - Punkt 9: Beispiel „z. B. melancholisch“ (Owner, 2026-12-26)
   - Punkt 8: Verhalten aus allen fünf Komponenten herauslösen (Owner, 2026-12-26)
   - Punkt 7b: Noch nicht zusammengefasste Züge gehen im Wortlaut mit (Owner, 2026-12-26)
   - Punkt 7: Abstand über 20 beim Start ablehnen, Vorgabe 5 statt 1 (Owner, 2026-12-26)
@@ -25,7 +25,7 @@
   - Sammel-Task für die kleinen Funde anlegen (Owner, 2026-12-26)
 - References: Spec TASK-127_spec.md; STORY-025, TASK-112, TASK-115, TASK-117, TASK-120, TASK-121, TASK-122, TASK-054
 
-State confirmed after entry 2026-12-26 — Besprechung der 13 Punkte (e13353e92451)
+State confirmed after entry 2026-12-26 — Besprechung der 13 Punkte (5506b793e3a8)
 
 ## 2026-12-26 — Anlage
 
@@ -145,12 +145,24 @@ Empfehlung: A, begrenzt auf 20 Züge, falls Zusammenfassungen länger scheitern.
 
 Empfehlung: A. Es sind jeweils etwa 5 bis 20 Zeilen. Der Owner wählt A. Verworfen: B, weil vier Ausnahmen von der Regel blieben.
 
-**Punkt 9, fester Text im Formular „Neue Option“:** Im leeren Feld „Options-ID“ steht als Beispiel „melancholic“, fest im Code und auf Englisch. Weitere feste Texte hat eine Suche nach Platzhaltern, Titeln und Beschriftungen nicht gefunden. Aus der ID entsteht der Name, den Spieler im Startdialog sehen; ein deutsches Beispiel ist deshalb hilfreicher. Empfehlung: „z. B. melancholisch“ in die Übersetzungsdatei. Alternative: so lassen, es ist nur ein Beispiel.
+**Punkt 9, fester Text im Formular „Neue Option“:** Im leeren Feld „Options-ID“ steht als Beispiel „melancholic“, fest im Code und auf Englisch. Weitere feste Texte hat eine Suche nach Platzhaltern, Titeln und Beschriftungen nicht gefunden. Aus der ID entsteht der Name, den Spieler im Startdialog sehen; ein deutsches Beispiel ist deshalb hilfreicher. Empfehlung: „z. B. melancholisch“ in die Übersetzungsdatei. Alternative: so lassen, es ist nur ein Beispiel. Der Owner möchte es eindeutschen.
+
+**Punkt 10, Ort der Tests (auch `TASK-054`):** Die Testregel des Harness sieht einen Ordner für alle Tests vor (`Backend/tests`); Abweichungen entscheidet der Owner. Davon weichen 56 Testdateien im Frontend ab, die neben ihrem Code liegen, und 15 in `tools/tests`.
+
+| | Vorteil | Nachteil |
+|---|---|---|
+| A: so lassen und als Ausnahme festhalten | bei Vitest üblich; zu jedem Baustein sieht man sofort, ob er Tests hat; kein Umbau | drei Orte statt einem |
+| B: Frontend-Tests nach `Frontend-Web/tests`, Tools bleiben | ein klarer Ordner je Teil | 56 Dateien und ihre Verweise ändern, ohne neuen Nutzen; eigener Eintrag nötig |
+
+Alles nach `Backend/tests` kommt nicht infrage: Das Frontend ist ein eigenes Projekt mit anderer Sprache und anderem Testwerkzeug.
+
+Empfehlung: A, mit einem Satz in Abschnitt 6 der Architekturregeln: „Backend tests live in `Backend/tests`, frontend tests next to the file they test, and tests of the tools in `tools/tests`.“ Er ist eine Regeländerung und braucht die Freigabe des Owners.
 
 ### Decided
 
 - Punkt 1: beheben (Owner).
 - Punkt 3: eine Zeile zum Wischen (Owner); die Seite passt danach auch bei 360 px auf jedem Reiter.
+- Punkt 9: Beispiel „z. B. melancholisch“ aus der Übersetzungsdatei (Owner).
 - Punkt 8: alle fünf Stellen herauslösen (Owner).
 - Punkt 7b: Lücke schließen, noch nicht zusammengefasste Züge gehen im Wortlaut mit (Owner).
 - Punkt 7: Werte über 20 beim Start ablehnen, Vorgabe in `app.toml` von 1 auf 5 (Owner).
@@ -161,6 +173,6 @@ Empfehlung: A. Es sind jeweils etwa 5 bis 20 Zeilen. Der Owner wählt A. Verworf
 
 ### Open
 
-- Punkt 9: ändern oder so lassen.
-- Punkte 10 bis 13.
+- Punkt 10: A oder B, bei A mit dem Satz in den Architekturregeln.
+- Punkte 11 bis 13.
 - Einen eigenen Eintrag für Ziele anlegen? Es gibt noch keinen; Vorschlag am Ende der Besprechung.

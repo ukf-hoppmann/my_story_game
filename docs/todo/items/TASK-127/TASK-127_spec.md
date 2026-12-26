@@ -1,8 +1,9 @@
 # TASK-127 — Spezifikation
 
 Kleine, voneinander unabhängige Funde aus `STORY-025`. Stellen am Code geprüft
-auf `main` mit Backend 0.9.3 und Frontend 0.7.7. „Frage“ verweist auf die
-offenen Fragen in den Notizen; diese Funde erst nach der Entscheidung umsetzen.
+auf `main` mit Backend 0.9.3 und Frontend 0.7.7. Alle Punkte sind mit dem Owner
+einzeln besprochen und entschieden (2026-12-26). Umzusetzen sind Nr. 1, 3, 4, 5,
+7, 8, 9, 11, 12 und 13; Nr. 2 und 6 bleiben, Nr. 10 ist ein eigener Task.
 
 ## Bedienung
 
@@ -53,12 +54,23 @@ offenen Fragen in den Notizen; diese Funde erst nach der Entscheidung umsetzen.
 
 | Nr. | Fund | Stelle | Ergebnis |
 |---|---|---|---|
-| 8 | Frontend-Regel 2: Verhalten steckt in Komponenten | Abfrage in `SceneArt.tsx`, Tasten in `SceneImageLightbox.tsx`, Außenklick in `HeaderMenu.tsx`, Vorbelegung in `Wizard.tsx`, Feldhöhe in `Settings.tsx` | Alle fünf in eigene Hooks mit Tests; Bedienung und Aussehen unverändert. Das mitwachsende Textfeld wird ein gemeinsamer Hook für `Settings.tsx` und das Eingabefeld aus Nr. 1 und kommt in `catalog-frontend.md` (Owner) |
+| 8 | Frontend-Regel 2: Verhalten steckt in Komponenten | Abfrage in `SceneArt.tsx`, Tasten in `SceneImageLightbox.tsx`, Außenklick in `HeaderMenu.tsx`, Vorbelegung in `Wizard.tsx`, Feldhöhe in `Settings.tsx` | Alle fünf in eigene Hooks mit Tests; Bedienung und Aussehen unverändert. Das mitwachsende Textfeld wird ein gemeinsamer Hook für `Settings.tsx` und das Eingabefeld aus Nr. 1; er liegt unter `components/`, weil Ansichten nicht voneinander importieren dürfen (Regel 1), und kommt in `catalog-frontend.md` (Owner) |
 | 9 | Frontend-Regel 7: fester Text statt Übersetzung | Platzhalter „melancholic“ in `NewOptionForm.tsx` | „z. B. melancholisch“ aus der Übersetzungsdatei (Owner) |
 | 10 | Frontend-Tests liegen neben dem Code und die Tests der Werkzeuge in `tools/tests`, die Testregel des Harness verlangt `Backend/tests` (aus `TASK-054`) | `Frontend-Web/src/**/*.test.ts(x)`, `tools/tests/` | Nicht hier: eigener Task `NEW-frontend-tests-umzug` (Owner) |
 | 11 | Das Projekt nennt drei Node-Versionen: README und Ersatzwert in `compose.yaml` 20, GitHub 22, `configs/docker/docker.env` 24; Vitest 5 verlangt mindestens 22.12 | `README.md`, `compose.yaml` (`FRONTEND_NODE_TAG`), `docs/techdocs/configuration.md`, `.github/workflows/pruefung.yml` | Überall 24 (`24-alpine` in Docker); auf GitHub ist der Lauf mit 24 grün (Owner) |
 | 12 | Beim falschen Anbieter heißt es mal „LM-Studio-Adapter“, mal „LM Studio-Adapter“ | `_adapter_name` in `task_adapter.py` und `scene_image_adapters.py` (`Backend/src/story_game/infrastructure/llm/openai_compatible/`) | Überall „LM-Studio-Adapter“, die zweite Fassung entfällt |
-| 13 | Fünf verirrte Dateien sind versioniert | `Backend/src/story_game/{application,domain}/__pycache__/*.d.er` | Frage 4 |
+| 13 | Fünf verirrte Dateien sind versioniert | `Backend/src/story_game/{application,domain}/__pycache__/*.d.er` | Alle fünf löschen (Owner). Es sind Zwischendateien des Prüfprogramms pylyzer; `.gitignore` schließt den Ordner schon aus |
+
+## Prüfung gegen die Architektur
+
+Gelesen am 2026-12-26: `architecture.md` und die Scopes `frontend`,
+`llm-integration`, `persistence`, `prompt-profile`, `story-turn`. Kein Punkt
+verlangt eine Regeländerung. Zu beachten:
+
+- Nr. 4 bleibt je Bereich eine Operation (`SeedPromptPackages`,
+  `SeedModelSettings`); die Verdrahtung entscheidet nichts.
+- Nr. 7: Die Kontextauswahl bleibt ohne Modellaufruf und begrenzt nach Anzahl
+  (`story-turn`, Regel 2).
 
 ## Nicht Teil des Tasks
 

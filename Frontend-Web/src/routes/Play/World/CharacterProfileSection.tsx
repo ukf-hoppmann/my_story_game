@@ -12,6 +12,7 @@ import {
 } from "../../../components/CharacterProfile/characterProfile";
 import { ProfileFields } from "../../../components/CharacterProfile/ProfileFields";
 import { ErrorBanner } from "../../../components/ErrorBanner/ErrorBanner";
+import { aliasLines, suggestedAliasText, withFormerName } from "./characterNames";
 import { SectionHeading } from "./WorldParts";
 
 /** What editing a character needs from the screen; without it the view is read-only. */
@@ -67,8 +68,6 @@ export function CharacterProfileSection({ entity, editing }: { entity: WorldEnti
 
 type Draft = Partial<CharacterProfile & { description: string; name: string; aliases: string }>;
 
-const lines = (text: string) => text.split("\n").map((line) => line.trim()).filter(Boolean);
-
 function CharacterEditor({
   entity,
   editing,
@@ -88,9 +87,7 @@ function CharacterEditor({
   const { description, ...profile } = { description: entity.description, ...profileTexts(entity.profile), ...texts };
   const name = draftName ?? entity.label;
   const renamed = draftName !== undefined && name.trim() !== entity.label;
-  // The former name is suggested as a further one, so that the story still
-  // recognises the character by it; the user can take it out.
-  const aliases = draftAliases ?? [...(renamed ? [entity.label] : []), ...entity.aliases].join("\n");
+  const aliases = draftAliases ?? suggestedAliasText(entity.label, entity.aliases, renamed);
   const changed = Object.keys(draft).length > 0;
 
   function handleName(value: string) {
@@ -98,7 +95,7 @@ function CharacterEditor({
     setDraft({
       ...draft,
       name: value,
-      ...(aliasesCameFirst && { aliases: `${entity.label}\n${draftAliases}` }),
+      ...(aliasesCameFirst && { aliases: withFormerName(entity.label, draftAliases) }),
     });
   }
 
@@ -109,7 +106,7 @@ function CharacterEditor({
       payload: {
         base_revision: editing.revision,
         ...(renamed && { name: name.trim() }),
-        ...((renamed || draftAliases !== undefined) && { aliases: lines(aliases) }),
+        ...((renamed || draftAliases !== undefined) && { aliases: aliasLines(aliases) }),
         description,
         profile,
       },

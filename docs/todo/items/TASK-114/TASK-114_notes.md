@@ -2,8 +2,8 @@
 
 ## State
 
-- Goal/Status: Schnitt und weglassbare Regeln vom Owner bestätigt, nicht begonnen. (2026-12-26)
-- Next step: Umsetzen, sobald alle Tasks der Story besprochen sind. (2026-12-26)
+- Goal/Status: Umgebaut und geprüft, wartet auf Bestätigung. (2026-12-26)
+- Next step: Owner bestätigt `Completed`; verbliebene mypy-Meldungen der Einzelregeln bei `TASK-119` mitnehmen. (2026-12-26)
 - Open: nichts
 - Decided:
   - Schnitt in fünf Schritte als Composite, neun Aufräumregeln einzeln weglassbar (Owner, 2026-12-26)
@@ -11,7 +11,7 @@
   - Task aus dem Audit anlegen (Owner, 2026-12-26)
 - References: Spec TASK-114_spec.md; `docs/development/architecture.md` Regel 1, `story-turn` Regel 4; STORY-024, TASK-064 (gleiches Vorgehen bei den Szenenbildern)
 
-State confirmed after entry 2026-12-26 — Bestätigt (e5a4e2862cce)
+State confirmed after entry 2026-12-26 — Umsetzung (4d1e90b8cdac)
 
 ## 2026-12-26 — Befund aus dem Audit
 
@@ -96,6 +96,26 @@ State confirmed after entry 2026-12-26 — Bestätigt (e5a4e2862cce)
 ### Decided
 
 - Bestätigt („Beides passt“); als Kriterium 6 aufgenommen (Owner, 2026-12-26).
+
+### Open
+
+- Nichts.
+
+## 2026-12-26 — Umsetzung
+
+### Discussed
+
+- `ApproveWorldChanges` zeigt nur noch die fünf Schritte (`AssignReferences`, `BuildChanges`, `GroupChanges`, `ApplyChanges`, `ReportChanges`) und erzeugt nichts. `build_approve_world_changes` baut die Standardzusammenstellung; `None` lässt eine der neun Regeln weg.
+- „Nicht-Dinge aussortieren“ ist der neue Baustein `FindNoThings`.
+- Verglichen wurden alte und neue Fassung mit zufälligen Vorschlägen (Ergebnis und alle Berichte): 30 000 Fälle nach jedem Schritt, am Ende 100 000 weitere ohne Abweichung. Alle neun Regeln, Umzug, Übergabe, Widersprüche und Abhängigkeiten griffen tausendfach. Vier absichtlich eingebaute Fehler wurden erkannt. In der alten Fassung fiel kein Fehler auf.
+- Tests: Backend 2376 bestanden, 10 übersprungen (Live), Tools 187. Die bestehenden Freigabetests änderten nur, wie sie die Operation bauen.
+- Kriterium 4 an „Nicht-Dinge“: Baustein `find_no_things.py`; eine Stelle im Ablauf (`_drop_no_things` in `AssignReferences.apply`); Grund `DropCause.NOT_A_THING`. Zur Verdrahtung gehören außerdem ein Konstruktorargument des Schritts und eines im Builder.
+- `ApproveInitialWorld` und `ApproveStoryTurnChanges` rufen als Vorgabe noch selbst den Builder auf; das gehört zu `TASK-116`.
+- mypy (Standard): keine Meldung in den neuen und umgebauten Dateien (alte Datei: 51). 10 Meldungen bleiben in den unveränderten Einzelregeln `follow_scene`, `find_body_part_items`, `fill_character_profile` und `redirect_duplicate_entities`.
+
+### Decided
+
+- Nichts Neues.
 
 ### Open
 

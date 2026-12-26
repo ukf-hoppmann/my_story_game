@@ -446,6 +446,78 @@ describe("Wizard", () => {
     expect(screen.getByRole("button", { name: "Geschichte beginnen" })).toBeEnabled();
   });
 
+  const mainQuest = { title: "Den Bruder finden", description: "Lio ist verschwunden." };
+  const noQuestHint = "Für diese Geschichte gibt es noch keine Hauptquest.";
+
+  async function openReview(mainQuestOfProposal: RunProposal["main_quest"], quests = true) {
+    vi.spyOn(client, "fetchPromptProfileCatalog").mockResolvedValue(catalog);
+    vi.spyOn(client, "proposeRun").mockResolvedValue({ ...proposal, main_quest: mainQuestOfProposal });
+    const user = userEvent.setup();
+    renderWizard();
+    await screen.findByRole("button", { name: "Dark Fantasy" });
+    await fillWeltStep(user);
+    await fillFigurStep(user);
+    if (!quests) {
+      await user.click(screen.getByRole("checkbox", { name: "Quests" }));
+    }
+    await user.click(screen.getByRole("button", { name: "Vorschlag erstellen" }));
+    await screen.findByRole("heading", { name: "Geschichte bestätigen" });
+    return user;
+  }
+
+  it("Bestätigen: shows the main quest after the story name, both texts open", async () => {
+    await openReview(mainQuest);
+
+    const title = screen.getByLabelText("Titel");
+    expect(title).toHaveValue("Den Bruder finden");
+    expect(title).toHaveAttribute("maxlength", "120");
+    expect(screen.getByLabelText("Worum es geht")).toHaveValue("Lio ist verschwunden.");
+    expect(screen.getByLabelText("Worum es geht")).toHaveAttribute("maxlength", "1000");
+    expect(screen.getByRole("group", { name: "Hauptquest" })).toBeInTheDocument();
+    expect(screen.getByLabelText("Name der Geschichte").compareDocumentPosition(title)).toBe(
+      Node.DOCUMENT_POSITION_FOLLOWING,
+    );
+  });
+
+  it("Bestätigen: cannot start with an empty quest text and says why", async () => {
+    const user = await openReview(mainQuest);
+    const hint = "Gib der Hauptquest einen Titel und beschreibe, worum es geht.";
+    expect(screen.queryByText(hint)).not.toBeInTheDocument();
+
+    await user.clear(screen.getByLabelText("Titel"));
+
+    expect(screen.getByText(hint)).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Geschichte beginnen" })).toBeDisabled();
+  });
+
+  it("Bestätigen: keeps a text longer than the field allows and confirms it unchanged", async () => {
+    const long = "Titel ".repeat(30).trim();
+    const confirmRun = vi.spyOn(client, "confirmRun").mockResolvedValue(activeDocument);
+    vi.spyOn(client, "startPlaythrough").mockResolvedValue(activeDocument);
+    const user = await openReview({ ...mainQuest, title: long });
+
+    expect(screen.getByLabelText("Titel")).toHaveValue(long);
+    await user.click(screen.getByRole("button", { name: "Geschichte beginnen" }));
+
+    await screen.findByText("Play-Route");
+    expect(confirmRun.mock.calls[0][0]).not.toHaveProperty("main_quest");
+  });
+
+  it("Bestätigen: says so when quests are on but none came", async () => {
+    await openReview(null);
+
+    expect(screen.getByText(noQuestHint)).toBeInTheDocument();
+    expect(screen.queryByLabelText("Titel")).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Geschichte beginnen" })).toBeEnabled();
+  });
+
+  it("Bestätigen: says nothing about quests when they are off", async () => {
+    await openReview(null, false);
+
+    expect(screen.queryByText("Hauptquest")).not.toBeInTheDocument();
+    expect(screen.queryByText(noQuestHint)).not.toBeInTheDocument();
+  });
+
   it("Bestätigen: 'Zurück' returns to Stil so the options can be adjusted", async () => {
     vi.spyOn(client, "fetchPromptProfileCatalog").mockResolvedValue(catalog);
     vi.spyOn(client, "proposeRun").mockResolvedValue(proposal);

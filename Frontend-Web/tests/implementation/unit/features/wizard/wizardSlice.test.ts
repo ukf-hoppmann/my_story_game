@@ -14,7 +14,9 @@ import wizardReducer, {
   characterRoleChanged,
   controlModeChanged,
   fieldChanged,
+  hasCompleteMainQuest,
   hasPlayableCharacter,
+  mainQuestEdited,
   isPlayerNameMissing,
   itemRemovalToggled,
   proposalReceived,
@@ -314,5 +316,48 @@ describe("hasPlayableCharacter", () => {
     state = wizardReducer(state, characterRoleChanged({ entityId: "char-1", role: "npc" }));
 
     expect(hasPlayableCharacter(state)).toBe(false);
+  });
+});
+
+describe("the proposed main quest", () => {
+  const quest = { title: "Den Bruder finden", description: "Lio ist verschwunden." };
+  const received = wizardReducer(initial, proposalReceived({ ...proposal, main_quest: quest }));
+  const edited = (field: "title" | "description", value: string, state = received) =>
+    wizardReducer(state, mainQuestEdited({ field, value }));
+
+  it("is not sent while nothing was changed", () => {
+    expect(buildConfirmRequest(received)).not.toHaveProperty("main_quest");
+  });
+
+  it("is sent with the changed texts only", () => {
+    expect(buildConfirmRequest(edited("title", "Lio finden")).main_quest).toEqual({ title: "Lio finden" });
+    expect(buildConfirmRequest(edited("description", "Er lebt.")).main_quest).toEqual({
+      description: "Er lebt.",
+    });
+  });
+
+  it("is not sent once a change is taken back", () => {
+    const state = edited("title", quest.title, edited("title", "Lio finden"));
+
+    expect(buildConfirmRequest(state)).not.toHaveProperty("main_quest");
+  });
+
+  it("forgets the changes when a new proposal arrives", () => {
+    const state = wizardReducer(
+      edited("title", "Lio finden"),
+      proposalReceived({ ...proposal, main_quest: quest }),
+    );
+
+    expect(buildConfirmRequest(state)).not.toHaveProperty("main_quest");
+  });
+
+  it("is complete while both texts say something", () => {
+    expect(hasCompleteMainQuest(received)).toBe(true);
+    expect(hasCompleteMainQuest(edited("title", "  "))).toBe(false);
+    expect(hasCompleteMainQuest(edited("description", ""))).toBe(false);
+  });
+
+  it("does not hold up a story without one", () => {
+    expect(hasCompleteMainQuest(wizardReducer(initial, proposalReceived(proposal)))).toBe(true);
   });
 });

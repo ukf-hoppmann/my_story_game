@@ -2,8 +2,8 @@
 
 ## State
 
-- Goal/Status: Vorgehen und Wortlaut der Pflegeregel vom Owner freigegeben, nicht begonnen. (2026-12-26)
-- Next step: Umsetzen, sobald alle Tasks der Story besprochen sind. (2026-12-26)
+- Goal/Status: Umgesetzt und geprüft, wartet auf die Bestätigung des Owners. (2026-12-26)
+- Next step: Owner prüft und bestätigt. (2026-12-26)
 - Open: nichts
 - Decided:
   - Pflegeregel für `architecture.md` freigegeben, Wortlaut in der Spec (Owner, 2026-12-26)
@@ -12,7 +12,7 @@
   - Task aus dem Audit anlegen (Owner, 2026-12-26)
 - References: Spec TASK-113_spec.md; `docs/development/architecture.md` (Scopes-Tabelle), `docs/development/architecture/story-turn.md`, `TASK-114`
 
-State confirmed after entry 2026-12-26 — Pflegeregel freigegeben (1ab218d077aa)
+State confirmed after entry 2026-12-26 — Umsetzung (bcbca853fbc4)
 
 ## 2026-12-26 — Befund aus dem Audit
 
@@ -96,6 +96,24 @@ State confirmed after entry 2026-12-26 — Pflegeregel freigegeben (1ab218d077aa
 ### Decided
 
 - Freigegeben („113 passt“) (Owner, 2026-12-26).
+
+### Open
+
+- Nichts.
+
+## 2026-12-26 — Umsetzung
+
+### Discussed
+
+- 14 Dateien nach `application/world_approval/` verschoben (neu dazu: `__init__.py` nur mit Docstring), nur Importzeilen geändert.
+- Scopes-Tabelle und Pflegeregel ergänzt, Test `Backend/tests/architecture/test_scopes.py` angelegt. Er war vor der Änderung rot (29 Dateien ohne Zuordnung).
+- Probe mit absichtlichen Verstößen (neue Datei ohne Zuordnung, toter Eintrag in der Liste und in der Tabelle): jeweils rot.
+- Tests mit PostgreSQL: Backend 2329 bestanden, 10 übersprungen (Live-Tests); Tools 187 bestanden.
+- Nebenbefund, nicht geändert: Unter `__pycache__/` in `application/` und `domain/` sind fünf `.d.er`-Dateien eingecheckt. Der Test übergeht `__pycache__`.
+
+### Decided
+
+- Keine neuen Entscheidungen.
 
 ### Open
 

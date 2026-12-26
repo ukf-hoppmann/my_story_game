@@ -11,13 +11,29 @@ offenen Fragen in den Notizen; diese Funde erst nach der Entscheidung umsetzen.
 | 1 | Nach dem Wechsel in „Welt“ und zurück ist ein mehrzeiliges Eingabefeld nur eine Zeile hoch, bis man tippt | `Frontend-Web/src/routes/Play/useActionDraft.ts`: Die Höhe wird nur bei geändertem Text oder Inhalt berechnet, nicht wenn das Feld neu erscheint | Das Feld hat sofort die passende Höhe |
 | 2 | „Ziele“ in der Navigation sieht aus wie ein Eintrag, tut aber nichts | `Frontend-Web/src/routes/Play/PlayNav.tsx` | Keine Änderung: bleibt als Platzhalter, bis Ziele umgesetzt werden (Owner) |
 | 3 | Bei 420 px Breite macht die Reiterleiste die Einstellungsseite 739 px breit, auf allen Reitern | Klasse `settings` in `Frontend-Web/src/routes/Settings/`: Sie wird nicht schmaler als ihr Inhalt, deshalb greift das Wischen in `components/Tabs/Tabs.css` nicht | Die Seite scrollt bei 360 und 420 px auf keinem Reiter seitlich, die Reiter stehen in einer Zeile, die sich seitlich wischen lässt (Owner) |
-| 4 | „Auf Original zurücksetzen“ ist ausgegraut, solange ein Text nie bearbeitet wurde, auch wenn das mitgelieferte Original neuer ist | `Frontend-Web/src/routes/Settings/Settings.tsx` (`disabled={!version.is_modified …}`) ; Ursache: `SeedPromptPackages` erneuert vorhandene Texte nie | Offen (Notizen, Punkt 4): nie bearbeitete Texte beim Start erneuern oder nur den Knopf aktivieren, sobald der Text vom Original abweicht; ebenso bei der Modellwahl (`ModelSettings.tsx`) |
+| 4 | Verbesserte Anweisungen aus einem Update wirken in einer bestehenden Datenbank nicht, und „Auf Original zurücksetzen“ ist dafür ausgegraut | `SeedPromptPackages` (`application/prompt_management/operations.py`) und `SeedModelSettings` (`application/model_settings/operations.py`) ergänzen nur Fehlendes | Nie bearbeitete Einträge werden beim Start erneuert, siehe unten (Owner) |
+
+**Zu Nr. 4, Erneuern beim Start:**
+
+- Nie bearbeitet heißt: Die aktive Fassung stammt aus der Datei (`toml_seed`
+  oder `toml_reset`), nicht aus der Oberfläche (`ui`). Weicht sie vom
+  mitgelieferten Original ab, wird das Original als neue Fassung angehängt.
+  Der alte Text bleibt im Verlauf.
+- In der Oberfläche bearbeitete Einträge, selbst angelegte Optionen und der
+  Papierkorb bleiben unberührt.
+- Es gilt für das `default` und alle Prompt-Sätze sowie für Modell und
+  Temperatur je Aufgabe aus der Modellkonfiguration.
+- Ein zweiter Start ohne geänderte Dateien schreibt nichts.
+- Der Knopf braucht keine Änderung: Grau heißt dann, der Eintrag entspricht dem
+  Original.
+- `docs/techdocs/configuration.md` beschreibt das Verhalten heute anders
+  („danach nicht überschrieben“) und wird angepasst.
 
 ## Verhalten
 
 | Nr. | Fund | Stelle | Ergebnis |
 |---|---|---|---|
-| 5 | Ein beschädigter Spielstand wird beim Ändern der Einstellungen und der Figur, beim Speichern eines Zugs und beim Neu-Erzählen nicht als `persistence_consistency_failed` gemeldet | Schreibwege `update_configuration`, `commit_turn` und `rewind` in `Backend/src/story_game/infrastructure/persistence/postgres/`; Notizen von `TASK-115` | Dieselbe Fehlerart wie beim Laden (500 `persistence_consistency_failed`) |
+| 5 | Ein beschädigter Spielstand sieht beim Ändern der Story-Einstellungen und beim Speichern eines Zugs wie eine ungültige Eingabe aus (422) oder wird nicht abgefangen | `update_configuration` und `commit_turn` in `Backend/src/story_game/infrastructure/persistence/postgres/store.py` lesen den Stand direkt statt über `_read_stored_state` | Offen (Notizen, Punkt 5). Falls ja: dieselbe Fehlerart wie beim Laden (500 `persistence_consistency_failed`) |
 | 6 | Bleibt nach einem Zusammenfassungs-Fenster von 20 Zügen ein Rest unter N, folgt er erst, wenn wieder N Züge offen sind; die Spec von `TASK-117` sagt „beim nächsten Zug“ | `plan_summary_window` in `Backend/src/story_game/application/story_summary/policy.py` | Frage 2 |
 | 7 | `app.toml` erlaubt beim Abstand der Zusammenfassung mehr als 20, Oberfläche und API nur 1 bis 20 | `Backend/src/story_game/infrastructure/configuration/app_config.py` | Beim Start gilt dieselbe Grenze 1 bis 20, mit klarer Fehlermeldung |
 

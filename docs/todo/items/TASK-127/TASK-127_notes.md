@@ -2,16 +2,17 @@
 
 ## State
 
-- Goal/Status: Die 13 Punkte werden einzeln mit dem Owner besprochen; Punkte 1 bis 3 sind entschieden. (2026-12-26)
-- Next step: Punkt 4 (veraltete Originaltexte) entscheiden. (2026-12-26)
+- Goal/Status: Die 13 Punkte werden einzeln mit dem Owner besprochen; Punkte 1 bis 4 sind entschieden. (2026-12-26)
+- Next step: Punkt 5 (Meldung bei beschädigtem Spielstand) entscheiden. (2026-12-26)
 - Open:
-  - Punkt 4: Nie bearbeitete Texte beim Start erneuern oder nur den Knopf beheben? (2026-12-26)
-  - Punkte 5 bis 13 besprechen (2026-12-26)
+  - Punkt 5: Meldung bei beschädigtem Spielstand mit beheben oder weglassen? (2026-12-26)
+  - Punkte 6 bis 13 besprechen (2026-12-26)
   - Eigenen Eintrag für Ziele anlegen? (2026-12-26)
   - Frage 2: Rest nach einem 20er-Fenster schon beim nächsten Zug zusammenfassen oder so lassen? (2026-12-26)
   - Frage 3: Frontend-Tests neben dem Code lassen? (2026-12-26)
   - Frage 4: Die fünf `*.d.er`-Dateien löschen? (2026-12-26)
 - Decided:
+  - Punkt 4: Nie bearbeitete Texte und Modellwahlen beim Start erneuern (Owner, 2026-12-26)
   - Punkt 3: Reiter der Einstellungen in einer Zeile zum Wischen (Owner, 2026-12-26)
   - Punkt 2: „Ziele“ bleibt stehen, Ziele kommen nach der stabilen Welt (Owner, 2026-12-26)
   - Punkt 1: Eingabefeld beheben (Owner, 2026-12-26)
@@ -19,7 +20,7 @@
   - Sammel-Task für die kleinen Funde anlegen (Owner, 2026-12-26)
 - References: Spec TASK-127_spec.md; STORY-025, TASK-112, TASK-115, TASK-117, TASK-120, TASK-121, TASK-122
 
-State confirmed after entry 2026-12-26 — Besprechung der 13 Punkte (1938e8373ebe)
+State confirmed after entry 2026-12-26 — Besprechung der 13 Punkte (cd813b5c78d1)
 
 ## 2026-12-26 — Anlage
 
@@ -76,14 +77,19 @@ Der Owner wählt A. Verworfen: B, weil die Reiter auf dem Handy drei Zeilen brä
 
 Bei B bleiben bearbeitete Texte unberührt, und der alte Text steht weiter im Verlauf. Empfehlung: B.
 
+Der Owner wählt B, auch für die Modellwahl. Verworfen: A, weil man veraltete Texte weiter selbst finden müsste.
+
+**Punkt 5, beschädigter Spielstand:** Beim Prüfen am Code ist der Fund kleiner als aufgeschrieben. Die Figur ist seit `TASK-115` in Ordnung, das Neu-Erzählen meldet ihn auch richtig. Übrig sind das Ändern der Story-Einstellungen und das Speichern eines Zugs. Dort sieht ein beschädigter Stand wie eine ungültige Eingabe aus (422) oder wird nicht abgefangen. In der Oberfläche kommt man kaum dorthin: Ein beschädigtes Spiel lässt sich gar nicht erst öffnen, und das Laden meldet den Schaden richtig. Empfehlung: mit beheben, es sind zwei kleine Stellen, und `_read_stored_state` gibt es schon. Alternative: weglassen, weil es im Alltag nicht vorkommt.
+
 ### Decided
 
 - Punkt 1: beheben (Owner).
 - Punkt 3: eine Zeile zum Wischen (Owner); die Seite passt danach auch bei 360 px auf jedem Reiter.
+- Punkt 4: nie bearbeitete Texte und Modellwahlen beim Start automatisch erneuern (Owner).
 - Punkt 2: „Ziele“ bleibt unverändert stehen (Owner). Ziele werden als eine der nächsten Aufgaben umgesetzt, sobald die Welt stabil ist.
 
 ### Open
 
-- Punkt 4: A oder B.
-- Punkte 5 bis 13.
+- Punkt 5: mit beheben oder weglassen.
+- Punkte 6 bis 13.
 - Einen eigenen Eintrag für Ziele anlegen? Es gibt noch keinen; Vorschlag am Ende der Besprechung.

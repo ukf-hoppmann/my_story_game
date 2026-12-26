@@ -2,8 +2,8 @@
 
 ## State
 
-- Goal/Status: In `main` (Backend 0.8.0, Frontend 0.7.2 mit dem einen Knopf); die gemeinsame Box ist auf dem Arbeitsbranch umgesetzt und geprüft. Wartet auf Bestätigung. (2026-12-26)
-- Next step: Owner gibt den Merge der gemeinsamen Box nach `main` frei und probiert sie im Spiel aus. (2026-12-26)
+- Goal/Status: In `main` (Backend 0.8.0; Frontend 0.7.2 ein Knopf, 0.7.4 gemeinsame Box), wartet auf Bestätigung. (2026-12-26)
+- Next step: Owner probiert „Weitererzählen“ im Spiel aus und bestätigt die Task. (2026-12-26)
 - Open:
   - Ob das Modell die Szene voranbringt und die Figur zurückhaltend bleibt, zeigt erst ein Spiel (2026-12-26)
 - Decided:
@@ -14,7 +14,7 @@
   - Task anlegen und planen (Owner, 2026-12-26)
 - References: Spec TASK-124_spec.md; TASK-108 (Anlass), TASK-104, STORY-016, STORY-017
 
-State confirmed after entry 2026-12-26 — Gemeinsame Box umgesetzt (a67bc49ecc58)
+State confirmed after entry 2026-12-26 — Gemeinsame Box umgesetzt (abe976e02567)
 
 ## 2026-12-26 — Anlage und Planung
 
@@ -208,4 +208,4 @@ Geprüft: Tests zuerst rot (9), danach Vitest, Typen und Lint; acht absichtliche
 
 ### Open
 
-- Merge nach `main` und Ausprobieren im Spiel.
+- Ausprobieren im Spiel. Der Merge nach `main` ist erledigt (d1684ab, Frontend 0.7.4).

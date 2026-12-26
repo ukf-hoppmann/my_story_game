@@ -2,7 +2,7 @@
 
 ## State
 
-- Goal/Status: Freigegeben, Umsetzung läuft in einer eigenen Session. (2026-12-26)
+- Goal/Status: Umgesetzt auf Branch `claude/weiter-knopf`, wartet auf Bestätigung. (2026-12-26)
 - Next step: Ergebnis prüfen und zusammenführen; nach `main` erst mit neuer Freigabe. (2026-12-26)
 - Open:
   - Ob das Modell die Szene voranbringt und die Figur zurückhaltend bleibt, zeigt erst ein Spiel (2026-12-26)
@@ -12,7 +12,7 @@
   - Task anlegen und planen (Owner, 2026-12-26)
 - References: Spec NEW-weiter-knopf_spec.md; TASK-108 (Anlass), TASK-104, STORY-016, STORY-017
 
-State confirmed after entry 2026-12-26 — Freigabe (c0de7fedb7b7)
+State confirmed after entry 2026-12-26 — Umsetzung (8e329cfd0f74)
 
 ## 2026-12-26 — Anlage und Planung
 
@@ -56,6 +56,24 @@ Anlass: Im zweiten Testspiel endete ein Abschnitt mit der Frage der Spielerfigur
 ### Decided
 
 - Alles freigegeben, Umsetzung in einer neuen Session mit Sonnet (Owner, 2026-12-26). Die Regeltexte sind eingetragen.
+
+### Open
+
+- Siehe Kopf.
+
+## 2026-12-26 — Umsetzung
+
+### Discussed
+
+- Umgesetzt wie in der Spec: Migration 022, Prompt-Aufgabe `story_continuation` in `1.toml` und den fünf Sätzen, Teil `[continue]`, gemeinsamer Baustein `exchange_text` für die Zeile „Spieler: …“, API, Knopf „Weiter“.
+- Nur Leerzeichen im Textfeld zählen als leer: „Weiter“ bleibt aktiv.
+- Zusätzlich zur Spec: Die Eingabezeile lief bei 420 px schon vor dem neuen Knopf über den Rand; sie bricht jetzt um.
+- Geprüft: Backend mit PostgreSQL, Tools, Frontend, Play-Screen im Browser. Eine mit dem Stand davor gefüllte Datenbank läuft nach Migration und Seed weiter, die neue Aufgabe steht danach im Standard und in allen Sätzen.
+- Nicht geprüft: ein Lauf mit echtem Modell.
+
+### Decided
+
+- Nichts Neues entschieden.
 
 ### Open
 

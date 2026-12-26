@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from dataclasses import replace
+
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
@@ -19,6 +21,7 @@ from story_game.application.prompt_management import (
     PromptPackageReference,
     ResetPromptText,
     ResetPromptTextRequest,
+    PromptVersionSource,
     SeedPromptPackages,
     SeedPromptPackagesRequest,
     UpdatePromptText,
@@ -350,3 +353,77 @@ def test_a_failing_label_store_becomes_a_typed_failure() -> None:
 
     assert isinstance(result, Failure)
     assert result.error.kind is PromptSetErrorKind.STORE_UNAVAILABLE
+
+
+class _UpdatedSets:
+    """The shipped sets after an update changed one task text."""
+
+    def __init__(self, inner, text: str) -> None:  # type: ignore[no-untyped-def]
+        self._inner, self._text = inner, text
+
+    def references(self):  # type: ignore[no-untyped-def]
+        return self._inner.references()
+
+    def load_set(self, package_id: str, version: str, label: str) -> PromptPackage:
+        package = self._inner.load_set(package_id, version, label)
+        return replace(
+            package,
+            tasks=tuple(
+                replace(task, text=self._text) if task.id == TASK else task
+                for task in package.tasks
+            ),
+        )
+
+
+NEW_SET_TEXT = "Verbesserter Satztext aus dem Update"
+
+
+def _restart_sets(world: _World) -> None:
+    result = SeedPromptPackages(
+        PromptSetSeedSource(_UpdatedSets(world.sets, NEW_SET_TEXT)),
+        world.raw,
+        world.raw,
+        StableId.new,
+        world.clock,
+    ).apply(SeedPromptPackagesRequest())
+    assert isinstance(result, Success)
+
+
+def test_a_start_renews_a_never_edited_set_entry_and_keeps_the_history() -> None:
+    world = _World()
+    world.choose("gemini")
+
+    _restart_sets(world)
+
+    assert world.text() == NEW_SET_TEXT
+    history = world.raw.list_history(PACKAGE, "1@gemini", PromptEntryKind.TASK, TASK)
+    assert [row.entry.text for row in history] == [NEW_SET_TEXT, _set_text("gemini")]
+    assert history[0].source is PromptVersionSource.TOML_SEED
+    assert history[0].created_by is None
+    rows_before = list(world.raw.rows)
+    _restart_sets(world)
+    assert world.raw.rows == rows_before
+
+
+def test_a_start_keeps_a_set_entry_edited_in_the_ui() -> None:
+    world = _World()
+    world.choose("gemini")
+    world.edit("Eigener Satztext")
+
+    _restart_sets(world)
+
+    assert world.text() == "Eigener Satztext"
+
+
+def test_a_start_renews_a_set_entry_that_was_reset() -> None:
+    world = _World()
+    world.choose("gemini")
+    world.edit("Eigener Satztext")
+    reset = ResetPromptText(world.source, world.reader, world.writer, StableId.new, world.clock)
+    assert isinstance(
+        reset.apply(ResetPromptTextRequest(PACKAGE, VERSION, None, ADMIN)), Success
+    )
+
+    _restart_sets(world)
+
+    assert world.text() == NEW_SET_TEXT

@@ -20,7 +20,7 @@ PostgreSQL stores completed `GameRun` / `GameState` data, scene images, versione
 | `StorySummarySettingReader`/`Writer` | `PostgresStorySummarySettingStore` (`story_summary_setting_store.py`) | single-row summary interval |
 | `SceneImageAutomationSettingReader`/`Writer` | `PostgresSceneImageAutomationStore` (`scene_image_automation_store.py`) | single-row automation rule |
 
-A stored state that cannot be read back is a `GameStateConsistencyError` in `load_state` and `commit_changes`.
+A stored state that cannot be read back is a `GameStateConsistencyError` in `load_state`, `update_configuration`, `commit_changes` and `commit_turn`.
 
 Store failures use the application errors `GameStateStoreError`, `GameStateNotFoundError`, `GameStateConflictError`, `GameStateConsistencyError` (re-exported in `infrastructure/persistence/errors.py` as `PersistenceError`, `PersistenceNotFoundError`, `PersistenceConflictError`, `PersistenceConsistencyError`).
 
@@ -82,7 +82,7 @@ Table `scene_images`: `image_id` (PK), `run_id` (`ON DELETE CASCADE`), `turn_seq
 Table `system_prompts` is the runtime source of prompts; the TOML files under `Backend/prompts/` only seed it. One row is one version of one entry: `version_id` (UUID), `package_id`, `package_version`, `entry_kind` (`task`/`option`/`directive`), `entry_key` (task id, `<category>/<option>`, directive id), `entry_text`, `sort_position`, `is_default` (default option of a category), `task_ids` (tasks of a directive, `TEXT[]`), `source` (`toml_seed`/`ui`/`toml_reset`), `created_at`, `created_by` (user name, fallback subject; empty for `toml_seed`), `is_active`.
 
 - Append-only: an edit or reset deactivates the active row and inserts a new active row in the same transaction. A partial unique index (`system_prompts_one_active_idx`) enforces at most one active version per entry.
-- Seed: at startup (`_seed_prompts` in `api/app.py`) every package under `STORY_GAME_PROMPT_ROOT` that has no stored version yet is imported (`source = toml_seed`). A restart never overwrites UI edits; an empty database reads the TOML again.
+- Seed: at startup (`_seed_prompts` in `api/app.py`) every package under `STORY_GAME_PROMPT_ROOT` is brought up to date (`source = toml_seed`): missing entries are imported, and an active entry from `toml_seed` or `toml_reset` whose text differs from the file gets the file text as a new version. UI edits, the trash and entries without a file original stay.
 - Reset inserts the TOML original as a new `toml_reset` version; edits stay in the history.
 - Structure (categories, default options, directive assignment) comes from the TOML and is not editable. Exception: options may be added to `genre`, `tone`, `prose_style` (new row, `source = ui`, position after the last option).
 - Lifecycle of an option: archive deactivates the active row without inserting a row (history kept); an entry without an active row is "archived". Restore reactivates its newest row. Purge deletes all rows of the entry and is allowed only when none is active. Only options that are not in the TOML and not selected in any `game_state_configurations` row (`genre`, `tone`, `prose_style`) can be archived.
@@ -91,7 +91,7 @@ Table `system_prompts` is the runtime source of prompts; the TOML files under `B
 
 Table `llm_task_settings`, same pattern as `system_prompts`: `version_id` (UUID), `task` (`story`/`extraction`/`summary`/`scene_image`), `model_ref` (logical model id from `configs/llm.toml`), `temperature` (0..2, optional), `max_output_tokens` (> 0, optional), `source`, `created_at`, `created_by`, `is_active`. Partial unique index `llm_task_settings_one_active_idx`: one active row per task.
 
-- Seed: at startup each task without a stored version is filled from `[task_models]` and `[generation_options.<task>]` in `configs/llm.toml`. A restart never overwrites a UI choice.
+- Seed: at startup each task without a stored version, and each task whose active setting is from `toml_seed` or `toml_reset` and differs from `[task_models]` and `[generation_options.<task>]` in `configs/llm.toml`, gets the file values as a new `toml_seed` version. A restart never overwrites a UI choice.
 - Not in the database: providers, URLs, secrets and the model catalog (`configs/llm.toml`, `configs/llm.secrets.toml`). The runtime resolver reads the active row on every call and resolves `model_ref` against the freshly loaded catalog; a model missing there causes a configuration error.
 
 ### Migrations

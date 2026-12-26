@@ -432,11 +432,11 @@ def create_app(
 
 
 def _seed_prompts(settings: ApiSettings, prompt_store: PostgresPromptStore) -> None:
-    """Import the shipped TOML prompt packages the database does not hold yet.
+    """Bring the database up to date with the shipped TOML prompt packages.
 
-    Only a package without any stored version is imported, so a restart never
-    overwrites prompts edited in the UI. A failure is fatal: without prompts
-    no story can be generated.
+    Missing entries are imported and never edited ones are renewed when the
+    files changed; prompts edited in the UI stay. A failure is fatal: without
+    prompts no story can be generated.
     """
     result = SeedPromptPackages(
         FilePromptPackageCatalog(settings.prompt_root),
@@ -450,7 +450,7 @@ def _seed_prompts(settings: ApiSettings, prompt_store: PostgresPromptStore) -> N
 
 
 def _seed_prompt_sets(settings: ApiSettings, prompt_store: PostgresPromptStore) -> None:
-    """Import the shipped prompt sets the database does not hold yet (same rules as the prompts)."""
+    """Bring the database up to date with the shipped prompt sets (same rules as the prompts)."""
     result = SeedPromptPackages(
         PromptSetSeedSource(FilePromptSetCatalog(settings.prompt_root)),
         prompt_store,
@@ -467,10 +467,11 @@ def _seed_prompt_sets(settings: ApiSettings, prompt_store: PostgresPromptStore) 
 def _seed_model_settings(
     source: TomlModelSettingsSource, model_store: PostgresModelSettingsStore
 ) -> None:
-    """Import the task models of llm.toml for every task the database has none for.
+    """Bring the database up to date with the task models of llm.toml.
 
-    A restart never overwrites a choice made in the UI. A failure is fatal:
-    without a model setting no task can be generated.
+    Tasks without a setting get one, and settings never edited in the UI follow
+    the file; a choice made in the UI stays. A failure is fatal: without a
+    model setting no task can be generated.
     """
     result = SeedModelSettings(
         source, model_store, model_store, StableId.new, lambda: datetime.now(UTC)

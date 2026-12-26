@@ -107,17 +107,19 @@ class SeedPromptPackagesRequest:
 @dataclass(frozen=True, slots=True)
 class SeedPromptPackagesResult:
     seeded: tuple[PromptPackageReference, ...]
-    """The packages that had no stored versions yet and were imported."""
+    """The packages that got new versions: imported or renewed entries."""
 
 
 class SeedPromptPackages:
-    """Import every shipped package that the store does not know yet.
+    """Bring the store up to date with every shipped package.
 
     A package without any stored version is imported completely. For a known
-    package only the shipped entries the store lacks are added (for example
-    tasks introduced by a later release); stored entries are never touched, so
-    a restart never overwrites edits. Getting the original back again is an
-    explicit reset.
+    package the shipped entries the store lacks are added (for example tasks
+    introduced by a later release), and every active entry that was never
+    edited in the UI and whose text differs from the shipped one is renewed:
+    the original is appended as a new version, so the old text stays in the
+    history. Entries edited in the UI, entries in the trash and entries the
+    files do not ship are never touched.
     """
 
     def __init__(
@@ -150,7 +152,8 @@ class SeedPromptPackages:
                             reference.package_id, reference.package_version
                         )
                     }
-                    shipped = tuple(entry for entry in shipped if entry.ref not in known)
+                    missing = tuple(entry for entry in shipped if entry.ref not in known)
+                    shipped = missing + _outdated(active, shipped)
                     if not shipped:
                         continue
                 self._writer.append_versions(
@@ -169,6 +172,20 @@ class SeedPromptPackages:
         except PromptStoreError:
             return _store_unavailable()
         return Success(SeedPromptPackagesResult(tuple(seeded)))
+
+
+def _outdated(
+    active: tuple[PromptVersion, ...], shipped: tuple[PromptEntry, ...]
+) -> tuple[PromptEntry, ...]:
+    """The never edited entries with the shipped text in place of their own."""
+    originals = {entry.ref: entry.text for entry in shipped}
+    return tuple(
+        _with_text(version.entry, originals[version.entry.ref])
+        for version in active
+        if version.source is not PromptVersionSource.UI
+        and version.entry.ref in originals
+        and version.entry.text != originals[version.entry.ref]
+    )
 
 
 @dataclass(frozen=True, slots=True)

@@ -64,16 +64,27 @@ class SelectionBudget:
     max_facts: int = 20
     max_goals: int = 10
     recent_turn_count: int = 2
+    """The latest turns that go verbatim at least. Turns after the last summary
+    segment go verbatim too; with 0 only those do."""
+
+    max_recent_turn_count: int = 20
+    """The most turns that go verbatim, however far the summary lags behind."""
+
     summary_segment_count: int = 3
     """How many of the most recent summary segments to include.
 
     Deliberately independent of the summary interval (how often a new segment
-    is produced) — otherwise a larger interval would silently grow every
-    single turn's prompt instead of only the occasional summarization call.
+    is produced): a larger interval adds no segments, it only keeps more turns
+    verbatim, up to ``max_recent_turn_count``.
     """
 
     def __post_init__(self) -> None:
-        for name in ("max_entities", "max_facts", "max_goals"):
+        for name in (
+            "max_entities",
+            "max_facts",
+            "max_goals",
+            "max_recent_turn_count",
+        ):
             if getattr(self, name) < 1:
                 raise ValueError(f"{name} muss positiv sein")
         if self.recent_turn_count < 0:

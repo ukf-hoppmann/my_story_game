@@ -57,6 +57,7 @@ from story_game.domain import (  # noqa: E402
     GoalStatus,
     PromptProfile,
     StableId,
+    StateOperation,
     StateRevision,
     StoryInitialization,
     StorySequence,
@@ -400,6 +401,79 @@ def test_a_change_the_domain_rejects_stays_a_domain_error(
 
         with pytest.raises(DomainError):
             store.commit_changes(_edit_of(run_id, "dungeon"))
+
+        assert store.load_state(run_id) == state
+    finally:
+        _delete_run(connections, run_id)
+
+
+def _break_stored_state(connections: PostgresConnectionFactory, run_id: StableId) -> None:
+    with connections.connect() as connection:
+        connection.execute(
+            # The scene now points at an entity that is no location.
+            "UPDATE world_entities SET kind = 'item' WHERE run_id = %s AND entity_id = %s",
+            (run_id.value, sid("dungeon").value),
+        )
+        connection.commit()
+
+
+def _turn_of(
+    run_id: StableId, input_id: StableId, *operations: StateOperation
+) -> CompletedTurnPersistenceRequest:
+    turn = StoryTurn(
+        sid("turn-1"),
+        StorySequence(1),
+        "Weiter.",
+        "Die Geschichte geht weiter.",
+        StateRevision(1),
+        StateRevision(2),
+        datetime(2026, 8, 6, 10, tzinfo=UTC),
+        input_id=input_id,
+    )
+    changes = ApprovedChangeSet(sid(f"turn-{uuid4()}"), StateRevision(1), operations)
+    return CompletedTurnPersistenceRequest(run_id, changes, turn, None, input_id)
+
+
+@pytest.mark.parametrize("write", ["update_configuration", "commit_turn"])
+def test_writing_on_a_broken_stored_state_is_a_consistency_error(
+    postgres_store: tuple[PostgresGameStore, PostgresConnectionFactory], write: str
+) -> None:
+    store, connections = postgres_store
+    run_id = sid(f"integration-{uuid4()}")
+    run, state = initial(run_id)
+
+    try:
+        store.create(run, state)
+        input_id = _store_pending_input(connections, run_id)
+        _break_stored_state(connections, run_id)
+
+        with pytest.raises(PersistenceConsistencyError):
+            if write == "commit_turn":
+                store.commit_turn(_turn_of(run_id, input_id))
+            else:
+                store.update_configuration(
+                    ConfigurationPersistenceRequest(
+                        run_id, StateRevision(1), configuration("dark")
+                    )
+                )
+    finally:
+        _delete_run(connections, run_id)
+
+
+def test_a_turn_the_domain_rejects_stays_a_domain_error(
+    postgres_store: tuple[PostgresGameStore, PostgresConnectionFactory],
+) -> None:
+    store, connections = postgres_store
+    run_id = sid(f"integration-{uuid4()}")
+    run, state = initial(run_id)
+    no_character = EditCharacter(sid("dungeon"), "Neu.", CharacterProfile())
+
+    try:
+        store.create(run, state)
+        input_id = _store_pending_input(connections, run_id)
+
+        with pytest.raises(DomainError):
+            store.commit_turn(_turn_of(run_id, input_id, no_character))
 
         assert store.load_state(run_id) == state
     finally:

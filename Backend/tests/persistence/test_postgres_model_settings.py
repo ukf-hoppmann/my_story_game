@@ -1,19 +1,24 @@
 from __future__ import annotations
 
+from dataclasses import replace
 from datetime import UTC, datetime, timedelta
 
 import pytest
 
 pytest.importorskip("psycopg")
 
+from story_game.application import Success  # noqa: E402
 from story_game.application.llm import GenerationTask  # noqa: E402
 from story_game.application.model_settings import (  # noqa: E402
     ModelSettingsStoreError,
     ModelSettingSource,
     NewModelSettingVersion,
+    SeedModelSettings,
+    SeedModelSettingsRequest,
     TaskModelSetting,
 )
 from story_game.domain import StableId  # noqa: E402
+from tests.application.model_settings_double import FakeModelSource  # noqa: E402
 from tests.persistence.model_settings_isolation import parked_model_settings  # noqa: E402
 from tests.persistence.test_postgres_persistence import postgres_store  # noqa: E402,F401
 
@@ -105,3 +110,28 @@ def test_a_failing_batch_is_rolled_back_completely(settings_store) -> None:
         )
 
     assert [v.setting.model_ref for v in settings_store.list_active()] == ["model.story.a"]
+
+
+def test_a_start_renews_an_outdated_setting_in_postgres_only_once(settings_store) -> None:
+    source = FakeModelSource()
+    seed = SeedModelSettings(
+        source, settings_store, settings_store, StableId.new, lambda: datetime.now(UTC)
+    )
+    assert isinstance(seed.apply(SeedModelSettingsRequest()), Success)
+    source.original_list = tuple(
+        replace(setting, temperature=0.7, max_output_tokens=800)
+        if setting.task == GenerationTask.STORY
+        else setting
+        for setting in source.original_list
+    )
+
+    renewed = seed.apply(SeedModelSettingsRequest())
+    again = seed.apply(SeedModelSettingsRequest())
+
+    assert isinstance(renewed, Success) and isinstance(again, Success)
+    assert (renewed.data.seeded, again.data.seeded) == (True, False)
+    history = settings_store.list_history(GenerationTask.STORY)
+    assert [(v.setting.temperature, v.source, v.is_active) for v in history] == [
+        (0.7, ModelSettingSource.TOML_SEED, True),
+        (0.5, ModelSettingSource.TOML_SEED, False),
+    ]

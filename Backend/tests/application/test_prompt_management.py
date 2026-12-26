@@ -9,6 +9,8 @@ import pytest
 from story_game.application import Failure, Success
 from story_game.application.llm import InvalidPromptPackageError
 from story_game.application.prompt_management import (
+    CreatePromptOption,
+    CreatePromptOptionRequest,
     ListPromptEntries,
     ListPromptEntriesRequest,
     ListPromptHistory,
@@ -54,7 +56,7 @@ class _Operations:
     def __init__(self) -> None:
         self.source = FilePromptPackageCatalog(PROMPT_ROOT)
         self.store = InMemoryPromptStore()
-        clock = _Clock()
+        clock = self.clock = _Clock()
         self.seed = SeedPromptPackages(self.source, self.store, self.store, StableId.new, clock)
         self.entries = ListPromptEntries(self.store)
         self.history = ListPromptHistory(self.store)
@@ -325,3 +327,156 @@ def test_seeding_adds_the_continuation_task_to_a_database_that_lacks_it() -> Non
         "story_continuation"
     )
     assert ops.current_text(TASK) == "Eigener Erzähl-Prompt"
+
+
+class _Updated:
+    """The shipped packages after an update changed or dropped single entries."""
+
+    def __init__(self, inner, *, task_texts=None, option_texts=None, without_tasks=()) -> None:  # type: ignore[no-untyped-def]
+        self._inner = inner
+        self._task_texts = task_texts or {}
+        self._option_texts = option_texts or {}
+        self._without_tasks = without_tasks
+
+    def references(self):  # type: ignore[no-untyped-def]
+        return self._inner.references()
+
+    def load(self, package_id: str, version: str):  # type: ignore[no-untyped-def]
+        package = self._inner.load(package_id, version)
+        return replace(
+            package,
+            tasks=tuple(
+                replace(task, text=self._task_texts.get(task.id, task.text))
+                for task in package.tasks
+                if task.id not in self._without_tasks
+            ),
+            categories=tuple(
+                replace(
+                    category,
+                    options=tuple(
+                        replace(
+                            option,
+                            description=self._option_texts.get(
+                                f"{category.id}/{option.id}", option.description
+                            ),
+                        )
+                        for option in category.options
+                    ),
+                )
+                for category in package.categories
+            ),
+        )
+
+
+NEW_TEXT = "Verbesserte Anweisung aus dem Update"
+
+
+def _restart(ops: _Operations, **changes):  # type: ignore[no-untyped-def]
+    """Seed again, as a later start with updated shipped files does."""
+    result = SeedPromptPackages(
+        _Updated(ops.source, **changes), ops.store, ops.store, StableId.new, ops.clock
+    ).apply(SeedPromptPackagesRequest())
+    assert isinstance(result, Success)
+    return result.data
+
+
+def _history(ops: _Operations, ref: PromptEntryRef):  # type: ignore[no-untyped-def]
+    result = ops.history.apply(ListPromptHistoryRequest(PACKAGE, VERSION, ref.kind, ref.key))
+    assert isinstance(result, Success)
+    return [(v.entry.text, v.source, v.created_by) for v in result.data]
+
+
+def test_a_start_renews_a_never_edited_entry_that_differs_from_the_shipped_original() -> None:
+    ops = _Operations().seeded()
+    old_text = ops.current_text(TASK)
+    old_option = ops.current_text(OPTION)
+
+    data = _restart(
+        ops,
+        task_texts={"story_generation": NEW_TEXT},
+        option_texts={"tone/balanced": NEW_TEXT},
+    )
+
+    assert data.seeded == (REFERENCE,)
+    assert ops.current_text(TASK) == NEW_TEXT
+    assert ops.current_text(OPTION) == NEW_TEXT
+    assert _history(ops, TASK) == [
+        (NEW_TEXT, PromptVersionSource.TOML_SEED, None),
+        (old_text, PromptVersionSource.TOML_SEED, None),
+    ]
+    assert _history(ops, OPTION)[1][0] == old_option
+
+
+def test_a_renewal_keeps_the_structure_of_the_entry() -> None:
+    ops = _Operations().seeded()
+
+    _restart(ops, option_texts={"tone/balanced": NEW_TEXT})
+
+    assembled = ops.assembled()
+    assert assembled.categories == _Updated(
+        ops.source, option_texts={"tone/balanced": NEW_TEXT}
+    ).load(PACKAGE, VERSION).categories
+
+
+def test_a_start_keeps_an_entry_edited_in_the_ui() -> None:
+    ops = _Operations().seeded()
+    ops.edit(TASK, "Eigener Text")
+    rows_before = list(ops.store.rows)
+
+    _restart(ops, task_texts={"story_generation": NEW_TEXT})
+
+    assert ops.current_text(TASK) == "Eigener Text"
+    assert ops.store.rows == rows_before
+
+
+def test_a_start_renews_an_entry_that_was_reset_to_an_older_original() -> None:
+    ops = _Operations().seeded()
+    ops.edit(TASK, "Eigener Text")
+    assert isinstance(
+        ops.reset.apply(ResetPromptTextRequest(PACKAGE, VERSION, TASK, ADMIN)), Success
+    )
+
+    _restart(ops, task_texts={"story_generation": NEW_TEXT})
+
+    assert ops.current_text(TASK) == NEW_TEXT
+    assert _history(ops, TASK)[0] == (NEW_TEXT, PromptVersionSource.TOML_SEED, None)
+
+
+def test_a_start_keeps_own_options_and_the_trash() -> None:
+    ops = _Operations().seeded()
+    create = CreatePromptOption(ops.store, ops.store, StableId.new, ops.clock)
+    for option_id in ("eigene", "verworfen"):
+        assert isinstance(
+            create.apply(
+                CreatePromptOptionRequest(PACKAGE, VERSION, "tone", option_id, "Text", ADMIN)
+            ),
+            Success,
+        )
+    ops.store.deactivate_entry(PACKAGE, VERSION, PromptEntryKind.OPTION, "tone/verworfen")
+    # Even a trashed entry the files ship stays where it is.
+    ops.store.deactivate_entry(PACKAGE, VERSION, OPTION.kind, OPTION.key)
+    rows_before = list(ops.store.rows)
+
+    _restart(ops, option_texts={"tone/balanced": NEW_TEXT})
+
+    assert ops.store.rows == rows_before
+
+
+def test_a_start_keeps_an_entry_the_files_no_longer_ship() -> None:
+    ops = _Operations().seeded()
+    rows_before = list(ops.store.rows)
+
+    _restart(ops, without_tasks=("story_generation",))
+
+    assert ops.store.rows == rows_before
+
+
+def test_a_second_start_without_changes_writes_nothing() -> None:
+    ops = _Operations().seeded()
+    _restart(ops, task_texts={"story_generation": NEW_TEXT})
+    rows_before = list(ops.store.rows)
+
+    data = _restart(ops, task_texts={"story_generation": NEW_TEXT})
+
+    assert data.seeded == ()
+    assert ops.store.rows == rows_before

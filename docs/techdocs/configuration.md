@@ -69,7 +69,7 @@ Gesetzt in `compose.yaml`; Standardwerte gelten ohne Docker.
 | `[logging] content_file_path` | Pfad | `logs/story-game.content.jsonl` | nein | Inhaltsdatei (nur `debug`) |
 | `[logging] content_file_max_bytes` | Zahl | `52428800` | nein | Größe, ab der die Inhaltsdatei rotiert |
 | `[logging] content_file_backup_count` | Zahl | `5` | nein | Backups der Inhaltsdatei |
-| `[story_summary] interval` | Zahl | `1` | nein | Vorgabe (1–20): nach so vielen Zügen wird zusammengefasst, bis ein Admin unter Einstellungen → Spiel etwas gespeichert hat |
+| `[story_summary] interval` | Zahl | `5` | nein | Vorgabe (1–20): nach so vielen Zügen wird zusammengefasst, bis ein Admin unter Einstellungen → Spiel etwas gespeichert hat. Ein Wert außerhalb von 1 bis 20 verhindert den Start. Beim Erzählen gehen alle noch nicht zusammengefassten Züge im Wortlaut mit (mindestens die letzten 2, höchstens die letzten 20); eine große Zahl verlängert also die Anfrage an das Modell |
 | `[story_summary] context_segment_count` | Zahl | `2` | nein | Wie viele neueste Segmente in den Erzählkontext gehen |
 | `[extraction] parts` | Zahl 1–3 | `3` | nein | In wie viele Modellaufrufe die Zug-Extraktion geteilt wird (1: ein gemeinsamer Aufruf; 2: Entitäten, Schauplatz und Beziehungen / Fakten; 3: Entitäten und Schauplatz / Beziehungen / Fakten). Wie viele davon gleichzeitig laufen, steht unter „Ablauf eines Zuges“ (oben) |
 | `[scene_image] enabled` | Boolesch | im Code `false`, im Repo `true` | nein | Szenenbilder ein/aus; aus: Capability meldet `enabled: false`, andere Endpunkte 409 |
@@ -92,8 +92,14 @@ Details: [Szenenbilder betreiben](operations/szenenbilder.md).
 Testfunktion, um mehrere Prompt-Texte derselben Paketversion zu vergleichen.
 Jede Datei hat den Aufbau von `<Version>.toml` (`package.id` und
 `package.version = "1"`); der Dateiname ist das Label (`a-z`, `0-9`, `_`,
-nicht `default`). Beim Start wird jeder Satz einmal in die Datenbank
-importiert und danach nicht überschrieben. Der Admin wählt den aktiven Satz
+nicht `default`). Beim Start wird jeder Satz in die Datenbank übernommen:
+Fehlendes wird importiert, und nie in der Oberfläche bearbeitete Einträge, die
+von der Datei abweichen, werden erneuert (der alte Text bleibt im Verlauf).
+Dasselbe gilt für `<Version>.toml`. In der Oberfläche bearbeitete Einträge,
+selbst angelegte Optionen, der Papierkorb und aus der Datei entfernte Einträge
+bleiben unberührt. Erneuert wird nur der Text; eine in der Datei geänderte
+Vorgabe-Option oder Aufgabenzuordnung einer Direktive wirkt in einer
+bestehenden Datenbank nicht. Der Admin wählt den aktiven Satz
 in den Einstellungen über die Auswahl „Aktiver Prompt-Satz“ oberhalb der Prompt-Reiter (Aufgaben, Optionen, Bildstil, Direktiven; API: `PUT /api/v1/admin/prompt-sets`); er gilt sofort für alle Spiele. Der
 Prompt-Editor bearbeitet den aktiven Satz, „zurücksetzen“ stellt dessen
 Datei-Original wieder her. `default` ist die Datei `<Version>.toml`. Ein Satz
@@ -110,15 +116,18 @@ in einer vorhandenen Datenbank, wird sie beim Start nachgetragen.
 ## Backend/configs/llm.toml
 
 Provider, Modellkatalog und Vorgaben je Task. Provider, URLs und der Katalog
-werden bei jedem Modellaufruf frisch gelesen; die Wahl je Task steht nach dem
-ersten Start in der Datenbank.
+werden bei jedem Modellaufruf frisch gelesen; die Wahl je Task steht in der
+Datenbank. Beim Start werden fehlende Tasks ergänzt, und eine nie in der
+Oberfläche geänderte Wahl (Modell, Temperatur, Ausgabelänge) folgt der Datei;
+der alte Stand bleibt im Verlauf. Eine in der Oberfläche geänderte Wahl
+bleibt.
 
 | Einstellung | Typ | Standard | Pflicht | Wirkung |
 |---|---|---|---|---|
 | `[providers.<id>] base_url` | URL | LM Studio `http://host.docker.internal:1234/v1`, Groq, Gemini | ja je Provider | Endpunkt des OpenAI-kompatiblen Providers |
 | `[providers.<id>] timeout_seconds` | Zahl | 600 (LM Studio), 60 (Groq, Gemini) | nein | Zeitlimit je Aufruf |
-| `[task_models] <task>` | Katalog-ID | `model.<task>.gemma_hauhau` | ja je Task | Vorgabemodell für `story`, `extraction`, `summary`, `scene_image`; nur Seed und Reset-Quelle |
-| `[generation_options.<task>] temperature` | Zahl | 0,5 / 0,3 / 0,5 / 0,7 | nein | Vorgabe-Temperatur; nur Seed und Reset-Quelle |
+| `[task_models] <task>` | Katalog-ID | `model.<task>.gemma_hauhau` | ja je Task | Vorgabemodell für `story`, `extraction`, `summary`, `scene_image`; Vorgabe für nie geänderte Wahl und Reset-Quelle |
+| `[generation_options.<task>] temperature` | Zahl | 0,5 / 0,3 / 0,5 / 0,7 | nein | Vorgabe-Temperatur; Vorgabe für nie geänderte Wahl und Reset-Quelle |
 | `[[models]] id`, `task`, `provider_id`, `model_id` | Text | – | ja je Modell | Katalogeintrag; nur diese Modelle sind in `/settings` wählbar |
 
 Anleitungen je Anbieter: [LM Studio](operations/lmstudio.md),
@@ -159,7 +168,7 @@ Der Import läuft über `POST /api/v1/admin/image/catalog/import`; welches Model
 | `FRONTEND_HOST_PORT` | Zahl | `5173` | nein | Host-Port des Frontends (nur 127.0.0.1) |
 | `PROXY_HOST_PORT` | Zahl | `80` | nein | Host-Port des nginx-Proxys |
 | `POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_DB` | Text | `story_game`, `story_game_dev`, `story_game` | nein | Zugang zur lokalen Datenbank |
-| `FRONTEND_NODE_TAG` | Text | `20-alpine` | nein | Node-Image des Frontends |
+| `FRONTEND_NODE_TAG` | Text | `24-alpine` | nein | Node-Image des Frontends |
 
 ## Frontend
 

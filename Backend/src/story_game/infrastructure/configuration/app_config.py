@@ -39,7 +39,7 @@ class StorySummarySettings:
     Changing one must never silently change the cost of the other.
     """
 
-    interval: int = 4
+    interval: int = 5
     context_segment_count: int = 3
 
     def __post_init__(self) -> None:

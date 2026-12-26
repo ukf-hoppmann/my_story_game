@@ -211,3 +211,13 @@ def test_the_limits_of_the_summary_interval_are_accepted(
 def test_the_summary_settings_keep_the_allowed_range(value: int) -> None:
     with pytest.raises(ValueError):
         StorySummarySettings(interval=value)
+
+
+def test_without_a_value_the_story_is_summarized_every_five_turns() -> None:
+    assert StorySummarySettings().interval == 5
+
+
+def test_the_shipped_configuration_summarizes_every_five_turns() -> None:
+    path = Path(__file__).resolve().parents[3] / "configs" / "app.toml"
+
+    assert TomlAppConfigurationLoader().load_story_summary(path).interval == 5

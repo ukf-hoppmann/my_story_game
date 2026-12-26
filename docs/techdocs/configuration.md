@@ -107,6 +107,13 @@ Spielereingabe („Weitererzählen“). Sie steht in `<Version>.toml` und in all
 wortgleich und ist wie jede Aufgabe in den Einstellungen bearbeitbar; fehlt sie
 in einer vorhandenen Datenbank, wird sie beim Start nachgetragen.
 
+Wie viel wörtliche Rede ein Abschnitt enthält, bestimmt die Kategorie
+`prose_style`; Eröffnung und Zug weisen das Modell in `<Version>.toml` und in
+allen Sätzen wortgleich an, sie den allgemeinen Stilregeln vorzuziehen. Die
+Option `dialogue_driven` („Dialoglastig & Persönlich“) verlangt etwa ein
+Viertel bis drei Viertel wörtliche Rede, sobald es etwas zu besprechen gibt;
+sonst darf der Abschnitt nur beschreiben.
+
 ## Backend/configs/llm.toml
 
 Provider, Modellkatalog und Vorgaben je Task. Provider, URLs und der Katalog

@@ -30,6 +30,10 @@ Dilemma noch eine vollständige Auswahl darstellen.
 Was der Steckbrief einer Figur sagt, steht fest: Alter, Geschlecht, Aussehen,
 Hintergrund, Charakterzüge und Fähigkeiten. Widersprich ihm nie. Zähle ihn nicht
 auf, sondern lass davon einfließen, was gerade passt.
+
+Der Prosa-Stil (prose_style) in [configuration] entscheidet, wie viel Raum
+wörtliche Rede, Handlung und Beschreibung bekommen. Er geht den allgemeinen
+Stilregeln vor.
 """
 
 [[tasks]]
@@ -58,6 +62,10 @@ erzähle, wie es geschieht und was daraus folgt.
 Was der Steckbrief einer Figur sagt, steht fest: Alter, Geschlecht, Aussehen,
 Hintergrund, Charakterzüge und Fähigkeiten. Widersprich ihm nie. Zähle ihn nicht
 auf, sondern lass davon einfließen, was gerade passt.
+
+Der Prosa-Stil (prose_style) in [configuration] entscheidet, wie viel Raum
+wörtliche Rede, Handlung und Beschreibung bekommen. Er geht den allgemeinen
+Stilregeln vor.
 
 Lege keine Spielerentscheidung fest, wenn der gewählte Steuerungs- oder
 Agency-Modus sie dem Spieler überlässt. Behandle die Inhaltsgrenze als
@@ -510,7 +518,19 @@ description = "Wenige ausgewählte Sinneseindrücke und konkrete Umgebungsdetail
 
 [[categories.options]]
 id = "dialogue_driven"
-description = "Dialoge tragen den Abschnitt, während Gestik und Umgebung nur die Verständlichkeit stützen."
+description = """
+Gespräche stehen im Mittelpunkt. Ist jemand da und gibt es etwas zu besprechen,
+etwa eine Frage, ein Anliegen, einen Streit oder etwas Persönliches, dann führen
+die Figuren das Gespräch wirklich: Je nach Szene besteht etwa ein Viertel bis
+drei Viertel des Abschnitts aus wörtlicher Rede, mit mehreren Redebeiträgen
+statt einer einzelnen Antwort. Die anderen Figuren sprechen von sich aus, fragen
+nach, widersprechen, erzählen von sich und reden auch miteinander. Gestik und
+Umgebung stützen die Rede dabei in kurzen Sätzen. Wörtliche Rede zählt nicht zu
+den Absätzen der gewählten Länge. Gibt es gerade nichts Sinnvolles zu
+besprechen, beschreibe einfach die Szene; erfinde dafür weder eine Figur noch
+belangloses Gerede. Gibt es eine Spielerfigur, sagt sie weiter nur, was der
+Spieler vorgibt.
+"""
 
 [[categories]]
 id = "perspective"
@@ -562,7 +582,7 @@ description = "Erzähle in ein bis zwei Absätzen; wörtliche Rede darf dabei ei
 
 [[categories.options]]
 id = "long"
-description = "Erzähle in mehreren Absätzen mit mehr Raum für relevante Handlungen, Dialoge und ausgewählte Details."
+description = "Erzähle in mehreren Absätzen mit mehr Raum für relevante Handlungen und ausgewählte Details."
 
 [[categories]]
 id = "control_mode"

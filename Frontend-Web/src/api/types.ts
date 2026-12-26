@@ -541,6 +541,13 @@ export interface WorldTrackingStatus {
   enabled: boolean;
 }
 
+/** Summarize every `interval` turns, for all games; `updated_*` is null until first saved. */
+export interface StorySummarySetting {
+  interval: number;
+  updated_at: string | null;
+  updated_by: string | null;
+}
+
 /** When a scene image is created without a click: `every_turns` turns after the latest one. */
 export interface SceneImageAutomation {
   enabled: boolean;

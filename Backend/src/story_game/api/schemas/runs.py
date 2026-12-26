@@ -65,6 +65,7 @@ class ProposeRunRequestModel(APIModel):
     prompt_profile: EditablePromptProfileModel = Field(
         default_factory=_default_editable_prompt_profile
     )
+    quests_enabled: bool = True
 
 
 class ContinuationModel(APIModel):
@@ -165,6 +166,8 @@ class UpdateConfigurationRequestModel(APIModel):
     base_revision: int = Field(ge=1)
     language: str = Field(min_length=1)
     prompt_profile: EditablePromptProfileModel
+    quests_enabled: bool | None = None
+    """Missing or ``null`` keeps the run's value."""
 
 
 class EditCharacterRequestModel(APIModel):

@@ -117,7 +117,9 @@ class GoalModel(APIModel):
     title: str = Field(min_length=1)
     description: str = Field(min_length=1)
     status: GoalStatus
-    related_entity_ids: list[UUID] = Field(default_factory=list)
+    owner_entity_ids: list[UUID] = Field(default_factory=list)
+    started_at: int | None = Field(default=None, ge=1)
+    ended_at: int | None = Field(default=None, ge=1)
 
 
 class StoryTurnModel(APIModel):
@@ -214,6 +216,7 @@ class GameConfigurationModel(APIModel):
     narrative_boundaries: list[str] = Field(default_factory=list)
     prompt_package_id: str = Field(min_length=1)
     prompt_package_version: str = Field(min_length=1)
+    quests_enabled: bool
 
 
 class GameRunMemberModel(APIModel):

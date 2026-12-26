@@ -193,6 +193,7 @@ def _configuration_from_api(model: GameConfigurationModel) -> GameConfiguration:
         narrative_boundaries=tuple(model.narrative_boundaries),
         prompt_package_id=model.prompt_package_id,
         prompt_package_version=model.prompt_package_version,
+        quests_enabled=model.quests_enabled,
     )
 
 
@@ -215,6 +216,7 @@ def _configuration_to_api(value: GameConfiguration) -> GameConfigurationModel:
         narrative_boundaries=list(value.narrative_boundaries),
         prompt_package_id=value.prompt_package_id,
         prompt_package_version=value.prompt_package_version,
+        quests_enabled=value.quests_enabled,
     )
 
 
@@ -338,7 +340,9 @@ def _world_from_api(model: WorldStateModel) -> WorldState:
                 item.title,
                 item.description,
                 item.status,
-                tuple(StableId(reference) for reference in item.related_entity_ids),
+                tuple(StableId(reference) for reference in item.owner_entity_ids),
+                None if item.started_at is None else StorySequence(item.started_at),
+                None if item.ended_at is None else StorySequence(item.ended_at),
             )
             for item in model.goals
         ),
@@ -418,7 +422,9 @@ def _world_to_api(world: WorldState) -> WorldStateModel:
                 title=item.title,
                 description=item.description,
                 status=item.status,
-                related_entity_ids=[reference.value for reference in item.owner_entity_ids],
+                owner_entity_ids=[reference.value for reference in item.owner_entity_ids],
+                started_at=None if item.started_at is None else item.started_at.value,
+                ended_at=None if item.ended_at is None else item.ended_at.value,
             )
             for item in world.goals
         ],

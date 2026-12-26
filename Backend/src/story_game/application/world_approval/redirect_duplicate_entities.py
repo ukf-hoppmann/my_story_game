@@ -128,7 +128,7 @@ class RedirectDuplicateEntities:
                 )
             found = next(matches, None)
             cause = DropCause.DUPLICATE_NAME
-            if found is None and item.same_as in request.handles:
+            if found is None and item.same_as is not None and item.same_as in request.handles:
                 marked = existing.get(request.handles[item.same_as])
                 if marked is not None and same_kind(item.kind, marked.kind):
                     found, cause = marked, DropCause.SAME_AS

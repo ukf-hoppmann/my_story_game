@@ -102,13 +102,21 @@ from story_game.infrastructure.diagnostics import RouterDiagnosticsLog
 from story_game.infrastructure.llm import FilePromptPackageCatalog
 from story_game.utils.logging.profiles import build_log_router
 from story_game.utils.logging.settings import LoggingMode, LoggingSettings
-from story_game.infrastructure.llm.lmstudio import (
-    LmStudioInitialWorldExtractionAdapter,
-    LmStudioStoryGenerationAdapter,
-    LmStudioStoryInitializationAdapter,
-    LmStudioStorySummaryAdapter,
-    LmStudioTurnExtractionAdapter,
-    lmstudio_settings as LmStudioSettings,
+from story_game.infrastructure.llm.lmstudio import lmstudio_settings as LmStudioSettings
+from story_game.infrastructure.llm.openai_compatible.story_generation_adapter import (
+    OpenAiCompatibleStoryGenerationAdapter,
+)
+from story_game.infrastructure.llm.openai_compatible.story_initialization_adapter import (
+    OpenAiCompatibleStoryInitializationAdapter,
+)
+from story_game.infrastructure.llm.openai_compatible.initial_extraction_adapter import (
+    OpenAiCompatibleInitialWorldExtractionAdapter,
+)
+from story_game.infrastructure.llm.openai_compatible.turn_extraction_adapter import (
+    OpenAiCompatibleTurnExtractionAdapter,
+)
+from story_game.infrastructure.llm.openai_compatible.summary_adapter import (
+    OpenAiCompatibleStorySummaryAdapter,
 )
 from story_game.infrastructure.llm.openai_compatible import (
     OpenAiCompatibleClient as LmStudioClient,
@@ -429,7 +437,7 @@ class HumanInitStorySupport:
             operation = GenerateInitialStoryState(
                 StoryInitializationPromptResolver(_catalog()),
                 _resolver(),
-                LmStudioStoryInitializationAdapter(printing),
+                OpenAiCompatibleStoryInitializationAdapter(printing, "lmstudio", "LM Studio"),
                 lambda: datetime.now(UTC),
                 diagnostics,
             )
@@ -452,14 +460,14 @@ class HumanInitStorySupport:
                 GenerateInitialStoryState(
                     StoryInitializationPromptResolver(_catalog()),
                     _resolver(),
-                    LmStudioStoryInitializationAdapter(printing),
+                    OpenAiCompatibleStoryInitializationAdapter(printing, "lmstudio", "LM Studio"),
                     lambda: datetime.now(UTC),
                     diagnostics,
                 ),
                 ExtractInitialWorldState(
                     InitialExtractionPromptSelectionResolver(_catalog()),
                     _resolver(),
-                    LmStudioInitialWorldExtractionAdapter(printing),
+                    OpenAiCompatibleInitialWorldExtractionAdapter(printing, "lmstudio", "LM Studio"),
                     diagnostics=diagnostics,
                 ),
                 diagnostics,
@@ -584,7 +592,7 @@ class HumanStoryTurnSupport:
             operation = GenerateStory(
                 StoryPromptSelectionResolver(_catalog()),
                 _resolver(),
-                LmStudioStoryGenerationAdapter(printing),
+                OpenAiCompatibleStoryGenerationAdapter(printing, "lmstudio", "LM Studio"),
                 diagnostics,
             )
             result = operation.apply(
@@ -603,7 +611,7 @@ class HumanStoryTurnSupport:
             generate = GenerateStory(
                 StoryPromptSelectionResolver(_catalog()),
                 _resolver(),
-                LmStudioStoryGenerationAdapter(printing),
+                OpenAiCompatibleStoryGenerationAdapter(printing, "lmstudio", "LM Studio"),
                 diagnostics,
             )
             generated = generate.apply(
@@ -614,7 +622,7 @@ class HumanStoryTurnSupport:
             extract = ExtractStoryTurnChanges(
                 ExtractionPromptSelectionResolver(_catalog()),
                 _resolver(),
-                LmStudioTurnExtractionAdapter(printing),
+                OpenAiCompatibleTurnExtractionAdapter(printing, "lmstudio", "LM Studio"),
                 diagnostics,
             )
             extracted = extract.apply(
@@ -673,20 +681,20 @@ class HumanStoryTurnSupport:
                 GenerateStory(
                     StoryPromptSelectionResolver(_catalog()),
                     _resolver(),
-                    LmStudioStoryGenerationAdapter(printing),
+                    OpenAiCompatibleStoryGenerationAdapter(printing, "lmstudio", "LM Studio"),
                     diagnostics,
                 ),
                 ExtractStoryTurnChanges(
                     ExtractionPromptSelectionResolver(_catalog()),
                     _resolver(),
-                    LmStudioTurnExtractionAdapter(printing),
+                    OpenAiCompatibleTurnExtractionAdapter(printing, "lmstudio", "LM Studio"),
                     diagnostics,
                 ),
                 ApproveStoryTurnChanges(diagnostics=diagnostics),
                 SummarizeStory(
                     SummaryPromptSelectionResolver(_catalog()),
                     _resolver(),
-                    LmStudioStorySummaryAdapter(printing),
+                    OpenAiCompatibleStorySummaryAdapter(printing, "lmstudio", "LM Studio"),
                     diagnostics,
                 ),
                 CommitCompletedTurn(store, store, diagnostics),
@@ -797,14 +805,14 @@ class HumanFullPlaythroughSupport:
                     GenerateInitialStoryState(
                         StoryInitializationPromptResolver(_catalog()),
                         _resolver(),
-                        LmStudioStoryInitializationAdapter(printing),
+                        OpenAiCompatibleStoryInitializationAdapter(printing, "lmstudio", "LM Studio"),
                         lambda: datetime.now(UTC),
                         diagnostics,
                     ),
                     ExtractInitialWorldState(
                         InitialExtractionPromptSelectionResolver(_catalog()),
                         _resolver(),
-                        LmStudioInitialWorldExtractionAdapter(printing),
+                        OpenAiCompatibleInitialWorldExtractionAdapter(printing, "lmstudio", "LM Studio"),
                         diagnostics=diagnostics,
                     ),
                     diagnostics,
@@ -902,20 +910,20 @@ class HumanFullPlaythroughSupport:
                 GenerateStory(
                     StoryPromptSelectionResolver(_catalog()),
                     _resolver(),
-                    LmStudioStoryGenerationAdapter(printing),
+                    OpenAiCompatibleStoryGenerationAdapter(printing, "lmstudio", "LM Studio"),
                     diagnostics,
                 ),
                 ExtractStoryTurnChanges(
                     ExtractionPromptSelectionResolver(_catalog()),
                     _resolver(),
-                    LmStudioTurnExtractionAdapter(printing),
+                    OpenAiCompatibleTurnExtractionAdapter(printing, "lmstudio", "LM Studio"),
                     diagnostics,
                 ),
                 ApproveStoryTurnChanges(diagnostics=diagnostics),
                 SummarizeStory(
                     SummaryPromptSelectionResolver(_catalog()),
                     _resolver(),
-                    LmStudioStorySummaryAdapter(printing),
+                    OpenAiCompatibleStorySummaryAdapter(printing, "lmstudio", "LM Studio"),
                     diagnostics,
                 ),
                 CommitCompletedTurn(store, store, diagnostics),

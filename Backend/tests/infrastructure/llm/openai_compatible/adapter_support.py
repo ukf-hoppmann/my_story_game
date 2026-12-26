@@ -4,28 +4,22 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
-from story_game.infrastructure.llm.gemini import (
-    GeminiInitialWorldExtractionAdapter,
-    GeminiStoryGenerationAdapter,
-    GeminiStoryInitializationAdapter,
-    GeminiStorySummaryAdapter,
-    GeminiTurnExtractionAdapter,
-)
-from story_game.infrastructure.llm.groq import (
-    GroqInitialWorldExtractionAdapter,
-    GroqStoryGenerationAdapter,
-    GroqStoryInitializationAdapter,
-    GroqStorySummaryAdapter,
-    GroqTurnExtractionAdapter,
-)
-from story_game.infrastructure.llm.lmstudio import (
-    LmStudioInitialWorldExtractionAdapter,
-    LmStudioStoryGenerationAdapter,
-    LmStudioStoryInitializationAdapter,
-    LmStudioStorySummaryAdapter,
-    LmStudioTurnExtractionAdapter,
+from story_game.infrastructure.llm.openai_compatible.initial_extraction_adapter import (
+    OpenAiCompatibleInitialWorldExtractionAdapter,
 )
 from story_game.infrastructure.llm.openai_compatible.models import ChatRequest, ChatResponse
+from story_game.infrastructure.llm.openai_compatible.story_generation_adapter import (
+    OpenAiCompatibleStoryGenerationAdapter,
+)
+from story_game.infrastructure.llm.openai_compatible.story_initialization_adapter import (
+    OpenAiCompatibleStoryInitializationAdapter,
+)
+from story_game.infrastructure.llm.openai_compatible.summary_adapter import (
+    OpenAiCompatibleStorySummaryAdapter,
+)
+from story_game.infrastructure.llm.openai_compatible.turn_extraction_adapter import (
+    OpenAiCompatibleTurnExtractionAdapter,
+)
 
 
 @dataclass(frozen=True, slots=True)
@@ -43,49 +37,24 @@ PROVIDERS = (
     Provider("gemini", "Gemini", "Gemini"),
 )
 
-_CLASSES = {
-    "lmstudio": (
-        LmStudioStoryGenerationAdapter,
-        LmStudioStoryInitializationAdapter,
-        LmStudioInitialWorldExtractionAdapter,
-        LmStudioTurnExtractionAdapter,
-        LmStudioStorySummaryAdapter,
-    ),
-    "groq": (
-        GroqStoryGenerationAdapter,
-        GroqStoryInitializationAdapter,
-        GroqInitialWorldExtractionAdapter,
-        GroqTurnExtractionAdapter,
-        GroqStorySummaryAdapter,
-    ),
-    "gemini": (
-        GeminiStoryGenerationAdapter,
-        GeminiStoryInitializationAdapter,
-        GeminiInitialWorldExtractionAdapter,
-        GeminiTurnExtractionAdapter,
-        GeminiStorySummaryAdapter,
-    ),
-}
-
-
 def story_generation_adapter(provider: Provider, client, router=None):
-    return _CLASSES[provider.provider_id][0](client, router)
+    return OpenAiCompatibleStoryGenerationAdapter(client, provider.provider_id, provider.label, router)
 
 
 def story_initialization_adapter(provider: Provider, client, router=None):
-    return _CLASSES[provider.provider_id][1](client, router)
+    return OpenAiCompatibleStoryInitializationAdapter(client, provider.provider_id, provider.label, router)
 
 
 def initial_extraction_adapter(provider: Provider, client, router=None):
-    return _CLASSES[provider.provider_id][2](client, router)
+    return OpenAiCompatibleInitialWorldExtractionAdapter(client, provider.provider_id, provider.label, router)
 
 
 def turn_extraction_adapter(provider: Provider, client, router=None):
-    return _CLASSES[provider.provider_id][3](client, router)
+    return OpenAiCompatibleTurnExtractionAdapter(client, provider.provider_id, provider.label, router)
 
 
 def summary_adapter(provider: Provider, client, router=None):
-    return _CLASSES[provider.provider_id][4](client, router)
+    return OpenAiCompatibleStorySummaryAdapter(client, provider.provider_id, provider.label, router)
 
 
 class RecordingClient:

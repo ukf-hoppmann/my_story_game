@@ -13,6 +13,8 @@ from story_game.infrastructure.llm.openai_compatible.errors import (
     TransportErrorKind,
 )
 
+from tests.infrastructure.log_capture import CapturedLogs
+
 from .adapter_support import Provider, RecordingClient, story_generation_adapter
 
 
@@ -98,3 +100,15 @@ def test_adapter_rejects_malformed_structured_output(provider: Provider) -> None
 
     assert isinstance(result, Failure)
     assert result.error.kind.value == "invalid_response"
+
+
+def test_the_log_names_the_field_that_failed_validation(provider: Provider) -> None:
+    logs = CapturedLogs()
+    client = RecordingClient('{"narration": "Geheimtext", "continuation_options": 5}')
+
+    story_generation_adapter(provider, client, logs.router).generate(
+        story_call(provider.provider_id)
+    )
+
+    (entry,) = logs.entries
+    assert entry["validation_errors"] == [{"path": "continuation_options", "type": "list_type"}]

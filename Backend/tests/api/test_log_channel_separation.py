@@ -47,11 +47,17 @@ from story_game.domain import (
 )
 from story_game.infrastructure.diagnostics import RouterDiagnosticsLog
 from story_game.infrastructure.llm import FilePromptPackageCatalog
-from story_game.infrastructure.llm.lmstudio import (
-    LmStudioInitialWorldExtractionAdapter,
-    LmStudioStoryGenerationAdapter,
-    LmStudioStoryInitializationAdapter,
-    LmStudioTurnExtractionAdapter,
+from story_game.infrastructure.llm.openai_compatible.story_generation_adapter import (
+    OpenAiCompatibleStoryGenerationAdapter,
+)
+from story_game.infrastructure.llm.openai_compatible.story_initialization_adapter import (
+    OpenAiCompatibleStoryInitializationAdapter,
+)
+from story_game.infrastructure.llm.openai_compatible.initial_extraction_adapter import (
+    OpenAiCompatibleInitialWorldExtractionAdapter,
+)
+from story_game.infrastructure.llm.openai_compatible.turn_extraction_adapter import (
+    OpenAiCompatibleTurnExtractionAdapter,
 )
 from story_game.infrastructure.llm.openai_compatible.client import (
     OpenAiCompatibleClient,
@@ -256,8 +262,8 @@ def _play_turn(router: LogRouter, *, model=_fake_model, store: FakeStore | None 
     client = _client(router, http_client)
     ids = iter(f"approve-{n}" for n in range(1, 50))
     play, store = workflow(
-        story_port=LmStudioStoryGenerationAdapter(client, router),
-        extraction_port=LmStudioTurnExtractionAdapter(client, router),
+        story_port=OpenAiCompatibleStoryGenerationAdapter(client, "lmstudio", "LM Studio", router),
+        extraction_port=OpenAiCompatibleTurnExtractionAdapter(client, "lmstudio", "LM Studio", router),
         summary_port=FakeSummaryPort(),
         approve=ApproveStoryTurnChanges(lambda: sid(next(ids)), diagnostics),
         player_input=MARKER_INPUT,
@@ -283,14 +289,14 @@ def _start_game(router: LogRouter) -> None:
         GenerateInitialStoryState(
             StoryInitializationPromptResolver(catalog),
             _Config(),
-            LmStudioStoryInitializationAdapter(client, router),
+            OpenAiCompatibleStoryInitializationAdapter(client, "lmstudio", "LM Studio", router),
             lambda: datetime.now(UTC),
             diagnostics,
         ),
         ExtractInitialWorldState(
             InitialExtractionPromptSelectionResolver(catalog),
             _Config(),
-            LmStudioInitialWorldExtractionAdapter(client, router),
+            OpenAiCompatibleInitialWorldExtractionAdapter(client, "lmstudio", "LM Studio", router),
             diagnostics=diagnostics,
         ),
         diagnostics,

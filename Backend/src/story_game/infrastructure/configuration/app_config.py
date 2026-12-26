@@ -36,7 +36,8 @@ class StorySummarySettings:
     ``interval`` governs how often the rare, batched summarization call runs
     (every N turns); ``context_segment_count`` governs how many of the
     resulting segments the cheap, per-turn narration context carries.
-    Changing one must never silently change the cost of the other.
+    A larger interval never adds segments; it only lengthens the verbatim
+    turns (see ``SelectionBudget``).
     """
 
     interval: int = 5

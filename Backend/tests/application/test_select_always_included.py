@@ -1,14 +1,21 @@
 from __future__ import annotations
 
+from dataclasses import replace
+
+import pytest
+
 from story_game.application import Success
 from story_game.application.select_always_included import (
     SelectAlwaysIncluded,
     SelectAlwaysIncludedRequest,
 )
+from story_game.application.llm import SummarizedTurn
+from story_game.application.story_summary import plan_summary_window
 from story_game.application.story_turn_context_models import (
     SelectionBudget,
     SelectionPriority,
 )
+from story_game.domain import GameState, StorySequence, StorySummarySegment
 from tests.application import turn_context_world as w
 from tests.ids import sid
 
@@ -131,3 +138,70 @@ def test_an_unknown_controlled_entity_is_a_visible_failure() -> None:
 
     assert isinstance(result, Failure)
     assert result.error.kind is ContextSelectionErrorKind.UNKNOWN_CONTROLLED_ENTITY
+
+
+def played_state(turn_count: int, *covered_through: int) -> GameState:
+    """A run with ``turn_count`` turns and summary segments up to each bound."""
+    state = w.game_state(
+        (w.TAVERN,), *(f"Zug {number}." for number in range(1, turn_count + 1))
+    )
+    segments = []
+    previous = 0
+    for through in covered_through:
+        segments.append(
+            StorySummarySegment(
+                StorySequence(previous + 1),
+                StorySequence(through),
+                f"Absatz bis {through}.",
+                state.revision,
+            )
+        )
+        previous = through
+    return replace(state, story=replace(state.story, summaries=tuple(segments)))
+
+
+def recent_sequences(state: GameState, budget: SelectionBudget) -> list[int]:
+    data = apply(SelectAlwaysIncludedRequest(state, (w.MAREN,), budget))
+    return [turn.sequence.value for turn in data.recent_turns]
+
+
+@pytest.mark.parametrize("interval", [1, 3, 5, 10])
+def test_no_turn_newer_than_the_last_summary_is_missing(interval: int) -> None:
+    covered: list[int] = []
+    for turn_count in range(1, 36):
+        state = played_state(turn_count, *covered)
+        summarized = covered[-1] if covered else 0
+
+        sent = recent_sequences(state, SelectionBudget())
+
+        first = min(summarized + 1, max(turn_count - 1, 1))
+        assert sent == list(range(first, turn_count + 1)), (turn_count, covered)
+
+        # The segment that goes with the narrated turn, as a real turn plans it.
+        window = plan_summary_window(
+            state.story, SummarizedTurn(None, "Neu."), interval
+        )
+        if window is not None:
+            covered.append(window.through_sequence.value)
+
+
+def test_before_the_first_summary_every_turn_goes_verbatim() -> None:
+    assert recent_sequences(played_state(6), SelectionBudget()) == [1, 2, 3, 4, 5, 6]
+
+
+def test_a_backlog_of_failed_summaries_is_capped_at_the_latest_twenty() -> None:
+    state = played_state(30, 3)
+
+    assert recent_sequences(state, SelectionBudget()) == list(range(11, 31))
+
+
+def test_without_a_minimum_only_the_open_turns_go_verbatim() -> None:
+    budget = SelectionBudget(recent_turn_count=0)
+
+    assert recent_sequences(played_state(5, 3), budget) == [4, 5]
+    assert recent_sequences(played_state(5, 5), budget) == []
+
+
+def test_the_upper_limit_has_to_be_positive() -> None:
+    with pytest.raises(ValueError, match="max_recent_turn_count"):
+        SelectionBudget(max_recent_turn_count=0)

@@ -69,7 +69,7 @@ Gesetzt in `compose.yaml`; Standardwerte gelten ohne Docker.
 | `[logging] content_file_path` | Pfad | `logs/story-game.content.jsonl` | nein | Inhaltsdatei (nur `debug`) |
 | `[logging] content_file_max_bytes` | Zahl | `52428800` | nein | Größe, ab der die Inhaltsdatei rotiert |
 | `[logging] content_file_backup_count` | Zahl | `5` | nein | Backups der Inhaltsdatei |
-| `[story_summary] interval` | Zahl | `5` | nein | Vorgabe (1–20): nach so vielen Zügen wird zusammengefasst, bis ein Admin unter Einstellungen → Spiel etwas gespeichert hat. Ein Wert außerhalb von 1 bis 20 verhindert den Start |
+| `[story_summary] interval` | Zahl | `5` | nein | Vorgabe (1–20): nach so vielen Zügen wird zusammengefasst, bis ein Admin unter Einstellungen → Spiel etwas gespeichert hat. Ein Wert außerhalb von 1 bis 20 verhindert den Start. Beim Erzählen gehen alle noch nicht zusammengefassten Züge im Wortlaut mit (mindestens die letzten 2, höchstens die letzten 20); eine große Zahl verlängert also die Anfrage an das Modell |
 | `[story_summary] context_segment_count` | Zahl | `2` | nein | Wie viele neueste Segmente in den Erzählkontext gehen |
 | `[extraction] parts` | Zahl 1–3 | `3` | nein | In wie viele Modellaufrufe die Zug-Extraktion geteilt wird (1: ein gemeinsamer Aufruf; 2: Entitäten, Schauplatz und Beziehungen / Fakten; 3: Entitäten und Schauplatz / Beziehungen / Fakten). Wie viele davon gleichzeitig laufen, steht unter „Ablauf eines Zuges“ (oben) |
 | `[scene_image] enabled` | Boolesch | im Code `false`, im Repo `true` | nein | Szenenbilder ein/aus; aus: Capability meldet `enabled: false`, andere Endpunkte 409 |

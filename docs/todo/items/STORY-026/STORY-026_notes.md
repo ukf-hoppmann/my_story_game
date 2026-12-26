@@ -2,28 +2,30 @@
 
 ## State
 
-- Goal/Status: Die Grundfragen sind entschieden, der Bestand ist geprüft. Vor der Spec fehlen noch die Antworten unter Open. Umgesetzt ist nichts. (2026-12-27)
-- Next step: Die offenen Fragen mit dem Owner klären, danach Spec schreiben und Ziel und Kriterien der Story anpassen. (2026-12-27)
+- Goal/Status: Die meisten Fragen sind entschieden, der Entwurf der Spec liegt vor. Umgesetzt ist nichts. (2026-12-27)
+- Next step: Die vier offenen Fragen und den neuen Wortlaut mit dem Owner klären, danach Umsetzungsplan mit Regeltexten. (2026-12-27)
 - Open:
-  - Regie ohne Spielerfigur: Gibt es dort Ziele? Empfehlung: die Hauptquest ja, Nebenziele nur für Figuren, die als Spieler markiert sind (2026-12-27)
-  - Hauptquest vor dem Start im Wizard zeigen, und was, wenn sie nicht passt? Empfehlung: zeigen, Titel und Text änderbar (2026-12-27)
-  - Was folgt auf eine beendete Hauptquest? Empfehlung: Die KI leitet aus der Erzählung die nächste ab; es ist immer höchstens eine offen, und eine offene wird nicht umgeschrieben (2026-12-27)
-  - Übersieht die KI, dass ein Ziel erreicht ist: Darf der Spieler es selbst als erledigt markieren? Empfehlung: ja (2026-12-27)
-  - Ab wann ist ein Auftrag ein Ziel? Empfehlung: erst, wenn die Spielerfigur ihn in der Erzählung annimmt oder verfolgt (2026-12-27)
-  - Jetzt beginnen oder auf den Abschluss von `STORY-024` warten? Empfehlung: Hauptquest, Seite „Ziele“ und Erzähl-Prompt jetzt, das Erkennen im Zug danach (2026-12-27)
-  - Neuer Wortlaut für Ziel und Kriterium 2 der Story (nur Spielerfigur, beim Start nur die Hauptquest); braucht das Ja des Owners (2026-12-27)
-  - Regeländerungen mit Freigabe des Owners: `llm-integration` §5a, §6, §6a, §6b und §8, `story-turn` Regeln 1 bis 4 (2026-12-27)
+  - Mehrere Spielerfiguren: eine gemeinsame Hauptquest oder je Figur eine? Empfehlung: eine gemeinsame (2026-12-27)
+  - Hauptquest vor dem Start im Wizard zeigen und dort änderbar? Empfehlung: ja (2026-12-27)
+  - Was folgt auf eine beendete Hauptquest? Empfehlung: Die KI leitet die nächste ab (2026-12-27)
+  - Jetzt beginnen oder auf den Abschluss von `STORY-024` warten? Empfehlung: jetzt (2026-12-27)
+  - Neuer Wortlaut für Ziel und Kriterien der Story, siehe Spec; braucht das Ja des Owners (2026-12-27)
+  - Regeländerungen an `llm-integration` §5a und §6b und `story-turn` Regeln 1, 2, 4 und einer neuen; Wortlaut kommt mit dem Plan (2026-12-27)
 - Decided:
+  - Zuerst nur die Hauptquest; Nebenquests nur vorbereiten und erst beginnen, wenn die Hauptquest stabil läuft (Owner, 2026-12-27)
+  - Speichern, wem ein Ziel gehört, für ein mögliches Spiel mit mehreren Spielern (Owner, 2026-12-27)
+  - Auch die Regie hat Spieler; Ziele gibt es dort genauso (Owner, 2026-12-27)
+  - Übersieht die KI ein Ende, fordert der Spieler sie zum erneuten Prüfen auf; selbst als erledigt markieren vorerst nicht (Owner, 2026-12-27)
   - Nur Ziele der Spielerfigur, nie die von NPCs (Owner, 2026-12-27)
   - Ziele entstehen nur aus der Erzählung, der Spieler legt keine an (Owner, 2026-12-27)
   - Erledigt und gescheitert setzt das Spiel, wenn die Erzählung es zeigt; aufgegeben nur der Spieler; er kann ein Ziel wieder öffnen (Owner, 2026-12-27)
   - Das Hauptziel bestimmt die KI (Owner, 2026-12-27)
-  - Eigener Modellaufruf für das Erkennen im Zug (Owner, 2026-12-27)
+  - Eigener Modellaufruf im Zug (Owner, 2026-12-27)
   - Beim Spielstart entsteht nur die Hauptquest, sinnvoll abgeleitet (Owner, 2026-12-27)
   - Story anlegen; umgesetzt wird sie, sobald die Welt stabil ist (Owner, 2026-12-26)
-- References: TASK-127, STORY-024, TASK-049, TASK-080
+- References: Spec STORY-026_spec.md (Entwurf); TASK-127, STORY-024, TASK-049, TASK-080
 
-State confirmed after entry 2026-12-27 — Entscheidungen und Bestand (e9a45d4b46a9)
+State confirmed after entry 2026-12-27 — Hauptquest zuerst, Besitz und erneutes Prüfen (225b8990f180)
 
 ## 2026-12-26 — Anlage
 
@@ -138,3 +140,32 @@ Backlog-Stand: Auf `main` heißt die Story `STORY-026`. `TODO.md` und `archive.m
 ### Open
 
 - Alle Fragen im Kopf. Offen vom 2026-12-26 (wessen Ziele, Entstehen, Enden, Hauptziel, Modellaufruf, Spielstart) sind damit entschieden.
+
+## 2026-12-27 — Hauptquest zuerst, Besitz und erneutes Prüfen
+
+### Discussed
+
+- Die Konfliktmarker auf `main` hat der Owner aufgelöst (9f95fb6). Geprüft: keine Marker, keine Fehler im Backlog, die Story steht nur noch als `STORY-026` darin.
+- Wem ein Ziel gehört: gespeichert an der Figur statt am Konto. Welches Konto eine Figur steuert, steht schon in der Mitgliedschaft; wechselt der Spieler, bleibt das Ziel bei der Figur. Ein Ziel kann mehreren Figuren gehören. Ersetzt die Folgerung vom selben Tag, das Feld werde nicht gebraucht.
+- Regie: Der Wizard lässt auch dort Figuren als Spieler markieren, es darf aber auch keine sein. Dann gehört die Hauptquest niemandem und gilt für die Geschichte.
+- Erneut prüfen statt selbst als erledigt markieren. Damit das mehr findet als die Prüfung im Zug, liest die KI alle Züge seit Beginn der Quest, höchstens die letzten 20.
+- Nebenquests: Die Frage nach Aufträgen von NPCs betraf sie und ist damit zurückgestellt. Das Datenmodell kennt sie, angelegt werden keine.
+- Korrektur zum vorigen Eintrag: Kommt die Hauptquest aus der Eröffnung, muss `llm-integration` §6a nicht geändert werden. Es verbietet Ziele nur der ersten Extraktion.
+- Nächste Hauptquest: Die Prüfung im Zug sieht nur die neue Erzählung und kann keine sinnvolle ableiten. Vorschlag: ein eigener Aufruf mit dem Story-Modell, nur wenn eine Quest endet.
+- Mehrere Spielerfiguren:
+
+| Weg | Für | Gegen |
+|---|---|---|
+| Eine gemeinsame Hauptquest (Empfehlung) | hält die Geschichte zusammen, ein Aufruf je Zug | Figuren mit eigenen Wegen passen schlechter |
+| Eine je Figur | mehr Eigenleben je Spieler | mehr zu prüfen, die Erzählung muss mehreres verfolgen |
+
+### Decided
+
+- Speichern, wem ein Ziel gehört (Owner).
+- Auch die Regie hat Spieler (Owner).
+- Erneutes Prüfen durch die KI statt eigenem Häkchen (Owner).
+- Nebenquests nur vorbereiten, bis die Hauptquest stabil läuft (Owner).
+
+### Open
+
+- Gemeinsame Hauptquest, Anzeige im Wizard, Folgequest, Beginn, Wortlaut der Story und Regeltexte, siehe Kopf.

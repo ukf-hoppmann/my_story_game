@@ -14,3 +14,4 @@ Items:
 - my_story_game:TASK-079
 - my_story_game:TASK-080
 - my_story_game:TASK-124
+- my_story_game:NEW-ziele

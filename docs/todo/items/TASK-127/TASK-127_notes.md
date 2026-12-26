@@ -2,12 +2,11 @@
 
 ## State
 
-- Goal/Status: Alle 13 Punkte sind besprochen und entschieden, die Spec ist fertig; noch nicht umgesetzt. (2026-12-26)
-- Next step: Freigabe des Owners, dann Umsetzung in einer eigenen Session. (2026-12-26)
-- Open:
-  - Freigabe zur Umsetzung (2026-12-26)
-  - Story für Ziele anlegen? Vorschlag im letzten Eintrag (2026-12-26)
+- Goal/Status: Alle 13 Punkte sind entschieden; die zehn umzusetzenden sind in Arbeit. (2026-12-26)
+- Next step: Drei Sessions setzen um, danach Prüfung und Freigabe für `main`. (2026-12-26)
+- Open: Nichts. (2026-12-26)
 - Decided:
+  - Umsetzung freigegeben, in neuen Sessions mit Sonnet; Story für Ziele anlegen (Owner, 2026-12-26)
   - Punkt 13: Die fünf `*.d.er`-Dateien löschen (Owner, 2026-12-26)
   - Punkt 12: überall „LM-Studio-Adapter“ (Owner, 2026-12-26)
   - Punkt 11: überall Node 24 (Owner, 2026-12-26)
@@ -27,7 +26,7 @@
   - Sammel-Task für die kleinen Funde anlegen (Owner, 2026-12-26)
 - References: Spec TASK-127_spec.md; STORY-025, TASK-112, TASK-115, TASK-117, TASK-120, TASK-121, TASK-122, TASK-054
 
-State confirmed after entry 2026-12-26 — Besprechung der 13 Punkte (a717097cda38)
+State confirmed after entry 2026-12-26 — Freigabe und Aufteilung (e9e0f9f0639e)
 
 ## 2026-12-26 — Anlage
 
@@ -208,3 +207,26 @@ Mit Node 24.24 hier ausgeführt: 459 Frontend-Tests bestanden, Typprüfung und L
 
 - Freigabe zur Umsetzung.
 - Einen eigenen Eintrag für Ziele anlegen? Es gibt noch keinen; Vorschlag am Ende der Besprechung.
+
+## 2026-12-26 — Freigabe und Aufteilung
+
+### Discussed
+
+- Aufgeteilt nach Bereich, damit die Sessions gleichzeitig arbeiten können und sich nicht in die Quere kommen:
+
+| Paket | Punkte | Bereich |
+|---|---|---|
+| A | 1, 3, 8, 9 | Oberfläche |
+| B | 4, 5, 12, 13 | Backend: Einstellungen, Fehlermeldungen, Aufräumen |
+| C | 7, 11 | Zusammenfassung und Gedächtnis, Node-Version |
+
+- Punkt 10 bleibt der eigene Task `NEW-frontend-tests-umzug` und kommt danach.
+
+### Decided
+
+- Umsetzung der zehn Punkte in neuen Sessions mit Sonnet (Owner).
+- Story `NEW-ziele` angelegt (Owner).
+
+### Open
+
+- Nichts.

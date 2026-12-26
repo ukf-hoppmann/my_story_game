@@ -34,12 +34,6 @@ _RECORD_COLUMNS = """
     s.compact_prompt, s.error_message, s.created_at, s.completed_at,
     s.prompt_style, s.loras, s.negative_prompt, s.refine_negative_prompt
 """
-_MEMBER_JOIN = """
-    JOIN game_run_members m
-      ON m.run_id = s.run_id AND m.issuer = %s AND m.subject = %s
-"""
-
-
 class PostgresSceneImageStore(SceneImageWriter, SceneImageReader, SceneImageArchiver):
     def __init__(self, connections: PostgresConnectionFactory) -> None:
         self._connections = connections
@@ -142,42 +136,42 @@ class PostgresSceneImageStore(SceneImageWriter, SceneImageReader, SceneImageArch
         )
 
     def get(
-        self, run_id: StableId, image_id: StableId, issuer: str, subject: str
+        self, run_id: StableId, image_id: StableId
     ) -> SceneImageRecord | None:
         row = self._one(
             f"""
-            SELECT {_RECORD_COLUMNS} FROM scene_images s {_MEMBER_JOIN}
+            SELECT {_RECORD_COLUMNS} FROM scene_images s
             WHERE s.run_id = %s AND s.image_id = %s AND s.archived_at IS NULL
             """,
-            (issuer, subject, run_id.value, image_id.value),
+            (run_id.value, image_id.value),
             "Das Szenenbild konnte nicht geladen werden",
         )
         return None if row is None else _record(row)
 
     def list_for_run(
-        self, run_id: StableId, issuer: str, subject: str, limit: int
+        self, run_id: StableId, limit: int
     ) -> tuple[SceneImageRecord, ...]:
         rows = self._all(
             f"""
-            SELECT {_RECORD_COLUMNS} FROM scene_images s {_MEMBER_JOIN}
+            SELECT {_RECORD_COLUMNS} FROM scene_images s
             WHERE s.run_id = %s AND s.archived_at IS NULL
             ORDER BY s.created_at DESC, s.image_id LIMIT %s
             """,
-            (issuer, subject, run_id.value, limit),
+            (run_id.value, limit),
             "Die Szenenbilder konnten nicht geladen werden",
         )
         return tuple(_record(row) for row in rows)
 
     def load_content(
-        self, run_id: StableId, image_id: StableId, issuer: str, subject: str
+        self, run_id: StableId, image_id: StableId
     ) -> SceneImageContent | None:
         row = self._one(
             f"""
-            SELECT s.image, s.content_type FROM scene_images s {_MEMBER_JOIN}
+            SELECT s.image, s.content_type FROM scene_images s
             WHERE s.run_id = %s AND s.image_id = %s AND s.status = 'ready'
               AND s.archived_at IS NULL
             """,
-            (issuer, subject, run_id.value, image_id.value),
+            (run_id.value, image_id.value),
             "Das Bild konnte nicht geladen werden",
         )
         if row is None:

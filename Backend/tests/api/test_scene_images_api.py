@@ -112,16 +112,15 @@ class MemoryImageStore:
             completed_at=completed_at,
         )
 
-    def get(self, run_id, image_id, issuer, subject):
+    def get(self, run_id, image_id):
         record = None if image_id in self.archived else self.records.get(image_id)
-        member = (issuer, subject) == (DEV_ISSUER, DEV_SUBJECT)
-        return record if record and record.run_id == run_id and member else None
+        return record if record and record.run_id == run_id else None
 
-    def list_for_run(self, run_id, issuer, subject, limit):
-        return tuple(r for r in self.records.values() if self.get(run_id, r.image_id, issuer, subject))
+    def list_for_run(self, run_id, limit):
+        return tuple(r for r in self.records.values() if self.get(run_id, r.image_id))
 
-    def load_content(self, run_id, image_id, issuer, subject):
-        return self.contents.get(image_id) if self.get(run_id, image_id, issuer, subject) else None
+    def load_content(self, run_id, image_id):
+        return self.contents.get(image_id) if self.get(run_id, image_id) else None
 
 
 class PromptWriter:
@@ -185,12 +184,12 @@ def scene_operations(game_store, image_store, renderer, defaults=DEFAULTS) -> Sc
             image_store,
             now=lambda: NOW,
         ),
-        list=ListSceneImages(image_store),
-        load=LoadSceneImage(image_store),
-        content=LoadSceneImageContent(image_store),
+        list=ListSceneImages(game_store, image_store),
+        load=LoadSceneImage(game_store, image_store),
+        content=LoadSceneImageContent(game_store, image_store),
         capabilities=ReadSceneImageCapabilities(defaults),
         archive=ArchiveSceneImage(
-            image_store, image_store, now=lambda: NOW, active_window=timedelta(minutes=15)
+            game_store, image_store, image_store, now=lambda: NOW, active_window=timedelta(minutes=15)
         ),
     )
 

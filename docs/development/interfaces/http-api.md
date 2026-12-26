@@ -46,7 +46,7 @@ REST/JSON API of the backend (FastAPI, prefix `/api/v1`). It covers the full run
 | GET / POST / PUT | `/api/v1/admin/image/catalog`, `…/catalog/import`, `…/setting`, `…/setting/history` | admin | see [Admin: image](#admin-image) | Image catalog and the image-generation setting. |
 | POST | `/api/v1/diagnostics/frontend-errors` | user | 204 | Report a frontend tooling error. |
 
-"member" means: valid token and the caller `(issuer, subject)` is a member of the run (checked by the application operation behind the endpoint, not by the router; otherwise 403 `not_a_run_member`). `GET /api/v1/runs` filters by `(issuer, subject)` directly.
+"member" means: valid token and the caller `(issuer, subject)` is a member of the run (checked by the application operation behind the endpoint, not by the router; otherwise 403 `not_a_run_member`). `GET /api/v1/runs` filters by `(issuer, subject)` directly. Exception: the scene-image `GET` and `DELETE` endpoints answer a non-member and an unknown run like a run without images (empty list, else 404 `not_found`), never 403.
 
 ### Run lifecycle
 
@@ -324,7 +324,7 @@ The turn runs in the background, so these failures reach the client as `error.ki
 - A turn runs all model calls first and writes once at the end ([persistence.md](./persistence.md)); a failed turn changes no world, story or revision, only its input becomes `failed`. Every successful turn creates exactly one new revision.
 - Turns run in one thread pool per backend process (one Uvicorn process). At start the API sets every input still `pending` to `failed` with kind `interrupted` (message "Durch Neustart des Backends abgebrochen"); a half-finished turn is never resumed.
 - `PATCH …/configuration` and turns use optimistic concurrency through the current revision; a stale revision gives 409 `revision_conflict`.
-- Authorization is enforced in the application: every operation on a run takes the caller and checks the membership itself (`check_run_membership`, root architecture rule 12; scene-image reads and archiving filter by member in their store port), not only by the router dependencies.
+- Authorization is enforced in the application: every operation on a run takes the caller and checks the membership itself (`check_run_membership`, root architecture rule 12), not only by the router dependencies.
 
 ## Related
 

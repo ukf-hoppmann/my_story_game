@@ -8,6 +8,7 @@ describe("getGenreImageUrl", () => {
     expect(getGenreImageUrl("science_fiction")).toBe("/assets/story-wizard/science_fiction.png");
     expect(getGenreImageUrl("mystery")).toBe("/assets/story-wizard/mystery.png");
     expect(getGenreImageUrl("steam_punk")).toBe("/assets/story-wizard/steam_punk.png");
+    expect(getGenreImageUrl("romance")).toBe("/assets/story-wizard/romance.png");
   });
 
   it("returns undefined when no genre is selected yet", () => {

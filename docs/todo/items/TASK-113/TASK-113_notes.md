@@ -10,7 +10,7 @@
   - Task aus dem Audit anlegen (Owner, 2026-12-26)
 - References: `docs/development/architecture.md` (Scopes-Tabelle), `docs/development/architecture/story-turn.md`, `TASK-114`
 
-State confirmed after entry 2026-12-26 — Befund aus dem Audit (e8b411edb671)
+State confirmed after entry 2026-12-26 — Warum die Dateien nicht erfasst sind (06f20eb0a34d)
 
 ## 2026-12-26 — Befund aus dem Audit
 
@@ -37,6 +37,26 @@ State confirmed after entry 2026-12-26 — Befund aus dem Audit (e8b411edb671)
 ### Decided
 
 - Task aus dem Audit anlegen (Owner, 2026-12-26).
+
+### Open
+
+- Siehe Kopf.
+
+## 2026-12-26 — Warum die Dateien nicht erfasst sind
+
+### Discussed
+
+- Frage des Owners: Warum werden sie bisher nicht erfasst?
+- Die Tabelle erfasst Dateien nur über Namensmuster (`*story_turn*.py`, `select_*.py`, einzelne Namen). Die Zeilen sind seit dem 25.11. (`bd49dbe`) unverändert.
+- 10 der 29 Dateien gab es am 25.11. schon; sie passten auf kein Muster und wurden nicht eigens eingetragen (z. B. `expand_one_hop.py`, `generate_story.py`).
+- 19 kamen später dazu, ohne dass die Tabelle angepasst wurde. Wichtigster Fall: Am 21.12. zog die Freigabelogik aus der erfassten `approve_story_turn_changes.py` (721 auf 138 Zeilen) in die neue `approve_world_changes.py` um (`710c866`). Der neue Name enthält kein `story_turn`, damit fiel sie heraus; ebenso alle danach angelegten Einzelregeln.
+- Niemand bemerkt das, weil der Hook bei einer nicht zugeordneten Datei schweigt.
+- Ein Ordner für die Freigabe behebt die Ursache dort. Bei den einzeln eingetragenen Dateien bleibt das Risiko bestehen, dass eine neue oder umbenannte Datei fehlt.
+- Vorgelegt: Freigabe in den Ordner `application/world_approval/` (umgezogen vor `TASK-114`), die übrigen 16 Dateien einzeln: 7 zu `story-turn`, 8 zu `llm-integration`, 1 zu `persistence`.
+
+### Decided
+
+- Noch nichts.
 
 ### Open
 

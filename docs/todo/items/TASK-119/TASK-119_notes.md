@@ -2,15 +2,15 @@
 
 ## State
 
-- Goal/Status: Vorgehen vorgelegt, wartet auf den Owner. (2026-12-26)
-- Next step: Owner bestätigt das Vorgehen. (2026-12-26)
-- Open:
-  - Vorgehen aus dem Eintrag „Vorgehen“ (mypy in Standardstrenge) (2026-12-26)
+- Goal/Status: Vorgehen vom Owner bestätigt, nicht begonnen. (2026-12-26)
+- Next step: Umsetzen, sobald alle Tasks der Story besprochen sind. (2026-12-26)
+- Open: nichts
 - Decided:
+  - mypy in Standardstrenge, alle Meldungen beheben (Owner, 2026-12-26)
   - Task aus dem Audit anlegen (Owner, 2026-12-26)
-- References: `docs/development/architecture.md` Regel 2 (typisierter Vertrag); `TASK-114`, `TASK-120`
+- References: Spec TASK-119_spec.md; `docs/development/architecture.md` Regel 2 (typisierter Vertrag); `TASK-114`, `TASK-120`
 
-State confirmed after entry 2026-12-26 — Vorgehen (e9bd75e38ae6)
+State confirmed after entry 2026-12-26 — Bestätigt (c891e3afbb1a)
 
 ## 2026-12-26 — Befund aus dem Audit
 
@@ -52,3 +52,17 @@ State confirmed after entry 2026-12-26 — Vorgehen (e9bd75e38ae6)
 ### Open
 
 - Siehe Kopf.
+
+## 2026-12-26 — Bestätigt
+
+### Discussed
+
+- Werkzeug und Strenge vorgestellt.
+
+### Decided
+
+- Bestätigt (Owner, 2026-12-26).
+
+### Open
+
+- Nichts.

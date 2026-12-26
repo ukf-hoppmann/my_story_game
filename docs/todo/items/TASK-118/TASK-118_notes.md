@@ -2,15 +2,16 @@
 
 ## State
 
-- Goal/Status: Vorgehen vorgelegt, wartet auf den Owner. (2026-12-26)
-- Next step: Owner bestätigt das Vorgehen. (2026-12-26)
+- Goal/Status: Vorgehen vom Owner bestätigt, nicht begonnen. (2026-12-26)
+- Next step: Umsetzen, sobald alle Tasks der Story besprochen sind. (2026-12-26)
 - Open:
-  - Vorgehen aus dem Eintrag „Vorgehen“ (2026-12-26)
+  - Darf `architecture.md` bei den Regeln 2, 3 und 12 den zugehörigen Test nennen (`Enforced by`)? Der Wortlaut der Regeln bleibt. (2026-12-26)
 - Decided:
+  - Vier neue Architekturtests (Owner, 2026-12-26)
   - Task aus dem Audit anlegen (Owner, 2026-12-26)
-- References: `Backend/tests/architecture/`, `docs/development/architecture.md` Regeln 2, 3 und 6; TASK-053 (verschiebt den Testordner)
+- References: Spec TASK-118_spec.md; `Backend/tests/architecture/`, `docs/development/architecture.md` Regeln 2, 3 und 6; TASK-053 (verschiebt den Testordner)
 
-State confirmed after entry 2026-12-26 — Vorgehen (bf17c2462dcc)
+State confirmed after entry 2026-12-26 — Bestätigt (18f052f1ee2d)
 
 ## 2026-12-26 — Befund aus dem Audit
 
@@ -46,6 +47,20 @@ State confirmed after entry 2026-12-26 — Vorgehen (bf17c2462dcc)
 ### Decided
 
 - Noch nichts.
+
+### Open
+
+- Siehe Kopf.
+
+## 2026-12-26 — Bestätigt
+
+### Discussed
+
+- Inhalt der Tests vorgestellt. Der Verweis auf die Tests in `architecture.md` kam dabei nicht zur Sprache und wird nachgefragt.
+
+### Decided
+
+- Bestätigt (Owner, 2026-12-26).
 
 ### Open
 

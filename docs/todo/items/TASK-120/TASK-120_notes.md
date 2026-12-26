@@ -2,15 +2,15 @@
 
 ## State
 
-- Goal/Status: Vorgehen vorgelegt, wartet auf den Owner. (2026-12-26)
-- Next step: Owner bestätigt das Vorgehen. (2026-12-26)
-- Open:
-  - Soll GitHub bei jedem Push prüfen? Empfehlung: ja (GitHub Actions) (2026-12-26)
+- Goal/Status: Vorgehen vom Owner bestätigt, nicht begonnen. (2026-12-26)
+- Next step: Umsetzen, sobald alle Tasks der Story besprochen sind. (2026-12-26)
+- Open: nichts
 - Decided:
+  - GitHub prüft bei jedem Push, meldet nur (Owner, 2026-12-26)
   - Task aus dem Audit anlegen (Owner, 2026-12-26)
-- References: `README.md`, `docs/techdocs/operations.md`; `TASK-119` (kommt später dazu)
+- References: Spec TASK-120_spec.md; `README.md`, `docs/techdocs/operations.md`; `TASK-119` (kommt später dazu)
 
-State confirmed after entry 2026-12-26 — Vorgehen (31d628fc1dc9)
+State confirmed after entry 2026-12-26 — Bestätigt (4862f8e1b80d)
 
 ## 2026-12-26 — Befund aus dem Audit
 
@@ -46,3 +46,17 @@ State confirmed after entry 2026-12-26 — Vorgehen (31d628fc1dc9)
 ### Open
 
 - Siehe Kopf.
+
+## 2026-12-26 — Bestätigt
+
+### Discussed
+
+- Umfang und Kosten vorgestellt.
+
+### Decided
+
+- Bestätigt (Owner, 2026-12-26).
+
+### Open
+
+- Nichts.

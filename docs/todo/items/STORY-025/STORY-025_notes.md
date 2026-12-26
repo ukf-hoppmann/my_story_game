@@ -2,14 +2,14 @@
 
 ## State
 
-- Goal/Status: Die 12 Tasks werden einzeln mit dem Owner durchgesprochen; bestätigt sind `TASK-112` bis `TASK-117` und `TASK-123`. Keine Umsetzung begonnen. (2026-12-26)
-- Next step: `TASK-118` bis `TASK-120` besprechen, danach `TASK-121` und `TASK-122`. (2026-12-26)
+- Goal/Status: Die 12 Tasks werden einzeln mit dem Owner durchgesprochen; bestätigt sind alle außer `TASK-121` und `TASK-122`. Keine Umsetzung begonnen. (2026-12-26)
+- Next step: `TASK-121` und `TASK-122` bestätigen lassen, dann alle Tasks umsetzen. (2026-12-26)
 - Open:
   - Beim Besprechen gefundener Fehler: Nach einer gescheiterten Zusammenfassung wird jeder weitere Zug abgelehnt, siehe `TASK-117` (2026-12-26)
 - Decided:
   - Tasks einzeln durchgehen; passt alles, werden alle am Stück umgesetzt (Owner, 2026-12-26)
   - Story „Audit“ mit einem Task je abgegrenzter Aufgabe anlegen und die Befunde übertragen (Owner, 2026-12-26)
-- References: alle Tasks `NEW-audit-…`; TASK-006 (Einführung der Operationsarchitektur), TASK-039 (automatische Szenenbilder)
+- References: `TASK-112` bis `TASK-123`; TASK-006 (Einführung der Operationsarchitektur), TASK-039 (automatische Szenenbilder)
 
 State confirmed after entry 2026-12-26 — Vorgehen für die Story (d55aefbd9d51)
 

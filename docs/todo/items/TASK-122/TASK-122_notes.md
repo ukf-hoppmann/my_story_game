@@ -2,14 +2,15 @@
 
 ## State
 
-- Goal/Status: Befund dokumentiert, nicht begonnen. (2026-12-26)
-- Next step: Nach `TASK-121` planen. (2026-12-26)
-- Open: nichts
+- Goal/Status: Aufteilung vorgelegt, wartet auf den Owner. (2026-12-26)
+- Next step: Owner bestätigt die Aufteilung. (2026-12-26)
+- Open:
+  - Aufteilung aus dem Eintrag „Aufteilung“ (2026-12-26)
 - Decided:
   - Task aus dem Audit anlegen (Owner, 2026-12-26)
 - References: `Frontend-Web/src/routes/Play/Play.tsx`, `docs/development/interfaces/catalog-frontend.md`
 
-State confirmed after entry 2026-12-26 — Befund aus dem Audit (9f4c520af174)
+State confirmed after entry 2026-12-26 — Aufteilung (c2ff09c827d6)
 
 ## 2026-12-26 — Befund aus dem Audit
 
@@ -33,3 +34,30 @@ State confirmed after entry 2026-12-26 — Befund aus dem Audit (9f4c520af174)
 ### Open
 
 - Nichts.
+
+## 2026-12-26 — Aufteilung
+
+### Discussed
+
+| Teil | Art | Aufgabe |
+|---|---|---|
+| Laufender Zug | Hook | verfolgt die Eingabe, bis der Zug fertig oder gescheitert ist; meldet „fertig“ einmal |
+| Neu erzählen | Hook | gemerkte Eingabe, Abbrechen, Absenden |
+| Lesefenster | Hook | Scrollposition und sichtbarer Zug |
+| Gemerkte Wahl | Hook | liest und speichert eine Einstellung im Browser; ersetzt die zwei doppelten Paare |
+| Navigation | Komponente | ein Eintrag, viermal benutzt |
+| Eingabe | Komponente | Textfeld, Vorschläge, Hinweis und Fehler zum Neu-Erzählen |
+| Geschichte als Text, Chronik | Komponenten | nur Anzeige, wie `ChatFeed` |
+
+- `Play.tsx` lädt das Spiel, setzt die Teile zusammen und wählt die Ansicht.
+- Absicherung: Die 48 Testfälle in `Play.test.tsx` bleiben inhaltlich unverändert. Jeder Hook und jede Komponente bekommt eigene Tests, vor dem Herauslösen geschrieben.
+- Die zwei Lint-Warnungen (`setState` im Effect) werden dabei aufgelöst.
+- Beobachtet, nicht Teil des Tasks: Der Eintrag „Ziele“ in der Navigation hat keine Funktion.
+
+### Decided
+
+- Noch nichts.
+
+### Open
+
+- Siehe Kopf.

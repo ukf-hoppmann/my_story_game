@@ -1,22 +1,12 @@
-import { useLayoutEffect, useRef, useState } from "react";
+import { useState } from "react";
+import { useAutoSizeTextarea } from "../../components/useAutoSizeTextarea";
 
 /** The text in the prompt field and the suggestion it came from. `content`
  *  names what else makes the field appear or change (the loaded run). */
 export function useActionDraft(content: unknown) {
   const [input, setInput] = useState("");
   const [activeOption, setActiveOption] = useState<string | null>(null);
-  const inputRef = useRef<HTMLTextAreaElement>(null);
-
-  // Grow the field with its content; the CSS max-height caps it and lets the
-  // rest scroll. Reset first so the field also shrinks again.
-  useLayoutEffect(() => {
-    const field = inputRef.current;
-    if (!field) {
-      return;
-    }
-    field.style.height = "auto";
-    field.style.height = `${field.scrollHeight}px`;
-  }, [input, content]);
+  const inputRef = useAutoSizeTextarea(input, { content });
 
   /** The player edits the field. */
   function type(value: string) {

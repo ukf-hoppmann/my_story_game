@@ -332,6 +332,24 @@ describe("Play", () => {
     expect((input as HTMLTextAreaElement).style.height).toBe("120px");
   });
 
+  it("has the fitting height again when the action field comes back (TASK-127)", async () => {
+    vi.spyOn(client, "loadRun").mockResolvedValue(buildDocument());
+    vi.spyOn(HTMLTextAreaElement.prototype, "scrollHeight", "get").mockImplementation(function (
+      this: HTMLTextAreaElement,
+    ) {
+      return this.value.split("\n").length * 20;
+    });
+    renderPlay();
+    await userEvent.type(await screen.findByPlaceholderText("Was tust du?"), "eins{Shift>}{Enter}{/Shift}zwei");
+
+    await userEvent.click(screen.getByRole("button", { name: "Welt" }));
+    await userEvent.click(screen.getByRole("button", { name: "Geschichte" }));
+
+    const input = screen.getByPlaceholderText<HTMLTextAreaElement>("Was tust du?");
+    expect(input.value).toBe("eins\nzwei");
+    expect(input.style.height).toBe("40px");
+  });
+
   it("hides continuation chips until a turn has been played (TASK-034)", async () => {
     vi.spyOn(client, "loadRun").mockResolvedValue(buildDocument());
     renderPlay();

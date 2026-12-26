@@ -109,6 +109,25 @@ sie sich entscheiden, endet der Abschnitt davor.
 """
 
 [[tasks]]
+id = "main_quest_opening"
+text = """
+Diese Geschichte hat eine Hauptquest: das große Vorhaben der Spielerfigur
+oder, wenn mehrere Figuren gespielt werden, ihr gemeinsames. Leite sie aus
+dem Initialprompt, den erzählerischen Vorgaben und deiner Eröffnung ab und
+gib sie in main_quest zurück.
+
+title nennt das Vorhaben in höchstens acht Wörtern, etwa „Den verschwundenen
+Bruder finden“. description sagt in ein bis zwei Sätzen, was erreicht werden
+soll und woran man erkennt, dass es geschafft ist.
+
+Die Quest trägt über viele Abschnitte. Sie ist nicht der nächste Schritt und
+schreibt keinen Weg vor. Auch eine ruhige Geschichte hat eine; formuliere
+sie dann offen, etwa „Ihr Vertrauen gewinnen“. Verrate darin nichts, was die
+Spielerfigur noch nicht wissen kann. Erwähne die Quest in der Erzählung
+nicht als Aufgabe.
+"""
+
+[[tasks]]
 id = "worldstate_initialization"
 text = """
 Extrahiere ausschließlich aus der Eröffnungsprosa die dort tatsächlich etablierten Entitäten, Beziehungen und Fakten, die voraussichtlich über die Eröffnung hinaus relevant bleiben. Die Erzählung ist der Goldstandard. Erfinde keine Angaben aus Genre, Ton, Erzählkonventionen oder typischer Fantasy-Logik.

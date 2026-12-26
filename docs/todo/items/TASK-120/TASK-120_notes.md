@@ -2,15 +2,15 @@
 
 ## State
 
-- Goal/Status: Vorgehen vom Owner bestätigt, nicht begonnen. (2026-12-26)
-- Next step: Umsetzen, sobald alle Tasks der Story besprochen sind. (2026-12-26)
-- Open: nichts
+- Goal/Status: Umgesetzt und auf GitHub grün gelaufen; wartet auf Bestätigung. (2026-12-26)
+- Next step: Owner bestätigt den Task. (2026-12-26)
+- Open: README nennt Node 20, das Frontend verlangt laut Vitest 5 mindestens Node 22.12; nicht geändert. (2026-12-26)
 - Decided:
   - GitHub prüft bei jedem Push, meldet nur (Owner, 2026-12-26)
   - Task aus dem Audit anlegen (Owner, 2026-12-26)
-- References: Spec TASK-120_spec.md; `README.md`, `docs/techdocs/operations.md`; `TASK-119` (kommt später dazu)
+- References: Spec TASK-120_spec.md; `.github/workflows/pruefung.yml`; `README.md` (Tests)
 
-State confirmed after entry 2026-12-26 — Bestätigt (4862f8e1b80d)
+State confirmed after entry 2026-12-26 — Umsetzung (4befa4b85c0b)
 
 ## 2026-12-26 — Befund aus dem Audit
 
@@ -60,3 +60,22 @@ State confirmed after entry 2026-12-26 — Bestätigt (4862f8e1b80d)
 ### Open
 
 - Nichts.
+
+## 2026-12-26 — Umsetzung
+
+### Discussed
+
+- `.github/workflows/pruefung.yml`: drei parallele Jobs, nur Leserechte, Actions auf Commits festgelegt, Datenbank ohne Passwort.
+- Übersprungene Tests: Der Job ist rot, sobald im Backend ein anderer Test als die 10 Live-Tests übersprungen wird.
+- Vorab hier in frischem Klon mit neuen Umgebungen: alle drei Jobs grün; ohne Datenbank rot (123 Tests unerwartet übersprungen).
+- Erster Lauf auf GitHub (Commit `07a721c`) grün: https://github.com/ukf-hoppmann/my_story_game/actions/runs/51947234467 — Backend 2749 bestanden, 10 übersprungen, Tools 187, Vitest 425, mypy ohne Meldung. Dauer: Backend 69 s, Typprüfung 19 s, Frontend 43 s.
+- Zu Kriterium 4: Der rote Fall ist nur hier gezeigt (Rückgabewert 1). Auf GitHub wurde kein absichtlich roter Stand gepusht, weil andere Sitzungen auf demselben Branch arbeiten.
+- Node: Der Lauf nutzt Node 22, Python 3.13. Hier liefen die Vitest-Tests auch mit Node 20.20, die Pakete nennen es aber nicht als unterstützt.
+
+### Decided
+
+- Nichts Neues.
+
+### Open
+
+- Siehe Kopf.

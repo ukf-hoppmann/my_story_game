@@ -2,17 +2,18 @@
 
 ## State
 
-- Goal/Status: Umgesetzt und geprüft, auf dem Arbeits-Branch; noch nicht auf `main`. (2026-12-26)
-- Next step: Freigabe des Owners für `main`. (2026-12-26)
-- Open: Freigabe für `main`. (2026-12-26)
+- Goal/Status: Abgeschlossen, auf `main`. (2026-12-26)
+- Next step: Keiner. (2026-12-26)
+- Open: Nichts. (2026-12-26)
 - Decided:
+  - Auf `main` bringen und abschließen (Owner, 2026-12-26)
   - Umsetzung freigegeben, in einer neuen Session mit Sonnet (Owner, 2026-12-26)
   - Satz zum Ort der Tests in die Architekturregeln (Owner, 2026-12-26)
   - Eigener Task, umgesetzt nach `TASK-127` (Owner, 2026-12-26)
   - Frontend-Tests ziehen nach `Frontend-Web/tests`, `tools/tests` bleibt (Owner, 2026-12-26)
 - References: Spec NEW-frontend-tests-umzug_spec.md; TASK-127, TASK-054, TASK-053
 
-State confirmed after entry 2026-12-26 — Umsetzung und Prüfung (0fc3323590a3)
+State confirmed after entry 2026-12-26 — Abschluss (6b4ebdf95493)
 
 ## 2026-12-26 — Anlage
 
@@ -65,3 +66,13 @@ State confirmed after entry 2026-12-26 — Umsetzung und Prüfung (0fc3323590a3)
 ### Open
 
 - Freigabe für `main`.
+
+## 2026-12-26 — Abschluss
+
+### Decided
+
+- Auf `main` bringen (Merge 89a9a76) und als erledigt abschließen (Owner).
+
+### Open
+
+- Nichts.

@@ -13,6 +13,7 @@ from story_game.application.llm import (
     SceneImageWorldContext,
     SummarizedTurn,
 )
+from story_game.application.profile_text import gender_text
 from story_game.application.resolve_mentioned_entities import (
     ResolveMentionedEntities,
     ResolveMentionedEntitiesRequest,
@@ -106,7 +107,7 @@ def _character(world: WorldState, entity: WorldEntity) -> SceneImageCharacterCon
             for item in (world.inventory(entity.id) if entity.is_actor else ())
         ),
         age=entity.profile.age,
-        gender=entity.profile.gender,
+        gender=gender_text(entity.profile.gender),
         appearance=entity.profile.appearance,
     )
 

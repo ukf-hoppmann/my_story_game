@@ -19,5 +19,6 @@ Items:
 - my_story_game:TASK-109
 - my_story_game:TASK-110
 - my_story_game:TASK-111
+- my_story_game:NEW-steckbrief-auswahl
 
 Figuren, Orte und Gegenstände bleiben stabil: alles nur einmal, nichts Unnötiges, Figuren mit festem Kern.

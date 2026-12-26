@@ -22,6 +22,7 @@
 }
 
 .profile-field input,
+.profile-field select,
 .profile-field textarea {
   width: 100%;
   background: var(--surface-raised);
@@ -33,6 +34,11 @@
   font-size: 0.88rem;
 }
 
+.profile-field input,
+.profile-field select {
+  height: 38px;
+}
+
 .profile-field textarea {
   min-height: 58px;
   line-height: 1.45;
@@ -40,6 +46,7 @@
 }
 
 .profile-field input:focus,
+.profile-field select:focus,
 .profile-field textarea:focus {
   outline: none;
   border-color: var(--gold);

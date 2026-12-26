@@ -5,6 +5,10 @@ Freigegeben durch den Owner am 2026-12-25. Felder und Grundregeln stehen in
 
 ## Verhalten
 
+> Geändert durch `NEW-steckbrief-auswahl` (2026-12-26): Das Modell wählt das
+> Geschlecht aus einer Liste; eine reine Spielrolle gilt nicht als Hintergrund.
+> Einzelheiten in der Spezifikation dort.
+
 1. **Eigene Figur im Startdialog:** Der Schritt „Figur“ bekommt einen
    ausklappbaren, freiwilligen Steckbrief. Er geht in die Eröffnung ein. Beim
    Abgleich mit der erzeugten Welt gewinnt jedes Feld, das der Nutzer ausgefüllt

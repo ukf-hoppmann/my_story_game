@@ -15,7 +15,7 @@ from story_game.application.llm import (
     GenerationOptions,
     TurnExtractionRequest,
 )
-from story_game.domain import RelationKind
+from story_game.domain import Gender, RelationKind
 from story_game.infrastructure.llm.openai_compatible.turn_extraction_wire import (
     build_request,
     parse_response,
@@ -314,4 +314,4 @@ def test_a_new_entity_and_an_update_carry_a_profile() -> None:
     )
 
     assert candidate.new_entities[0].profile == CandidateProfile(age="um die 60")
-    assert candidate.entity_updates[0].profile == CandidateProfile(gender="weiblich")
+    assert candidate.entity_updates[0].profile == CandidateProfile(gender=Gender.FEMALE)

@@ -62,10 +62,12 @@ export interface Visibility {
   actor_id: string | null;
 }
 
-/** What is fixed about a character, in words; an empty string means unknown. */
+export type Gender = "male" | "female" | "diverse";
+
+/** What is fixed about a character; an empty string means unknown. */
 export interface CharacterProfile {
   age: string;
-  gender: string;
+  gender: Gender | "";
   appearance: string;
   background: string;
   traits: string;

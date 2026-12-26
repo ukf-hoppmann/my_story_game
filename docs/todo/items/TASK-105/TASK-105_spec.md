@@ -5,6 +5,10 @@ Freigegeben durch den Owner am 2026-12-25. Das Füllen durch Spielstart und Züg
 
 ## Felder
 
+> Geändert durch `NEW-steckbrief-auswahl` (2026-12-26): Geschlecht ist eine
+> Auswahl, „Rolle und Herkunft“ heißt „Hintergrund“.
+> Einzelheiten in der Spezifikation dort.
+
 Nur Figuren (`character`) haben einen Steckbrief. Alle Felder sind freiwillig,
 kurzer freier Text, höchstens 300 Zeichen, keine Zahlenwerte.
 

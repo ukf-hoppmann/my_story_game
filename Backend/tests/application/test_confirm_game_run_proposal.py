@@ -23,6 +23,7 @@ from story_game.domain import (
     GameConfiguration,
     GameRole,
     GameRunStatus,
+    Gender,
     PromptProfile,
     RelationKind,
     StateRevision,
@@ -405,7 +406,7 @@ def test_a_role_changes_nothing_else_about_a_character() -> None:
 
 
 def test_the_callers_texts_replace_those_of_the_proposal() -> None:
-    before = replace(maren(), profile=CharacterProfile(age="Mitte 30", gender="weiblich"))
+    before = replace(maren(), profile=CharacterProfile(age="Mitte 30", gender=Gender.FEMALE))
     wanted = CharacterProfile(age="Ende 20", traits="stur")
 
     _, creator = confirmed_world(

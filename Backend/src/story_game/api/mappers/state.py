@@ -35,7 +35,7 @@ from story_game.api.schemas.state import (
 from story_game.application.game_models import GameRunProposal, LoadedGame
 from story_game.application.player_input import PlayerInput
 from story_game.domain import (
-    PROFILE_FIELDS,
+    PROFILE_TEXT_FIELDS,
     ActorProfile,
     CharacterProfile,
     Condition,
@@ -240,7 +240,10 @@ def _sequence_to_api(sequence: StorySequence | None) -> int | None:
 
 
 def profile_from_api(model: CharacterProfileModel) -> CharacterProfile:
-    return CharacterProfile(**{name: getattr(model, name) for name in PROFILE_FIELDS})
+    return CharacterProfile(
+        gender=model.gender or None,
+        **{name: getattr(model, name) for name in PROFILE_TEXT_FIELDS},
+    )
 
 
 def _stored_profile_from_api(

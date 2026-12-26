@@ -48,6 +48,7 @@ from story_game.domain import (  # noqa: E402
     GameRunMember,
     GameRunStatus,
     GameState,
+    Gender,
     Goal,
     GoalKind,
     GoalStatus,
@@ -637,7 +638,7 @@ def test_the_profile_of_a_character_roundtrips_and_old_rows_are_empty(
     run, state = initial(run_id)
     profile = CharacterProfile(
         age="Mitte 30",
-        gender="weiblich",
+        gender=Gender.FEMALE,
         appearance="graue Augen",
         background="Botin",
         traits="misstrauisch",

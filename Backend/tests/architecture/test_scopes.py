@@ -13,6 +13,8 @@ from pathlib import Path, PurePosixPath
 PROJECT_ROOT = Path(__file__).parents[3]
 RULES_FILE = PROJECT_ROOT / "docs" / "development" / "architecture.md"
 SOURCE_ROOT = "Backend/src/story_game"
+# Where scope paths may point; not the whole frontend, which holds node_modules.
+SCOPED_FOLDERS = ("Backend", "Frontend-Web/src")
 
 sys.path.append(str(PROJECT_ROOT / ".claude-harness" / "runtime" / "scripts"))
 from architecture import match_path, parse_scopes  # noqa: E402
@@ -88,7 +90,7 @@ def test_every_source_file_has_a_scope_or_is_listed_without_one() -> None:
 
 
 def test_every_scope_path_and_entry_matches_a_file() -> None:
-    files = _files("Backend")
+    files = [path for folder in SCOPED_FOLDERS for path in _files(folder)]
 
     dead = [
         pattern

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { PromptProfileCatalog } from "../../api/types";
 import { isPresetAvailable, matchingPresetId, STYLE_PRESETS } from "./stylePresets";
-import wizardReducer, { fieldChanged } from "./wizardSlice";
+import wizardReducer, { fieldChanged } from "../../features/wizard/wizardSlice";
 
 function option(id: string) {
   return { id, description: id };

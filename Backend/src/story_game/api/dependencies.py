@@ -26,6 +26,7 @@ from story_game.application.scene_image import SceneImageOperations
 from story_game.application.scene_image_automation import SceneImageAutomationOperations
 from story_game.application.replay_story_input import ReplayStoryInput
 from story_game.application.submit_story_turn import SubmitStoryTurn
+from story_game.application.story_summary import StorySummaryOperations
 from story_game.application.world_tracking import WorldTrackingOperations
 
 from .background_turns import BackgroundTurnRunner
@@ -70,6 +71,7 @@ class ApiDependencies:
     prompt_sets: PromptSetOperations | None = None
     """Set by the composition root; ``None`` in tests that never reach the prompt-set routes."""
     world_tracking: WorldTrackingOperations | None = None
+    story_summary: StorySummaryOperations | None = None
     """Set by the composition root; ``None`` in tests that never read the switch."""
     scene_image_automation: SceneImageAutomationOperations | None = None
     """Set by the composition root; ``None`` in tests that never read the setting."""

@@ -90,6 +90,7 @@ from story_game.infrastructure.persistence.in_memory_proposal_store import (
     InMemoryProposalStore,
 )
 from tests.application.player_input_double import InMemoryPlayerInputStore
+from tests.application.story_summary_double import fixed_interval_policy
 from tests.application.world_tracking_double import FixedWorldTrackingPolicy
 from tests.ids import sid, uuid_text
 
@@ -300,6 +301,7 @@ def build_dependencies(
         ),
         CommitCompletedTurn(store, store),
         inputs=store.inputs,
+        summary_policy=fixed_interval_policy(4),
         world_tracking=FixedWorldTrackingPolicy(True),
     )
     start_playthrough = StartPlaythrough(

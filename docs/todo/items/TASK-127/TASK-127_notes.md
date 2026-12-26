@@ -2,14 +2,14 @@
 
 ## State
 
-- Goal/Status: Die 13 Punkte werden einzeln mit dem Owner besprochen; Punkte 1 bis 10 sind entschieden. (2026-12-26)
-- Next step: Punkt 11 (Node-Version) entscheiden. (2026-12-26)
+- Goal/Status: Die 13 Punkte werden einzeln mit dem Owner besprochen; Punkte 1 bis 11 sind entschieden. (2026-12-26)
+- Next step: Punkt 12 (Schreibweise der Fehlermeldung) entscheiden. (2026-12-26)
 - Open:
-  - Punkt 11: Überall Node 24 oder nur das README berichtigen? (2026-12-26)
-  - Punkte 12 und 13 besprechen (2026-12-26)
+  - Punkt 12: Überall „LM-Studio-Adapter“? (2026-12-26)
   - Eigenen Eintrag für Ziele anlegen? (2026-12-26)
   - Punkt 13 (Frage 4): Die fünf `*.d.er`-Dateien löschen? (2026-12-26)
 - Decided:
+  - Punkt 11: überall Node 24 (Owner, 2026-12-26)
   - Punkt 10: Frontend-Tests ziehen im eigenen Task `NEW-frontend-tests-umzug` um, `tools/tests` bleibt (Owner, 2026-12-26)
   - Punkt 9: Beispiel „z. B. melancholisch“ (Owner, 2026-12-26)
   - Punkt 8: Verhalten aus allen fünf Komponenten herauslösen (Owner, 2026-12-26)
@@ -26,7 +26,7 @@
   - Sammel-Task für die kleinen Funde anlegen (Owner, 2026-12-26)
 - References: Spec TASK-127_spec.md; STORY-025, TASK-112, TASK-115, TASK-117, TASK-120, TASK-121, TASK-122, TASK-054
 
-State confirmed after entry 2026-12-26 — Besprechung der 13 Punkte (20ea979c3183)
+State confirmed after entry 2026-12-26 — Besprechung der 13 Punkte (107794c71b1b)
 
 ## 2026-12-26 — Anlage
 
@@ -178,12 +178,15 @@ Beim Prüfen zeigt sich, dass die Angaben insgesamt auseinandergehen:
 | Prüfung auf GitHub | 22 |
 | `configs/docker/docker.env`, also die laufende App | 24 |
 
-Mit Node 24.24 hier ausgeführt: 459 Frontend-Tests bestanden, Typprüfung und Lint ohne Meldung. Empfehlung: überall 24, damit alles mit derselben Version geprüft wird, die auch läuft. Alternative: nur das README auf „ab 22.12“ setzen.
+Mit Node 24.24 hier ausgeführt: 459 Frontend-Tests bestanden, Typprüfung und Lint ohne Meldung. Empfehlung: überall 24, damit alles mit derselben Version geprüft wird, die auch läuft. Alternative: nur das README auf „ab 22.12“ setzen. Der Owner wählt überall 24.
+
+**Punkt 12, Schreibweise in einer Fehlermeldung:** Wird ein Modell-Baustein versehentlich mit einem anderen Anbieter aufgerufen, heißt es bei Geschichte, Extraktion und Zusammenfassung „Der LM-Studio-Adapter …“, bei den Szenenbild-Texten „Der LM Studio-Adapter …“. Die zweite Fassung ist eine eigene kleine Funktion nur für diese Schreibweise; `TASK-112` hatte sie behalten, um das Verhalten nicht zu ändern. Die Meldung erscheint nur bei einem Programmierfehler. Empfehlung: überall „LM-Studio-Adapter“, die Sonderfunktion entfällt. Alternative: so lassen.
 
 ### Decided
 
 - Punkt 1: beheben (Owner).
 - Punkt 3: eine Zeile zum Wischen (Owner); die Seite passt danach auch bei 360 px auf jedem Reiter.
+- Punkt 11: überall Node 24 (Owner).
 - Punkt 10: Frontend-Tests nach `Frontend-Web/tests` umziehen, `tools/tests` bleibt; eigener Task `NEW-frontend-tests-umzug`, Satz in den Architekturregeln (Owner).
 - Punkt 9: Beispiel „z. B. melancholisch“ aus der Übersetzungsdatei (Owner).
 - Punkt 8: alle fünf Stellen herauslösen (Owner).
@@ -196,6 +199,6 @@ Mit Node 24.24 hier ausgeführt: 459 Frontend-Tests bestanden, Typprüfung und L
 
 ### Open
 
-- Punkt 11: überall Node 24 oder nur das README berichtigen.
-- Punkte 12 und 13.
+- Punkt 12: vereinheitlichen oder so lassen.
+- Punkt 13.
 - Einen eigenen Eintrag für Ziele anlegen? Es gibt noch keinen; Vorschlag am Ende der Besprechung.

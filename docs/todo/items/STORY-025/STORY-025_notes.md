@@ -2,10 +2,11 @@
 
 ## State
 
-- Goal/Status: Alle 12 Tasks sind auf `claude/dazzling-babbage-evz0k4` umgesetzt und geprüft; `main` ist inzwischen weiter und wird eingearbeitet. (2026-12-26)
-- Next step: `main` in den Branch holen, alles erneut prüfen, dann den Owner nach dem Merge fragen. (2026-12-26)
+- Goal/Status: Alle 12 Tasks sind auf `claude/dazzling-babbage-evz0k4` umgesetzt, `main` (0.9.1 / 0.7.5) ist eingearbeitet, alles geprüft; wartet auf Bestätigung durch den Owner. (2026-12-26)
+- Next step: Owner entscheidet über den Merge nach `main`, danach Release. (2026-12-26)
 - Open:
-  - 33 Dateien mit Konflikten zu `main` und doppelte Migrationsnummer 023, siehe letzter Eintrag (2026-12-26)
+  - Merge nach `main` (2026-12-26)
+  - Kleine Funde, Owner entscheidet, ob daraus ein Task wird; Liste im letzten Eintrag (2026-12-26)
 - Decided:
   - Jeder Task wird in einer eigenen neuen Session mit Sonnet umgesetzt (Owner, 2026-12-26)
   - Alle 12 Tasks umsetzen; `main` bleibt bis zur Freigabe des Merges unberührt (Owner, 2026-12-26)
@@ -13,7 +14,7 @@
   - Story „Audit“ mit einem Task je abgegrenzter Aufgabe anlegen und die Befunde übertragen (Owner, 2026-12-26)
 - References: `TASK-112` bis `TASK-123`; TASK-006 (Einführung der Operationsarchitektur), TASK-039 (automatische Szenenbilder)
 
-State confirmed after entry 2026-12-26 — Gesamtprüfung, `main` ist weiter (feb1047384db)
+State confirmed after entry 2026-12-26 — `main` eingearbeitet, erneut geprüft (571672ef9519)
 
 ## 2026-12-26 — Befund aus dem Audit
 
@@ -141,6 +142,31 @@ State confirmed after entry 2026-12-26 — Gesamtprüfung, `main` ist weiter (fe
 - Der Code ist insgesamt nicht kürzer geworden: Adapter und Freigabe haben Zeilen gespart, die neue Einstellung, die Aufteilung und deren Beschreibungen brauchen mehr.
 - Ganze App im Browser mit PostgreSQL, nachgebautem Modell-Server und Ersatz-Anmeldung gespielt: Anlegen, Züge, gescheiterte Zusammenfassung, geänderter Abstand, Neu-Erzählen, alle Einstellungen. Keine Fehler. Nicht geprüft: echte Anbieter, Szenenbilder, Keycloak.
 - `main` hat inzwischen einen Knopf im Spielbildschirm, eine gemeinsame Box für Weitererzähltes (`TASK-124`), das Geschlecht als Auswahl (`TASK-125`) und die parallele Zusammenfassung mit einstellbarem Ablauf (`TASK-055`), Backend 0.9.1, Frontend 0.7.5. Das trifft dieselben Stellen wie `TASK-114`, `TASK-117` und `TASK-122`: 33 Dateien mit Konflikten. Migration 023 ist auf `main` vergeben, die Zusammenfassung bekommt 024.
+
+### Decided
+
+- Nichts Neues.
+
+### Open
+
+- Siehe Kopf.
+
+## 2026-12-26 — `main` eingearbeitet, erneut geprüft
+
+### Discussed
+
+- `main` (Backend 0.9.1, Frontend 0.7.5) ist im Branch. Das Verhalten kommt von beiden Seiten, der Aufbau vom Audit: Die Policy bestimmt das Fenster der Zusammenfassung, die Einstellung „Ablauf eines Zuges“ bestimmt, was parallel läuft. Die Einstellung zur Zusammenfassung hat jetzt Migration 024.
+- Messungen auf `09bd320`: kopierte Zeilen Backend / Frontend 0,45 % / 0,91 %, Importzyklen 0, mypy 0 (291 Dateien), 77 Dateien ohne Scope, `Play.tsx` 362 Zeilen (auf `main` 733). Backend 2855 bestanden, 10 übersprungen (Live-Tests), Tools 187, Vitest 451; GitHub-Lauf grün.
+- Umstieg nachgestellt: Auf `main` hängt ein Spiel nach einer gescheiterten Zusammenfassung wirklich fest („müssen lückenlos aneinander anschließen“). Mit dem neuen Stand läuft dasselbe Spiel weiter.
+
+**Kleine Funde, nicht behoben, Owner entscheidet:**
+- Nach dem Wechsel in „Welt“ und zurück ist ein mehrzeiliges Eingabefeld nur eine Zeile hoch, bis man tippt (`TASK-122`).
+- „Ziele“ in der Navigation hat keine Funktion (`TASK-122`).
+- Bei 420 px Breite ist die Einstellungsseite zu breit (`TASK-117`).
+- „Auf Original zurücksetzen“ ist ausgegraut, solange der Text nie bearbeitet wurde, auch wenn das mitgelieferte Original neuer ist (`TASK-117`).
+- Beschädigte Spielstände melden beim Ändern der Einstellungen, beim Speichern eines Zugs und beim Neu-Erzählen keinen passenden Fehler (`TASK-115`).
+- Einige Frontend-Dateien folgen den neuen Frontend-Regeln noch nicht ganz (`TASK-121`).
+- Fünf verirrte Dateien `*.d.er` unter `Backend/src/story_game/{application,domain}/__pycache__/` sind versioniert.
 
 ### Decided
 

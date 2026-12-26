@@ -2,8 +2,8 @@
 
 ## State
 
-- Goal/Status: Vorgehen vom Owner bestätigt, nicht begonnen. (2026-12-26)
-- Next step: Umsetzen, sobald alle Tasks der Story durchgesprochen sind. (2026-12-26)
+- Goal/Status: Umgesetzt und geprüft, wartet auf Bestätigung. (2026-12-26)
+- Next step: Owner prüft und setzt `Completed`. (2026-12-26)
 - Open: nichts
 - Decided:
   - Vorgehen passt, wenn jeder Anbieter und jedes Modell weiter eine eigene Ausgabe haben kann (Owner, 2026-12-26)
@@ -11,7 +11,7 @@
   - Task aus dem Audit anlegen (Owner, 2026-12-26)
 - References: Spec TASK-112_spec.md; `docs/development/architecture/llm-integration.md` §4; `infrastructure/llm/openai_compatible/scene_image_adapters.py` (Vorbild)
 
-State confirmed after entry 2026-12-26 — Vorgehen und Besonderheiten je Anbieter und Modell (5d57b1cecc1e)
+State confirmed after entry 2026-12-26 — Umsetzung (c268fc190291)
 
 ## 2026-12-26 — Befund aus dem Audit
 
@@ -53,6 +53,36 @@ State confirmed after entry 2026-12-26 — Vorgehen und Besonderheiten je Anbiet
 
 - Vorgehen bestätigt unter dieser Bedingung; sie steht als Kriterium 6 im Task (Owner, 2026-12-26).
 - Bildprompt-Adapter kommen mit auf den gemeinsamen Ablauf und protokollieren ungültige Antworten ohne den Text (Owner, 2026-12-26).
+
+### Open
+
+- Nichts.
+
+## 2026-12-26 — Umsetzung
+
+### Discussed
+
+- Gebaut: `task_adapter.py` (Ablauf, `WireFormat`), je Aufgabe eine Klasse, `providers.py` (`ChatProvider`, `TaskFormats`, `adapters_by_provider`); `app.py` baut alle 21 Instanzen aus einer Liste. Die 15 Adapterdateien sind gelöscht.
+- Vergleich alt gegen neu: 570 Szenarien über alle 15 Kombinationen (Ergebnis, Log-Einträge, Anfrage, mit Fake-Client und echtem Client) sind identisch.
+- Unterschied im Bestand, beibehalten: Die Textadapter melden bei falschem Provider „Der LM-Studio-Adapter“, die Bildprompt-Adapter „Der LM Studio-Adapter“. Groq und Gemini sind davon nicht betroffen; zwischen den Anbietern gibt es sonst keinen Unterschied.
+- Ergänzt gegenüber der Spec: nichts an Verhalten. Kein echtes Modell hat ein eigenes Format.
+- Tests: Backend 2522 bestanden, 10 übersprungen (Live); Tools 187; mypy weiter 87 Meldungen, keine in neuen Dateien. Code netto 648 Zeilen weniger, Tests netto 738.
+
+Zuordnung alt → neu (Ordner `tests/infrastructure/llm/`, neu in `openai_compatible/`):
+
+| Alt (`lmstudio`, `groq`, `gemini`) | Neu, je Anbieter parametrisiert |
+|---|---|
+| `test_adapter.py` | `test_story_generation_adapter.py` |
+| `lmstudio`: Log ohne Modelltext (samt `validation_errors`) | `test_task_adapter_behaviour.py` und `test_story_generation_adapter.py` |
+| `lmstudio`: gemeinsame `call_id` | `test_task_adapter_behaviour.py` |
+| `test_initialization_adapter.py` | `test_story_initialization_adapter.py` |
+| `test_initial_extraction_adapter.py` | `test_initial_extraction_adapter.py` |
+| `test_turn_extraction_adapter.py` | `test_turn_extraction_adapter.py` |
+| – | `test_summary_adapter.py`, `test_adapter_formats.py`, Log-Test in `test_scene_image_adapters.py` |
+
+### Decided
+
+- Nichts Neues.
 
 ### Open
 

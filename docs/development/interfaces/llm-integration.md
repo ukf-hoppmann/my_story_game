@@ -84,7 +84,19 @@ A task selects its model through its logical id in `[task_models]`. At runtime t
 
 ### Providers and secrets
 
-All providers speak the OpenAI-compatible chat protocol through `OpenAiCompatibleClient` (`Backend/src/story_game/infrastructure/llm/openai_compatible/client.py`) and the per-task wire modules in the same package. Provider adapters exist for `lmstudio`, `groq`, and `gemini` under `Backend/src/story_game/infrastructure/llm/<provider>/` (story generation, initialization, initial extraction, turn extraction, summary, and `settings.py`). Groq (default `https://api.groq.com/openai/v1`) and Gemini (default `https://generativelanguage.googleapis.com/v1beta/openai`) require an API key and raise `ValueError` without one; LM Studio needs none. Scene-image prompt writing uses one adapter pair for all providers (`OpenAiCompatibleSceneImagePromptAdapter`, `OpenAiCompatibleCompactImagePromptAdapter`). The `Routing*Adapter` classes in `Backend/src/story_game/infrastructure/llm/provider_router.py` pick the provider adapter per call from `call.model_selection.provider_id` and return `LLMError(CONFIGURATION)` for an unknown provider.
+All providers speak the OpenAI-compatible chat protocol through `OpenAiCompatibleClient` (`Backend/src/story_game/infrastructure/llm/openai_compatible/client.py`) and the per-task wire modules in the same package. Every task has one adapter class for all providers in that package (story generation, initialization, initial extraction, turn extraction, summary, scene-image prompt, compact image prompt), built with client, `provider_id` and display name; `Backend/src/story_game/infrastructure/llm/<provider>/` holds only the `settings.py` of `lmstudio`, `groq`, and `gemini`. The composition root builds all adapters from one tuple of `ChatProvider` entries (`providers.py`). Groq (default `https://api.groq.com/openai/v1`) and Gemini (default `https://generativelanguage.googleapis.com/v1beta/openai`) require an API key and raise `ValueError` without one; LM Studio needs none. The `Routing*Adapter` classes in `Backend/src/story_game/infrastructure/llm/provider_router.py` pick the provider adapter per call from `call.model_selection.provider_id` and return `LLMError(CONFIGURATION)` for an unknown provider.
+
+#### Deviations of a provider or model
+
+| Deviation | Where |
+|---|---|
+| Address, key, time limit | the provider's `settings.py` |
+| Transport (another protocol) | another client with `complete(ChatRequest) -> ChatResponse` |
+| Request or answer of a provider | `ChatProvider.formats`, a `TaskFormats` with one `WireFormat` per deviating task |
+| Request or answer of one model | `ChatProvider.model_formats[<model_id>]`; wins over the provider's format |
+| A different service altogether | an own adapter class behind the same port |
+
+`WireFormat(build_request, read_response)`: `build_request(call) -> ChatRequest`; `read_response(call, response, router)` returns the task's data and raises `ValueError` for an unusable answer, which the adapter logs as `llm.response_invalid` and returns as `INVALID_RESPONSE`. The standard formats use the `*_wire.py` modules. No provider or model has a deviating format today (`llm-integration` §4).
 
 Secrets are never part of tracked files and are never logged:
 

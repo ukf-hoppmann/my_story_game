@@ -2,8 +2,15 @@
 
 from __future__ import annotations
 
+import threading
+
 from story_game.application import Failure, Success
-from story_game.application.llm import LLMError, LLMErrorKind, StorySummaryText
+from story_game.application.llm import (
+    LLMError,
+    LLMErrorKind,
+    StorySummaryText,
+    TurnChangeCandidate,
+)
 from story_game.application.play_story_turn import PlayStoryTurnRequest
 from tests.application import turn_context_world as w
 from tests.application.test_play_story_turn import (
@@ -13,6 +20,7 @@ from tests.application.test_play_story_turn import (
     run_with,
     workflow,
 )
+from tests.application.turn_schedule_double import FixedTurnSchedulePolicy
 from tests.ids import sid
 
 
@@ -44,9 +52,10 @@ class ScriptedSummaryPort:
 class Game:
     """Plays turn after turn on one store, with a changeable interval."""
 
-    def __init__(self, summary: ScriptedSummaryPort) -> None:
+    def __init__(self, summary: ScriptedSummaryPort, **options) -> None:
         self.store = AdvancingStore()
         self.summary = summary
+        self._options = options
         self._ids = iter(f"generated-{number}" for number in range(1, 1000))
         self._turns = 0
 
@@ -60,6 +69,7 @@ class Game:
             input_id=input_id,
             new_ids=self._ids,
             player_input=f"Zug {self._turns}",
+            **self._options,
         )
         return operation.apply(PlayStoryTurnRequest(RUN_ID, INITIATOR, input_id))
 
@@ -117,3 +127,69 @@ def test_a_shorter_interval_in_a_running_game_takes_everything_open() -> None:
     game.play_all(4, 4, 4, 2)
 
     assert game.segments() == [(1, 4)]
+
+
+class OverlappingPorts(ScriptedSummaryPort):
+    """Extraction and summary that each wait for the other to have started.
+
+    A turn without a summary call runs its extraction alone.
+    """
+
+    def __init__(self, failing: tuple[int, ...] = ()) -> None:
+        super().__init__(failing)
+        self.due: set[int] = set()
+        self.turn = 0
+        self.overlapped: list[int] = []
+        self._both = threading.Barrier(2)
+
+    def extract(self, call):
+        if self.turn in self.due:
+            self._both.wait(timeout=5)
+        return Success(TurnChangeCandidate())
+
+    def summarize(self, call):
+        self._both.wait(timeout=5)
+        self.overlapped.append(self.turn)
+        return super().summarize(call)
+
+
+def _play_overlapping(ports: OverlappingPorts, interval: int, turns: int) -> Game:
+    game = Game(
+        ports, extraction_port=ports, turn_schedule=FixedTurnSchedulePolicy(2, True)
+    )
+    for number in range(1, turns + 1):
+        ports.turn = number
+        result = game.play(interval)
+        assert isinstance(result, Success), result
+        failed = result.data.summary_failure is not None
+        assert failed == (number in ports.due and len(ports.calls) in ports.failing)
+    return game
+
+
+def test_a_summary_that_fails_next_to_the_extraction_is_caught_up_next_turn() -> None:
+    ports = OverlappingPorts(failing=(1,))
+    ports.due = {1, 2}
+
+    game = _play_overlapping(ports, interval=1, turns=2)
+
+    assert ports.overlapped == [1, 2]
+    assert game.segments() == [(1, 2)]
+    assert [turn.player_input for turn in ports.calls[-1].request.turns] == [
+        "Zug 1",
+        "Zug 2",
+    ]
+
+
+def test_a_window_over_several_turns_runs_next_to_the_extraction() -> None:
+    ports = OverlappingPorts()
+    ports.due = {3, 6}
+
+    game = _play_overlapping(ports, interval=3, turns=6)
+
+    assert ports.overlapped == [3, 6]
+    assert game.segments() == [(1, 3), (4, 6)]
+    assert [turn.player_input for turn in ports.calls[-1].request.turns] == [
+        "Zug 4",
+        "Zug 5",
+        "Zug 6",
+    ]

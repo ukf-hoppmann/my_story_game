@@ -2,19 +2,19 @@
 
 ## State
 
-- Goal/Status: Alle 12 Tasks sind auf `claude/dazzling-babbage-evz0k4` umgesetzt, `main` (0.9.1 / 0.7.5) ist eingearbeitet, alles geprüft; wartet auf Bestätigung durch den Owner. (2026-12-26)
-- Next step: Owner entscheidet über den Merge nach `main`, danach Release. (2026-12-26)
+- Goal/Status: Alle 12 Tasks sind in `main` (Backend 0.9.3, Frontend 0.7.7) und geprüft; wartet auf Bestätigung durch den Owner. (2026-12-26)
+- Next step: Owner bestätigt `STORY-025` und `TASK-112` bis `TASK-123`. (2026-12-26)
 - Open:
-  - Merge nach `main` (2026-12-26)
-  - Kleine Funde, Owner entscheidet, ob daraus ein Task wird; Liste im letzten Eintrag (2026-12-26)
+  - Kleine Funde, Owner entscheidet, ob daraus ein Task wird; Liste im Eintrag „`main` eingearbeitet, erneut geprüft“ (2026-12-26)
 - Decided:
+  - Merge nach `main` und Releases freigegeben (Owner, 2026-12-26)
   - Jeder Task wird in einer eigenen neuen Session mit Sonnet umgesetzt (Owner, 2026-12-26)
   - Alle 12 Tasks umsetzen; `main` bleibt bis zur Freigabe des Merges unberührt (Owner, 2026-12-26)
   - Tasks einzeln durchgehen; passt alles, werden alle am Stück umgesetzt (Owner, 2026-12-26)
   - Story „Audit“ mit einem Task je abgegrenzter Aufgabe anlegen und die Befunde übertragen (Owner, 2026-12-26)
 - References: `TASK-112` bis `TASK-123`; TASK-006 (Einführung der Operationsarchitektur), TASK-039 (automatische Szenenbilder)
 
-State confirmed after entry 2026-12-26 — `main` eingearbeitet, erneut geprüft (571672ef9519)
+State confirmed after entry 2026-12-26 — In `main` (0e22348a3e01)
 
 ## 2026-12-26 — Befund aus dem Audit
 
@@ -171,6 +171,21 @@ State confirmed after entry 2026-12-26 — `main` eingearbeitet, erneut geprüft
 ### Decided
 
 - Nichts Neues.
+
+### Open
+
+- Siehe Kopf.
+
+## 2026-12-26 — In `main`
+
+### Discussed
+
+- Der Owner hat den Merge freigegeben und auf Neues auf `main` hingewiesen: „Figuren bekommen ihren Eigennamen“ (Backend 0.9.2, Frontend 0.7.6) kam kurz davor dazu. Eine eigene Session hat es eingearbeitet; die Namensvergabe ist ein eigener Baustein im ersten Schritt der Weltfreigabe und lässt sich wie die anderen weglassen.
+- Geprüft auf `5a8cfcc`: Backend 2930 bestanden, 10 übersprungen (Live-Tests), Tools 187, Vitest 459, mypy (292 Dateien), `tsc -b` und `oxlint` ohne Meldung, GitHub-Lauf grün; Namensvergabe im Browser durchgespielt.
+
+### Decided
+
+- Merge `b42dd0f`, Backend 0.9.3 (`8f06c64`), Frontend 0.7.7 (`830c53d`). Beides Patch: Fehlerbehebung und eine Einstellung zu einer vorhandenen Funktion, die API ist nur ergänzt.
 
 ### Open
 

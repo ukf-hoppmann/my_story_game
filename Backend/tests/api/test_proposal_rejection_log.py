@@ -20,9 +20,11 @@ from story_game.application.select_extraction_excerpt import (
 )
 from story_game.application.story_prompt_sections import extraction_projection
 from story_game.infrastructure.diagnostics import RouterDiagnosticsLog
-from story_game.infrastructure.llm.lmstudio import (
-    LmStudioStoryGenerationAdapter,
-    LmStudioTurnExtractionAdapter,
+from story_game.infrastructure.llm.openai_compatible.story_generation_adapter import (
+    OpenAiCompatibleStoryGenerationAdapter,
+)
+from story_game.infrastructure.llm.openai_compatible.turn_extraction_adapter import (
+    OpenAiCompatibleTurnExtractionAdapter,
 )
 from story_game.infrastructure.llm.openai_compatible.client import (
     OpenAiCompatibleClient,
@@ -115,8 +117,8 @@ def test_a_dropped_possession_is_logged_with_code_and_item_but_no_text() -> None
     diagnostics = RouterDiagnosticsLog(capture.router)
     ids = iter(f"approve-{n}" for n in range(1, 50))
     play, store = workflow(
-        story_port=LmStudioStoryGenerationAdapter(client, capture.router),
-        extraction_port=LmStudioTurnExtractionAdapter(client, capture.router),
+        story_port=OpenAiCompatibleStoryGenerationAdapter(client, "lmstudio", "LM Studio", capture.router),
+        extraction_port=OpenAiCompatibleTurnExtractionAdapter(client, "lmstudio", "LM Studio", capture.router),
         summary_port=FakeSummaryPort(),
         approve=ApproveStoryTurnChanges(lambda: sid(next(ids)), diagnostics),
     )

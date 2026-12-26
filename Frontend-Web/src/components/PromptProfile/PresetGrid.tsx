@@ -1,6 +1,6 @@
 import { useTranslation } from "react-i18next";
 import type { PromptProfileCatalog } from "../../api/types";
-import { isPresetAvailable, STYLE_PRESETS, type StylePresetValues } from "../../features/wizard/stylePresets";
+import { isPresetAvailable, STYLE_PRESETS, type StylePresetValues } from "./stylePresets";
 import "./PromptProfile.css";
 
 /** The preset cards; a click hands the preset's five values to `onSelect`. */

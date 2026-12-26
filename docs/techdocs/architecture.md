@@ -234,6 +234,7 @@ Die Regeln für die KI stehen in [architecture.md](../development/architecture.m
 | [story-turn](../development/architecture/story-turn.md) | Kontextauswahl, Extraktion, Freigabe und Zusammenfassung eines Zugs |
 | [persistence](../development/architecture/persistence.md) | Atomarer Zug-Commit, Revisionen, nur anhängender Erzähltext |
 | [prompt-profile](../development/architecture/prompt-profile.md) | Promptprofil eines Spiels, seine Prüfung und das Prompt-Paket |
+| [frontend](../development/architecture/frontend.md) | Web-Frontend: Importrichtung (per Test geprüft), Komponenten und Hooks, Serverdaten, Spielregeln im Backend, Texte aus den Übersetzungsdateien |
 
 Die Schnittstellenbeschreibungen und Kataloge wiederverwendbarer Bausteine
 stehen im [Index](../development/interfaces.md).

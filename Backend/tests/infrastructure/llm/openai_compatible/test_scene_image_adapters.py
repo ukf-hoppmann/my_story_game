@@ -30,6 +30,7 @@ from story_game.infrastructure.llm.provider_router import (
     RoutingCompactImagePromptAdapter,
     RoutingSceneImagePromptAdapter,
 )
+from tests.infrastructure.log_capture import CapturedLogs
 
 
 class FakeClient:
@@ -228,3 +229,38 @@ def test_a_turn_without_input_has_no_player_line_in_the_image_prompt_request() -
     user = client.request.messages[1].content
     assert "[turn 1]\nErzählung: Odo zündet die Lampe an." in user
     assert "Spieler:" not in user
+
+
+@pytest.mark.parametrize(
+    "adapter_class, method, make_call",
+    [
+        (OpenAiCompatibleSceneImagePromptAdapter, "write", prompt_call),
+        (OpenAiCompatibleCompactImagePromptAdapter, "compact", compact_call),
+    ],
+)
+@pytest.mark.parametrize(
+    "provider_id, label", [("lmstudio", "LM Studio"), ("groq", "Groq"), ("gemini", "Gemini")]
+)
+def test_an_invalid_image_prompt_is_logged_without_the_answer_text(
+    adapter_class, method, make_call, provider_id, label
+) -> None:
+    logs = CapturedLogs()
+    client = FakeClient(ChatResponse('""', "stop", call_id="call-7"))
+    adapter = adapter_class(client, provider_id, label, logs.router)
+
+    result = getattr(adapter, method)(make_call(provider_id))
+    foreign = getattr(adapter, method)(make_call("openai"))
+
+    assert result.error.message == f"{label} hat keinen gültigen Bildprompt geliefert."
+    assert foreign.error.message == (
+        f"Der {label}-Adapter wurde mit einem anderen Provider aufgerufen."
+    )
+    (entry,) = logs.entries
+    assert entry["event"] == "llm.response_invalid"
+    assert (entry["call_id"], entry["call_type"], entry["model"]) == (
+        "call-7",
+        "unstructured",
+        "image-model",
+    )
+    assert entry["chars"] == 2
+    assert not {"text", "content", "body"} & entry.keys()

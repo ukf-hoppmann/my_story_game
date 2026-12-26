@@ -161,39 +161,37 @@ from story_game.infrastructure.configuration import (
 )
 from story_game.infrastructure.diagnostics import RouterDiagnosticsLog
 from story_game.infrastructure.llm import FilePromptPackageCatalog, FilePromptSetCatalog
-from story_game.infrastructure.llm.gemini import (
-    GeminiInitialWorldExtractionAdapter,
-    GeminiStoryGenerationAdapter,
-    GeminiStoryInitializationAdapter,
-    GeminiStorySummaryAdapter,
-    GeminiTurnExtractionAdapter,
-    gemini_settings,
-)
-from story_game.infrastructure.llm.groq import (
-    GroqInitialWorldExtractionAdapter,
-    GroqStoryGenerationAdapter,
-    GroqStoryInitializationAdapter,
-    GroqStorySummaryAdapter,
-    GroqTurnExtractionAdapter,
-    groq_settings,
-)
-from story_game.infrastructure.llm.lmstudio import (
-    LmStudioInitialWorldExtractionAdapter,
-    LmStudioStoryGenerationAdapter,
-    LmStudioStoryInitializationAdapter,
-    LmStudioStorySummaryAdapter,
-    LmStudioTurnExtractionAdapter,
-    lmstudio_settings,
-)
+from story_game.infrastructure.llm.gemini import gemini_settings
+from story_game.infrastructure.llm.groq import groq_settings
+from story_game.infrastructure.llm.lmstudio import lmstudio_settings
 from story_game.infrastructure.configuration.image_catalog import TomlImageCatalogParser
 from story_game.infrastructure.image import ModalSceneImageRenderer
 from story_game.infrastructure.llm.openai_compatible import (
     OpenAiCompatibleClient,
     OpenAiCompatibleSettings,
 )
+from story_game.infrastructure.llm.openai_compatible.initial_extraction_adapter import (
+    OpenAiCompatibleInitialWorldExtractionAdapter,
+)
+from story_game.infrastructure.llm.openai_compatible.providers import (
+    ChatProvider,
+    adapters_by_provider,
+)
 from story_game.infrastructure.llm.openai_compatible.scene_image_adapters import (
     OpenAiCompatibleCompactImagePromptAdapter,
     OpenAiCompatibleSceneImagePromptAdapter,
+)
+from story_game.infrastructure.llm.openai_compatible.story_generation_adapter import (
+    OpenAiCompatibleStoryGenerationAdapter,
+)
+from story_game.infrastructure.llm.openai_compatible.story_initialization_adapter import (
+    OpenAiCompatibleStoryInitializationAdapter,
+)
+from story_game.infrastructure.llm.openai_compatible.summary_adapter import (
+    OpenAiCompatibleStorySummaryAdapter,
+)
+from story_game.infrastructure.llm.openai_compatible.turn_extraction_adapter import (
+    OpenAiCompatibleTurnExtractionAdapter,
 )
 from story_game.infrastructure.llm.provider_router import (
     RoutingCompactImagePromptAdapter,
@@ -400,9 +398,8 @@ def create_app(
             if owns_dependencies:
                 resolved.turns.runner.shutdown(wait=False)
             if llm_clients is not None:
-                llm_clients.lmstudio.close()
-                llm_clients.groq.close()
-                llm_clients.gemini.close()
+                for transport in llm_clients.transports:
+                    transport.close()
             if modal_renderer is not None:
                 modal_renderer.close()
 
@@ -538,22 +535,22 @@ def _compose_report_frontend_error(
 
 @dataclass(frozen=True, slots=True)
 class _LlmClients:
-    """Every provider transport, built once and reused across every task.
+    """Every provider, built once and reused across every task.
 
     Building all of them unconditionally — even when a fresh install only
     ever routes to one — keeps Composition Root simple and matches how
     ``RoutingXAdapter`` picks between pre-built adapters per call rather than
-    constructing a client per request. After the shared-core refactor, every
-    provider uses the same ``OpenAiCompatibleClient``, differing only in
-    which settings-resolver closure it was built with. No client resolves
-    its settings (base_url, api_key) until a request actually goes out, so
-    an unconfigured provider (e.g. no Groq key yet) does not prevent
-    startup — see ``OpenAiCompatibleClient.complete``.
+    constructing a client per request. Every provider uses the same
+    ``OpenAiCompatibleClient``, differing only in which settings-resolver
+    closure it was built with. No client resolves its settings (base_url,
+    api_key) until a request actually goes out, so an unconfigured provider
+    (e.g. no Groq key yet) does not prevent startup — see
+    ``OpenAiCompatibleClient.complete``. ``providers`` is the one list every
+    task's adapters are built from.
     """
 
-    lmstudio: OpenAiCompatibleClient
-    groq: OpenAiCompatibleClient
-    gemini: OpenAiCompatibleClient
+    providers: tuple[ChatProvider, ...]
+    transports: tuple[OpenAiCompatibleClient, ...]
     router: LogRouter
 
 
@@ -584,10 +581,16 @@ def _build_llm_clients(settings: ApiSettings, *, router: LogRouter) -> _LlmClien
             timeout_seconds=provider.timeout_seconds,
         )
 
+    lmstudio = OpenAiCompatibleClient(resolve_lmstudio_settings, router=router)
+    groq = OpenAiCompatibleClient(resolve_groq_settings, router=router)
+    gemini = OpenAiCompatibleClient(resolve_gemini_settings, router=router)
     return _LlmClients(
-        lmstudio=OpenAiCompatibleClient(resolve_lmstudio_settings, router=router),
-        groq=OpenAiCompatibleClient(resolve_groq_settings, router=router),
-        gemini=OpenAiCompatibleClient(resolve_gemini_settings, router=router),
+        providers=(
+            ChatProvider("lmstudio", "LM Studio", lmstudio),
+            ChatProvider("groq", "Groq", groq),
+            ChatProvider("gemini", "Gemini", gemini),
+        ),
+        transports=(lmstudio, groq, gemini),
         router=router,
     )
 
@@ -605,11 +608,9 @@ def _compose_propose_game_run(
             StoryInitializationPromptResolver(catalog),
             generation_config,
             RoutingStoryInitializationAdapter(
-                {
-                    "lmstudio": LmStudioStoryInitializationAdapter(clients.lmstudio, clients.router),
-                    "groq": GroqStoryInitializationAdapter(clients.groq, clients.router),
-                    "gemini": GeminiStoryInitializationAdapter(clients.gemini, clients.router),
-                }
+                adapters_by_provider(
+                    OpenAiCompatibleStoryInitializationAdapter, clients.providers, clients.router
+                )
             ),
             lambda: datetime.now(UTC),
             diagnostics,
@@ -618,11 +619,9 @@ def _compose_propose_game_run(
             InitialExtractionPromptSelectionResolver(catalog),
             generation_config,
             RoutingInitialWorldExtractionAdapter(
-                {
-                    "lmstudio": LmStudioInitialWorldExtractionAdapter(clients.lmstudio, clients.router),
-                    "groq": GroqInitialWorldExtractionAdapter(clients.groq, clients.router),
-                    "gemini": GeminiInitialWorldExtractionAdapter(clients.gemini, clients.router),
-                }
+                adapters_by_provider(
+                    OpenAiCompatibleInitialWorldExtractionAdapter, clients.providers, clients.router
+                )
             ),
             diagnostics=diagnostics,
         ),
@@ -675,11 +674,9 @@ def _compose_turn_operations(
             StoryPromptSelectionResolver(catalog),
             generation_config,
             RoutingStoryGenerationAdapter(
-                {
-                    "lmstudio": LmStudioStoryGenerationAdapter(clients.lmstudio, clients.router),
-                    "groq": GroqStoryGenerationAdapter(clients.groq, clients.router),
-                    "gemini": GeminiStoryGenerationAdapter(clients.gemini, clients.router),
-                }
+                adapters_by_provider(
+                    OpenAiCompatibleStoryGenerationAdapter, clients.providers, clients.router
+                )
             ),
             diagnostics,
         ),
@@ -687,11 +684,9 @@ def _compose_turn_operations(
             ExtractionPromptSelectionResolver(catalog),
             generation_config,
             RoutingTurnExtractionAdapter(
-                {
-                    "lmstudio": LmStudioTurnExtractionAdapter(clients.lmstudio, clients.router),
-                    "groq": GroqTurnExtractionAdapter(clients.groq, clients.router),
-                    "gemini": GeminiTurnExtractionAdapter(clients.gemini, clients.router),
-                }
+                adapters_by_provider(
+                    OpenAiCompatibleTurnExtractionAdapter, clients.providers, clients.router
+                )
             ),
             diagnostics,
             parts=TomlAppConfigurationLoader().load_extraction_parts(
@@ -707,11 +702,9 @@ def _compose_turn_operations(
             SummaryPromptSelectionResolver(catalog),
             generation_config,
             RoutingStorySummaryAdapter(
-                {
-                    "lmstudio": LmStudioStorySummaryAdapter(clients.lmstudio, clients.router),
-                    "groq": GroqStorySummaryAdapter(clients.groq, clients.router),
-                    "gemini": GeminiStorySummaryAdapter(clients.gemini, clients.router),
-                }
+                adapters_by_provider(
+                    OpenAiCompatibleStorySummaryAdapter, clients.providers, clients.router
+                )
             ),
             diagnostics,
         ),
@@ -774,22 +767,15 @@ def _compose_scene_images(
         negative_prompt=modal.negative_prompt,
         refine_negative_prompt=modal.refine_negative_prompt,
     )
-    providers = (
-        ("lmstudio", "LM Studio", clients.lmstudio),
-        ("groq", "Groq", clients.groq),
-        ("gemini", "Gemini", clients.gemini),
-    )
     prompt_writer = RoutingSceneImagePromptAdapter(
-        {
-            provider_id: OpenAiCompatibleSceneImagePromptAdapter(client, provider_id, label)
-            for provider_id, label, client in providers
-        }
+        adapters_by_provider(
+            OpenAiCompatibleSceneImagePromptAdapter, clients.providers, clients.router
+        )
     )
     compactor = RoutingCompactImagePromptAdapter(
-        {
-            provider_id: OpenAiCompatibleCompactImagePromptAdapter(client, provider_id, label)
-            for provider_id, label, client in providers
-        }
+        adapters_by_provider(
+            OpenAiCompatibleCompactImagePromptAdapter, clients.providers, clients.router
+        )
     )
     # A pending image older than the longest possible generation
     # (prompt calls plus two Modal stages) is treated as abandoned,

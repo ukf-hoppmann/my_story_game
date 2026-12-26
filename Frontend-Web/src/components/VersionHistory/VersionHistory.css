@@ -1,0 +1,34 @@
+.settings-history {
+  margin-top: 14px;
+  border-top: 1px solid var(--surface-line);
+  padding-top: 10px;
+}
+
+.settings-history ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.settings-history-item {
+  padding: 10px 0;
+  border-bottom: 1px solid var(--surface-line);
+}
+
+.settings-history-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  font-size: 0.75rem;
+  color: var(--text-faint);
+  font-variant-numeric: tabular-nums;
+}
+
+.settings-history-text {
+  margin-top: 6px;
+  font-family: var(--font-body);
+  font-size: 0.95rem;
+  color: var(--text-muted);
+  white-space: pre-wrap;
+}

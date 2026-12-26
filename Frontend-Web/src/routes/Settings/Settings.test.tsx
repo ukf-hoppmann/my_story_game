@@ -6,6 +6,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { apiSlice } from "../../api/apiSlice";
 import * as client from "../../api/client";
 import type { AdminPromptList, AdminPromptVersion } from "../../api/types";
+import { formatDateTime } from "../../utils/formatDateTime";
 import { Settings } from "./Settings";
 
 function buildStore() {
@@ -656,5 +657,55 @@ describe("Settings", () => {
     expect(items[0]).toHaveTextContent("admin-1");
     expect(items[1]).toHaveTextContent("Original (TOML)");
     expect(items[1]).toHaveTextContent("Original");
+  });
+
+  describe("prompt history", () => {
+    async function openHistory() {
+      renderSettings();
+      await openEntry("Optionen", "tone/balanced");
+      await userEvent.click(entry("tone/balanced").getByRole("button", { name: "Verlauf" }));
+    }
+
+    it("shows a loading hint until the versions arrive", async () => {
+      vi.spyOn(client, "listAdminPrompts").mockResolvedValue(list);
+      vi.spyOn(client, "fetchPromptHistory").mockReturnValue(new Promise(() => {}));
+
+      await openHistory();
+
+      expect(entry("tone/balanced").getByText("Lade den Verlauf …")).toBeInTheDocument();
+      expect(entry("tone/balanced").queryByRole("listitem")).not.toBeInTheDocument();
+    });
+
+    it("shows why the versions could not be loaded", async () => {
+      vi.spyOn(client, "listAdminPrompts").mockResolvedValue(list);
+      vi.spyOn(client, "fetchPromptHistory").mockRejectedValue(
+        new client.ApiError(500, { error: "boom", detail: "Speicher nicht erreichbar." }),
+      );
+
+      await openHistory();
+
+      expect(await entry("tone/balanced").findByText(/Speicher nicht erreichbar\./)).toBeInTheDocument();
+      expect(entry("tone/balanced").queryByRole("listitem")).not.toBeInTheDocument();
+    });
+
+    it("shows date, editor, the active mark and the line of each version", async () => {
+      vi.spyOn(client, "listAdminPrompts").mockResolvedValue(list);
+      vi.spyOn(client, "fetchPromptHistory").mockResolvedValue({
+        versions: [
+          version({ text: "Neu", source: "ui", created_by: "admin-1" }),
+          version({ text: "Alt", is_active: false, created_at: "2026-10-01T08:00:00Z" }),
+        ],
+      });
+
+      await openHistory();
+
+      const items = await entry("tone/balanced").findAllByRole("listitem");
+      const cellsOf = (item: HTMLElement) =>
+        [...item.querySelectorAll("div > span")].map((cell) => cell.textContent);
+      expect(cellsOf(items[0])).toEqual(["Bearbeitet", formatDateTime("2026-10-05T10:00:00Z"), "admin-1", "aktuell"]);
+      expect(cellsOf(items[1])).toEqual(["Original (TOML)", formatDateTime("2026-10-01T08:00:00Z"), "System"]);
+      expect(within(items[0]).getByText("Neu")).toBeInTheDocument();
+      expect(within(items[1]).getByText("Alt")).toBeInTheDocument();
+    });
   });
 });

@@ -2,15 +2,15 @@
 
 ## State
 
-- Goal/Status: Vorgehen vom Owner bestätigt, Umsetzung steht an. (2026-12-26)
-- Next step: Umsetzen. (2026-12-26)
-- Open: nichts
+- Goal/Status: Umgesetzt und geprüft, wartet auf Bestätigung. (2026-12-26)
+- Next step: Owner prüft und bestätigt. (2026-12-26)
+- Open: beobachteter Fehler im Eingabefeld (nicht behoben), siehe letzter Eintrag. (2026-12-26)
 - Decided:
   - Aufteilung in vier Hooks und vier Komponenten (Owner, 2026-12-26)
   - Task aus dem Audit anlegen (Owner, 2026-12-26)
 - References: Spec TASK-122_spec.md; `Frontend-Web/src/routes/Play/Play.tsx`, `docs/development/interfaces/catalog-frontend.md`
 
-State confirmed after entry 2026-12-26 — Freigegeben, neuer Stand von `main` (af035895275c)
+State confirmed after entry 2026-12-26 — Umsetzung (ff2bc73b9210)
 
 ## 2026-12-26 — Befund aus dem Audit
 
@@ -76,3 +76,21 @@ State confirmed after entry 2026-12-26 — Freigegeben, neuer Stand von `main` (
 ### Open
 
 - Nichts.
+
+## 2026-12-26 — Umsetzung
+
+### Discussed
+
+- `Play.tsx`: 709 → 344 Zeilen; Bedienung und Aussehen unverändert, `Play.test.tsx` unverändert. Vitest 419 bestanden, `tsc -b` und `oxlint` ohne Meldung.
+- Über die Tabelle hinaus: Hook `useActionDraft` (Text, gewählter Vorschlag, Mitwachsen des Felds), Regel `allowedActions` (Architektur: Rechnen nicht in Komponenten), `TurnActions`. Die Meldung zum abgelehnten Zug gehört zum Teil „Eingabe“.
+- Gemerkte Wahl liegt als `useStoredChoice` in `utils/`: kennt keine Ansicht und ist von jeder Ebene aus nutzbar.
+- Bildvergleich (1280 und 420 px, abgefangenes Backend): 42 Zustände mit identischem HTML; einzelne Bilder schwanken in der Kantenglättung, auch zwischen zwei Läufen des alten Stands. Ohne Szenenbilder und ohne Bild des Reiters Story-Einstellungen.
+
+### Decided
+
+- Nichts Neues.
+
+### Open
+
+- Fehler im heutigen und alten Verhalten: Nach dem Wechsel zu „Welt“ und zurück ist ein mehrzeiliges Eingabefeld nur noch eine Zeile hoch, bis man tippt. Bewusst nicht behoben.
+

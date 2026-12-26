@@ -17,6 +17,7 @@ import type {
 } from "../../api/types";
 import { Button } from "../../components/Button/Button";
 import { ErrorBanner } from "../../components/ErrorBanner/ErrorBanner";
+import { VersionHistory } from "../../components/VersionHistory/VersionHistory";
 import { formatDateTime } from "../../utils/formatDateTime";
 import { ImageAutomationSettings } from "./ImageAutomationSettings";
 
@@ -272,31 +273,14 @@ function SettingHistory() {
   const { t } = useTranslation();
   const { data, isLoading, error } = useImageSettingHistoryQuery();
   return (
-    <div className="settings-history">
-      {isLoading && <p className="settings-muted">{t("settings.historyLoading")}</p>}
-      <ErrorBanner error={error} fallbackKey="settings.historyError" className="settings-error" />
-      {data && (
-        <ul>
-          {data.versions.map((version) => (
-            <li key={version.version_id} className="settings-history-item">
-              <div className="settings-history-meta">
-                <span>{formatDateTime(version.created_at)}</span>
-                <span>{version.created_by ?? t("settings.system")}</span>
-                {version.is_active && (
-                  <span className="settings-badge settings-badge--active">{t("settings.active")}</span>
-                )}
-              </div>
-              <p className="settings-history-text">
-                {t("settings.images.historyLine", {
-                  model: version.model_key,
-                  count: version.loras.length,
-                })}
-              </p>
-            </li>
-          ))}
-        </ul>
-      )}
-    </div>
+    <VersionHistory
+      versions={data?.versions}
+      isLoading={isLoading}
+      error={error}
+      renderText={(version) =>
+        t("settings.images.historyLine", { model: version.model_key, count: version.loras.length })
+      }
+    />
   );
 }
 

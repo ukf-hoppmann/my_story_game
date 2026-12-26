@@ -100,6 +100,7 @@ file.
 | persistence | `Backend/src/story_game/infrastructure/persistence/**`, `Backend/src/story_game/application/interrupt_pending_turns.py` | Atomic turn commit, revisioned world snapshots, and append-only story text |
 | prompt-profile | `Backend/src/story_game/domain/configuration.py`, `Backend/src/story_game/application/game_state/prompt_profile_validation.py`, `Backend/src/story_game/application/prompt_management/**`, `Backend/src/story_game/application/llm/prompt_selection.py`, `Backend/src/story_game/infrastructure/llm/prompts.py`, `Backend/prompts/**` | The prompt profile of a game, its validation, and the prompt package it selects from |
 | utils | `Backend/src/story_game/utils/**` | Technical building blocks without game knowledge, usable by every layer (first: logging) |
+| frontend | `Frontend-Web/src/**` | The web frontend: import direction, components and hooks, server data, and visible text |
 
 A change that adds, moves, or renames a file under `Backend/src/story_game`
 MUST, in the same change, assign it to a scope in this table or list it as a

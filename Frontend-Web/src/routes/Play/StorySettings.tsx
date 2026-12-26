@@ -6,7 +6,7 @@ import { Button } from "../../components/Button/Button";
 import { ErrorBanner } from "../../components/ErrorBanner/ErrorBanner";
 import { CategoryField } from "../../components/PromptProfile/CategoryField";
 import { PresetGrid } from "../../components/PromptProfile/PresetGrid";
-import { matchingPresetId, type StylePresetValues } from "../../features/wizard/stylePresets";
+import { matchingPresetId, type StylePresetValues } from "../../components/PromptProfile/stylePresets";
 import { ChevronDownIcon } from "../../icons";
 import "./StorySettings.css";
 

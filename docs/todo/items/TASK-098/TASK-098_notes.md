@@ -2,8 +2,8 @@
 
 ## State
 
-- Goal/Status: Umgesetzt, geprüft und in `main`; wartet auf Bestätigung. (2026-12-25)
-- Next step: Bestätigung durch den Owner, gern nach dem Testspiel. (2026-12-25)
+- Goal/Status: Abgeschlossen, vom Owner bestätigt, in `main` (Backend 0.6.4). (2026-12-26)
+- Next step: Keiner. (2026-12-26)
 - Open:
   - Ein blankes `pytest` in `Backend` bricht in dieser Cloud-Umgebung beim Sammeln ab, `python -m pytest` läuft (2026-12-25)
 - Decided:
@@ -12,7 +12,7 @@
   - Macht erst die Umleitung zwei Beziehungen gleich, bleibt die erste; ein umgeleiteter Ort steht einmal in der Szene (2026-12-25)
 - References: Spec TASK-098_spec.md; STORY-024, TASK-099, TASK-100
 
-State confirmed after entry 2026-12-25 — Verbrauchter Gegenstand geändert (c41210504bad)
+State confirmed after entry 2026-12-26 — Abgeschlossen (b2262c7ce2c9)
 
 ## 2026-12-25 — Umsetzung
 
@@ -68,6 +68,20 @@ State confirmed after entry 2026-12-25 — Verbrauchter Gegenstand geändert (c4
 ### Decided
 
 - Mit der gewählten Fassung von `TASK-102` zählt ein gültig verbrauchter Gegenstand nicht als vorhanden, der neue wird angelegt (Owner, 2026-12-25).
+
+### Open
+
+- Siehe Kopf.
+
+## 2026-12-26 — Abgeschlossen
+
+### Discussed
+
+- Der Owner bestätigt alle wartenden Einträge vor dem zweiten Testspiel. Was nur ein echtes Modell zeigt, wird in `TASK-104` bewertet.
+
+### Decided
+
+- Abgeschlossen (Owner, 2026-12-26).
 
 ### Open
 

@@ -2,8 +2,8 @@
 
 ## State
 
-- Goal/Status: In `main` (Backend und Frontend 0.7.0), wartet auf Bestätigung. (2026-12-26)
-- Next step: Im zweiten Testspiel mit leerer Datenbank prüfen, wie gut das Modell den Steckbrief füllt (`TASK-104`). (2026-12-26)
+- Goal/Status: Abgeschlossen, vom Owner bestätigt, in `main` (Backend und Frontend 0.7.0). (2026-12-26)
+- Next step: Im zweiten Testspiel ansehen, wie gut das Modell den Steckbrief füllt (`TASK-104`). (2026-12-26)
 - Open:
   - Wie zuverlässig das Modell den Steckbrief füllt, ist mit echtem Modell nicht gemessen (2026-12-25)
 - Decided:
@@ -12,7 +12,7 @@
   - Alles freiwillig; leere Felder können im Lauf des Spiels gesetzt werden (Owner, 2026-12-25)
 - References: Spec TASK-106_spec.md; TASK-105, STORY-024, TASK-079, TASK-080, TASK-107
 
-State confirmed after entry 2026-12-26 — In `main` (76fc1812050e)
+State confirmed after entry 2026-12-26 — Abgeschlossen (4c0c08a7405b)
 
 ## 2026-12-25 — Wer füllt den Steckbrief?
 
@@ -80,6 +80,20 @@ State confirmed after entry 2026-12-26 — In `main` (76fc1812050e)
 ### Decided
 
 - Vor dem zweiten Testspiel nach `main` (Owner, 2026-12-26).
+
+### Open
+
+- Siehe Kopf.
+
+## 2026-12-26 — Abgeschlossen
+
+### Discussed
+
+- Der Owner bestätigt alle wartenden Einträge vor dem zweiten Testspiel. Was nur ein echtes Modell zeigt, wird in `TASK-104` bewertet.
+
+### Decided
+
+- Abgeschlossen (Owner, 2026-12-26).
 
 ### Open
 

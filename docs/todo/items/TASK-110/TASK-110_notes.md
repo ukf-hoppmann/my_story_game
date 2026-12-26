@@ -2,8 +2,8 @@
 
 ## State
 
-- Goal/Status: Umgesetzt und geprüft, wartet auf Bestätigung. In `main` (Backend 0.6.11). (2026-12-25)
-- Next step: Owner bestätigt, gern nach dem zweiten Testspiel. (2026-12-25)
+- Goal/Status: Abgeschlossen, vom Owner bestätigt, in `main` (Backend 0.6.11). (2026-12-26)
+- Next step: Im zweiten Testspiel ansehen, ob das Modell richtig einordnet (`TASK-104`). (2026-12-26)
 - Open:
   - Ob das Modell richtig einordnet, zeigt erst das nächste Testspiel (2026-12-25)
 - Decided:
@@ -11,7 +11,7 @@
   - Task unter `STORY-024` anlegen und planen (Owner, 2026-12-25)
 - References: Spec TASK-110_spec.md; STORY-024, TASK-104 (Vorschläge V3 und V4), TASK-095, TASK-100, TASK-102
 
-State confirmed after entry 2026-12-25 — Umsetzung (05e485b7e6c9)
+State confirmed after entry 2026-12-26 — Abgeschlossen (318c5e1d110f)
 
 ## 2026-12-25 — Anlage aus dem ersten Testspiel
 
@@ -58,6 +58,20 @@ State confirmed after entry 2026-12-25 — Umsetzung (05e485b7e6c9)
 ### Decided
 
 - Nichts Neues.
+
+### Open
+
+- Siehe Kopf.
+
+## 2026-12-26 — Abgeschlossen
+
+### Discussed
+
+- Der Owner bestätigt alle wartenden Einträge vor dem zweiten Testspiel. Was nur ein echtes Modell zeigt, wird in `TASK-104` bewertet.
+
+### Decided
+
+- Abgeschlossen (Owner, 2026-12-26).
 
 ### Open
 

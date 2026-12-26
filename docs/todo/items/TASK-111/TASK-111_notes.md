@@ -2,8 +2,8 @@
 
 ## State
 
-- Goal/Status: Umgesetzt und geprüft, wartet auf Bestätigung. Die Alias-Regel ist gestrichen. In `main` (Backend 0.6.11). (2026-12-25)
-- Next step: Owner bestätigt, gern nach dem zweiten Testspiel. (2026-12-25)
+- Goal/Status: Abgeschlossen, vom Owner bestätigt, in `main` (Backend 0.6.11). (2026-12-26)
+- Next step: Nach dem zweiten Testspiel über Griffe und Haltungen entscheiden (`TASK-104`). (2026-12-26)
 - Open:
   - Griffe und Haltungen gelten oft als anhaltend (13 von 45 Zuständen); erst nach dem nächsten Testspiel entscheiden (2026-12-25)
 - Decided:
@@ -12,7 +12,7 @@
   - Task unter `STORY-024` anlegen und planen (Owner, 2026-12-25)
 - References: Spec TASK-111_spec.md; STORY-024, TASK-104 (Vorschlag V4), TASK-101
 
-State confirmed after entry 2026-12-25 — Alias-Regel gestrichen (55395ca14ca4)
+State confirmed after entry 2026-12-26 — Abgeschlossen (2c648b7d32d8)
 
 ## 2026-12-25 — Anlage aus dem ersten Testspiel
 
@@ -77,6 +77,20 @@ State confirmed after entry 2026-12-25 — Alias-Regel gestrichen (55395ca14ca4)
 ### Decided
 
 - Alias-Regel gestrichen (Owner, 2026-12-25). Titel, Goal, Kriterien und Spec sind angepasst.
+
+### Open
+
+- Siehe Kopf.
+
+## 2026-12-26 — Abgeschlossen
+
+### Discussed
+
+- Der Owner bestätigt alle wartenden Einträge vor dem zweiten Testspiel. Was nur ein echtes Modell zeigt, wird in `TASK-104` bewertet.
+
+### Decided
+
+- Abgeschlossen (Owner, 2026-12-26).
 
 ### Open
 

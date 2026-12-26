@@ -2,8 +2,8 @@
 
 ## State
 
-- Goal/Status: In `main` (Backend und Frontend 0.7.0), wartet auf Bestätigung. (2026-12-26)
-- Next step: Im zweiten Testspiel mit leerer Datenbank prüfen (`TASK-104`). (2026-12-26)
+- Goal/Status: Abgeschlossen, vom Owner bestätigt, in `main` (Backend und Frontend 0.7.0). (2026-12-26)
+- Next step: Im zweiten Testspiel ansehen (`TASK-104`). (2026-12-26)
 - Open:
   - Altersvorgabe für alle Genres: nicht Teil der Freigabe, bleibt in `TASK-080` offen (2026-12-25)
 - Decided:
@@ -13,7 +13,7 @@
   - `TASK-105` und `TASK-106` jetzt planen (Owner, 2026-12-25)
 - References: Spec TASK-105_spec.md; STORY-024, TASK-079 (Vorarbeit), TASK-080, TASK-101, TASK-104, TASK-106, TASK-107
 
-State confirmed after entry 2026-12-26 — In `main` (dbd4cf0b45aa)
+State confirmed after entry 2026-12-26 — Abgeschlossen (17e77373947f)
 
 ## 2026-12-25 — Ist der Steckbrief schon jetzt sinnvoll?
 
@@ -96,6 +96,20 @@ State confirmed after entry 2026-12-26 — In `main` (dbd4cf0b45aa)
 ### Decided
 
 - Vor dem zweiten Testspiel nach `main` (Owner, 2026-12-26).
+
+### Open
+
+- Siehe Kopf.
+
+## 2026-12-26 — Abgeschlossen
+
+### Discussed
+
+- Der Owner bestätigt alle wartenden Einträge vor dem zweiten Testspiel. Was nur ein echtes Modell zeigt, wird in `TASK-104` bewertet.
+
+### Decided
+
+- Abgeschlossen (Owner, 2026-12-26).
 
 ### Open
 

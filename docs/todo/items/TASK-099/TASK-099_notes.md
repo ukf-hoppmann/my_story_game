@@ -2,8 +2,8 @@
 
 ## State
 
-- Goal/Status: Umgesetzt, geprüft und in `main`, ohne echten Modelllauf; wartet auf Bestätigung. (2026-12-25)
-- Next step: Testspiel (`TASK-104`) mit leerer Datenbank, Bestätigung durch den Owner. (2026-12-25)
+- Goal/Status: Abgeschlossen, vom Owner bestätigt, in `main` (Backend 0.6.4). (2026-12-26)
+- Next step: Doppelte Einträge im zweiten Testspiel ansehen (`TASK-104`). (2026-12-26)
 - Open:
   - Wirkung auf doppelte Einträge ist nicht gemessen (LM Studio nur beim Owner). (2026-12-25)
   - Vergleichs-Tool: V3 kann zu Einträgen ohne Einzelheiten nichts mehr nachschlagen; ob V3 so bleibt. (2026-12-25)
@@ -14,7 +14,7 @@
 
 State confirmed after entry 2026-12-25 — Umsetzung
 
-State confirmed after entry 2026-12-25 — Prüfung am ausgewerteten Spiel (47083af453d9)
+State confirmed after entry 2026-12-26 — Abgeschlossen (fea37045621f)
 
 ## 2026-12-25 — Umsetzung
 
@@ -43,6 +43,20 @@ State confirmed after entry 2026-12-25 — Prüfung am ausgewerteten Spiel (4708
 - Neuen Ausschnitt für alle Züge des ausgewerteten Spiels gebildet, ohne Modell: Alle aktiven Einträge stehen immer im Register, die Lampe in jedem Zug mit Einzelheiten. Vorher fehlte sie in fast allen.
 - Länge in Zug 10 mit 16 Einträgen: Register 379 Zeichen; Text je Aufruf 2532 (Entitäten), 1069 (Beziehungen), 1898 (Fakten). Nichts gekürzt.
 - Ob das Modell das Register nutzt, zeigt erst das Testspiel.
+
+### Open
+
+- Siehe Kopf.
+
+## 2026-12-26 — Abgeschlossen
+
+### Discussed
+
+- Der Owner bestätigt alle wartenden Einträge vor dem zweiten Testspiel. Was nur ein echtes Modell zeigt, wird in `TASK-104` bewertet.
+
+### Decided
+
+- Abgeschlossen (Owner, 2026-12-26).
 
 ### Open
 

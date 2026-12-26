@@ -2521,3 +2521,215 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
     Zuganzahl in den Admin-Einstellungen, ausgelöst vom Play-Screen.
   - Resolution: Umgesetzt, getestet und vom Owner am 2026-12-25 als erledigt
     bestätigt. Der Lauf gegen echtes Modal gehört zu `TASK-041`.
+
+- `TASK-098` **Namenssperre in der Freigabe und Aliase nur ergänzen**
+  - Uid: 6c30598a-2b18-429d-8497-0988503d4611.
+  - Type: Task.
+  - Parent: `STORY-024`.
+  - Required for parent: Yes.
+  - Status: Completed.
+  - Created: 2026-12-24.
+  - Priority: Important.
+  - Dependencies: None.
+  - Goal: Schlägt ein Zug eine neue Entität vor, die es unter diesem Namen
+    schon gibt, wird sie nicht angelegt, sondern auf die vorhandene
+    umgeleitet (`story-turn` Regel 4). Aliase gehen durch Updates nicht mehr
+    verloren.
+  - Completion criteria: 1. Neue Entität mit Name oder Alias einer aktiven
+    oder einer früheren neuen gleicher Art wird nicht angelegt; ihre
+    Beziehungen, Fakten und Szenenverweise zeigen auf diese. Figur und
+    Kreatur gelten als gleiche Art, ein Klammerzusatz bei Figuren zählt nicht.
+    2. Ein Gegenstand wird nur umgeleitet, wenn der vorhandene nicht jemand
+    anderem gehört.
+    3. Weitere Namen der umgeleiteten Entität werden Aliase der vorhandenen;
+    ein Update ergänzt Aliase und leert sie nie.
+    4. Jede Umleitung steht mit eigenem Grund und ohne Modelltext im Log.
+    5. Tests decken Figur, Ort, Gegenstand mit und ohne anderen Besitzer,
+    Alias-Treffer, abhängige Beziehungen und Fakten sowie die leere
+    Alias-Liste ab.
+  - Summary: Gleicher Name heißt gleiche Figur. Ein Zug kann keine zweite
+    Figur mit demselben Namen mehr anlegen.
+  - Resolution: Umgesetzt, getestet und vom Owner am 2026-12-26 als erledigt
+    bestätigt. In `main` seit Backend 0.6.4.
+
+- `TASK-099` **Weltausschnitt der Extraktion nach der Erzählung bilden, mit Register aller Einträge**
+  - Uid: a43e22f6-3a3a-453a-9081-32dbf12f7cc6.
+  - Type: Task.
+  - Parent: `STORY-024`.
+  - Required for parent: Yes.
+  - Status: Completed.
+  - Created: 2026-12-24.
+  - Priority: Important.
+  - Dependencies: `TASK-055`.
+  - Goal: Die Zug-Extraktion bekommt einen eigenen Weltausschnitt, der nach
+    der neuen Erzählung gebildet wird und jeden aktiven Eintrag mindestens als
+    Registerzeile enthält, damit das Modell Vorhandenes nennen kann, statt es
+    neu anzulegen.
+  - Completion criteria: 1. Jede aktive Entität steht mit Handle, Name, Art
+    und Aliasen im Ausschnitt; volle Zeilen, Beziehungen und Fakten nur für
+    in der neuen Erzählung Genanntes, die Spielerfigur, den Schauplatz und
+    deren direkte Nachbarn.
+    2. Der Ausschnitt für die Erzählung bleibt unverändert.
+    3. Für lange Spiele gibt es eine Obergrenze; Gekürztes wird als solches
+    gekennzeichnet und geloggt.
+    4. Alle Teile der geteilten Extraktion nutzen dieselben Handles.
+    5. Ein Test zeigt: Ein Gegenstand ohne Beziehung, den weder Eingabe noch
+    vorige Erzählung nennen, steht trotzdem mit Namen im Ausschnitt.
+  - Summary: Das Modell bekommt immer eine kurze Liste von allem, was es
+    schon gibt. Daran scheiterte die Lampe.
+  - Resolution: Umgesetzt, getestet und vom Owner am 2026-12-26 als erledigt
+    bestätigt. In `main` seit Backend 0.6.4.
+
+- `TASK-100` **Extraktion fragt je neuer Entität, ob es sie schon gibt**
+  - Uid: 42e95c4c-84ad-438d-8e0e-e3bc052bd29d.
+  - Type: Task.
+  - Parent: `STORY-024`.
+  - Required for parent: Yes.
+  - Status: Completed.
+  - Created: 2026-12-24.
+  - Priority: Important.
+  - Dependencies: `TASK-098`, `TASK-099`.
+  - Goal: Bei jeder neuen Entität gibt das Modell an, ob sie einem
+    Eintrag des Registers entspricht. So werden auch Dubletten mit
+    abweichendem Namen erkannt.
+  - Completion criteria: 1. Das Antwortschema verlangt je neuer Entität
+    direkt nach dem Namen ein Handle oder „keins“; der Prompt erklärt das
+    Feld.
+    2. Bei einem gültigen Handle gleicher Art wird wie bei der Namenssperre
+    umgeleitet; bei einem unbekannten oder unpassenden Handle bleibt die
+    Entität neu.
+    3. Umleitungen über den Namen und über dieses Feld stehen mit
+    unterscheidbarem Grund und ohne Modelltext im Log.
+    4. Die nötige Ergänzung von `story-turn` Regel 4 ist vor der Umsetzung vom
+    Owner freigegeben.
+    5. Tests decken Treffer, „keins“, unbekanntes Handle und falsche Art ab.
+  - Summary: Das Modell sagt bei jedem neuen Eintrag, ob es ihn schon gibt.
+    So wird auch dieselbe Lampe unter anderem Namen erkannt.
+  - Resolution: Umgesetzt, getestet und vom Owner am 2026-12-26 als erledigt
+    bestätigt. In `main` seit Backend 0.6.4. Im ersten Testspiel waren alle
+    Umleitungen richtig (`TASK-104`).
+
+- `TASK-105` **Fester Steckbrief: eigene Felder für Figuren**
+  - Uid: 19f4cceb-1650-4b6f-b52f-efe00ca91e2c.
+  - Type: Task.
+  - Parent: `STORY-024`.
+  - Required for parent: Yes.
+  - Status: Completed.
+  - Created: 2026-12-25.
+  - Priority: Normal.
+  - Dependencies: `TASK-101`, `TASK-104`.
+  - Goal: Eine Figur trennt feste Angaben (z. B. Alter, Geschlecht, Aussehen,
+    Herkunft), langsam veränderliche Charakterzüge und momentane Zustände.
+    Charaktereigenschaften werden in Worten beschrieben, nicht in Zahlen.
+  - Completion criteria: 1. Die Felder sind mit dem Owner festgelegt und in
+    Domäne, Datenbank und API vorhanden.
+    2. Kein Zug kann eine ausgefüllte Angabe ändern; ein leeres Feld darf er
+    einmal füllen; ein Test prüft das.
+    3. Erzählung, Extraktion und Szenenbild nutzen die Felder.
+    4. Die Welt-Ansicht zeigt sie, und der Nutzer kann feste Angaben ändern.
+    5. Techdocs und Interface-Docs sind aktualisiert.
+  - Summary: Alter, Geschlecht, Aussehen und Herkunft einer Figur stehen
+    fest. Sie halten Erzählung und Bilder gleichmäßig.
+  - Resolution: Umgesetzt, getestet und vom Owner am 2026-12-26 als erledigt
+    bestätigt. In `main` seit Backend und Frontend 0.7.0. Eine Altersvorgabe
+    für alle Genres bleibt in `TASK-080` offen.
+
+- `TASK-106` **Steckbrief beim Spielstart und für neue Figuren füllen**
+  - Uid: ab4e3247-9927-4e29-96c3-f7150afaf667.
+  - Type: Task.
+  - Parent: `STORY-024`.
+  - Required for parent: Yes.
+  - Status: Completed.
+  - Created: 2026-12-25.
+  - Priority: Normal.
+  - Dependencies: `TASK-105`.
+  - Goal: Der Nutzer legt den Steckbrief seiner Figur beim Spielstart fest.
+    Für andere Figuren schlägt das Modell ihn vor, und der Nutzer ergänzt und
+    bestätigt. Alle Angaben sind freiwillig; Leeres kann im Lauf des Spiels
+    gesetzt werden.
+  - Completion criteria: 1. Der Startdialog erfasst den Steckbrief der
+    Spielerfigur.
+    2. Vorschläge für andere Figuren lassen sich vor der Bestätigung ändern.
+    3. Eine neue Figur im Zug erhält beim Anlegen, was die Erzählung nennt.
+    Leeres füllt später ein Zug oder der Nutzer; Ausgefülltes ändert kein Zug.
+    4. Die nötige Änderung von `llm-integration` §6a und §6b ist vor der
+    Umsetzung vom Owner freigegeben.
+    5. Tests und Techdocs sind aktualisiert.
+  - Summary: Du legst deine Figur fest, für die anderen macht das Modell
+    einen Vorschlag, den du anpassen kannst.
+  - Resolution: Umgesetzt, getestet und vom Owner am 2026-12-26 als erledigt
+    bestätigt. In `main` seit Backend und Frontend 0.7.0. Wie gut das Modell
+    den Steckbrief füllt, zeigt das zweite Testspiel (`TASK-104`).
+
+- `TASK-109` **Schauplatzwechsel erkennen und Figuren mitnehmen**
+  - Uid: b31b6bbf-09bd-461c-bc79-978bd501cd81.
+  - Type: Task.
+  - Parent: `STORY-024`.
+  - Required for parent: Yes.
+  - Status: Completed.
+  - Created: 2026-12-25.
+  - Priority: Important.
+  - Dependencies: None.
+  - Goal: Verlassen die Figuren einen Ort, stehen danach Schauplatz und
+    Aufenthaltsorte auf dem neuen Ort, auch wenn er in diesem Zug erst
+    entsteht.
+  - Completion criteria: 1. Den Schauplatz nennt der Aufruf für Figuren und
+    Orte, der den neuen Ort kennt; das gilt bei 1, 2 und 3 Aufrufen.
+    2. Verliert eine Figur oder Kreatur ihren Ort ohne auflösbaren neuen,
+    bekommt sie den Hauptschauplatz des Vorschlags, wenn er ein anderer Ort
+    ist. Sonst bleibt der alte.
+    3. Ein nachgebauter Vorschlag wie in Zug 8 des Testspiels wechselt
+    Schauplatz und Aufenthaltsorte; ein Test prüft es.
+    4. Die ergänzten Aufenthaltsorte stehen im Log mit eigenem Grund.
+    5. Es kommt kein weiterer Modellaufruf dazu.
+    6. Interface-Docs und Techdocs sind aktualisiert.
+  - Summary: Geht ihr aus dem Haus auf die Straße, weiß das Spiel danach,
+    dass ihr auf der Straße seid.
+  - Resolution: Umgesetzt, getestet und vom Owner am 2026-12-26 als erledigt
+    bestätigt. In `main` seit Backend 0.6.11. Die Wirkung mit echtem Modell
+    zeigt das zweite Testspiel (`TASK-104`).
+
+- `TASK-110` **Nur eigenständige Gegenstände speichern**
+  - Uid: 7b0cb19a-24b8-4e6a-b923-c54b23070732.
+  - Type: Task.
+  - Parent: `STORY-024`.
+  - Required for parent: Yes.
+  - Status: Completed.
+  - Created: 2026-12-25.
+  - Priority: Important.
+  - Dependencies: None.
+  - Goal: Gerüche, Gesten, Teile von Dingen und Kulisse werden im Zug nicht
+    mehr als Gegenstand gespeichert.
+  - Completion criteria: 1. Das Modell ordnet jeden neuen Gegenstand eines
+    Zugs ein: eigenständiges Ding, Teil von etwas, Wirkung, Geste oder
+    Kulisse.
+    2. Gespeichert wird nur ein eigenständiges Ding. Was auf einen vorhandenen
+    Eintrag umgeleitet wird, geht dabei nicht verloren.
+    3. Zusammengesetzte Gesten und Körperteile (mit Bindestrich) erkennt die
+    feste Wortliste auch ohne das Modell.
+    4. Verworfenes steht im Log mit eigenem Grund, das Log-Tool erklärt ihn.
+    5. Interface-Docs und Techdocs sind aktualisiert.
+  - Summary: Der Duft einer Blume oder die Seiten eines Buchs sind danach
+    keine eigenen Gegenstände mehr.
+  - Resolution: Umgesetzt, getestet und vom Owner am 2026-12-26 als erledigt
+    bestätigt. In `main` seit Backend 0.6.11. Die Wirkung mit echtem Modell
+    zeigt das zweite Testspiel (`TASK-104`).
+
+- `TASK-111` **Zustände nicht doppelt speichern**
+  - Uid: bb170f57-314f-4623-9718-dc30a0ccc087.
+  - Type: Task.
+  - Parent: `STORY-024`.
+  - Required for parent: Yes.
+  - Status: Completed.
+  - Created: 2026-12-25.
+  - Priority: Normal.
+  - Dependencies: None.
+  - Goal: Derselbe Zustand steht nur einmal bei einer Figur oder einem Ding.
+  - Completion criteria: 1. „X“ und „X (Zusatz)“ gelten beim Ergänzen und
+    Beenden als derselbe Zustand; zwei verschiedene Zusätze bleiben
+    verschieden.
+    2. Das ist ohne Modell getestet.
+  - Summary: Ein fester Griff steht nur einmal da und nicht noch einmal mit
+    einem Zusatz in Klammern.
+  - Resolution: Umgesetzt, getestet und vom Owner am 2026-12-26 als erledigt
+    bestätigt. In `main` seit Backend 0.6.11.

@@ -2,8 +2,8 @@
 
 ## State
 
-- Goal/Status: Umgesetzt und mit nachgebautem Zug geprüft, wartet auf Bestätigung. In `main` (Backend 0.6.11). (2026-12-25)
-- Next step: Owner bestätigt, gern nach dem zweiten Testspiel. (2026-12-25)
+- Goal/Status: Abgeschlossen, vom Owner bestätigt, in `main` (Backend 0.6.11). (2026-12-26)
+- Next step: Im zweiten Testspiel ansehen, ob das Modell den neuen Schauplatz nennt (`TASK-104`). (2026-12-26)
 - Open:
   - Ob das Modell den neuen Schauplatz nennt, zeigt erst das Testspiel (2026-12-25)
   - Figur ohne jede Ortsangabe beim Wechsel: im nächsten Testspiel beobachten (2026-12-25)
@@ -12,7 +12,7 @@
   - Task unter `STORY-024` anlegen und planen (Owner, 2026-12-25)
 - References: Spec TASK-109_spec.md; STORY-024, TASK-104 (Vorschläge V2a bis V2c), TASK-055, TASK-102
 
-State confirmed after entry 2026-12-25 — Umsetzung (e2e4ff27779a)
+State confirmed after entry 2026-12-26 — Abgeschlossen (97ad4b8d8715)
 
 ## 2026-12-25 — Anlage aus dem ersten Testspiel
 
@@ -67,6 +67,20 @@ State confirmed after entry 2026-12-25 — Umsetzung (e2e4ff27779a)
 ### Decided
 
 - Nichts Neues.
+
+### Open
+
+- Siehe Kopf.
+
+## 2026-12-26 — Abgeschlossen
+
+### Discussed
+
+- Der Owner bestätigt alle wartenden Einträge vor dem zweiten Testspiel. Was nur ein echtes Modell zeigt, wird in `TASK-104` bewertet.
+
+### Decided
+
+- Abgeschlossen (Owner, 2026-12-26).
 
 ### Open
 

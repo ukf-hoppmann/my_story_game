@@ -50,9 +50,9 @@ class FillCharacterProfile:
             if not text:
                 continue
             if (
-                _says_nothing(text)
+                says_nothing(text)
                 or len(text) > PROFILE_FIELD_MAX_LENGTH
-                or (name == "background" and _names_the_game_role(text))
+                or (name == "background" and names_the_game_role(text))
             ):
                 unusable.append(text)
             elif not current:
@@ -76,7 +76,7 @@ class FillCharacterProfile:
 _ADDITION = re.compile(r"\s*\([^()]*\)\s*$")
 
 _PLACEHOLDER = re.compile(
-    r"(?:(?:alter|geschlecht|aussehen|rolle|beruf|herkunft|hintergrund|eigenschaften|charakter"
+    r"(?:(?:name|alter|geschlecht|aussehen|rolle|beruf|herkunft|hintergrund|eigenschaften|charakter"
     r"|charakterzüge|fähigkeiten) )?(?:(?:ist|sind|wird|werden) )?"
     r"(?:unbekannt|unklar|unbestimmt|undefiniert|leer|offen"
     r"|(?:noch )?nicht (?:näher )?(?:bekannt|genannt|angegeben|erwähnt|beschrieben"
@@ -87,7 +87,8 @@ _PLACEHOLDER = re.compile(
 )
 
 
-def _says_nothing(text: str) -> bool:
+def says_nothing(text: str) -> bool:
+    """Whether a text only says that something is not known."""
     key = comparison_key(_ADDITION.sub("", text) or text)
     return not any(char.isalnum() for char in key) or bool(_PLACEHOLDER.fullmatch(key))
 
@@ -99,9 +100,15 @@ _GAME_ROLE = re.compile(
 )
 
 
-def _names_the_game_role(text: str) -> bool:
+def names_the_game_role(text: str) -> bool:
     """Whether a text only says who plays the character."""
     return bool(_GAME_ROLE.fullmatch(comparison_key(text)))
 
 
-__all__ = ["FillCharacterProfile", "FillCharacterProfileRequest", "FilledProfile"]
+__all__ = [
+    "FillCharacterProfile",
+    "FillCharacterProfileRequest",
+    "FilledProfile",
+    "names_the_game_role",
+    "says_nothing",
+]

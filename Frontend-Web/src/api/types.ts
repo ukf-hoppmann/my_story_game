@@ -84,8 +84,9 @@ export interface WorldEntity {
   aliases: string[];
   /** Story-turn sequence from which the entry is history only; null or missing = active. */
   inactive_at?: number | null;
-  /** Only characters have one; `edited_by_user` marks an edit during the game. */
-  profile?: (CharacterProfile & { edited_by_user?: boolean }) | null;
+  /** Only characters have one; `edited_by_user` marks an edit during the game,
+   *  `name_settled` a label no turn changes again. */
+  profile?: (CharacterProfile & { edited_by_user?: boolean; name_settled?: boolean }) | null;
 }
 
 export interface EntityLink {
@@ -295,9 +296,12 @@ export interface UpdateConfigurationRequest {
   prompt_profile: EditablePromptProfile;
 }
 
-/** The complete new description and profile, not a patch. */
+/** The complete new description and profile, not a patch. A missing name or
+ *  missing aliases stay as they are; `aliases` replaces all of them. */
 export interface EditCharacterRequest {
   base_revision: number;
+  name?: string;
+  aliases?: string[];
   description: string;
   profile: CharacterProfile;
 }

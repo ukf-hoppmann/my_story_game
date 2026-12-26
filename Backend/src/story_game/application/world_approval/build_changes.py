@@ -7,7 +7,7 @@ applied. New links and facts get their ID here.
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import Callable, Mapping
 
 from story_game.application.contracts import Success
@@ -61,6 +61,8 @@ class BuildChangesRequest:
     redirected: RedirectedEntities
     drops: Mapping[ItemKey, Drop]
     """Items left out already; new entities and deactivations skip them."""
+    labels: Mapping[StableId, str] = field(default_factory=dict)
+    """The new label of every character the proposal gives its name."""
 
 
 @dataclass(frozen=True, slots=True)
@@ -93,13 +95,17 @@ class BuildChanges:
         redirected = request.redirected
         profiles = _redirected_profiles(request)
         world = proposal.world
-        kept = self._entity_changes.redirect_updates(world, redirected, profiles)
+        kept = self._entity_changes.redirect_updates(
+            world, redirected, profiles, request.labels
+        )
         for operation in kept:
             world = world.apply_operation(operation)
 
         built = BuiltItems(request.references, request.drops)
         self._entity_changes.new_entities(built, candidate, redirected.aliases, profiles)
-        self._entity_changes.entity_updates(built, world, candidate, redirected.aliases)
+        self._entity_changes.entity_updates(
+            built, world, candidate, redirected.aliases, request.labels
+        )
         self._removed_links(built, proposal)
         self._added_links(built, proposal)
         self._removed_facts(built, proposal)

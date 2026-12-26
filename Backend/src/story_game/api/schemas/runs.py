@@ -3,16 +3,17 @@
 from __future__ import annotations
 
 from datetime import datetime
-from typing import Literal
+from typing import Annotated, Literal
 from uuid import UUID
 
 from pydantic import Field
 
-from story_game.domain import GameRole, GameRunStatus
+from story_game.domain import CHARACTER_NAME_MAX_LENGTH, GameRole, GameRunStatus
 
 from story_game.api.default_configuration import DEFAULT_GAME_CONFIGURATION
 
 from .common import (
+    CHARACTER_ALIASES_MAX,
     CHARACTER_DESCRIPTION_MAX_LENGTH,
     APIModel,
     CharacterProfileModel,
@@ -21,6 +22,8 @@ from .common import (
     PlayerInputSummaryModel,
 )
 from .state import GameStateModel, WorldStateModel
+
+_CharacterName = Annotated[str, Field(max_length=CHARACTER_NAME_MAX_LENGTH)]
 
 
 def _default_editable_prompt_profile() -> EditablePromptProfileModel:
@@ -165,9 +168,17 @@ class UpdateConfigurationRequestModel(APIModel):
 
 
 class EditCharacterRequestModel(APIModel):
-    """The complete new description and profile of a character, not a patch."""
+    """The complete new description and profile of a character, not a patch.
+
+    A missing ``name`` or ``aliases`` keeps what the character has; ``aliases``
+    replaces all of them, and a former name stays only when it is listed.
+    """
 
     base_revision: int = Field(ge=1)
+    name: _CharacterName | None = None
+    aliases: list[_CharacterName] | None = Field(
+        default=None, max_length=CHARACTER_ALIASES_MAX
+    )
     description: str = Field(default="", max_length=CHARACTER_DESCRIPTION_MAX_LENGTH)
     profile: CharacterProfileModel = Field(default_factory=CharacterProfileModel)
 

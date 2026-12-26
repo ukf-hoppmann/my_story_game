@@ -70,7 +70,9 @@ addition to architecture.md and architecture/llm-integration.md. -->
      existing entity. A turn never changes the description of an existing
      entity; it adds or ends single conditions. A turn MAY fill an empty field
      of a character's profile with what the narration states; it never changes
-     a filled one. The description of a character comes only from the user;
+     a filled one. A turn MAY give an existing character its proper name once;
+     the former label stays as an alias, and any further name only becomes an
+     alias. The description of a character comes only from the user;
      one that an extraction proposes for a character is not stored. A condition
      equals one the entity already has also when only one of the two names
      carries an addition in parentheses. A handle inside a text to be stored is

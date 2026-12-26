@@ -27,6 +27,7 @@ def _assign(*entities: CandidateEntity):
         RedirectDuplicateEntities(),
         None,
         None,
+        None,
     ).apply(
         ApproveWorldChangesRequest(
             WorldState(entities=(HALL,)),

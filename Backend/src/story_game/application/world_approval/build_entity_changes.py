@@ -1,7 +1,8 @@
 """Turn the entity items of a proposal into operations (part of step 2).
 
 Conditions are added and ended one by one (``ApplyConditionChanges``) and the
-description of an existing entity never changes. A profile only fills the empty
+description of an existing entity never changes; its label only changes when
+``NameCharacters`` gave it its proper name, which is settled then. A profile only fills the empty
 fields of a character (``FillCharacterProfile``), also when a redirected
 duplicate brings it; a description proposed for a character is not stored.
 """
@@ -68,18 +69,21 @@ class BuildEntityChanges:
         world: WorldState,
         redirected: RedirectedEntities,
         profiles: Mapping[StableId, list[CandidateProfile]],
+        labels: Mapping[StableId, str],
     ) -> tuple[StateOperation, ...]:
-        """What redirects add to existing entities (aliases, empty profile
-        fields), kept even if every other update falls."""
+        """What redirects add to existing entities (aliases with the name they
+        go with, empty profile fields), kept even if every other update falls."""
         updates: list[StateOperation] = []
         for entity in world.entities:
             changed = entity
             if entity.id in redirected.gained:
-                changed = replace(changed, aliases=redirected.aliases[entity.id])
+                changed = replace(
+                    _with_name(changed, labels), aliases=redirected.aliases[entity.id]
+                )
             if entity.kind is EntityKind.CHARACTER:
                 changed = replace(
                     changed,
-                    profile=self._filled(entity.profile, profiles.get(entity.id, ())),
+                    profile=self._filled(changed.profile, profiles.get(entity.id, ())),
                 )
             if changed != entity:
                 updates.append(UpdateEntity(changed))
@@ -139,6 +143,7 @@ class BuildEntityChanges:
         world: WorldState,
         candidate: TurnChangeCandidate,
         aliases: Mapping[StableId, tuple[str, ...]],
+        labels: Mapping[StableId, str],
     ) -> None:
         updated: dict[StableId, WorldEntity] = {}
         for index, item in enumerate(candidate.entity_updates):
@@ -154,16 +159,17 @@ class BuildEntityChanges:
                     raise UnknownReference(str(error)) from error
                 # Several updates of one entity build on each other.
                 current = updated.get(entity_id, stored)
+                named = _with_name(current, labels)
                 changed = self._changed_conditions(
                     built, key, current.conditions,
                     item.new_conditions, item.ended_conditions,
                 )
                 entity = replace(
-                    current,
+                    named,
                     conditions=changed.conditions,
                     aliases=aliases.get(entity_id, current.aliases),
                     profile=self._changed_profile(
-                        built, key, current.kind, current.profile, item.profile
+                        built, key, current.kind, named.profile, item.profile
                     ),
                 )
                 if entity == current:
@@ -229,6 +235,14 @@ class BuildEntityChanges:
             CleanedItem(key, CleanCause.PROFILE_ALREADY_FILLED, filled.already_filled)
         )
         return filled.profile
+
+
+def _with_name(entity: WorldEntity, labels: Mapping[StableId, str]) -> WorldEntity:
+    """``entity`` under the name this turn gives it, which is settled then."""
+    label = labels.get(entity.id, entity.label)
+    if label == entity.label:
+        return entity
+    return replace(entity, label=label, profile=replace(entity.profile, name_settled=True))
 
 
 __all__ = ["BuildEntityChanges"]

@@ -9,6 +9,7 @@ import pytest
 from story_game.application.diagnostics import ProposalOrigin
 from story_game.application.llm import (
     CandidateEntity,
+    CandidateEntityUpdate,
     CandidateFact,
     CandidateItemType,
     CandidateLifetime,
@@ -38,6 +39,10 @@ def _item(ref, label, **more):
     return CandidateEntity(ref, EntityKind.ITEM, label, **more)
 
 
+def _named(handle, name):
+    return CandidateEntityUpdate(handle, (), (), new_name=name)
+
+
 # Per rule a candidate it acts on.
 CASES = {
     "text_handles": TurnChangeCandidate(added_facts=(CandidateFact("e1: Es regnet."),)),
@@ -63,6 +68,9 @@ CASES = {
         )
     ),
     "scene_fact_expiry": TurnChangeCandidate(scene=(CandidateSceneReference("e5"),)),
+    "name_characters": TurnChangeCandidate(
+        entity_updates=(_named("e1", "Mira"),)
+    ),
 }
 
 
@@ -97,3 +105,13 @@ def test_the_approval_without_a_rule_yields_a_valid_world(rule: str) -> None:
     assert isinstance(state, WorldState)
     # The case really depends on the rule.
     assert (without.dropped, state) != (with_all.dropped, state_with_all)
+
+
+def test_a_name_keeps_the_former_label_without_the_redirect() -> None:
+    changes, state = _approve(CASES["name_characters"], redirect_duplicates=None)
+
+    character = state.entity(HANDLES["e1"])
+    assert changes.dropped == ()
+    assert character.label == "Mira"
+    assert character.aliases[0] == world().entity(HANDLES["e1"]).label
+    assert character.profile.name_settled

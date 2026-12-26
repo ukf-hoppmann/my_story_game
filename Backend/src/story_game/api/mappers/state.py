@@ -252,7 +252,11 @@ def _stored_profile_from_api(
 ) -> CharacterProfile:
     if model is None:
         return CharacterProfile()
-    return replace(profile_from_api(model), edited_by_user=model.edited_by_user)
+    return replace(
+        profile_from_api(model),
+        edited_by_user=model.edited_by_user,
+        name_settled=model.name_settled,
+    )
 
 
 def _profile_to_api(entity: WorldEntity) -> StoredCharacterProfileModel | None:
@@ -262,6 +266,7 @@ def _profile_to_api(entity: WorldEntity) -> StoredCharacterProfileModel | None:
     return StoredCharacterProfileModel(
         gender=profile.gender or "",
         edited_by_user=profile.edited_by_user,
+        name_settled=profile.name_settled,
         **{name: getattr(profile, name) for name in PROFILE_TEXT_FIELDS},
     )
 

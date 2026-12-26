@@ -69,7 +69,11 @@ class ApproveWorldChanges:
         proposal = assigned.proposal
         built = self._build_changes.apply(
             BuildChangesRequest(
-                proposal, assigned.references, assigned.redirected, assigned.drops
+                proposal,
+                assigned.references,
+                assigned.redirected,
+                assigned.drops,
+                assigned.labels,
             )
         ).data
         grouped = self._group_changes.apply(

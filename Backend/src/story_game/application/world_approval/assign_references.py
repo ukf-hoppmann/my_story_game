@@ -1,9 +1,10 @@
 """Settle what every name of a proposal stands for (step 1 of the approval).
 
-Handles in texts become names, what is certainly no new entity is sorted out,
-duplicates point at the existing entity and a being that loses its place
+Handles in texts become names, a character gets its proper name, what is
+certainly no new entity is sorted out, duplicates point at the existing entity and a being that loses its place
 follows the scene. The order matters: texts are cleaned before anything
-compares them, a valid deactivation no longer counts for the redirect, the
+compares them, the name comes before the redirect because a new entity may be
+the character just named, a valid deactivation no longer counts for the redirect, the
 redirect comes before the model's own "no thing" (which saves what exists), and
 the scene is followed last, because a "new" scene may be the place that was
 left.
@@ -11,7 +12,7 @@ left.
 
 from __future__ import annotations
 
-from dataclasses import dataclass, replace
+from dataclasses import dataclass, field, replace
 from typing import Callable, Mapping
 
 from story_game.application.contracts import Success
@@ -37,6 +38,11 @@ from story_game.application.world_approval.follow_scene import (
     FollowScene,
     FollowSceneRequest,
 )
+from story_game.application.world_approval.name_characters import (
+    NamedCharacters,
+    NameCharacters,
+    NameCharactersRequest,
+)
 from story_game.application.world_approval.redirect_duplicate_entities import (
     RedirectDuplicateEntities,
     RedirectDuplicateEntitiesRequest,
@@ -49,7 +55,7 @@ from story_game.application.world_approval.replace_text_handles import (
     ReplaceTextHandlesRequest,
 )
 from story_game.application.world_approval.report_cleaned_items import CleanedItem
-from story_game.domain import InvariantCode, StableId
+from story_game.domain import InvariantCode, StableId, WorldState
 
 
 @dataclass(frozen=True, slots=True)
@@ -60,6 +66,8 @@ class AssignedReferences:
     redirected: RedirectedEntities
     drops: Mapping[ItemKey, Drop]
     cleaned: tuple[CleanedItem, ...]
+    labels: Mapping[StableId, str] = field(default_factory=dict)
+    """The new label of every character the proposal gives its name."""
 
     @property
     def merged(self) -> frozenset[StableId]:
@@ -89,6 +97,7 @@ class AssignReferences:
         redirect_duplicates: RedirectDuplicateEntities | None,
         no_things: FindNoThings | None,
         follow_scene: FollowScene | None,
+        name_characters: NameCharacters | None,
     ) -> None:
         self._new_id = new_id
         self._text_handles = text_handles
@@ -97,16 +106,19 @@ class AssignReferences:
         self._redirect_duplicates = redirect_duplicates
         self._no_things = no_things
         self._follow_scene = follow_scene
+        self._name_characters = name_characters
 
     def apply(
         self, request: ApproveWorldChangesRequest
     ) -> Success[AssignedReferences]:
         replaced = self._replace_handles(request)
         request = replace(request, candidate=replaced.candidate)
+        named = self._name(request)
+        request = replace(request, candidate=named.candidate)
         drops: dict[ItemKey, Drop] = {}
         references = self._entity_references(request, drops)
         used_up = self._used_up_items(request, drops)
-        redirected = self._redirect(request, references, drops, used_up)
+        redirected = self._redirect(request, references, drops, used_up, named.labels)
         self._drop_no_things(request, references, drops)
         request, followed = self._follow(request, references)
         return Success(
@@ -115,7 +127,8 @@ class AssignReferences:
                 references,
                 redirected,
                 drops,
-                (*replaced.cleaned, *followed),
+                (*replaced.cleaned, *named.cleaned, *followed),
+                named.labels,
             )
         )
 
@@ -133,6 +146,15 @@ class AssignReferences:
                 request.candidate,
                 entities,
                 frozenset((*request.link_handles, *request.fact_handles)),
+            )
+        ).data
+
+    def _name(self, request: ApproveWorldChangesRequest) -> NamedCharacters:
+        if self._name_characters is None:
+            return NamedCharacters(request.candidate, {})
+        return self._name_characters.apply(
+            NameCharactersRequest(
+                request.world, request.candidate, request.entity_handles
             )
         ).data
 
@@ -197,10 +219,14 @@ class AssignReferences:
         references: References,
         drops: dict[ItemKey, Drop],
         used_up: frozenset[StableId],
+        labels: Mapping[StableId, str],
     ) -> RedirectedEntities:
         """Point duplicates at their target; each counts as a dropped item."""
         if self._redirect_duplicates is None:
-            return RedirectedEntities(references.entities)
+            return RedirectedEntities(
+                references.entities,
+                aliases=_former_labels(request.world, labels),
+            )
         found = self._redirect_duplicates.apply(
             RedirectDuplicateEntitiesRequest(
                 request.world,
@@ -208,6 +234,7 @@ class AssignReferences:
                 references.entities,
                 request.entity_handles,
                 used_up,
+                labels,
             )
         ).data
         references.entities = dict(found.entity_ids)
@@ -260,6 +287,18 @@ class AssignReferences:
             )
             for index in followed.followed
         )
+
+
+def _former_labels(
+    world: WorldState, labels: Mapping[StableId, str]
+) -> dict[StableId, tuple[str, ...]]:
+    """The aliases of a renamed character when nothing redirects: the domain
+    only takes a new label if the former one stays."""
+    return {
+        entity.id: (entity.label, *entity.aliases)
+        for entity in world.entities
+        if entity.id in labels
+    }
 
 
 __all__ = ["AssignReferences", "AssignedReferences"]

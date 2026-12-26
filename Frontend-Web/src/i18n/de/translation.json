@@ -24,6 +24,8 @@
     "empty": "Noch nichts festgelegt.",
     "edit": "Figur bearbeiten",
     "save": "Speichern",
+    "name": "Name",
+    "aliases": "Weitere Namen (einer je Zeile)",
     "description": "Beschreibung",
     "hint": "Alles ist freiwillig. Was du einträgst, gilt für die weitere Geschichte und wird nicht überschrieben.",
     "turnRunning": "Während erzählt wird, lässt sich nichts speichern.",

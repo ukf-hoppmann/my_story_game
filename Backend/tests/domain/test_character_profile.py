@@ -157,3 +157,114 @@ def test_only_what_the_user_edited_is_carried_to_an_older_world() -> None:
     assert world.entity(BRINA.id) == newer.entity(BRINA.id)
     assert world.entity(odo.id) == odo
     assert [item.label for item in world.entities] == ["Brina", "Odo", "Lampe"]
+
+
+STRANGER = WorldEntity(
+    sid("stranger"),
+    EntityKind.CHARACTER,
+    "hagere Frau",
+    actor=ActorProfile(ActorRole.NEUTRAL),
+    aliases=("Botin",),
+)
+STREET = WorldState(entities=(STRANGER, LAMP))
+
+
+def named(entity: WorldEntity, label: str, *aliases: str, settled: bool = True) -> UpdateEntity:
+    profile = replace(entity.profile, name_settled=settled)
+    return UpdateEntity(replace(entity, label=label, aliases=aliases, profile=profile))
+
+
+def test_a_turn_may_give_a_character_its_name_once() -> None:
+    world = STREET.apply_operation(named(STRANGER, "Marte", "hagere Frau", "Botin"))
+
+    marte = world.entity(STRANGER.id)
+    assert (marte.label, marte.aliases) == ("Marte", ("hagere Frau", "Botin"))
+    with pytest.raises(ValidationError) as caught:
+        world.apply_operation(named(marte, "Marta", "Marte", "hagere Frau", "Botin"))
+    assert caught.value.code is InvariantCode.ENTITY_LABEL_CHANGE
+
+
+@pytest.mark.parametrize(
+    "operation",
+    [
+        named(STRANGER, "Marte", "Botin"),
+        named(STRANGER, "Marte", "hagere Frau", "Botin", settled=False),
+        UpdateEntity(replace(LAMP, label="Laterne", aliases=("Lampe",))),
+    ],
+    ids=["the old label is lost", "the name stays open", "not a character"],
+)
+def test_any_other_new_label_is_rejected(operation: UpdateEntity) -> None:
+    with pytest.raises(ValidationError) as caught:
+        STREET.apply_operation(operation)
+    assert caught.value.code is InvariantCode.ENTITY_LABEL_CHANGE
+
+
+def test_a_turn_never_reopens_a_settled_name() -> None:
+    settled = replace(STRANGER, profile=CharacterProfile(name_settled=True))
+
+    with pytest.raises(ValidationError) as caught:
+        WorldState(entities=(settled,)).apply_operation(
+            UpdateEntity(replace(settled, profile=CharacterProfile()))
+        )
+    assert caught.value.code is InvariantCode.ENTITY_PROFILE_CHANGE
+
+
+def test_the_user_may_set_name_and_aliases_at_any_time() -> None:
+    world = STREET
+    for name, aliases in (
+        ("Marte", ("Botin", " botin ", "", "marte", "Läuferin")),
+        (" Marta  Vell ", ()),
+    ):
+        world = world.apply_operation(
+            EditCharacter(STRANGER.id, "", CharacterProfile(), name, aliases)
+        )
+        if name == "Marte":
+            assert world.entity(STRANGER.id).aliases == ("Botin", "Läuferin")
+
+    edited = world.entity(STRANGER.id)
+    assert (edited.label, edited.aliases) == ("Marta Vell", ())
+    assert edited.profile == CharacterProfile(edited_by_user=True, name_settled=True)
+
+
+def test_an_edit_without_a_name_keeps_it_and_leaves_it_open() -> None:
+    world = STREET.apply_operation(
+        EditCharacter(STRANGER.id, "", CharacterProfile(age="40"), aliases=("Läuferin",))
+    )
+
+    edited = world.entity(STRANGER.id)
+    assert (edited.label, edited.aliases) == ("hagere Frau", ("Läuferin",))
+    assert not edited.profile.name_settled
+    kept = world.apply_operation(
+        EditCharacter(STRANGER.id, "", CharacterProfile(), "hagere Frau")
+    ).entity(STRANGER.id)
+    assert kept.aliases == ("Läuferin",)
+    assert not kept.profile.name_settled
+
+
+def test_an_edit_keeps_a_name_settled_by_a_turn() -> None:
+    world = STREET.apply_operation(named(STRANGER, "Marte", "hagere Frau", "Botin"))
+
+    world = world.apply_operation(EditCharacter(STRANGER.id, "", CharacterProfile()))
+
+    assert world.entity(STRANGER.id).profile.name_settled
+
+
+def test_the_user_cannot_empty_a_name() -> None:
+    with pytest.raises(ValidationError):
+        STREET.apply_operation(EditCharacter(STRANGER.id, "", CharacterProfile(), "  "))
+
+
+def test_name_and_aliases_the_user_set_are_carried_to_an_older_world() -> None:
+    newer = STREET.apply_operation(
+        EditCharacter(STRANGER.id, "", CharacterProfile(), "Marte", ("hagere Frau",))
+    )
+
+    world = STREET.with_user_edits_of(newer)
+
+    assert world.entity(STRANGER.id) == newer.entity(STRANGER.id)
+
+
+def test_a_name_from_a_turn_is_not_carried_to_an_older_world() -> None:
+    newer = STREET.apply_operation(named(STRANGER, "Marte", "hagere Frau", "Botin"))
+
+    assert STREET.with_user_edits_of(newer) == STREET

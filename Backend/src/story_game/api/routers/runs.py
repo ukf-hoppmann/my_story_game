@@ -317,7 +317,7 @@ def update_configuration(
 @runs_router.patch(
     "/{run_id}/characters/{entity_id}",
     response_model=GameStateModel,
-    summary="Replace a character's description and profile as a new revision",
+    summary="Change a character's name, aliases, description and profile as a new revision",
 )
 def edit_character(
     run_id: Annotated[UUID, Path()],
@@ -336,6 +336,8 @@ def edit_character(
                     StableId(entity_id),
                     payload.description,
                     profile_from_api(payload.profile),
+                    payload.name,
+                    None if payload.aliases is None else tuple(payload.aliases),
                 ),
             )
         )

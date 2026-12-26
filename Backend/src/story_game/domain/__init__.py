@@ -20,6 +20,7 @@ from .changes import (
     UpdateGoal,
 )
 from .character_profile import (
+    CHARACTER_NAME_MAX_LENGTH,
     PROFILE_FIELD_MAX_LENGTH,
     PROFILE_FIELDS,
     PROFILE_TEXT_FIELDS,
@@ -66,6 +67,7 @@ from .world import (
 )
 
 __all__ = [
+    "CHARACTER_NAME_MAX_LENGTH",
     "CharacterProfile",
     "EditCharacter",
     "PROFILE_FIELDS",

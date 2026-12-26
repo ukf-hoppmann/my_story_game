@@ -12,6 +12,7 @@ RULE_HELP = {
     "entity_alias_duplicate": "Ein Alias gehört schon zu einer anderen Entität.",
     "entity_actor_kind": "Eine Entität dieser Art kann kein Akteur sein.",
     "entity_kind_change": "Die Art einer bestehenden Entität darf sich nicht ändern.",
+    "entity_label_change": "Ein Zug gibt nur einer Figur einmal ihren Namen; die alte Bezeichnung bleibt als Alias.",
     "entity_profile_kind": "Einen Steckbrief hat nur eine Person.",
     "entity_profile_change": "Eine ausgefüllte Angabe im Steckbrief ändert nur der Nutzer, nie ein Zug.",
     "profile_field_too_long": "Eine Angabe im Steckbrief ist zu lang.",

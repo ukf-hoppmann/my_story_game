@@ -456,6 +456,7 @@ def complete_state_document() -> dict[str, object]:
                             "traits": "",
                             "abilities": "",
                             "edited_by_user": False,
+                            "name_settled": False,
                         },
                     },
                     {
@@ -697,9 +698,12 @@ def test_api_takes_a_profile_from_the_seed_and_from_the_confirmation(
                 )
             )
 
-    def profile(**texts: str) -> dict[str, object]:
+    def profile(name_settled: bool = False, **texts: str) -> dict[str, object]:
         fields = ("age", "gender", "appearance", "background", "traits", "abilities")
-        return {name: texts.get(name, "") for name in fields} | {"edited_by_user": False}
+        return {name: texts.get(name, "") for name in fields} | {
+            "edited_by_user": False,
+            "name_settled": name_settled,
+        }
 
     with TestClient(
         dev_identity_app(build_dependencies(store, extraction_port=BrinaExtractionPort()))
@@ -715,7 +719,7 @@ def test_api_takes_a_profile_from_the_seed_and_from_the_confirmation(
             },
         ).json()
         brina, odo = proposal["world"]["entities"]
-        assert brina["profile"] == profile(age="Mitte 30", gender="female")
+        assert brina["profile"] == profile(True, age="Mitte 30", gender="female")
 
         confirmed = client.post(
             "/api/v1/runs",
@@ -735,7 +739,7 @@ def test_api_takes_a_profile_from_the_seed_and_from_the_confirmation(
 
     assert confirmed.status_code == 201
     first, second = confirmed.json()["game_state"]["world"]["entities"]
-    assert first["profile"] == profile(age="Mitte 30", gender="female")
+    assert first["profile"] == profile(True, age="Mitte 30", gender="female")
     assert (second["description"], second["profile"]) == (
         "Hütet den Turm.",
         profile(traits="wortkarg"),
@@ -1267,6 +1271,7 @@ def test_api_edits_a_character_as_a_new_revision_without_a_turn(
     assert body["story"]["turns"] == complete_state_document()["game_state"]["story"]["turns"]
     almas = body["world"]["entities"][0]
     assert almas["description"] == "Sucht das magische Schwert."
+    assert (almas["label"], almas["aliases"]) == ("Almas", [])
     assert almas["profile"] == {
         "age": "",
         "gender": "male",
@@ -1275,7 +1280,27 @@ def test_api_edits_a_character_as_a_new_revision_without_a_turn(
         "traits": "",
         "abilities": "liest alte Schriften",
         "edited_by_user": True,
+        "name_settled": False,
     }
+
+
+def test_api_edits_name_and_aliases_of_a_character(
+    client: TestClient, store: MemoryGameStore
+) -> None:
+    url = _seeded_character_url(store)
+
+    def edit(revision: int, **body: object) -> tuple[str, list[str], bool]:
+        response = client.patch(url, json={"base_revision": revision, **body})
+        assert response.status_code == 200, response.text
+        almas = response.json()["world"]["entities"][0]
+        return almas["label"], almas["aliases"], almas["profile"]["name_settled"]
+
+    assert edit(1, aliases=["Schwertsucher"]) == ("Almas", ["Schwertsucher"], False)
+    assert edit(2, name=" Almas  Rhun ", aliases=["Almas", "almas", " "]) == (
+        "Almas Rhun", ["Almas"], True,
+    )
+    assert edit(3) == ("Almas Rhun", ["Almas"], True)
+    assert edit(4, aliases=[]) == ("Almas Rhun", [], True)
 
 
 def test_api_rejects_a_character_edit_it_cannot_apply(
@@ -1295,6 +1320,11 @@ def test_api_rejects_a_character_edit_it_cannot_apply(
     assert error(url, profile={"age": "x" * 301})[0] == 422
     assert error(url, profile={"gender": "er"})[0] == 422
     assert error(url, profile={"charisma": "hoch"})[0] == 422
+    assert error(url, name="  ") == (422, "domain_validation_failed")
+    assert error(url, name="x" * 101)[0] == 422
+    assert error(url, aliases=["x" * 101])[0] == 422
+    assert error(url, aliases=[f"Name {number}" for number in range(31)])[0] == 422
+    assert error(dungeon, name="Halle") == (422, "domain_validation_failed")
     store.inputs.create_pending(
         NewPlayerInput(sid("open"), sid("run-1"), DEV_ISSUER, DEV_SUBJECT, "Weiter")
     )
@@ -1472,7 +1502,10 @@ def test_api_keeps_a_character_the_same_from_the_start_through_turn_edit_and_rep
         run = client.post(f"/api/v1/runs/{draft['game_run']['id']}/playthroughs").json()
         run_id = run["game_run"]["id"]
         assert characters(run["game_state"]) == {
-            "Brina": {"description": "", "age": "Mitte 30", "gender": "female"},
+            "Brina": {
+                "description": "", "age": "Mitte 30", "gender": "female",
+                "name_settled": True,
+            },
             "Odo": {"description": "", "traits": "wortkarg"},
         }
 
@@ -1481,7 +1514,7 @@ def test_api_keeps_a_character_the_same_from_the_start_through_turn_edit_and_rep
         assert characters(told) == {
             "Brina": {
                 "description": "", "age": "Mitte 30", "gender": "female",
-                "abilities": "schwimmt",
+                "abilities": "schwimmt", "name_settled": True,
             },
             "Odo": {"description": "", "age": "um die 60", "traits": "wortkarg"},
         }
@@ -1502,10 +1535,76 @@ def test_api_keeps_a_character_the_same_from_the_start_through_turn_edit_and_rep
     assert characters(again) == {
         "Brina": {
             "description": "Botin.", "age": "Ende 30", "abilities": "schwimmt",
-            "edited_by_user": True,
+            "edited_by_user": True, "name_settled": True,
         },
         "Odo": {"description": "", "age": "um die 70", "traits": "wortkarg"},
     }
+
+
+def test_api_names_a_character_once_and_never_creates_it_twice(
+    store: MemoryGameStore,
+) -> None:
+    """The shape of the duplicate in the second test game, then the user's name."""
+
+    class StartPort:
+        def extract(self, call):
+            return Success(
+                WorldInitializationCandidate(
+                    entities=(CandidateEntity("a", EntityKind.CHARACTER, "hagere Frau"),)
+                )
+            )
+
+    class TurnPort:
+        def extract(self, call):
+            handle = re.search(r"(e\d+) character", call.request.world_state)[1]
+            return Success(
+                TurnChangeCandidate(
+                    new_entities=(CandidateEntity("n1", EntityKind.CHARACTER, "Marte"),),
+                    entity_updates=(CandidateEntityUpdate(handle, new_name="Marte"),),
+                )
+            )
+
+    def characters(state: dict) -> list[tuple]:
+        return [
+            (item["label"], item["aliases"], item["profile"]["name_settled"])
+            for item in state["world"]["entities"]
+        ]
+
+    dependencies = build_dependencies(
+        store, extraction_port=StartPort(), turn_extraction_port=TurnPort()
+    )
+    with TestClient(dev_identity_app(dependencies)) as client:
+        proposal = client.post(
+            "/api/v1/runs/proposals",
+            json={"initial_prompt": "Eine Frau wartet.", "control_mode": "director"},
+        ).json()
+        (stranger,) = (item["id"] for item in proposal["world"]["entities"])
+        draft = client.post(
+            "/api/v1/runs",
+            json={
+                "proposal_id": proposal["proposal_id"],
+                "character_decisions": [{"entity_id": stranger, "role": "npc"}],
+            },
+        ).json()
+        run = client.post(f"/api/v1/runs/{draft['game_run']['id']}/playthroughs").json()
+        run_id = run["game_run"]["id"]
+        assert characters(run["game_state"]) == [("hagere Frau", [], False)]
+
+        turn = play_turn_and_wait(client, run_id, "Ich frage nach ihrem Namen.")
+        told = turn["result"]["state"]
+        assert characters(told) == [("Marte", ["hagere Frau"], True)]
+
+        edited = client.patch(
+            f"/api/v1/runs/{run_id}/characters/{stranger}",
+            json={"base_revision": told["revision"], "name": "Marta", "aliases": ["Botin"]},
+        )
+        assert characters(edited.json()) == [("Marta", ["Botin"], True)]
+
+        assert replay(client, run_id, turn["input_id"]).status_code == 202
+        again = wait_for_input(client, run_id, turn["input_id"])["result"]["state"]
+
+    # The rewind keeps the user's name; the turn's name is only an alias now.
+    assert characters(again) == [("Marta", ["Botin", "Marte"], True)]
 
 
 def test_api_replay_accepts_an_empty_body_as_unchanged(client: TestClient) -> None:

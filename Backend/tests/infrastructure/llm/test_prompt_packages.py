@@ -476,6 +476,24 @@ def test_turn_extraction_prompts_explain_same_as(source: Path, task_id: str) -> 
     assert "Ist etwas wirklich neu, ist same_as null." in text
 
 
+@pytest.mark.parametrize("task_id", ENTITY_TASKS)
+@pytest.mark.parametrize("source", PROMPT_SOURCES, ids=lambda path: path.name)
+def test_turn_extraction_prompts_explain_the_new_name(source: Path, task_id: str) -> None:
+    text = " ".join(_task_texts(source)[task_id].split())
+
+    assert "Eigenname (new_name in entity_updates), nur für Figuren" in text
+    assert "ist das keine neue Figur" in text
+    assert "Steht der Name schon im [register] oder fällt keiner, ist new_name null." in text
+    assert "Art, Bezeichnung und Beschreibung" not in text
+
+
+@pytest.mark.parametrize("source", PROMPT_SOURCES, ids=lambda path: path.name)
+def test_only_the_calls_for_entities_ask_for_a_new_name(source: Path) -> None:
+    asking = {key for key, text in _task_texts(source).items() if "new_name" in text}
+
+    assert asking == set(ENTITY_TASKS)
+
+
 def _lifetime_values(schema: object, definition: str) -> set[str]:
     """The values the response schema allows for one ``lifetime`` field."""
     return set(schema["$defs"][definition]["properties"]["lifetime"]["enum"])

@@ -31,6 +31,7 @@ from story_game.application.world_approval.find_no_things import FindNoThings
 from story_game.application.world_approval.follow_scene import FollowScene
 from story_game.application.world_approval.group_changes import GroupChanges
 from story_game.application.world_approval.keep_last_location import KeepLastLocation
+from story_game.application.world_approval.name_characters import NameCharacters
 from story_game.application.world_approval.redirect_duplicate_entities import (
     RedirectDuplicateEntities,
 )
@@ -62,6 +63,7 @@ def build_approve_world_changes(
     scene_fact_expiry: SceneFactExpiryPolicy | None = SceneFactExpiryPolicy(),
     condition_changes: ApplyConditionChanges = ApplyConditionChanges(),
     fill_profile: FillCharacterProfile = FillCharacterProfile(),
+    name_characters: NameCharacters | None = NameCharacters(),
 ) -> ApproveWorldChanges:
     """Wire the five steps with their rules.
 
@@ -77,6 +79,7 @@ def build_approve_world_changes(
             redirect_duplicates,
             no_things,
             follow_scene,
+            name_characters,
         ),
         BuildChanges(new_id, BuildEntityChanges(condition_changes, fill_profile)),
         GroupChanges(last_location),

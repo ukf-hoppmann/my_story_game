@@ -72,6 +72,13 @@ class _WireEntityUpdate(_WireModel):
         min_length=1,
         description="Handle of an entity listed in the world excerpt.",
     )
+    new_name: str | None = Field(
+        default=None,
+        description=(
+            "Only for a character: its proper name, when the narration states it "
+            "and the excerpt does not list it yet; else null."
+        ),
+    )
     new_conditions: list[WireCondition]
     ended_conditions: list[str] = Field(
         description="Names of existing conditions that no longer apply."
@@ -311,6 +318,7 @@ def _candidate_from_wire(
                 None if item.aliases is None else tuple(item.aliases),
                 _evidence(item),
                 profile_from_wire(item.profile),
+                item.new_name or "",
             )
             for item in wire.entity_updates
         ),

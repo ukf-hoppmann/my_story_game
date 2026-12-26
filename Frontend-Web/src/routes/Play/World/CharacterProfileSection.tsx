@@ -5,6 +5,7 @@ import type { CharacterProfile, WorldEntity } from "../../../api/types";
 import { Button } from "../../../components/Button/Button";
 import {
   CHARACTER_DESCRIPTION_MAX_LENGTH,
+  CHARACTER_NAME_MAX_LENGTH,
   PROFILE_FIELDS,
   profileFieldText,
   profileTexts,
@@ -26,8 +27,8 @@ const SAVE_ERROR_KEYS: Record<string, string> = {
   turn_in_progress: "characterProfile.errors.turnInProgress",
 };
 
-/** Description and profile of one character, changeable by the user at any
- *  time except while a turn is narrated. */
+/** Description and profile of one character. The user can change them, the
+ *  name and the aliases at any time except while a turn is narrated. */
 export function CharacterProfileSection({ entity, editing }: { entity: WorldEntity; editing?: CharacterEditing }) {
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);
@@ -64,7 +65,9 @@ export function CharacterProfileSection({ entity, editing }: { entity: WorldEnti
   );
 }
 
-type Draft = Partial<CharacterProfile & { description: string }>;
+type Draft = Partial<CharacterProfile & { description: string; name: string; aliases: string }>;
+
+const lines = (text: string) => text.split("\n").map((line) => line.trim()).filter(Boolean);
 
 function CharacterEditor({
   entity,
@@ -76,19 +79,40 @@ function CharacterEditor({
   onClose: () => void;
 }) {
   const { t } = useTranslation();
-  const descriptionId = useId();
+  const idPrefix = useId();
   const [editCharacter, editState] = useEditCharacterMutation();
   // Only what the user touched: a turn that ends meanwhile may have filled
   // another field, and saving must not empty it again.
   const [draft, setDraft] = useState<Draft>({});
-  const { description, ...profile } = { description: entity.description, ...profileTexts(entity.profile), ...draft };
+  const { name: draftName, aliases: draftAliases, ...texts } = draft;
+  const { description, ...profile } = { description: entity.description, ...profileTexts(entity.profile), ...texts };
+  const name = draftName ?? entity.label;
+  const renamed = draftName !== undefined && name.trim() !== entity.label;
+  // The former name is suggested as a further one, so that the story still
+  // recognises the character by it; the user can take it out.
+  const aliases = draftAliases ?? [...(renamed ? [entity.label] : []), ...entity.aliases].join("\n");
   const changed = Object.keys(draft).length > 0;
+
+  function handleName(value: string) {
+    const aliasesCameFirst = draftName === undefined && draftAliases !== undefined;
+    setDraft({
+      ...draft,
+      name: value,
+      ...(aliasesCameFirst && { aliases: `${entity.label}\n${draftAliases}` }),
+    });
+  }
 
   async function handleSave() {
     const result = await editCharacter({
       runId: editing.runId,
       entityId: entity.id,
-      payload: { base_revision: editing.revision, description, profile },
+      payload: {
+        base_revision: editing.revision,
+        ...(renamed && { name: name.trim() }),
+        ...((renamed || draftAliases !== undefined) && { aliases: lines(aliases) }),
+        description,
+        profile,
+      },
     });
     if ("error" in result) {
       editing.onConflict();
@@ -101,9 +125,27 @@ function CharacterEditor({
     <section className="world-profile-editor">
       <SectionHeading>{t("characterProfile.title")}</SectionHeading>
       <div className="profile-field">
-        <label htmlFor={descriptionId}>{t("characterProfile.description")}</label>
+        <label htmlFor={`${idPrefix}-name`}>{t("characterProfile.name")}</label>
+        <input
+          id={`${idPrefix}-name`}
+          value={name}
+          maxLength={CHARACTER_NAME_MAX_LENGTH}
+          onChange={(event) => handleName(event.target.value)}
+        />
+      </div>
+      <div className="profile-field">
+        <label htmlFor={`${idPrefix}-aliases`}>{t("characterProfile.aliases")}</label>
         <textarea
-          id={descriptionId}
+          id={`${idPrefix}-aliases`}
+          value={aliases}
+          rows={Math.max(2, aliases.split("\n").length)}
+          onChange={(event) => setDraft({ ...draft, aliases: event.target.value })}
+        />
+      </div>
+      <div className="profile-field">
+        <label htmlFor={`${idPrefix}-description`}>{t("characterProfile.description")}</label>
+        <textarea
+          id={`${idPrefix}-description`}
           value={description}
           maxLength={CHARACTER_DESCRIPTION_MAX_LENGTH}
           onChange={(event) => setDraft({ ...draft, description: event.target.value })}
@@ -120,7 +162,7 @@ function CharacterEditor({
         <Button variant="ghost" onClick={onClose}>
           {t("common.cancel")}
         </Button>
-        <Button disabled={!changed || editing.turnRunning || editState.isLoading} onClick={handleSave}>
+        <Button disabled={!changed || !name.trim() || editing.turnRunning || editState.isLoading} onClick={handleSave}>
           {t("characterProfile.save")}
         </Button>
       </div>

@@ -573,7 +573,8 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
   - Summary: Figuren entwickeln sich durch das, was sie tun, statt jeden Zug
     umgeschrieben zu werden.
 
-- `NEW-frontend-tests-umzug` **Frontend-Tests nach `Frontend-Web/tests` umziehen**
+- `TASK-128` **Frontend-Tests nach `Frontend-Web/tests` umziehen**
+  - Uid: 9285654c-96e4-4ad8-8299-a43d8b8884a1.
   - Type: Task.
   - Parent: None.
   - Status: Open.
@@ -594,7 +595,8 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
   - Summary: Die Tests der Oberfläche ziehen in einen eigenen Ordner um, damit
     alle Tests leicht zu finden sind. Am Spiel ändert sich nichts.
 
-- `NEW-ziele` **Ziele im Spiel erkennen, anzeigen und abschließen**
+- `STORY-026` **Ziele im Spiel erkennen, anzeigen und abschließen**
+  - Uid: 36b4f0f2-3d5c-4891-85c3-0d3ded6c760a.
   - Type: Story.
   - Parent: `EPIC-002`.
   - Required for parent: No.

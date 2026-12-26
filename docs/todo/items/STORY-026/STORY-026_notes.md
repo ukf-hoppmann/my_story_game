@@ -1,4 +1,4 @@
-# NEW-ziele — Ziele im Spiel erkennen, anzeigen und abschließen
+# STORY-026 — Ziele im Spiel erkennen, anzeigen und abschließen
 
 ## State
 

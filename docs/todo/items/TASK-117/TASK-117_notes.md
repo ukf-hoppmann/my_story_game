@@ -2,16 +2,17 @@
 
 ## State
 
-- Goal/Status: Vorgehen fast bestätigt; dazu kommen eine Einstellung in der UI und die Behebung eines gefundenen Fehlers. (2026-12-26)
-- Next step: Owner bestätigt den erweiterten Umfang; danach Goal und Kriterien anpassen. (2026-12-26)
-- Open:
-  - Erweiterter Umfang: neue Fensterregel, die den Fehler behebt, und Einstellung „alle N Züge“ (2026-12-26)
+- Goal/Status: Umfang vom Owner bestätigt (Policy, Einstellung, Fehlerbehebung, Prosa), nicht begonnen. (2026-12-26)
+- Next step: Umsetzen, sobald alle Tasks der Story besprochen sind. (2026-12-26)
+- Open: nichts
 - Decided:
+  - Zusammenfassung als Prosa (Owner, 2026-12-26)
+  - Einstellung „alle N Züge“ unter „Spiel“, neue Fensterregel, die den Fehler behebt (Owner, 2026-12-26)
   - Das Intervall wird in den Einstellungen unter „Spiel“ änderbar; Tendenz zur reinen Anzahl der Züge (Owner, 2026-12-26)
   - Task aus dem Audit anlegen (Owner, 2026-12-26)
-- References: `docs/development/architecture.md` Regel 4, `story-turn` Regel 5; `application/world_tracking/` (Vorbild)
+- References: Spec TASK-117_spec.md; `docs/development/architecture.md` Regel 4, `story-turn` Regel 5; `application/world_tracking/` (Vorbild)
 
-State confirmed after entry 2026-12-26 — Einstellung in der UI, Fehler nach gescheiterter Zusammenfassung (ea61b3b2b4b5)
+State confirmed after entry 2026-12-26 — Stichpunkte statt Prosa (377c180cbeed)
 
 ## 2026-12-26 — Befund aus dem Audit
 
@@ -83,3 +84,31 @@ State confirmed after entry 2026-12-26 — Einstellung in der UI, Fehler nach ge
 ### Open
 
 - Siehe Kopf.
+
+## 2026-12-26 — Stichpunkte statt Prosa
+
+### Discussed
+
+- Der Owner hatte sich die Zusammenfassung als Prosa vorgestellt; seit Kurzem erscheint sie als Stichpunkte mit Markdown (Bild aus der Chronik).
+- Ursache: der aktive Prompt-Satz. Die Überschriften im Bild („Konkrete Absprachen, Ziele und relevante offene Fragen“) und die Kennzeichnung von Tatsache und Vermutung stehen so nur in `sets/gemini_combined.toml`.
+
+| Prompt-Satz | verlangt |
+|---|---|
+| Standard (`1.toml`), `chatgpt` | Prosa ohne Aufzählungen und Überschriften |
+| `chatgpt_gemini` | knappe Prosa ohne Überschriften |
+| `gemini`, `gemini_chatgpt`, `gemini_combined` | Stichpunkte |
+
+- Der Text im Standard ist seit August unverändert; die Sätze gibt es seit dem 20.12. Die Chronik zeigt den Text ohne Markdown-Auswertung, deshalb sind die Sternchen sichtbar.
+- Zweiter Befund: Alle sechs Texte verlangen, eine „bisherige Zusammenfassung“ fortzuschreiben und zu ersetzen. Seit den angehängten Absätzen (`TASK-032`) bekommt das Modell gar keine bisherige Zusammenfassung mehr. Bei einem Intervall über 1 passt auch „den neuen Zug“ nicht.
+- Lösung: ein gemeinsamer Text für Standard und alle Sätze, in der Spec.
+- Bestehende Datenbanken behalten ihre Texte: Ein geänderter Text gilt erst nach „Auf Original zurücksetzen“ dieser Aufgabe oder mit leerer Datenbank.
+- Ob das kleine Vorgabemodell (Gemma 4 E4B) die Vorgabe einhält, ist nicht geprüft; hier gibt es kein Modell. Prüfen im zweiten Testspiel (`TASK-104`).
+- Beobachtet, nicht Teil des Tasks: Das Modell kennt den Namen der Spielfigur bei der Zusammenfassung nicht („Spieler (unbenannt)“), weil es nur Eingabe und Erzählung bekommt.
+
+### Decided
+
+- Umfang aus dem vorigen Eintrag bestätigt („Ansonsten passt das“); dazu Prosa (Owner, 2026-12-26).
+
+### Open
+
+- Nichts.

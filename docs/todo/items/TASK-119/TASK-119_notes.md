@@ -2,15 +2,15 @@
 
 ## State
 
-- Goal/Status: Probelauf gemacht, nicht eingerichtet. (2026-12-26)
-- Next step: Nach `TASK-114` Werkzeug und Strenge entscheiden. (2026-12-26)
+- Goal/Status: Vorgehen vorgelegt, wartet auf den Owner. (2026-12-26)
+- Next step: Owner bestätigt das Vorgehen. (2026-12-26)
 - Open:
-  - mypy oder pyright; Empfehlung mypy, weil der Probelauf damit schon vorliegt (2026-12-26)
+  - Vorgehen aus dem Eintrag „Vorgehen“ (mypy in Standardstrenge) (2026-12-26)
 - Decided:
   - Task aus dem Audit anlegen (Owner, 2026-12-26)
 - References: `docs/development/architecture.md` Regel 2 (typisierter Vertrag); `TASK-114`, `TASK-120`
 
-State confirmed after entry 2026-12-26 — Befund aus dem Audit (350f09e129f0)
+State confirmed after entry 2026-12-26 — Vorgehen (e9bd75e38ae6)
 
 ## 2026-12-26 — Befund aus dem Audit
 
@@ -32,6 +32,22 @@ State confirmed after entry 2026-12-26 — Befund aus dem Audit (350f09e129f0)
 ### Decided
 
 - Task aus dem Audit anlegen (Owner, 2026-12-26).
+
+### Open
+
+- Siehe Kopf.
+
+## 2026-12-26 — Vorgehen
+
+### Discussed
+
+- Werkzeug: mypy, weil der Probelauf damit vorliegt. Strenge: Standard. Die strenge Stufe würde deutlich mehr melden, vor allem fehlende Angaben, und lässt sich später schrittweise einschalten.
+- Alle Fehler werden behoben, keine Datei ausgenommen. Findet sich ein echter Fehler, wird er mit Test behoben und im Bericht genannt.
+- Reihenfolge: nach `TASK-114`, weil 51 der 85 Fehler in der Datei stecken, die dort geteilt wird.
+
+### Decided
+
+- Noch nichts.
 
 ### Open
 

@@ -2,15 +2,15 @@
 
 ## State
 
-- Goal/Status: Vorgehen vorgelegt, wartet auf den Owner. (2026-12-26)
-- Next step: Owner bestätigt das Vorgehen. (2026-12-26)
-- Open:
-  - Vorgehen aus dem Eintrag „Vorgehen“ (2026-12-26)
+- Goal/Status: Vorgehen vom Owner bestätigt, nicht begonnen. (2026-12-26)
+- Next step: Umsetzen, sobald alle Tasks der Story besprochen sind. (2026-12-26)
+- Open: nichts
 - Decided:
+  - Alle Bausteine übergeben, Standardzusammenstellungen in Builder-Funktionen (Owner, 2026-12-26)
   - Task aus dem Audit anlegen (Owner, 2026-12-26)
-- References: `docs/development/architecture.md` Regeln 2 und 4, `docs/development/interfaces/application-composition.md`; `TASK-118` (sichert das Ergebnis)
+- References: Spec TASK-116_spec.md; `docs/development/architecture.md` Regeln 2 und 4, `docs/development/interfaces/application-composition.md`; `TASK-118` (sichert das Ergebnis)
 
-State confirmed after entry 2026-12-26 — Welche Bausteine, Python oder TOML (9c0b41ba1b81)
+State confirmed after entry 2026-12-26 — Bestätigt (1d215b32df02)
 
 ## 2026-12-26 — Befund aus dem Audit
 
@@ -81,3 +81,17 @@ State confirmed after entry 2026-12-26 — Welche Bausteine, Python oder TOML (9
 ### Open
 
 - Siehe Kopf.
+
+## 2026-12-26 — Bestätigt
+
+### Discussed
+
+- Liste der Bausteine und Vorgehen vorgelegt.
+
+### Decided
+
+- Bestätigt (Owner, 2026-12-26).
+
+### Open
+
+- Nichts.

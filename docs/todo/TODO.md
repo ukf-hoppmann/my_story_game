@@ -1013,7 +1013,9 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
     werden automatisch geprüft (`TASK-113`, `TASK-121`, `TASK-118`,
     `TASK-119`, `TASK-120`).
     5. Das Verhalten der Anwendung ist unverändert, außer der zusätzlichen
-    Zugriffsprüfung; alle Tests einschließlich PostgreSQL sind grün.
+    Zugriffsprüfung (`TASK-115`), dem Log bei Bildprompts (`TASK-112`) und der
+    Zusammenfassung (`TASK-117`); alle Tests einschließlich PostgreSQL sind
+    grün.
     6. Die Messungen aus den Notizen sind wiederholt, und die neuen Werte
     stehen daneben.
   - Summary: Der Aufbau ist im Kern gut. Diese Story räumt die Stellen auf, an
@@ -1166,17 +1168,29 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
   - Dependencies: None.
   - Goal: Ob nach einem Zug zusammengefasst wird und welche Züge dazugehören,
     entscheidet eine eigene, austauschbare Policy; `PlayStoryTurn` führt nur
-    aus.
+    aus. Das Intervall ist in den Einstellungen änderbar, eine gescheiterte
+    Zusammenfassung hält das Spiel nicht mehr auf, und die Zusammenfassung ist
+    Prosa.
   - Completion criteria: 1. Eine typisierte Policy entscheidet über Fälligkeit
     und Fenster und ist ohne Modell getestet, auch an den Grenzen (erster Zug,
     kurze Geschichte, nach dem Neu-Erzählen).
     2. `PlayStoryTurn` rechnet weder Intervall noch Fenster aus und behandelt
     die Policy wie `WorldTrackingPolicy`.
-    3. Intervall und Verhalten sind unverändert; ein gescheiterter
-    Zusammenfassungs-Aufruf bricht den Zug weiterhin nicht ab.
-    4. Katalog und Interface-Docs sind aktualisiert.
-  - Summary: Wann die Geschichte zusammengefasst wird, steht fest im
-    Zug-Ablauf. Als eigene Regel lässt es sich später leicht ändern.
+    3. Ein neuer Absatz schließt immer an den letzten an: Nach einer
+    gescheiterten Zusammenfassung und nach einer Änderung des Intervalls laufen
+    die folgenden Züge weiter, und Fehlendes wird nachgeholt. Je ein Test
+    zeigt das, auch mit PostgreSQL. Bei festem Intervall ohne Fehler entstehen
+    dieselben Absätze wie bisher.
+    4. In den Einstellungen unter „Spiel“ lässt sich „Zusammenfassung alle N
+    Züge“ (1 bis 20) ändern; es gilt für alle Spiele ab dem nächsten Zug. Bis
+    etwas gespeichert ist, gilt `app.toml`.
+    5. Der Zusammenfassungs-Prompt verlangt im Standard und in allen
+    Prompt-Sätzen Prosa ohne Listen, Überschriften und Markdown und beschreibt
+    den heutigen Ablauf (neuer Absatz statt Fortschreiben).
+    6. Katalog, Interface-Docs und Techdocs sind aktualisiert.
+  - Summary: Du stellst selbst ein, alle wie viele Züge zusammengefasst wird,
+    die Zusammenfassung liest sich als Text, und ein Fehler dabei hält das
+    Spiel nicht mehr auf.
 
 - `TASK-118` **Architekturtests auf die Bauregeln ausweiten**
   - Uid: fb2078ca-bd7f-432a-b35b-c28031e48e2f.

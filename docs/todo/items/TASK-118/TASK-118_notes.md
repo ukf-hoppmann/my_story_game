@@ -2,15 +2,15 @@
 
 ## State
 
-- Goal/Status: Befund dokumentiert, nicht begonnen. (2026-12-26)
-- Next step: Nach `TASK-116` planen. (2026-12-26)
+- Goal/Status: Vorgehen vorgelegt, wartet auf den Owner. (2026-12-26)
+- Next step: Owner bestätigt das Vorgehen. (2026-12-26)
 - Open:
-  - `GenerateSceneImage` nimmt `SceneImageJob` statt einer `…Request`: umbenennen oder als Ausnahme zulassen (2026-12-26)
+  - Vorgehen aus dem Eintrag „Vorgehen“ (2026-12-26)
 - Decided:
   - Task aus dem Audit anlegen (Owner, 2026-12-26)
 - References: `Backend/tests/architecture/`, `docs/development/architecture.md` Regeln 2, 3 und 6; TASK-053 (verschiebt den Testordner)
 
-State confirmed after entry 2026-12-26 — Befund aus dem Audit (fd3e39c2d7b3)
+State confirmed after entry 2026-12-26 — Vorgehen (bf17c2462dcc)
 
 ## 2026-12-26 — Befund aus dem Audit
 
@@ -25,6 +25,27 @@ State confirmed after entry 2026-12-26 — Befund aus dem Audit (fd3e39c2d7b3)
 ### Decided
 
 - Task aus dem Audit anlegen (Owner, 2026-12-26).
+
+### Open
+
+- Siehe Kopf.
+
+## 2026-12-26 — Vorgehen
+
+### Discussed
+
+- Neue Architekturtests:
+  1. Jede Operation hat `apply` mit genau einer typisierten Anfrage und einem typisierten Ergebnis.
+  2. Keine Operation erzeugt eine andere (sichert `TASK-116`).
+  3. Anfragen mit `run_id` enthalten die Identität des Aufrufers; Ausnahmen stehen in einer begründeten Liste (sichert `TASK-115`).
+  4. Infrastruktur importiert nichts aus der API; relative Importe über Schichtgrenzen werden erkannt.
+- Der Scope-Test entsteht mit `TASK-113`.
+- Der offene Punkt zu `GenerateSceneImage` entfällt: Der Test verlangt eine typisierte Anfrage, keinen bestimmten Namen.
+- In `architecture.md` bekommen die Regeln 2, 3 und 12 nur den Verweis auf ihren Test (`Enforced by`), der Wortlaut bleibt.
+
+### Decided
+
+- Noch nichts.
 
 ### Open
 

@@ -2,8 +2,8 @@
 
 ## State
 
-- Goal/Status: Die 12 Tasks werden einzeln mit dem Owner durchgesprochen; bestätigt sind `TASK-112` bis `TASK-115`. Keine Umsetzung begonnen. (2026-12-26)
-- Next step: `TASK-116`, `TASK-117` und `TASK-123` besprechen, danach die übrigen. (2026-12-26)
+- Goal/Status: Die 12 Tasks werden einzeln mit dem Owner durchgesprochen; bestätigt sind `TASK-112` bis `TASK-117` und `TASK-123`. Keine Umsetzung begonnen. (2026-12-26)
+- Next step: `TASK-118` bis `TASK-120` besprechen, danach `TASK-121` und `TASK-122`. (2026-12-26)
 - Open:
   - Beim Besprechen gefundener Fehler: Nach einer gescheiterten Zusammenfassung wird jeder weitere Zug abgelehnt, siehe `TASK-117` (2026-12-26)
 - Decided:

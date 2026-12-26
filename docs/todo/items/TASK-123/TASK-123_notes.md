@@ -2,15 +2,15 @@
 
 ## State
 
-- Goal/Status: Vorgehen vorgelegt, wartet auf den Owner. (2026-12-26)
-- Next step: Owner bestätigt das Vorgehen. (2026-12-26)
-- Open:
-  - Vorgehen aus dem Eintrag „Vorgehen“ (2026-12-26)
+- Goal/Status: Vorgehen vom Owner bestätigt, nicht begonnen. (2026-12-26)
+- Next step: Umsetzen, sobald alle Tasks der Story besprochen sind. (2026-12-26)
+- Open: nichts
 - Decided:
+  - Eine gemeinsame Verlaufsliste, Aussehen und Texte unverändert (Owner, 2026-12-26)
   - Task aus dem Audit anlegen (Owner, 2026-12-26)
-- References: `Frontend-Web/src/routes/Settings/`, `docs/development/interfaces/catalog-frontend.md`
+- References: Spec TASK-123_spec.md; `Frontend-Web/src/routes/Settings/`, `docs/development/interfaces/catalog-frontend.md`
 
-State confirmed after entry 2026-12-26 — Genauer erklärt (85697c348081)
+State confirmed after entry 2026-12-26 — Bestätigt (c4a47b4cd328)
 
 ## 2026-12-26 — Befund aus dem Audit
 
@@ -60,3 +60,17 @@ State confirmed after entry 2026-12-26 — Genauer erklärt (85697c348081)
 ### Open
 
 - Siehe Kopf.
+
+## 2026-12-26 — Bestätigt
+
+### Discussed
+
+- Vorgehen genauer erklärt.
+
+### Decided
+
+- Bestätigt (Owner, 2026-12-26).
+
+### Open
+
+- Nichts.

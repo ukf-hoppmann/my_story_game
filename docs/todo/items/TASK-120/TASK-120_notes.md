@@ -2,15 +2,15 @@
 
 ## State
 
-- Goal/Status: Befund dokumentiert, nicht begonnen. (2026-12-26)
-- Next step: Owner entscheidet, ob eine automatische Prüfung gewünscht ist. (2026-12-26)
+- Goal/Status: Vorgehen vorgelegt, wartet auf den Owner. (2026-12-26)
+- Next step: Owner bestätigt das Vorgehen. (2026-12-26)
 - Open:
-  - Gewünscht? Kostet je nach Tarif Rechenminuten auf GitHub (2026-12-26)
+  - Soll GitHub bei jedem Push prüfen? Empfehlung: ja (GitHub Actions) (2026-12-26)
 - Decided:
   - Task aus dem Audit anlegen (Owner, 2026-12-26)
 - References: `README.md`, `docs/techdocs/operations.md`; `TASK-119` (kommt später dazu)
 
-State confirmed after entry 2026-12-26 — Befund aus dem Audit (781ab97a6a23)
+State confirmed after entry 2026-12-26 — Vorgehen (31d628fc1dc9)
 
 ## 2026-12-26 — Befund aus dem Audit
 
@@ -24,6 +24,24 @@ State confirmed after entry 2026-12-26 — Befund aus dem Audit (781ab97a6a23)
 ### Decided
 
 - Task aus dem Audit anlegen (Owner, 2026-12-26).
+
+### Open
+
+- Siehe Kopf.
+
+## 2026-12-26 — Vorgehen
+
+### Discussed
+
+- Vorschlag: GitHub Actions bei jedem Push auf `main` und `claude/*`. Drei parallele Prüfungen: Backend-Tests mit PostgreSQL, Typprüfung Backend, Frontend (Typen, Lint, Tests).
+- Kosten: Das Repository ist öffentlich; dort sind die Standard-Rechner von GitHub Actions kostenlos.
+- Live-Tests gegen LM Studio und Modal laufen nicht mit.
+- Die Prüfung meldet nur; sie sperrt nichts. Eine Sperre für `main` wäre eine Einstellung auf GitHub, die der Owner setzt.
+- Risiko: Dateien unter `.github/workflows` darf eine Cloud-Sitzung nur pushen, wenn die Claude-App auf GitHub dieses Recht hat. Falls nicht, muss der Owner die Datei selbst pushen oder das Recht geben.
+
+### Decided
+
+- Noch nichts.
 
 ### Open
 

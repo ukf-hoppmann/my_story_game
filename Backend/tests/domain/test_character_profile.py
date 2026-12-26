@@ -71,6 +71,17 @@ def test_filling_keeps_what_is_there() -> None:
     assert filled == CharacterProfile(age="40", gender="männlich", edited_by_user=True)
 
 
+@pytest.mark.parametrize("name", PROFILE_FIELDS)
+def test_with_fields_sets_each_field_and_keeps_the_rest(name: str) -> None:
+    before = CharacterProfile(
+        **{field: f"alt {field}" for field in PROFILE_FIELDS}, edited_by_user=True
+    )
+
+    changed = before.with_fields({name: "neu"})
+
+    assert changed == replace(before, **{name: "neu"})
+
+
 def test_only_a_character_has_a_profile() -> None:
     with pytest.raises(ValidationError) as caught:
         replace(LAMP, profile=CharacterProfile(age="alt"))

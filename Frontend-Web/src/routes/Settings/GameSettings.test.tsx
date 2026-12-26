@@ -2,7 +2,7 @@ import { configureStore } from "@reduxjs/toolkit";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { Provider } from "react-redux";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { apiSlice } from "../../api/apiSlice";
 import * as client from "../../api/client";
 import { GameSettings } from "./GameSettings";
@@ -20,6 +20,13 @@ function renderGameSettings() {
 }
 
 describe("GameSettings", () => {
+  beforeEach(() => {
+    vi.spyOn(client, "fetchStorySummarySetting").mockResolvedValue({
+      interval: 1,
+      updated_at: null,
+      updated_by: null,
+    });
+  });
   afterEach(() => vi.restoreAllMocks());
 
   it("shows world tracking as switched on by default", async () => {

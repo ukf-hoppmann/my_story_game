@@ -569,6 +569,16 @@
       "loading": "Lade die Spiel-Einstellungen …",
       "loadError": "Die Spiel-Einstellungen konnten nicht geladen werden."
     },
+    "storySummary": {
+      "title": "Gedächtnis des Modells",
+      "label": "Zusammenfassung alle … Züge",
+      "hint": "Nach so vielen Zügen fasst das Modell die neuen Züge in einem kurzen Absatz zusammen. Beim Erzählen bekommt es die letzten zwei Züge im Wortlaut und in der Grundeinstellung die letzten zwei Absätze. Kleine Zahl: Die Absätze reichen nicht weit zurück (bei 1 nur über die zwei Züge, die es ohnehin wörtlich hat), und jede Zusammenfassung kostet einen zusätzlichen Modellaufruf. Große Zahl: Die Absätze reichen weiter zurück, sind aber gröber. Ab 4 fehlen dem Modell zeitweise auch jüngere Züge, die nicht mehr wörtlich vorliegen und noch nicht zusammengefasst sind. Gilt für alle Spiele ab dem nächsten Zug.",
+      "invalid": "Bitte eine ganze Zahl von {{min}} bis {{max}} eingeben.",
+      "save": "Speichern",
+      "changed": "Zuletzt geändert am {{at}} von {{by}}",
+      "loading": "Lade die Einstellung zur Zusammenfassung …",
+      "loadError": "Die Einstellung zur Zusammenfassung konnte nicht geladen werden."
+    },
     "entry": {
       "image_additions": "Zusatz-Prompt für Bilder",
       "image_restrictions": "Einschränkungen für Bilder",

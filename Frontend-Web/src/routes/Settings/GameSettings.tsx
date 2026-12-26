@@ -1,16 +1,8 @@
 import { useTranslation } from "react-i18next";
 import { useSaveWorldTrackingMutation, useWorldTrackingQuery } from "../../api/apiSlice";
 import { ErrorBanner } from "../../components/ErrorBanner/ErrorBanner";
-
-function formatDateTime(iso: string): string {
-  return new Date(iso).toLocaleString("de-DE", {
-    day: "2-digit",
-    month: "2-digit",
-    year: "numeric",
-    hour: "2-digit",
-    minute: "2-digit",
-  });
-}
+import { formatDateTime } from "../../utils/formatDateTime";
+import { StorySummarySettings } from "./StorySummarySettings";
 
 /**
  * Global game switches. World tracking can be turned off for weak local
@@ -56,6 +48,7 @@ export function GameSettings() {
           />
         </div>
       )}
+      <StorySummarySettings />
     </section>
   );
 }

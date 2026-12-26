@@ -9,10 +9,8 @@ from story_game.application.world_approval.build_approve_world_changes import (
     build_approve_world_changes,
 )
 from story_game.application import Success
-from story_game.application.world_approval.approve_initial_world import ApproveInitialWorld
 from story_game.application.diagnostics import ProposalItemDropped, ProposalOrigin
 from story_game.application.initial_world_extraction import ExtractInitialWorldState
-from story_game.application.initialize_story import InitializeStory
 from story_game.application.llm import (
     CandidateEntity,
     CandidateFact,
@@ -35,6 +33,8 @@ from tests.application import test_initial_world_extraction as support
 from tests.application.diagnostics_double import FakeDiagnosticsLog
 from tests.application.test_propose_game_run import RecordingProposalStore
 from tests.ids import sid
+from story_game.application.initialize_story import build_initialize_story
+from story_game.application.world_approval.approve_initial_world import ApproveInitialWorld
 
 
 class FixedOpening:
@@ -94,7 +94,7 @@ def test_a_start_with_two_owners_of_one_item_still_yields_a_proposal() -> None:
     numbers = count(1)
     new_id = lambda: sid(f"flow-{next(numbers)}")  # noqa: E731
     extractor = support.RecordingExtractor(Success(stoffgewebe_candidate()))
-    initializer = InitializeStory(
+    initializer = build_initialize_story(
         FixedOpening(),
         ExtractInitialWorldState(
             InitialExtractionPromptSelectionResolver(
@@ -159,7 +159,7 @@ def test_first_person_seed_replaces_the_model_narrator_in_the_proposal() -> None
     )
     numbers = count(1)
     new_id = lambda: sid(f"seed-{next(numbers)}")  # noqa: E731
-    initializer = InitializeStory(
+    initializer = build_initialize_story(
         FixedOpening(),
         ExtractInitialWorldState(
             InitialExtractionPromptSelectionResolver(

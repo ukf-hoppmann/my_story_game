@@ -20,24 +20,24 @@ from story_game.api.request_context import RequestContextMiddleware
 from story_game.application import (
     ConfirmGameRunProposal,
     ExtractInitialWorldState,
-    ExtractStoryTurnChanges,
     Failure,
     GenerateStory,
-    InitializeStory,
     PlayStoryTurn,
     ProposeGameRun,
     StartPlaythrough,
     SummarizeStory,
 )
-from story_game.application.world_approval.approve_initial_world import ApproveInitialWorld
-from story_game.application.world_approval.approve_story_turn_changes import ApproveStoryTurnChanges
-from story_game.application.world_approval.build_approve_world_changes import (
-    build_approve_world_changes,
+from story_game.application.world_approval.approve_initial_world import (
+    build_approve_initial_world,
 )
+from story_game.application.world_approval.approve_story_turn_changes import (
+    build_approve_story_turn_changes,
+)
+from story_game.application.extract_story_turn_changes import (
+    build_extract_story_turn_changes,
+)
+from story_game.application.initialize_story import build_initialize_story
 from story_game.application.execute_story_turn import ExecuteStoryTurn
-from story_game.application.select_extraction_excerpt import (
-    build_extraction_excerpt_selection,
-)
 from story_game.application.interrupt_pending_turns import (
     InterruptPendingTurns,
     InterruptPendingTurnsRequest,
@@ -128,12 +128,13 @@ from story_game.application.scene_image import (
     LoadSceneImageContent,
     ReadSceneImageCapabilities,
     RenderImage,
-    RequestSceneImage,
     ResolveImageGenerationPlan,
     SceneImageDefaults,
     SceneImageOperations,
     WriteDetailedImagePrompt,
-    SelectSceneImageWorld,
+)
+from story_game.application.scene_image.request_scene_image import (
+    build_request_scene_image,
 )
 from story_game.application.scene_image_automation import (
     GetSceneImageAutomation,
@@ -148,7 +149,6 @@ from story_game.application.world_tracking import (
     WorldTrackingPolicy,
 )
 from story_game.domain import StableId
-from story_game.application.reconcile_seed_character import ReconcileSeedCharacter
 from story_game.application.story_initialization import GenerateInitialStoryState
 from story_game.application.story_turn_context import build_story_turn_context_selection
 from story_game.application.story_turn_context_models import SelectionBudget
@@ -274,6 +274,8 @@ def create_app(
             proposal_store = InMemoryProposalStore()
             world_tracking_store = PostgresWorldTrackingStore(connections)
             world_tracking_policy = StoredWorldTrackingPolicy(world_tracking_store, diagnostics)
+            image_catalog_store = PostgresImageCatalogStore(connections)
+            image_setting_store = PostgresImageGenerationSettingStore(connections)
             llm_clients = _build_llm_clients(resolved_settings, router=log_router)
             scene_image_settings = TomlAppConfigurationLoader().load_scene_image(
                 resolved_settings.config_path
@@ -286,8 +288,8 @@ def create_app(
                 scene_images = _compose_scene_images(
                     store,
                     PostgresSceneImageStore(connections),
-                    PostgresImageGenerationSettingStore(connections),
-                    PostgresImageCatalogStore(connections),
+                    image_setting_store,
+                    image_catalog_store,
                     modal_renderer,
                     scene_image_settings,
                     resolved_settings,
@@ -296,8 +298,6 @@ def create_app(
                     llm_clients,
                     diagnostics,
                 )
-            image_catalog_store = PostgresImageCatalogStore(connections)
-            image_setting_store = PostgresImageGenerationSettingStore(connections)
             scene_image_automation_store = PostgresSceneImageAutomationStore(connections)
             input_store = PostgresPlayerInputStore(connections)
             turn_operations = _compose_turn_operations(
@@ -343,35 +343,12 @@ def create_app(
                     scoped_writer,
                     PostgresPromptOptionUsage(connections),
                 ),
-                prompt_sets=PromptSetOperations(
-                    list=ListPromptSets(prompt_sets, prompt_store, active_set),
-                    select=SelectPromptSet(prompt_sets, prompt_store, active_set),
-                ),
+                prompt_sets=_compose_prompt_sets(prompt_sets, prompt_store, active_set),
                 model_settings=_compose_model_settings(model_source, model_store),
-                image_catalog=ImageCatalogOperations(
-                    import_catalog=ImportImageCatalog(
-                        TomlImageCatalogParser(),
-                        image_catalog_store,
-                        now=lambda: datetime.now(UTC),
-                    ),
-                    list=ListImageCatalog(image_catalog_store),
-                    get_setting=GetImageGenerationSetting(image_setting_store),
-                    update_setting=UpdateImageGenerationSetting(
-                        image_catalog_store,
-                        image_setting_store,
-                        image_setting_store,
-                        StableId.new,
-                        lambda: datetime.now(UTC),
-                    ),
-                    setting_history=ListImageGenerationSettingHistory(image_setting_store),
-                ),
-                world_tracking=WorldTrackingOperations(
-                    get=GetWorldTracking(world_tracking_store),
-                    set=SetWorldTracking(world_tracking_store),
-                ),
-                scene_image_automation=SceneImageAutomationOperations(
-                    get=GetSceneImageAutomation(scene_image_automation_store),
-                    set=SetSceneImageAutomation(scene_image_automation_store),
+                image_catalog=_compose_image_catalog(image_catalog_store, image_setting_store),
+                world_tracking=_compose_world_tracking(world_tracking_store),
+                scene_image_automation=_compose_scene_image_automation(
+                    scene_image_automation_store
                 ),
             )
         interrupted = (
@@ -481,6 +458,49 @@ def _compose_model_settings(
         history=ListModelSettingHistory(model_store),
         update=UpdateModelSetting(model_store, model_store, source, StableId.new, clock),
         reset=ResetModelSettings(source, model_store, model_store, StableId.new, clock),
+    )
+
+
+def _compose_prompt_sets(
+    catalog: FilePromptSetCatalog,
+    prompt_store: PostgresPromptStore,
+    active_set: PostgresActivePromptSetStore,
+) -> PromptSetOperations:
+    return PromptSetOperations(
+        list=ListPromptSets(catalog, prompt_store, active_set),
+        select=SelectPromptSet(catalog, prompt_store, active_set),
+    )
+
+
+def _compose_image_catalog(
+    catalog_store: PostgresImageCatalogStore,
+    setting_store: PostgresImageGenerationSettingStore,
+) -> ImageCatalogOperations:
+    clock = lambda: datetime.now(UTC)  # noqa: E731
+    return ImageCatalogOperations(
+        import_catalog=ImportImageCatalog(TomlImageCatalogParser(), catalog_store, now=clock),
+        list=ListImageCatalog(catalog_store),
+        get_setting=GetImageGenerationSetting(setting_store),
+        update_setting=UpdateImageGenerationSetting(
+            catalog_store, setting_store, setting_store, StableId.new, clock
+        ),
+        setting_history=ListImageGenerationSettingHistory(setting_store),
+    )
+
+
+def _compose_world_tracking(store: PostgresWorldTrackingStore) -> WorldTrackingOperations:
+    return WorldTrackingOperations(
+        get=GetWorldTracking(store),
+        set=SetWorldTracking(store),
+    )
+
+
+def _compose_scene_image_automation(
+    store: PostgresSceneImageAutomationStore,
+) -> SceneImageAutomationOperations:
+    return SceneImageAutomationOperations(
+        get=GetSceneImageAutomation(store),
+        set=SetSceneImageAutomation(store),
     )
 
 
@@ -603,7 +623,7 @@ def _compose_propose_game_run(
     clients: _LlmClients,
     diagnostics: DiagnosticsLog,
 ) -> ProposeGameRun:
-    story_initializer = InitializeStory(
+    story_initializer = build_initialize_story(
         GenerateInitialStoryState(
             StoryInitializationPromptResolver(catalog),
             generation_config,
@@ -626,11 +646,7 @@ def _compose_propose_game_run(
             diagnostics=diagnostics,
         ),
         diagnostics,
-        approve_world=ApproveInitialWorld(
-            diagnostics=diagnostics,
-            approve_world_changes=build_approve_world_changes(diagnostics=diagnostics),
-        ),
-        reconcile_seed=ReconcileSeedCharacter(),
+        approve_world=build_approve_initial_world(diagnostics=diagnostics),
     )
     return ProposeGameRun(story_initializer, proposal_store, diagnostics=diagnostics)
 
@@ -680,7 +696,7 @@ def _compose_turn_operations(
             ),
             diagnostics,
         ),
-        ExtractStoryTurnChanges(
+        build_extract_story_turn_changes(
             ExtractionPromptSelectionResolver(catalog),
             generation_config,
             RoutingTurnExtractionAdapter(
@@ -692,12 +708,8 @@ def _compose_turn_operations(
             parts=TomlAppConfigurationLoader().load_extraction_parts(
                 settings.config_path
             ),
-            select_excerpt=build_extraction_excerpt_selection(),
         ),
-        ApproveStoryTurnChanges(
-            diagnostics=diagnostics,
-            approve_world_changes=build_approve_world_changes(diagnostics=diagnostics),
-        ),
+        build_approve_story_turn_changes(diagnostics=diagnostics),
         SummarizeStory(
             SummaryPromptSelectionResolver(catalog),
             generation_config,
@@ -782,7 +794,7 @@ def _compose_scene_images(
     # e.g. after a server restart, so it cannot block its turn forever.
     active_window = timedelta(seconds=2 * modal.timeout_seconds + 120)
     return SceneImageOperations(
-        request=RequestSceneImage(
+        request=build_request_scene_image(
             LoadGame(game_store, game_store),
             image_store,
             ResolveImageGenerationPlan(setting_store, catalog_store, defaults),
@@ -790,7 +802,6 @@ def _compose_scene_images(
             new_id=lambda: StableId(uuid4()),
             now=lambda: datetime.now(UTC),
             active_window=active_window,
-            world_selection=SelectSceneImageWorld(),
             diagnostics=diagnostics,
         ),
         generate=GenerateSceneImage(

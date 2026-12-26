@@ -9,8 +9,8 @@ from story_game.application.world_approval.build_approve_world_changes import (
 )
 from story_game.application import Success
 from story_game.application.world_approval.approve_story_turn_changes import (
-    ApproveStoryTurnChanges,
     ApproveStoryTurnChangesRequest,
+    build_approve_story_turn_changes,
 )
 from story_game.application.world_approval.approve_world_changes import (
     ApproveWorldChangesRequest,
@@ -107,7 +107,7 @@ def approve(candidate: TurnChangeCandidate, diagnostics=None, wide: bool = False
     ids = iter(f"new-{number}" for number in range(1, 20))
     from tests.ids import sid
 
-    return ApproveStoryTurnChanges(
+    return build_approve_story_turn_changes(
         lambda: sid(next(ids)), diagnostics or FakeDiagnosticsLog()
     ).apply(
         ApproveStoryTurnChangesRequest(
@@ -1149,7 +1149,7 @@ def test_the_expiry_is_committed_but_is_no_proposal_of_the_model() -> None:
     fact = Fact(sid("f-scene"), "Die Tür steht offen.", lifetime=FactLifetime.SCENE)
     world = replace(game_state.world, facts=(*game_state.world.facts, fact))
     forest = handle_of(w.FOREST, True)
-    result = ApproveStoryTurnChanges().apply(
+    result = build_approve_story_turn_changes().apply(
         ApproveStoryTurnChangesRequest(
             replace(game_state, world=world),
             ExtractedTurnChanges(

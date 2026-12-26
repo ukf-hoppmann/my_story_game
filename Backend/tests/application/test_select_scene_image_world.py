@@ -5,7 +5,6 @@ from dataclasses import replace
 from story_game.application import Success
 from story_game.application.llm import SummarizedTurn
 from story_game.application.scene_image import (
-    SelectSceneImageWorld,
     SelectSceneImageWorldRequest,
 )
 from story_game.domain import (
@@ -20,6 +19,7 @@ from story_game.domain import (
     WorldState,
 )
 from tests.ids import sid
+from story_game.application.scene_image.select_scene_image_world import build_select_scene_image_world
 
 MAREN = sid("maren")
 ALMA = sid("alma")
@@ -88,7 +88,7 @@ def turn(player_input: str, narration: str) -> SummarizedTurn:
 
 
 def select(state: WorldState, *turns: SummarizedTurn, max_characters: int = 6):
-    result = SelectSceneImageWorld(max_characters=max_characters).apply(
+    result = build_select_scene_image_world(max_characters=max_characters).apply(
         SelectSceneImageWorldRequest(state, turns)
     )
     assert isinstance(result, Success)

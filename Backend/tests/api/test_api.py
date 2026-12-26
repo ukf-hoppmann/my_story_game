@@ -24,9 +24,7 @@ from story_game.api.schemas.state import GameDocument
 from story_game.application import (
     ConfirmGameRunProposal,
     ExtractInitialWorldState,
-    ExtractStoryTurnChanges,
     GenerateStory,
-    InitializeStory,
     PlayStoryTurn,
     ProposeGameRun,
     RunInitiator,
@@ -35,7 +33,6 @@ from story_game.application import (
     Failure,
     Success,
 )
-from story_game.application.world_approval.approve_story_turn_changes import ApproveStoryTurnChanges
 from story_game.application.diagnostics import NullDiagnosticsLog
 from story_game.application.execute_story_turn import ExecuteStoryTurn
 from story_game.application.interrupt_pending_turns import InterruptPendingTurns
@@ -76,7 +73,6 @@ from story_game.application.ports import (
 )
 from story_game.application.replay_story_input import ReplayStoryInput
 from story_game.application.rewind_story_to_input import RewindStoryToInput
-from story_game.application.world_approval.approve_initial_world import ApproveInitialWorld
 from story_game.application.story_initialization import GenerateInitialStoryState
 from story_game.application.story_turn_context import build_story_turn_context_selection
 from story_game.domain import (
@@ -106,6 +102,10 @@ from tests.api.llm_doubles import (
     FakeTurnExtractionPort,
     UnreachableStoryInitializationPort,
 )
+from story_game.application.extract_story_turn_changes import build_extract_story_turn_changes
+from story_game.application.initialize_story import build_initialize_story
+from story_game.application.world_approval.approve_initial_world import build_approve_initial_world
+from story_game.application.world_approval.approve_story_turn_changes import build_approve_story_turn_changes
 
 PROMPT_ROOT = Path(__file__).resolve().parents[2] / "prompts"
 DEV_ISSUER = ApiSettings().dev_issuer
@@ -262,7 +262,7 @@ def build_dependencies(
         list_playable_runs=ListPlayableRuns(store),
     )
     propose_run = ProposeGameRun(
-        InitializeStory(
+        build_initialize_story(
             GenerateInitialStoryState(
                 StoryInitializationPromptResolver(catalog),
                 generation_config,
@@ -274,7 +274,7 @@ def build_dependencies(
                 generation_config,
                 extraction_port or FakeInitialWorldExtractionPort(),
             ),
-            approve_world=ApproveInitialWorld(),
+            approve_world=build_approve_initial_world(),
         ),
         proposal_store,
     )
@@ -287,12 +287,12 @@ def build_dependencies(
             generation_config,
             story_port or FakeStoryGenerationPort(),
         ),
-        ExtractStoryTurnChanges(
+        build_extract_story_turn_changes(
             ExtractionPromptSelectionResolver(catalog),
             generation_config,
             turn_extraction_port or FakeTurnExtractionPort(),
         ),
-        ApproveStoryTurnChanges(),
+        build_approve_story_turn_changes(),
         SummarizeStory(
             SummaryPromptSelectionResolver(catalog),
             generation_config,

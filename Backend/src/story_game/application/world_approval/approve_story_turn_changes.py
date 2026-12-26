@@ -57,6 +57,18 @@ class ApproveStoryTurnChangesRequest:
     extracted: ExtractedTurnChanges
 
 
+def build_approve_story_turn_changes(
+    new_id: Callable[[], StableId] = StableId.new,
+    diagnostics: DiagnosticsLog = NullDiagnosticsLog(),
+) -> ApproveStoryTurnChanges:
+    """Wire the turn approval with the shared approval and all its rules."""
+    return ApproveStoryTurnChanges(
+        new_id,
+        diagnostics,
+        approve_world_changes=build_approve_world_changes(new_id, diagnostics),
+    )
+
+
 class ApproveStoryTurnChanges:
     """Approve a turn proposal and bind it to the turn's revision.
 
@@ -71,13 +83,12 @@ class ApproveStoryTurnChanges:
         self,
         new_id: Callable[[], StableId] = StableId.new,
         diagnostics: DiagnosticsLog = NullDiagnosticsLog(),
-        approve_world_changes: ApproveWorldChanges | None = None,
+        *,
+        approve_world_changes: ApproveWorldChanges,
     ) -> None:
         self._new_id = new_id
         self._diagnostics = diagnostics
-        self._approve_world_changes = approve_world_changes or build_approve_world_changes(
-            new_id, diagnostics
-        )
+        self._approve_world_changes = approve_world_changes
 
     def apply(
         self, request: ApproveStoryTurnChangesRequest

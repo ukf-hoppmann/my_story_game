@@ -48,6 +48,7 @@ Rules:
 
 - The constructor is not part of the execution contract. It performs `Constructor Injection`; `apply` runs the already prepared operation.
 - `apply` must not become a hidden service locator or dependency factory.
+- An operation creates no other operation: not in the constructor, not as a parameter default and not in `apply`. Collaborators are required constructor parameters without a fallback; default compositions live in `build_*` functions, which may create building blocks, also as their parameter defaults. Exceptions: `NullDiagnosticsLog()` and value objects (limits, numbers).
 - Expected outcomes use the closed result `Success[DataT] | Failure[ErrorT]`; each operation has its own typed request and typed error values. No generic response object with optional `data`/`error`/status fields.
 - Input, execution and result are typed independently of the hierarchy level.
 - Unexpected programming defects are not converted into `Failure`.
@@ -95,7 +96,7 @@ ProposeGameRun.apply(...)
 |---|---|
 | Operation Contract (`Success`, `Failure`, `OperationResult`, `Operation`) | `application/contracts.py` |
 | Ports owned by the application | `application/ports.py` and the `ports.py` of each operation package |
-| Composition Builders | `_compose_*` functions in `api/app.py`; the application-facing result is the frozen dataclass `ApiDependencies` in `api/dependencies.py` |
+| Composition Builders | `build_*` functions next to the operation they wire (default composition, used by the app, the tests and `tools/`); `_compose_*` functions in `api/app.py` for the graphs of the app; the application-facing result is the frozen dataclass `ApiDependencies` in `api/dependencies.py` |
 | Startup order in `lifespan` | optional schema migration (`STORY_GAME_AUTO_MIGRATE`), prompt seed, model-settings seed, proposal store, world-tracking store, LLM clients, optional scene images, scene-image-automation store, then the `_compose_*` calls |
 
 ### Lifecycle and removal

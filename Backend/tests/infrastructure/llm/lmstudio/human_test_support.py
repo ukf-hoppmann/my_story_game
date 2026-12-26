@@ -25,17 +25,14 @@ if TYPE_CHECKING:
     from story_game.infrastructure.persistence.postgres import PostgresConnectionFactory
 
 from story_game.application import (
-    ApproveStoryTurnChanges,
     CharacterDecision,
     ConfirmGameRunProposal,
     ConfirmGameRunProposalRequest,
     ExtractedTurnChanges,
     ExtractInitialWorldState,
-    ExtractStoryTurnChanges,
     ExtractStoryTurnChangesRequest,
     GenerateStory,
     GenerateStoryRequest,
-    InitializeStory,
     InitializeStoryRequest,
     PlayedStoryTurn,
     ControllableCharacterSeed,
@@ -71,7 +68,6 @@ from story_game.application.llm import (
 )
 from story_game.application.diagnostics import DiagnosticsLog
 from story_game.application.summarize_story import SummarizeStory
-from story_game.application.world_approval.approve_initial_world import ApproveInitialWorld
 from story_game.application.story_initialization import (
     GenerateInitialStoryState,
     GenerateInitialStoryStateRequest,
@@ -131,6 +127,10 @@ from tests.application.player_input_double import InMemoryPlayerInputStore
 from tests.application.world_tracking_double import FixedWorldTrackingPolicy
 
 from .live_settings import live_base_url
+from story_game.application.extract_story_turn_changes import build_extract_story_turn_changes
+from story_game.application.initialize_story import build_initialize_story
+from story_game.application.world_approval.approve_initial_world import build_approve_initial_world
+from story_game.application.world_approval.approve_story_turn_changes import build_approve_story_turn_changes
 
 REPOSITORY_ROOT = Path(__file__).resolve().parents[4]
 
@@ -456,7 +456,7 @@ class HumanInitStorySupport:
         diagnostics = _debug_diagnostics()
         try:
             printing = PrintingLmStudioClient(client)
-            operation = InitializeStory(
+            operation = build_initialize_story(
                 GenerateInitialStoryState(
                     StoryInitializationPromptResolver(_catalog()),
                     _resolver(),
@@ -471,7 +471,7 @@ class HumanInitStorySupport:
                     diagnostics=diagnostics,
                 ),
                 diagnostics,
-                approve_world=ApproveInitialWorld(),
+                approve_world=build_approve_initial_world(),
             )
             result = operation.apply(
                 InitializeStoryRequest(
@@ -619,7 +619,7 @@ class HumanStoryTurnSupport:
             )
             assert isinstance(generated, Success), generated
 
-            extract = ExtractStoryTurnChanges(
+            extract = build_extract_story_turn_changes(
                 ExtractionPromptSelectionResolver(_catalog()),
                 _resolver(),
                 OpenAiCompatibleTurnExtractionAdapter(printing, "lmstudio", "LM Studio"),
@@ -684,13 +684,13 @@ class HumanStoryTurnSupport:
                     OpenAiCompatibleStoryGenerationAdapter(printing, "lmstudio", "LM Studio"),
                     diagnostics,
                 ),
-                ExtractStoryTurnChanges(
+                build_extract_story_turn_changes(
                     ExtractionPromptSelectionResolver(_catalog()),
                     _resolver(),
                     OpenAiCompatibleTurnExtractionAdapter(printing, "lmstudio", "LM Studio"),
                     diagnostics,
                 ),
-                ApproveStoryTurnChanges(diagnostics=diagnostics),
+                build_approve_story_turn_changes(diagnostics=diagnostics),
                 SummarizeStory(
                     SummaryPromptSelectionResolver(_catalog()),
                     _resolver(),
@@ -801,7 +801,7 @@ class HumanFullPlaythroughSupport:
 
             proposal_store = InMemoryProposalStore()
             propose_operation = ProposeGameRun(
-                InitializeStory(
+                build_initialize_story(
                     GenerateInitialStoryState(
                         StoryInitializationPromptResolver(_catalog()),
                         _resolver(),
@@ -816,7 +816,7 @@ class HumanFullPlaythroughSupport:
                         diagnostics=diagnostics,
                     ),
                     diagnostics,
-                    approve_world=ApproveInitialWorld(),
+                    approve_world=build_approve_initial_world(),
                 ),
                 proposal_store,
                 diagnostics=diagnostics,
@@ -913,13 +913,13 @@ class HumanFullPlaythroughSupport:
                     OpenAiCompatibleStoryGenerationAdapter(printing, "lmstudio", "LM Studio"),
                     diagnostics,
                 ),
-                ExtractStoryTurnChanges(
+                build_extract_story_turn_changes(
                     ExtractionPromptSelectionResolver(_catalog()),
                     _resolver(),
                     OpenAiCompatibleTurnExtractionAdapter(printing, "lmstudio", "LM Studio"),
                     diagnostics,
                 ),
-                ApproveStoryTurnChanges(diagnostics=diagnostics),
+                build_approve_story_turn_changes(diagnostics=diagnostics),
                 SummarizeStory(
                     SummaryPromptSelectionResolver(_catalog()),
                     _resolver(),

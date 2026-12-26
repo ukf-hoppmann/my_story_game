@@ -7,6 +7,7 @@ from story_game.application import Failure, Success
 from story_game.application.extract_story_turn_changes import (
     ExtractStoryTurnChanges,
     ExtractStoryTurnChangesRequest,
+    build_extract_story_turn_changes,
 )
 from story_game.application.llm import (
     ExtractionPromptSelectionResolver,
@@ -53,7 +54,7 @@ class RecordingExtractor:
 
 
 def operation(extractor=None, configuration_resolver=None) -> ExtractStoryTurnChanges:
-    return ExtractStoryTurnChanges(
+    return build_extract_story_turn_changes(
         ExtractionPromptSelectionResolver(FilePromptPackageCatalog(PROMPT_ROOT)),
         configuration_resolver or FixedConfigurationResolver(),
         extractor or RecordingExtractor(),

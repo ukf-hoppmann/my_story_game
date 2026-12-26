@@ -8,8 +8,8 @@ from story_game.application.world_approval.build_approve_world_changes import (
     build_approve_world_changes,
 )
 from story_game.application.world_approval.approve_initial_world import (
-    ApproveInitialWorld,
     ApproveInitialWorldRequest,
+    build_approve_initial_world,
 )
 from story_game.application.world_approval.approve_world_changes import (
     ApproveWorldChangesRequest,
@@ -228,7 +228,7 @@ def test_the_game_start_stores_no_momentary_condition() -> None:
     diagnostics = FakeDiagnosticsLog()
 
     state = (
-        ApproveInitialWorld(diagnostics=diagnostics)
+        build_approve_initial_world(diagnostics=diagnostics)
         .apply(
             ApproveInitialWorldRequest(
                 WorldInitializationCandidate(

@@ -7,6 +7,7 @@ from dataclasses import dataclass
 from story_game.application.world_approval.approve_initial_world import (
     ApproveInitialWorld,
     ApproveInitialWorldRequest,
+    build_approve_initial_world,
 )
 from story_game.application.contracts import Failure, OperationResult, Success
 from story_game.application.diagnostics import DiagnosticsLog, NullDiagnosticsLog
@@ -45,6 +46,25 @@ class InitializeStoryRequest:
         object.__setattr__(self, "initial_prompt", prompt)
 
 
+def build_initialize_story(
+    story_generation: GenerateInitialStoryState,
+    world_extraction: ExtractInitialWorldState,
+    diagnostics: DiagnosticsLog = NullDiagnosticsLog(),
+    *,
+    approve_world: ApproveInitialWorld | None = None,
+    reconcile_seed: ReconcileSeedCharacter = ReconcileSeedCharacter(),
+) -> InitializeStory:
+    """Wire the initialization; the approval logs to the same diagnostics."""
+    return InitializeStory(
+        story_generation,
+        world_extraction,
+        diagnostics,
+        approve_world=approve_world
+        or build_approve_initial_world(diagnostics=diagnostics),
+        reconcile_seed=reconcile_seed,
+    )
+
+
 class InitializeStory:
     """Run opening generation, initial extraction and its approval in order.
 
@@ -61,13 +81,13 @@ class InitializeStory:
         diagnostics: DiagnosticsLog = NullDiagnosticsLog(),
         *,
         approve_world: ApproveInitialWorld,
-        reconcile_seed: ReconcileSeedCharacter | None = None,
+        reconcile_seed: ReconcileSeedCharacter,
     ) -> None:
         self._story_generation = story_generation
         self._world_extraction = world_extraction
         self._approve_world = approve_world
         self._diagnostics = diagnostics
-        self._reconcile_seed = reconcile_seed or ReconcileSeedCharacter()
+        self._reconcile_seed = reconcile_seed
 
     def apply(
         self, request: InitializeStoryRequest

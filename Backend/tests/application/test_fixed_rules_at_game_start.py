@@ -3,8 +3,8 @@
 from __future__ import annotations
 
 from story_game.application.world_approval.approve_initial_world import (
-    ApproveInitialWorld,
     ApproveInitialWorldRequest,
+    build_approve_initial_world,
 )
 from story_game.application.diagnostics import DropCause, ProposalItemDropped
 from story_game.application.llm import (
@@ -27,7 +27,7 @@ def test_the_game_start_drops_body_parts_and_equal_entries_only() -> None:
     numbers = iter(range(100))
     diagnostics = FakeDiagnosticsLog()
 
-    world = ApproveInitialWorld(
+    world = build_approve_initial_world(
         lambda: sid(f"start-{next(numbers)}"), diagnostics
     ).apply(
         ApproveInitialWorldRequest(

@@ -41,7 +41,10 @@ verständlich und testbar bleibt.
 - **Sichtbar zusammengesetzte Abläufe:** Die Composition Root verdrahtet
   konkrete Implementierungen, eine Policy entscheidet, *wann* etwas fachlich
   passiert, ein Workflow legt die Reihenfolge fest, eine Operation erledigt
-  genau einen Schritt. Die Verdrahtung wird nicht zum Gehirn der Anwendung.
+  genau einen Schritt. Die Verdrahtung wird nicht zum Gehirn der Anwendung. Keine Operation
+  erzeugt sich ihre Bausteine selbst: Sie bekommt sie übergeben, und die
+  Standardzusammenstellung steht in einer benannten Builder-Funktion, die App,
+  Tests und Werkzeuge gemeinsam benutzen.
 - **Austauschbare Infrastruktur:** Die Application beschreibt über schmale
   Ports, was sie braucht (Spielstand lesen, speichern, Modell aufrufen);
   Datenbank-, Datei- und Modelladapter erfüllen sie. Es gibt bewusst kein

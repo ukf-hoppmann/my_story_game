@@ -2,15 +2,15 @@
 
 ## State
 
-- Goal/Status: Vorgehen vom Owner bestätigt, nicht begonnen. (2026-12-26)
-- Next step: Umsetzen, sobald alle Tasks der Story besprochen sind. (2026-12-26)
+- Goal/Status: Umgesetzt und geprüft, wartet auf Bestätigung. (2026-12-26)
+- Next step: Owner prüft und setzt `Completed`. (2026-12-26)
 - Open: nichts
 - Decided:
   - Alle Bausteine übergeben, Standardzusammenstellungen in Builder-Funktionen (Owner, 2026-12-26)
   - Task aus dem Audit anlegen (Owner, 2026-12-26)
 - References: Spec TASK-116_spec.md; `docs/development/architecture.md` Regeln 2 und 4, `docs/development/interfaces/application-composition.md`; `TASK-118` (sichert das Ergebnis)
 
-State confirmed after entry 2026-12-26 — Bestätigt (1d215b32df02)
+State confirmed after entry 2026-12-26 — Umsetzung (cb305b6acedc)
 
 ## 2026-12-26 — Befund aus dem Audit
 
@@ -91,6 +91,24 @@ State confirmed after entry 2026-12-26 — Bestätigt (1d215b32df02)
 ### Decided
 
 - Bestätigt (Owner, 2026-12-26).
+
+### Open
+
+- Nichts.
+
+## 2026-12-26 — Umsetzung
+
+### Discussed
+
+- Die Operationen der Spec bekommen ihre Bausteine als Pflichtparameter. Neue Builder stehen im Modul der jeweiligen Operation (`build_extract_story_turn_changes`, `build_approve_story_turn_changes`, `build_approve_initial_world`, `build_initialize_story`, `build_select_scene_image_world`, `build_request_scene_image`); App, Tests und Vergleichs-Tool benutzen sie.
+- `ApproveInitialWorld` hat kein `new_id` mehr: Es diente nur dazu, sich die Freigabe selbst zu bauen.
+- `api/app.py` hat eigene Builder für Prompt-Sätze, Bildkatalog, Welt-Tracking und Szenenbild-Automatik; Bildkatalog- und Einstellungsspeicher werden einmal erzeugt.
+- Suche per AST über die Anwendungsschicht (Erzeugung von Klassen mit `apply` und Aufrufe von Buildern): vorher 7 Stellen, genau die der Spec (`ReconcileSeedCharacter`, `MergeExtractionParts`, zweimal die Freigabe, `SelectSceneImageWorld`, `ResolveMentionedEntities`, Ausschnittwahl); keine weiteren. Nachher nur noch Builder. Verbleibend: `ReplaceTextHandles` nutzt den privaten Helfer `_Replacer`, der aus den Werten der Anfrage entsteht und kein Baustein ist.
+- Geprüft: Backend 2583 bestanden, 10 übersprungen (LM Studio); Tools 187 bestanden; mypy unverändert 36 Meldungen. App mit echter Datenbank gestartet und beendet; Reihenfolge beim Start und Schließen wie vorher.
+
+### Decided
+
+- Nichts Neues.
 
 ### Open
 

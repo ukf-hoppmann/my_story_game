@@ -43,6 +43,17 @@ class ApproveInitialWorldRequest:
     candidate: WorldInitializationCandidate
 
 
+def build_approve_initial_world(
+    new_id: Callable[[], StableId] = StableId.new,
+    diagnostics: DiagnosticsLog = NullDiagnosticsLog(),
+) -> ApproveInitialWorld:
+    """Wire the initial approval with the shared approval and all its rules."""
+    return ApproveInitialWorld(
+        diagnostics,
+        approve_world_changes=build_approve_world_changes(new_id, diagnostics),
+    )
+
+
 class ApproveInitialWorld:
     """Turn the untrusted initial extraction into a canonical WorldState.
 
@@ -56,14 +67,12 @@ class ApproveInitialWorld:
 
     def __init__(
         self,
-        new_id: Callable[[], StableId] = StableId.new,
         diagnostics: DiagnosticsLog = NullDiagnosticsLog(),
-        approve_world_changes: ApproveWorldChanges | None = None,
+        *,
+        approve_world_changes: ApproveWorldChanges,
     ) -> None:
         self._diagnostics = diagnostics
-        self._approve_world_changes = approve_world_changes or build_approve_world_changes(
-            new_id, diagnostics
-        )
+        self._approve_world_changes = approve_world_changes
 
     def apply(
         self, request: ApproveInitialWorldRequest

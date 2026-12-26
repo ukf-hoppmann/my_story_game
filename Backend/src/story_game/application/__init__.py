@@ -16,6 +16,7 @@ from .confirm_game_run_proposal import (
     ConfirmGameRunProposalError,
     ConfirmGameRunProposalRequest,
     ItemDecision,
+    MainQuestEdit,
 )
 from .initialize_story import InitializeStory, InitializeStoryRequest
 from .initial_world_extraction import (
@@ -115,6 +116,7 @@ __all__ = [
     "ConfirmGameRunProposalRequest",
     "CharacterDecision",
     "ItemDecision",
+    "MainQuestEdit",
     "CachedGameRunProposal",
     "GameRunProposal",
     "InitializeStory",

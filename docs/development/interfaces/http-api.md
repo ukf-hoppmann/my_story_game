@@ -94,14 +94,15 @@ Request (`ProposeRunRequestModel`):
 
 Omitting `tone` (or sending no profile at all) selects no tone: no tone text is rendered into the prompt. Option ids are validated against the prompt package before any model call (422 `invalid_prompt_selection`). `narrative_boundaries`, prompt package id and version are server-determined (`api/default_configuration.py`). Combination rules (`first_person`/`second_person` are invalid with `director`; `player` needs exactly one seed) are in [domain-model.md](./domain-model.md#prompt-profile).
 
-Response (`RunProposalModel`): `proposal_id`, `continuation {narration, options[]}`, `world` (`WorldStateModel`), `suggested_player_entity_ids` (display hint only), `suggested_title`. Every proposed character is a neutral entity; nobody is player-controlled yet. `continuation.options` are non-binding suggestions; they are stored with the run when the proposal is confirmed (and copied to a playthrough forked from it).
+Response (`RunProposalModel`): `proposal_id`, `continuation {narration, options[]}`, `world` (`WorldStateModel`), `suggested_player_entity_ids` (display hint only), `suggested_title`, `main_quest` (`{title, description}` or `null`: quests disabled or the model gave none). Every proposed character is a neutral entity; nobody is player-controlled yet. `continuation.options` are non-binding suggestions; they are stored with the run when the proposal is confirmed (and copied to a playthrough forked from it).
 
 #### `POST /api/v1/runs`
 
-Request (`ConfirmRunProposalRequestModel`): `proposal_id`, optional `run_name` (blank/omitted falls back to `suggested_title`), `character_decisions: [{entity_id, role: "player"|"npc", removed=false, description=null, profile=null}]`, `item_decisions: [{entity_id, removed=false}]`.
+Request (`ConfirmRunProposalRequestModel`): `proposal_id`, optional `run_name` (blank/omitted falls back to `suggested_title`), `character_decisions: [{entity_id, role: "player"|"npc", removed=false, description=null, profile=null}]`, `item_decisions: [{entity_id, removed=false}]`, `main_quest: {title?, description?} | null` (`title` at most 120, `description` at most 1000 characters; a missing or `null` text keeps the proposed one).
 
 - Creates a `draft` `GameRun` at revision 1; the caller becomes `owner`. Characters decided as `player` become the member's controlled entities (`player` mode requires exactly one).
 - Removing an entity also drops its links and facts.
+- A proposed main quest becomes one open `main` goal without `started_at`, owned by every character decided as `player` (in `director` mode possibly none). Without a proposed quest there is no goal. A change without a proposed quest, or a blank text, is 422 like other invalid input.
 - `description` (at most 2000 characters) and `profile` of a decision replace the proposed texts as a whole, only for a `character` (422 otherwise); `null` or missing keeps them. This is no user edit during the game (`edited_by_user` stays false).
 - A proposal can be confirmed only by the identity that created it, once. Unknown, expired and foreign proposals all give the same 404 `not_found`.
 

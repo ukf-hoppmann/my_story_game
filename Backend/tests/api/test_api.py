@@ -1251,6 +1251,67 @@ def test_api_starts_a_run_with_disabled_quests(store: MemoryGameStore) -> None:
     assert confirmed["game_state"]["configuration"]["quests_enabled"] is False
 
 
+def _propose(client: TestClient, **extra: object) -> dict:
+    return client.post(
+        "/api/v1/runs/proposals",
+        json={
+            "initial_prompt": "Ein Licht brennt, wo keines brennen sollte.",
+            "control_mode": "director",
+            **extra,
+        },
+    ).json()
+
+
+def test_api_shows_the_main_quest_and_stores_the_changed_title(
+    client: TestClient,
+) -> None:
+    proposal = _propose(client)
+    assert proposal["main_quest"] == {
+        "title": "[Test] Quest",
+        "description": "[Test] Ziel der Quest.",
+    }
+
+    confirmed = client.post(
+        "/api/v1/runs",
+        json={
+            "proposal_id": proposal["proposal_id"],
+            "main_quest": {"title": "Eigener Titel"},
+        },
+    ).json()
+
+    (goal,) = confirmed["game_state"]["world"]["goals"]
+    assert (goal["kind"], goal["status"]) == ("main", "open")
+    assert (goal["title"], goal["description"]) == (
+        "Eigener Titel",
+        "[Test] Ziel der Quest.",
+    )
+    assert goal["owner_entity_ids"] == []
+    assert (goal["started_at"], goal["ended_at"]) == (None, None)
+
+
+def test_api_proposes_no_main_quest_while_quests_are_disabled(
+    client: TestClient,
+) -> None:
+    assert _propose(client, quests_enabled=False)["main_quest"] is None
+
+
+@pytest.mark.parametrize(
+    "main_quest",
+    [{"title": "x" * 121}, {"description": "x" * 1001}, {"title": " "}],
+)
+def test_api_rejects_an_invalid_main_quest_text(
+    client: TestClient, main_quest: dict[str, str]
+) -> None:
+    proposal = _propose(client)
+
+    response = client.post(
+        "/api/v1/runs",
+        json={"proposal_id": proposal["proposal_id"], "main_quest": main_quest},
+    )
+
+    assert response.status_code == 422
+
+
 def test_api_rejects_an_invalid_prompt_selection_without_calling_the_model(
     store: MemoryGameStore,
 ) -> None:

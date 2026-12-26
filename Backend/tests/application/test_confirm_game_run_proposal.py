@@ -3,13 +3,17 @@ from __future__ import annotations
 from dataclasses import replace
 from datetime import UTC, datetime
 
+import pytest
+
 from story_game.application import Failure, Success
 from story_game.application.confirm_game_run_proposal import (
     CharacterDecision,
     ConfirmGameRunProposal,
     ConfirmGameRunProposalRequest,
     ItemDecision,
+    MainQuestEdit,
 )
+from story_game.application.initialization_models import ProposedMainQuest
 from story_game.application.game_models import CachedGameRunProposal, LoadedGame
 from story_game.application.game_state.errors import RunConflict, RunNotFound, StateRejected
 from story_game.application.run_initiator import RunInitiator
@@ -24,6 +28,8 @@ from story_game.domain import (
     GameRole,
     GameRunStatus,
     Gender,
+    Goal,
+    GoalKind,
     PromptProfile,
     RelationKind,
     StateRevision,
@@ -102,6 +108,7 @@ def cached_proposal(
     world: WorldState | None = None,
     suggested_title: str = "Der vorgeschlagene Titel",
     continuation_options: tuple[str, ...] = (),
+    main_quest: ProposedMainQuest | None = None,
 ) -> CachedGameRunProposal:
     return CachedGameRunProposal(
         issuer="https://identity.example/story",
@@ -111,6 +118,7 @@ def cached_proposal(
         world_state=world if world is not None else WorldState(entities=(maren(),)),
         suggested_title=suggested_title,
         continuation_options=continuation_options,
+        main_quest=main_quest,
     )
 
 
@@ -119,6 +127,7 @@ def request(
     run_name: str | None = "Marens Abenteuer",
     character_decisions: tuple[CharacterDecision, ...] = (),
     item_decisions: tuple[ItemDecision, ...] = (),
+    main_quest: MainQuestEdit | None = None,
 ) -> ConfirmGameRunProposalRequest:
     return ConfirmGameRunProposalRequest(
         proposal_id=sid("proposal"),
@@ -126,6 +135,7 @@ def request(
         initiator=initiator(),
         character_decisions=character_decisions,
         item_decisions=item_decisions,
+        main_quest=main_quest,
     )
 
 
@@ -435,3 +445,109 @@ def test_only_a_character_can_be_described() -> None:
 
     assert isinstance(result, Failure)
     assert creator.requests == []
+
+
+QUEST = ProposedMainQuest("Den Bruder finden", "Maren findet ihren Bruder.")
+
+
+def _character(name: str) -> WorldEntity:
+    return WorldEntity(
+        id=sid(name),
+        kind=EntityKind.CHARACTER,
+        label=name,
+        actor=ActorProfile(ActorRole.NEUTRAL),
+    )
+
+
+def _confirm(proposal: CachedGameRunProposal, confirmation: ConfirmGameRunProposalRequest):
+    creator = RecordingGameRunCreator()
+    ids = iter((sid("run"), sid("goal")))
+    result = ConfirmGameRunProposal(
+        RecordingProposalStore(proposal),
+        creator,
+        new_id=lambda: next(ids),
+        now=lambda: FIXED_TIME,
+    ).apply(confirmation)
+    return result, creator
+
+
+@pytest.mark.parametrize(
+    ("control_mode", "players"),
+    [
+        ("player", ("maren",)),
+        ("director", ("maren", "alma")),
+        ("director", ()),
+    ],
+)
+def test_the_main_quest_belongs_to_the_confirmed_player_characters(
+    control_mode: str, players: tuple[str, ...]
+) -> None:
+    world = WorldState(entities=(_character("maren"), _character("alma")))
+
+    result, creator = _confirm(
+        cached_proposal(control_mode=control_mode, world=world, main_quest=QUEST),
+        request(
+            character_decisions=tuple(
+                CharacterDecision(sid(name), "player") for name in players
+            )
+        ),
+    )
+
+    assert isinstance(result, Success)
+    (goal,) = creator.requests[0].state.world.goals
+    assert goal == Goal(
+        goal.id,
+        GoalKind.MAIN,
+        QUEST.title,
+        QUEST.description,
+        owner_entity_ids=tuple(sid(name) for name in players),
+    )
+
+
+@pytest.mark.parametrize(
+    ("edit", "expected"),
+    [
+        (MainQuestEdit(title="Neuer Titel"), ("Neuer Titel", QUEST.description)),
+        (MainQuestEdit(description="Neu."), (QUEST.title, "Neu.")),
+        (MainQuestEdit(), (QUEST.title, QUEST.description)),
+    ],
+)
+def test_the_caller_can_change_the_texts_of_the_main_quest(
+    edit: MainQuestEdit, expected: tuple[str, str]
+) -> None:
+    result, creator = _confirm(
+        cached_proposal(control_mode="director", main_quest=QUEST),
+        request(main_quest=edit),
+    )
+
+    assert isinstance(result, Success)
+    (goal,) = creator.requests[0].state.world.goals
+    assert (goal.title, goal.description) == expected
+
+
+@pytest.mark.parametrize(
+    ("proposed", "edit"),
+    [
+        (QUEST, MainQuestEdit(title="  ")),
+        (QUEST, MainQuestEdit(description="")),
+        (None, MainQuestEdit(title="Eigenes Ziel", description="Eigene Beschreibung")),
+    ],
+)
+def test_an_invalid_change_of_the_main_quest_is_rejected(
+    proposed: ProposedMainQuest | None, edit: MainQuestEdit
+) -> None:
+    result, creator = _confirm(
+        cached_proposal(control_mode="director", main_quest=proposed),
+        request(main_quest=edit),
+    )
+
+    assert isinstance(result, Failure)
+    assert isinstance(result.error, StateRejected)
+    assert creator.requests == []
+
+
+def test_a_proposal_without_main_quest_gives_no_goal() -> None:
+    result, creator = _confirm(cached_proposal(control_mode="director"), request())
+
+    assert isinstance(result, Success)
+    assert creator.requests[0].state.world.goals == ()

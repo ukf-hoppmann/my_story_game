@@ -53,6 +53,7 @@ from story_game.application import (
     ConfirmGameRunProposalRequest,
     ControllableCharacterSeed,
     ItemDecision,
+    MainQuestEdit,
     PlayStoryTurnRequest,
     ProposeGameRunRequest,
     RunInitiator,
@@ -221,6 +222,13 @@ def confirm_run(
                 ),
                 item_decisions=tuple(
                     _item_decision(item) for item in payload.item_decisions
+                ),
+                main_quest=(
+                    None
+                    if payload.main_quest is None
+                    else MainQuestEdit(
+                        payload.main_quest.title, payload.main_quest.description
+                    )
                 ),
             )
         )

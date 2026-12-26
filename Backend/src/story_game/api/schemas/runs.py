@@ -83,6 +83,27 @@ class ContinuationModel(APIModel):
     options: list[str] = Field(default_factory=list)
 
 
+MAIN_QUEST_TITLE_MAX_LENGTH = 120
+MAIN_QUEST_DESCRIPTION_MAX_LENGTH = 1000
+
+
+class MainQuestModel(APIModel):
+    """The main quest the opening proposes."""
+
+    title: str = Field(min_length=1)
+    description: str = Field(min_length=1)
+
+
+class MainQuestEditModel(APIModel):
+    """The caller's new texts; a missing or ``null`` one keeps the proposed text.
+    A blank text is rejected by the confirmation."""
+
+    title: str | None = Field(default=None, max_length=MAIN_QUEST_TITLE_MAX_LENGTH)
+    description: str | None = Field(
+        default=None, max_length=MAIN_QUEST_DESCRIPTION_MAX_LENGTH
+    )
+
+
 class RunProposalModel(APIModel):
     """A not-yet-persisted proposal for the caller to review and edit.
 
@@ -98,6 +119,7 @@ class RunProposalModel(APIModel):
     world: WorldStateModel
     suggested_player_entity_ids: list[UUID] = Field(default_factory=list)
     suggested_title: str = Field(min_length=1)
+    main_quest: MainQuestModel | None = None
 
 
 class CharacterDecisionModel(APIModel):
@@ -129,6 +151,7 @@ class ConfirmRunProposalRequestModel(APIModel):
     run_name: str | None = None
     character_decisions: list[CharacterDecisionModel] = Field(default_factory=list)
     item_decisions: list[ItemDecisionModel] = Field(default_factory=list)
+    main_quest: MainQuestEditModel | None = None
 
 
 class PlayTurnRequestModel(APIModel):

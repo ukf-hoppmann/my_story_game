@@ -26,7 +26,11 @@ from story_game.api.schemas.common import (
     WorldEntityModel,
     WorldRuleModel,
 )
-from story_game.api.schemas.runs import ContinuationModel, RunProposalModel
+from story_game.api.schemas.runs import (
+    ContinuationModel,
+    MainQuestModel,
+    RunProposalModel,
+)
 from story_game.api.schemas.state import (
     GameDocument,
     GameStateModel,
@@ -161,6 +165,14 @@ def proposal_to_api(proposal: GameRunProposal) -> RunProposalModel:
             entity_id.value for entity_id in proposal.suggested_player_entity_ids
         ],
         suggested_title=proposal.suggested_title,
+        main_quest=(
+            None
+            if proposal.main_quest is None
+            else MainQuestModel(
+                title=proposal.main_quest.title,
+                description=proposal.main_quest.description,
+            )
+        ),
     )
 
 

@@ -96,6 +96,7 @@ class ProposeGameRun:
                 world_state=initialized.data.world_state,
                 suggested_title=initialized.data.suggested_title,
                 continuation_options=initialized.data.continuation_options,
+                main_quest=initialized.data.main_quest,
             ),
         )
         self._diagnostics.trace("propose_game_run.done", proposal_id=proposal_id)
@@ -111,6 +112,7 @@ class ProposeGameRun:
                 ),
                 suggested_title=initialized.data.suggested_title,
                 continuation_options=initialized.data.continuation_options,
+                main_quest=initialized.data.main_quest,
             )
         )
 

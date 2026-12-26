@@ -20,7 +20,6 @@ from story_game.application.world_approval.approval_data import (
     Item,
     ItemKey,
     SceneEntry,
-    Unit,
 )
 from story_game.application.world_approval.references import (
     References,
@@ -59,10 +58,11 @@ from story_game.application.world_approval.apply_changes import (
 )
 from story_game.application.world_approval.find_equal_entry import FindEqualEntry
 from story_game.application.world_approval.follow_scene import FollowScene, FollowSceneRequest
-from story_game.application.world_approval.keep_last_location import (
-    KeepLastLocation,
-    KeepLastLocationRequest,
+from story_game.application.world_approval.group_changes import (
+    GroupChanges,
+    GroupChangesRequest,
 )
+from story_game.application.world_approval.keep_last_location import KeepLastLocation
 from story_game.application.llm import (
     CandidateLifetime,
     CandidateProfile,
@@ -161,7 +161,7 @@ class ApproveWorldChanges:
         self._body_parts = body_parts
         self._deactivations = deactivations
         self._follow_scene = follow_scene
-        self._last_location = last_location
+        self._group_changes = GroupChanges(last_location)
         self._fill_profile = fill_profile
         self._apply_changes = ApplyChanges(equal_entry, scene_fact_expiry)
         self._report_changes = ReportChanges(
@@ -200,7 +200,9 @@ class ApproveWorldChanges:
         for operation in kept:
             world = world.apply_operation(operation)
         self._build(request, world, references, built, redirected.aliases, profiles)
-        units = self._units(built, world)
+        grouped = self._group_changes.apply(
+            GroupChangesRequest(world, tuple(built.items), built.attempts, drops)
+        ).data
 
         merged = frozenset(
             entity_ids[candidate.new_entities[redirect.index].local_ref]
@@ -211,9 +213,9 @@ class ApproveWorldChanges:
                 request.world,
                 world,
                 kept,
-                units,
+                grouped.units,
                 tuple(built.scene),
-                drops,
+                grouped.drops,
                 merged,
                 request.sequence,
             )
@@ -595,70 +597,6 @@ class ApproveWorldChanges:
         )
         return filled.profile
 
-    # ----------------------------------------------------------------- units
-
-    def _units(self, built: "_Built", world: WorldState) -> tuple[Unit, ...]:
-        """Group the items: a move is one unit, everything else stands alone.
-
-        A move is a removed ``located_in`` link plus an added one for the same
-        source; kept or dropped as a pair, so a failing new place leaves the
-        old one in place. An item that is handed over or put down works the
-        same way: its removed ``possesses`` (or ``located_in``) link and the
-        added ``possesses`` or ``located_in`` link for the same item are a pair.
-        """
-        by_area: dict[str, list[Item]] = {}
-        for item in built.items:
-            by_area.setdefault(item.key[0], []).append(item)
-        world_links = {link.id: link for link in world.links}
-        paired: set[ItemKey] = set()
-        pairs: dict[ItemKey, ItemKey] = {}  # removal key -> addition key
-        for removal in by_area.get("removed_links", []):
-            old = world_links.get(removal.operation.link_id)
-            if old is None or old.kind not in _PLACEMENT:
-                continue
-            thing = _thing(old.kind, old.source_id, old.target_id)
-            for key, (source, kind, target) in built.attempts.items():
-                if key in paired or kind not in _PLACEMENT:
-                    continue
-                if _thing(kind, source, target) != thing:
-                    continue
-                paired.add(key)
-                pairs[removal.key] = key
-                break
-        additions = {item.key: item for item in by_area.get("added_links", [])}
-        kept_places = self._last_location.apply(
-            KeepLastLocationRequest(
-                world,
-                tuple(
-                    removal.operation.link_id
-                    for removal in by_area.get("removed_links", [])
-                    if removal.key not in pairs
-                ),
-            )
-        ).data
-        units: list[Unit] = []
-        for item in by_area.get("new_entities", []) + by_area.get("entity_updates", []):
-            units.append(Unit((item,)))
-        for removal in by_area.get("removed_links", []):
-            target = pairs.get(removal.key)
-            if target is None and removal.operation.link_id in kept_places:
-                built.drops[removal.key] = Drop(DropCause.LOCATION_WITHOUT_SUCCESSOR)
-            elif target is None:
-                units.append(Unit((removal,)))
-            elif target in additions:
-                units.append(Unit((removal, additions[target])))
-            else:
-                # The new place could not even be built: the old one stays.
-                built.drops[removal.key] = Drop(DropCause.PAIR, dependency=target)
-        for item in by_area.get("added_links", []):
-            if item.key not in paired:
-                units.append(Unit((item,)))
-        for item in by_area.get("removed_facts", []) + by_area.get("added_facts", []):
-            units.append(Unit((item,)))
-        for item in by_area.get("deactivated_entities", []):
-            units.append(Unit((item,)))
-        return tuple(units)
-
 
 class _Built:
     """The items that could be built, plus what could not."""
@@ -715,12 +653,3 @@ class _Built:
                     Item(key, SetSceneLocations((location,)), evidence, refs.take_needs()),
                 )
             )
-
-
-_PLACEMENT = (RelationKind.LOCATED_IN, RelationKind.POSSESSES)
-"""Links that say where a thing is or who has it; changing one is a move."""
-
-
-def _thing(kind: RelationKind, source: StableId, target: StableId) -> StableId:
-    """The thing a placement link is about: the item for ``possesses``, else the source."""
-    return target if kind is RelationKind.POSSESSES else source

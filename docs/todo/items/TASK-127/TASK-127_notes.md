@@ -2,9 +2,9 @@
 
 ## State
 
-- Goal/Status: Alle 13 Punkte sind entschieden; die zehn umzusetzenden sind in Arbeit. (2026-12-26)
-- Next step: Drei Sessions setzen um, danach Prüfung und Freigabe für `main`. (2026-12-26)
-- Open: Nichts. (2026-12-26)
+- Goal/Status: Die zehn Punkte sind umgesetzt und geprüft, auf dem Arbeits-Branch; noch nicht auf `main`. (2026-12-26)
+- Next step: Freigabe des Owners für `main`, dann Releases und Tagesbericht. (2026-12-26)
+- Open: Freigabe für `main`. (2026-12-26)
 - Decided:
   - Umsetzung freigegeben, in neuen Sessions mit Sonnet; Story für Ziele anlegen (Owner, 2026-12-26)
   - Punkt 13: Die fünf `*.d.er`-Dateien löschen (Owner, 2026-12-26)
@@ -26,7 +26,7 @@
   - Sammel-Task für die kleinen Funde anlegen (Owner, 2026-12-26)
 - References: Spec TASK-127_spec.md; STORY-025, TASK-112, TASK-115, TASK-117, TASK-120, TASK-121, TASK-122, TASK-054
 
-State confirmed after entry 2026-12-26 — Freigabe und Aufteilung (e9e0f9f0639e)
+State confirmed after entry 2026-12-26 — Umsetzung und Prüfung (50580e886de6)
 
 ## 2026-12-26 — Anlage
 
@@ -230,3 +230,43 @@ Mit Node 24.24 hier ausgeführt: 459 Frontend-Tests bestanden, Typprüfung und L
 ### Open
 
 - Nichts.
+
+## 2026-12-26 — Umsetzung und Prüfung
+
+### Discussed
+
+- Umgesetzt in drei Sessions, danach mit dem neuen `main` (Frontend 0.7.10, Backend 0.9.4) zusammengeführt:
+
+| Punkt | Commit |
+|---|---|
+| 1 | 638f302 |
+| 3 | f1a487c |
+| 4 | eeaae41 |
+| 5 | f349cbd |
+| 7 | 98409a5, f9bda0f, 60294d0 |
+| 8 | 999092a |
+| 9 | be259e8 |
+| 11 | 00de328 |
+| 12 | ba4f1e0 |
+| 13 | 7f07cf8 |
+
+- Tests auf dem gemeinsamen Stand: 3008 Backend (10 Live-Tests übersprungen), 187 Tools, 472 Frontend, mypy, `tsc` und oxlint ohne Meldung, GitHub-Lauf zu b19746c grün. Kein eigener Test für die Punkte 11 und 13 (kein Verhalten).
+- Punkt 4 mit echten Altständen geprüft: 23 frühere Stände der Prompts, jeweils mit dem damaligen Code in eine leere Datenbank geschrieben, danach der neue Start. 22 enden mit den Texten der Dateien, ein zweiter Start schreibt nichts; bei dreien davon weicht nur die Reihenfolge der Aufgaben ab. Der 23. (a0c6451) scheitert an einer Migration, die vor dem Merge umbenannt wurde; so war er nie auf `main`.
+- Punkt 7 im Spiel geprüft (nachgestelltes Modell, 12 Züge, Abstand 5): Jeder frühere Zug kommt wörtlich oder in einem Absatz an. Bei 0 und 21 startet das Backend nicht und nennt Datei, Einstellung und Grenzen.
+- Punkte 1 und 3 im Browser (Chromium) geprüft: Eingabefeld behält die Höhe; alle sieben Reiter passen bei 360 und 420 px, auch aufgeklappt. `min-width: 0` reichte nicht, nötig war `width: 100%` unter 900 px.
+- Nicht geprüft: echtes Modell, echtes Handy, Safari, Firefox, Start mit Docker Compose.
+
+Weitere Funde, nicht geändert:
+
+- Punkt 4 erneuert nur Texte. Ändert eine Datei die vorausgewählte Option oder die Aufgaben einer Direktive, kommt das in einer bestehenden Datenbank nicht an. Verlegt ein Update die Vorauswahl auf eine neu hinzugefügte Option, hätte die Kategorie dort zwei Vorauswahlen, und das Laden der Prompts scheitert (`packaging.py`, aus dem Code geschlossen). Das galt schon vorher und kam bisher nicht vor.
+- Bei 360 px bricht „Story Engine“ in der Kopfleiste auf zwei Zeilen um.
+- `StoredSummaryPolicy` prüft beim Standardwert nur die Untergrenze. Ohne Folgen, weil `app_config` beide Grenzen prüft.
+- `rewind` in `store.py` liest den Stand direkt, meldet einen beschädigten Stand aber schon richtig.
+
+### Decided
+
+- Nichts Neues.
+
+### Open
+
+- Freigabe für `main`.

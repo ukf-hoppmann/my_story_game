@@ -1301,7 +1301,7 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
   - Type: Task.
   - Parent: `STORY-024`.
   - Required for parent: Yes.
-  - Status: In progress.
+  - Status: Awaiting confirmation.
   - Created: 2026-12-26.
   - Priority: Important.
   - Dependencies: None.
@@ -1325,6 +1325,6 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
     6. Vorhandene Spiele laden weiter, ohne Migration.
     7. `story-turn` Regel 4 und `persistence` Regel 3 sind wie freigegeben
     ergänzt; Tests, Techdocs und Interface-Docs sind aktualisiert.
-  - Summary: Der Verkäufer stand zweimal in der Welt, weil er seinen Namen
-    genannt hat. Danach heißt er einfach so, und du kannst Namen auch selbst
-    ändern.
+  - Summary: Eine Nebenfigur stand zweimal in der Welt, nachdem sie ihren Namen
+    genannt hatte. Jetzt heißt sie danach einfach so, und du kannst Namen auch
+    selbst ändern.

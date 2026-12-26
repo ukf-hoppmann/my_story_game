@@ -118,6 +118,66 @@ describe("Profile of a character", () => {
     });
   });
 
+  describe("name and further names", () => {
+    const STRANGER: WorldEntity = { ...BRINA, label: "hagere Frau", aliases: ["Botin"] };
+    const NAME = "Name";
+    const ALIASES = "Weitere Namen (einer je Zeile)";
+
+    async function save(entity: WorldEntity, act: () => Promise<void>) {
+      const edit = vi.spyOn(client, "editCharacter").mockResolvedValue({} as GameState);
+      render(section(entity, {}));
+      await userEvent.click(button("Figur bearbeiten"));
+      await act();
+      await userEvent.click(button("Speichern"));
+      return edit.mock.calls[0][2];
+    }
+
+    it("keeps the former name as a further name when the user renames a character", async () => {
+      const sent = await save(STRANGER, async () => {
+        expect(screen.getByLabelText(NAME)).toHaveValue("hagere Frau");
+        expect(screen.getByLabelText(ALIASES)).toHaveValue("Botin");
+        await userEvent.clear(screen.getByLabelText(NAME));
+        await userEvent.type(screen.getByLabelText(NAME), "Marte");
+        expect(screen.getByLabelText(ALIASES)).toHaveValue("hagere Frau\nBotin");
+      });
+
+      expect(sent).toMatchObject({ name: "Marte", aliases: ["hagere Frau", "Botin"] });
+    });
+
+    it("lets the user take the former name out again", async () => {
+      const sent = await save(STRANGER, async () => {
+        await userEvent.type(screen.getByLabelText(NAME), " Vell");
+        await userEvent.clear(screen.getByLabelText(ALIASES));
+      });
+
+      expect(sent).toMatchObject({ name: "hagere Frau Vell", aliases: [] });
+    });
+
+    it("suggests the former name also after the further names were changed", async () => {
+      const sent = await save(STRANGER, async () => {
+        await userEvent.type(screen.getByLabelText(ALIASES), "{enter} Läuferin {enter}");
+        await userEvent.type(screen.getByLabelText(NAME), "!");
+      });
+
+      expect(sent.aliases).toEqual(["hagere Frau", "Botin", "Läuferin"]);
+    });
+
+    it("sends neither when the user changed only the profile", async () => {
+      const sent = await save(STRANGER, () => userEvent.type(screen.getByLabelText("Fähigkeiten"), "reitet"));
+
+      expect(sent).not.toHaveProperty("name");
+      expect(sent).not.toHaveProperty("aliases");
+    });
+
+    it("cannot save without a name", async () => {
+      render(section(STRANGER, {}));
+      await userEvent.click(button("Figur bearbeiten"));
+      await userEvent.clear(screen.getByLabelText(NAME));
+
+      expect(button("Speichern")).toBeDisabled();
+    });
+  });
+
   it("cannot save while a turn is being narrated", async () => {
     render(section(BRINA, { turnRunning: true }));
 

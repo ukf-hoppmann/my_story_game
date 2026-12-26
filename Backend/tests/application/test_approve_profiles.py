@@ -283,13 +283,14 @@ def test_an_alias_from_an_update_counts_when_the_same_turn_proposes_a_character(
 
 
 def test_an_alias_that_belongs_to_someone_else_does_not_attract_a_duplicate() -> None:
+    """Brina comes first in the world, but the name was the stranger's before."""
     world, _ = meet(
-        new=(character("n1", "Lampe"), character("n2", "Brina", traits="wach")),
-        updates=(CandidateEntityUpdate("e3", aliases=("Brina",)),),
+        new=(character("n1", "Botin", traits="wach"),),
+        updates=(CandidateEntityUpdate("e1", aliases=("Botin",)),),
     )
 
-    assert world.entity(BRINA.id).profile.traits == "wach"
-    assert world.entity(STRANGER.id).profile == CharacterProfile()
+    assert world.entity(STRANGER.id).profile.traits == "wach"
+    assert world.entity(BRINA.id).profile == BRINA.profile
 
 
 def test_a_name_that_cannot_be_used_is_reported_and_the_rest_stays() -> None:

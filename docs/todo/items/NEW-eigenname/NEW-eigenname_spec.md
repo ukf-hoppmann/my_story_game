@@ -46,6 +46,10 @@ mit, für jede Art. Die Regeln für Gegenstände (Besitz) bleiben.
 ## Grenzen
 
 - Vorhandene Dubletten werden nicht zusammengeführt.
+- Bei getrennten Extraktions-Aufrufen wird ein Fakt oder eine Beziehung, die eine
+  vorhandene Figur mit dem gerade erst genannten Namen statt mit ihrem Handle
+  anspricht, in diesem Zug verworfen und steht im Log. Das folgt aus
+  `llm-integration` §6: Vorhandenes wird nur über Handles angesprochen.
 - Nennt das Modell den Namen weder in `new_name` noch in `aliases` oder
   `same_as`, entsteht weiter eine zweite Figur.
 - Ein Zug kann eine Figur, deren Name nicht feststeht, einmal auf einen

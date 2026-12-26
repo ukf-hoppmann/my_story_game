@@ -719,3 +719,16 @@ def test_the_log_tells_both_reasons_apart_without_a_name() -> None:
     ]
     fields = " ".join(str(dict(e.log_fields())) for e in events)
     assert "same_as" in fields and "Unbekannte" not in fields
+
+
+def test_what_a_redirect_adds_comes_with_the_new_name_in_one_operation() -> None:
+    """The aliases then hold the old label, which must not still be the label."""
+    result = approve(
+        TurnChangeCandidate(
+            new_entities=(new("n1", EntityKind.CHARACTER, "Ottilie"),),
+            entity_updates=(CandidateEntityUpdate("e2", new_name="Ottilie"),),
+        )
+    )
+
+    (operation,) = (item.operation for item in result.operations)
+    assert (operation.entity.label, operation.entity.aliases) == ("Ottilie", ("Otta",))

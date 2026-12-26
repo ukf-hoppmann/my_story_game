@@ -82,7 +82,7 @@ Extraktion oder danach; wie viele Modellaufrufe zugleich laufen, ist ebenfalls
 [einstellbar](configuration.md). Die Eingabe wird vorher gespeichert
 (`SubmitStoryTurn`); der Zug selbst läuft danach in einem Hintergrund-Thread
 (`BackgroundTurnRunner`, ein Thread-Pool je Backend-Prozess), nicht im
-HTTP-Request. Das Frontend fragt den Status der Eingabe ab. Im Reiter „Story-Einstellungen“ eines laufenden Spiels lässt sich das Story-Profil dieses Laufs ändern (Voreinstellungen, Einzelwerte, Genre, Ton, Inhaltsprofil, Perspektive, Spielerfreiheit; die Steuerung bleibt fest). „Übernehmen“ schreibt über `PATCH …/configuration` eine neue Revision und gilt ab dem nächsten Zug; während eines laufenden Zugs ist es gesperrt, ein Zurückspulen behält die Einstellungen. Im Reiter „Welt“ lassen sich Beschreibung und Steckbrief einer Figur (Alter, Geschlecht als Auswahl, Aussehen, Hintergrund, Charakterzüge, Fähigkeiten; alles freiwillig) ändern; das schreibt ebenso eine neue Revision ohne Zug, ist während eines Zugs gesperrt und bleibt beim Zurückspulen erhalten. Züge füllen nur leere Felder des Steckbriefs, ein ausgefülltes ändert kein Zug. Neben dem Eingabefeld steht ein Knopf, dessen Text mit dem Feld wechselt: Mit Text heißt er „Handlung ausführen“, bei leerem Feld „Weitererzählen“ und lässt die Geschichte ohne eigene Eingabe weiterlaufen (nur per Klick, nicht mit Enter): ein normaler Zug mit `player_input: null`, der statt der Eingabe die Anweisung `story_continuation` an das Modell schickt; der Verlauf zeigt dafür keine Aussage des Spielers. An jedem Prompt eines Laufs mit genau einem Mitglied (außer solange eine Eingabe läuft) bietet es „Ab hier neu erzählen“ an: ein Icon-Button, der den Prompt in das normale Eingabefeld schreibt (bearbeitbar, mit Hinweis, wie viele spätere Züge archiviert werden, und Abbrechen); beim Absenden ruft das Frontend den Replay-Endpunkt statt eines neuen Zugs auf, danach lädt es den Lauf neu und fragt die zurückgegebene Eingabe wie bei einem neuen Zug ab. Der Kontext enthält Fakten, Wissen und Ziele
+HTTP-Request. Das Frontend fragt den Status der Eingabe ab. Im Reiter „Story-Einstellungen“ eines laufenden Spiels lässt sich das Story-Profil dieses Laufs ändern (Voreinstellungen, Einzelwerte, Genre, Ton, Inhaltsprofil, Perspektive, Spielerfreiheit; die Steuerung bleibt fest). „Übernehmen“ schreibt über `PATCH …/configuration` eine neue Revision und gilt ab dem nächsten Zug; während eines laufenden Zugs ist es gesperrt, ein Zurückspulen behält die Einstellungen. Im Reiter „Welt“ lassen sich Name, weitere Namen (Aliase), Beschreibung und Steckbrief einer Figur (Alter, Geschlecht als Auswahl, Aussehen, Hintergrund, Charakterzüge, Fähigkeiten; alles freiwillig) ändern; das schreibt ebenso eine neue Revision ohne Zug, ist während eines Zugs gesperrt und bleibt beim Zurückspulen erhalten. Züge füllen nur leere Felder des Steckbriefs, ein ausgefülltes ändert kein Zug. Einen Namen vom Nutzer ersetzt ebenfalls kein Zug. Neben dem Eingabefeld steht ein Knopf, dessen Text mit dem Feld wechselt: Mit Text heißt er „Handlung ausführen“, bei leerem Feld „Weitererzählen“ und lässt die Geschichte ohne eigene Eingabe weiterlaufen (nur per Klick, nicht mit Enter): ein normaler Zug mit `player_input: null`, der statt der Eingabe die Anweisung `story_continuation` an das Modell schickt; der Verlauf zeigt dafür keine Aussage des Spielers. An jedem Prompt eines Laufs mit genau einem Mitglied (außer solange eine Eingabe läuft) bietet es „Ab hier neu erzählen“ an: ein Icon-Button, der den Prompt in das normale Eingabefeld schreibt (bearbeitbar, mit Hinweis, wie viele spätere Züge archiviert werden, und Abbrechen); beim Absenden ruft das Frontend den Replay-Endpunkt statt eines neuen Zugs auf, danach lädt es den Lauf neu und fragt die zurückgegebene Eingabe wie bei einem neuen Zug ab. Der Kontext enthält Fakten, Wissen und Ziele
 ohne Filter nach Sichtbarkeit; verdeckte Fakten gehen derzeit unmarkiert in den
 Prompt (Kennzeichnung offen, TASK-018). Die vorgeschlagenen
 Fakten und Entitäten können als nicht mehr aktiv markiert werden
@@ -114,7 +114,13 @@ des Vorschlags einzeln. Eine neue Entität, die es schon gibt, wird nicht
 angelegt: erkannt an Name oder Alias (gleiche Art), sonst daran, dass das Modell
 selbst das Handle der vorhandenen nennt (`same_as`). Alles, was auf sie zeigt,
 zeigt auf die vorhandene, ihre übrigen Namen werden Aliase. Updates löschen
-keine Aliase. Ein Eintrag mit unbekannter Referenz oder verletzter
+keine Aliase. Steht eine Figur unter einer Bezeichnung in der Welt („hagere
+Frau“) und nennt ein Zug ihren Eigennamen (`new_name` am Update), wird er einmal
+ihre Bezeichnung und die alte ein Alias; jeder weitere Name wird nur Alias
+(`NameCharacters`). Fürwörter, Umschreibungen und Namen anderer Figuren zählen
+nicht. Namen und Aliase aus den Updates gelten schon im selben Zug beim
+Wiedererkennen, sodass eine zugleich vorgeschlagene neue Figur dieses Namens
+umgeleitet wird. Ein Eintrag mit unbekannter Referenz oder verletzter
 Domänenregel fällt mit allem weg, was an ihm hängt (Beziehungen, Fakten und
 Szene einer verworfenen neuen Entität); ein Ortswechsel gilt als Paar, ebenso das Weitergeben oder Ablegen eines Gegenstands (alter Besitz endet, neuer Besitz oder Ort entsteht),
 Widersprüche im selben Vorschlag verwerfen beide Einträge, alles Übrige wird
@@ -142,7 +148,8 @@ mit diesem Namen oder Alias, bleibt sie und übernimmt die Beschreibung und die
 ausgefüllten Felder des Steckbriefs. In
 Ich- und Du-Perspektive wird sonst die vom Modell erzeugte Erzählerfigur
 („Ich“, „Du“) zusammengeführt: Sie trägt dann den Namen der angelegten Figur,
-das alte Label wird Alias, Beziehungen und Fakten bleiben. Sonst wird die Figur
+das alte Label wird Alias, Beziehungen und Fakten bleiben. Den Namen der
+angelegten Figur ändert kein Zug. Sonst wird die Figur
 neu angelegt; ein Duplikat entfernt man bei der Bestätigung. Dort lassen sich
 auch Beschreibung und Steckbrief jeder Figur ändern. Auch diese Figur
 bleibt neutral, bis sie bei der Bestätigung zur Spielerfigur wird. Neue Figuren, die die Freigabe eines Zugs anlegt, bekommen wie beim

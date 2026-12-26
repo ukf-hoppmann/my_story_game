@@ -19,6 +19,7 @@ export const GENDERS = ["male", "female", "diverse"] as const satisfies readonly
 /** The backend's limits for texts the user writes. */
 export const PROFILE_FIELD_MAX_LENGTH = 300;
 export const CHARACTER_DESCRIPTION_MAX_LENGTH = 2000;
+export const CHARACTER_NAME_MAX_LENGTH = 100;
 
 export const EMPTY_PROFILE: CharacterProfile = {
   age: "",

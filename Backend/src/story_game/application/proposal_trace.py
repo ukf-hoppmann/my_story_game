@@ -18,7 +18,7 @@ from dataclasses import dataclass
 from story_game.application.diagnostics import DiagnosticsLog, Ident, ref_shape
 from story_game.application.extraction_trace import PROPOSAL_AREAS, normalize_name
 from story_game.application.llm import TurnChangeCandidate
-from story_game.application.redirect_duplicate_entities import same_kind
+from story_game.application.world_approval.redirect_duplicate_entities import same_kind
 from story_game.application.story_prompt_sections import TurnExtractionProjection
 from story_game.domain import EntityKind, WorldEntity
 

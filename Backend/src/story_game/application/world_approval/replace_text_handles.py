@@ -19,7 +19,7 @@ from story_game.application.llm import (
     CandidateProfile,
     TurnChangeCandidate,
 )
-from story_game.application.report_cleaned_items import CleanedItem
+from story_game.application.world_approval.report_cleaned_items import CleanedItem
 from story_game.domain import PROFILE_FIELDS, WorldEntity
 
 type _Names = tuple[str, ...]

@@ -18,7 +18,7 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
-from story_game.application.approve_story_turn_changes import (
+from story_game.application.world_approval.approve_story_turn_changes import (
     ApproveStoryTurnChanges,
     ApproveStoryTurnChangesRequest,
 )

@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from itertools import count
 
-from story_game.application.approve_world_changes import (
+from story_game.application.world_approval.approve_world_changes import (
     ApproveWorldChanges,
     ApproveWorldChangesRequest,
 )

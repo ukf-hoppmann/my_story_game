@@ -5,7 +5,7 @@ from __future__ import annotations
 import pytest
 
 from story_game.application.diagnostics import CleanCause, DropCause
-from story_game.application.follow_scene import FollowScene, FollowSceneRequest
+from story_game.application.world_approval.follow_scene import FollowScene, FollowSceneRequest
 from story_game.application.llm import (
     CandidateEntity,
     CandidateLink,

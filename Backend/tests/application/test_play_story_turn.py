@@ -5,7 +5,7 @@ from pathlib import Path
 
 
 from story_game.application import Failure, Success
-from story_game.application.approve_story_turn_changes import ApproveStoryTurnChanges
+from story_game.application.world_approval.approve_story_turn_changes import ApproveStoryTurnChanges
 from story_game.application.extract_story_turn_changes import ExtractStoryTurnChanges
 from story_game.application.game_state import (
     CommitCompletedTurn,

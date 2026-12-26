@@ -35,7 +35,7 @@ from story_game.application.llm import (
 )
 from story_game.application.propose_game_run import ProposeGameRunRequest
 from story_game.application.run_initiator import RunInitiator
-from story_game.application.approve_initial_world import ApproveInitialWorld
+from story_game.application.world_approval.approve_initial_world import ApproveInitialWorld
 from story_game.application.story_initialization import GenerateInitialStoryState
 from story_game.domain import (
     ActorProfile,

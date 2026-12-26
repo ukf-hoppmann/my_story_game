@@ -6,8 +6,8 @@ from datetime import UTC, datetime
 from itertools import count
 
 from story_game.application import Success
-from story_game.application.approve_initial_world import ApproveInitialWorld
-from story_game.application.approve_world_changes import ApproveWorldChanges
+from story_game.application.world_approval.approve_initial_world import ApproveInitialWorld
+from story_game.application.world_approval.approve_world_changes import ApproveWorldChanges
 from story_game.application.diagnostics import ProposalItemDropped, ProposalOrigin
 from story_game.application.initial_world_extraction import ExtractInitialWorldState
 from story_game.application.initialize_story import InitializeStory

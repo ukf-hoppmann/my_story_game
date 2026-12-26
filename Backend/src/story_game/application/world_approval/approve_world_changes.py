@@ -13,12 +13,12 @@ from __future__ import annotations
 from dataclasses import dataclass, replace
 from typing import Callable, Mapping
 
-from story_game.application.apply_condition_changes import (
+from story_game.application.world_approval.apply_condition_changes import (
     ApplyConditionChanges,
     ApplyConditionChangesRequest,
     ChangedConditions,
 )
-from story_game.application.check_item_deactivations import (
+from story_game.application.world_approval.check_item_deactivations import (
     CheckItemDeactivations,
     CheckItemDeactivationsRequest,
 )
@@ -35,20 +35,20 @@ from story_game.application.diagnostics import (
     RefShape,
     ref_shape,
 )
-from story_game.application.fill_character_profile import (
+from story_game.application.world_approval.fill_character_profile import (
     FillCharacterProfile,
     FillCharacterProfileRequest,
 )
-from story_game.application.find_body_part_items import (
+from story_game.application.world_approval.find_body_part_items import (
     FindBodyPartItems,
     FindBodyPartItemsRequest,
 )
-from story_game.application.find_equal_entry import (
+from story_game.application.world_approval.find_equal_entry import (
     FindEqualEntry,
     FindEqualEntryRequest,
 )
-from story_game.application.follow_scene import FollowScene, FollowSceneRequest
-from story_game.application.keep_last_location import (
+from story_game.application.world_approval.follow_scene import FollowScene, FollowSceneRequest
+from story_game.application.world_approval.keep_last_location import (
     KeepLastLocation,
     KeepLastLocationRequest,
 )
@@ -57,22 +57,22 @@ from story_game.application.llm import (
     CandidateProfile,
     TurnChangeCandidate,
 )
-from story_game.application.redirect_duplicate_entities import (
+from story_game.application.world_approval.redirect_duplicate_entities import (
     RedirectDuplicateEntities,
     RedirectDuplicateEntitiesRequest,
     RedirectedEntities,
 )
-from story_game.application.replace_text_handles import (
+from story_game.application.world_approval.replace_text_handles import (
     ReplacedTexts,
     ReplaceTextHandles,
     ReplaceTextHandlesRequest,
 )
-from story_game.application.report_cleaned_items import (
+from story_game.application.world_approval.report_cleaned_items import (
     CleanedItem,
     ReportCleanedItems,
     ReportCleanedItemsRequest,
 )
-from story_game.application.scene_fact_expiry import (
+from story_game.application.world_approval.scene_fact_expiry import (
     SceneFactExpiryPolicy,
     SceneFactExpiryRequest,
 )

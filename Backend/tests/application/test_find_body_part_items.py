@@ -5,7 +5,7 @@ from __future__ import annotations
 import pytest
 
 from story_game.application.diagnostics import DropCause
-from story_game.application.find_body_part_items import (
+from story_game.application.world_approval.find_body_part_items import (
     FindBodyPartItems,
     FindBodyPartItemsRequest,
 )

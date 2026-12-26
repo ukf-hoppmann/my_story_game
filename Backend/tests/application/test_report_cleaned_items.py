@@ -6,7 +6,7 @@ from story_game.application.diagnostics import (
     ProposalItemCleaned,
     ProposalOrigin,
 )
-from story_game.application.report_cleaned_items import (
+from story_game.application.world_approval.report_cleaned_items import (
     CleanedItem,
     ReportCleanedItems,
     ReportCleanedItemsRequest,

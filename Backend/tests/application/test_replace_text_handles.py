@@ -16,7 +16,7 @@ from story_game.application.llm import (
     CandidateRemoval,
     TurnChangeCandidate,
 )
-from story_game.application.replace_text_handles import (
+from story_game.application.world_approval.replace_text_handles import (
     ReplaceTextHandles,
     ReplaceTextHandlesRequest,
 )

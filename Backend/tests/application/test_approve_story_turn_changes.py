@@ -5,11 +5,11 @@ from dataclasses import replace
 import pytest
 
 from story_game.application import Success
-from story_game.application.approve_story_turn_changes import (
+from story_game.application.world_approval.approve_story_turn_changes import (
     ApproveStoryTurnChanges,
     ApproveStoryTurnChangesRequest,
 )
-from story_game.application.approve_world_changes import (
+from story_game.application.world_approval.approve_world_changes import (
     ApproveWorldChanges,
     ApproveWorldChangesRequest,
 )

@@ -35,7 +35,7 @@ from story_game.application import (
     Failure,
     Success,
 )
-from story_game.application.approve_story_turn_changes import ApproveStoryTurnChanges
+from story_game.application.world_approval.approve_story_turn_changes import ApproveStoryTurnChanges
 from story_game.application.diagnostics import NullDiagnosticsLog
 from story_game.application.execute_story_turn import ExecuteStoryTurn
 from story_game.application.interrupt_pending_turns import InterruptPendingTurns
@@ -76,7 +76,7 @@ from story_game.application.ports import (
 )
 from story_game.application.replay_story_input import ReplayStoryInput
 from story_game.application.rewind_story_to_input import RewindStoryToInput
-from story_game.application.approve_initial_world import ApproveInitialWorld
+from story_game.application.world_approval.approve_initial_world import ApproveInitialWorld
 from story_game.application.story_initialization import GenerateInitialStoryState
 from story_game.application.story_turn_context import build_story_turn_context_selection
 from story_game.domain import (

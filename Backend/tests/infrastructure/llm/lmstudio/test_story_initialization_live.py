@@ -13,7 +13,7 @@ from story_game.application import (
     InitializeStoryRequest,
     Success,
 )
-from story_game.application.approve_initial_world import ApproveInitialWorld
+from story_game.application.world_approval.approve_initial_world import ApproveInitialWorld
 from story_game.application.story_initialization import (
     GenerateInitialStoryState,
 )

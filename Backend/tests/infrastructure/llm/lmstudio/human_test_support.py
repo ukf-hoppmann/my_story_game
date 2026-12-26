@@ -71,7 +71,7 @@ from story_game.application.llm import (
 )
 from story_game.application.diagnostics import DiagnosticsLog
 from story_game.application.summarize_story import SummarizeStory
-from story_game.application.approve_initial_world import ApproveInitialWorld
+from story_game.application.world_approval.approve_initial_world import ApproveInitialWorld
 from story_game.application.story_initialization import (
     GenerateInitialStoryState,
     GenerateInitialStoryStateRequest,

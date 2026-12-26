@@ -22,13 +22,13 @@ from .initial_world_extraction import (
     ExtractInitialWorldState,
     ExtractInitialWorldStateRequest,
 )
-from .approve_initial_world import ApproveInitialWorld, ApproveInitialWorldRequest
-from .approve_world_changes import (
+from .world_approval.approve_initial_world import ApproveInitialWorld, ApproveInitialWorldRequest
+from .world_approval.approve_world_changes import (
     ApproveWorldChanges,
     ApproveWorldChangesRequest,
     ApprovedWorldChanges,
 )
-from .approve_story_turn_changes import (
+from .world_approval.approve_story_turn_changes import (
     ApproveStoryTurnChanges,
     ApproveStoryTurnChangesRequest,
     ApprovedTurnChanges,

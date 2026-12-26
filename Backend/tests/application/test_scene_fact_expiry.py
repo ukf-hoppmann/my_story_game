@@ -7,7 +7,7 @@ from dataclasses import replace
 import pytest
 
 from story_game.application import Success
-from story_game.application.scene_fact_expiry import (
+from story_game.application.world_approval.scene_fact_expiry import (
     SceneFactExpiryPolicy,
     SceneFactExpiryRequest,
 )

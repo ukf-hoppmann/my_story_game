@@ -7,11 +7,11 @@ from itertools import count
 import pytest
 
 from story_game.application import Success
-from story_game.application.approve_initial_world import (
+from story_game.application.world_approval.approve_initial_world import (
     ApproveInitialWorld,
     ApproveInitialWorldRequest,
 )
-from story_game.application.approve_world_changes import (
+from story_game.application.world_approval.approve_world_changes import (
     ApprovedWorldChanges,
     ApproveWorldChanges,
     ApproveWorldChangesRequest,

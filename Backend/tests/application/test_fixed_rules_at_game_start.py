@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from story_game.application.approve_initial_world import (
+from story_game.application.world_approval.approve_initial_world import (
     ApproveInitialWorld,
     ApproveInitialWorldRequest,
 )

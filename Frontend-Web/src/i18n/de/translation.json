@@ -25,19 +25,24 @@
     "edit": "Figur bearbeiten",
     "save": "Speichern",
     "description": "Beschreibung",
-    "hint": "Alles ist freiwillig. Was hier steht, ändert die Geschichte nicht mehr.",
+    "hint": "Alles ist freiwillig. Was du einträgst, gilt für die weitere Geschichte und wird nicht überschrieben.",
     "turnRunning": "Während erzählt wird, lässt sich nichts speichern.",
     "fields": {
       "age": "Alter",
       "gender": "Geschlecht",
       "appearance": "Aussehen",
-      "background": "Rolle und Herkunft",
-      "traits": "Eigenschaften",
+      "background": "Hintergrund",
+      "traits": "Charakterzüge",
       "abilities": "Fähigkeiten"
+    },
+    "genders": {
+      "unknown": "nicht festgelegt",
+      "male": "männlich",
+      "female": "weiblich",
+      "diverse": "divers"
     },
     "placeholders": {
       "age": "z. B. Mitte 30",
-      "gender": "z. B. weiblich",
       "appearance": "z. B. groß, graue Augen, Narbe am Kinn",
       "background": "z. B. Botin aus dem Grenzland",
       "traits": "z. B. misstrauisch, trockener Humor",

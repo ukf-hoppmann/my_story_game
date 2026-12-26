@@ -15,6 +15,7 @@ from story_game.domain import (
     Condition,
     EntityKind,
     EntityLink,
+    Gender,
     RelationKind,
     WorldEntity,
     WorldState,
@@ -116,7 +117,7 @@ def test_a_character_named_in_the_latest_turn_carries_appearance_conditions_and_
 
 def test_a_character_carries_what_its_profile_says_about_its_looks() -> None:
     profile = CharacterProfile(
-        age="um die 60", gender="männlich", appearance="breit, kahl", traits="mürrisch"
+        age="um die 60", gender=Gender.MALE, appearance="breit, kahl", traits="mürrisch"
     )
     entities = tuple(
         replace(item, profile=profile) if item.id == BERTRAM else item

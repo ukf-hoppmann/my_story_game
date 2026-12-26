@@ -642,6 +642,11 @@ def test_extraction_prompts_explain_the_profile_of_the_schema(
         schema["$defs"]["WireProfile"]["properties"]
     )
     assert "Bei Figuren immer leer, dafür ist profile da." in text
+    gender = schema["$defs"]["WireProfile"]["properties"]["gender"]["anyOf"][0]["enum"]
+    named = re.search(r"gender \((.*?)\)", line.group(1))
+    assert named is not None
+    assert re.findall(r"„(\w+)“", named.group(1)) == gender
+    assert "„er“ ist „männlich“, „sie“ ist „weiblich“" in text
     assert "gehören in die Beschreibung oder die Zustände der Figur" not in text
 
 
@@ -693,3 +698,22 @@ def test_every_shipped_package_and_set_carries_the_same_continuation_instruction
     assert len(files) == 6
     assert len(set(texts)) == 1
     assert " ".join(texts[0].split()) == CONTINUATION_INSTRUCTION
+
+
+def test_the_profile_is_explained_with_the_same_words_everywhere() -> None:
+    lines = set()
+    for source in PROMPT_SOURCES:
+        texts = _task_texts(source)
+        for task_id in CONDITION_TASKS:
+            (line,) = [
+                line
+                for line in texts[task_id].splitlines()
+                if line.startswith("- Steckbrief (profile), nur für Figuren:")
+            ]
+            lines.add(line)
+        for text in texts.values():
+            assert "Rolle und Herkunft" not in text
+            assert "Hintergrund, Eigenschaften" not in text
+    assert len(lines) == 1
+    # A lasting trait is told apart from a mood by examples of both.
+    assert re.search(r"traits \(bleibende Charakterzüge.*keine Stimmung", lines.pop())

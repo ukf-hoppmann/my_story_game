@@ -28,6 +28,7 @@ from story_game.application.llm import (
 from story_game.domain import (
     CharacterProfile,
     EntityKind,
+    Gender,
     WorldEntity,
     WorldState,
 )
@@ -105,13 +106,13 @@ def test_an_update_fills_only_empty_fields() -> None:
     world, cleaned = play(
         updates=(
             CandidateEntityUpdate(
-                "e1", profile=CandidateProfile(age="20", gender="weiblich")
+                "e1", profile=CandidateProfile(age="20", gender=Gender.FEMALE)
             ),
         )
     )
 
     brina = world.entity(BRINA.id)
-    assert brina.profile == CharacterProfile(age="Mitte 30", gender="weiblich")
+    assert brina.profile == CharacterProfile(age="Mitte 30", gender=Gender.FEMALE)
     assert brina.description == "Führt die Bibliothek."
     assert cleaned == [("entity_updates", 0, CleanCause.PROFILE_ALREADY_FILLED, 1)]
 
@@ -119,17 +120,17 @@ def test_an_update_fills_only_empty_fields() -> None:
 def test_the_first_of_two_updates_fills_a_field() -> None:
     world, _ = play(
         updates=(
-            CandidateEntityUpdate("e1", profile=CandidateProfile(gender="weiblich")),
+            CandidateEntityUpdate("e1", profile=CandidateProfile(gender=Gender.FEMALE)),
             CandidateEntityUpdate(
                 "e1",
                 (CandidateCondition("blind"),),
-                profile=CandidateProfile(gender="männlich", abilities="schwimmt"),
+                profile=CandidateProfile(gender=Gender.MALE, abilities="schwimmt"),
             ),
         )
     )
 
     brina = world.entity(BRINA.id)
-    assert (brina.profile.gender, brina.profile.abilities) == ("weiblich", "schwimmt")
+    assert (brina.profile.gender, brina.profile.abilities) == (Gender.FEMALE, "schwimmt")
     assert [item.name for item in brina.conditions] == ["blind"]
 
 
@@ -149,11 +150,11 @@ def test_two_new_entries_for_one_character_are_filled_together() -> None:
     world, _ = play(
         new=(
             character("n1", "Odo", age="60"),
-            character("n2", "Odo", age="70", gender="männlich"),
+            character("n2", "Odo", age="70", gender=Gender.MALE),
         )
     )
 
-    assert named(world, "Odo").profile == CharacterProfile(age="60", gender="männlich")
+    assert named(world, "Odo").profile == CharacterProfile(age="60", gender=Gender.MALE)
 
 
 def test_other_kinds_have_no_profile() -> None:
@@ -185,11 +186,11 @@ def test_the_game_start_follows_the_same_rules() -> None:
         ApproveInitialWorldRequest(
             WorldInitializationCandidate(
                 entities=(
-                    character("a", "Odo", "Lehnt am Tor.", gender="männlich", age="unklar"),
+                    character("a", "Odo", "Lehnt am Tor.", gender=Gender.MALE, age="unklar"),
                 )
             )
         )
     ).data
 
     assert world.entities[0].description == ""
-    assert world.entities[0].profile == CharacterProfile(gender="männlich")
+    assert world.entities[0].profile == CharacterProfile(gender=Gender.MALE)

@@ -991,6 +991,36 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
   - Summary: Figuren entwickeln sich durch das, was sie tun, statt jeden Zug
     umgeschrieben zu werden.
 
+- `NEW-steckbrief-auswahl` **Steckbrief: Geschlecht als Auswahl, keine falschen Werte vom Modell**
+  - Type: Task.
+  - Parent: `STORY-024`.
+  - Required for parent: Yes.
+  - Status: Awaiting confirmation.
+  - Created: 2026-12-26.
+  - Priority: Important.
+  - Dependencies: None.
+  - Goal: Der Steckbrief enthält nur Brauchbares: Das Geschlecht ist eine
+    feste Auswahl, und technische Angaben oder Stimmungen landen nicht mehr
+    dauerhaft in den Feldern.
+  - Completion criteria: 1. Das Geschlecht ist männlich, weiblich, divers oder
+    leer, im Formular und in der Antwort des Modells. Ein Fürwort im Text
+    genügt dem Modell weiterhin.
+    2. Vorhandene Spiele laden weiter: Ein gespeichertes Geschlecht, das zur
+    Auswahl passt, bleibt; alles andere gilt als leer.
+    3. Das Alter bleibt Freitext.
+    4. Das Modell bekommt keine technische Rolle mehr zu lesen, sondern
+    „Spielerfigur“. Schlägt es so eine Angabe als Hintergrund vor, bleibt das
+    Feld leer.
+    5. „Rolle und Herkunft“ heißt überall „Hintergrund“, „Eigenschaften“
+    überall „Charakterzüge“. Der Prompt grenzt Charakterzüge mit
+    Gegenbeispielen von Stimmungen ab, in allen Prompt-Sets gleich.
+    6. Der Hinweis im Formular sagt, dass die Angaben für die weitere
+    Geschichte gelten und nicht überschrieben werden.
+    7. Tests, Techdocs und Interface-Docs sind aktualisiert.
+  - Summary: Im Steckbrief standen „er“ als Geschlecht und „player“ als
+    Herkunft. Danach wählst du das Geschlecht aus einer Liste, und solche
+    Werte kommen nicht mehr hinein.
+
 - `STORY-025` **Audit: Befunde zu Architektur, Modularität und Duplikaten beheben**
   - Uid: bdcac35c-5cbe-4d19-950c-418ecf7d8a37.
   - Type: Story.

@@ -1,5 +1,5 @@
 import { configureStore } from "@reduxjs/toolkit";
-import { cleanup, render, screen, waitFor } from "@testing-library/react";
+import { cleanup, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { Provider } from "react-redux";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -51,6 +51,32 @@ describe("Profile of a character", () => {
     expect(screen.queryByRole("button")).not.toBeInTheDocument();
   });
 
+  it("names the gender in words", () => {
+    render(section({ ...BRINA, profile: { ...EMPTY_PROFILE, gender: "diverse" } }));
+
+    expect(screen.getByText("Geschlecht")).toBeInTheDocument();
+    expect(screen.getByText("divers")).toBeInTheDocument();
+  });
+
+  it("offers the gender as a choice that can be taken back", async () => {
+    const edit = vi.spyOn(client, "editCharacter").mockResolvedValue({} as GameState);
+    render(section({ ...BRINA, profile: { ...EMPTY_PROFILE, gender: "male" } }, {}));
+
+    await userEvent.click(button("Figur bearbeiten"));
+    const gender = screen.getByRole("combobox", { name: "Geschlecht" });
+    expect(within(gender).getAllByRole("option").map((option) => option.textContent)).toEqual([
+      "nicht festgelegt",
+      "männlich",
+      "weiblich",
+      "divers",
+    ]);
+    expect(gender).toHaveValue("male");
+    await userEvent.selectOptions(gender, "nicht festgelegt");
+    await userEvent.click(button("Speichern"));
+
+    expect(edit.mock.calls[0][2].profile).toEqual(EMPTY_PROFILE);
+  });
+
   it("says when nothing is known yet", () => {
     render(section({ ...BRINA, profile: null }, {}));
 
@@ -80,15 +106,15 @@ describe("Profile of a character", () => {
     const edit = vi.spyOn(client, "editCharacter").mockResolvedValue({} as GameState);
     const { rerender } = render(section(BRINA, {}));
     await userEvent.click(button("Figur bearbeiten"));
-    await userEvent.type(screen.getByLabelText("Eigenschaften"), "still");
+    await userEvent.type(screen.getByLabelText("Charakterzüge"), "still");
 
-    rerender(section({ ...BRINA, profile: { ...EMPTY_PROFILE, age: "Mitte 30", gender: "weiblich" } }, { revision: 5 }));
+    rerender(section({ ...BRINA, profile: { ...EMPTY_PROFILE, age: "Mitte 30", gender: "female" } }, { revision: 5 }));
     await userEvent.click(button("Speichern"));
 
     expect(edit).toHaveBeenCalledWith("run", "brina", {
       base_revision: 5,
       description: "Führt die Bibliothek.",
-      profile: { ...EMPTY_PROFILE, age: "Mitte 30", gender: "weiblich", traits: "still" },
+      profile: { ...EMPTY_PROFILE, age: "Mitte 30", gender: "female", traits: "still" },
     });
   });
 
@@ -96,7 +122,7 @@ describe("Profile of a character", () => {
     render(section(BRINA, { turnRunning: true }));
 
     await userEvent.click(button("Figur bearbeiten"));
-    await userEvent.type(screen.getByLabelText("Geschlecht"), "weiblich");
+    await userEvent.selectOptions(screen.getByLabelText("Geschlecht"), "weiblich");
 
     expect(button("Speichern")).toBeDisabled();
     expect(screen.getByRole("status")).toHaveTextContent("Während erzählt wird");
@@ -108,11 +134,11 @@ describe("Profile of a character", () => {
     render(section(BRINA, { onConflict }));
 
     await userEvent.click(button("Figur bearbeiten"));
-    await userEvent.type(screen.getByLabelText("Geschlecht"), "weiblich");
+    await userEvent.selectOptions(screen.getByLabelText("Geschlecht"), "weiblich");
     await userEvent.click(button("Speichern"));
 
     await waitFor(() => expect(screen.getByRole("alert")).toHaveTextContent(/inzwischen geändert/));
-    expect(screen.getByLabelText("Geschlecht")).toHaveValue("weiblich");
+    expect(screen.getByLabelText("Geschlecht")).toHaveValue("female");
     expect(onConflict).toHaveBeenCalled();
   });
 });

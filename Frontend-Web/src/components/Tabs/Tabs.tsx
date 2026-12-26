@@ -1,4 +1,5 @@
-import type { KeyboardEvent, ReactNode } from "react";
+import { useRef, type KeyboardEvent, type ReactNode } from "react";
+import { useActiveTabVisible } from "./useActiveTabVisible";
 import "./Tabs.css";
 
 export interface TabItem {
@@ -20,9 +21,13 @@ export interface TabsProps {
 
 /**
  * Tab bar with the content of the active tab below it. Arrow keys move
- * between tabs (roving tabindex), as the ARIA tabs pattern asks.
+ * between tabs (roving tabindex), as the ARIA tabs pattern asks. A bar that
+ * is too wide scrolls sideways and keeps the chosen tab in view.
  */
 export function Tabs({ tabs, activeId, onChange, idPrefix = "tab", children }: TabsProps) {
+  const barRef = useRef<HTMLDivElement>(null);
+  useActiveTabVisible(barRef, activeId);
+
   const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
     const step = event.key === "ArrowRight" ? 1 : event.key === "ArrowLeft" ? -1 : 0;
     if (step === 0) {
@@ -37,7 +42,7 @@ export function Tabs({ tabs, activeId, onChange, idPrefix = "tab", children }: T
 
   return (
     <div className="tabs">
-      <div className="tabs-bar" role="tablist" onKeyDown={onKeyDown}>
+      <div ref={barRef} className="tabs-bar" role="tablist" onKeyDown={onKeyDown}>
         {tabs.map((tab) => {
           const active = tab.id === activeId;
           return (

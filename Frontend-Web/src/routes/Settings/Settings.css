@@ -4,6 +4,40 @@
   padding: 44px 40px 60px;
 }
 
+/* Below the full width the page takes the window's width instead of its
+   content's: a flex column with auto margins sizes it by content, so the tab
+   bar never got narrow enough to scroll. */
+@media (max-width: 899px) {
+  .settings {
+    width: 100%;
+  }
+
+  /* A long button or a long option id moves to the next line. */
+  .settings-section-head,
+  .settings-trash-item {
+    flex-wrap: wrap;
+  }
+
+  .settings-trash-key {
+    overflow-wrap: anywhere;
+  }
+
+  /* Grid items and fieldsets are otherwise at least as wide as their content. */
+  .settings-fields > *,
+  fieldset.settings-field,
+  .settings-confirm {
+    min-width: 0;
+  }
+
+  .settings-lora-weight {
+    flex-wrap: wrap;
+  }
+
+  .settings-confirm .button {
+    white-space: normal;
+  }
+}
+
 .settings-head h1 {
   font-family: var(--font-display);
   font-size: 1.9rem;

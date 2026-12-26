@@ -40,8 +40,10 @@ import {
   replayInput,
   submitTurn,
   updateConfiguration,
+  fetchTurnSchedule,
   fetchWorldTracking,
   fetchWorldTrackingStatus,
+  saveTurnSchedule,
   saveWorldTracking,
 } from "./client";
 import { toQueryError, type QueryError } from "./queryError";
@@ -86,6 +88,8 @@ import type {
   SubmittedTurn,
   EditCharacterRequest,
   UpdateConfigurationRequest,
+  TurnSchedule,
+  TurnScheduleSetting,
   WorldTrackingSetting,
   WorldTrackingStatus,
 } from "./types";
@@ -109,6 +113,7 @@ export const apiSlice = createApi({
     "AdminModel",
     "AdminImage",
     "WorldTracking",
+    "TurnSchedule",
   ],
   endpoints: (builder) => ({
     listAdminPrompts: builder.query<AdminPromptList, void>({
@@ -181,6 +186,26 @@ export const apiSlice = createApi({
         }
       },
       providesTags: ["WorldTracking"],
+    }),
+    turnSchedule: builder.query<TurnScheduleSetting, void>({
+      queryFn: async () => {
+        try {
+          return { data: await fetchTurnSchedule() };
+        } catch (error) {
+          return { error: toQueryError(error, "apiSlice.turnSchedule") };
+        }
+      },
+      providesTags: ["TurnSchedule"],
+    }),
+    saveTurnSchedule: builder.mutation<TurnScheduleSetting, TurnSchedule>({
+      queryFn: async (payload) => {
+        try {
+          return { data: await saveTurnSchedule(payload) };
+        } catch (error) {
+          return { error: toQueryError(error, "apiSlice.saveTurnSchedule") };
+        }
+      },
+      invalidatesTags: ["TurnSchedule"],
     }),
     modelHistory: builder.query<AdminModelSettingList, AdminModelTask>({
       queryFn: async (task) => {
@@ -616,6 +641,8 @@ export const {
   useWorldTrackingQuery,
   useSaveWorldTrackingMutation,
   useWorldTrackingStatusQuery,
+  useTurnScheduleQuery,
+  useSaveTurnScheduleMutation,
   useListAdminPromptsQuery,
   usePromptHistoryQuery,
   useSavePromptTextMutation,

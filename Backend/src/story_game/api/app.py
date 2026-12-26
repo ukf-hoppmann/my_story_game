@@ -138,6 +138,13 @@ from story_game.application.scene_image_automation import (
     SceneImageAutomationOperations,
     SetSceneImageAutomation,
 )
+from story_game.application.turn_schedule import (
+    GetTurnSchedule,
+    SetTurnSchedule,
+    StoredTurnSchedulePolicy,
+    TurnScheduleOperations,
+    TurnSchedulePolicy,
+)
 from story_game.application.world_tracking import (
     GetWorldTracking,
     SetWorldTracking,
@@ -223,6 +230,7 @@ from story_game.infrastructure.persistence.postgres import (
     PostgresSceneImageAutomationStore,
     PostgresSceneImageStore,
     PostgresSchemaMigrator,
+    PostgresTurnScheduleStore,
     PostgresWorldTrackingStore,
 )
 
@@ -274,6 +282,7 @@ def create_app(
             proposal_store = InMemoryProposalStore()
             world_tracking_store = PostgresWorldTrackingStore(connections)
             world_tracking_policy = StoredWorldTrackingPolicy(world_tracking_store, diagnostics)
+            turn_schedule_store = PostgresTurnScheduleStore(connections)
             llm_clients = _build_llm_clients(resolved_settings, router=log_router)
             scene_image_settings = TomlAppConfigurationLoader().load_scene_image(
                 resolved_settings.config_path
@@ -308,6 +317,7 @@ def create_app(
                 generation_config,
                 llm_clients,
                 world_tracking_policy,
+                StoredTurnSchedulePolicy(turn_schedule_store, diagnostics),
                 diagnostics,
             )
             resolved = ApiDependencies(
@@ -368,6 +378,10 @@ def create_app(
                 world_tracking=WorldTrackingOperations(
                     get=GetWorldTracking(world_tracking_store),
                     set=SetWorldTracking(world_tracking_store),
+                ),
+                turn_schedule=TurnScheduleOperations(
+                    get=GetTurnSchedule(turn_schedule_store),
+                    set=SetTurnSchedule(turn_schedule_store),
                 ),
                 scene_image_automation=SceneImageAutomationOperations(
                     get=GetSceneImageAutomation(scene_image_automation_store),
@@ -656,6 +670,7 @@ def _compose_turn_operations(
     generation_config: GenerationConfigurationResolver,
     clients: _LlmClients,
     world_tracking: WorldTrackingPolicy,
+    turn_schedule: TurnSchedulePolicy,
     diagnostics: DiagnosticsLog,
 ) -> TurnOperations:
     summary_settings = TomlAppConfigurationLoader().load_story_summary(
@@ -717,6 +732,7 @@ def _compose_turn_operations(
         inputs=inputs,
         summary_interval=summary_settings.interval,
         world_tracking=world_tracking,
+        turn_schedule=turn_schedule,
         diagnostics=diagnostics,
     )
     return TurnOperations(

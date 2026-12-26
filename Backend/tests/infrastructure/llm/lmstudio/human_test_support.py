@@ -120,6 +120,7 @@ from story_game.infrastructure.llm.openai_compatible.models import (
 
 from tests.application import turn_context_world as w
 from tests.application.player_input_double import InMemoryPlayerInputStore
+from tests.application.turn_schedule_double import FixedTurnSchedulePolicy
 from tests.application.world_tracking_double import FixedWorldTrackingPolicy
 
 from .live_settings import live_base_url
@@ -692,6 +693,7 @@ class HumanStoryTurnSupport:
                 CommitCompletedTurn(store, store, diagnostics),
                 inputs=store.inputs,
                 world_tracking=FixedWorldTrackingPolicy(True),
+                turn_schedule=FixedTurnSchedulePolicy(),
                 diagnostics=diagnostics,
             )
             result = operation.apply(
@@ -921,6 +923,7 @@ class HumanFullPlaythroughSupport:
                 CommitCompletedTurn(store, store, diagnostics),
                 inputs=inputs,
                 world_tracking=FixedWorldTrackingPolicy(True),
+                turn_schedule=FixedTurnSchedulePolicy(),
                 diagnostics=diagnostics,
             )
             played = turn_operation.apply(

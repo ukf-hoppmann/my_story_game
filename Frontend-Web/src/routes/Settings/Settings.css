@@ -287,6 +287,11 @@
   margin: 12px 0 8px;
 }
 
+.settings-schedule-calls {
+  max-width: 260px;
+  margin-bottom: 8px;
+}
+
 .settings-lora {
   --lora-selected: #5aa9ff;
   margin: 6px 0;

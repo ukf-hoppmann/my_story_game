@@ -2,9 +2,8 @@
 
 from __future__ import annotations
 
-from concurrent.futures import ThreadPoolExecutor
-from contextvars import copy_context
 from dataclasses import dataclass
+from functools import partial
 
 from story_game.application.contracts import Failure, OperationResult, Success
 from story_game.application.diagnostics import (
@@ -51,6 +50,7 @@ from story_game.application.story_turn_errors import (
     StoryTurnErrorKind,
     story_model_failure,
 )
+from story_game.application.turn_call_pool import TurnCallPool
 from story_game.domain import GameConfiguration, StableId, WorldState
 
 
@@ -63,7 +63,7 @@ PART_GROUPS: dict[int, tuple[tuple[ExtractionPart, ...], ...]] = {
     2: ((_ENTITIES, _RELATIONS), (_FACTS,)),
     3: ((_ENTITIES,), (_RELATIONS,), (_FACTS,)),
 }
-"""Number of parallel calls -> the parts each call answers."""
+"""Number of calls -> the parts each call answers."""
 
 _SECTIONS = {
     _ENTITIES: ("scene", "register", "entities"),
@@ -82,6 +82,8 @@ class ExtractStoryTurnChangesRequest:
     with_evidence: bool = True
     base_revision: int | None = None
     """Revision of the world the turn was based on; only for the analysis line."""
+    pool: TurnCallPool | None = None
+    """Shared limit for the calls of the turn; without it all parts run at once."""
 
     def __post_init__(self) -> None:
         narration = self.narration.strip()
@@ -168,7 +170,7 @@ class ExtractStoryTurnChanges:
                 StoryTurnError(StoryTurnErrorKind.INVALID_CONFIGURATION, str(error))
             )
 
-        results = self._run(calls)
+        results = self._run(calls, request.pool)
         candidates: list[PartCandidate] = []
         for group, result in zip(self._groups, results):
             if isinstance(result, Failure):
@@ -246,16 +248,19 @@ class ExtractStoryTurnChanges:
         return call
 
     def _run(
-        self, calls: list[LLMGenerationCall[TurnExtractionRequest]]
+        self,
+        calls: list[LLMGenerationCall[TurnExtractionRequest]],
+        pool: TurnCallPool | None,
     ) -> list[OperationResult[TurnChangeCandidate, LLMError]]:
-        """Run the calls at the same time and wait for all of them."""
+        """Run the calls as the pool allows and wait for all of them."""
+        if pool is None:
+            with TurnCallPool(len(calls)) as own:
+                return self._run(calls, own)
         if len(calls) == 1:
-            return [self._call(calls[0], "extraction", attempts=1)]
-        with ThreadPoolExecutor(len(calls), thread_name_prefix="extraction") as pool:
-            futures = [
-                # Each thread gets a copy of the log context (run and input id).
-                pool.submit(
-                    copy_context().run,
+            return pool.run_all([partial(self._call, calls[0], "extraction", 1)])
+        return pool.run_all(
+            [
+                partial(
                     self._call,
                     call,
                     "extraction_" + "_".join(part.value for part in call.request.parts),
@@ -263,7 +268,7 @@ class ExtractStoryTurnChanges:
                 )
                 for call in calls
             ]
-            return [future.result() for future in futures]
+        )
 
     def _call(
         self,

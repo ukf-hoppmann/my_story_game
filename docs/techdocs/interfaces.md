@@ -33,6 +33,7 @@ wiederverwendbaren Bausteine: [Index](../development/interfaces.md).
 | Bildkatalog und Bildeinstellung verwalten | `GET /api/v1/admin/image/catalog`, `POST …/catalog/import`, `GET/PUT …/setting`, `GET …/setting/history` | Rolle `admin` |
 | Welt-Tracking schalten | `GET/PUT /api/v1/admin/settings/world-tracking` (`{"enabled": bool}`, Antwort mit `updated_at`, `updated_by`) | Rolle `admin` |
 | Welt-Tracking abfragen | `GET /api/v1/settings/world-tracking` (`{"enabled": bool}`) | angemeldet |
+| Ablauf eines Zuges einstellen | `GET/PUT /api/v1/admin/settings/turn-schedule` (`{"max_parallel_calls": 1–4, "summary_alongside_extraction": bool}`, Antwort mit `updated_at`, `updated_by`) | Rolle `admin` |
 | Automatische Szenenbilder einstellen | `GET/PUT /api/v1/admin/settings/scene-image-automation` (`{"enabled": bool, "every_turns": 1–50}`, Antwort mit `updated_at`, `updated_by`) | Rolle `admin` |
 | Regel für automatische Szenenbilder abfragen | `GET /api/v1/settings/scene-image-automation` (`{"enabled": bool, "every_turns": Zahl}`) | angemeldet |
 | Diagnose | `POST /api/v1/diagnostics/frontend-errors` | angemeldet |
@@ -79,7 +80,7 @@ Fehlercodes stehen in [http-api.md](../development/interfaces/http-api.md):
 | `/library` | Eigene Geschichten | angemeldet |
 | `/new` | Wizard für eine neue Geschichte; die eigene Figur kann einen freiwilligen Steckbrief bekommen, im Vorschlag lassen sich Beschreibung und Steckbrief jeder Figur ändern | angemeldet |
 | `/stories/:runId` | Spielansicht: Fließtext oder Chat umschaltbar, Szenenbilder pro Zug und Version; „Weitererzähltes“ steht in der Box des Textes davor, getrennt durch eine Linie; Reiter „Welt“ mit Figuren, Orten, Gegenständen, Wesen & Gruppen, Fakten und Wissensmatrix; Beschreibung und Steckbrief einer Figur sind dort änderbar; nicht mehr aktive Einträge stehen getrennt in einem eingeklappten Abschnitt „Historie“ mit der Zugnummer; Hinweis, wenn Welt-Tracking aus ist | angemeldet |
-| `/settings` | Tabs Modelle, Aufgaben, Optionen (Genre, Ton & Stil, Spielgefühl, Sonstiges), Bildstil, Direktiven, Bilder, Spiel: Prompts und Modelle bearbeiten, zurücksetzen, Verlauf; Optionen anlegen, entfernen (Papierkorb, wiederherstellen, endgültig löschen); Bildkatalog, Bildeinstellung und automatische Szenenbilder; Welt-Tracking ein- und ausschalten | Rolle `admin` |
+| `/settings` | Tabs Modelle, Aufgaben, Optionen (Genre, Ton & Stil, Spielgefühl, Sonstiges), Bildstil, Direktiven, Bilder, Spiel: Prompts und Modelle bearbeiten, zurücksetzen, Verlauf; Optionen anlegen, entfernen (Papierkorb, wiederherstellen, endgültig löschen); Bildkatalog, Bildeinstellung und automatische Szenenbilder; Welt-Tracking ein- und ausschalten; gleichzeitige Modellaufrufe eines Zuges einstellen | Rolle `admin` |
 
 Der Kopfbereich zeigt „Anmelden“ oder, angemeldet, ein Menü mit
 Benutzername, Geschichten, Neue Geschichte, für Admins Einstellungen, und

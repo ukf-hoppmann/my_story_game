@@ -41,6 +41,8 @@ import type {
   SubmittedTurn,
   EditCharacterRequest,
   UpdateConfigurationRequest,
+  TurnSchedule,
+  TurnScheduleSetting,
   WorldTrackingSetting,
   WorldTrackingStatus,
 } from "./types";
@@ -417,6 +419,19 @@ export async function saveWorldTracking(enabled: boolean): Promise<WorldTracking
 /** Whether world tracking is on; readable by every signed-in player. */
 export async function fetchWorldTrackingStatus(): Promise<WorldTrackingStatus> {
   return request("/api/v1/settings/world-tracking");
+}
+
+/** Which model calls of a turn overlap, with who last changed it (admin only). */
+export async function fetchTurnSchedule(): Promise<TurnScheduleSetting> {
+  return request("/api/v1/admin/settings/turn-schedule");
+}
+
+/** Changes the turn schedule for all games, effective from the next turn. */
+export async function saveTurnSchedule(payload: TurnSchedule): Promise<TurnScheduleSetting> {
+  return request("/api/v1/admin/settings/turn-schedule", {
+    method: "PUT",
+    body: JSON.stringify(payload),
+  });
 }
 
 /** When scene images are created automatically; readable by every signed-in player. */

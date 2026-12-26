@@ -496,6 +496,20 @@ class WorldTrackingSettingUnavailable:
 
 
 @dataclass(frozen=True, slots=True)
+class TurnScheduleSettingUnavailable:
+    """The turn schedule could not be read; the turn ran with the default."""
+
+    def log_name(self) -> str:
+        return "turn_schedule_setting_unavailable"
+
+    def log_level(self) -> EventLevel:
+        return EventLevel.WARNING
+
+    def log_fields(self) -> Mapping[str, object]:
+        return {}
+
+
+@dataclass(frozen=True, slots=True)
 class FrontendToolingError:
     """A frontend-side failure that never reached the backend as a typed API
     error (TASK-030): a network failure, a JSON-parse failure, or a
@@ -540,6 +554,7 @@ DiagnosticEvent = (
     | ProposalPartiallyApproved
     | RevisionConflict
     | WorldTrackingSettingUnavailable
+    | TurnScheduleSettingUnavailable
     | FrontendToolingError
 )
 
@@ -597,6 +612,7 @@ __all__ = [
     "RefShape",
     "RevisionConflict",
     "SummaryGenerationFailed",
+    "TurnScheduleSettingUnavailable",
     "WorldTrackingSettingUnavailable",
     "ident_or_hash",
     "new_content_ref",

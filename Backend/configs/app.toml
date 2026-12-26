@@ -39,10 +39,12 @@ interval = 1
 context_segment_count = 2
 
 [extraction]
-# TASK-055: a turn extraction runs as `parts` parallel model calls
+# TASK-055: a turn extraction is split into `parts` model calls
 # (1 = one combined call, 2 = entities+relations / facts,
-# 3 = entities / relations+scene / facts). LM Studio needs
-# "Max Concurrent Predictions" >= parts and enough context for all of them.
+# 3 = entities / relations+scene / facts). How many of them run at the same
+# time, and whether the summary joins them, is set in the app: /settings, tab
+# "Spiel". LM Studio needs "Max Concurrent Predictions" >= that number and
+# enough context for all of them.
 parts = 3
 
 [scene_image]

@@ -2,15 +2,16 @@
 
 ## State
 
-- Goal/Status: Die 13 Punkte werden einzeln mit dem Owner besprochen; Punkte 1 bis 7 sind entschieden. (2026-12-26)
-- Next step: Punkt 8 (Verhalten aus der Anzeige herauslösen) entscheiden. (2026-12-26)
+- Goal/Status: Die 13 Punkte werden einzeln mit dem Owner besprochen; Punkte 1 bis 8 sind entschieden. (2026-12-26)
+- Next step: Punkt 9 (Beispieltext im Formular „Neue Option“) entscheiden. (2026-12-26)
 - Open:
-  - Punkt 8: Verhalten aus allen fünf Komponenten herauslösen oder nur das Textfeld? (2026-12-26)
-  - Punkte 9 bis 13 besprechen (2026-12-26)
+  - Punkt 9: Beispieltext „melancholic“ eindeutschen? (2026-12-26)
+  - Punkte 10 bis 13 besprechen (2026-12-26)
   - Eigenen Eintrag für Ziele anlegen? (2026-12-26)
   - Punkt 10 (Frage 3): Frontend-Tests neben dem Code und die Tests der Werkzeuge in `tools/tests` lassen? (2026-12-26)
   - Punkt 13 (Frage 4): Die fünf `*.d.er`-Dateien löschen? (2026-12-26)
 - Decided:
+  - Punkt 8: Verhalten aus allen fünf Komponenten herauslösen (Owner, 2026-12-26)
   - Punkt 7b: Noch nicht zusammengefasste Züge gehen im Wortlaut mit (Owner, 2026-12-26)
   - Punkt 7: Abstand über 20 beim Start ablehnen, Vorgabe 5 statt 1 (Owner, 2026-12-26)
   - Punkt 6: Rest nach langem Rückstand bleibt, wie er ist (Owner, 2026-12-26)
@@ -24,7 +25,7 @@
   - Sammel-Task für die kleinen Funde anlegen (Owner, 2026-12-26)
 - References: Spec TASK-127_spec.md; STORY-025, TASK-112, TASK-115, TASK-117, TASK-120, TASK-121, TASK-122, TASK-054
 
-State confirmed after entry 2026-12-26 — Besprechung der 13 Punkte (8973305c3ab8)
+State confirmed after entry 2026-12-26 — Besprechung der 13 Punkte (e13353e92451)
 
 ## 2026-12-26 — Anlage
 
@@ -142,12 +143,15 @@ Empfehlung: A, begrenzt auf 20 Züge, falls Zusammenfassungen länger scheitern.
 | A: alle fünf herauslösen | die Regel gilt überall; Bausteine einzeln testbar und wiederverwendbar; mitwachsendes Textfeld nur noch einmal | Umbau ohne sichtbaren Nutzen, kleines Risiko |
 | B: nur das Textfeld, weil Punkt 1 es ohnehin anfasst | kleinster Umbau | vier Ausnahmen bleiben |
 
-Empfehlung: A. Es sind jeweils etwa 5 bis 20 Zeilen.
+Empfehlung: A. Es sind jeweils etwa 5 bis 20 Zeilen. Der Owner wählt A. Verworfen: B, weil vier Ausnahmen von der Regel blieben.
+
+**Punkt 9, fester Text im Formular „Neue Option“:** Im leeren Feld „Options-ID“ steht als Beispiel „melancholic“, fest im Code und auf Englisch. Weitere feste Texte hat eine Suche nach Platzhaltern, Titeln und Beschriftungen nicht gefunden. Aus der ID entsteht der Name, den Spieler im Startdialog sehen; ein deutsches Beispiel ist deshalb hilfreicher. Empfehlung: „z. B. melancholisch“ in die Übersetzungsdatei. Alternative: so lassen, es ist nur ein Beispiel.
 
 ### Decided
 
 - Punkt 1: beheben (Owner).
 - Punkt 3: eine Zeile zum Wischen (Owner); die Seite passt danach auch bei 360 px auf jedem Reiter.
+- Punkt 8: alle fünf Stellen herauslösen (Owner).
 - Punkt 7b: Lücke schließen, noch nicht zusammengefasste Züge gehen im Wortlaut mit (Owner).
 - Punkt 7: Werte über 20 beim Start ablehnen, Vorgabe in `app.toml` von 1 auf 5 (Owner).
 - Punkt 6: bleibt, wie es ist (Owner).
@@ -157,6 +161,6 @@ Empfehlung: A. Es sind jeweils etwa 5 bis 20 Zeilen.
 
 ### Open
 
-- Punkt 8: A oder B.
-- Punkte 9 bis 13.
+- Punkt 9: ändern oder so lassen.
+- Punkte 10 bis 13.
 - Einen eigenen Eintrag für Ziele anlegen? Es gibt noch keinen; Vorschlag am Ende der Besprechung.

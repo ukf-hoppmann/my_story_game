@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import re
-from dataclasses import dataclass, replace
+from dataclasses import dataclass
 
 from story_game.application.comparison_key import comparison_key
 from story_game.application.contracts import Success
@@ -54,7 +54,7 @@ class FillCharacterProfile:
                 already_filled.append(text)
         return Success(
             FilledProfile(
-                replace(request.current, **new), tuple(unusable), tuple(already_filled)
+                request.current.with_fields(new), tuple(unusable), tuple(already_filled)
             )
         )
 

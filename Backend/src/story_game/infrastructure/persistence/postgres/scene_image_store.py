@@ -74,6 +74,7 @@ class PostgresSceneImageStore(SceneImageWriter, SceneImageReader, SceneImageArch
             ),
             "Das Szenenbild konnte nicht angelegt werden",
         )
+        assert row is not None  # INSERT ... RETURNING
         return _record(row)
 
     def find_active(

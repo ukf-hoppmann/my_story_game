@@ -61,11 +61,12 @@ class FollowScene:
             and link.source_ref in ids
             and link.target_ref in ids
         }
-        references = {entity_id: name for name, entity_id in reversed(ids.items())}
+        references = {entity_id: name for name, entity_id in reversed(tuple(ids.items()))}
         added: list[CandidateLink] = []
         followed: list[int] = []
         for index, removal in enumerate(candidate.removed_links):
-            old = links.get(request.link_handles.get(removal.handle))
+            link_id = request.link_handles.get(removal.handle)
+            old = None if link_id is None else links.get(link_id)
             if old is None or not _left_by(old, beings - moved) or old.target_id == ids[reference]:
                 continue
             if old.source_id not in references:
@@ -100,10 +101,10 @@ def _main_location(request: FollowSceneRequest) -> tuple[str, str] | None:
     for item in request.candidate.new_entities:
         if item.kind is EntityKind.LOCATION and item.local_ref in request.entity_ids:
             names.setdefault(request.entity_ids[item.local_ref], item.label)
-    for item in request.candidate.scene:
-        found = request.entity_ids.get(item.reference)
-        if found in names:
-            return item.reference, names[found]
+    for scene_entry in request.candidate.scene:
+        found = request.entity_ids.get(scene_entry.reference)
+        if found is not None and found in names:
+            return scene_entry.reference, names[found]
     return None
 
 

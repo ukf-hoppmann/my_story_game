@@ -156,18 +156,33 @@ class TomlAppConfigurationLoader:
         if level.upper() not in logging.getLevelNamesMapping():
             raise AppConfigurationError(f"{path}: logging.level ist unbekannt: {level!r}")
 
-        files: dict[str, object] = {}
-        for prefix in ("", "analysis_", "content_"):
-            files[f"{prefix}file_path"] = _optional_path(
-                table, f"{prefix}file_path", getattr(defaults, f"{prefix}file_path"), path
-            )
-            for suffix in ("file_max_bytes", "file_backup_count"):
-                key = prefix + suffix
-                files[key] = _positive_int(
-                    table.get(key, getattr(defaults, key)), f"logging.{key}", path
-                )
+        def file_path(key: str, default: str | None) -> str | None:
+            return _optional_path(table, key, default, path)
 
-        return LoggingSettings(level=level, mode=mode, **files)  # type: ignore[arg-type]
+        def number(key: str, default: int) -> int:
+            return _positive_int(table.get(key, default), f"logging.{key}", path)
+
+        return LoggingSettings(
+            level=level,
+            mode=mode,
+            file_path=file_path("file_path", defaults.file_path),
+            file_max_bytes=number("file_max_bytes", defaults.file_max_bytes),
+            file_backup_count=number("file_backup_count", defaults.file_backup_count),
+            analysis_file_path=file_path("analysis_file_path", defaults.analysis_file_path),
+            analysis_file_max_bytes=number(
+                "analysis_file_max_bytes", defaults.analysis_file_max_bytes
+            ),
+            analysis_file_backup_count=number(
+                "analysis_file_backup_count", defaults.analysis_file_backup_count
+            ),
+            content_file_path=file_path("content_file_path", defaults.content_file_path),
+            content_file_max_bytes=number(
+                "content_file_max_bytes", defaults.content_file_max_bytes
+            ),
+            content_file_backup_count=number(
+                "content_file_backup_count", defaults.content_file_backup_count
+            ),
+        )
 
 
 def resolve_logging_settings(config_path: str | Path) -> LoggingSettings:

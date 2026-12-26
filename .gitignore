@@ -5,6 +5,7 @@ exports/
 .venv/
 *.egg-info/
 .pytest_cache/
+.mypy_cache/
 .DS_Store
 node_modules/
 Frontend-Web/dist/

@@ -87,7 +87,7 @@ class _RefDescriber:
 
     def same_as(self, kind: EntityKind, value: str | None) -> dict[str, object]:
         """What the model's ``same_as`` is worth; its text never gets out."""
-        shape = self._shapes.get(value)
+        shape = None if value is None else self._shapes.get(value)
         if value is None:
             state = "none"
         elif shape is None:
@@ -96,7 +96,7 @@ class _RefDescriber:
             state = "valid" if same_kind(kind, shape.kind) else "wrong_kind"
         return {
             "same_as_state": Ident(state),
-            "same_as": Ident(value) if state == "valid" else None,
+            "same_as": Ident(value) if value is not None and state == "valid" else None,
         }
 
     def same_name(self, label: str) -> dict[str, object]:

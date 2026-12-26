@@ -72,17 +72,14 @@ class OpenAiCompatibleTaskAdapter(Generic[RequestT, DataT]):
         self._format = wire_format if wire_format is not None else self.standard_format
         self._model_formats = dict(model_formats or {})
 
-    def _adapter_name(self) -> str:
-        """The label as part of the compound "<name>-Adapter"."""
-
-        return self._provider_label.replace(" ", "-")
-
     def _run(self, call: LLMGenerationCall[RequestT]) -> Success[DataT] | Failure[LLMError]:
         if call.model_selection.provider_id != self._provider_id:
+            # The label is part of the compound "<name>-Adapter".
+            adapter_name = self._provider_label.replace(" ", "-")
             return Failure(
                 LLMError(
                     LLMErrorKind.CONFIGURATION,
-                    f"Der {self._adapter_name()}-Adapter wurde mit einem anderen Provider aufgerufen.",
+                    f"Der {adapter_name}-Adapter wurde mit einem anderen Provider aufgerufen.",
                 )
             )
         wire = self._model_formats.get(call.model_selection.model_id, self._format)

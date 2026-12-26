@@ -252,8 +252,9 @@ def test_an_invalid_image_prompt_is_logged_without_the_answer_text(
     foreign = getattr(adapter, method)(make_call("openai"))
 
     assert result.error.message == f"{label} hat keinen gültigen Bildprompt geliefert."
+    adapter_name = label.replace(" ", "-")
     assert foreign.error.message == (
-        f"Der {label}-Adapter wurde mit einem anderen Provider aufgerufen."
+        f"Der {adapter_name}-Adapter wurde mit einem anderen Provider aufgerufen."
     )
     (entry,) = logs.entries
     assert entry["event"] == "llm.response_invalid"

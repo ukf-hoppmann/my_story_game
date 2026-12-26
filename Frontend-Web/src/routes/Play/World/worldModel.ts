@@ -1,4 +1,4 @@
-import type { EntityKind, EntityLink, Fact, KnowledgeEntry, WorldEntity, WorldState } from "../../../api/types";
+import type { EntityKind, EntityLink, Fact, Goal, KnowledgeEntry, WorldEntity, WorldState } from "../../../api/types";
 
 /**
  * Read-only derivations for the Welt view. Everything here works on the
@@ -40,6 +40,11 @@ export function historyEntitiesOfTab(world: WorldState, tab: EntityTabId): World
 /** Facts that still count: not inactive themselves and not about an inactive entity. */
 export function activeFacts(world: WorldState): Fact[] {
   return world.facts.filter((fact) => !isInactive(fact) && !isFactSubjectInactive(world, fact));
+}
+
+/** The one main quest still to be reached; a world holds at most one. */
+export function openMainQuest(goals: Goal[]): Goal | undefined {
+  return goals.find((goal) => goal.kind === "main" && goal.status === "open");
 }
 
 /** Facts that are history only, either themselves or through their entity. */

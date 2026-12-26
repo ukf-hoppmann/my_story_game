@@ -1,6 +1,7 @@
 import { useTranslation } from "react-i18next";
 import { useSaveWorldTrackingMutation, useWorldTrackingQuery } from "../../api/apiSlice";
 import { ErrorBanner } from "../../components/ErrorBanner/ErrorBanner";
+import { ToggleField } from "../../components/ToggleField/ToggleField";
 import { formatDateTime } from "../../utils/formatDateTime";
 import { StorySummarySettings } from "./StorySummarySettings";
 import { TurnScheduleSettings } from "./TurnScheduleSettings";
@@ -26,16 +27,13 @@ export function GameSettings() {
       <ErrorBanner error={error} fallbackKey="settings.worldTracking.loadError" className="settings-error" />
       {data && (
         <div className="settings-group">
-          <label className="settings-toggle">
-            <input
-              type="checkbox"
-              checked={data.enabled}
-              disabled={saveState.isLoading}
-              onChange={(event) => save(event.target.checked)}
-            />
-            <span>{t("settings.worldTracking.label")}</span>
-          </label>
-          <p className="settings-muted">{t("settings.worldTracking.hint")}</p>
+          <ToggleField
+            label={t("settings.worldTracking.label")}
+            hint={t("settings.worldTracking.hint")}
+            checked={data.enabled}
+            disabled={saveState.isLoading}
+            onChange={save}
+          />
           {data.updated_at && (
             <p className="settings-muted">
               {t("settings.worldTracking.changed", {

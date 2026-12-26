@@ -39,11 +39,14 @@ export function PlayNav({
   activeTab,
   onSelect,
   showSettings,
+  showGoals,
 }: {
   activeTab: PlayTab;
   onSelect: (tab: PlayTab) => void;
   /** Only a running game has settings to change. */
   showSettings: boolean;
+  /** A game without quests has no goals. */
+  showGoals: boolean;
 }) {
   const { t } = useTranslation();
   const item = (tab: PlayTab, icon: ReactNode, label: string) => (
@@ -56,10 +59,12 @@ export function PlayNav({
     <nav className="play-nav">
       {item("story", <BookIcon />, t("play.nav.story"))}
       {item("world", <GlobeIcon />, t("play.nav.world"))}
-      <div className="play-nav-item">
-        <TargetIcon />
-        {t("play.nav.goals")}
-      </div>
+      {showGoals && (
+        <div className="play-nav-item">
+          <TargetIcon />
+          {t("play.nav.goals")}
+        </div>
+      )}
       {item("chronicle", <ScrollIcon />, t("play.nav.chronicle"))}
       {showSettings && item("settings", <SlidersIcon />, t("play.nav.settings"))}
     </nav>

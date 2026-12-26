@@ -8,7 +8,7 @@ export type GameRole = "owner" | "player";
 export type ControlMode = "player" | "director";
 export type ActorRole = "player" | "npc" | "neutral";
 export type GoalKind = "main" | "side";
-export type GoalStatus = "open" | "completed" | "failed";
+export type GoalStatus = "open" | "completed" | "failed" | "abandoned";
 export type EntityKind = "character" | "location" | "item" | "creature" | "faction";
 export type RelationKind =
   | "located_in"
@@ -134,7 +134,12 @@ export interface Goal {
   title: string;
   description: string;
   status: GoalStatus;
-  related_entity_ids: string[];
+  /** The player characters the goal belongs to; none means the story as a whole. */
+  owner_entity_ids: string[];
+  /** Story-turn sequence it began at; `null` for a quest from the opening. */
+  started_at: number | null;
+  /** Story-turn sequence it ended at; `null` while it is open. */
+  ended_at: number | null;
 }
 
 export interface WorldState {
@@ -188,6 +193,7 @@ export interface GameConfiguration {
   narrative_boundaries: string[];
   prompt_package_id: string;
   prompt_package_version: string;
+  quests_enabled: boolean;
 }
 
 export interface GameState {
@@ -252,7 +258,17 @@ export interface ProposeRunRequest {
   controllable_characters: ControllableCharacterSeed[];
   language?: string;
   prompt_profile?: EditablePromptProfile;
+  quests_enabled?: boolean;
 }
+
+/** The main quest the opening proposes. */
+export interface MainQuest {
+  title: string;
+  description: string;
+}
+
+/** Changes to the proposed main quest; a missing text stays as proposed. */
+export type MainQuestEdit = Partial<MainQuest>;
 
 /** Narration prose plus the player's suggested next moves (TASK-033/034). */
 export interface Continuation {
@@ -266,6 +282,8 @@ export interface RunProposal {
   world: WorldState;
   suggested_player_entity_ids: string[];
   suggested_title: string;
+  /** `null` without quests, or when the opening delivered none. */
+  main_quest: MainQuest | null;
 }
 
 /** `description` and `profile` are complete new texts; a missing one keeps
@@ -288,12 +306,15 @@ export interface ConfirmRunProposalRequest {
   run_name?: string;
   character_decisions: CharacterDecision[];
   item_decisions: ItemDecision[];
+  main_quest?: MainQuestEdit;
 }
 
 export interface UpdateConfigurationRequest {
   base_revision: number;
   language: string;
   prompt_profile: EditablePromptProfile;
+  /** Missing keeps the stored value. */
+  quests_enabled?: boolean;
 }
 
 /** The complete new description and profile, not a patch. A missing name or

@@ -181,7 +181,8 @@
     "goalStatus": {
       "open": "Offen",
       "completed": "Erledigt",
-      "failed": "Gescheitert"
+      "failed": "Gescheitert",
+      "abandoned": "Aufgegeben"
     },
     "role": {
       "player": "Spieler",

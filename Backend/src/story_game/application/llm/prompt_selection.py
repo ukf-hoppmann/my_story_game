@@ -76,6 +76,13 @@ class StoryInitializationPromptResolver:
     def __init__(self, catalog: PromptPackageCatalog) -> None:
         self.catalog = catalog
 
+    def main_quest(self, configuration: GameConfiguration) -> PromptTask:
+        """The extra instruction of an opening that has to propose a main quest."""
+        return self.catalog.load(
+            configuration.prompt_package_id,
+            configuration.prompt_package_version,
+        ).task("main_quest_opening")
+
     def resolve(self, configuration: GameConfiguration) -> StoryPromptSelection:
         package = self.catalog.load(
             configuration.prompt_package_id,

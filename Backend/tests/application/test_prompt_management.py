@@ -329,6 +329,23 @@ def test_seeding_adds_the_continuation_task_to_a_database_that_lacks_it() -> Non
     assert ops.current_text(TASK) == "Eigener Erzähl-Prompt"
 
 
+def test_seeding_adds_the_main_quest_task_to_a_database_that_lacks_it() -> None:
+    ops = _Operations()
+    SeedPromptPackages(
+        _WithoutTask(ops.source, "main_quest_opening"),
+        ops.store,
+        ops.store,
+        StableId.new,
+        _Clock(),
+    ).apply(SeedPromptPackagesRequest())
+
+    ops.seeded()
+
+    assert ops.assembled().task("main_quest_opening") == _original().task(
+        "main_quest_opening"
+    )
+
+
 class _Updated:
     """The shipped packages after an update changed or dropped single entries."""
 

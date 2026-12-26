@@ -23,4 +23,19 @@ class WireNarrationWithOptions(BaseModel):
     )
 
 
-__all__ = ["WireNarrationWithOptions"]
+class WireMainQuest(BaseModel):
+    """Empty texts are accepted here: they only cost the quest, not the opening."""
+
+    model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
+
+    title: str = ""
+    description: str = ""
+
+
+class WireOpeningWithMainQuest(WireNarrationWithOptions):
+    """The opening when a main quest is wanted; the narration stays as it is."""
+
+    main_quest: WireMainQuest | None = None
+
+
+__all__ = ["WireMainQuest", "WireNarrationWithOptions", "WireOpeningWithMainQuest"]

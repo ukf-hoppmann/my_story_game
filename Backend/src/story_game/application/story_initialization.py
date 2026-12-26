@@ -19,7 +19,10 @@ from story_game.application.initialization_errors import (
     StoryInitializationStage,
     model_failure,
 )
-from story_game.application.initialization_models import ControllableCharacterSeed
+from story_game.application.initialization_models import (
+    ControllableCharacterSeed,
+    ProposedMainQuest,
+)
 from story_game.application.initialization_policy import (
     player_character_is_open,
     validate_initialization_choices,
@@ -70,6 +73,7 @@ class GeneratedStoryOpening:
 
     story_state: StoryState
     continuation_options: tuple[str, ...] = ()
+    main_quest: ProposedMainQuest | None = None
 
 
 class GenerateInitialStoryState:
@@ -102,6 +106,11 @@ class GenerateInitialStoryState:
             return Failure(invalid)
         try:
             selection = self._prompt_resolver.resolve(request.configuration)
+            quest_task = (
+                self._prompt_resolver.main_quest(request.configuration)
+                if request.configuration.quests_enabled
+                else None
+            )
             generation_configuration = self._generation_configuration_resolver.resolve(
                 GenerationTask.STORY
             )
@@ -119,6 +128,7 @@ class GenerateInitialStoryState:
                     system_prompts=(
                         selection.task.text,
                         *(directive.text for directive in selection.directives),
+                        *(() if quest_task is None else (quest_task.text,)),
                         *(
                             (_PLAYER_FROM_PREMISE,)
                             if player_character_is_open(
@@ -131,6 +141,7 @@ class GenerateInitialStoryState:
                     configuration=configuration_text(selection),
                     initial_prompt=request.initial_prompt,
                     controllable_characters=request.controllable_characters,
+                    main_quest_wanted=quest_task is not None,
                 ),
             )
         except (KeyError, ValueError) as error:
@@ -146,7 +157,10 @@ class GenerateInitialStoryState:
             self._diagnostics,
             task="story_initialization",
             configuration=request.configuration,
-            prompt_ids=(selection.task.id,),
+            prompt_ids=(
+                selection.task.id,
+                *(() if quest_task is None else (quest_task.id,)),
+            ),
             directive_ids=tuple(directive.id for directive in selection.directives),
             sections={
                 "system": "\n".join(call.request.system_prompts),
@@ -192,6 +206,7 @@ class GenerateInitialStoryState:
             GeneratedStoryOpening(
                 StoryState(initialization=initialization),
                 generated.data.continuation_options,
+                generated.data.main_quest,
             )
         )
 

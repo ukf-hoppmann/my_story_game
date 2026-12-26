@@ -14,12 +14,10 @@ from dataclasses import dataclass, replace
 from typing import Callable, Mapping
 
 from story_game.application.world_approval.approval_data import (
-    AREAS,
     ApprovedOperation,
     ApprovedWorldChanges,
     ApproveWorldChangesRequest,
     Drop,
-    DroppedItem,
     Item,
     ItemKey,
     SceneEntry,
@@ -46,10 +44,7 @@ from story_game.application.diagnostics import (
     DiagnosticsLog,
     DropCause,
     NullDiagnosticsLog,
-    ProposalApproved,
-    ProposalItemDropped,
     ProposalOrigin,
-    ProposalPartiallyApproved,
     RefShape,
     ref_shape,
 )
@@ -85,10 +80,13 @@ from story_game.application.world_approval.replace_text_handles import (
     ReplaceTextHandles,
     ReplaceTextHandlesRequest,
 )
+from story_game.application.world_approval.report_changes import (
+    ReportChanges,
+    ReportChangesRequest,
+)
 from story_game.application.world_approval.report_cleaned_items import (
     CleanedItem,
     ReportCleanedItems,
-    ReportCleanedItemsRequest,
 )
 from story_game.application.world_approval.scene_fact_expiry import (
     SceneFactExpiryPolicy,
@@ -184,7 +182,9 @@ class ApproveWorldChanges:
         self._last_location = last_location
         self._equal_entry = equal_entry
         self._fill_profile = fill_profile
-        self._report_cleaned = ReportCleanedItems(diagnostics)
+        self._report_changes = ReportChanges(
+            diagnostics, ReportCleanedItems(diagnostics)
+        )
 
     def apply(
         self, request: ApproveWorldChangesRequest
@@ -236,27 +236,16 @@ class ApproveWorldChanges:
             operations.append(scene_ops)
         expired = self._expired_facts(request, operations, folded)
 
-        self._report_drops(request, entity_ids, folded.drops)
-        self._report_cleaned.apply(
-            ReportCleanedItemsRequest(
+        dropped = self._report_changes.apply(
+            ReportChangesRequest(
                 request.origin,
-                tuple(item for item in built.cleaned if item.key not in folded.drops),
+                request.world,
+                request.candidate,
+                entity_ids,
+                folded.drops,
+                tuple(built.cleaned),
             )
-        )
-        total = sum(len(getattr(request.candidate, area)) for area in AREAS)
-        self._diagnostics.record(
-            ProposalApproved(
-                proposal=request.origin,
-                approved=total - len(folded.drops),
-                dropped=len(folded.drops),
-            )
-        )
-        dropped = tuple(
-            DroppedItem(key[0], key[1], drop.cause, drop.code)
-            for key, drop in sorted(
-                folded.drops.items(), key=lambda pair: (AREAS.index(pair[0][0]), pair[0][1])
-            )
-        )
+        ).data
         return Success(ApprovedWorldChanges(tuple(operations), dropped, expired))
 
     def _replace_handles(self, request: ApproveWorldChangesRequest) -> ReplacedTexts:
@@ -889,70 +878,6 @@ class ApproveWorldChanges:
         return ApprovedOperation(
             SetSceneLocations(tuple(entry.location_id for entry in folded.scene)),
             folded.scene[0].item.evidence,
-        )
-
-    # ------------------------------------------------------------- reporting
-
-    def _report_drops(
-        self,
-        request: ApproveWorldChangesRequest,
-        entities: dict[str, StableId],
-        drops: dict[ItemKey, Drop],
-    ) -> None:
-        """One text-free event per dropped item, its text in the content log."""
-        if not drops:
-            return
-        candidate = request.candidate
-        proposal = request.origin
-        kinds = {entity.id: entity.kind for entity in request.world.entities}
-        new_ids = set()
-        for new in candidate.new_entities:
-            known = entities.get(new.local_ref)
-            if known is not None and known not in kinds:
-                kinds[known] = new.kind
-                new_ids.add(known)
-        total = sum(len(getattr(candidate, area)) for area in AREAS)
-        for key in sorted(drops, key=lambda k: (AREAS.index(k[0]), k[1])):
-            area, index = key
-            drop = drops[key]
-            item = getattr(candidate, area)[index]
-            details: dict[str, object] = {}
-            if area == "new_entities":
-                details["entity_kind"] = item.kind
-            if area == "added_links":
-                source = entities.get(item.source_ref)
-                target = entities.get(item.target_ref)
-                details = dict(
-                    link_kind=item.kind,
-                    source_kind=kinds.get(source),
-                    target_kind=kinds.get(target),
-                    source_new=None if source is None else source in new_ids,
-                    target_new=None if target is None else target in new_ids,
-                )
-            content = self._diagnostics.content(
-                "approve_world_changes.dropped",
-                area=area,
-                index=index,
-                item=item,
-                reason=drop.reason,
-            )
-            self._diagnostics.record(
-                ProposalItemDropped(
-                    proposal=proposal,
-                    area=area,
-                    index=index,
-                    code=drop.code,
-                    cause=drop.cause,
-                    ref_shape=drop.ref_shape,
-                    dependency=drop.dependency,
-                    content_id=content.content_id,
-                    **details,
-                )
-            )
-        self._diagnostics.record(
-            ProposalPartiallyApproved(
-                proposal=proposal, approved=total - len(drops), dropped=len(drops)
-            )
         )
 
 

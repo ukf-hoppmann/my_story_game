@@ -129,13 +129,18 @@ export function Play() {
   const [replayInput, replayState] = useReplayInputMutation();
   const { createIfDue: createSceneImageIfDue, error: autoImageError } = useAutoSceneImage(runId);
   // The input "Ab hier neu erzählen" refills the prompt field for; `laterTurns` is 0 for a failed input.
-  const [replayTarget, setReplayTarget] = useState<{ inputId: string; text: string; laterTurns: number } | null>(null);
+  // A `null` text is a turn the story continued without an input.
+  const [replayTarget, setReplayTarget] = useState<{
+    inputId: string;
+    text: string | null;
+    laterTurns: number;
+  } | null>(null);
 
   // The input whose turn runs in the background: the one just submitted, or
   // after a reload the run's pending `open_input`. It is polled until it is
   // done or failed; a failed `open_input` needs no polling.
   const [submittedId, setSubmittedId] = useState<string | null>(null);
-  const [submittedText, setSubmittedText] = useState("");
+  const [submittedText, setSubmittedText] = useState<string | null>(null);
   const [settledId, setSettledId] = useState<string | null>(null);
   const finishedInputId = useRef<string | null>(null);
   const openInput = doc?.open_input ?? null;
@@ -179,10 +184,16 @@ export function Play() {
     };
   }
   const turnRunning = openPrompt?.status === "pending";
+  const inputEmpty = input.trim().length === 0;
+  // Retelling a turn without input needs no text; every other submission does.
+  const canSubmit =
+    !turnRunning && !replayState.isLoading && (!inputEmpty || replayTarget?.text === null);
+  const canContinue =
+    inputEmpty && !turnRunning && !replayState.isLoading && !submitState.isLoading && !replayTarget;
   // Replaying rewinds the run, which only a single player may do (the backend refuses otherwise).
   const canReplay = doc?.game_run.members.length === 1 && !turnRunning;
 
-  function replayButton(inputId: string, text: string, laterTurns: number) {
+  function replayButton(inputId: string, text: string | null, laterTurns: number) {
     if (!canReplay) {
       return null;
     }
@@ -195,7 +206,7 @@ export function Play() {
         onClick={() => {
           replayState.reset();
           setReplayTarget({ inputId, text, laterTurns });
-          setInput(text);
+          setInput(text ?? "");
           setActiveOption(null);
           inputRef.current?.focus();
         }}
@@ -216,7 +227,7 @@ export function Play() {
     setInput("");
   }
 
-  async function handleConfirmReplay(target: { inputId: string }, text: string) {
+  async function handleConfirmReplay(target: { inputId: string }, text: string | null) {
     const result = await replayInput({
       runId,
       inputId: target.inputId,
@@ -290,25 +301,35 @@ export function Play() {
     saveViewMode(next);
   }
 
-  async function handleSubmitTurn() {
-    const text = input;
-    if (text.trim().length === 0 || turnRunning || replayState.isLoading) {
-      return;
-    }
-    if (replayTarget) {
-      await handleConfirmReplay(replayTarget, text);
-      return;
-    }
+  /** `text` is `null` to let the story continue without an input. */
+  async function submitNewTurn(text: string | null) {
     // The prompt moves into the story at once; a refused submission gives it back.
     setSubmittedText(text);
     setInput("");
     setActiveOption(null);
     const result = await submitTurn({ runId, payload: { player_input: text } });
     if ("error" in result) {
-      setInput(text);
+      setInput(text ?? "");
       return;
     }
     setSubmittedId(result.data.input_id);
+  }
+
+  async function handleSubmitTurn() {
+    if (!canSubmit) {
+      return;
+    }
+    if (replayTarget) {
+      await handleConfirmReplay(replayTarget, inputEmpty ? null : input);
+      return;
+    }
+    await submitNewTurn(input);
+  }
+
+  async function handleContinue() {
+    if (canContinue) {
+      await submitNewTurn(null);
+    }
   }
 
   function handleInputChange(value: string) {
@@ -512,7 +533,9 @@ export function Play() {
                 )}
                 {doc.game_state.story.turns.map((turn) => (
                   <div className="play-turn" data-turn={turn.sequence} key={turn.id}>
-                    <p className="play-turn-input">{t("play.turnInputPrefix", { input: turn.player_input })}</p>
+                    {turn.player_input !== null && (
+                      <p className="play-turn-input">{t("play.turnInputPrefix", { input: turn.player_input })}</p>
+                    )}
                     <Paragraphs text={turn.narration} />
                     <div className="play-turn-actions">
                       <TurnImageButton runId={runId} turn={turn.sequence} />
@@ -646,7 +669,7 @@ export function Play() {
               </label>
               <Button
                 icon={<ArrowRightIcon />}
-                disabled={turnRunning || replayState.isLoading || input.trim().length === 0}
+                disabled={!canSubmit}
                 onClick={handleSubmitTurn}
               >
                 {turnRunning || replayState.isLoading
@@ -654,6 +677,9 @@ export function Play() {
                   : replayTarget
                     ? t("play.replay.confirm")
                     : t("play.submitTurn")}
+              </Button>
+              <Button variant="ghost" disabled={!canContinue} onClick={handleContinue}>
+                {t("play.continue")}
               </Button>
             </div>
           </>

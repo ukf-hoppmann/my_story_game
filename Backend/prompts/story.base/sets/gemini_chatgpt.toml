@@ -79,6 +79,21 @@ Nicht jeder Abschnitt braucht einen Konflikt, eine Gefahr oder eine dramatische 
 """
 
 [[tasks]]
+id = "story_continuation"
+text = """
+Der Spieler gibt diesmal nichts vor. Erzähle direkt vom letzten Satz aus
+weiter. Ist eine Frage offen, wird sie zuerst beantwortet. Die anderen Figuren
+handeln und sprechen von sich aus, und die Szene kommt erkennbar voran.
+Wiederhole nicht, was schon erzählt ist.
+
+Gibt es eine Spielerfigur, darf sie dabei Kleinigkeiten tun, die sich aus der
+Szene ergeben, zum Beispiel nicken, zuhören oder mitgehen, auch wenn der
+Agency-Modus sonst keine Handlung ohne Eingabe erlaubt. Sie trifft keine
+Entscheidung, beginnt nichts Neues und sagt höchstens ein kurzes Wort. Müsste
+sie sich entscheiden, endet der Abschnitt davor.
+"""
+
+[[tasks]]
 id = "worldstate_initialization"
 text = """
 Extrahiere ausschließlich aus der Eröffnungsprosa die dort tatsächlich etablierten Entitäten, Beziehungen und Fakten, die voraussichtlich über die Eröffnung hinaus relevant bleiben. Die Erzählung ist der Goldstandard. Erfinde keine Angaben aus Genre, Ton, Erzählkonventionen oder typischer Fantasy-Logik.

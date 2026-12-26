@@ -16,15 +16,16 @@ def _required(value: str, label: str) -> str:
 class SummarizedTurn:
     """One raw turn inside the window a summary segment condenses."""
 
-    player_input: str
+    player_input: str | None
+    """``None`` for a turn without player input; never an empty text."""
     narration: str
 
     def __post_init__(self) -> None:
-        for name, label in (
-            ("player_input", "Die Spielereingabe"),
-            ("narration", "Die Erzählung"),
-        ):
-            object.__setattr__(self, name, _required(getattr(self, name), label))
+        if self.player_input is not None:
+            object.__setattr__(
+                self, "player_input", _required(self.player_input, "Die Spielereingabe")
+            )
+        object.__setattr__(self, "narration", _required(self.narration, "Die Erzählung"))
 
 
 @dataclass(frozen=True, slots=True)

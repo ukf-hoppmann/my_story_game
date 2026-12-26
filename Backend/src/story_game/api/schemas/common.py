@@ -117,7 +117,7 @@ class GoalModel(APIModel):
 class StoryTurnModel(APIModel):
     id: UUID
     sequence: int = Field(ge=1)
-    player_input: str = Field(min_length=1)
+    player_input: str | None = Field(..., min_length=1)
     narration: str = Field(min_length=1)
     based_on_revision: int = Field(ge=1)
     resulting_revision: int = Field(ge=2)
@@ -139,7 +139,8 @@ class PlayerInputSummaryModel(APIModel):
     """A stored player input without its turn result."""
 
     input_id: UUID
-    text: str = Field(min_length=1)
+    text: str | None = Field(..., min_length=1)
+    """``null`` for an input that lets the story continue."""
     status: Literal["pending", "done", "failed", "archived"]
     error: PlayerInputErrorModel | None = None
     created_at: datetime

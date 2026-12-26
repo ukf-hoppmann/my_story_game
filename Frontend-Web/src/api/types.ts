@@ -147,7 +147,8 @@ export interface WorldState {
 export interface StoryTurn {
   id: string;
   sequence: number;
-  player_input: string;
+  /** `null` for a turn the story continued without an input. */
+  player_input: string | null;
   narration: string;
   based_on_revision: number;
   resulting_revision: number;
@@ -299,8 +300,9 @@ export interface EditCharacterRequest {
   profile: CharacterProfile;
 }
 
+/** Body of `POST /runs/{id}/turns`; `null` lets the story continue. */
 export interface PlayTurnRequest {
-  player_input: string;
+  player_input: string | null;
 }
 
 /** Body of `POST /runs/{id}/inputs/{input_id}/replay`; no text (or the stored
@@ -321,7 +323,7 @@ export type PlayerInputStatus = "pending" | "done" | "failed" | "archived";
 
 export interface PlayerInputSummary {
   input_id: string;
-  text: string;
+  text: string | null;
   status: PlayerInputStatus;
   error: PlayerInputError | null;
   created_at: string;

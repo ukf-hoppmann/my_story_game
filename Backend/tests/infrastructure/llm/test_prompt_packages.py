@@ -52,6 +52,7 @@ def test_loads_all_categories_defaults_and_non_selectable_boundary_directive() -
     assert {task.id for task in package.tasks} == {
         "story_initialization",
         "story_generation",
+        "story_continuation",
         "story_summary",
         "scene_image_prompt",
         "scene_image_prompt_tags",
@@ -237,6 +238,10 @@ def _synthetic_package(variant: str) -> str:
             "[[tasks]]",
             'id = "story_generation"',
             f'text = {"" if variant == "empty_text" else "story"!r}',
+            "",
+            "[[tasks]]",
+            'id = "story_continuation"',
+            'text = "continue"',
             "",
             "[[tasks]]",
             'id = "story_summary"',
@@ -661,3 +666,30 @@ def test_opening_and_turn_treat_the_profile_alike(source: Path) -> None:
         if block.startswith("Was der Steckbrief einer Figur sagt, steht fest")
     ]
     assert texts["story_initialization"].count(paragraph.strip()) == 1
+
+
+CONTINUATION_INSTRUCTION = (
+    "Der Spieler gibt diesmal nichts vor. Erzähle direkt vom letzten Satz aus weiter. "
+    "Ist eine Frage offen, wird sie zuerst beantwortet. Die anderen Figuren handeln "
+    "und sprechen von sich aus, und die Szene kommt erkennbar voran. Wiederhole nicht, "
+    "was schon erzählt ist. Gibt es eine Spielerfigur, darf sie dabei Kleinigkeiten "
+    "tun, die sich aus der Szene ergeben, zum Beispiel nicken, zuhören oder mitgehen, "
+    "auch wenn der Agency-Modus sonst keine Handlung ohne Eingabe erlaubt. Sie trifft "
+    "keine Entscheidung, beginnt nichts Neues und sagt höchstens ein kurzes Wort. "
+    "Müsste sie sich entscheiden, endet der Abschnitt davor."
+)
+
+
+def test_every_shipped_package_and_set_carries_the_same_continuation_instruction() -> None:
+    files = [PROMPT_ROOT / "story.base" / "1.toml"]
+    files += sorted((PROMPT_ROOT / "story.base" / "sets").glob("*.toml"))
+    texts = []
+    for path in files:
+        tasks = tomllib.loads(path.read_text(encoding="utf-8"))["tasks"]
+        texts.append(
+            next(task["text"] for task in tasks if task["id"] == "story_continuation")
+        )
+
+    assert len(files) == 6
+    assert len(set(texts)) == 1
+    assert " ".join(texts[0].split()) == CONTINUATION_INSTRUCTION

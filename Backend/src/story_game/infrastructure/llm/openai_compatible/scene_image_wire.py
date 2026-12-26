@@ -9,6 +9,7 @@ from story_game.application.llm import (
     SceneImagePromptText,
     SceneImageWorldContext,
 )
+from story_game.application.llm.turn_text import exchange_text
 
 from .models import ChatMessage, ChatRequest, ChatResponse
 
@@ -16,7 +17,7 @@ from .models import ChatMessage, ChatRequest, ChatResponse
 def build_prompt_request(call: LLMGenerationCall[SceneImagePromptRequest]) -> ChatRequest:
     request = call.request
     turns = "\n\n".join(
-        f"[turn {index}]\nSpieler: {turn.player_input}\nErzählung: {turn.narration}"
+        f"[turn {index}]\n{exchange_text(turn.player_input, turn.narration)}"
         for index, turn in enumerate(request.turns, start=1)
     )
     user = f"[language]\n{request.language}\n\n[turns]\n{turns}"

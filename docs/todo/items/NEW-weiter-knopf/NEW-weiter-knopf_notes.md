@@ -1,0 +1,97 @@
+# NEW-weiter-knopf — Weiter-Knopf: die Geschichte ohne eigene Eingabe fortsetzen
+
+## State
+
+- Goal/Status: Umgesetzt, geprüft und auf dem Arbeitsbranch zusammengeführt; wartet auf Bestätigung. (2026-12-26)
+- Next step: Owner gibt den Merge nach `main` frei; danach „Weiter“ im Spiel mit echtem Modell ausprobieren. (2026-12-26)
+- Open:
+  - Ob das Modell die Szene voranbringt und die Figur zurückhaltend bleibt, zeigt erst ein Spiel (2026-12-26)
+- Decided:
+  - Plan, Wortlaut der Anweisung und beide Regeltexte freigegeben; Umsetzung in einer neuen Session mit Sonnet (Owner, 2026-12-26)
+  - Die eigene Figur darf beim Weitererzählen Kleinigkeiten tun (Owner, 2026-12-26)
+  - Task anlegen und planen (Owner, 2026-12-26)
+- References: Spec NEW-weiter-knopf_spec.md; TASK-108 (Anlass), TASK-104, STORY-016, STORY-017
+
+State confirmed after entry 2026-12-26 — Prüfung und Zusammenführung (a84a97e4ae09)
+
+## 2026-12-26 — Anlage und Planung
+
+### Discussed
+
+Anlass: Im zweiten Testspiel endete ein Abschnitt mit der Frage der Spielerfigur (`TASK-108`). Der Owner möchte in so einem Fall einfach weitererzählen lassen.
+
+**Wie ein Zug ohne Eingabe dargestellt wird**
+
+| Weg | Für | Gegen |
+|---|---|---|
+| Eigener Zug ohne Eingabe (Empfehlung) | keine erfundene Aussage im Verlauf, eigene Anweisung an das Modell | Domäne, Datenbank, API und Oberfläche ändern sich |
+| Fester Text „Erzähl weiter“ | nur Oberfläche | steht als Aussage des Spielers im Verlauf, in späteren Zügen und in der Zusammenfassung |
+
+**Wie „keine Eingabe“ gespeichert wird**
+
+| Weg | Für | Gegen |
+|---|---|---|
+| `NULL` (Empfehlung) | vorhandene Prüfung auf nichtleeren Text bleibt, ein versehentlich leerer Text bleibt ein Fehler | jeder Leser muss den Fall kennen |
+| Leerer Text | keine neue Art von Wert | nicht von einem Versehen zu unterscheiden |
+| Eigene Spalte für die Art der Eingabe | ausdrücklich | zwei Felder, die zusammenpassen müssen |
+
+**Wo die Anweisung steht:** als eigener Prompt-Eintrag, damit sie in den Einstellungen bearbeitbar ist und beim Start in vorhandene Datenbanken nachgetragen wird. Ein zweiter vollständiger Erzähl-Prompt ist verworfen: Er würde den Text in sechs Dateien verdoppeln.
+
+**Spielerfreiheit:** Die Vorgabe `strict` verbietet jede Handlung ohne Eingabe. Der Owner erlaubt Kleinigkeiten, die Anweisung nennt deshalb die Ausnahme ausdrücklich. Vorschlag für die Grenze: höchstens ein kurzes Wort, keine Entscheidung, nichts Neues.
+
+### Decided
+
+- Kleinigkeiten sind erlaubt (Owner, 2026-12-26).
+
+### Open
+
+- Siehe Kopf.
+
+## 2026-12-26 — Freigabe
+
+### Discussed
+
+- Plan, Wortlaut der Anweisung samt „höchstens ein kurzes Wort“ und die Ergänzungen von `story-turn` Regel 7 und `llm-integration` §5 vorgelegt.
+
+### Decided
+
+- Alles freigegeben, Umsetzung in einer neuen Session mit Sonnet (Owner, 2026-12-26). Die Regeltexte sind eingetragen.
+
+### Open
+
+- Siehe Kopf.
+
+## 2026-12-26 — Umsetzung
+
+### Discussed
+
+- Umgesetzt wie in der Spec: Migration 022, Prompt-Aufgabe `story_continuation` in `1.toml` und den fünf Sätzen, Teil `[continue]`, gemeinsamer Baustein `exchange_text` für die Zeile „Spieler: …“, API, Knopf „Weiter“.
+- Nur Leerzeichen im Textfeld zählen als leer: „Weiter“ bleibt aktiv.
+- Zusätzlich zur Spec: Die Eingabezeile lief bei 420 px schon vor dem neuen Knopf über den Rand; sie bricht jetzt um.
+- Geprüft: Backend mit PostgreSQL, Tools, Frontend, Play-Screen im Browser. Eine mit dem Stand davor gefüllte Datenbank läuft nach Migration und Seed weiter, die neue Aufgabe steht danach im Standard und in allen Sätzen.
+- Nicht geprüft: ein Lauf mit echtem Modell.
+
+### Decided
+
+- Nichts Neues entschieden.
+
+### Open
+
+- Siehe Kopf.
+
+## 2026-12-26 — Prüfung und Zusammenführung
+
+### Discussed
+
+- Code, Tests und Doku gegen Spec und Kriterien gelesen; keine Abweichung gefunden.
+- Alle Tests auf dem zusammengeführten Stand erneut gelaufen: Backend mit PostgreSQL 2325 bestanden, 10 übersprungen (Live-LM-Studio); Tools 187; Vitest 365; `tsc` ohne Fehler.
+- Neun absichtlich eingebaute Fehler in Kopien (Datenbank-Leser, Zeile „Spieler: …“, Teil `[continue]`, falsche Aufgabe, API-Pflichtfeld, Knopf-Zustände, Sprechblase) wurden alle von Tests gefunden.
+- Play-Screen im Browser bei 1280 und 420 px, Fließtext und Chat: Der Knopf ist nur bei leerem Feld aktiv, während eines Zugs und beim Neu-Erzählen aus; ein Doppelklick löst nur einen Zug aus.
+
+### Decided
+
+- Nichts Neues entschieden.
+
+### Open
+
+- Siehe Kopf.

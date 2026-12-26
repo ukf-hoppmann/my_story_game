@@ -34,9 +34,12 @@ SubmitStoryTurnError: TypeAlias = StoryTurnError | GameStateOperationError
 class SubmitStoryTurnRequest:
     run_id: StableId
     initiator: RunInitiator
-    player_input: str
+    player_input: str | None
+    """``None`` lets the story continue; an empty text is invalid."""
 
     def __post_init__(self) -> None:
+        if self.player_input is None:
+            return
         player_input = self.player_input.strip()
         if not player_input:
             raise ValueError("Die Spielereingabe darf nicht leer sein")

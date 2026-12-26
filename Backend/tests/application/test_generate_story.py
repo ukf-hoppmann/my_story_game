@@ -62,7 +62,7 @@ class RecordingGenerator:
         return self.result
 
 
-def context(player_input: str = "Ich frage den Wirt.", *narrations: str):
+def context(player_input: str | None = "Ich frage den Wirt.", *narrations: str):
     state = w.game_state((w.TAVERN,), *narrations)
     result = build_story_turn_context_selection().apply(
         SelectStoryTurnContextRequest(state, (w.MAREN,), player_input)
@@ -82,7 +82,7 @@ def operation(
     )
 
 
-def request(player_input: str = "Ich frage den Wirt.") -> GenerateStoryRequest:
+def request(player_input: str | None = "Ich frage den Wirt.") -> GenerateStoryRequest:
     return GenerateStoryRequest(
         context(player_input), w.configuration(), player_input
     )

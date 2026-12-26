@@ -1296,3 +1296,32 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
     3. Die Komponente ist getestet und steht im Frontend-Katalog.
   - Summary: Die Liste früherer Versionen wurde dreimal fast gleich gebaut.
     Danach gibt es sie einmal.
+
+- `NEW-weiter-knopf` **Weiter-Knopf: die Geschichte ohne eigene Eingabe fortsetzen**
+  - Type: Task.
+  - Parent: `EPIC-002`.
+  - Required for parent: No.
+  - Status: Awaiting confirmation.
+  - Created: 2026-12-26.
+  - Priority: Normal.
+  - Dependencies: None.
+  - Goal: Der Spieler kann die Geschichte vom aktuellen Stand aus
+    weitererzählen lassen, ohne selbst etwas einzugeben. Seine Figur darf
+    dabei Kleinigkeiten tun, trifft aber keine Entscheidung.
+  - Completion criteria: 1. Ein Knopf „Weiter“ neben dem Absenden startet
+    einen Zug ohne Eingabe. Er ist nur aktiv, wenn das Textfeld leer ist, kein
+    Zug läuft und nicht gerade ein alter Zug neu erzählt wird.
+    2. Das Modell bekommt statt einer Eingabe eine eigene Anweisung, die in
+    den Einstellungen bearbeitbar ist. Sie steht in allen Prompt-Sets
+    wortgleich, und der Owner hat den Wortlaut freigegeben.
+    3. Der Verlauf zeigt für so einen Zug keine Aussage des Spielers.
+    Zusammenfassung, Bildprompt und spätere Züge bekommen keine erfundene
+    Eingabe.
+    4. Der Zug lässt sich neu erzählen, unverändert oder mit einer eigenen
+    Eingabe. Scheitert er, ist der Fehler sichtbar und der Zug wiederholbar.
+    5. Vorhandene Spiele laufen weiter, ohne dass die Datenbank geleert wird.
+    6. Die nötigen Ergänzungen von `story-turn` Regel 7 und
+    `llm-integration` §5 sind vor der Umsetzung vom Owner freigegeben.
+    7. Tests, Techdocs und Interface-Docs sind aktualisiert.
+  - Summary: Ein Klick auf „Weiter“ lässt die Geschichte weiterlaufen, zum
+    Beispiel um eine Antwort abzuwarten oder einem Gespräch zuzusehen.

@@ -87,6 +87,11 @@ Oberfläche angelegte Option), kommt aus dem `default`. Textänderungen gehören
 zum aktiven Satz; neue Optionen sowie Papierkorb, Wiederherstellen und
 Löschen von Optionen wirken auf das `default` und damit in jedem Satz.
 
+Die Aufgabe `story_continuation` ist die Anweisung für einen Zug ohne
+Spielereingabe („Weiter“). Sie steht in `<Version>.toml` und in allen Sätzen
+wortgleich und ist wie jede Aufgabe in den Einstellungen bearbeitbar; fehlt sie
+in einer vorhandenen Datenbank, wird sie beim Start nachgetragen.
+
 ## Backend/configs/llm.toml
 
 Provider, Modellkatalog und Vorgaben je Task. Provider, URLs und der Katalog

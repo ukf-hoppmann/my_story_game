@@ -126,7 +126,7 @@ Every collection requires unique ids. `remove_fact` also removes the knowledge e
 
 | Type | Fields | Rules |
 |---|---|---|
-| `StoryTurn` | `id`, `sequence`, `player_input`, `narration`, `based_on_revision`, `resulting_revision`, `completed_at`, `input_id` (optional; the stored player input the turn answers, set by the persistence reader and the commit) | `resulting_revision == based_on_revision + 1`; `completed_at` timezone-aware. A turn exists only once it is complete. |
+| `StoryTurn` | `id`, `sequence`, `player_input` (`None` when the player let the story continue, never empty), `narration`, `based_on_revision`, `resulting_revision`, `completed_at`, `input_id` (optional; the stored player input the turn answers, set by the persistence reader and the commit) | `resulting_revision == based_on_revision + 1`; `completed_at` timezone-aware. A turn exists only once it is complete. |
 | `StorySummarySegment` | `from_sequence`, `through_sequence`, `text`, `based_on_revision` | Segments are gapless, chained to the previous segment, never cover future turns, and are never rewritten. |
 | `StoryInitialization` | `prompt`, `narration`, `completed_at` | Optional opening prose with its initial prompt. |
 

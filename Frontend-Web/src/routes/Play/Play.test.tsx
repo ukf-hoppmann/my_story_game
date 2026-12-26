@@ -858,6 +858,142 @@ describe("Play", () => {
     });
   });
 
+  describe("Weiter", () => {
+    const FIELD = "Was tust du?";
+    const REPLAY = "Ab hier neu erzählen";
+    const member = { issuer: "i", subject: "s", game_role: "owner" as const, controlled_entity_ids: [] };
+    const pendingWithoutText = () => ({ ...openInput("pending"), text: null, result: null });
+
+    /** One member; turn 2 was continued without a player input. */
+    function continuedDocument(): GameDocument {
+      const doc = buildDocumentWithTurn();
+      doc.game_run.members = [member];
+      doc.game_state.story.turns[0].input_id = "in-0";
+      doc.game_state.story.turns[1].player_input = null;
+      return doc;
+    }
+
+    const continueButton = () => screen.getByRole("button", { name: "Weiter" });
+
+    beforeEach(() => {
+      vi.spyOn(client, "loadRun").mockResolvedValue(buildDocument());
+      vi.spyOn(client, "submitTurn").mockResolvedValue({ input_id: INPUT_ID, status: "pending" });
+      vi.spyOn(client, "fetchPlayerInput").mockResolvedValue(pendingWithoutText());
+    });
+
+    it("is active only while the field is empty", async () => {
+      renderPlay();
+      const field = await screen.findByPlaceholderText(FIELD);
+      expect(continueButton()).toBeEnabled();
+
+      await userEvent.type(field, "Ich warte.");
+      expect(continueButton()).toBeDisabled();
+
+      await userEvent.clear(field);
+      expect(continueButton()).toBeEnabled();
+    });
+
+    it("sends a turn without input and shows no player line while it runs", async () => {
+      renderPlay();
+      await screen.findByPlaceholderText(FIELD);
+
+      await userEvent.click(continueButton());
+
+      expect(client.submitTurn).toHaveBeenCalledWith(RUN_ID, { player_input: null });
+      expect(await screen.findByText("wird erzählt…")).toBeInTheDocument();
+      expect(screen.getAllByText(/^Du:/)).toHaveLength(1);
+      expect(continueButton()).toBeDisabled();
+      expect(screen.getByPlaceholderText(FIELD)).toBeDisabled();
+    });
+
+    it("shows no player bubble for a running turn without input in the chat", async () => {
+      localStorage.setItem("play.viewMode", "chat");
+      renderPlay();
+      await screen.findByPlaceholderText(FIELD);
+
+      await userEvent.click(continueButton());
+
+      await screen.findByText("wird erzählt…");
+      expect(document.querySelector("[data-open-prompt] .chat-bubble--player")).toBeNull();
+    });
+
+    it("shows no player line in the history, in text and chat view", async () => {
+      vi.mocked(client.loadRun).mockResolvedValue(continuedDocument());
+      renderPlay();
+      await screen.findByText("Bran nickt langsam.");
+      expect(screen.getAllByText(/^Du:/)).toHaveLength(1);
+      expect(screen.getAllByRole("button", { name: REPLAY })).toHaveLength(2);
+
+      await userEvent.click(screen.getByRole("button", { name: "Chat-Ansicht" }));
+
+      expect(document.querySelectorAll(".chat-bubble--player")).toHaveLength(1);
+      expect(screen.getAllByRole("button", { name: REPLAY })).toHaveLength(2);
+    });
+
+    it("retells a turn without input with the empty field and is off meanwhile", async () => {
+      vi.mocked(client.loadRun).mockResolvedValue(continuedDocument());
+      vi.spyOn(client, "replayInput").mockResolvedValue({ input_id: INPUT_ID, status: "pending" });
+      renderPlay();
+      await screen.findByText("Bran nickt langsam.");
+
+      await userEvent.click(screen.getAllByRole("button", { name: REPLAY })[1]);
+
+      expect(screen.getByPlaceholderText(FIELD)).toHaveValue("");
+      expect(continueButton()).toBeDisabled();
+      await userEvent.click(screen.getByRole("button", { name: "Neu erzählen" }));
+      expect(client.replayInput).toHaveBeenCalledWith(RUN_ID, INPUT_ID, { player_input: null });
+      expect(client.submitTurn).not.toHaveBeenCalled();
+    });
+
+    it("retells a turn without input with an own input", async () => {
+      vi.mocked(client.loadRun).mockResolvedValue(continuedDocument());
+      vi.spyOn(client, "replayInput").mockResolvedValue({ input_id: "in-9", status: "pending" });
+      renderPlay();
+      await screen.findByText("Bran nickt langsam.");
+
+      await userEvent.click(screen.getAllByRole("button", { name: REPLAY })[1]);
+      await userEvent.type(screen.getByPlaceholderText(FIELD), "Ich winke.");
+      await userEvent.click(screen.getByRole("button", { name: "Neu erzählen" }));
+
+      expect(client.replayInput).toHaveBeenCalledWith(RUN_ID, INPUT_ID, { player_input: "Ich winke." });
+    });
+
+    it("shows a failed turn without input and lets it be repeated", async () => {
+      vi.mocked(client.loadRun).mockResolvedValue({
+        ...continuedDocument(),
+        open_input: {
+          ...openInput("failed", { kind: "model_timeout", message: "x", timeout_seconds: 90 }),
+          text: null,
+          input_id: "in-5",
+        },
+      });
+      vi.spyOn(client, "replayInput").mockResolvedValue({ input_id: "in-5", status: "pending" });
+      renderPlay();
+      await screen.findByText("Zeitlimit von 90 s erreicht");
+      expect(screen.getAllByText(/^Du:/)).toHaveLength(1);
+      expect(continueButton()).toBeEnabled();
+
+      await userEvent.click(screen.getAllByRole("button", { name: REPLAY })[2]);
+      await userEvent.click(screen.getByRole("button", { name: "Neu erzählen" }));
+
+      expect(client.replayInput).toHaveBeenCalledWith(RUN_ID, "in-5", { player_input: null });
+    });
+
+    it("shows the message of a refused turn and can be pressed again", async () => {
+      vi.mocked(client.submitTurn).mockRejectedValue(
+        new ApiError(409, { error: "turn_in_progress", detail: "x" }),
+      );
+      renderPlay();
+      await screen.findByPlaceholderText(FIELD);
+
+      await userEvent.click(continueButton());
+
+      expect(await screen.findByText(/Es läuft bereits ein Zug/)).toBeInTheDocument();
+      expect(screen.getByPlaceholderText(FIELD)).toHaveValue("");
+      expect(continueButton()).toBeEnabled();
+    });
+  });
+
   describe("view mode", () => {
     it("starts as flowing text and switches to a chat with the player on the right", async () => {
       vi.spyOn(client, "loadRun").mockResolvedValue(buildDocument());

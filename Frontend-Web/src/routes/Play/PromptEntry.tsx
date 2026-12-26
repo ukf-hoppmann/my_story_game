@@ -6,7 +6,8 @@ import { Paragraphs } from "../../components/Paragraphs";
 /** An input of the player whose turn is not in the story yet: it is being
  *  narrated (`pending`) or it failed. */
 export interface OpenPrompt {
-  text: string;
+  /** `null` when the story continues without an input: no player line then. */
+  text: string | null;
   status: Extract<PlayerInputStatus, "pending" | "failed">;
   error: PlayerInputError | null;
 }
@@ -56,11 +57,13 @@ export function PromptEntry({
   if (variant === "chat") {
     return (
       <div className="chat-exchange" data-open-prompt>
-        <div className="chat-row chat-row--player">
-          <div className="chat-bubble chat-bubble--player">
-            <Paragraphs text={prompt.text} />
+        {prompt.text !== null && (
+          <div className="chat-row chat-row--player">
+            <div className="chat-bubble chat-bubble--player">
+              <Paragraphs text={prompt.text} />
+            </div>
           </div>
-        </div>
+        )}
         <div className="chat-row chat-row--narrator">
           <div className="chat-bubble chat-bubble--narrator">{status}</div>
         </div>
@@ -70,7 +73,9 @@ export function PromptEntry({
   }
   return (
     <div className="play-turn play-turn--open" data-open-prompt>
-      <p className="play-turn-input">{t("play.turnInputPrefix", { input: prompt.text })}</p>
+      {prompt.text !== null && (
+        <p className="play-turn-input">{t("play.turnInputPrefix", { input: prompt.text })}</p>
+      )}
       {status}
       {actionRow}
     </div>

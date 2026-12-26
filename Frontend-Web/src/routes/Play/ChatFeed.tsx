@@ -43,11 +43,13 @@ export function ChatFeed({
       )}
       {story.turns.map((turn) => (
         <div className="chat-exchange" data-turn={turn.sequence} key={turn.id}>
-          <div className="chat-row chat-row--player">
-            <div className="chat-bubble chat-bubble--player">
-              <Paragraphs text={turn.player_input} />
+          {turn.player_input !== null && (
+            <div className="chat-row chat-row--player">
+              <div className="chat-bubble chat-bubble--player">
+                <Paragraphs text={turn.player_input} />
+              </div>
             </div>
-          </div>
+          )}
           <NarratorBubble
             runId={runId}
             name={name}

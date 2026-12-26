@@ -35,44 +35,15 @@ import { StorySettings } from "./StorySettings";
 import { useAutoSceneImage } from "./useAutoSceneImage";
 import { WorldView } from "./World/WorldView";
 import { activeFacts } from "./World/worldModel";
+import { useStoredChoice } from "../../utils/useStoredChoice";
 import "./Play.css";
 
 type ViewMode = "text" | "chat";
 const VIEW_MODE_KEY = "play.viewMode";
-
-function loadViewMode(): ViewMode {
-  try {
-    return localStorage.getItem(VIEW_MODE_KEY) === "chat" ? "chat" : "text";
-  } catch {
-    return "text";
-  }
-}
-
-function saveViewMode(mode: ViewMode) {
-  try {
-    localStorage.setItem(VIEW_MODE_KEY, mode);
-  } catch {
-    // Storage may be blocked; the choice then only lasts for this visit.
-  }
-}
-
 const OPTIONS_HIDDEN_KEY = "play.continuationOptionsHidden";
 
-function loadOptionsHidden(): boolean {
-  try {
-    return localStorage.getItem(OPTIONS_HIDDEN_KEY) === "true";
-  } catch {
-    return false;
-  }
-}
-
-function saveOptionsHidden(hidden: boolean) {
-  try {
-    localStorage.setItem(OPTIONS_HIDDEN_KEY, String(hidden));
-  } catch {
-    // Storage may be blocked; the choice then only lasts for this visit.
-  }
-}
+const readViewMode = (stored: string | null): ViewMode => (stored === "chat" ? "chat" : "text");
+const readOptionsHidden = (stored: string | null) => stored === "true";
 
 /** Recovery copy for the error codes the old PlayScreen specifically
  *  handled — a stale run or a concurrent-edit conflict both need a reload,
@@ -106,14 +77,14 @@ export function Play() {
   const [input, setInput] = useState("");
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const [activeTab, setActiveTab] = useState<PlayTab>("story");
-  const [viewMode, setViewMode] = useState<ViewMode>(loadViewMode);
+  const [viewMode, setViewMode] = useStoredChoice(VIEW_MODE_KEY, readViewMode);
   const feedRef = useRef<HTMLDivElement>(null);
   // The story turn at the top of the flowing-text feed; undefined while the
   // feed sits at its end, where the newest picture belongs.
   const [visibleTurn, setVisibleTurn] = useState<number | undefined>(undefined);
   const [activeOption, setActiveOption] = useState<string | null>(null);
   // Folding the suggestions away leaves more room for the story; remembered.
-  const [optionsHidden, setOptionsHidden] = useState(loadOptionsHidden);
+  const [optionsHidden, setOptionsHidden] = useStoredChoice(OPTIONS_HIDDEN_KEY, readOptionsHidden);
   // The scene picture behind the chat and how much of the chat stays visible
   // over it. Deliberately not stored: a reload or leaving the page resets both.
   const [chatBackground, setChatBackground] = useState(false);
@@ -296,9 +267,7 @@ export function Play() {
   }
 
   function handleToggleViewMode() {
-    const next: ViewMode = viewMode === "text" ? "chat" : "text";
-    setViewMode(next);
-    saveViewMode(next);
+    setViewMode(viewMode === "text" ? "chat" : "text");
   }
 
   /** `text` is `null` to let the story continue without an input. */
@@ -350,7 +319,6 @@ export function Play() {
 
   function handleToggleOptions() {
     setOptionsHidden(!optionsHidden);
-    saveOptionsHidden(!optionsHidden);
   }
 
   async function handleStartPlaythrough() {

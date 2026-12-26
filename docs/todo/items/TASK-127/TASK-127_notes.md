@@ -3,9 +3,9 @@
 ## State
 
 - Goal/Status: Die 13 Punkte werden einzeln mit dem Owner besprochen; Punkte 1 bis 10 sind entschieden. (2026-12-26)
-- Next step: Punkt 11 (Node-Version im README) entscheiden. (2026-12-26)
+- Next step: Punkt 11 (Node-Version) entscheiden. (2026-12-26)
 - Open:
-  - Punkt 11: Node 22 ins README? (2026-12-26)
+  - Punkt 11: Überall Node 24 oder nur das README berichtigen? (2026-12-26)
   - Punkte 12 und 13 besprechen (2026-12-26)
   - Eigenen Eintrag für Ziele anlegen? (2026-12-26)
   - Punkt 13 (Frage 4): Die fünf `*.d.er`-Dateien löschen? (2026-12-26)
@@ -26,7 +26,7 @@
   - Sammel-Task für die kleinen Funde anlegen (Owner, 2026-12-26)
 - References: Spec TASK-127_spec.md; STORY-025, TASK-112, TASK-115, TASK-117, TASK-120, TASK-121, TASK-122, TASK-054
 
-State confirmed after entry 2026-12-26 — Besprechung der 13 Punkte (5b997c6a3cff)
+State confirmed after entry 2026-12-26 — Besprechung der 13 Punkte (20ea979c3183)
 
 ## 2026-12-26 — Anlage
 
@@ -167,7 +167,18 @@ Vorschlag: eigener Task neben `TASK-053` (gleicher Umzug im Backend), umgesetzt 
 
 Der Satz für Abschnitt 6 der Architekturregeln heißt dann: „Backend tests live in `Backend/tests`, frontend tests in `Frontend-Web/tests`, and tests of the tools in `tools/tests`.“ Der Owner wählt den eigenen Task und gibt den Satz frei: `NEW-frontend-tests-umzug`.
 
-**Punkt 11, Node-Version im README:** Das README nennt Node 20. Das Testwerkzeug Vitest 5 verlangt laut Paketdatei 22.12 oder neuer (23 und 25 ausgenommen), Vite, oxlint und das React-Plugin 20.19 oder neuer; der GitHub-Lauf nutzt 22. Mit 20.20 liefen die Tests hier trotzdem. Node braucht nur, wer die Frontend-Tests ohne Docker startet. Empfehlung: im README „Node 22 (ab 22.12)“, wie auf GitHub.
+**Punkt 11, Node-Version im README:** Das README nennt Node 20. Das Testwerkzeug Vitest 5 verlangt laut Paketdatei 22.12 oder neuer (23 und 25 ausgenommen), Vite, oxlint und das React-Plugin 20.19 oder neuer; der GitHub-Lauf nutzt 22. Mit 20.20 liefen die Tests hier trotzdem. Node braucht nur, wer die Frontend-Tests ohne Docker startet.
+
+Beim Prüfen zeigt sich, dass die Angaben insgesamt auseinandergehen:
+
+| Stelle | Node |
+|---|---|
+| README, Voraussetzungen | 20 |
+| `compose.yaml`, Ersatzwert ohne `docker.env` (auch in `docs/techdocs/configuration.md`) | 20 |
+| Prüfung auf GitHub | 22 |
+| `configs/docker/docker.env`, also die laufende App | 24 |
+
+Mit Node 24.24 hier ausgeführt: 459 Frontend-Tests bestanden, Typprüfung und Lint ohne Meldung. Empfehlung: überall 24, damit alles mit derselben Version geprüft wird, die auch läuft. Alternative: nur das README auf „ab 22.12“ setzen.
 
 ### Decided
 
@@ -185,6 +196,6 @@ Der Satz für Abschnitt 6 der Architekturregeln heißt dann: „Backend tests li
 
 ### Open
 
-- Punkt 11: README berichtigen.
+- Punkt 11: überall Node 24 oder nur das README berichtigen.
 - Punkte 12 und 13.
 - Einen eigenen Eintrag für Ziele anlegen? Es gibt noch keinen; Vorschlag am Ende der Besprechung.

@@ -3,15 +3,16 @@
 ## State
 
 - Goal/Status: Umgesetzt, Prompt-Absatz steht in allen sechs Dateien. Kriterium 4 fehlt. In `main` (Backend 0.6.11). (2026-12-25)
-- Next step: Wirkung im zweiten Testspiel bewerten (`TASK-104`). (2026-12-25)
+- Next step: Owner entscheidet über den ergänzten Absatz (Eintrag vom 2026-12-26). Danach Wirkung im Testspiel bewerten (`TASK-104`). (2026-12-26)
 - Open:
+  - Absatz ergänzen: Auf eine Frage folgt die Antwort noch im selben Abschnitt; Vorschlag liegt vor (2026-12-26)
   - Wirkung im Testspiel (Kriterium 4, 2026-12-25)
 - Decided:
   - Plan und Regeltext freigegeben, Umsetzung in dieser Session (Owner, 2026-12-25)
   - Task unter `STORY-024` anlegen und planen (Owner, 2026-12-25)
 - References: Spec TASK-108_spec.md; STORY-024, TASK-104 (Vorschlag V1), STORY-018
 
-State confirmed after entry 2026-12-25 — Umsetzung (93eb4f3c8fcc)
+State confirmed after entry 2026-12-26 — Befund: Frage ohne Antwort (c88d5e79af6d)
 
 ## 2026-12-25 — Anlage aus dem ersten Testspiel
 
@@ -62,6 +63,34 @@ State confirmed after entry 2026-12-25 — Umsetzung (93eb4f3c8fcc)
 ### Decided
 
 - Nichts Neues.
+
+### Open
+
+- Siehe Kopf.
+
+## 2026-12-26 — Befund: Frage ohne Antwort
+
+### Discussed
+
+Meldung des Owners aus dem zweiten Testspiel: Der Spieler lässt seine Figur eine andere etwas fragen. Der Abschnitt schildert erst Haltung und Stimmung und endet dann mit der wörtlichen Frage. Die gefragte Figur antwortet nicht.
+
+- Die Regel „spricht der Spieler eine Figur an, antwortet sie in eigenen Worten“ steht in `1.toml` und vier der fünf Sets, in `chatgpt` nur sinngemäß. Das Modell hat sie übergangen.
+- Vermutung: Der Absatz dieses Tasks begünstigt das. Er sagt, die genannte Handlung sei am Ende des Abschnitts getan. Ist die Handlung eine Frage, ist sie mit dem Fragen getan. Dazu kommt die Länge von ein bis zwei Absätzen, die der Vorlauf schon füllt.
+- Belegt ist das nicht: Im ersten Testspiel, ohne den Absatz, gab es genau eine Frage an eine Figur, und sie wurde beantwortet. Dort stand sie als wörtliche Rede in der Eingabe, hier als Beschreibung der Handlung.
+
+Vorschlag für den Absatz, wortgleich in allen sechs Dateien (neu sind der zweite bis vierte Satz, der erste ist angepasst):
+
+> Was der Spieler als Handlung nennt, geschieht in diesem Abschnitt, und der Abschnitt erzählt auch, was darauf folgt. Fragt oder sagt die Spielerfigur jemandem etwas, antwortet diese Figur noch im selben Abschnitt in wörtlicher Rede. Beende den Abschnitt nie mit der Frage der Spielerfigur. Halte den Weg bis zur Antwort kurz. Nennt er einen Weg oder ein Ziel, kommen die Figuren dort an, und der Abschnitt endet am neuen Ort. Hält sie etwas auf oder weigert sich eine andere Figur, erzähle, was geschieht. Wiederhole die Eingabe nicht mit ihren eigenen Worten, sondern erzähle, wie es geschieht und was daraus folgt.
+
+| Weg | Für | Gegen |
+|---|---|---|
+| Absatz ergänzen (Empfehlung) | behebt den Fall direkt, Ortswechsel bleiben geregelt | rund 200 Zeichen mehr Prompt |
+| Absatz streichen | nimmt die vermutete Ursache weg | Handlungen bleiben wieder unausgeführt wie im ersten Testspiel |
+| Zweiter Modellaufruf bei fehlender Antwort | unabhängig vom Prompt | jeder Zug wird langsamer, neue Prüfregel nötig |
+
+### Decided
+
+- Noch nichts.
 
 ### Open
 

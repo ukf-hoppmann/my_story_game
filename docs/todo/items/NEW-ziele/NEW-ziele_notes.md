@@ -2,21 +2,28 @@
 
 ## State
 
-- Goal/Status: Angelegt, noch nichts umgesetzt. Ein Vorschlag für Entstehen, Enden, Anzeige und Reihenfolge liegt vor; die Entscheidungen des Owners fehlen. (2026-12-26)
-- Next step: Die offenen Fragen mit dem Owner klären, danach die Spec schreiben. (2026-12-26)
+- Goal/Status: Die Grundfragen sind entschieden, der Bestand ist geprüft. Vor der Spec fehlen noch die Antworten unter Open. Umgesetzt ist nichts. (2026-12-27)
+- Next step: Die offenen Fragen mit dem Owner klären, danach Spec schreiben und Ziel und Kriterien der Story anpassen. (2026-12-27)
 - Open:
-  - Ziele von Hand, Seite „Ziele“ und Erzähl-Prompt vor dem Abschluss von `STORY-024` umsetzen? Empfehlung: ja (2026-12-26)
-  - Wessen Ziele? Empfehlung: alle benannten Figuren, die eigene zuerst (2026-12-26)
-  - Wie entstehen Ziele? Empfehlung: aus der Erzählung erkannt und zusätzlich vom Spieler angelegt, geändert und geschlossen (2026-12-26)
-  - Wann endet ein Ziel? Empfehlung: erledigt oder gescheitert automatisch, nur wenn die Erzählung es zeigt; aufgegeben nur durch den Spieler; er kann ein Ziel wieder öffnen (2026-12-26)
-  - Wer bestimmt das Hauptziel? Empfehlung: nur der Spieler (2026-12-26)
-  - Eigener Modellaufruf für Ziele oder Teil des Aufrufs für Fakten? Empfehlung: eigener Aufruf (2026-12-26)
-  - Ziele schon beim Spielstart: braucht eine Änderung von `llm-integration` §6a mit Freigabe des Owners (2026-12-26)
+  - Regie ohne Spielerfigur: Gibt es dort Ziele? Empfehlung: die Hauptquest ja, Nebenziele nur für Figuren, die als Spieler markiert sind (2026-12-27)
+  - Hauptquest vor dem Start im Wizard zeigen, und was, wenn sie nicht passt? Empfehlung: zeigen, Titel und Text änderbar (2026-12-27)
+  - Was folgt auf eine beendete Hauptquest? Empfehlung: Die KI leitet aus der Erzählung die nächste ab; es ist immer höchstens eine offen, und eine offene wird nicht umgeschrieben (2026-12-27)
+  - Übersieht die KI, dass ein Ziel erreicht ist: Darf der Spieler es selbst als erledigt markieren? Empfehlung: ja (2026-12-27)
+  - Ab wann ist ein Auftrag ein Ziel? Empfehlung: erst, wenn die Spielerfigur ihn in der Erzählung annimmt oder verfolgt (2026-12-27)
+  - Jetzt beginnen oder auf den Abschluss von `STORY-024` warten? Empfehlung: Hauptquest, Seite „Ziele“ und Erzähl-Prompt jetzt, das Erkennen im Zug danach (2026-12-27)
+  - Neuer Wortlaut für Ziel und Kriterium 2 der Story (nur Spielerfigur, beim Start nur die Hauptquest); braucht das Ja des Owners (2026-12-27)
+  - Regeländerungen mit Freigabe des Owners: `llm-integration` §5a, §6, §6a, §6b und §8, `story-turn` Regeln 1 bis 4 (2026-12-27)
 - Decided:
+  - Nur Ziele der Spielerfigur, nie die von NPCs (Owner, 2026-12-27)
+  - Ziele entstehen nur aus der Erzählung, der Spieler legt keine an (Owner, 2026-12-27)
+  - Erledigt und gescheitert setzt das Spiel, wenn die Erzählung es zeigt; aufgegeben nur der Spieler; er kann ein Ziel wieder öffnen (Owner, 2026-12-27)
+  - Das Hauptziel bestimmt die KI (Owner, 2026-12-27)
+  - Eigener Modellaufruf für das Erkennen im Zug (Owner, 2026-12-27)
+  - Beim Spielstart entsteht nur die Hauptquest, sinnvoll abgeleitet (Owner, 2026-12-27)
   - Story anlegen; umgesetzt wird sie, sobald die Welt stabil ist (Owner, 2026-12-26)
 - References: TASK-127, STORY-024, TASK-049, TASK-080
 
-State confirmed after entry 2026-12-26 — Vorschlag: Entstehen, Enden, Anzeige (48f78c6454d9)
+State confirmed after entry 2026-12-27 — Entscheidungen und Bestand (e9a45d4b46a9)
 
 ## 2026-12-26 — Anlage
 
@@ -80,3 +87,54 @@ Eigener Modellaufruf?
 ### Open
 
 - Alle Fragen im Kopf.
+
+## 2026-12-27 — Entscheidungen und Bestand
+
+### Discussed
+
+- Der Owner hat sechs der sieben Fragen beantwortet, zwei davon anders als empfohlen: keine Ziele von NPCs, keine frei angelegten Ziele. Das Hauptziel bestimmt die KI statt des Spielers. Zur Reihenfolge gibt es noch keine Antwort.
+- Folge: Der vorgeschlagene erste Schritt „Ziele von Hand“ entfällt. Ein Feld, wem ein Ziel gehört, wird nicht gebraucht.
+
+Bestand (Backend 0.9.6, Frontend 0.7.12):
+
+| Teil | Stand |
+|---|---|
+| Modell, Speicherung, API | da: Haupt- und Nebenziel, Titel, Text, offen/erledigt/gescheitert. Es fehlen „aufgegeben“ und der Zug von Beginn und Ende |
+| Neu erzählen | da: Ziele gehören zum Weltstand jeder Revision und gehen beim Zurückspulen mit (aus dem Code) |
+| Feld neben der Geschichte | da, mit Test; bleibt leer |
+| Erzähl-Prompt | listet Ziele auf, offene Hauptziele immer; ohne Anweisung, was damit zu tun ist |
+| Spielstart | fehlt; `llm-integration` §6a verbietet Ziele |
+| Bestätigen im Wizard | verwirft Ziele: `_apply_decisions` baut die Welt ohne `goals` neu auf (mit einem kleinen Skript nachgestellt). Muss geändert werden, sonst geht die Hauptquest verloren |
+| Erkennen im Zug | fehlt: Aufruf, Prompt in allen sechs Dateien, Freigabe. Nutzbar sind parallele Aufrufe (`TurnCallPool`), Handles, Belege und Logs |
+| Seite „Ziele“, Aufgeben und Wieder öffnen | fehlt; Vorbild ist das Ändern einer Figur (`EditRunCharacter`) |
+
+Hauptquest ableiten:
+
+| Weg | Für | Gegen |
+|---|---|---|
+| Zusammen mit der Eröffnung (Empfehlung) | kennt Prämisse und Genre, Eröffnung und Quest passen zusammen, kein weiterer Aufruf, läuft mit dem Modell für die Story | die Eröffnung liefert ein Feld mehr |
+| In der ersten Extraktion | kein weiterer Aufruf | sieht nur die Eröffnung (§6a), kann also nichts aus der Prämisse ableiten |
+| Eigener Aufruf nach der Eröffnung | einfache, kurze Aufgabe | Spielstart dauert länger |
+
+Weitere Vorschläge für die Spec:
+
+- Alle offenen Ziele kommen in den Erzähl-Prompt, beendete nicht. Ziele werden nicht mehr mit Einträgen der Welt verknüpft; damit entfällt der Fehler, dass ein Ziel mit einem verbrauchten Gegenstand verschwindet.
+- Der Aufruf im Zug bekommt nur die neue Erzählung und die offenen Ziele, nicht die ganze Welt.
+- Scheitert dieser Aufruf auch beim zweiten Versuch, bleibt der Zug gültig und die Ziele bleiben, wie sie sind (wie bei der Zusammenfassung).
+- Bei ausgeschalteter Weltverfolgung entsteht nur die Hauptquest; im Zug wird nichts erkannt.
+- Laufende Spiele bekommen keine Hauptquest nachträglich.
+
+Backlog-Stand: Auf `main` heißt die Story `STORY-026`. `TODO.md` und `archive.md` enthalten dort seit c79cfe6 Konfliktmarker; diese Notizen liegen deshalb auf dem Arbeitsbranch noch unter dem Platzhalter.
+
+### Decided
+
+- Nur Ziele der Spielerfigur, nie die von NPCs (Owner).
+- Ziele entstehen nur aus der Erzählung; der Spieler legt keine an (Owner).
+- Enden wie vorgeschlagen (Owner).
+- Das Hauptziel bestimmt die KI (Owner).
+- Eigener Modellaufruf für das Erkennen (Owner).
+- Beim Spielstart nur die Hauptquest, sinnvoll abgeleitet (Owner).
+
+### Open
+
+- Alle Fragen im Kopf. Offen vom 2026-12-26 (wessen Ziele, Entstehen, Enden, Hauptziel, Modellaufruf, Spielstart) sind damit entschieden.

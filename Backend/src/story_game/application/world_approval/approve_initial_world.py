@@ -5,6 +5,9 @@ from __future__ import annotations
 from dataclasses import dataclass, replace
 from typing import Callable
 
+from story_game.application.world_approval.build_approve_world_changes import (
+    build_approve_world_changes,
+)
 from story_game.application.world_approval.approve_world_changes import (
     ApproveWorldChanges,
     ApproveWorldChangesRequest,
@@ -58,7 +61,7 @@ class ApproveInitialWorld:
         approve_world_changes: ApproveWorldChanges | None = None,
     ) -> None:
         self._diagnostics = diagnostics
-        self._approve_world_changes = approve_world_changes or ApproveWorldChanges(
+        self._approve_world_changes = approve_world_changes or build_approve_world_changes(
             new_id, diagnostics
         )
 

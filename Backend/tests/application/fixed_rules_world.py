@@ -4,8 +4,10 @@ from __future__ import annotations
 
 from itertools import count
 
+from story_game.application.world_approval.build_approve_world_changes import (
+    build_approve_world_changes,
+)
 from story_game.application.world_approval.approve_world_changes import (
-    ApproveWorldChanges,
     ApproveWorldChangesRequest,
 )
 from story_game.application.diagnostics import (
@@ -87,7 +89,7 @@ class Approval:
     def __init__(self, candidate: TurnChangeCandidate, sequence: int | None = 3) -> None:
         numbers = count(1)
         self.diagnostics = FakeDiagnosticsLog()
-        self.changes = ApproveWorldChanges(
+        self.changes = build_approve_world_changes(
             lambda: sid(f"id-{next(numbers)}"), self.diagnostics
         ).apply(
             ApproveWorldChangesRequest(

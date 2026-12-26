@@ -4,12 +4,14 @@ from __future__ import annotations
 
 from itertools import count
 
+from story_game.application.world_approval.build_approve_world_changes import (
+    build_approve_world_changes,
+)
 from story_game.application.world_approval.approve_initial_world import (
     ApproveInitialWorld,
     ApproveInitialWorldRequest,
 )
 from story_game.application.world_approval.approve_world_changes import (
-    ApproveWorldChanges,
     ApproveWorldChangesRequest,
 )
 from story_game.application.diagnostics import (
@@ -49,7 +51,7 @@ def play(*, new=(), updates=()) -> tuple[WorldState, list[tuple]]:
     """The world after the turn and what was reported as cleaned."""
     numbers = count(1)
     diagnostics = FakeDiagnosticsLog()
-    changes = ApproveWorldChanges(lambda: sid(f"id-{next(numbers)}"), diagnostics).apply(
+    changes = build_approve_world_changes(lambda: sid(f"id-{next(numbers)}"), diagnostics).apply(
         ApproveWorldChangesRequest(
             world=WORLD,
             candidate=TurnChangeCandidate(new_entities=new, entity_updates=updates),

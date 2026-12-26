@@ -607,7 +607,7 @@
     },
     "images": {
       "heading": "Bilder",
-      "intro": "Hier legst du fest, wann Szenenbilder automatisch entstehen und mit welchem Modell, welchen LoRAs und welcher Verfeinerung. Spieler wählen nichts.",
+      "intro": "Hier legst du fest, wann Szenenbilder automatisch entstehen, über welches Modal-Konto und mit welchem Modell, welchen LoRAs und welcher Verfeinerung. Spieler wählen nichts.",
       "loading": "Bild-Einstellungen werden geladen …",
       "loadError": "Die Bild-Einstellungen konnten nicht geladen werden.",
       "automation": {
@@ -620,6 +620,19 @@
         "save": "Automatik speichern",
         "loading": "Automatik wird geladen …",
         "loadError": "Die Einstellung für automatische Szenenbilder konnte nicht geladen werden."
+      },
+      "account": {
+        "title": "Modal-Konto",
+        "label": "Konto für neue Bilder",
+        "hint": "Gilt für alle Spiele ab dem nächsten Bild. Bilder, die gerade entstehen, sind nicht betroffen.",
+        "setup": "Konten werden auf dem Server in der Datei scene_image.secrets.toml eingerichtet. Neue Konten erscheinen hier ohne Neustart.",
+        "none": "Auf dem Server ist noch kein Konto eingerichtet. Bis dahin entstehen keine Bilder.",
+        "missing": "Das ausgewählte Konto „{{account}}“ ist auf dem Server nicht mehr eingerichtet. Bis du ein anderes speicherst, entstehen keine neuen Bilder.",
+        "missingOption": "{{account}} (nicht mehr eingerichtet)",
+        "changed": "Zuletzt geändert am {{at}} von {{by}}",
+        "save": "Konto speichern",
+        "loading": "Konten werden geladen …",
+        "loadError": "Die Modal-Konten konnten nicht geladen werden."
       },
       "emptyCatalog": "Der Katalog ist leer. Lade zuerst eine Katalogdatei hoch.",
       "historyLine": "{{model}}, {{count}} LoRA(s)",

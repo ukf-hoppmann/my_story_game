@@ -578,6 +578,21 @@ export interface SceneImageAutomationSetting extends SceneImageAutomation {
   updated_by: string | null;
 }
 
+/** One Modal account set up on the server; its address and token never leave the backend. */
+export interface ImageAccount {
+  account_id: string;
+  label: string;
+}
+
+/** The accounts and the one that renders new images (admin view). `active_account_id` can
+ *  name an account that is no longer set up; no image is made until another one is chosen. */
+export interface ImageAccounts {
+  accounts: ImageAccount[];
+  active_account_id: string | null;
+  updated_at: string | null;
+  updated_by: string | null;
+}
+
 /** Admin image catalog and setting (`/api/v1/admin/image/...`). */
 export interface ImageCatalogModel {
   key: string;

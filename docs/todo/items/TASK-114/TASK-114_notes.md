@@ -2,16 +2,16 @@
 
 ## State
 
-- Goal/Status: Schnitt vorgelegt, wartet auf den Owner. (2026-12-26)
+- Goal/Status: Schnitt vorgelegt und um weglassbare Regeln ergänzt, wartet auf den Owner. (2026-12-26)
 - Next step: Owner bestätigt Schnitt und Zeitpunkt. (2026-12-26)
 - Open:
-  - Schnitt in fünf Schritte, siehe Eintrag vom 2026-12-26 (2026-12-26)
+  - Schnitt in fünf Schritte mit weglassbaren Regeln, siehe Einträge vom 2026-12-26 (2026-12-26)
   - Zeitpunkt: Empfehlung jetzt; `STORY-024` hat gerade keine Umsetzung an dieser Datei offen, `TASK-107` kommt erst danach (2026-12-26)
 - Decided:
   - Task aus dem Audit anlegen (Owner, 2026-12-26)
 - References: `docs/development/architecture.md` Regel 1, `story-turn` Regel 4; STORY-024, TASK-064 (gleiches Vorgehen bei den Szenenbildern)
 
-State confirmed after entry 2026-12-26 — Schnitt und Absicherung (c255309987b0)
+State confirmed after entry 2026-12-26 — Zusammensteckbar, Teile weglassen (a5db67a9fecf)
 
 ## 2026-12-26 — Befund aus dem Audit
 
@@ -53,6 +53,31 @@ State confirmed after entry 2026-12-26 — Schnitt und Absicherung (c255309987b0
 - Keine Liste beliebig einsteckbarer Regeln: Die Reihenfolge ist wichtig (z. B. erst umleiten, dann Nicht-Dinge aussortieren), und Regel 4 der Architektur verlangt, dass sie sichtbar bleibt. Eine neue Regel ist ein eigener Baustein, eine Zeile im passenden Schritt und ein Grund in `DropCause`.
 - Absicherung: 93 Freigabetests in vier Dateien plus die Tests der Einzelregeln bleiben inhaltlich unverändert. Zusätzlich laufen während des Umbaus alte und neue Fassung mit denselben zufällig erzeugten Vorschlägen gegeneinander; jede Abweichung ist ein Fehler. Dieser Vergleich wird nicht Teil des Projekts.
 - Zeitpunkt: Kein anderer Branch ändert die Datei. `TASK-107` wird sie voraussichtlich wieder ändern; vorher teilen ist günstiger.
+
+### Decided
+
+- Noch nichts.
+
+### Open
+
+- Siehe Kopf.
+
+## 2026-12-26 — Zusammensteckbar, Teile weglassen
+
+### Discussed
+
+- Frage des Owners: Ist das wieder als Composite zusammensteckbar, sodass man nicht benötigte Teile weglassen kann?
+- Ja. `ApproveWorldChanges` ist ein Composite aus fünf Schritten, die Schritte enthalten die Einzelregeln. Alles wird übergeben, nichts selbst erzeugt; eine Builder-Funktion baut die Standardzusammenstellung.
+
+| Teil | austauschbar | weglassbar |
+|---|---|---|
+| Neun Aufräumregeln: Kürzel in Texten, Körperteile, noch Benutztes, Doppelte umleiten, Nicht-Dinge, der Szene folgen, letzten Ort behalten, Gleiches nicht doppelt, Szenenfakten beenden | ja | ja |
+| Zustände anwenden, Steckbrief füllen | ja | nein, damit wird die Änderung gebaut |
+| Fünf Schritte, Prüfung gegen die Regeln der Welt, Abhängiges mit weglassen | ja | nein, sonst käme Ungültiges in die Welt |
+
+- „Nicht-Dinge aussortieren“ ist heute eine Methode der großen Klasse und wird dafür ein eigener Baustein.
+- Weggelassen wird in der Verdrahtung, für alle Züge gleich. Die Reihenfolge bleibt fest. Ein Schalter in den Einstellungen wäre eine eigene Funktion und ist nicht Teil des Tasks.
+- Im Spiel gelten alle Regeln weiter, weil `story-turn` Regel 4 sie verlangt; eine davon im Spiel wegzulassen ist eine Regeländerung mit Freigabe. Nützlich ist das Weglassen sofort für Tests und das Vergleichs-Tool: Man kann messen, was eine Regel bringt.
 
 ### Decided
 

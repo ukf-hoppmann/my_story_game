@@ -2,17 +2,17 @@
 
 ## State
 
-- Goal/Status: Vorgehen vom Owner bestätigt, nicht begonnen. (2026-12-26)
-- Next step: Wortlaut der Pflegeregel freigeben lassen; umsetzen, sobald alle Tasks der Story besprochen sind. (2026-12-26)
-- Open:
-  - Wortlaut der Pflegeregel in `architecture.md` (Vorschlag in der Spec) (2026-12-26)
+- Goal/Status: Vorgehen und Wortlaut der Pflegeregel vom Owner freigegeben, nicht begonnen. (2026-12-26)
+- Next step: Umsetzen, sobald alle Tasks der Story besprochen sind. (2026-12-26)
+- Open: nichts
 - Decided:
+  - Pflegeregel für `architecture.md` freigegeben, Wortlaut in der Spec (Owner, 2026-12-26)
   - Die Tabelle wird auch gepflegt, nicht nur einmal nachgetragen (Owner, 2026-12-26)
   - Freigabe in den Ordner `application/world_approval/`, die übrigen 16 Dateien einzeln eintragen (Owner, 2026-12-26)
   - Task aus dem Audit anlegen (Owner, 2026-12-26)
 - References: Spec TASK-113_spec.md; `docs/development/architecture.md` (Scopes-Tabelle), `docs/development/architecture/story-turn.md`, `TASK-114`
 
-State confirmed after entry 2026-12-26 — Zuordnung bestätigt, Tabelle dauerhaft pflegen (64bfe8d3b5c4)
+State confirmed after entry 2026-12-26 — Pflegeregel freigegeben (1ab218d077aa)
 
 ## 2026-12-26 — Befund aus dem Audit
 
@@ -86,3 +86,17 @@ State confirmed after entry 2026-12-26 — Zuordnung bestätigt, Tabelle dauerha
 ### Open
 
 - Siehe Kopf.
+
+## 2026-12-26 — Pflegeregel freigegeben
+
+### Discussed
+
+- Regel und Test für die dauerhafte Pflege der Tabelle vorgelegt, Wortlaut in der Spec.
+
+### Decided
+
+- Freigegeben („113 passt“) (Owner, 2026-12-26).
+
+### Open
+
+- Nichts.

@@ -3,14 +3,14 @@
 ## State
 
 - Goal/Status: Befund dokumentiert, nicht begonnen. Über die heutige API ist kein unbefugter Zugriff möglich. (2026-12-26)
-- Next step: Plan vorlegen und Freigabe einholen. (2026-12-26)
+- Next step: Owner bestätigt Vorgehen und neue Architekturregel. (2026-12-26)
 - Open:
-  - Soll „Zugriff prüft die Operation, nicht der Router“ eine Architekturregel werden? Bisher steht das nirgends (2026-12-26)
+  - Neue Architekturregel „Zugriff prüft die Operation selbst“, Wortlaut im Eintrag vom 2026-12-26 (2026-12-26)
 - Decided:
   - Task aus dem Audit anlegen (Owner, 2026-12-26)
 - References: `Backend/src/story_game/api/routers/runs.py`, `Backend/src/story_game/application/game_state/`
 
-State confirmed after entry 2026-12-26 — Befund aus dem Audit (d19e627cefe8)
+State confirmed after entry 2026-12-26 — Vorgehen und Regelvorschlag (980754ce62eb)
 
 ## 2026-12-26 — Befund aus dem Audit
 
@@ -26,6 +26,29 @@ State confirmed after entry 2026-12-26 — Befund aus dem Audit (d19e627cefe8)
 ### Decided
 
 - Task aus dem Audit anlegen (Owner, 2026-12-26).
+
+### Open
+
+- Siehe Kopf.
+
+## 2026-12-26 — Vorgehen und Regelvorschlag
+
+### Discussed
+
+- Alle Anfragen der Anwendungsschicht mit `run_id` durchgesehen: Ohne Identität sind nur `UpdateGameConfigurationRequest` und `EditRunCharacterRequest`. `CommitCompletedTurnRequest` hat auch keine, wird aber nur innerhalb des Zugs nach dessen Prüfung aufgerufen; die `…PersistenceRequest`-Typen gehören zur Datenbankschnittstelle.
+- Vorgehen: eine gemeinsame Prüfung neben `RunAccessDenied`, benutzt von den fünf Operationen, die sie heute selbst ausschreiben, und neu von den beiden ohne Prüfung. Zuerst die Tests für Nichtmitglieder.
+- Der Router für die Einstellungen lädt das Spiel weiterhin, weil er die aktuellen Werte braucht; der für die Figur nicht mehr.
+- Vorschlag für `architecture.md`, neue Regel 12 „Access to a run“:
+  > An operation that reads or changes a run on behalf of a caller MUST take the caller's identity in its request and check the membership itself, with the shared membership check. A router or another caller MUST NOT be the only guard. Operations that run only inside such an operation are exempt.
+
+| Weg | Für | Gegen |
+|---|---|---|
+| Mit Regel (Empfehlung) | das Muster hat sich mit 0.7.0 schon einmal kopiert; ein Test in `TASK-118` kann die Regel prüfen | eine Regel mehr |
+| Nur die zwei Stellen beheben | weniger Text | der nächste Endpunkt kann es wieder vergessen |
+
+### Decided
+
+- Noch nichts.
 
 ### Open
 

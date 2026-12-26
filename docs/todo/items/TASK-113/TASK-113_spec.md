@@ -20,7 +20,7 @@ Die Regeltexte der Scopes ändern sich nicht.
 
 ## Pflege
 
-- **Regel** in `architecture.md` unter der Scopes-Tabelle (Vorschlag, noch nicht freigegeben):
+- **Regel** in `architecture.md` unter der Scopes-Tabelle (freigegeben vom Owner am 2026-12-26):
   > A change that adds, moves, or renames a file under `Backend/src/story_game` MUST, in the same change, assign it to a scope in this table or list it as a file without a scope. Enforced by: `Backend/tests/architecture/test_scopes.py`.
 - **Test** `Backend/tests/architecture/test_scopes.py`: Er schlägt fehl, wenn eine Datei weder einem Scope noch der Liste „ohne Scope“ zugeordnet ist oder wenn ein Eintrag auf keine Datei passt. Er benutzt denselben Pfadabgleich wie der Hook.
 - **Liste „ohne Scope“** im Test, ganze Ordner als ein Eintrag, lose Dateien unter `application/` einzeln.

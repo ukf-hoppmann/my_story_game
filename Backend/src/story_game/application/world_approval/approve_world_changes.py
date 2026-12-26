@@ -10,11 +10,10 @@ state.
 
 from __future__ import annotations
 
-from dataclasses import dataclass, replace
+from dataclasses import replace
 from typing import Callable, Mapping
 
 from story_game.application.world_approval.approval_data import (
-    ApprovedOperation,
     ApprovedWorldChanges,
     ApproveWorldChangesRequest,
     Drop,
@@ -44,8 +43,6 @@ from story_game.application.diagnostics import (
     DiagnosticsLog,
     DropCause,
     NullDiagnosticsLog,
-    ProposalOrigin,
-    RefShape,
     ref_shape,
 )
 from story_game.application.world_approval.fill_character_profile import (
@@ -56,10 +53,11 @@ from story_game.application.world_approval.find_body_part_items import (
     FindBodyPartItems,
     FindBodyPartItemsRequest,
 )
-from story_game.application.world_approval.find_equal_entry import (
-    FindEqualEntry,
-    FindEqualEntryRequest,
+from story_game.application.world_approval.apply_changes import (
+    ApplyChanges,
+    ApplyChangesRequest,
 )
+from story_game.application.world_approval.find_equal_entry import FindEqualEntry
 from story_game.application.world_approval.follow_scene import FollowScene, FollowSceneRequest
 from story_game.application.world_approval.keep_last_location import (
     KeepLastLocation,
@@ -88,10 +86,7 @@ from story_game.application.world_approval.report_cleaned_items import (
     CleanedItem,
     ReportCleanedItems,
 )
-from story_game.application.world_approval.scene_fact_expiry import (
-    SceneFactExpiryPolicy,
-    SceneFactExpiryRequest,
-)
+from story_game.application.world_approval.scene_fact_expiry import SceneFactExpiryPolicy
 from story_game.domain import (
     ActorProfile,
     ActorRole,
@@ -100,7 +95,6 @@ from story_game.domain import (
     CharacterProfile,
     CreateEntity,
     DeactivateEntity,
-    DeactivateFact,
     DomainError,
     EntityKind,
     EntityLink,
@@ -113,22 +107,11 @@ from story_game.domain import (
     SetSceneLocations,
     StableId,
     StateOperation,
-    StorySequence,
     UpdateEntity,
     ValidationError,
     WorldEntity,
     WorldState,
 )
-
-
-@dataclass(frozen=True, slots=True)
-class _Folded:
-    units: tuple[Unit, ...]
-    scene: tuple[SceneEntry, ...]
-    drops: dict[ItemKey, Drop]
-    conflict: dict[ItemKey, Drop] | None
-    restated: frozenset[StableId] = frozenset()
-    """Active facts and links the proposal names once more."""
 
 
 class ApproveWorldChanges:
@@ -173,15 +156,14 @@ class ApproveWorldChanges:
         self._new_id = new_id
         self._diagnostics = diagnostics
         self._redirect_duplicates = redirect_duplicates
-        self._scene_fact_expiry = scene_fact_expiry
         self._condition_changes = condition_changes
         self._text_handles = text_handles
         self._body_parts = body_parts
         self._deactivations = deactivations
         self._follow_scene = follow_scene
         self._last_location = last_location
-        self._equal_entry = equal_entry
         self._fill_profile = fill_profile
+        self._apply_changes = ApplyChanges(equal_entry, scene_fact_expiry)
         self._report_changes = ReportChanges(
             diagnostics, ReportCleanedItems(diagnostics)
         )
@@ -224,17 +206,18 @@ class ApproveWorldChanges:
             entity_ids[candidate.new_entities[redirect.index].local_ref]
             for redirect in redirected.redirects
         )
-        folded = self._fold(world, units, built.scene, drops, merged)
-        scene_ops = self._scene_operation(folded)
-        operations = [ApprovedOperation(operation, None) for operation in kept]
-        operations += [
-            ApprovedOperation(item.operation, item.evidence)
-            for unit in folded.units
-            for item in unit.items
-        ]
-        if scene_ops is not None:
-            operations.append(scene_ops)
-        expired = self._expired_facts(request, operations, folded)
+        applied = self._apply_changes.apply(
+            ApplyChangesRequest(
+                request.world,
+                world,
+                kept,
+                units,
+                tuple(built.scene),
+                drops,
+                merged,
+                request.sequence,
+            )
+        ).data
 
         dropped = self._report_changes.apply(
             ReportChangesRequest(
@@ -242,11 +225,13 @@ class ApproveWorldChanges:
                 request.world,
                 request.candidate,
                 entity_ids,
-                folded.drops,
+                applied.drops,
                 tuple(built.cleaned),
             )
         ).data
-        return Success(ApprovedWorldChanges(tuple(operations), dropped, expired))
+        return Success(
+            ApprovedWorldChanges(applied.operations, dropped, applied.expired)
+        )
 
     def _replace_handles(self, request: ApproveWorldChangesRequest) -> ReplacedTexts:
         known = {entity.id: entity for entity in request.world.entities}
@@ -262,31 +247,6 @@ class ApproveWorldChanges:
                 frozenset((*request.link_handles, *request.fact_handles)),
             )
         ).data
-
-    def _expired_facts(
-        self,
-        request: ApproveWorldChangesRequest,
-        operations: list[ApprovedOperation],
-        folded: _Folded,
-    ) -> tuple[DeactivateFact, ...]:
-        """Deactivations for the facts the policy names and the turn still holds."""
-        if request.sequence is None:
-            return ()
-        named = self._scene_fact_expiry.apply(
-            SceneFactExpiryRequest(
-                request.world, tuple(entry.location_id for entry in folded.scene)
-            )
-        ).data
-        removed = {
-            item.operation.fact_id
-            for item in operations
-            if isinstance(item.operation, RemoveFact)
-        }
-        return tuple(
-            DeactivateFact(fact_id, request.sequence)
-            for fact_id in named
-            if fact_id not in removed and fact_id not in folded.restated
-        )
 
     # ------------------------------------------------------------ references
 
@@ -698,187 +658,6 @@ class ApproveWorldChanges:
         for item in by_area.get("deactivated_entities", []):
             units.append(Unit((item,)))
         return tuple(units)
-
-    # ------------------------------------------------------------------ fold
-
-    def _fold(
-        self,
-        world: WorldState,
-        units: tuple[Unit, ...],
-        scene: list[SceneEntry],
-        build_drops: dict[ItemKey, Drop],
-        merged: frozenset[StableId],
-    ) -> _Folded:
-        """Apply the units in order to a working copy, dropping what fails.
-
-        A conflict with another item of the same proposal drops both; the fold
-        then starts over without them. Every restart drops at least one more
-        item, so the loop is bounded by the number of units.
-
-        A link or fact equal to an active one is left out (``FindEqualEntry``),
-        so what a redirect made identical stays once and is no contradiction;
-        a ``merged`` place stands in the scene once.
-        """
-        hard = dict(build_drops)
-        for _ in range(len(units) + 1):
-            folded = self._attempt(world, units, scene, hard, merged)
-            if folded.conflict is None:
-                return folded
-            hard.update(folded.conflict)
-        raise AssertionError("fold did not converge")  # pragma: no cover
-
-    def _attempt(
-        self,
-        world: WorldState,
-        units: tuple[Unit, ...],
-        scene: list[SceneEntry],
-        hard: dict[ItemKey, Drop],
-        merged: frozenset[StableId],
-    ) -> _Folded:
-        working = world
-        applied: list[Unit] = []
-        drops = dict(hard)
-        gone: dict[StableId, ItemKey] = {}
-        restated: set[StableId] = set()
-
-        def apply(current: WorldState, operation: StateOperation) -> WorldState:
-            return current.apply_operation(operation)
-
-        for unit in units:
-            if any(item.key in hard for item in unit.items):
-                continue
-            blocked = next(
-                (
-                    (item, gone[need])
-                    for item in unit.items
-                    for need in item.needs
-                    if need in gone
-                ),
-                None,
-            )
-            if blocked is not None:
-                self._drop_unit(drops, unit, blocked[0], Drop(DropCause.DEPENDENCY, dependency=blocked[1]))
-                continue
-            before = working
-            added: list[Item] = []
-            try:
-                for item in unit.items:
-                    equal = self._equal_entry.apply(
-                        FindEqualEntryRequest(working, item.operation)
-                    ).data
-                    if equal is not None:
-                        drops[item.key] = Drop(DropCause.DUPLICATE)
-                        restated.add(equal)
-                        continue
-                    working = apply(working, item.operation)
-                    added.append(item)
-            except DomainError as error:
-                working = before
-                failing = item
-                code = getattr(error, "code", InvariantCode.UNCLASSIFIED)
-                partner = self._conflicting(unit, failing, error, applied)
-                if partner is not None:
-                    other, other_item = partner
-                    conflict: dict[ItemKey, Drop] = {}
-                    self._drop_unit(
-                        conflict, unit, failing,
-                        Drop(DropCause.CONFLICT, code, dependency=other_item.key, reason=str(error)),
-                    )
-                    self._drop_unit(
-                        conflict, other, other_item,
-                        Drop(DropCause.CONFLICT, code, dependency=failing.key, reason=str(error)),
-                    )
-                    return _Folded((), (), drops, conflict)
-                self._drop_unit(
-                    drops, unit, failing, Drop(DropCause.INVARIANT, code, reason=str(error))
-                )
-                for item in unit.items:
-                    if isinstance(item.operation, CreateEntity):
-                        gone[item.operation.entity.id] = item.key
-                continue
-            if added:
-                applied.append(Unit(tuple(added)))
-
-        kept: list[SceneEntry] = []
-        for entry in scene:
-            item = entry.item
-            if item.key in hard:
-                continue
-            missing = next((gone[need] for need in item.needs if need in gone), None)
-            if missing is not None:
-                drops[item.key] = Drop(DropCause.DEPENDENCY, dependency=missing)
-                continue
-            if entry.location_id in merged and any(
-                entry.location_id == other.location_id for other in kept
-            ):
-                continue
-            kept.append(entry)
-        while kept:
-            try:
-                apply(working, SetSceneLocations(tuple(e.location_id for e in kept)))
-                break
-            except DomainError as error:
-                code = getattr(error, "code", InvariantCode.UNCLASSIFIED)
-                subject = getattr(error, "subject_id", None)
-                failing_entries = [e for e in kept if e.location_id == subject] or kept
-                for entry in failing_entries:
-                    drops[entry.item.key] = Drop(
-                        DropCause.INVARIANT, code, reason=str(error)
-                    )
-                kept = [e for e in kept if e not in failing_entries]
-        return _Folded(
-            tuple(applied), tuple(kept), drops, None, frozenset(restated)
-        )
-
-    @staticmethod
-    def _drop_unit(
-        drops: dict[ItemKey, Drop], unit: Unit, failing: Item, reason: Drop
-    ) -> None:
-        """Drop a whole unit; the failing item gets ``reason``, the rest follow it."""
-        drops[failing.key] = reason
-        for item in unit.items:
-            if item is not failing:
-                drops[item.key] = Drop(DropCause.PAIR, dependency=failing.key)
-
-    @staticmethod
-    def _conflicting(
-        unit: Unit,
-        failing: Item,
-        error: DomainError,
-        applied: list[Unit],
-    ) -> tuple[Unit, Item] | None:
-        """The applied item of this proposal that a duplicate-place/owner clashes with."""
-        code = getattr(error, "code", None)
-        operation = failing.operation
-        if code not in (
-            InvariantCode.LOCATED_IN_DUPLICATE,
-            InvariantCode.POSSESSES_DUPLICATE_OWNER,
-        ) or not isinstance(operation, AddLink):
-            return None
-        link = operation.link
-
-        def clashes(other: EntityLink) -> bool:
-            if other.kind is not link.kind:
-                return False
-            if link.kind is RelationKind.LOCATED_IN:
-                return other.source_id == link.source_id
-            return other.target_id == link.target_id
-
-        for other_unit in applied:
-            for item in other_unit.items:
-                other_op = item.operation
-                if isinstance(other_op, AddLink) and clashes(other_op.link):
-                    return other_unit, item
-        return None
-
-    @staticmethod
-    def _scene_operation(folded: _Folded) -> ApprovedOperation | None:
-        if not folded.scene:
-            return None
-        return ApprovedOperation(
-            SetSceneLocations(tuple(entry.location_id for entry in folded.scene)),
-            folded.scene[0].item.evidence,
-        )
 
 
 class _Built:

@@ -4,8 +4,10 @@ from pathlib import Path
 
 import pytest
 
+from story_game.application.story_summary import MAX_INTERVAL, MIN_INTERVAL
 from story_game.infrastructure.configuration.app_config import (
     AppConfigurationError,
+    StorySummarySettings,
     resolve_logging_settings,
     TomlAppConfigurationLoader,
 )
@@ -180,3 +182,32 @@ def test_other_extraction_parts_are_rejected(tmp_path, value) -> None:
 
     with pytest.raises(AppConfigurationError):
         TomlAppConfigurationLoader().load_extraction_parts(path)
+
+
+@pytest.mark.parametrize("value", ["0", "21", "-1", '"5"', "true"])
+def test_a_summary_interval_outside_the_allowed_range_is_rejected(
+    tmp_path: Path, value: str
+) -> None:
+    path = write_config(tmp_path, f"[story_summary]\ninterval = {value}\n")
+
+    with pytest.raises(AppConfigurationError) as raised:
+        TomlAppConfigurationLoader().load_story_summary(path)
+
+    assert str(raised.value) == (
+        f"{path}: story_summary.interval muss eine ganze Zahl von 1 bis 20 sein"
+    )
+
+
+@pytest.mark.parametrize("value", [MIN_INTERVAL, MAX_INTERVAL])
+def test_the_limits_of_the_summary_interval_are_accepted(
+    tmp_path: Path, value: int
+) -> None:
+    path = write_config(tmp_path, f"[story_summary]\ninterval = {value}\n")
+
+    assert TomlAppConfigurationLoader().load_story_summary(path).interval == value
+
+
+@pytest.mark.parametrize("value", [MIN_INTERVAL - 1, MAX_INTERVAL + 1])
+def test_the_summary_settings_keep_the_allowed_range(value: int) -> None:
+    with pytest.raises(ValueError):
+        StorySummarySettings(interval=value)

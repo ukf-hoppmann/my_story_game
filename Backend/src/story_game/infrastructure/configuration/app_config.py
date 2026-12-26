@@ -17,6 +17,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
+from story_game.application.story_summary import MAX_INTERVAL, MIN_INTERVAL
 from story_game.utils.logging.settings import LoggingMode, LoggingSettings
 
 if TYPE_CHECKING:
@@ -42,8 +43,10 @@ class StorySummarySettings:
     context_segment_count: int = 3
 
     def __post_init__(self) -> None:
-        if self.interval < 1:
-            raise ValueError("interval muss mindestens 1 sein")
+        if not MIN_INTERVAL <= self.interval <= MAX_INTERVAL:
+            raise ValueError(
+                f"interval muss zwischen {MIN_INTERVAL} und {MAX_INTERVAL} liegen"
+            )
         if self.context_segment_count < 0:
             raise ValueError("context_segment_count darf nicht negativ sein")
 
@@ -97,9 +100,12 @@ class TomlAppConfigurationLoader:
     ) -> StorySummarySettings:
         defaults = StorySummarySettings()
         _keys(table, {"interval", "context_segment_count"}, "story_summary", path)
-        interval = _positive_int(
-            table.get("interval", defaults.interval), "story_summary.interval", path
-        )
+        interval = table.get("interval", defaults.interval)
+        if type(interval) is not int or not MIN_INTERVAL <= interval <= MAX_INTERVAL:
+            raise AppConfigurationError(
+                f"{path}: story_summary.interval muss eine ganze Zahl von"
+                f" {MIN_INTERVAL} bis {MAX_INTERVAL} sein"
+            )
         context_segment_count = table.get(
             "context_segment_count", defaults.context_segment_count
         )

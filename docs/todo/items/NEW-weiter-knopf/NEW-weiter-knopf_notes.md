@@ -2,8 +2,8 @@
 
 ## State
 
-- Goal/Status: Umgesetzt auf Branch `claude/weiter-knopf`, wartet auf Bestätigung. (2026-12-26)
-- Next step: Ergebnis prüfen und zusammenführen; nach `main` erst mit neuer Freigabe. (2026-12-26)
+- Goal/Status: Umgesetzt, geprüft und auf dem Arbeitsbranch zusammengeführt; wartet auf Bestätigung. (2026-12-26)
+- Next step: Owner gibt den Merge nach `main` frei; danach „Weiter“ im Spiel mit echtem Modell ausprobieren. (2026-12-26)
 - Open:
   - Ob das Modell die Szene voranbringt und die Figur zurückhaltend bleibt, zeigt erst ein Spiel (2026-12-26)
 - Decided:
@@ -12,7 +12,7 @@
   - Task anlegen und planen (Owner, 2026-12-26)
 - References: Spec NEW-weiter-knopf_spec.md; TASK-108 (Anlass), TASK-104, STORY-016, STORY-017
 
-State confirmed after entry 2026-12-26 — Umsetzung (8e329cfd0f74)
+State confirmed after entry 2026-12-26 — Prüfung und Zusammenführung (a84a97e4ae09)
 
 ## 2026-12-26 — Anlage und Planung
 
@@ -70,6 +70,23 @@ Anlass: Im zweiten Testspiel endete ein Abschnitt mit der Frage der Spielerfigur
 - Zusätzlich zur Spec: Die Eingabezeile lief bei 420 px schon vor dem neuen Knopf über den Rand; sie bricht jetzt um.
 - Geprüft: Backend mit PostgreSQL, Tools, Frontend, Play-Screen im Browser. Eine mit dem Stand davor gefüllte Datenbank läuft nach Migration und Seed weiter, die neue Aufgabe steht danach im Standard und in allen Sätzen.
 - Nicht geprüft: ein Lauf mit echtem Modell.
+
+### Decided
+
+- Nichts Neues entschieden.
+
+### Open
+
+- Siehe Kopf.
+
+## 2026-12-26 — Prüfung und Zusammenführung
+
+### Discussed
+
+- Code, Tests und Doku gegen Spec und Kriterien gelesen; keine Abweichung gefunden.
+- Alle Tests auf dem zusammengeführten Stand erneut gelaufen: Backend mit PostgreSQL 2325 bestanden, 10 übersprungen (Live-LM-Studio); Tools 187; Vitest 365; `tsc` ohne Fehler.
+- Neun absichtlich eingebaute Fehler in Kopien (Datenbank-Leser, Zeile „Spieler: …“, Teil `[continue]`, falsche Aufgabe, API-Pflichtfeld, Knopf-Zustände, Sprechblase) wurden alle von Tests gefunden.
+- Play-Screen im Browser bei 1280 und 420 px, Fließtext und Chat: Der Knopf ist nur bei leerem Feld aktiv, während eines Zugs und beim Neu-Erzählen aus; ein Doppelklick löst nur einen Zug aus.
 
 ### Decided
 

@@ -12,18 +12,14 @@ import { Button } from "../../components/Button/Button";
 import { Chip } from "../../components/Chip/Chip";
 import {
   ArrowRightIcon,
-  BookIcon,
   ChevronDownIcon,
   CompassIcon,
-  GlobeIcon,
-  ScrollIcon,
-  SlidersIcon,
-  TargetIcon,
 } from "../../icons";
 import { ErrorBanner } from "../../components/ErrorBanner/ErrorBanner";
 import type { StoryTurn } from "../../api/types";
 import { ChatBackgroundControls, ChatBackgroundLayer, DEFAULT_CHAT_OPACITY } from "./ChatBackground";
 import { ChatFeed } from "./ChatFeed";
+import { PlayNav, type PlayTab } from "./PlayNav";
 import { PromptEntry } from "./PromptEntry";
 import { SceneArt, SceneImageStatus, TurnImageButton } from "./SceneArt";
 import { ReplayButton, TurnActions } from "./TurnActions";
@@ -64,8 +60,6 @@ const TURN_ERROR_KEYS: Record<string, string> = {
   turn_in_progress: "play.errors.turnInProgress",
   revision_conflict: "play.errors.revisionConflict",
 };
-
-type PlayTab = "story" | "world" | "chronicle" | "settings";
 
 export function Play() {
   const { t } = useTranslation();
@@ -228,70 +222,11 @@ export function Play() {
           <span className="play-brand-name">{doc?.game_run.name ?? t("play.brandFallback")}</span>
         </div>
 
-        <nav className="play-nav">
-          <div
-            className={`play-nav-item${activeTab === "story" ? " play-nav-item--active" : ""}`}
-            onClick={() => setActiveTab("story")}
-            role="button"
-            tabIndex={0}
-            onKeyDown={(event) => {
-              if (event.key === "Enter" || event.key === " ") {
-                setActiveTab("story");
-              }
-            }}
-          >
-            <BookIcon />
-            {t("play.nav.story")}
-          </div>
-          <div
-            className={`play-nav-item${activeTab === "world" ? " play-nav-item--active" : ""}`}
-            onClick={() => setActiveTab("world")}
-            role="button"
-            tabIndex={0}
-            onKeyDown={(event) => {
-              if (event.key === "Enter" || event.key === " ") {
-                setActiveTab("world");
-              }
-            }}
-          >
-            <GlobeIcon />
-            {t("play.nav.world")}
-          </div>
-          <div className="play-nav-item">
-            <TargetIcon />
-            {t("play.nav.goals")}
-          </div>
-          <div
-            className={`play-nav-item${activeTab === "chronicle" ? " play-nav-item--active" : ""}`}
-            onClick={() => setActiveTab("chronicle")}
-            role="button"
-            tabIndex={0}
-            onKeyDown={(event) => {
-              if (event.key === "Enter" || event.key === " ") {
-                setActiveTab("chronicle");
-              }
-            }}
-          >
-            <ScrollIcon />
-            {t("play.nav.chronicle")}
-          </div>
-          {doc?.game_run.status === "active" && (
-            <div
-              className={`play-nav-item${activeTab === "settings" ? " play-nav-item--active" : ""}`}
-              onClick={() => setActiveTab("settings")}
-              role="button"
-              tabIndex={0}
-              onKeyDown={(event) => {
-                if (event.key === "Enter" || event.key === " ") {
-                  setActiveTab("settings");
-                }
-              }}
-            >
-              <SlidersIcon />
-              {t("play.nav.settings")}
-            </div>
-          )}
-        </nav>
+        <PlayNav
+          activeTab={activeTab}
+          onSelect={setActiveTab}
+          showSettings={doc?.game_run.status === "active"}
+        />
 
         <div className="play-rail-foot">{t("play.railQuote")}</div>
       </aside>

@@ -2,17 +2,18 @@
 
 ## State
 
-- Goal/Status: Umgesetzt und getestet auf dem Arbeitsbranch, wartet auf Bestätigung. Mit echtem Modell nicht geprüft. (2026-12-26)
-- Next step: Owner bestätigt und entscheidet über den Merge nach `main`, am besten vor dem zweiten Testspiel. (2026-12-26)
+- Goal/Status: In `main` (Backend 0.9.0, Frontend 0.7.3), wartet auf Bestätigung. Mit echtem Modell nicht geprüft. (2026-12-26)
+- Next step: Im zweiten Testspiel ansehen (`TASK-104`); Owner bestätigt. (2026-12-26)
 - Open:
   - Reicht der geschärfte Prompt gegen Stimmungen in den Charakterzügen? Sonst füllt das Feld nur noch der Nutzer; zeigt das Testspiel (`TASK-104`) (2026-12-26)
 - Decided:
+  - Merge nach `main` (Owner, 2026-12-26)
   - Alle fünf Punkte wie vorgeschlagen, vor dem zweiten Testspiel (Owner, 2026-12-26)
   - Geschlecht als Auswahl mit männlich, weiblich, divers (Owner, 2026-12-26)
   - Alter bleibt Freitext (Owner, 2026-12-26)
 - References: Spec NEW-steckbrief-auswahl_spec.md; STORY-024, TASK-080, TASK-104, TASK-105, TASK-106, TASK-107
 
-State confirmed after entry 2026-12-26 — Umsetzung (8715bdb73fe7)
+State confirmed after entry 2026-12-26 — In `main` (5fb8d11d2b1b)
 
 ## 2026-12-26 — Steckbrief nach dem ersten Blick im Spiel
 
@@ -60,6 +61,21 @@ State confirmed after entry 2026-12-26 — Umsetzung (8715bdb73fe7)
 ### Decided
 
 - Nichts Neues.
+
+### Open
+
+- Siehe Kopf.
+
+## 2026-12-26 — In `main`
+
+### Discussed
+
+- `main` hatte inzwischen den einen Knopf im Play-Screen (Frontend 0.7.2). Nur Tagesbericht und `docs/techdocs/architecture.md` kollidierten; beide Seiten sind übernommen, Code war nicht betroffen.
+- Backend 0.9.0 als Minor, weil die API beim Geschlecht keinen Freitext mehr annimmt; Frontend 0.7.3 als Patch. Beide zusammen ausliefern.
+
+### Decided
+
+- Merge nach `main` (Owner, 2026-12-26).
 
 ### Open
 

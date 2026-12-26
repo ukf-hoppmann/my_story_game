@@ -2,8 +2,8 @@
 
 ## State
 
-- Goal/Status: Schritt 1 und 2, die Verbesserungen aus dem ersten Testspiel und der Steckbrief sind in `main` und bestätigt (Backend und Frontend 0.7.0). Die Korrektur am Steckbrief (`NEW-steckbrief-auswahl`) wartet auf Bestätigung. Es fehlen das zweite Testspiel (`TASK-104`), die Bewertung von `TASK-108` und die Entwicklung der Charakterzüge (`TASK-107`). (2026-12-26)
-- Next step: `NEW-steckbrief-auswahl` nach `main`, danach zweites Testspiel mit leerer Datenbank (`TASK-104`). (2026-12-26)
+- Goal/Status: Schritt 1 und 2, die Verbesserungen aus dem ersten Testspiel und der Steckbrief sind in `main` und bestätigt (Backend und Frontend 0.7.0). Die Korrektur am Steckbrief (`NEW-steckbrief-auswahl`) ist in `main` (Backend 0.9.0, Frontend 0.7.3) und wartet auf Bestätigung. Es fehlen das zweite Testspiel (`TASK-104`), die Bewertung von `TASK-108` und die Entwicklung der Charakterzüge (`TASK-107`). (2026-12-26)
+- Next step: Zweites Testspiel mit leerer Datenbank (`TASK-104`). (2026-12-26)
 - Open:
   - Soll das Vergleichs-Tool Züge aus einem Export-ZIP lesen? Ohne das ist die Messung nach dem Leeren der Datenbank nicht wiederholbar (2026-12-24)
 - Decided:

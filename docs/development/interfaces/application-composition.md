@@ -62,7 +62,12 @@ Composition Root (api/app.py: create_app / lifespan)
             ├── Leaf: GenerateInitialStoryState      (story_generation)
             ├── Leaf: ExtractInitialWorldState       (world_extraction)
             ├── Leaf: ApproveInitialWorld            (approve_world; after extraction)
-            │   └── Leaf: ApproveWorldChanges        (shared with ApproveStoryTurnChanges)
+            │   └── Composite Level 2: ApproveWorldChanges (shared with ApproveStoryTurnChanges)
+            │       ├── Leaf: AssignReferences
+            │       ├── Leaf: BuildChanges
+            │       ├── Leaf: GroupChanges
+            │       ├── Leaf: ApplyChanges
+            │       └── Leaf: ReportChanges
             └── Leaf: ReconcileSeedCharacter         (reconcile_seed; after approval)
 ```
 

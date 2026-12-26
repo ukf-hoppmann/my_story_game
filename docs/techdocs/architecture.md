@@ -108,7 +108,8 @@ Ausnahme für schwache lokale Modelle, Scope `llm-integration` §6c), entfallen
 in Zügen Extraktion und Freigabe: Ein Zug speichert eine leere Änderungsmenge,
 die Welt bleibt auf ihrem letzten Stand. Eine Policy liest die Einstellung bei
 jedem Zug neu. Der Spielstart erfasst die Welt immer, unabhängig vom Schalter. Die Freigabe (`ApproveWorldChanges`, gemeinsam für Züge und den Spielstart) prüft jeden Eintrag
-des Vorschlags einzeln. Eine neue Entität, die es schon gibt, wird nicht
+des Vorschlags einzeln, in fünf festen Schritten: Zuordnen, Bauen, Gruppieren,
+Anwenden, Berichten ([Katalog](../development/interfaces/catalog-application.md)). Eine neue Entität, die es schon gibt, wird nicht
 angelegt: erkannt an Name oder Alias (gleiche Art), sonst daran, dass das Modell
 selbst das Handle der vorhandenen nennt (`same_as`). Alles, was auf sie zeigt,
 zeigt auf die vorhandene, ihre übrigen Namen werden Aliase. Updates löschen

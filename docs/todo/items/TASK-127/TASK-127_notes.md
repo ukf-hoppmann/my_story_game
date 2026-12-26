@@ -2,15 +2,16 @@
 
 ## State
 
-- Goal/Status: Die 13 Punkte werden einzeln mit dem Owner besprochen; Punkte 1 bis 6 sind entschieden. (2026-12-26)
-- Next step: Punkt 7 (Grenze in der Konfigurationsdatei) entscheiden. (2026-12-26)
+- Goal/Status: Die 13 Punkte werden einzeln mit dem Owner besprochen; Punkte 1 bis 7 sind entschieden, offen ist eine Folge von Punkt 7. (2026-12-26)
+- Next step: Punkt 7b (Lücke bei Abstand 5) entscheiden. (2026-12-26)
 - Open:
-  - Punkt 7: Abstand über 20 in `app.toml` beim Start ablehnen? (2026-12-26)
+  - Punkt 7b: Noch nicht zusammengefasste Züge alle im Wortlaut mitgeben? (2026-12-26)
   - Punkte 8 bis 13 besprechen (2026-12-26)
   - Eigenen Eintrag für Ziele anlegen? (2026-12-26)
   - Frage 3: Frontend-Tests neben dem Code lassen? (2026-12-26)
   - Frage 4: Die fünf `*.d.er`-Dateien löschen? (2026-12-26)
 - Decided:
+  - Punkt 7: Abstand über 20 beim Start ablehnen, Vorgabe 5 statt 1 (Owner, 2026-12-26)
   - Punkt 6: Rest nach langem Rückstand bleibt, wie er ist (Owner, 2026-12-26)
   - Punkt 5: Meldung bei beschädigtem Spielstand mit beheben (Owner, 2026-12-26)
   - Punkt 4: Nie bearbeitete Texte und Modellwahlen beim Start erneuern (Owner, 2026-12-26)
@@ -21,7 +22,7 @@
   - Sammel-Task für die kleinen Funde anlegen (Owner, 2026-12-26)
 - References: Spec TASK-127_spec.md; STORY-025, TASK-112, TASK-115, TASK-117, TASK-120, TASK-121, TASK-122
 
-State confirmed after entry 2026-12-26 — Besprechung der 13 Punkte (df8bbabb4b4b)
+State confirmed after entry 2026-12-26 — Besprechung der 13 Punkte (85529a7cff6b)
 
 ## 2026-12-26 — Anlage
 
@@ -95,10 +96,32 @@ Der Rest wartet also höchstens so lange wie jede andere Zusammenfassung mit die
 
 **Punkt 7, Abstand über 20 in `app.toml`:** Oberfläche und API erlauben 1 bis 20, die Konfigurationsdatei jede Zahl ab 1; die Doku nennt schon 1 bis 20. Durchgerechnet mit 30: Jedes Fenster fasst höchstens 20 Züge, deshalb hinkt die Zusammenfassung danach dauerhaft 10 Züge hinterher. Eine Meldung gibt es nicht. Die mitgelieferte Datei steht auf 1, es betrifft also nur eine eigene Änderung. Empfehlung: beim Start mit einer klaren Meldung ablehnen, wie bei anderen ungültigen Werten der Datei. Alternative: so lassen, die Doku nennt die Grenze.
 
+Der Owner möchte die Meldung beim Start und dazu die Vorgabe auf 5 setzen. Verstanden als: Der mitgelieferte Wert in `app.toml` steigt von 1 auf 5; ein ungültiger Wert wird weiter abgelehnt und nicht durch 5 ersetzt.
+
+**Punkt 7b, Folge der Vorgabe 5:** Das Modell bekommt beim Erzählen die letzten zwei Züge im Wortlaut und die letzten zwei Absätze. Durchgerechnet ohne gescheiterte Zusammenfassungen:
+
+| Abstand | Rückblick insgesamt | zeitweise fehlen |
+|---|---|---|
+| 1 (heute) | 2 Züge | nichts |
+| 3 | 6 bis 8 Züge | nichts |
+| 5 | 10 bis 14 Züge | bis zu 2 jüngere Züge |
+| 10 | 20 bis 29 Züge | bis zu 7 jüngere Züge |
+
+Die 5 erinnert also viel weiter zurück als heute, lässt aber kurz vor der nächsten Zusammenfassung bis zu zwei Züge aus, zum Beispiel bei Zug 20 die Züge 16 und 17.
+
+| | Vorteil | Nachteil |
+|---|---|---|
+| A: alle noch nicht zusammengefassten Züge im Wortlaut mitgeben, mindestens die letzten zwei | keine Lücke, bei jedem Abstand; bei 5 höchstens vier statt zwei Züge | bei großem Abstand wird die Anfrage an das Modell länger |
+| B: Lücke lassen | nichts weiter zu ändern | das Modell vergisst zeitweise, was gerade erst geschah |
+| C: Abstand 3 statt 5 | keine Lücke ohne weitere Änderung | kürzerer Rückblick, mehr Aufrufe |
+
+Empfehlung: A, begrenzt auf 20 Züge, falls Zusammenfassungen länger scheitern. Keine Architekturregel legt die Zahl der Züge im Wortlaut fest.
+
 ### Decided
 
 - Punkt 1: beheben (Owner).
 - Punkt 3: eine Zeile zum Wischen (Owner); die Seite passt danach auch bei 360 px auf jedem Reiter.
+- Punkt 7: Werte über 20 beim Start ablehnen, Vorgabe in `app.toml` von 1 auf 5 (Owner).
 - Punkt 6: bleibt, wie es ist (Owner).
 - Punkt 5: mit beheben (Owner).
 - Punkt 4: nie bearbeitete Texte und Modellwahlen beim Start automatisch erneuern (Owner).
@@ -106,6 +129,6 @@ Der Rest wartet also höchstens so lange wie jede andere Zusammenfassung mit die
 
 ### Open
 
-- Punkt 7: ablehnen oder so lassen.
+- Punkt 7b: Lücke bei Abstand 5 mit A schließen?
 - Punkte 8 bis 13.
 - Einen eigenen Eintrag für Ziele anlegen? Es gibt noch keinen; Vorschlag am Ende der Besprechung.

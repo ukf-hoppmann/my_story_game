@@ -2,7 +2,7 @@
 
 ## State
 
-- Goal/Status: Umgesetzt und mit zwei nachgestellten Konten geprüft; wartet auf die Bestätigung des Owners. (2026-12-26)
+- Goal/Status: In `main` (Backend 0.9.6, Frontend 0.7.12), mit zwei nachgestellten Konten geprüft; wartet auf die Bestätigung des Owners. (2026-12-26)
 - Next step: Owner trägt sein zweites Konto in `scene_image.secrets.toml` ein und probiert die Auswahl mit einem echten Bild aus. (2026-12-26)
 - Open:
   - Mit echten Modal-Konten ist nichts getestet; das kostet Geld und braucht die Freigabe des Owners. (2026-12-26)

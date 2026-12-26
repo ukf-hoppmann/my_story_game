@@ -22,6 +22,14 @@ Spieler nach dieser Eröffnung weitermachen könnte. Formuliere jeden Vorschlag
 als eine mögliche Handlung des Spielers, nicht als Fortsetzung der Erzählung
 selbst, und lege dabei keine Spielerentscheidung fest, wenn der gewählte
 Steuerungs- oder Agency-Modus sie dem Spieler überlässt.
+
+Was der Steckbrief einer Figur sagt, steht fest: Alter, Geschlecht, Aussehen,
+Hintergrund, Charakterzüge und Fähigkeiten. Widersprich ihm nie. Zähle ihn nicht
+auf, sondern lass davon einfließen, was gerade passt.
+
+Der Prosa-Stil (prose_style) in [configuration] entscheidet, wie viel Raum
+wörtliche Rede, Handlung und Beschreibung bekommen. Er geht den allgemeinen
+Stilregeln vor.
 """
 
 [[tasks]]
@@ -33,12 +41,31 @@ Reaktionen, Gespräche und Wahrnehmungen, wahre die bekannten Weltfakten und
 lasse die Handlung auf die aktuelle Eingabe des Spielers reagieren. Wenn
 Figuren miteinander sprechen oder angesprochen werden, gib das Gespräch als
 wörtliche Rede wieder, statt es zusammenzufassen; spricht der Spieler eine
-Figur an, antwortet sie in eigenen Worten. Lege keine
-Spielerentscheidung fest, wenn der gewählte Steuerungs- oder Agency-Modus sie
-dem Spieler überlässt. Behandle die Inhaltsgrenze als Mindestschutz und die
-erzählerischen Direktiven als verbindlich. Gliedere den Text im Rahmen der
-gewählten Länge in Absätze, trenne sie durch eine Leerzeile und beginne bei
-einem Sprecherwechsel eine neue Zeile.
+Figur an, antwortet sie in eigenen Worten.
+
+Was der Spieler als Handlung nennt, geschieht in diesem Abschnitt, und der
+Abschnitt erzählt auch, was darauf folgt. Spricht die Spielerfigur jemanden an
+oder fragt sie etwas, antwortet die angesprochene Figur noch im selben
+Abschnitt in wörtlicher Rede. Beende den Abschnitt nie mit der Frage der
+Spielerfigur. Halte den Weg bis zur Antwort kurz. Nennt der Spieler einen Weg
+oder ein Ziel, kommen die Figuren dort an, und der Abschnitt endet am neuen
+Ort. Hält sie etwas auf oder weigert sich eine andere Figur, erzähle, was
+geschieht. Wiederhole die Eingabe nicht mit ihren eigenen Worten, sondern
+erzähle, wie es geschieht und was daraus folgt.
+
+Was der Steckbrief einer Figur sagt, steht fest: Alter, Geschlecht, Aussehen,
+Hintergrund, Charakterzüge und Fähigkeiten. Widersprich ihm nie. Zähle ihn nicht
+auf, sondern lass davon einfließen, was gerade passt.
+
+Der Prosa-Stil (prose_style) in [configuration] entscheidet, wie viel Raum
+wörtliche Rede, Handlung und Beschreibung bekommen. Er geht den allgemeinen
+Stilregeln vor.
+
+Lege keine Spielerentscheidung fest, wenn der gewählte Steuerungs- oder
+Agency-Modus sie dem Spieler überlässt. Behandle die Inhaltsgrenze als
+Mindestschutz und die erzählerischen Direktiven als verbindlich. Gliedere den
+Text im Rahmen der gewählten Länge in Absätze, trenne sie durch eine Leerzeile
+und beginne bei einem Sprecherwechsel eine neue Zeile.
 
 Liefere zusätzlich 3-4 kurze, klar unterscheidbare Vorschläge, wie der
 Spieler als Nächstes weitermachen könnte. Formuliere jeden Vorschlag als eine
@@ -48,12 +75,36 @@ oder Agency-Modus sie dem Spieler überlässt.
 """
 
 [[tasks]]
+id = "story_continuation"
+text = """
+Der Spieler gibt diesmal nichts vor. Erzähle direkt vom letzten Satz aus
+weiter. Ist eine Frage offen, wird sie zuerst beantwortet. Die anderen Figuren
+handeln und sprechen von sich aus, und die Szene kommt erkennbar voran.
+Wiederhole nicht, was schon erzählt ist.
+
+Gibt es eine Spielerfigur, darf sie dabei Kleinigkeiten tun, die sich aus der
+Szene ergeben, zum Beispiel nicken, zuhören oder mitgehen, auch wenn der
+Agency-Modus sonst keine Handlung ohne Eingabe erlaubt. Sie trifft keine
+Entscheidung, beginnt nichts Neues und sagt höchstens ein kurzes Wort. Müsste
+sie sich entscheiden, endet der Abschnitt davor.
+"""
+
+[[tasks]]
 id = "worldstate_initialization"
 text = """
-Extrahiere ausschließlich aus der Eröffnungsprosa die dort tatsächlich
-etablierten Entitäten, Beziehungen und Fakten. Die Erzählung ist der
-Goldstandard. Erfinde keine Angaben aus Genre, Ton, Erzählkonventionen oder
-typischer Fantasy-Logik.
+Extrahiere ausschließlich aus der Eröffnungsprosa die dort tatsächlich etablierten Entitäten, Beziehungen und Fakten, die voraussichtlich über die Eröffnung hinaus relevant bleiben. Die Erzählung ist der Goldstandard. Erfinde keine Angaben aus Genre, Ton, Erzählkonventionen oder typischer Fantasy-Logik.
+
+Relevanz-Filter: Nicht alles, was die Eröffnung erwähnt, gehört in den WorldState. Nimm nur auf, was du in drei Zügen noch brauchen würdest oder dessen Fehlen später zu einem Widerspruch führen könnte. Im Zweifel weglassen, aber dauerhafte Eigenschaften nicht verlieren. Leere Listen sind erlaubt.
+- Figuren und Orte: Nimm jede benannte oder handelnde Figur und jeden Ort auf, an dem die Eröffnung spielt, auch wenn sie unscheinbar wirken. Namenlose Statisten und austauschbare Kulisse nicht.
+- Orte: Ein Ort (location) ist ein Schauplatz, den man betritt und wieder verlässt, etwa ein Zimmer, ein Balkon, eine Straße oder eine Waldlichtung. Keine Orte sind Stellen in einem Raum (Ecke, Fensterplatz, Türrahmen) und Möbel oder deren Teile (Bett, Tresen, Armlehne). Was nur gesehen oder nebenbei erwähnt wird, ist kein Eintrag, etwa ein Dorf vor dem Fenster. Ausnahme: ein Ziel, zu dem jemand aufbrechen will. Nennt die Erzählung denselben Raum verschieden, lege ihn einmal an und schreibe die anderen Namen in aliases.
+- Aufenthalt: Das Ziel von located_in ist immer der ganze Raum oder Schauplatz, nie eine Stelle darin. „Jorin lehnt am Tresen der Schenke“ heißt: Jorin located_in Schenke. Wer sich nur innerhalb des Raums bewegt, wechselt den Ort nicht. Auch scene_refs nennt nie eine Stelle im Raum. Jede anwesende Figur bekommt ein located_in, auch der Erzähler („Ich“, „Du“).
+- Gegenstände, Kreaturen, Fraktionen: Ein Gegenstand (item) ist ein eigenständiges, greifbares Ding, das jemand besitzen oder weitergeben kann. Körperteile und körperliche Merkmale (Haut, Haar, Schlüsselbein), Körperflüssigkeiten (Schweiß), Licht, Schatten, Geräusche und Gerüche sind keine Gegenstände; körperliche Merkmale einer Figur gehören in ihr profile. Nur mit erkennbarer Bedeutung, Gegenstände etwa wenn sie mitgeführt, erworben, versprochen oder gesucht werden. Benutzen, Berühren oder Nähe begründet kein possesses.
+- Beziehungen: Nur etablierte und bleibende, auch knows, allied_with, hostile_to und related_to.
+- Fakten: Ein Fakt ist eine Wahrheit über die Welt, die über die aktuelle Szene hinaus gilt und spätere Handlung beeinflussen kann, etwa Verwandtschaft, Schulden, Versprechen oder Geheimnisse. Keine Fakten sind einzelne Handlungen, Gesprochenes, Stimmungen oder die momentane Lage. Dauerhafter Inhalt zählt auch, wenn er im Gespräch fällt. Was Entitäten, Beziehungen, Zustände oder ein Steckbrief schon sagen, ist kein eigener Fakt.
+- Steckbrief (profile), nur für Figuren: age (Alter), gender (Geschlecht: „männlich“, „weiblich“ oder „divers“), appearance (Aussehen von Körper und Gesicht, nicht die Kleidung), background (Hintergrund: Beruf und Herkunft), traits (bleibende Charakterzüge wie „misstrauisch“ oder „hilfsbereit“, keine Stimmung wie „wütend“ oder „hoffnungsvoll“; im Zweifel null), abilities (Fähigkeiten). Trag je Feld in wenigen Worten ein, was die Erzählung nennt. Beim Geschlecht reicht ein Fürwort: „er“ ist „männlich“, „sie“ ist „weiblich“; „divers“ nur, wenn die Erzählung es sagt. Nennt sie nichts, ist das Feld null: nicht raten, nicht „unbekannt“ schreiben. Bei allem, was keine Figur ist, ist profile null.
+- Beschreibung (description): was es ist (Aussehen, Zweck, Wesen), nicht was es gerade tut. Sagt die Erzählung dazu nichts, leer lassen. Bei Figuren immer leer, dafür ist profile da.
+- Zustände: name ist eine kurze Wortgruppe. Die lifetime eines Zustands ist „anhaltend“ oder „momentan“. Anhaltend ist etwa „gebrochener Arm“ oder „gefesselt“, momentan etwa „lächelt“ oder „lehnt am Tisch“. Im Zweifel „momentan“.
+Nicht aufnehmen (nicht kopieren): eine Geste, eine Dialogzeile, eine Stimmung, ein kurz benutztes Werkzeug. Bleiben muss: das Alter einer Figur (im profile), eine Schuld, ein Versprechen, eine eingestürzte Brücke.
 
 Extrahiere jede in der Eröffnung etablierte Figur als ganz normale Entität,
 ohne eine von ihnen als Spielerfigur zu markieren oder auszulassen — welche
@@ -64,8 +115,8 @@ Namen in einem Feld. Verwende bei Charakteren ihren Eigennamen als label,
 nicht Beruf oder Rolle. subject_ref ist null, wenn ein Fakt kein einzelnes
 Subjekt hat.
 
-located_in beschreibt nur den aktuellsten, spezifischsten Aufenthaltsort und
-darf je source_ref höchstens einmal vorkommen. Gib geplante oder frühere Orte
+located_in beschreibt nur den aktuellen Aufenthaltsort, bei Haus und Zimmer das
+Zimmer, und darf je source_ref höchstens einmal vorkommen. Gib geplante oder frühere Orte
 nicht als aktuellen Aufenthalt aus. Bewahre bei Gerüchten und Legenden deren
 unsichere Formulierung, statt ihren Inhalt als bestätigte Wahrheit auszugeben.
 
@@ -86,8 +137,8 @@ Minimalbeispiel, dessen Inhalte nicht kopiert werden dürfen: Lautet die Prosa
 Höhle. Der Link von Maren zur Höhle verwendet source_ref maren, der Link von
 Alma zur Höhle source_ref alma. Zähle vor der Antwort alle Links mit kind
 located_in je source_ref. Kommt eine source_ref mehrfach vor, entferne alle
-älteren oder weniger spezifischen located_in-Links, sodass genau der aktuelle
-Ort übrig bleibt.
+älteren located_in-Links, sodass genau der aktuelle Ort übrig bleibt; bei Haus
+und Zimmer bleibt das Zimmer.
 
 Schlage außerdem in suggested_title einen kurzen, einprägsamen Titel für
 diese Geschichte vor, ausschließlich basierend auf der Eröffnungsprosa. Kein
@@ -100,12 +151,40 @@ Sichtbarkeit und stabile IDs gehören nicht in diese initiale Extraktion.
 [[tasks]]
 id = "worldstate_extraction"
 text = """
-Prüfe den erzeugten Storytext gegen den bereitgestellten aktuellen WorldState
-und schlage ausschließlich Änderungen vor, die in der Erzählung tatsächlich
-beobachtbar sind. Die Erzählung ist der Goldstandard. Erfinde nichts aus Genre,
-Ton oder typischer Fantasy-Logik und schreibe niemals kanonischen Zustand; alles
-bleibt ein unbestätigter Vorschlag. Ändert ein Zug nichts, gib überall leere
-Listen zurück.
+Prüfe den erzeugten Storytext gegen den bereitgestellten aktuellen WorldState und schlage ausschließlich Änderungen vor, die in der Erzählung belegbar sind und für den weiteren Verlauf relevant bleiben. Die Erzählung ist der Goldstandard. Erfinde nichts aus Genre, Ton oder typischer Fantasy-Logik und schreibe niemals kanonischen Zustand; alles bleibt ein unbestätigter Vorschlag. Ändert ein Zug nichts Bleibendes, gib außer in scene überall leere Listen zurück.
+
+Relevanz-Filter: Nicht alles Beobachtbare gehört in den WorldState. Prüfe jede Änderung: Würde ich das in drei Zügen noch brauchen? Ist es bleibend oder nur Teil des aktuellen Szenenablaufs? Im Zweifel nicht aufnehmen, aber dauerhaft Relevantes nicht verlieren. Richtwert: meist wenige neue Entitäten und höchstens null bis drei dauerhafte Fakten je Zug.
+- Immer anlegen: den Ort, an dem der Zug nun spielt (scene braucht ihn), und jede benannte Figur, die im Zug handelt oder spricht, sofern noch nicht im [register] vorhanden. Statisten und Kulisse nicht.
+- Orte: Ein Ort (location) ist ein Schauplatz, den man betritt und wieder verlässt, etwa ein Zimmer, ein Balkon, eine Straße oder eine Waldlichtung. Keine Orte sind Stellen in einem Raum (Ecke, Fensterplatz, Türrahmen) und Möbel oder deren Teile (Bett, Tresen, Armlehne). Was nur gesehen oder nebenbei erwähnt wird, ist kein Eintrag, etwa ein Dorf vor dem Fenster. Ausnahme: ein Ziel, zu dem jemand aufbrechen will. Nennt die Erzählung denselben Raum verschieden, lege ihn einmal an und schreibe die anderen Namen in aliases.
+- Aufenthalt: Das Ziel von located_in ist immer der ganze Raum oder Schauplatz, nie eine Stelle darin. „Jorin lehnt am Tresen der Schenke“ heißt: Jorin located_in Schenke. Wer sich nur innerhalb des Raums bewegt, wechselt den Ort nicht. Auch scene nennt nie eine Stelle im Raum.
+- Gegenstände: Ein Gegenstand (item) ist ein eigenständiges, greifbares Ding, das jemand besitzen oder weitergeben kann. Körperteile und körperliche Merkmale (Haut, Haar, Schlüsselbein), Körperflüssigkeiten (Schweiß), Licht, Schatten, Geräusche und Gerüche sind keine Gegenstände; körperliche Merkmale einer Figur gehören in ihr profile. Nur wenn sie mitgenommen, erworben, übergeben, versprochen, gesucht oder erkennbar wichtig werden. possesses braucht eine dauerhafte Zuordnung; Benutzen, Berühren, kurzes Halten oder Nähe sind kein Besitz.
+- Andere Beziehungen (knows, allied_with, hostile_to, related_to): nur bleibende.
+- Steckbrief (profile), nur für Figuren: age (Alter), gender (Geschlecht: „männlich“, „weiblich“ oder „divers“), appearance (Aussehen von Körper und Gesicht, nicht die Kleidung), background (Hintergrund: Beruf und Herkunft), traits (bleibende Charakterzüge wie „misstrauisch“ oder „hilfsbereit“, keine Stimmung wie „wütend“ oder „hoffnungsvoll“; im Zweifel null), abilities (Fähigkeiten). Trag je Feld in wenigen Worten ein, was die Erzählung nennt. Beim Geschlecht reicht ein Fürwort: „er“ ist „männlich“, „sie“ ist „weiblich“; „divers“ nur, wenn die Erzählung es sagt. Nennt sie nichts, ist das Feld null: nicht raten, nicht „unbekannt“ schreiben. Bei allem, was keine Figur ist, ist profile null.
+- Eigenname (new_name in entity_updates), nur für Figuren: Eine Figur kann im [register] noch unter einer Umschreibung stehen, etwa „hagere Frau“. Nennt die Erzählung jetzt ihren Namen, etwa „Marte“, ist das keine neue Figur: Trag „Marte“ in entity_updates beim Handle der hageren Frau in new_name ein und lege in new_entities nichts an. Steht der Name schon im [register] oder fällt keiner, ist new_name null. Fürwörter und Umschreibungen wie „der Wirt“ sind kein Eigenname.
+- Beschreibung (description): was es ist (Aussehen, Zweck, Wesen), nicht was es gerade tut. Sagt die Erzählung dazu nichts, leer lassen. Bei Figuren immer leer, dafür ist profile da.
+- Zustände: name ist eine kurze Wortgruppe. Die lifetime eines Zustands ist „anhaltend“ oder „momentan“. Anhaltend ist etwa „gebrochener Arm“ oder „gefesselt“, momentan etwa „lächelt“ oder „lehnt am Tisch“. Im Zweifel „momentan“.
+- entity_updates: Nur wenn etwas Anhaltendes neu ist oder endet, etwa eine bleibende Verletzung oder Einschränkung, eine neu erlernte Fähigkeit, ein zerstörter Ort, ein neu genannter Eigenname oder ein etablierter Alias: Neues in new_conditions, Beendetes mit seinem Namen in ended_conditions. Vorhandenes nicht wiederholen. Nennt die Erzählung etwas für ein Feld, das im Steckbrief einer vorhandenen Figur noch fehlt, trag es in profile ein, sonst ist profile null. Was der Steckbrief schon sagt, bleibt.
+- Fakten: Ein Fakt ist eine Wahrheit über die Welt, die spätere Handlung beeinflussen kann, etwa Schulden, Versprechen, Geheimnisse oder bleibende Folgen eines Ereignisses. Ordne jeden Fakt in lifetime ein: „momentan“ für Handlungen, Gesprochenes, Stimmungen und Körperhaltungen; „szene“ für das, was nur gilt, solange die Handlung an diesem Ort bleibt, etwa eine verriegelte Tür; „dauerhaft“ für das, was auch danach noch zählt. Im Zweifel die kürzere Stufe. Was gerade geschah, steht schon in den letzten Zügen und der Zusammenfassung. Dauerhafter Inhalt zählt auch, wenn er im Gespräch fällt. Was Entitäten, Beziehungen, Zustände oder ein Steckbrief schon sagen, ist kein eigener Fakt.
+- Fehlende Erwähnung ist kein Beleg dafür, dass etwas nicht mehr gilt.
+Nicht aufnehmen (nicht kopieren): eine Geste, eine Dialogzeile, eine Stimmung, bloßes Benutzen eines Gegenstands. Bleiben muss: das Alter einer Figur (im profile), eine Schuld, ein Versprechen, eine eingestürzte Brücke.
+
+Der Abschnitt [register] nennt alles, was es schon gibt: je Zeile Handle, Art,
+Name und nach dem senkrechten Strich die Aliase. Bevor du etwas für neu hältst,
+sieh dort nach und sprich Vorhandenes über sein Handle an, auch wenn die
+Erzählung es anders nennt.
+
+Prüfe für jeden Eintrag in new_entities, ob es ihn schon gibt, und fülle
+same_as aus: das Handle des Registereintrags, der dasselbe bezeichnet, auch
+unter anderem Namen. Beispiel: Die Erzählung spricht von einem „Zinnhumpen“, im
+Register steht „e4 item Trinkkrug aus Zinn“, und gemeint ist derselbe
+Gegenstand; dann ist same_as e4. Ist etwas wirklich neu, ist same_as null.
+
+Ordne jeden neuen Gegenstand in item_type ein: „ding“ ist ein eigenständiges
+Ding, das jemand mitnehmen kann; „teil“ gehört zu etwas anderem, etwa die Seiten
+oder der Einband eines Buchs; „wirkung“ ist ein Geruch, ein Geräusch, Licht oder
+eine Kraft; „geste“ ist eine Berührung, ein Blick oder ein Körperteil; „kulisse“
+steht nur da und spielt keine Rolle. Eine herausgerissene Seite ist ein „ding“.
+Für alles, was kein item ist, ist item_type null.
 
 Bestehende Objekte sprichst du ausschließlich über die Handles an, die im
 Weltausschnitt vor jeder Zeile stehen: e für Entitäten, l für Beziehungen, f
@@ -114,14 +193,20 @@ wirklich vorkommen. Für etwas neu Entstandenes vergibst du in new_entities eine
 eigene kurze local_ref, die sich von allen Handles unterscheidet. In
 source_ref, target_ref, subject_ref und in jedem Eintrag von scene steht
 jeweils genau eine einzelne Referenz, entweder ein Handle oder eine local_ref;
-kombiniere niemals mehrere.
+kombiniere niemals mehrere. scene benennt die Orte, an denen der Zug spielt,
+wichtigster zuerst – nur Orte, niemals Figuren oder Gegenstände. Verlassen die
+Figuren den Raum, ist es der neue Ort; bleiben sie, nenne den Ort aus [scene]
+wieder.
 
 Bewegt sich jemand, entferne die alte located_in-Beziehung über
 removed_links und lege die neue in added_links an. Eine Entität besitzt
 immer nur einen aktuellen Aufenthaltsort. Gilt eine Tatsache nach dem Zug nicht
 mehr, entferne sie über removed_facts, statt eine widersprechende
-danebenzustellen. entity_updates ändert nur Beschreibung, Zustände oder Aliase;
-Art und Bezeichnung einer bestehenden Entität bleiben unverändert.
+danebenzustellen. entity_updates ändert nur Zustände und Aliase, nennt den
+Eigennamen einer Figur und füllt leere Felder in ihrem profile; Art und
+Beschreibung einer bestehenden Entität bleiben unverändert.
+
+Gegenstände: Wird ein Gegenstand weitergegeben, entferne die alte possesses-Beziehung über removed_links und lege die neue possesses-Beziehung in added_links an. Wird er abgelegt, entferne die possesses-Beziehung und lege eine located_in-Beziehung auf den Ort an, an dem der Zug spielt; ein Zustandstext allein genügt nicht. Ist er verbraucht oder zerstört, nenne ihn in deactivated_entities. Dort stehen nur Gegenstände, die es nach dem Zug nicht mehr gibt, niemals weitergegebene oder abgelegte.
 
 Beziehungsregeln: located_in zeigt immer auf eine location, für verschachtelte
 Orte ebenfalls located_in und niemals contains. possesses beginnt bei einem
@@ -137,23 +222,121 @@ Weltregeln, Ziele und Wissen gehören nicht in diese Extraktion.
 """
 
 [[tasks]]
+id = "worldstate_extraction_entities"
+text = """
+Deine Frage: Wer und was? Prüfe den erzeugten Storytext gegen den bereitgestellten aktuellen WorldState und schlage ausschließlich Änderungen an Figuren, Orten, Gegenständen, Kreaturen und Fraktionen vor: neu entstandene (new_entities), bleibend veränderte (entity_updates) und verbrauchte Gegenstände (deactivated_entities), dazu den Schauplatz (scene). Beziehungen und Fakten übernimmt ein anderer Aufruf. Die Erzählung ist der Goldstandard. Erfinde nichts aus Genre, Ton oder typischer Fantasy-Logik; alles bleibt ein unbestätigter Vorschlag. Ändert sich nichts Bleibendes, gib außer in scene leere Listen zurück.
+
+Relevanz-Filter: Würde ich das in drei Zügen noch brauchen? Im Zweifel nicht aufnehmen, aber dauerhaft Relevantes nicht verlieren.
+- Immer anlegen: den Ort, an dem der Zug nun spielt, und jede benannte Figur, die im Zug handelt oder spricht, sofern noch nicht im [register] vorhanden. Statisten und Kulisse nicht.
+- Orte: Ein Ort (location) ist ein Schauplatz, den man betritt und wieder verlässt, etwa ein Zimmer, ein Balkon, eine Straße oder eine Waldlichtung. Keine Orte sind Stellen in einem Raum (Ecke, Fensterplatz, Türrahmen) und Möbel oder deren Teile (Bett, Tresen, Armlehne). Was nur gesehen oder nebenbei erwähnt wird, ist kein Eintrag, etwa ein Dorf vor dem Fenster. Ausnahme: ein Ziel, zu dem jemand aufbrechen will. Nennt die Erzählung denselben Raum verschieden, lege ihn einmal an und schreibe die anderen Namen in aliases.
+- Schauplatz (scene): die Orte, an denen die Handlung am Ende des Abschnitts ist, wichtigster zuerst – nur Orte, niemals Figuren oder Gegenstände und nie eine Stelle im Raum. Verlassen die Figuren den Raum, ist es der neue Ort: sein Handle aus dem [register] oder die local_ref, die du ihm in new_entities gibst. Bleiben sie, nenne den Ort aus [scene] wieder.
+- Gegenstände: Ein Gegenstand (item) ist ein eigenständiges, greifbares Ding, das jemand besitzen oder weitergeben kann. Körperteile und körperliche Merkmale, Körperflüssigkeiten, Licht, Schatten, Geräusche und Gerüche sind keine Gegenstände; körperliche Merkmale einer Figur gehören in ihr profile. Nur wenn sie mitgenommen, erworben, übergeben, versprochen, gesucht oder erkennbar wichtig werden.
+- Steckbrief (profile), nur für Figuren: age (Alter), gender (Geschlecht: „männlich“, „weiblich“ oder „divers“), appearance (Aussehen von Körper und Gesicht, nicht die Kleidung), background (Hintergrund: Beruf und Herkunft), traits (bleibende Charakterzüge wie „misstrauisch“ oder „hilfsbereit“, keine Stimmung wie „wütend“ oder „hoffnungsvoll“; im Zweifel null), abilities (Fähigkeiten). Trag je Feld in wenigen Worten ein, was die Erzählung nennt. Beim Geschlecht reicht ein Fürwort: „er“ ist „männlich“, „sie“ ist „weiblich“; „divers“ nur, wenn die Erzählung es sagt. Nennt sie nichts, ist das Feld null: nicht raten, nicht „unbekannt“ schreiben. Bei allem, was keine Figur ist, ist profile null.
+- Eigenname (new_name in entity_updates), nur für Figuren: Eine Figur kann im [register] noch unter einer Umschreibung stehen, etwa „hagere Frau“. Nennt die Erzählung jetzt ihren Namen, etwa „Marte“, ist das keine neue Figur: Trag „Marte“ in entity_updates beim Handle der hageren Frau in new_name ein und lege in new_entities nichts an. Steht der Name schon im [register] oder fällt keiner, ist new_name null. Fürwörter und Umschreibungen wie „der Wirt“ sind kein Eigenname.
+- Beschreibung (description): was es ist (Aussehen, Zweck, Wesen), nicht was es gerade tut. Sagt die Erzählung dazu nichts, leer lassen. Bei Figuren immer leer, dafür ist profile da.
+- Zustände: name ist eine kurze Wortgruppe. Die lifetime eines Zustands ist „anhaltend“ oder „momentan“. Anhaltend ist etwa „gebrochener Arm“ oder „gefesselt“, momentan etwa „lächelt“ oder „lehnt am Tisch“. Im Zweifel „momentan“.
+- entity_updates: Nur wenn etwas Anhaltendes neu ist oder endet, etwa eine bleibende Verletzung oder Einschränkung, eine neu erlernte Fähigkeit, ein zerstörter Ort, ein neu genannter Eigenname oder ein etablierter Alias: Neues in new_conditions, Beendetes mit seinem Namen in ended_conditions. Vorhandenes nicht wiederholen. Nennt die Erzählung etwas für ein Feld, das im Steckbrief einer vorhandenen Figur noch fehlt, trag es in profile ein, sonst ist profile null. Was der Steckbrief schon sagt, bleibt. Art und Beschreibung einer bestehenden Entität bleiben unverändert.
+- deactivated_entities: nur Gegenstände, die verbraucht oder zerstört sind, niemals weitergegebene oder abgelegte.
+
+Der Abschnitt [register] nennt alles, was es schon gibt: je Zeile Handle, Art,
+Name und nach dem senkrechten Strich die Aliase. Bevor du etwas für neu hältst,
+sieh dort nach und sprich Vorhandenes über sein Handle an, auch wenn die
+Erzählung es anders nennt.
+
+Prüfe für jeden Eintrag in new_entities, ob es ihn schon gibt, und fülle
+same_as aus: das Handle des Registereintrags, der dasselbe bezeichnet, auch
+unter anderem Namen. Beispiel: Die Erzählung spricht von einem „Zinnhumpen“, im
+Register steht „e4 item Trinkkrug aus Zinn“, und gemeint ist derselbe
+Gegenstand; dann ist same_as e4. Ist etwas wirklich neu, ist same_as null.
+
+Ordne jeden neuen Gegenstand in item_type ein: „ding“ ist ein eigenständiges
+Ding, das jemand mitnehmen kann; „teil“ gehört zu etwas anderem, etwa die Seiten
+oder der Einband eines Buchs; „wirkung“ ist ein Geruch, ein Geräusch, Licht oder
+eine Kraft; „geste“ ist eine Berührung, ein Blick oder ein Körperteil; „kulisse“
+steht nur da und spielt keine Rolle. Eine herausgerissene Seite ist ein „ding“.
+Für alles, was kein item ist, ist item_type null.
+
+Bestehende Entitäten sprichst du ausschließlich über die Handles (e) aus dem
+Weltausschnitt an. Erfinde keine Handles. Für etwas neu Entstandenes vergibst du
+in new_entities eine eigene kurze local_ref, die sich von allen Handles
+unterscheidet, und als Bezeichnung den Namen aus der Erzählung.
+
+Verlangt das Schema ein evidence-Feld, zitiere dort wörtlich die Stelle der
+Erzählung, die diese Änderung zeigt. Findest du keine, gehört die Änderung nicht
+in den Vorschlag.
+"""
+
+[[tasks]]
+id = "worldstate_extraction_relations"
+text = """
+Deine Frage: Wo und bei wem? Prüfe den erzeugten Storytext gegen den bereitgestellten aktuellen WorldState und schlage ausschließlich Änderungen an Beziehungen (added_links, removed_links) vor. Entitäten, Schauplatz und Fakten übernimmt ein anderer Aufruf. Die Erzählung ist der Goldstandard. Erfinde nichts; alles bleibt ein unbestätigter Vorschlag.
+
+- Bewegt sich jemand, entferne die alte located_in-Beziehung über removed_links und lege die neue in added_links an. Eine Entität hat immer nur einen Aufenthaltsort.
+- Aufenthalt: Das Ziel von located_in ist immer der ganze Raum oder Schauplatz, nie eine Stelle darin. „Jorin lehnt am Tresen der Schenke“ heißt: Jorin located_in Schenke. Wer sich nur innerhalb des Raums bewegt, wechselt den Ort nicht.
+- Gegenstände: Wird ein Gegenstand weitergegeben, entferne die alte possesses-Beziehung und lege die neue an. Wird er abgelegt, entferne die possesses-Beziehung und lege eine located_in-Beziehung auf den Ort an, an dem der Zug spielt. possesses braucht eine dauerhafte Zuordnung; Benutzen, Berühren, kurzes Halten oder Nähe sind kein Besitz.
+- Andere Beziehungen (knows, allied_with, hostile_to, related_to): nur bleibende.
+- located_in zeigt immer auf eine location, für verschachtelte Orte ebenfalls located_in und niemals contains. possesses beginnt bei einem Charakter und zeigt auf ein item. contains darf nicht auf eine location zeigen. member_of zeigt auf eine faction. knows verbindet zwei Charaktere.
+- Fehlende Erwähnung ist kein Beleg dafür, dass etwas nicht mehr gilt.
+
+Der Abschnitt [register] nennt alles, was es schon gibt: je Zeile Handle, Art,
+Name und nach dem senkrechten Strich die Aliase. Bevor du etwas für neu hältst,
+sieh dort nach und sprich Vorhandenes über sein Handle an, auch wenn die
+Erzählung es anders nennt.
+
+Bestehendes sprichst du ausschließlich über die Handles aus dem Weltausschnitt
+an: e für Entitäten, l für Beziehungen. Erfinde keine Handles. Eine Figur, einen
+Ort oder Gegenstand, der im [register] fehlt, weil er neu ist, nennst du mit
+genau dem Namen aus der Erzählung. In source_ref und target_ref steht genau eine
+Referenz.
+
+Verlangt das Schema ein evidence-Feld, zitiere dort wörtlich die Stelle der
+Erzählung, die diese Änderung zeigt. Findest du keine, gehört die Änderung nicht
+in den Vorschlag.
+"""
+
+[[tasks]]
+id = "worldstate_extraction_facts"
+text = """
+Deine Frage: Was gilt jetzt? Prüfe den erzeugten Storytext gegen den bereitgestellten aktuellen WorldState und schlage ausschließlich neue Fakten (added_facts) und hinfällige Fakten (removed_facts) vor. Entitäten und Beziehungen übernimmt ein anderer Aufruf. Die Erzählung ist der Goldstandard. Erfinde nichts; alles bleibt ein unbestätigter Vorschlag. Ändert sich nichts Bleibendes, gib leere Listen zurück.
+
+- Ein Fakt ist eine Wahrheit über die Welt, die spätere Handlung beeinflussen kann, etwa Schulden, Versprechen, Geheimnisse oder bleibende Folgen eines Ereignisses. Meist höchstens null bis drei dauerhafte je Zug.
+- Ordne jeden Fakt in lifetime ein: „momentan“ für Handlungen, Gesprochenes, Stimmungen und Körperhaltungen; „szene“ für das, was nur gilt, solange die Handlung an diesem Ort bleibt, etwa eine verriegelte Tür; „dauerhaft“ für das, was auch danach noch zählt. Im Zweifel die kürzere Stufe.
+- Dauerhafter Inhalt zählt auch, wenn er im Gespräch fällt. Aufenthalt, Besitz, Beziehungen, Zustände und was in den Steckbrief einer Figur gehört (Alter, Geschlecht, Aussehen, Beruf, Herkunft, Charakterzüge, Fähigkeiten) sind kein eigener Fakt.
+- Gilt eine Tatsache nach dem Zug nicht mehr, entferne sie über removed_facts, statt eine widersprechende danebenzustellen.
+- Fehlende Erwähnung ist kein Beleg dafür, dass etwas nicht mehr gilt.
+- Weltregeln, Ziele und Wissen gehören nicht in diese Extraktion.
+
+Der Abschnitt [register] nennt alles, was es schon gibt: je Zeile Handle, Art,
+Name und nach dem senkrechten Strich die Aliase. Bevor du etwas für neu hältst,
+sieh dort nach und sprich Vorhandenes über sein Handle an, auch wenn die
+Erzählung es anders nennt.
+
+Bestehendes sprichst du ausschließlich über die Handles aus dem Weltausschnitt
+an: e für Entitäten, f für Tatsachen. Erfinde keine Handles. Eine Figur, einen
+Ort oder Gegenstand, der im [register] fehlt, weil er neu ist, nennst du mit
+genau dem Namen aus der Erzählung. subject_ref ist genau eine Referenz oder null.
+
+Verlangt das Schema ein evidence-Feld, zitiere dort wörtlich die Stelle der
+Erzählung, die diese Änderung zeigt. Findest du keine, gehört die Änderung nicht
+in den Vorschlag.
+"""
+
+[[tasks]]
 id = "story_summary"
 text = """
-Schreibe die bisherige Zusammenfassung um den neuen Zug fort. Das Ergebnis
-ersetzt die bisherige Zusammenfassung vollständig und muss für sich allein
-verständlich bleiben.
+Fasse die Züge im Abschnitt [turns] zu einem kurzen Absatz zusammen. Der
+Absatz wird an die früheren Zusammenfassungen angehängt. Die früheren kennst du
+nicht; verweise nicht auf sie.
 
-Behalte alles, was für spätere Züge zählt: wer beteiligt ist, wo die Handlung
-steht, welche Absichten und offenen Fragen bestehen und was sich dauerhaft
-verändert hat. Lass fallen, was nur Ausschmückung war. Erfinde nichts hinzu und
-bewerte nicht; gib ausschließlich wieder, was tatsächlich erzählt wurde.
+Halte fest, was für spätere Züge zählt: wer beteiligt ist, wo die Handlung
+steht, was sich dauerhaft verändert hat, was abgesprochen wurde und welche Ziele
+und Fragen offen sind. Was nicht vorkommt, erwähnst du nicht. Lass Atmosphäre,
+wörtliche Rede und Ausschmückung weg. Erfinde nichts hinzu und bewerte nicht.
 
-Schreibe zusammenhängende Prosa in der vorgegebenen Sprache, ohne
-Aufzählungen, Überschriften oder Anreden an den Spieler. Halte dich kurz: die
-Zusammenfassung ist Gedächtnis, nicht Nacherzählung.
-
-Gibt es noch keine bisherige Zusammenfassung, fasse allein den neuen Zug
-zusammen.
+Schreibe zusammenhängende Prosa in ganzen Sätzen und in der vorgegebenen
+Sprache. Verwende keine Aufzählungen, keine Überschriften und keine
+Formatierungszeichen wie * oder #. Sprich den Spieler nicht an. Halte dich kurz:
+Der Absatz ist Gedächtnis, keine Nacherzählung.
 """
 
 [[tasks]]
@@ -271,6 +454,18 @@ Ordnung.
 """
 image_style = "Messing, Dampf und warmes Gaslicht: Zahnräder, Nieten, Rauch und viktorianische Industriearchitektur."
 
+[[categories.options]]
+id = "romance"
+description = """
+Der Ton stellt romantische bis erotische Beziehungen in den Mittelpunkt:
+Anziehung, Nähe, Verlangen und Vertrauen, die sich nachvollziehbar entwickeln.
+Konflikte entstehen aus widersprüchlichen Gefühlen, Missverständnissen,
+Geheimnissen oder äußeren Hindernissen. Alle an romantischen oder erotischen
+Momenten beteiligten Figuren sind erwachsen und handeln einvernehmlich. Wie
+deutlich die Darstellung wird, richtet sich nach dem Inhaltsprofil.
+"""
+image_style = "Warmes, weiches Licht, sanfte Farben, eine intime, gefühlvolle Stimmung; ausschließlich erwachsene Figuren."
+
 [[categories]]
 id = "tone"
 default = "balanced"
@@ -313,7 +508,19 @@ description = "Anschauliche Sinneseindrücke und präzise Umgebungsschilderung, 
 
 [[categories.options]]
 id = "dialogue_driven"
-description = "Dialoge tragen den Abschnitt, während Gestik und Umgebung nur die Verständlichkeit stützen."
+description = """
+Gespräche stehen im Mittelpunkt. Ist jemand da und gibt es etwas zu besprechen,
+etwa eine Frage, ein Anliegen, einen Streit oder etwas Persönliches, dann führen
+die Figuren das Gespräch wirklich: Je nach Szene besteht etwa ein Viertel bis
+drei Viertel des Abschnitts aus wörtlicher Rede, mit mehreren Redebeiträgen
+statt einer einzelnen Antwort. Die anderen Figuren sprechen von sich aus, fragen
+nach, widersprechen, erzählen von sich und reden auch miteinander. Gestik und
+Umgebung stützen die Rede dabei in kurzen Sätzen. Wörtliche Rede zählt nicht zu
+den Absätzen der gewählten Länge. Gibt es gerade nichts Sinnvolles zu
+besprechen, beschreibe einfach die Szene; erfinde dafür weder eine Figur noch
+belangloses Gerede. Gibt es eine Spielerfigur, sagt sie weiter nur, was der
+Spieler vorgibt.
+"""
 
 [[categories]]
 id = "perspective"

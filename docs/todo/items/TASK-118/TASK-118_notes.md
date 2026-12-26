@@ -11,7 +11,7 @@
   - Task aus dem Audit anlegen (Owner, 2026-12-26)
 - References: Spec TASK-118_spec.md; `Backend/tests/architecture/`, `docs/development/architecture.md` Regeln 2, 3 und 6; TASK-053 (verschiebt den Testordner)
 
-State confirmed after entry 2026-12-26 — Umsetzung (bf6df5979105)
+State confirmed after entry 2026-12-26 — Umsetzung (08901f0032db)
 
 ## 2026-12-26 — Befund aus dem Audit
 
@@ -90,7 +90,7 @@ State confirmed after entry 2026-12-26 — Umsetzung (bf6df5979105)
 - Einzige Ausnahme von Regel 12: `CommitCompletedTurn` (läuft nur in `PlayStoryTurn` nach dessen Prüfung). `ExecuteStoryTurn` braucht keinen Eintrag: Der Test sieht die Prüfung über `PlayStoryTurn`.
 - Grenze des Tests zu Regel 12: Er prüft, dass die Prüfung benutzt wird, nicht, dass ihr Ergebnis beachtet wird; das sichern die Verhaltenstests.
 - Verstöße im heutigen Code: keine. Jeder Test ist an Beispielen mit Verstoß geprüft (stehen als Testfälle daneben).
-- Ergebnis (mit `TASK-119`): Backend 2690 bestanden, 10 übersprungen (LM Studio); Tools 187 bestanden.
+- Ergebnis (mit `TASK-117` und `TASK-119`): Backend 2743 bestanden, 10 übersprungen (LM Studio); Tools 187 bestanden. Mit dem Code aus `TASK-117` sind es 98 Operationen.
 
 ### Decided
 

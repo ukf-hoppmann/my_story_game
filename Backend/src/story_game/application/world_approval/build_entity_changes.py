@@ -12,7 +12,13 @@ from dataclasses import replace
 from typing import Mapping
 
 from story_game.application.diagnostics import CleanCause
-from story_game.application.llm import CandidateProfile, TurnChangeCandidate
+from story_game.application.llm import (
+    CandidateCondition,
+    CandidateEntity,
+    CandidateEntityUpdate,
+    CandidateProfile,
+    TurnChangeCandidate,
+)
 from story_game.application.world_approval.apply_condition_changes import (
     ApplyConditionChanges,
     ApplyConditionChangesRequest,
@@ -106,10 +112,10 @@ class BuildEntityChanges:
                 )
 
             def create(
-                item=item,
-                is_character=is_character,
-                conditions=changed.conditions,
-                profile=profile,
+                item: CandidateEntity = item,
+                is_character: bool = is_character,
+                conditions: tuple[Condition, ...] = changed.conditions,
+                profile: CharacterProfile = profile,
             ) -> StateOperation:
                 entity_id = entities[item.local_ref]
                 return CreateEntity(
@@ -138,7 +144,9 @@ class BuildEntityChanges:
         for index, item in enumerate(candidate.entity_updates):
             key = ("entity_updates", index)
 
-            def update(item=item, key=key) -> StateOperation | None:
+            def update(
+                item: CandidateEntityUpdate = item, key: ItemKey = key
+            ) -> StateOperation | None:
                 entity_id = built.references.entity(item.handle)
                 try:
                     stored = world.entity(entity_id)
@@ -181,7 +189,7 @@ class BuildEntityChanges:
         built: BuiltItems,
         key: ItemKey,
         current: tuple[Condition, ...],
-        new,
+        new: tuple[CandidateCondition, ...],
         ended: tuple[str, ...] = (),
     ) -> ChangedConditions:
         """The conditions after one item; what it leaves out is remembered."""

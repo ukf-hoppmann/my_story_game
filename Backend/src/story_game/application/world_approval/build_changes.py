@@ -12,8 +12,11 @@ from typing import Callable, Mapping
 
 from story_game.application.contracts import Success
 from story_game.application.llm import (
+    CandidateFact,
     CandidateLifetime,
+    CandidateLink,
     CandidateProfile,
+    CandidateRemoval,
 )
 from story_game.application.world_approval.approval_data import (
     ApproveWorldChangesRequest,
@@ -120,7 +123,7 @@ class BuildChanges:
     ) -> None:
         for index, item in enumerate(proposal.candidate.removed_links):
 
-            def remove(item=item) -> StateOperation:
+            def remove(item: CandidateRemoval = item) -> StateOperation:
                 return RemoveLink(resolve(item.handle, proposal.link_handles))
 
             built.item(
@@ -134,7 +137,9 @@ class BuildChanges:
         for index, item in enumerate(proposal.candidate.added_links):
             key = ("added_links", index)
 
-            def link(item=item, key=key) -> StateOperation:
+            def link(
+                item: CandidateLink = item, key: ItemKey = key
+            ) -> StateOperation:
                 link_id = self._new_id()
                 source = built.references.entity(item.source_ref)
                 target = built.references.entity(item.target_ref)
@@ -157,7 +162,7 @@ class BuildChanges:
     ) -> None:
         for index, item in enumerate(proposal.candidate.removed_facts):
 
-            def remove(item=item) -> StateOperation:
+            def remove(item: CandidateRemoval = item) -> StateOperation:
                 return RemoveFact(resolve(item.handle, proposal.fact_handles))
 
             built.item(
@@ -170,7 +175,7 @@ class BuildChanges:
     ) -> None:
         for index, item in enumerate(proposal.candidate.added_facts):
 
-            def fact(item=item) -> StateOperation:
+            def fact(item: CandidateFact = item) -> StateOperation:
                 if item.lifetime is CandidateLifetime.MOMENTARY:
                     raise ValidationError(
                         "Momentane Fakten werden nicht gespeichert",
@@ -211,7 +216,7 @@ class BuildChanges:
             if ("deactivated_entities", index) in built.drops:
                 continue
 
-            def deactivate(item=item) -> StateOperation:
+            def deactivate(item: CandidateRemoval = item) -> StateOperation:
                 entity_id = resolve(item.handle, proposal.entity_handles)
                 if proposal.sequence is None or world.entity(entity_id).kind is not EntityKind.ITEM:
                     raise ValidationError(

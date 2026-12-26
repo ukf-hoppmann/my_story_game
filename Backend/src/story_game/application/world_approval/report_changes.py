@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
-from typing import Mapping
+from typing import Any, Mapping
 
 from story_game.application.contracts import Success
 from story_game.application.diagnostics import (
@@ -100,7 +100,7 @@ class ReportChanges:
             area, index = key
             drop = drops[key]
             item = getattr(candidate, area)[index]
-            details: dict[str, object] = {}
+            details: dict[str, Any] = {}
             if area == "new_entities":
                 details["entity_kind"] = item.kind
             if area == "added_links":
@@ -130,7 +130,7 @@ class ReportChanges:
                     ref_shape=drop.ref_shape,
                     dependency=drop.dependency,
                     content_id=content.content_id,
-                    **details,  # type: ignore[arg-type]
+                    **details,
                 )
             )
         self._diagnostics.record(

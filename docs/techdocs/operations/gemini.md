@@ -8,7 +8,7 @@ in den Einstellungen (siehe unten) — frei mischbar.
 
 Gemini spricht über seinen OpenAI-Kompatibilitäts-Endpunkt
 (`https://generativelanguage.googleapis.com/v1beta/openai`) dasselbe
-Wire-Format wie LM Studio und Groq — technisch derselbe Adapter-Zuschnitt,
+Wire-Format wie LM Studio und Groq — alle Anbieter nutzen dieselben Adapter,
 siehe `infrastructure/llm/openai_compatible/`.
 
 ## API-Key einrichten

@@ -17,6 +17,7 @@ from story_game.api.schemas.common import (
     KnowledgeEntryModel,
     PlayerInputErrorModel,
     PlayerInputSummaryModel,
+    PromptProfileModel,
     StoredCharacterProfileModel,
     StoryInitializationModel,
     StorySummarySegmentModel,
@@ -198,19 +199,19 @@ def _configuration_from_api(model: GameConfigurationModel) -> GameConfiguration:
 def _configuration_to_api(value: GameConfiguration) -> GameConfigurationModel:
     return GameConfigurationModel(
         language=value.language,
-        prompt_profile={
-            "genre": value.prompt_profile.genre,
-            "tone": value.prompt_profile.tone,
-            "prose_style": value.prompt_profile.prose_style,
-            "perspective": value.prompt_profile.perspective,
-            "pacing": value.prompt_profile.pacing,
-            "length": value.prompt_profile.length,
-            "control_mode": value.prompt_profile.control_mode,
-            "player_agency": value.prompt_profile.player_agency,
-            "consequence": value.prompt_profile.consequence,
-            "challenge": value.prompt_profile.challenge,
-            "content_profile": value.prompt_profile.content_profile,
-        },
+        prompt_profile=PromptProfileModel(
+            genre=value.prompt_profile.genre,
+            tone=value.prompt_profile.tone,
+            prose_style=value.prompt_profile.prose_style,
+            perspective=value.prompt_profile.perspective,
+            pacing=value.prompt_profile.pacing,
+            length=value.prompt_profile.length,
+            control_mode=value.prompt_profile.control_mode,
+            player_agency=value.prompt_profile.player_agency,
+            consequence=value.prompt_profile.consequence,
+            challenge=value.prompt_profile.challenge,
+            content_profile=value.prompt_profile.content_profile,
+        ),
         narrative_boundaries=list(value.narrative_boundaries),
         prompt_package_id=value.prompt_package_id,
         prompt_package_version=value.prompt_package_version,
@@ -261,10 +262,12 @@ def _stored_profile_from_api(
 def _profile_to_api(entity: WorldEntity) -> StoredCharacterProfileModel | None:
     if entity.kind is not EntityKind.CHARACTER:
         return None
+    profile = entity.profile
     return StoredCharacterProfileModel(
-        **entity.profile.filled(),
-        edited_by_user=entity.profile.edited_by_user,
-        name_settled=entity.profile.name_settled,
+        gender=profile.gender or "",
+        edited_by_user=profile.edited_by_user,
+        name_settled=profile.name_settled,
+        **{name: getattr(profile, name) for name in PROFILE_TEXT_FIELDS},
     )
 
 

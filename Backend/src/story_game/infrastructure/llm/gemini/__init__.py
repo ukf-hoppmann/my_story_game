@@ -1,17 +1,10 @@
-"""Gemini provider adapters, built on the shared openai_compatible core."""
+"""Gemini's connection settings.
 
-from .adapter import GeminiStoryGenerationAdapter
-from .initialization_adapter import GeminiStoryInitializationAdapter
-from .initial_extraction_adapter import GeminiInitialWorldExtractionAdapter
+The task adapters are shared by every provider, see
+``infrastructure.llm.openai_compatible``; this package holds only what is
+Gemini's own.
+"""
+
 from .settings import gemini_settings
-from .summary_adapter import GeminiStorySummaryAdapter
-from .turn_extraction_adapter import GeminiTurnExtractionAdapter
 
-__all__ = [
-    "GeminiInitialWorldExtractionAdapter",
-    "GeminiStoryGenerationAdapter",
-    "GeminiStoryInitializationAdapter",
-    "GeminiStorySummaryAdapter",
-    "GeminiTurnExtractionAdapter",
-    "gemini_settings",
-]
+__all__ = ["gemini_settings"]

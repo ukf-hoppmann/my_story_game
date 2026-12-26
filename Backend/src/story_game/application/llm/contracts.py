@@ -125,6 +125,15 @@ class StoryGenerationRequest:
                 raise ValueError(f"{name} darf nicht leer sein")
             object.__setattr__(self, name, value)
 
+    @property
+    def current_text(self) -> str:
+        """The player input, or else the continuation instruction."""
+        text = (
+            self.continuation_instruction if self.user_prompt is None else self.user_prompt
+        )
+        assert text is not None  # __post_init__ requires exactly one of the two.
+        return text
+
 
 @dataclass(frozen=True, slots=True)
 class StoryGenerationData:

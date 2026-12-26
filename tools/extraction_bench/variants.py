@@ -27,8 +27,8 @@ from story_game.application.extraction_trace import (
     trace_projection,
 )
 from story_game.application.extract_story_turn_changes import (
-    ExtractStoryTurnChanges,
     ExtractStoryTurnChangesRequest,
+    build_extract_story_turn_changes,
 )
 from story_game.application.llm import (
     ExtractionPromptSelectionResolver,
@@ -178,7 +178,7 @@ class V0:
 
     def run(self, turn: TurnInput, services: Services) -> VariantOutcome:
         capture = CaptureDiagnostics()
-        operation = ExtractStoryTurnChanges(
+        operation = build_extract_story_turn_changes(
             ExtractionPromptSelectionResolver(services.catalog),
             services.resolver,
             MeasuringExtractionPort(services.runner),

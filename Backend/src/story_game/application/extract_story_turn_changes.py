@@ -19,6 +19,7 @@ from story_game.application.extraction_trace import (
 )
 from story_game.application.llm import (
     ExtractionPart,
+    ExtractionPromptSelection,
     ExtractionPromptSelectionResolver,
     GenerationConfiguration,
     GenerationConfigurationResolver,
@@ -105,6 +106,28 @@ class ExtractedTurnChanges:
     projection: TurnExtractionProjection
 
 
+def build_extract_story_turn_changes(
+    prompt_resolver: ExtractionPromptSelectionResolver,
+    generation_configuration_resolver: GenerationConfigurationResolver,
+    extractor: TurnExtractionPort,
+    diagnostics: DiagnosticsLog = NullDiagnosticsLog(),
+    *,
+    parts: int = 1,
+    select_excerpt: SelectExtractionExcerpt = build_extraction_excerpt_selection(),
+    merge_parts: MergeExtractionParts = MergeExtractionParts(),
+) -> ExtractStoryTurnChanges:
+    """Wire the extraction with the default excerpt selection and merge."""
+    return ExtractStoryTurnChanges(
+        prompt_resolver,
+        generation_configuration_resolver,
+        extractor,
+        diagnostics,
+        parts=parts,
+        select_excerpt=select_excerpt,
+        merge_parts=merge_parts,
+    )
+
+
 class ExtractStoryTurnChanges:
     """Compare new prose against the current world and collect a proposal.
 
@@ -120,7 +143,8 @@ class ExtractStoryTurnChanges:
         diagnostics: DiagnosticsLog = NullDiagnosticsLog(),
         *,
         parts: int = 1,
-        select_excerpt: SelectExtractionExcerpt = build_extraction_excerpt_selection(),
+        select_excerpt: SelectExtractionExcerpt,
+        merge_parts: MergeExtractionParts,
     ) -> None:
         if parts not in PART_GROUPS:
             raise ValueError("parts muss 1, 2 oder 3 sein")
@@ -130,6 +154,7 @@ class ExtractStoryTurnChanges:
         self._extractor = extractor
         self._diagnostics = diagnostics
         self._select_excerpt = select_excerpt
+        self._merge_parts = merge_parts
 
     def apply(
         self, request: ExtractStoryTurnChangesRequest
@@ -179,7 +204,7 @@ class ExtractStoryTurnChanges:
         if len(candidates) == 1:
             candidate = candidates[0].candidate
         else:
-            candidate = MergeExtractionParts().apply(
+            candidate = self._merge_parts.apply(
                 MergeExtractionPartsRequest(
                     tuple(candidates), frozenset(projection.entity_handles)
                 )
@@ -205,6 +230,7 @@ class ExtractStoryTurnChanges:
             request.configuration.prompt_package_id,
             request.configuration.prompt_package_version,
         )
+        selections: tuple[ExtractionPromptSelection, ...]
         if len(self._groups) == 1:
             selections = (self._prompt_resolver.resolve(*package),)
             world_state = projection.text

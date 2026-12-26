@@ -21,6 +21,11 @@ function renderGameSettings() {
 
 describe("GameSettings", () => {
   beforeEach(() => {
+    vi.spyOn(client, "fetchStorySummarySetting").mockResolvedValue({
+      interval: 1,
+      updated_at: null,
+      updated_by: null,
+    });
     vi.spyOn(client, "fetchTurnSchedule").mockResolvedValue({
       max_parallel_calls: 3,
       summary_alongside_extraction: true,

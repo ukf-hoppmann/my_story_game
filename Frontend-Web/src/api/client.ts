@@ -38,6 +38,7 @@ import type {
   SceneImageAutomationSetting,
   SceneImageCapabilities,
   SceneImageList,
+  StorySummarySetting,
   SubmittedTurn,
   EditCharacterRequest,
   UpdateConfigurationRequest,
@@ -419,6 +420,19 @@ export async function saveWorldTracking(enabled: boolean): Promise<WorldTracking
 /** Whether world tracking is on; readable by every signed-in player. */
 export async function fetchWorldTrackingStatus(): Promise<WorldTrackingStatus> {
   return request("/api/v1/settings/world-tracking");
+}
+
+/** After how many turns the story is summarized (admin only). */
+export async function fetchStorySummarySetting(): Promise<StorySummarySetting> {
+  return request("/api/v1/admin/settings/story-summary");
+}
+
+/** Changes the summary interval for all games, effective from the next turn. */
+export async function saveStorySummarySetting(interval: number): Promise<StorySummarySetting> {
+  return request("/api/v1/admin/settings/story-summary", {
+    method: "PUT",
+    body: JSON.stringify({ interval }),
+  });
 }
 
 /** Which model calls of a turn overlap, with who last changed it (admin only). */

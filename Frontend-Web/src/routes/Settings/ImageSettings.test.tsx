@@ -12,6 +12,7 @@ import type {
   ImageCatalogModel,
   ImageSettingVersion,
 } from "../../api/types";
+import { formatDateTime } from "../../utils/formatDateTime";
 import { ImageSettings } from "./ImageSettings";
 
 function model(overrides: Partial<ImageCatalogModel>): ImageCatalogModel {
@@ -330,5 +331,59 @@ describe("ImageSettings", () => {
 
     expect(await screen.findByText(/Der Katalog ist leer/)).toBeInTheDocument();
     expect(screen.getByLabelText("Katalogdatei (.toml) hochladen")).toBeInTheDocument();
+  });
+
+  describe("image setting history", () => {
+    function history() {
+      return within(document.querySelector<HTMLElement>(".settings-history")!);
+    }
+
+    async function openHistory() {
+      renderPage();
+      await userEvent.click(await screen.findByRole("button", { name: "Verlauf" }));
+    }
+
+    it("shows a loading hint until the versions arrive", async () => {
+      mockLoad(active());
+      vi.spyOn(client, "fetchImageSettingHistory").mockReturnValue(new Promise(() => {}));
+
+      await openHistory();
+
+      expect(history().getByText("Lade den Verlauf …")).toBeInTheDocument();
+      expect(history().queryByRole("listitem")).not.toBeInTheDocument();
+    });
+
+    it("shows why the versions could not be loaded", async () => {
+      mockLoad(active());
+      vi.spyOn(client, "fetchImageSettingHistory").mockRejectedValue(
+        new client.ApiError(500, { error: "boom", detail: "Speicher nicht erreichbar." }),
+      );
+
+      await openHistory();
+
+      expect(await history().findByText(/Speicher nicht erreichbar\./)).toBeInTheDocument();
+      expect(history().queryByRole("listitem")).not.toBeInTheDocument();
+    });
+
+    it("shows date, editor, the active mark and the line of each version", async () => {
+      mockLoad(active());
+      vi.spyOn(client, "fetchImageSettingHistory").mockResolvedValue({
+        versions: [
+          active({ loras: [{ file: "hat.safetensors", weight: 1 }] }),
+          active({ version_id: "00000000-0000-0000-0000-000000000002", created_by: null, is_active: false, created_at: "2026-10-01T08:00:00Z" }),
+        ],
+      });
+
+      await openHistory();
+
+      const items = await history().findAllByRole("listitem");
+      expect(items).toHaveLength(2);
+      const cellsOf = (item: HTMLElement) =>
+        [...item.querySelectorAll("div > span")].map((cell) => cell.textContent);
+      expect(cellsOf(items[0])).toEqual([formatDateTime("2026-10-05T10:00:00Z"), "admin-1", "aktuell"]);
+      expect(cellsOf(items[1])).toEqual([formatDateTime("2026-10-01T08:00:00Z"), "System"]);
+      expect(within(items[0]).getByText("sdxl.modal, 1 LoRA(s)")).toBeInTheDocument();
+      expect(within(items[1]).getByText("sdxl.modal, 0 LoRA(s)")).toBeInTheDocument();
+    });
   });
 });

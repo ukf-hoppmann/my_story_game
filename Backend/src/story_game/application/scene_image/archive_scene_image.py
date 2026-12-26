@@ -7,12 +7,14 @@ from dataclasses import dataclass
 from datetime import datetime, timedelta
 
 from story_game.application.contracts import Failure, OperationResult, Success
+from story_game.application.ports import GameRunReader
 from story_game.application.run_initiator import RunInitiator
 from story_game.domain import StableId
 
 from .errors import SceneImageError, SceneImageErrorKind
 from .models import SceneImageRecord, SceneImageStatus
 from .ports import SceneImageArchiver, SceneImageReader, SceneImageStoreError
+from .run_access import is_run_member
 
 
 @dataclass(frozen=True, slots=True)
@@ -35,11 +37,13 @@ class ArchiveSceneImage:
 
     def __init__(
         self,
+        runs: GameRunReader,
         reader: SceneImageReader,
         archiver: SceneImageArchiver,
         now: Callable[[], datetime],
         active_window: timedelta,
     ) -> None:
+        self._runs = runs
         self._reader = reader
         self._archiver = archiver
         self._now = now
@@ -49,11 +53,10 @@ class ArchiveSceneImage:
         self, request: ArchiveSceneImageRequest
     ) -> OperationResult[SceneImageRecord, SceneImageError]:
         try:
-            record = self._reader.get(
-                request.run_id,
-                request.image_id,
-                request.initiator.issuer,
-                request.initiator.subject,
+            record = (
+                self._reader.get(request.run_id, request.image_id)
+                if is_run_member(self._runs, request.run_id, request.initiator)
+                else None
             )
             if record is None:
                 return Failure(

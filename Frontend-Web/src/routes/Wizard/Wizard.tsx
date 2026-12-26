@@ -36,7 +36,7 @@ import {
   type WizardStep,
   type WizardTextField,
 } from "../../features/wizard/wizardSlice";
-import { matchingPresetId, type StylePresetValues } from "../../features/wizard/stylePresets";
+import { matchingPresetId, type StylePresetValues } from "../../components/PromptProfile/stylePresets";
 import { CategoryField } from "../../components/PromptProfile/CategoryField";
 import { PresetGrid } from "../../components/PromptProfile/PresetGrid";
 import { ProfileFields } from "../../components/CharacterProfile/ProfileFields";

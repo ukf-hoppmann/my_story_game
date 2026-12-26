@@ -6,6 +6,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { apiSlice } from "../../api/apiSlice";
 import * as client from "../../api/client";
 import type { AdminModelOverview, AdminModelSetting } from "../../api/types";
+import { formatDateTime } from "../../utils/formatDateTime";
 import { ModelSettings } from "./ModelSettings";
 
 function buildStore() {
@@ -193,5 +194,55 @@ describe("ModelSettings", () => {
     expect(items[0]).toHaveTextContent("testadmin");
     expect(items[0]).toHaveTextContent("model.story.groq");
     expect(items[1]).toHaveTextContent("Original (TOML)");
+  });
+
+  describe("model history", () => {
+    async function openHistory() {
+      renderModels();
+      await openCard("Story");
+      await userEvent.click(card("Story").getByRole("button", { name: "Verlauf" }));
+    }
+
+    it("shows a loading hint until the versions arrive", async () => {
+      vi.spyOn(client, "listAdminModels").mockResolvedValue(overview);
+      vi.spyOn(client, "fetchModelHistory").mockReturnValue(new Promise(() => {}));
+
+      await openHistory();
+
+      expect(card("Story").getByText("Lade den Verlauf …")).toBeInTheDocument();
+      expect(card("Story").queryByRole("listitem")).not.toBeInTheDocument();
+    });
+
+    it("shows why the versions could not be loaded", async () => {
+      vi.spyOn(client, "listAdminModels").mockResolvedValue(overview);
+      vi.spyOn(client, "fetchModelHistory").mockRejectedValue(
+        new client.ApiError(500, { error: "boom", detail: "Speicher nicht erreichbar." }),
+      );
+
+      await openHistory();
+
+      expect(await card("Story").findByText(/Speicher nicht erreichbar\./)).toBeInTheDocument();
+      expect(card("Story").queryByRole("listitem")).not.toBeInTheDocument();
+    });
+
+    it("shows date, editor, the active mark and the line of each version", async () => {
+      vi.spyOn(client, "listAdminModels").mockResolvedValue(overview);
+      vi.spyOn(client, "fetchModelHistory").mockResolvedValue({
+        versions: [
+          setting({ model_ref: "model.story.groq", source: "ui", created_by: "testadmin" }),
+          setting({ temperature: null, max_output_tokens: 800, is_active: false, created_at: "2026-10-01T08:00:00Z" }),
+        ],
+      });
+
+      await openHistory();
+
+      const items = await card("Story").findAllByRole("listitem");
+      const cellsOf = (item: HTMLElement) =>
+        [...item.querySelectorAll("div > span")].map((cell) => cell.textContent);
+      expect(cellsOf(items[0])).toEqual(["Bearbeitet", formatDateTime("2026-10-05T10:00:00Z"), "testadmin", "aktuell"]);
+      expect(cellsOf(items[1])).toEqual(["Original (TOML)", formatDateTime("2026-10-01T08:00:00Z"), "System"]);
+      expect(within(items[0]).getByText("model.story.groq (T 0.5)")).toBeInTheDocument();
+      expect(within(items[1]).getByText("model.story.default (≤ 800)")).toBeInTheDocument();
+    });
   });
 });

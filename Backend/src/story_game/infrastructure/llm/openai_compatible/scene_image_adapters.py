@@ -1,80 +1,59 @@
-"""Adapters for the scene-image prompt ports over an OpenAI-compatible client.
-
-Every provider speaks the same chat wire shape and differs only in its
-``provider_id`` and display name, so one parameterised pair of adapter classes
-serves all of them; the composition root builds one per provider and the
-routing adapters pick by the call's ``provider_id``.
-"""
+"""Adapters for the scene-image prompt ports over an OpenAI-compatible provider."""
 
 from __future__ import annotations
 
-from typing import Protocol
-
-from story_game.application import Failure, Success
 from story_game.application.llm import (
     CompactImagePromptPort,
     CompactImagePromptRequest,
-    LLMError,
-    LLMErrorKind,
     LLMGenerationCall,
     SceneImagePromptPort,
     SceneImagePromptRequest,
+    SceneImagePromptText,
 )
 
-from .error_mapping import to_llm_error
-from .errors import TransportError
-from .models import ChatRequest, ChatResponse
-from .scene_image_wire import (
-    build_compact_request,
-    build_prompt_request,
-    parse_response,
+from . import scene_image_wire
+from .task_adapter import OpenAiCompatibleTaskAdapter, WireFormat
+
+
+def _read(_call, response, _router) -> SceneImagePromptText:
+    return scene_image_wire.parse_response(response)
+
+
+PROMPT_FORMAT: WireFormat[SceneImagePromptRequest, SceneImagePromptText] = WireFormat(
+    scene_image_wire.build_prompt_request, _read
+)
+COMPACT_FORMAT: WireFormat[CompactImagePromptRequest, SceneImagePromptText] = WireFormat(
+    scene_image_wire.build_compact_request, _read
 )
 
 
-class ChatClient(Protocol):
-    def complete(self, request: ChatRequest) -> ChatResponse: ...
+class _ImagePromptAdapter(OpenAiCompatibleTaskAdapter):
+    invalid_answer = "hat keinen gültigen Bildprompt geliefert."
+
+    def _adapter_name(self) -> str:
+        # Die Bildprompt-Meldung nennt den Anzeigenamen unverändert.
+        return self._provider_label
 
 
-class _Base:
-    def __init__(self, client: ChatClient, provider_id: str, provider_label: str) -> None:
-        self._client = client
-        self._provider_id = provider_id
-        self._provider_label = provider_label
+class OpenAiCompatibleSceneImagePromptAdapter(_ImagePromptAdapter, SceneImagePromptPort):
+    task = "scene_image_prompt"
+    standard_format = PROMPT_FORMAT
 
-    def _run(self, call: LLMGenerationCall, build):
-        if call.model_selection.provider_id != self._provider_id:
-            return Failure(
-                LLMError(
-                    LLMErrorKind.CONFIGURATION,
-                    f"Der {self._provider_label}-Adapter wurde mit einem anderen Provider aufgerufen.",
-                )
-            )
-        try:
-            response = self._client.complete(build(call))
-        except TransportError as error:
-            return Failure(to_llm_error(error))
-        try:
-            return Success(parse_response(response))
-        except ValueError:
-            return Failure(
-                LLMError(
-                    LLMErrorKind.INVALID_RESPONSE,
-                    f"{self._provider_label} hat keinen gültigen Bildprompt geliefert.",
-                )
-            )
-
-
-class OpenAiCompatibleSceneImagePromptAdapter(_Base, SceneImagePromptPort):
     def write(self, call: LLMGenerationCall[SceneImagePromptRequest]):
-        return self._run(call, build_prompt_request)
+        return self._run(call)
 
 
-class OpenAiCompatibleCompactImagePromptAdapter(_Base, CompactImagePromptPort):
+class OpenAiCompatibleCompactImagePromptAdapter(_ImagePromptAdapter, CompactImagePromptPort):
+    task = "compact_image_prompt"
+    standard_format = COMPACT_FORMAT
+
     def compact(self, call: LLMGenerationCall[CompactImagePromptRequest]):
-        return self._run(call, build_compact_request)
+        return self._run(call)
 
 
 __all__ = [
+    "COMPACT_FORMAT",
     "OpenAiCompatibleCompactImagePromptAdapter",
     "OpenAiCompatibleSceneImagePromptAdapter",
+    "PROMPT_FORMAT",
 ]

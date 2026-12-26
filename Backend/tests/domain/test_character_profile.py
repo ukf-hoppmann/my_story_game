@@ -9,6 +9,7 @@ import pytest
 from story_game.domain import (
     PROFILE_FIELD_MAX_LENGTH,
     PROFILE_FIELDS,
+    PROFILE_TEXT_FIELDS,
     ActorProfile,
     ActorRole,
     CharacterProfile,
@@ -70,6 +71,17 @@ def test_filling_keeps_what_is_there() -> None:
     filled = old.filled_from(CharacterProfile(age="20", gender=Gender.MALE))
 
     assert filled == CharacterProfile(age="40", gender=Gender.MALE, edited_by_user=True)
+
+
+@pytest.mark.parametrize("name", PROFILE_FIELDS)
+def test_with_fields_sets_each_field_and_keeps_the_rest(name: str) -> None:
+    old = {field: f"alt {field}" for field in PROFILE_TEXT_FIELDS}
+    before = CharacterProfile(**old, gender=Gender.MALE, edited_by_user=True)
+    new = Gender.FEMALE if name == "gender" else "neu"
+
+    changed = before.with_fields({name: new})
+
+    assert changed == replace(before, **{name: new})
 
 
 def test_only_a_character_has_a_profile() -> None:

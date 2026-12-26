@@ -1,23 +1,16 @@
 import { useTranslation } from "react-i18next";
 import { useSaveWorldTrackingMutation, useWorldTrackingQuery } from "../../api/apiSlice";
 import { ErrorBanner } from "../../components/ErrorBanner/ErrorBanner";
+import { formatDateTime } from "../../utils/formatDateTime";
+import { StorySummarySettings } from "./StorySummarySettings";
 import { TurnScheduleSettings } from "./TurnScheduleSettings";
-
-function formatDateTime(iso: string): string {
-  return new Date(iso).toLocaleString("de-DE", {
-    day: "2-digit",
-    month: "2-digit",
-    year: "numeric",
-    hour: "2-digit",
-    minute: "2-digit",
-  });
-}
 
 /**
  * Global game switches. World tracking can be turned off for weak local
  * models: then no world extraction runs on turns (a story start always
  * extracts), and the change applies from the next turn, also in running games.
- * Below it: which model calls of a turn run at the same time.
+ * Below it: which model calls of a turn run at the same time, and after how
+ * many turns the story is summarized.
  */
 export function GameSettings() {
   const { t } = useTranslation();
@@ -59,6 +52,7 @@ export function GameSettings() {
         </div>
       )}
       <TurnScheduleSettings />
+      <StorySummarySettings />
     </section>
   );
 }

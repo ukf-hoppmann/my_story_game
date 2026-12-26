@@ -2,15 +2,17 @@
 
 ## State
 
-- Goal/Status: Befund dokumentiert, nicht begonnen. (2026-12-26)
-- Next step: Dateiliste mit dem Owner abstimmen; eine Regeländerung braucht seine Freigabe. (2026-12-26)
-- Open:
-  - Pfade ergänzen oder die Dateien in Pakete (z. B. `application/world_approval/`) verschieben und das Paket eintragen (2026-12-26)
+- Goal/Status: Umgesetzt und geprüft, wartet auf die Bestätigung des Owners. (2026-12-26)
+- Next step: Owner prüft und bestätigt. (2026-12-26)
+- Open: nichts
 - Decided:
+  - Pflegeregel für `architecture.md` freigegeben, Wortlaut in der Spec (Owner, 2026-12-26)
+  - Die Tabelle wird auch gepflegt, nicht nur einmal nachgetragen (Owner, 2026-12-26)
+  - Freigabe in den Ordner `application/world_approval/`, die übrigen 16 Dateien einzeln eintragen (Owner, 2026-12-26)
   - Task aus dem Audit anlegen (Owner, 2026-12-26)
-- References: `docs/development/architecture.md` (Scopes-Tabelle), `docs/development/architecture/story-turn.md`, `TASK-114`
+- References: Spec TASK-113_spec.md; `docs/development/architecture.md` (Scopes-Tabelle), `docs/development/architecture/story-turn.md`, `TASK-114`
 
-State confirmed after entry 2026-12-26 — Befund aus dem Audit (e8b411edb671)
+State confirmed after entry 2026-12-26 — Umsetzung (bcbca853fbc4)
 
 ## 2026-12-26 — Befund aus dem Audit
 
@@ -41,3 +43,78 @@ State confirmed after entry 2026-12-26 — Befund aus dem Audit (e8b411edb671)
 ### Open
 
 - Siehe Kopf.
+
+## 2026-12-26 — Warum die Dateien nicht erfasst sind
+
+### Discussed
+
+- Frage des Owners: Warum werden sie bisher nicht erfasst?
+- Die Tabelle erfasst Dateien nur über Namensmuster (`*story_turn*.py`, `select_*.py`, einzelne Namen). Die Zeilen sind seit dem 25.11. (`bd49dbe`) unverändert.
+- 10 der 29 Dateien gab es am 25.11. schon; sie passten auf kein Muster und wurden nicht eigens eingetragen (z. B. `expand_one_hop.py`, `generate_story.py`).
+- 19 kamen später dazu, ohne dass die Tabelle angepasst wurde. Wichtigster Fall: Am 21.12. zog die Freigabelogik aus der erfassten `approve_story_turn_changes.py` (721 auf 138 Zeilen) in die neue `approve_world_changes.py` um (`710c866`). Der neue Name enthält kein `story_turn`, damit fiel sie heraus; ebenso alle danach angelegten Einzelregeln.
+- Niemand bemerkt das, weil der Hook bei einer nicht zugeordneten Datei schweigt.
+- Ein Ordner für die Freigabe behebt die Ursache dort. Bei den einzeln eingetragenen Dateien bleibt das Risiko bestehen, dass eine neue oder umbenannte Datei fehlt.
+- Vorgelegt: Freigabe in den Ordner `application/world_approval/` (umgezogen vor `TASK-114`), die übrigen 16 Dateien einzeln: 7 zu `story-turn`, 8 zu `llm-integration`, 1 zu `persistence`.
+
+### Decided
+
+- Noch nichts.
+
+### Open
+
+- Siehe Kopf.
+
+## 2026-12-26 — Zuordnung bestätigt, Tabelle dauerhaft pflegen
+
+### Discussed
+
+- Der Owner bestätigt die Zuordnung und verlangt zusätzlich, dass die Tabelle gepflegt wird. Einmal nachtragen reicht nicht.
+- Ein Ordner allein genügt nicht: Lose Dateien direkt unter `application/` könnten weiter fehlen, und umbenannte Dateien hinterlassen Einträge, die ins Leere zeigen.
+
+| Weg | Für | Gegen |
+|---|---|---|
+| Nur eine Regel | schnell | wird wieder vergessen, der Hook schweigt |
+| Regel und Test (Vorschlag) | eine fehlende Datei fällt im Testlauf auf | wer eine Datei anlegt, muss sie zuordnen |
+
+- Dateien ohne eigene Bereichsregeln gibt es weiter (nach der Zuordnung 114 von 240, etwa `api/**`, `domain/**`, `application/scene_image/**`). Sie stehen in einer Liste „ohne Scope“, ganze Ordner als ein Eintrag, die 19 losen Dateien unter `application/` einzeln.
+
+### Decided
+
+- Zuordnung und eigener Ordner für die Freigabe (Owner, 2026-12-26).
+- Die Tabelle wird gepflegt; als Kriterium 4 aufgenommen (Owner, 2026-12-26).
+
+### Open
+
+- Siehe Kopf.
+
+## 2026-12-26 — Pflegeregel freigegeben
+
+### Discussed
+
+- Regel und Test für die dauerhafte Pflege der Tabelle vorgelegt, Wortlaut in der Spec.
+
+### Decided
+
+- Freigegeben („113 passt“) (Owner, 2026-12-26).
+
+### Open
+
+- Nichts.
+
+## 2026-12-26 — Umsetzung
+
+### Discussed
+
+- 14 Dateien nach `application/world_approval/` verschoben (neu dazu: `__init__.py` nur mit Docstring), nur Importzeilen geändert.
+- Scopes-Tabelle und Pflegeregel ergänzt, Test `Backend/tests/architecture/test_scopes.py` angelegt. Er war vor der Änderung rot (29 Dateien ohne Zuordnung).
+- Probe mit absichtlichen Verstößen (neue Datei ohne Zuordnung, toter Eintrag in der Liste und in der Tabelle): jeweils rot.
+- Tests mit PostgreSQL: Backend 2329 bestanden, 10 übersprungen (Live-Tests); Tools 187 bestanden.
+- Nebenbefund, nicht geändert: Unter `__pycache__/` in `application/` und `domain/` sind fünf `.d.er`-Dateien eingecheckt. Der Test übergeht `__pycache__`.
+
+### Decided
+
+- Keine neuen Entscheidungen.
+
+### Open
+
+- Nichts.

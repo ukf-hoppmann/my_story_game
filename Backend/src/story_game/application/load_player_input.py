@@ -6,17 +6,15 @@ from dataclasses import dataclass
 
 from story_game.application.contracts import Failure, OperationResult, Success
 from story_game.application.game_state.error_mapping import map_game_state_error
-from story_game.application.game_state.errors import (
-    GameStateOperationError,
-    RunAccessDenied,
-)
+from story_game.application.game_state.errors import GameStateOperationError
+from story_game.application.game_state.membership import load_member_run
 from story_game.application.player_input import PlayerInput
 from story_game.application.ports import (
     GameRunReader,
     GameStateStoreError,
     PlayerInputStore,
 )
-from story_game.domain import DomainError, GameRun, StableId
+from story_game.domain import DomainError, StableId
 
 
 @dataclass(frozen=True, slots=True)
@@ -34,20 +32,6 @@ class LoadOpenPlayerInputRequest:
     subject: str
 
 
-def _member_run(
-    reader: GameRunReader, run_id: StableId, issuer: str, subject: str
-) -> OperationResult[GameRun, GameStateOperationError]:
-    try:
-        run = reader.load_run(run_id)
-    except (GameStateStoreError, DomainError) as error:
-        return Failure(map_game_state_error(error))
-    if not any(member.identity == (issuer, subject) for member in run.members):
-        return Failure(
-            RunAccessDenied("Die aufrufende Identität gehört nicht zu diesem GameRun.")
-        )
-    return Success(run)
-
-
 class LoadPlayerInput:
     """Leaf: one input of a run by id."""
 
@@ -58,7 +42,7 @@ class LoadPlayerInput:
     def apply(
         self, request: LoadPlayerInputRequest
     ) -> OperationResult[PlayerInput, GameStateOperationError]:
-        member = _member_run(
+        member = load_member_run(
             self._run_reader, request.run_id, request.issuer, request.subject
         )
         if isinstance(member, Failure):
@@ -79,7 +63,7 @@ class LoadOpenPlayerInput:
     def apply(
         self, request: LoadOpenPlayerInputRequest
     ) -> OperationResult[PlayerInput | None, GameStateOperationError]:
-        member = _member_run(
+        member = load_member_run(
             self._run_reader, request.run_id, request.issuer, request.subject
         )
         if isinstance(member, Failure):

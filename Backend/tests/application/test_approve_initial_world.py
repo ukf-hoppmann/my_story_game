@@ -7,9 +7,9 @@ from itertools import count
 import pytest
 
 from story_game.application import Success
-from story_game.application.approve_initial_world import (
-    ApproveInitialWorld,
+from story_game.application.world_approval.approve_initial_world import (
     ApproveInitialWorldRequest,
+    build_approve_initial_world,
 )
 from story_game.application.diagnostics import (
     DropCause,
@@ -37,7 +37,7 @@ from tests.ids import sid
 def approve(candidate: WorldInitializationCandidate, diagnostics=None):
     numbers = count(1)
     diagnostics = diagnostics or FakeDiagnosticsLog()
-    result = ApproveInitialWorld(
+    result = build_approve_initial_world(
         lambda: sid(f"id-{next(numbers)}"), diagnostics
     ).apply(ApproveInitialWorldRequest(candidate))
     assert isinstance(result, Success)

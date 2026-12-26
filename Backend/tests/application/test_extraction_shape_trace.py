@@ -5,8 +5,8 @@ from __future__ import annotations
 from story_game.application import Success
 from story_game.application.diagnostics import Ident
 from story_game.application.extract_story_turn_changes import (
-    ExtractStoryTurnChanges,
     ExtractStoryTurnChangesRequest,
+    build_extract_story_turn_changes,
 )
 from story_game.application.llm import (
     CandidateEntity,
@@ -26,7 +26,7 @@ NARRATION = "Maren grüßt DER  Wirt am Feuer.\nDie Lampe brennt."
 
 def run(candidate: TurnChangeCandidate, narration: str = NARRATION):
     diagnostics = FakeDiagnosticsLog()
-    result = ExtractStoryTurnChanges(
+    result = build_extract_story_turn_changes(
         ExtractionPromptSelectionResolver(FilePromptPackageCatalog(support.PROMPT_ROOT)),
         support.FixedConfigurationResolver(),
         support.RecordingExtractor(Success(candidate)),
@@ -114,7 +114,7 @@ def test_no_text_of_the_narration_or_candidate_reaches_the_analysis_lines() -> N
 
 def test_the_request_line_carries_the_base_revision_as_a_plain_number() -> None:
     diagnostics = FakeDiagnosticsLog()
-    ExtractStoryTurnChanges(
+    build_extract_story_turn_changes(
         ExtractionPromptSelectionResolver(FilePromptPackageCatalog(support.PROMPT_ROOT)),
         support.FixedConfigurationResolver(),
         support.RecordingExtractor(Success(TurnChangeCandidate())),

@@ -6,14 +6,16 @@ from itertools import count
 
 import pytest
 
-from story_game.application import Success
-from story_game.application.approve_initial_world import (
-    ApproveInitialWorld,
-    ApproveInitialWorldRequest,
+from story_game.application.world_approval.build_approve_world_changes import (
+    build_approve_world_changes,
 )
-from story_game.application.approve_world_changes import (
+from story_game.application import Success
+from story_game.application.world_approval.approve_initial_world import (
+    ApproveInitialWorldRequest,
+    build_approve_initial_world,
+)
+from story_game.application.world_approval.approve_world_changes import (
     ApprovedWorldChanges,
-    ApproveWorldChanges,
     ApproveWorldChangesRequest,
 )
 from story_game.application.diagnostics import (
@@ -96,7 +98,7 @@ def approve(
 ) -> ApprovedWorldChanges:
     numbers = count(1)
     current = current or world()
-    result = ApproveWorldChanges(
+    result = build_approve_world_changes(
         lambda: sid(f"new-{next(numbers)}"), diagnostics or FakeDiagnosticsLog()
     ).apply(
         ApproveWorldChangesRequest(
@@ -491,7 +493,7 @@ def test_a_new_entity_is_matched_by_a_name_a_redirect_added() -> None:
 
 
 def test_the_initial_world_holds_a_twice_proposed_character_once() -> None:
-    world_at_start = ApproveInitialWorld().apply(
+    world_at_start = build_approve_initial_world().apply(
         ApproveInitialWorldRequest(
             WorldInitializationCandidate(
                 entities=(

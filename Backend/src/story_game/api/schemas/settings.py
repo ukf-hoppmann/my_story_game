@@ -25,6 +25,14 @@ class WorldTrackingStatusModel(APIModel):
     enabled: bool
 
 
+class StorySummarySettingModel(APIModel):
+    """Summarize every ``interval`` turns; ``updated_*`` is empty until first changed."""
+
+    interval: int
+    updated_at: datetime | None = None
+    updated_by: str | None = None
+
+
 class TurnScheduleModel(APIModel):
     """Which model calls of a turn overlap; ``updated_*`` is empty until first changed."""
 
@@ -32,6 +40,10 @@ class TurnScheduleModel(APIModel):
     summary_alongside_extraction: bool
     updated_at: datetime | None = None
     updated_by: str | None = None
+
+
+class UpdateStorySummarySettingRequestModel(APIModel):
+    interval: int
 
 
 class UpdateTurnScheduleRequestModel(APIModel):

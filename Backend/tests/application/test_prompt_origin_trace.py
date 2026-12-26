@@ -7,8 +7,8 @@ from datetime import UTC, datetime
 from story_game.application import Success
 from story_game.application.diagnostics import Ident, ident_or_hash, short_hash
 from story_game.application.extract_story_turn_changes import (
-    ExtractStoryTurnChanges,
     ExtractStoryTurnChangesRequest,
+    build_extract_story_turn_changes,
 )
 from story_game.application.initial_world_extraction import (
     ExtractInitialWorldState,
@@ -118,7 +118,7 @@ def test_initial_world_extraction_traces_its_origin() -> None:
 def test_turn_extraction_traces_its_origin() -> None:
     diagnostics = FakeDiagnosticsLog()
     request = extract_support.request()
-    ExtractStoryTurnChanges(
+    build_extract_story_turn_changes(
         ExtractionPromptSelectionResolver(CATALOG),
         extract_support.FixedConfigurationResolver(),
         extract_support.RecordingExtractor(Success(TurnChangeCandidate())),

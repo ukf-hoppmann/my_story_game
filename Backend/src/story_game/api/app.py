@@ -20,22 +20,24 @@ from story_game.api.request_context import RequestContextMiddleware
 from story_game.application import (
     ConfirmGameRunProposal,
     ExtractInitialWorldState,
-    ExtractStoryTurnChanges,
     Failure,
     GenerateStory,
-    InitializeStory,
     PlayStoryTurn,
     ProposeGameRun,
     StartPlaythrough,
     SummarizeStory,
 )
-from story_game.application.approve_initial_world import ApproveInitialWorld
-from story_game.application.approve_story_turn_changes import ApproveStoryTurnChanges
-from story_game.application.approve_world_changes import ApproveWorldChanges
-from story_game.application.execute_story_turn import ExecuteStoryTurn
-from story_game.application.select_extraction_excerpt import (
-    build_extraction_excerpt_selection,
+from story_game.application.world_approval.approve_initial_world import (
+    build_approve_initial_world,
 )
+from story_game.application.world_approval.approve_story_turn_changes import (
+    build_approve_story_turn_changes,
+)
+from story_game.application.extract_story_turn_changes import (
+    build_extract_story_turn_changes,
+)
+from story_game.application.initialize_story import build_initialize_story
+from story_game.application.execute_story_turn import ExecuteStoryTurn
 from story_game.application.interrupt_pending_turns import (
     InterruptPendingTurns,
     InterruptPendingTurnsRequest,
@@ -126,17 +128,25 @@ from story_game.application.scene_image import (
     LoadSceneImageContent,
     ReadSceneImageCapabilities,
     RenderImage,
-    RequestSceneImage,
     ResolveImageGenerationPlan,
     SceneImageDefaults,
     SceneImageOperations,
     WriteDetailedImagePrompt,
-    SelectSceneImageWorld,
+)
+from story_game.application.scene_image.request_scene_image import (
+    build_request_scene_image,
 )
 from story_game.application.scene_image_automation import (
     GetSceneImageAutomation,
     SceneImageAutomationOperations,
     SetSceneImageAutomation,
+)
+from story_game.application.story_summary import (
+    GetStorySummarySetting,
+    SetStorySummarySetting,
+    StoredSummaryPolicy,
+    StorySummaryOperations,
+    SummaryPolicy,
 )
 from story_game.application.turn_schedule import (
     GetTurnSchedule,
@@ -153,7 +163,6 @@ from story_game.application.world_tracking import (
     WorldTrackingPolicy,
 )
 from story_game.domain import StableId
-from story_game.application.reconcile_seed_character import ReconcileSeedCharacter
 from story_game.application.story_initialization import GenerateInitialStoryState
 from story_game.application.story_turn_context import build_story_turn_context_selection
 from story_game.application.story_turn_context_models import SelectionBudget
@@ -166,39 +175,37 @@ from story_game.infrastructure.configuration import (
 )
 from story_game.infrastructure.diagnostics import RouterDiagnosticsLog
 from story_game.infrastructure.llm import FilePromptPackageCatalog, FilePromptSetCatalog
-from story_game.infrastructure.llm.gemini import (
-    GeminiInitialWorldExtractionAdapter,
-    GeminiStoryGenerationAdapter,
-    GeminiStoryInitializationAdapter,
-    GeminiStorySummaryAdapter,
-    GeminiTurnExtractionAdapter,
-    gemini_settings,
-)
-from story_game.infrastructure.llm.groq import (
-    GroqInitialWorldExtractionAdapter,
-    GroqStoryGenerationAdapter,
-    GroqStoryInitializationAdapter,
-    GroqStorySummaryAdapter,
-    GroqTurnExtractionAdapter,
-    groq_settings,
-)
-from story_game.infrastructure.llm.lmstudio import (
-    LmStudioInitialWorldExtractionAdapter,
-    LmStudioStoryGenerationAdapter,
-    LmStudioStoryInitializationAdapter,
-    LmStudioStorySummaryAdapter,
-    LmStudioTurnExtractionAdapter,
-    lmstudio_settings,
-)
+from story_game.infrastructure.llm.gemini import gemini_settings
+from story_game.infrastructure.llm.groq import groq_settings
+from story_game.infrastructure.llm.lmstudio import lmstudio_settings
 from story_game.infrastructure.configuration.image_catalog import TomlImageCatalogParser
 from story_game.infrastructure.image import ModalSceneImageRenderer
 from story_game.infrastructure.llm.openai_compatible import (
     OpenAiCompatibleClient,
     OpenAiCompatibleSettings,
 )
+from story_game.infrastructure.llm.openai_compatible.initial_extraction_adapter import (
+    OpenAiCompatibleInitialWorldExtractionAdapter,
+)
+from story_game.infrastructure.llm.openai_compatible.providers import (
+    ChatProvider,
+    adapters_by_provider,
+)
 from story_game.infrastructure.llm.openai_compatible.scene_image_adapters import (
     OpenAiCompatibleCompactImagePromptAdapter,
     OpenAiCompatibleSceneImagePromptAdapter,
+)
+from story_game.infrastructure.llm.openai_compatible.story_generation_adapter import (
+    OpenAiCompatibleStoryGenerationAdapter,
+)
+from story_game.infrastructure.llm.openai_compatible.story_initialization_adapter import (
+    OpenAiCompatibleStoryInitializationAdapter,
+)
+from story_game.infrastructure.llm.openai_compatible.summary_adapter import (
+    OpenAiCompatibleStorySummaryAdapter,
+)
+from story_game.infrastructure.llm.openai_compatible.turn_extraction_adapter import (
+    OpenAiCompatibleTurnExtractionAdapter,
 )
 from story_game.infrastructure.llm.provider_router import (
     RoutingCompactImagePromptAdapter,
@@ -230,6 +237,7 @@ from story_game.infrastructure.persistence.postgres import (
     PostgresSceneImageAutomationStore,
     PostgresSceneImageStore,
     PostgresSchemaMigrator,
+    PostgresStorySummarySettingStore,
     PostgresTurnScheduleStore,
     PostgresWorldTrackingStore,
 )
@@ -282,7 +290,18 @@ def create_app(
             proposal_store = InMemoryProposalStore()
             world_tracking_store = PostgresWorldTrackingStore(connections)
             world_tracking_policy = StoredWorldTrackingPolicy(world_tracking_store, diagnostics)
+            story_summary_store = PostgresStorySummarySettingStore(connections)
+            default_summary_interval = (
+                TomlAppConfigurationLoader()
+                .load_story_summary(resolved_settings.config_path)
+                .interval
+            )
+            summary_policy = StoredSummaryPolicy(
+                story_summary_store, default_summary_interval, diagnostics
+            )
             turn_schedule_store = PostgresTurnScheduleStore(connections)
+            image_catalog_store = PostgresImageCatalogStore(connections)
+            image_setting_store = PostgresImageGenerationSettingStore(connections)
             llm_clients = _build_llm_clients(resolved_settings, router=log_router)
             scene_image_settings = TomlAppConfigurationLoader().load_scene_image(
                 resolved_settings.config_path
@@ -295,8 +314,8 @@ def create_app(
                 scene_images = _compose_scene_images(
                     store,
                     PostgresSceneImageStore(connections),
-                    PostgresImageGenerationSettingStore(connections),
-                    PostgresImageCatalogStore(connections),
+                    image_setting_store,
+                    image_catalog_store,
                     modal_renderer,
                     scene_image_settings,
                     resolved_settings,
@@ -305,8 +324,6 @@ def create_app(
                     llm_clients,
                     diagnostics,
                 )
-            image_catalog_store = PostgresImageCatalogStore(connections)
-            image_setting_store = PostgresImageGenerationSettingStore(connections)
             scene_image_automation_store = PostgresSceneImageAutomationStore(connections)
             input_store = PostgresPlayerInputStore(connections)
             turn_operations = _compose_turn_operations(
@@ -317,6 +334,7 @@ def create_app(
                 generation_config,
                 llm_clients,
                 world_tracking_policy,
+                summary_policy,
                 StoredTurnSchedulePolicy(turn_schedule_store, diagnostics),
                 diagnostics,
             )
@@ -353,39 +371,16 @@ def create_app(
                     scoped_writer,
                     PostgresPromptOptionUsage(connections),
                 ),
-                prompt_sets=PromptSetOperations(
-                    list=ListPromptSets(prompt_sets, prompt_store, active_set),
-                    select=SelectPromptSet(prompt_sets, prompt_store, active_set),
-                ),
+                prompt_sets=_compose_prompt_sets(prompt_sets, prompt_store, active_set),
                 model_settings=_compose_model_settings(model_source, model_store),
-                image_catalog=ImageCatalogOperations(
-                    import_catalog=ImportImageCatalog(
-                        TomlImageCatalogParser(),
-                        image_catalog_store,
-                        now=lambda: datetime.now(UTC),
-                    ),
-                    list=ListImageCatalog(image_catalog_store),
-                    get_setting=GetImageGenerationSetting(image_setting_store),
-                    update_setting=UpdateImageGenerationSetting(
-                        image_catalog_store,
-                        image_setting_store,
-                        image_setting_store,
-                        StableId.new,
-                        lambda: datetime.now(UTC),
-                    ),
-                    setting_history=ListImageGenerationSettingHistory(image_setting_store),
+                image_catalog=_compose_image_catalog(image_catalog_store, image_setting_store),
+                world_tracking=_compose_world_tracking(world_tracking_store),
+                story_summary=_compose_story_summary(
+                    story_summary_store, default_summary_interval
                 ),
-                world_tracking=WorldTrackingOperations(
-                    get=GetWorldTracking(world_tracking_store),
-                    set=SetWorldTracking(world_tracking_store),
-                ),
-                turn_schedule=TurnScheduleOperations(
-                    get=GetTurnSchedule(turn_schedule_store),
-                    set=SetTurnSchedule(turn_schedule_store),
-                ),
-                scene_image_automation=SceneImageAutomationOperations(
-                    get=GetSceneImageAutomation(scene_image_automation_store),
-                    set=SetSceneImageAutomation(scene_image_automation_store),
+                turn_schedule=_compose_turn_schedule(turn_schedule_store),
+                scene_image_automation=_compose_scene_image_automation(
+                    scene_image_automation_store
                 ),
             )
         interrupted = (
@@ -412,9 +407,8 @@ def create_app(
             if owns_dependencies:
                 resolved.turns.runner.shutdown(wait=False)
             if llm_clients is not None:
-                llm_clients.lmstudio.close()
-                llm_clients.groq.close()
-                llm_clients.gemini.close()
+                for transport in llm_clients.transports:
+                    transport.close()
             if modal_renderer is not None:
                 modal_renderer.close()
 
@@ -499,6 +493,65 @@ def _compose_model_settings(
     )
 
 
+def _compose_prompt_sets(
+    catalog: FilePromptSetCatalog,
+    prompt_store: PostgresPromptStore,
+    active_set: PostgresActivePromptSetStore,
+) -> PromptSetOperations:
+    return PromptSetOperations(
+        list=ListPromptSets(catalog, prompt_store, active_set),
+        select=SelectPromptSet(catalog, prompt_store, active_set),
+    )
+
+
+def _compose_image_catalog(
+    catalog_store: PostgresImageCatalogStore,
+    setting_store: PostgresImageGenerationSettingStore,
+) -> ImageCatalogOperations:
+    clock = lambda: datetime.now(UTC)  # noqa: E731
+    return ImageCatalogOperations(
+        import_catalog=ImportImageCatalog(TomlImageCatalogParser(), catalog_store, now=clock),
+        list=ListImageCatalog(catalog_store),
+        get_setting=GetImageGenerationSetting(setting_store),
+        update_setting=UpdateImageGenerationSetting(
+            catalog_store, setting_store, setting_store, StableId.new, clock
+        ),
+        setting_history=ListImageGenerationSettingHistory(setting_store),
+    )
+
+
+def _compose_world_tracking(store: PostgresWorldTrackingStore) -> WorldTrackingOperations:
+    return WorldTrackingOperations(
+        get=GetWorldTracking(store),
+        set=SetWorldTracking(store),
+    )
+
+
+def _compose_story_summary(
+    store: PostgresStorySummarySettingStore, default_interval: int
+) -> StorySummaryOperations:
+    return StorySummaryOperations(
+        get=GetStorySummarySetting(store, default_interval),
+        set=SetStorySummarySetting(store),
+    )
+
+
+def _compose_turn_schedule(store: PostgresTurnScheduleStore) -> TurnScheduleOperations:
+    return TurnScheduleOperations(
+        get=GetTurnSchedule(store),
+        set=SetTurnSchedule(store),
+    )
+
+
+def _compose_scene_image_automation(
+    store: PostgresSceneImageAutomationStore,
+) -> SceneImageAutomationOperations:
+    return SceneImageAutomationOperations(
+        get=GetSceneImageAutomation(store),
+        set=SetSceneImageAutomation(store),
+    )
+
+
 def _compose_prompt_management(
     source: PromptPackageSource,
     reader: PromptVersionReader,
@@ -535,8 +588,8 @@ def _compose_game_state_operations(
     return GameStateOperations(
         create=CreateGameRun(store, validator),
         load=LoadGame(store, store),
-        update_configuration=UpdateGameConfiguration(store, validator),
-        edit_character=EditRunCharacter(store),
+        update_configuration=UpdateGameConfiguration(store, store, validator),
+        edit_character=EditRunCharacter(store, store),
         commit_turn=CommitCompletedTurn(store, store, diagnostics),
         list_playable_runs=ListPlayableRuns(store),
     )
@@ -550,22 +603,22 @@ def _compose_report_frontend_error(
 
 @dataclass(frozen=True, slots=True)
 class _LlmClients:
-    """Every provider transport, built once and reused across every task.
+    """Every provider, built once and reused across every task.
 
     Building all of them unconditionally — even when a fresh install only
     ever routes to one — keeps Composition Root simple and matches how
     ``RoutingXAdapter`` picks between pre-built adapters per call rather than
-    constructing a client per request. After the shared-core refactor, every
-    provider uses the same ``OpenAiCompatibleClient``, differing only in
-    which settings-resolver closure it was built with. No client resolves
-    its settings (base_url, api_key) until a request actually goes out, so
-    an unconfigured provider (e.g. no Groq key yet) does not prevent
-    startup — see ``OpenAiCompatibleClient.complete``.
+    constructing a client per request. Every provider uses the same
+    ``OpenAiCompatibleClient``, differing only in which settings-resolver
+    closure it was built with. No client resolves its settings (base_url,
+    api_key) until a request actually goes out, so an unconfigured provider
+    (e.g. no Groq key yet) does not prevent startup — see
+    ``OpenAiCompatibleClient.complete``. ``providers`` is the one list every
+    task's adapters are built from.
     """
 
-    lmstudio: OpenAiCompatibleClient
-    groq: OpenAiCompatibleClient
-    gemini: OpenAiCompatibleClient
+    providers: tuple[ChatProvider, ...]
+    transports: tuple[OpenAiCompatibleClient, ...]
     router: LogRouter
 
 
@@ -596,10 +649,16 @@ def _build_llm_clients(settings: ApiSettings, *, router: LogRouter) -> _LlmClien
             timeout_seconds=provider.timeout_seconds,
         )
 
+    lmstudio = OpenAiCompatibleClient(resolve_lmstudio_settings, router=router)
+    groq = OpenAiCompatibleClient(resolve_groq_settings, router=router)
+    gemini = OpenAiCompatibleClient(resolve_gemini_settings, router=router)
     return _LlmClients(
-        lmstudio=OpenAiCompatibleClient(resolve_lmstudio_settings, router=router),
-        groq=OpenAiCompatibleClient(resolve_groq_settings, router=router),
-        gemini=OpenAiCompatibleClient(resolve_gemini_settings, router=router),
+        providers=(
+            ChatProvider("lmstudio", "LM Studio", lmstudio),
+            ChatProvider("groq", "Groq", groq),
+            ChatProvider("gemini", "Gemini", gemini),
+        ),
+        transports=(lmstudio, groq, gemini),
         router=router,
     )
 
@@ -612,16 +671,14 @@ def _compose_propose_game_run(
     clients: _LlmClients,
     diagnostics: DiagnosticsLog,
 ) -> ProposeGameRun:
-    story_initializer = InitializeStory(
+    story_initializer = build_initialize_story(
         GenerateInitialStoryState(
             StoryInitializationPromptResolver(catalog),
             generation_config,
             RoutingStoryInitializationAdapter(
-                {
-                    "lmstudio": LmStudioStoryInitializationAdapter(clients.lmstudio, clients.router),
-                    "groq": GroqStoryInitializationAdapter(clients.groq, clients.router),
-                    "gemini": GeminiStoryInitializationAdapter(clients.gemini, clients.router),
-                }
+                adapters_by_provider(
+                    OpenAiCompatibleStoryInitializationAdapter, clients.providers, clients.router
+                )
             ),
             lambda: datetime.now(UTC),
             diagnostics,
@@ -630,20 +687,14 @@ def _compose_propose_game_run(
             InitialExtractionPromptSelectionResolver(catalog),
             generation_config,
             RoutingInitialWorldExtractionAdapter(
-                {
-                    "lmstudio": LmStudioInitialWorldExtractionAdapter(clients.lmstudio, clients.router),
-                    "groq": GroqInitialWorldExtractionAdapter(clients.groq, clients.router),
-                    "gemini": GeminiInitialWorldExtractionAdapter(clients.gemini, clients.router),
-                }
+                adapters_by_provider(
+                    OpenAiCompatibleInitialWorldExtractionAdapter, clients.providers, clients.router
+                )
             ),
             diagnostics=diagnostics,
         ),
         diagnostics,
-        approve_world=ApproveInitialWorld(
-            diagnostics=diagnostics,
-            approve_world_changes=ApproveWorldChanges(diagnostics=diagnostics),
-        ),
-        reconcile_seed=ReconcileSeedCharacter(),
+        approve_world=build_approve_initial_world(diagnostics=diagnostics),
     )
     return ProposeGameRun(story_initializer, proposal_store, diagnostics=diagnostics)
 
@@ -670,6 +721,7 @@ def _compose_turn_operations(
     generation_config: GenerationConfigurationResolver,
     clients: _LlmClients,
     world_tracking: WorldTrackingPolicy,
+    summary_policy: SummaryPolicy,
     turn_schedule: TurnSchedulePolicy,
     diagnostics: DiagnosticsLog,
 ) -> TurnOperations:
@@ -688,49 +740,39 @@ def _compose_turn_operations(
             StoryPromptSelectionResolver(catalog),
             generation_config,
             RoutingStoryGenerationAdapter(
-                {
-                    "lmstudio": LmStudioStoryGenerationAdapter(clients.lmstudio, clients.router),
-                    "groq": GroqStoryGenerationAdapter(clients.groq, clients.router),
-                    "gemini": GeminiStoryGenerationAdapter(clients.gemini, clients.router),
-                }
+                adapters_by_provider(
+                    OpenAiCompatibleStoryGenerationAdapter, clients.providers, clients.router
+                )
             ),
             diagnostics,
         ),
-        ExtractStoryTurnChanges(
+        build_extract_story_turn_changes(
             ExtractionPromptSelectionResolver(catalog),
             generation_config,
             RoutingTurnExtractionAdapter(
-                {
-                    "lmstudio": LmStudioTurnExtractionAdapter(clients.lmstudio, clients.router),
-                    "groq": GroqTurnExtractionAdapter(clients.groq, clients.router),
-                    "gemini": GeminiTurnExtractionAdapter(clients.gemini, clients.router),
-                }
+                adapters_by_provider(
+                    OpenAiCompatibleTurnExtractionAdapter, clients.providers, clients.router
+                )
             ),
             diagnostics,
             parts=TomlAppConfigurationLoader().load_extraction_parts(
                 settings.config_path
             ),
-            select_excerpt=build_extraction_excerpt_selection(),
         ),
-        ApproveStoryTurnChanges(
-            diagnostics=diagnostics,
-            approve_world_changes=ApproveWorldChanges(diagnostics=diagnostics),
-        ),
+        build_approve_story_turn_changes(diagnostics=diagnostics),
         SummarizeStory(
             SummaryPromptSelectionResolver(catalog),
             generation_config,
             RoutingStorySummaryAdapter(
-                {
-                    "lmstudio": LmStudioStorySummaryAdapter(clients.lmstudio, clients.router),
-                    "groq": GroqStorySummaryAdapter(clients.groq, clients.router),
-                    "gemini": GeminiStorySummaryAdapter(clients.gemini, clients.router),
-                }
+                adapters_by_provider(
+                    OpenAiCompatibleStorySummaryAdapter, clients.providers, clients.router
+                )
             ),
             diagnostics,
         ),
         CommitCompletedTurn(store, store, diagnostics),
         inputs=inputs,
-        summary_interval=summary_settings.interval,
+        summary_policy=summary_policy,
         world_tracking=world_tracking,
         turn_schedule=turn_schedule,
         diagnostics=diagnostics,
@@ -788,29 +830,22 @@ def _compose_scene_images(
         negative_prompt=modal.negative_prompt,
         refine_negative_prompt=modal.refine_negative_prompt,
     )
-    providers = (
-        ("lmstudio", "LM Studio", clients.lmstudio),
-        ("groq", "Groq", clients.groq),
-        ("gemini", "Gemini", clients.gemini),
-    )
     prompt_writer = RoutingSceneImagePromptAdapter(
-        {
-            provider_id: OpenAiCompatibleSceneImagePromptAdapter(client, provider_id, label)
-            for provider_id, label, client in providers
-        }
+        adapters_by_provider(
+            OpenAiCompatibleSceneImagePromptAdapter, clients.providers, clients.router
+        )
     )
     compactor = RoutingCompactImagePromptAdapter(
-        {
-            provider_id: OpenAiCompatibleCompactImagePromptAdapter(client, provider_id, label)
-            for provider_id, label, client in providers
-        }
+        adapters_by_provider(
+            OpenAiCompatibleCompactImagePromptAdapter, clients.providers, clients.router
+        )
     )
     # A pending image older than the longest possible generation
     # (prompt calls plus two Modal stages) is treated as abandoned,
     # e.g. after a server restart, so it cannot block its turn forever.
     active_window = timedelta(seconds=2 * modal.timeout_seconds + 120)
     return SceneImageOperations(
-        request=RequestSceneImage(
+        request=build_request_scene_image(
             LoadGame(game_store, game_store),
             image_store,
             ResolveImageGenerationPlan(setting_store, catalog_store, defaults),
@@ -818,7 +853,6 @@ def _compose_scene_images(
             new_id=lambda: StableId(uuid4()),
             now=lambda: datetime.now(UTC),
             active_window=active_window,
-            world_selection=SelectSceneImageWorld(),
             diagnostics=diagnostics,
         ),
         generate=GenerateSceneImage(
@@ -836,11 +870,12 @@ def _compose_scene_images(
             now=lambda: datetime.now(UTC),
             diagnostics=diagnostics,
         ),
-        list=ListSceneImages(image_store),
-        load=LoadSceneImage(image_store),
-        content=LoadSceneImageContent(image_store),
+        list=ListSceneImages(game_store, image_store),
+        load=LoadSceneImage(game_store, image_store),
+        content=LoadSceneImageContent(game_store, image_store),
         capabilities=ReadSceneImageCapabilities(defaults),
         archive=ArchiveSceneImage(
+            game_store,
             image_store,
             image_store,
             now=lambda: datetime.now(UTC),

@@ -8,7 +8,7 @@ from datetime import UTC, datetime
 from functools import partial
 from typing import TypeAlias
 
-from story_game.application.approve_story_turn_changes import (
+from story_game.application.world_approval.approve_story_turn_changes import (
     ApproveStoryTurnChanges,
     ApproveStoryTurnChangesRequest,
 )
@@ -39,6 +39,7 @@ from story_game.application.story_turn_context import (
 )
 from story_game.application.story_turn_context_errors import ContextSelectionError
 from story_game.application.story_turn_errors import StoryTurnError, StoryTurnErrorKind
+from story_game.application.story_summary import SummaryPolicy
 from story_game.application.summarize_story import SummarizeStory, SummarizeStoryRequest
 from story_game.application.turn_call_pool import TurnCallPool
 from story_game.application.turn_schedule import TurnSchedulePolicy
@@ -49,7 +50,6 @@ from story_game.domain import (
     GameRunStatus,
     GameState,
     StableId,
-    StorySequence,
     StorySummarySegment,
 )
 
@@ -72,14 +72,14 @@ class PlayedStoryTurn:
     """
 
     summary_failure: StoryTurnError | None = None
-    """Set when this turn reached a summary interval boundary but the new
-    segment could not be produced.
+    """Set when a summary was due with this turn but the new segment could not
+    be produced.
 
     Prose and world changes are already paid for by then, so losing the whole
     turn over its summary segment would be the worse trade. The turn stands;
     the failure stays visible so a caller can show it instead of silently
-    drifting without that segment. ``None`` on turns that are not themselves
-    an interval boundary, since no segment is even attempted then.
+    drifting without that segment; a later turn catches up. ``None`` on turns
+    with no summary due, since no segment is even attempted then.
     """
 
     continuation_options: tuple[str, ...] = ()
@@ -122,15 +122,13 @@ class PlayStoryTurn:
         commit_turn: CommitCompletedTurn,
         *,
         inputs: PlayerInputStore,
-        summary_interval: int = 4,
+        summary_policy: SummaryPolicy,
         world_tracking: WorldTrackingPolicy,
         turn_schedule: TurnSchedulePolicy,
         new_id: Callable[[], StableId] = StableId.new,
         now: Callable[[], datetime] = lambda: datetime.now(UTC),
         diagnostics: DiagnosticsLog = NullDiagnosticsLog(),
     ) -> None:
-        if summary_interval < 1:
-            raise ValueError("summary_interval muss mindestens 1 sein")
         self._load_game = load_game
         self._select_context = select_context
         self._generate_story = generate_story
@@ -139,7 +137,7 @@ class PlayStoryTurn:
         self._summarize_story = summarize_story
         self._commit_turn = commit_turn
         self._inputs = inputs
-        self._summary_interval = summary_interval
+        self._summary_policy = summary_policy
         self._world_tracking = world_tracking
         self._turn_schedule = turn_schedule
         self._new_id = new_id
@@ -211,7 +209,14 @@ class PlayStoryTurn:
         if isinstance(narrated, Failure):
             return narrated
 
-        summary_request = self._summary_request(state, player_input, narrated.data.text)
+        window = self._summary_policy.window(
+            state.story, SummarizedTurn(player_input, narrated.data.text)
+        )
+        summary_request = (
+            SummarizeStoryRequest(window.turns, state.configuration)
+            if window is not None
+            else None
+        )
         schedule = self._turn_schedule.schedule()
         self._diagnostics.trace(
             "play_story_turn.schedule",
@@ -262,11 +267,10 @@ class PlayStoryTurn:
         summary_failure: StoryTurnError | None = None
         if isinstance(summarized, Failure):
             summary_failure = summarized.error
-        elif summarized is not None:
-            next_sequence = state.story.current_turn_sequence + 1
+        elif summarized is not None and window is not None:
             new_summary_segment = StorySummarySegment(
-                StorySequence(next_sequence - self._summary_interval + 1),
-                StorySequence(next_sequence),
+                window.from_sequence,
+                window.through_sequence,
                 summarized.data.text,
                 state.revision.next(),
             )
@@ -298,24 +302,6 @@ class PlayStoryTurn:
                 summary_failure,
                 narrated.data.continuation_options,
             )
-        )
-
-    def _summary_request(
-        self, state: GameState, player_input: str | None, narration: str
-    ) -> SummarizeStoryRequest | None:
-        """The window to condense when this turn completes an interval."""
-        if (state.story.current_turn_sequence + 1) % self._summary_interval != 0:
-            return None
-        already_committed = state.story.turns[
-            max(0, len(state.story.turns) - self._summary_interval + 1) :
-        ]
-        return SummarizeStoryRequest(
-            tuple(
-                SummarizedTurn(turn.player_input, turn.narration)
-                for turn in already_committed
-            )
-            + (SummarizedTurn(player_input, narration),),
-            state.configuration,
         )
 
 

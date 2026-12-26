@@ -1,122 +1,54 @@
-import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
+import { useState, type CSSProperties } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import {
   useLoadRunQuery,
-  usePlayerInputQuery,
-  useReplayInputMutation,
-  useSubmitTurnMutation,
   useStartPlaythroughMutation,
   useWorldTrackingStatusQuery,
 } from "../../api/apiSlice";
 import { toQueryError } from "../../api/queryError";
-import { Paragraphs } from "../../components/Paragraphs";
 import { Button } from "../../components/Button/Button";
-import { Chip } from "../../components/Chip/Chip";
-import {
-  ArrowRightIcon,
-  BookIcon,
-  ChevronDownIcon,
-  ChevronsRightIcon,
-  CompassIcon,
-  GlobeIcon,
-  RewindIcon,
-  ScrollIcon,
-  SlidersIcon,
-  TargetIcon,
-} from "../../icons";
+import { ArrowRightIcon, CompassIcon } from "../../icons";
 import { ErrorBanner } from "../../components/ErrorBanner/ErrorBanner";
 import type { StoryTurn } from "../../api/types";
+import { useStoredChoice } from "../../utils/useStoredChoice";
+import { ActionArea } from "./ActionArea";
+import { allowedActions } from "./actionRules";
 import { ChatBackgroundControls, ChatBackgroundLayer, DEFAULT_CHAT_OPACITY } from "./ChatBackground";
 import { ChatFeed } from "./ChatFeed";
-import { PassageBody } from "./PassageBody";
-import { lastSection, storyPassages, type Passage, type PassageSection } from "./passages";
-import { PromptEntry, type OpenPrompt } from "./PromptEntry";
-import { SceneArt, SceneImageStatus, TurnImageButton } from "./SceneArt";
+import { Chronicle } from "./Chronicle";
+import { placeOpenPrompt, storyPassages, type Passage, type PassageSection } from "./passages";
+import { PlayNav, type PlayTab } from "./PlayNav";
+import { PromptEntry } from "./PromptEntry";
+import { SceneArt, SceneImageStatus } from "./SceneArt";
+import { LineReplayButton, PassageActions, ReplayButton } from "./TurnActions";
+import { useReplay } from "./useReplay";
+import { useReadingWindow } from "./useReadingWindow";
 import { CharactersPanel, FactsPanel, GoalsPanel } from "./SidebarPanels";
 import { StorySettings } from "./StorySettings";
+import { TextFeed } from "./TextFeed";
+import { useActionDraft } from "./useActionDraft";
 import { useAutoSceneImage } from "./useAutoSceneImage";
+import { useRunningTurn } from "./useRunningTurn";
 import { WorldView } from "./World/WorldView";
 import { activeFacts } from "./World/worldModel";
 import "./Play.css";
 
 type ViewMode = "text" | "chat";
 const VIEW_MODE_KEY = "play.viewMode";
-
-function loadViewMode(): ViewMode {
-  try {
-    return localStorage.getItem(VIEW_MODE_KEY) === "chat" ? "chat" : "text";
-  } catch {
-    return "text";
-  }
-}
-
-function saveViewMode(mode: ViewMode) {
-  try {
-    localStorage.setItem(VIEW_MODE_KEY, mode);
-  } catch {
-    // Storage may be blocked; the choice then only lasts for this visit.
-  }
-}
-
 const OPTIONS_HIDDEN_KEY = "play.continuationOptionsHidden";
 
-function loadOptionsHidden(): boolean {
-  try {
-    return localStorage.getItem(OPTIONS_HIDDEN_KEY) === "true";
-  } catch {
-    return false;
-  }
-}
-
-function saveOptionsHidden(hidden: boolean) {
-  try {
-    localStorage.setItem(OPTIONS_HIDDEN_KEY, String(hidden));
-  } catch {
-    // Storage may be blocked; the choice then only lasts for this visit.
-  }
-}
-
-/** Recovery copy for the error codes the old PlayScreen specifically
- *  handled — a stale run or a concurrent-edit conflict both need a reload,
- *  not just "something went wrong". Consumed by `ErrorBanner`'s
- *  `knownCodes` prop. */
-/** Recovery copy for the refusals of "Ab hier neu erzählen" (`ErrorBanner`'s `knownCodes`). */
-const REPLAY_ERROR_KEYS: Record<string, string> = {
-  not_a_run_member: "play.replay.errors.notAMember",
-  input_not_found: "play.replay.errors.inputNotFound",
-  run_not_active: "play.errors.runNotActive",
-  rewind_multiplayer: "play.replay.errors.multiplayer",
-  turn_in_progress: "play.errors.turnInProgress",
-  revision_conflict: "play.errors.revisionConflict",
-};
-
-const TURN_ERROR_KEYS: Record<string, string> = {
-  run_not_active: "play.errors.runNotActive",
-  turn_in_progress: "play.errors.turnInProgress",
-  revision_conflict: "play.errors.revisionConflict",
-};
-
-/** How often a running turn is asked for its status. */
-const TURN_POLL_INTERVAL_MS = 2000;
-
-type PlayTab = "story" | "world" | "chronicle" | "settings";
+const readViewMode = (stored: string | null): ViewMode => (stored === "chat" ? "chat" : "text");
+const readOptionsHidden = (stored: string | null) => stored === "true";
 
 export function Play() {
   const { t } = useTranslation();
   const { runId = "" } = useParams<{ runId: string }>();
   const navigate = useNavigate();
-  const [input, setInput] = useState("");
-  const inputRef = useRef<HTMLTextAreaElement>(null);
   const [activeTab, setActiveTab] = useState<PlayTab>("story");
-  const [viewMode, setViewMode] = useState<ViewMode>(loadViewMode);
-  const feedRef = useRef<HTMLDivElement>(null);
-  // The story turn at the top of the flowing-text feed; undefined while the
-  // feed sits at its end, where the newest picture belongs.
-  const [visibleTurn, setVisibleTurn] = useState<number | undefined>(undefined);
-  const [activeOption, setActiveOption] = useState<string | null>(null);
+  const [viewMode, setViewMode] = useStoredChoice(VIEW_MODE_KEY, readViewMode);
   // Folding the suggestions away leaves more room for the story; remembered.
-  const [optionsHidden, setOptionsHidden] = useState(loadOptionsHidden);
+  const [optionsHidden, setOptionsHidden] = useStoredChoice(OPTIONS_HIDDEN_KEY, readOptionsHidden);
   // The scene picture behind the chat and how much of the chat stays visible
   // over it. Deliberately not stored: a reload or leaving the page resets both.
   const [chatBackground, setChatBackground] = useState(false);
@@ -126,263 +58,99 @@ export function Play() {
   // Suggested next moves of the latest turn (TASK-034). The backend stores them
   // beside, not inside, the game state (TASK-073), so a reload still has them.
   const continuationOptions = doc?.continuation_options ?? [];
+  const draft = useActionDraft(doc);
   const { data: worldTracking } = useWorldTrackingStatusQuery();
-  const [submitTurn, submitState] = useSubmitTurnMutation();
   const [startPlaythrough, startState] = useStartPlaythroughMutation();
-  const [replayInput, replayState] = useReplayInputMutation();
   const { createIfDue: createSceneImageIfDue, error: autoImageError } = useAutoSceneImage(runId);
-  // The input "Ab hier neu erzählen" refills the prompt field for; `laterTurns` is 0 for a failed input.
-  // A `null` text is a turn the story continued without an input.
-  const [replayTarget, setReplayTarget] = useState<{
-    inputId: string;
-    text: string | null;
-    laterTurns: number;
-  } | null>(null);
-
-  // The input whose turn runs in the background: the one just submitted, or
-  // after a reload the run's pending `open_input`. It is polled until it is
-  // done or failed; a failed `open_input` needs no polling.
-  const [submittedId, setSubmittedId] = useState<string | null>(null);
-  const [submittedText, setSubmittedText] = useState<string | null>(null);
-  const [settledId, setSettledId] = useState<string | null>(null);
-  const finishedInputId = useRef<string | null>(null);
-  const openInput = doc?.open_input ?? null;
-  const polledId = submittedId ?? (openInput?.status === "pending" ? openInput.input_id : null);
-  const { currentData: polled } = usePlayerInputQuery(
-    { runId, inputId: polledId ?? "" },
-    {
-      skip: polledId === null,
-      pollingInterval: settledId === polledId ? 0 : TURN_POLL_INTERVAL_MS,
-    },
-  );
-
-  useEffect(() => {
-    if (!polled || polled.status === "pending") {
-      return;
-    }
-    setSettledId(polled.input_id);
-    if (polled.status === "done" && finishedInputId.current !== polled.input_id) {
-      // Load the finished turn, and with it the run's new suggestions, once.
-      finishedInputId.current = polled.input_id;
-      refetch();
-      if (polled.result) {
-        void createSceneImageIfDue(polled.result.state.story.current_turn_sequence);
-      }
-    }
-  }, [polled, refetch, createSceneImageIfDue]);
-
-  // What the story shows after its last turn: the prompt being narrated, or
-  // the failed one. A done input counts as running until the reloaded run
-  // contains its turn.
   const turns = doc?.game_state.story.turns ?? [];
-  const known = polled ?? (submittedId ? { text: submittedText, status: "pending" as const, error: null, input_id: submittedId } : openInput);
-  let openPrompt: OpenPrompt | null = null;
-  if (submitState.isLoading) {
-    openPrompt = { text: submittedText, status: "pending", error: null };
-  } else if (known && known.status !== "archived" && !turns.some((turn) => turn.input_id === known.input_id)) {
-    openPrompt = {
-      text: known.text,
-      status: known.status === "failed" ? "failed" : "pending",
-      error: known.status === "failed" ? known.error : null,
-    };
-  }
-  const turnRunning = openPrompt?.status === "pending";
-  const inputEmpty = input.trim().length === 0;
-  // Without an own text the button beside the field lets the story continue.
-  const offersContinue = inputEmpty && !replayTarget;
-  // Only the retelling of a turn that had an input needs a text.
-  const canSubmit =
-    !turnRunning && !replayState.isLoading && (offersContinue || !inputEmpty || replayTarget?.text === null);
+  const running = useRunningTurn({
+    runId,
+    openInput: doc?.open_input ?? null,
+    turns,
+    refetch,
+    onFinished: createSceneImageIfDue,
+  });
+  const { openPrompt, turnRunning } = running;
+  const replay = useReplay({
+    runId,
+    refetch,
+    follow: running.follow,
+    onStart: (text) => {
+      draft.replace(text ?? "");
+      draft.inputRef.current?.focus();
+    },
+    onDone: () => draft.setInput(""),
+  });
+  const { inputEmpty, offersContinue, canSubmit } = allowedActions({
+    input: draft.input,
+    turnRunning,
+    isReplaying: replay.isSending,
+    replayText: replay.target?.text,
+  });
   // Replaying rewinds the run, which only a single player may do (the backend refuses otherwise).
   const canReplay = doc?.game_run.members.length === 1 && !turnRunning;
 
-  /** `onLine`: the quiet variant on the line below a text that was continued. */
-  function replayButton(inputId: string, text: string | null, laterTurns: number, onLine = false) {
+  function replayTurn(turn: StoryTurn) {
     if (!canReplay) {
-      return null;
+      return undefined;
     }
-    const label = onLine ? t("play.replay.sectionAbove") : t("play.replay.button");
-    return (
-      <button
-        type="button"
-        className={onLine ? "passage-line-replay" : "play-replay-icon"}
-        title={label}
-        aria-label={label}
-        onClick={() => {
-          replayState.reset();
-          setReplayTarget({ inputId, text, laterTurns });
-          setInput(text ?? "");
-          setActiveOption(null);
-          inputRef.current?.focus();
-        }}
-      >
-        <RewindIcon aria-hidden="true" />
-      </button>
-    );
-  }
-
-  function turnReplayButton(turn: StoryTurn, onLine = false) {
     const later = turns.filter((other) => other.sequence > turn.sequence).length;
-    return replayButton(turn.input_id ?? turn.id, turn.player_input, later, onLine);
-  }
-
-  function handleCancelReplay() {
-    replayState.reset();
-    setReplayTarget(null);
-    setInput("");
-  }
-
-  async function handleConfirmReplay(target: { inputId: string }, text: string | null) {
-    const result = await replayInput({
-      runId,
-      inputId: target.inputId,
-      payload: { player_input: text },
-    });
-    if ("error" in result) {
-      // The run may have changed under us (e.g. a revision conflict); show it as it is now.
-      refetch();
-      return;
-    }
-    // Follow the returned input like a new background turn.
-    setSubmittedText(text);
-    setSubmittedId(result.data.input_id);
-    setSettledId(null);
-    finishedInputId.current = null;
-    setInput("");
-    setReplayTarget(null);
+    return () => replay.start(turn.input_id ?? turn.id, turn.player_input, later);
   }
 
   // A failed input has no turn: replaying it only reopens or replaces it.
-  const failedReplayButton =
-    openPrompt?.status === "failed" && known?.status === "failed"
-      ? replayButton(known.input_id, known.text, 0)
-      : null;
+  const failed = running.failedInput;
+  const retryFailed =
+    canReplay && failed ? () => replay.start(failed.inputId, failed.text, 0) : undefined;
+  const failedReplayButton = retryFailed ? <ReplayButton onClick={retryFailed} /> : null;
 
   const passages = doc ? storyPassages(doc.game_state.story) : [];
-  // A turn without input belongs to the box it continues, also while it runs or after it failed.
-  const lastPassage = passages[passages.length - 1];
-  const continuation = lastPassage && openPrompt?.text === null ? openPrompt : null;
-  const separatePrompt = continuation ? null : openPrompt;
-
-  /** The buttons below a box; they belong to its newest text. */
-  function passageActions(passage: Passage) {
-    const { sequence, turn } = lastSection(passage);
-    const failed = passage === lastPassage && continuation ? failedReplayButton : null;
-    return (
-      <div className="play-turn-actions">
-        <TurnImageButton runId={runId} turn={sequence} />
-        {failed ?? (turn && turnReplayButton(turn))}
-      </div>
-    );
-  }
-
-  /** The opening has no turn, so it cannot be retold. */
-  function lineReplayButton({ turn }: PassageSection) {
-    return turn && turnReplayButton(turn, true);
-  }
-
-  // Grow the field with its content; the CSS max-height caps it and lets the
-  // rest scroll. Reset first so the field also shrinks again.
-  useLayoutEffect(() => {
-    const field = inputRef.current;
-    if (!field) {
-      return;
-    }
-    field.style.height = "auto";
-    field.style.height = `${field.scrollHeight}px`;
-  }, [input, doc]);
+  const { continuation, separatePrompt } = placeOpenPrompt(passages, openPrompt);
+  const passageActions = (passage: Passage) => (
+    <PassageActions
+      runId={runId}
+      passage={passage}
+      replayTurn={replayTurn}
+      retryFailed={continuation && passage === passages.at(-1) ? retryFailed : undefined}
+    />
+  );
+  const lineAction = (section: PassageSection) => (
+    <LineReplayButton section={section} replayTurn={replayTurn} />
+  );
 
   // Like a chat: land on the newest turn on load, on a new turn and on a switch.
   const turnCount = doc?.game_state.story.turns.length;
   const hasFeed = doc?.game_run.status === "active";
-  useLayoutEffect(() => {
-    const feed = feedRef.current;
-    if (feed) {
-      feed.scrollTop = feed.scrollHeight;
-    }
-    setVisibleTurn(undefined);
-  }, [turnCount, hasFeed, viewMode, activeTab, openPrompt?.status]);
-
-  function handleFeedScroll() {
-    const feed = feedRef.current;
-    if (!feed) {
-      return;
-    }
-    if (feed.scrollTop + feed.clientHeight >= feed.scrollHeight - 4) {
-      setVisibleTurn(undefined);
-      return;
-    }
-    const lineY = feed.getBoundingClientRect().top + 40;
-    let current = 0;
-    for (const element of feed.querySelectorAll<HTMLElement>("[data-turn]")) {
-      if (element.getBoundingClientRect().top > lineY) {
-        break;
-      }
-      current = Number(element.dataset.turn);
-    }
-    setVisibleTurn(current);
-  }
+  const { feedRef, visibleTurn, onScroll } = useReadingWindow(
+    [turnCount, hasFeed, viewMode, activeTab, openPrompt?.status].join("|"),
+  );
 
   function handleToggleViewMode() {
-    const next: ViewMode = viewMode === "text" ? "chat" : "text";
-    setViewMode(next);
-    saveViewMode(next);
+    setViewMode(viewMode === "text" ? "chat" : "text");
   }
 
   /** `text` is `null` to let the story continue without an input. */
   async function submitNewTurn(text: string | null) {
     // The prompt moves into the story at once; a refused submission gives it back.
-    setSubmittedText(text);
-    setInput("");
-    setActiveOption(null);
-    const result = await submitTurn({ runId, payload: { player_input: text } });
-    if ("error" in result) {
-      setInput(text ?? "");
-      return;
+    draft.replace("");
+    if (!(await running.submit(text))) {
+      draft.setInput(text ?? "");
     }
-    setSubmittedId(result.data.input_id);
   }
 
   async function handleSubmitTurn() {
     if (!canSubmit) {
       return;
     }
-    if (replayTarget) {
-      await handleConfirmReplay(replayTarget, inputEmpty ? null : input);
+    if (replay.target) {
+      await replay.confirm(inputEmpty ? null : draft.input);
       return;
     }
-    await submitNewTurn(inputEmpty ? null : input);
-  }
-
-  function actionLabel() {
-    if (turnRunning || replayState.isLoading) {
-      return t("play.submitting");
-    }
-    if (replayTarget) {
-      return t("play.replay.confirm");
-    }
-    return offersContinue ? t("play.continue") : t("play.submitTurn");
-  }
-
-  function handleInputChange(value: string) {
-    setInput(value);
-    if (value !== activeOption) {
-      setActiveOption(null);
-    }
-  }
-
-  function handleOptionClick(option: string) {
-    if (option === activeOption) {
-      handleSubmitTurn();
-      return;
-    }
-    setInput(option);
-    setActiveOption(option);
+    await submitNewTurn(inputEmpty ? null : draft.input);
   }
 
   function handleToggleOptions() {
     setOptionsHidden(!optionsHidden);
-    saveOptionsHidden(!optionsHidden);
   }
 
   async function handleStartPlaythrough() {
@@ -412,70 +180,11 @@ export function Play() {
           <span className="play-brand-name">{doc?.game_run.name ?? t("play.brandFallback")}</span>
         </div>
 
-        <nav className="play-nav">
-          <div
-            className={`play-nav-item${activeTab === "story" ? " play-nav-item--active" : ""}`}
-            onClick={() => setActiveTab("story")}
-            role="button"
-            tabIndex={0}
-            onKeyDown={(event) => {
-              if (event.key === "Enter" || event.key === " ") {
-                setActiveTab("story");
-              }
-            }}
-          >
-            <BookIcon />
-            {t("play.nav.story")}
-          </div>
-          <div
-            className={`play-nav-item${activeTab === "world" ? " play-nav-item--active" : ""}`}
-            onClick={() => setActiveTab("world")}
-            role="button"
-            tabIndex={0}
-            onKeyDown={(event) => {
-              if (event.key === "Enter" || event.key === " ") {
-                setActiveTab("world");
-              }
-            }}
-          >
-            <GlobeIcon />
-            {t("play.nav.world")}
-          </div>
-          <div className="play-nav-item">
-            <TargetIcon />
-            {t("play.nav.goals")}
-          </div>
-          <div
-            className={`play-nav-item${activeTab === "chronicle" ? " play-nav-item--active" : ""}`}
-            onClick={() => setActiveTab("chronicle")}
-            role="button"
-            tabIndex={0}
-            onKeyDown={(event) => {
-              if (event.key === "Enter" || event.key === " ") {
-                setActiveTab("chronicle");
-              }
-            }}
-          >
-            <ScrollIcon />
-            {t("play.nav.chronicle")}
-          </div>
-          {doc?.game_run.status === "active" && (
-            <div
-              className={`play-nav-item${activeTab === "settings" ? " play-nav-item--active" : ""}`}
-              onClick={() => setActiveTab("settings")}
-              role="button"
-              tabIndex={0}
-              onKeyDown={(event) => {
-                if (event.key === "Enter" || event.key === " ") {
-                  setActiveTab("settings");
-                }
-              }}
-            >
-              <SlidersIcon />
-              {t("play.nav.settings")}
-            </div>
-          )}
-        </nav>
+        <PlayNav
+          activeTab={activeTab}
+          onSelect={setActiveTab}
+          showSettings={doc?.game_run.status === "active"}
+        />
 
         <div className="play-rail-foot">{t("play.railQuote")}</div>
       </aside>
@@ -554,22 +263,19 @@ export function Play() {
             )}
 
             {activeTab === "story" && viewMode === "text" && (
-              <div className="play-story-feed" ref={feedRef} onScroll={handleFeedScroll}>
-                {passages.map((passage) => (
-                  <div className="play-turn" data-turn={passage.sections[0].sequence} key={passage.sections[0].sequence}>
-                    {passage.input !== null && (
-                      <p className="play-turn-input">{t("play.turnInputPrefix", { input: passage.input })}</p>
-                    )}
-                    <PassageBody
-                      passage={passage}
-                      open={passage === lastPassage ? continuation : null}
-                      lineAction={lineReplayButton}
-                    />
-                    {passageActions(passage)}
-                  </div>
-                ))}
-                {separatePrompt && <PromptEntry prompt={separatePrompt} variant="text" actions={failedReplayButton} />}
-              </div>
+              <TextFeed
+                passages={passages}
+                feedRef={feedRef}
+                onScroll={onScroll}
+                continuation={continuation}
+                actions={passageActions}
+                lineAction={lineAction}
+                tail={
+                  separatePrompt && (
+                    <PromptEntry prompt={separatePrompt} variant="text" actions={failedReplayButton} />
+                  )
+                }
+              />
             )}
 
             {activeTab === "story" && viewMode === "chat" && (
@@ -579,14 +285,14 @@ export function Play() {
                   style={{ "--chat-opacity": chatOpacity / 100 } as CSSProperties}
                 >
                   {chatBackground && <ChatBackgroundLayer runId={runId} turn={visibleTurn} />}
-                  <div className="play-story-feed play-chat" ref={feedRef} onScroll={handleFeedScroll}>
+                  <div className="play-story-feed play-chat" ref={feedRef} onScroll={onScroll}>
                     <ChatFeed
                       runId={runId}
                       passages={passages}
                       name={doc.game_run.name}
                       continuation={continuation}
                       actions={passageActions}
-                      lineAction={lineReplayButton}
+                      lineAction={lineAction}
                       tail={
                         separatePrompt && (
                           <PromptEntry prompt={separatePrompt} variant="chat" actions={failedReplayButton} />
@@ -600,17 +306,7 @@ export function Play() {
             )}
 
             {activeTab === "chronicle" && (
-              <div className="play-story-feed play-chronicle" ref={feedRef}>
-                {doc.game_state.story.summaries.length === 0 ? (
-                  <p className="play-status">{t("play.chronicle.empty")}</p>
-                ) : (
-                  doc.game_state.story.summaries.map((segment) => (
-                    <div className="play-turn" key={segment.through_sequence}>
-                      <Paragraphs text={segment.text} />
-                    </div>
-                  ))
-                )}
-              </div>
+              <Chronicle summaries={doc.game_state.story.summaries} feedRef={feedRef} />
             )}
 
             <ErrorBanner
@@ -619,93 +315,26 @@ export function Play() {
               className="scene-art-error"
             />
 
-            {submitState.error && (
-              <p className="play-error-banner">
-                <ErrorBanner
-                  error={submitState.error}
-                  knownCodes={TURN_ERROR_KEYS}
-                  fallbackKey="play.errors.generic"
-                  bare
-                />
-              </p>
-            )}
-
-            {continuationOptions.length > 0 && !turnRunning && (
-              <div className="play-continuation">
-                <Button
-                  variant="ghost"
-                  className="play-continuation-toggle"
-                  aria-expanded={!optionsHidden}
-                  icon={<ChevronDownIcon aria-hidden="true" />}
-                  onClick={handleToggleOptions}
-                >
-                  {t("play.continuationToggle", { count: continuationOptions.length })}
-                </Button>
-                {!optionsHidden && (
-                  <div className="play-continuation-chips">
-                    {continuationOptions.map((option) => (
-                      <Chip key={option} selected={option === activeOption} onClick={() => handleOptionClick(option)}>
-                        {option}
-                      </Chip>
-                    ))}
-                  </div>
-                )}
-              </div>
-            )}
-
-            {replayTarget && (
-              <div className="play-replay-note" role="note">
-                <span>
-                  {t("play.replay.title")}
-                  {replayTarget.laterTurns > 0 && ` – ${t("play.replay.laterTurns", { count: replayTarget.laterTurns })}`}
-                </span>
-                <Button variant="ghost" onClick={handleCancelReplay}>
-                  {t("common.cancel")}
-                </Button>
-              </div>
-            )}
-
-            {Boolean(replayState.error) && replayTarget && (
-              <p className="play-error-banner" role="alert">
-                <ErrorBanner
-                  error={replayState.error}
-                  knownCodes={REPLAY_ERROR_KEYS}
-                  fallbackKey="play.replay.errors.generic"
-                  bare
-                />
-              </p>
-            )}
-
-            <div className="play-action-row">
-              <label className="play-action-input">
-                <textarea
-                  ref={inputRef}
-                  rows={1}
-                  placeholder={t("play.actionPlaceholder")}
-                  value={input}
-                  disabled={turnRunning}
-                  onChange={(event) => handleInputChange(event.target.value)}
-                  onKeyDown={(event) => {
-                    if (event.key === "Enter" && !event.shiftKey) {
-                      event.preventDefault();
-                      // An empty field needs a click, so no turn starts by accident.
-                      if (!inputEmpty) {
-                        handleSubmitTurn();
-                      }
-                    }
-                  }}
-                />
-              </label>
-              <Button
-                className="play-action-button"
-                variant={offersContinue ? "ghost" : "primary"}
-                icon={offersContinue ? <ChevronsRightIcon /> : <ArrowRightIcon />}
-                disabled={!canSubmit}
-                onClick={handleSubmitTurn}
-              >
-                {actionLabel()}
-              </Button>
-            </div>
+            <ActionArea
+              input={draft.input}
+              inputRef={draft.inputRef}
+              onInputChange={draft.type}
+              turnRunning={turnRunning}
+              inputEmpty={inputEmpty}
+              offersContinue={offersContinue}
+              canSubmit={canSubmit}
+              onSubmit={handleSubmitTurn}
+              submitError={running.submitError}
+              options={continuationOptions}
+              optionsHidden={optionsHidden}
+              activeOption={draft.activeOption}
+              onToggleOptions={handleToggleOptions}
+              onPickOption={draft.pick}
+              replayTarget={replay.target}
+              replayError={replay.error}
+              isReplaying={replay.isSending}
+              onCancelReplay={replay.cancel}
+            />
           </>
         )}
       </main>

@@ -16,7 +16,10 @@ from story_game.application.initial_world_extraction import (
     InitialWorldExtraction,
 )
 from story_game.application.llm import WorldInitializationCandidate
-from story_game.application.initialize_story import InitializeStory, InitializeStoryRequest
+from story_game.application.initialize_story import (
+    InitializeStoryRequest,
+    build_initialize_story,
+)
 from story_game.application.story_initialization import GeneratedStoryOpening
 from story_game.domain import (
     EntityKind,
@@ -72,7 +75,7 @@ def initializer(  # type: ignore[no-untyped-def]
     approve_world=None,
     reconcile_seed=None,
 ):
-    return InitializeStory(
+    return build_initialize_story(
         story_generation,
         world_extraction,
         approve_world=approve_world or RecordingOperation(Success(WorldState())),

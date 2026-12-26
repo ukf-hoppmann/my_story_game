@@ -1,0 +1,31 @@
+/* Badges, hints and error lines of the settings; also used by components/VersionHistory. */
+
+.settings-badge {
+  font-size: 0.65rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  padding: 3px 9px;
+  border-radius: 999px;
+  border: 1px solid var(--surface-line);
+  color: var(--text-muted);
+}
+
+.settings-badge--modified,
+.settings-badge--active {
+  border-color: var(--gold);
+  color: var(--gold-bright);
+}
+
+.settings-muted {
+  color: var(--text-faint);
+  font-family: var(--font-body);
+  font-size: 0.95rem;
+  margin-bottom: 8px;
+}
+
+.settings-error {
+  color: var(--wine-bright);
+  font-size: 0.9rem;
+  margin-top: 8px;
+}

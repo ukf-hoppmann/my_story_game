@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { StoryState, StoryTurn } from "../../api/types";
-import { storyPassages } from "./passages";
+import { placeOpenPrompt, storyPassages } from "./passages";
 
 function turn(sequence: number, player_input: string | null): StoryTurn {
   return {
@@ -56,5 +56,21 @@ describe("storyPassages", () => {
   it("starts with the first turn when there is no opening", () => {
     expect(shape(story([turn(1, null), turn(2, null)], null))).toEqual([[null, [1, 2]]]);
     expect(storyPassages(story([], null))).toEqual([]);
+  });
+});
+
+describe("placeOpenPrompt", () => {
+  const passages = [{ input: null, sections: [] }];
+  const continued = { text: null, status: "pending" as const, error: null };
+  const typed = { text: "Los.", status: "failed" as const, error: null };
+
+  it("puts a turn without input into the box before it", () => {
+    expect(placeOpenPrompt(passages, continued)).toEqual({ continuation: continued, separatePrompt: null });
+  });
+
+  it("lets every other open prompt stand on its own", () => {
+    expect(placeOpenPrompt(passages, typed)).toEqual({ continuation: null, separatePrompt: typed });
+    expect(placeOpenPrompt([], continued)).toEqual({ continuation: null, separatePrompt: continued });
+    expect(placeOpenPrompt(passages, null)).toEqual({ continuation: null, separatePrompt: null });
   });
 });

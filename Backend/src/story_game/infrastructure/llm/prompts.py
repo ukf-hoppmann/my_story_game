@@ -248,7 +248,7 @@ def _keys(
     expected: set[str],
     label: str,
     path: Path,
-    optional: set[str] = frozenset(),
+    optional: frozenset[str] | set[str] = frozenset(),
 ) -> None:
     unknown = set(document) - expected
     missing = expected - set(document) - optional

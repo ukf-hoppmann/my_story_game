@@ -12,7 +12,9 @@ import json
 import httpx
 
 from story_game.api.background_turns import BackgroundTurnRunner
-from story_game.application import ApproveStoryTurnChanges, Success
+from story_game.application import (
+    Success,
+)
 from story_game.application.execute_story_turn import ExecuteStoryTurn
 from story_game.application.select_extraction_excerpt import (
     SelectExtractionExcerptRequest,
@@ -20,9 +22,11 @@ from story_game.application.select_extraction_excerpt import (
 )
 from story_game.application.story_prompt_sections import extraction_projection
 from story_game.infrastructure.diagnostics import RouterDiagnosticsLog
-from story_game.infrastructure.llm.lmstudio import (
-    LmStudioStoryGenerationAdapter,
-    LmStudioTurnExtractionAdapter,
+from story_game.infrastructure.llm.openai_compatible.story_generation_adapter import (
+    OpenAiCompatibleStoryGenerationAdapter,
+)
+from story_game.infrastructure.llm.openai_compatible.turn_extraction_adapter import (
+    OpenAiCompatibleTurnExtractionAdapter,
 )
 from story_game.infrastructure.llm.openai_compatible.client import (
     OpenAiCompatibleClient,
@@ -38,6 +42,7 @@ from tests.application.test_play_story_turn import (
 )
 from tests.ids import sid
 from tests.infrastructure.log_capture import CapturedLogs
+from story_game.application.world_approval.approve_story_turn_changes import build_approve_story_turn_changes
 
 PROSE_MARKER = "ZEBRAPROSA"
 NAME_MARKER = "ZEBRAGEGENSTAND"
@@ -115,10 +120,10 @@ def test_a_dropped_possession_is_logged_with_code_and_item_but_no_text() -> None
     diagnostics = RouterDiagnosticsLog(capture.router)
     ids = iter(f"approve-{n}" for n in range(1, 50))
     play, store = workflow(
-        story_port=LmStudioStoryGenerationAdapter(client, capture.router),
-        extraction_port=LmStudioTurnExtractionAdapter(client, capture.router),
+        story_port=OpenAiCompatibleStoryGenerationAdapter(client, "lmstudio", "LM Studio", capture.router),
+        extraction_port=OpenAiCompatibleTurnExtractionAdapter(client, "lmstudio", "LM Studio", capture.router),
         summary_port=FakeSummaryPort(),
-        approve=ApproveStoryTurnChanges(lambda: sid(next(ids)), diagnostics),
+        approve=build_approve_story_turn_changes(lambda: sid(next(ids)), diagnostics),
     )
     runner = BackgroundTurnRunner(ExecuteStoryTurn(play, store.inputs))
     runner.submit(request()).result(timeout=5)

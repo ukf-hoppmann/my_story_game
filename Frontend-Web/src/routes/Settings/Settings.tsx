@@ -16,6 +16,7 @@ import { Accordion } from "../../components/Accordion/Accordion";
 import { Button } from "../../components/Button/Button";
 import { ErrorBanner } from "../../components/ErrorBanner/ErrorBanner";
 import { Tabs } from "../../components/Tabs/Tabs";
+import { VersionHistory } from "../../components/VersionHistory/VersionHistory";
 import { CloseIcon, PlusIcon } from "../../icons";
 import { formatOptionLabel } from "../../utils/formatOptionLabel";
 import { GameSettings } from "./GameSettings";
@@ -23,47 +24,19 @@ import { ImageSettings } from "./ImageSettings";
 import { ModelSettings } from "./ModelSettings";
 import { NewOptionForm } from "./NewOptionForm";
 import { PromptSetSwitch } from "./PromptSetSwitch";
+import "../../styles/settingsText.css";
 import "./Settings.css";
 
-
-function formatDateTime(iso: string): string {
-  return new Date(iso).toLocaleString("de-DE", {
-    day: "2-digit",
-    month: "2-digit",
-    year: "numeric",
-    hour: "2-digit",
-    minute: "2-digit",
-  });
-}
-
 function PromptHistory({ kind, entryKey }: { kind: AdminPromptKind; entryKey: string }) {
-  const { t } = useTranslation();
   const { data, isLoading, error } = usePromptHistoryQuery({ kind, key: entryKey });
 
   return (
-    <div className="settings-history">
-      {isLoading && <p className="settings-muted">{t("settings.historyLoading")}</p>}
-      <ErrorBanner error={error} fallbackKey="settings.historyError" className="settings-error" />
-      {data && (
-        <ul>
-          {data.versions.map((version) => (
-            <li key={version.version_id} className="settings-history-item">
-              <div className="settings-history-meta">
-                <span className="settings-badge">{t(`settings.source.${version.source}`)}</span>
-                <span>{formatDateTime(version.created_at)}</span>
-                <span>{version.created_by ?? t("settings.system")}</span>
-                {version.is_active && (
-                  <span className="settings-badge settings-badge--active">
-                    {t("settings.active")}
-                  </span>
-                )}
-              </div>
-              <p className="settings-history-text">{version.text}</p>
-            </li>
-          ))}
-        </ul>
-      )}
-    </div>
+    <VersionHistory
+      versions={data?.versions}
+      isLoading={isLoading}
+      error={error}
+      renderText={(version) => version.text}
+    />
   );
 }
 

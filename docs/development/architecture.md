@@ -33,6 +33,8 @@ sense.
 - Expected boundary and domain failures SHOULD become typed failure values at
   the responsible application operation. Unexpected programming defects MUST
   remain observable and MUST NOT be converted into an unspecified failure.
+- Enforced by: `tests/architecture/test_operation_contract.py`,
+  `tests/architecture/test_operation_construction.py`.
 
 ## 3. Ports and adapters
 
@@ -49,6 +51,7 @@ sense.
   boundary failures before they reach a use case. HTTP status codes, database
   exceptions, and model-provider response objects MUST remain in their owning
   outer adapter.
+- Enforced by: `tests/architecture/test_dependencies.py`.
 
 ## 4. Composition, workflow, and policy
 
@@ -95,11 +98,16 @@ file.
 
 | Scope | Paths | Covers |
 |---|---|---|
-| llm-integration | `Backend/src/story_game/application/llm/**`, `Backend/src/story_game/infrastructure/llm/**`, `Backend/prompts/**`, `Backend/configs/llm*` | Model invocation, prompt preparation, provider and model adapters, and model-derived outputs |
-| story-turn | `Backend/src/story_game/application/play_story_turn.py`, `Backend/src/story_game/application/*story_turn*.py`, `Backend/src/story_game/application/select_*.py`, `Backend/src/story_game/application/story_prompt_sections.py`, `Backend/src/story_game/application/summarize_story.py` | Context selection, turn extraction, change approval, and summary of one story turn |
-| persistence | `Backend/src/story_game/infrastructure/persistence/**` | Atomic turn commit, revisioned world snapshots, and append-only story text |
+| llm-integration | `Backend/src/story_game/application/llm/**`, `Backend/src/story_game/infrastructure/llm/**`, `Backend/prompts/**`, `Backend/configs/llm*`, `Backend/src/story_game/application/generate_story.py`, `Backend/src/story_game/application/story_initialization.py`, `Backend/src/story_game/application/initialize_story.py`, `Backend/src/story_game/application/initial_world_extraction.py`, `Backend/src/story_game/application/merge_extraction_parts.py`, `Backend/src/story_game/application/reconcile_seed_character.py`, `Backend/src/story_game/application/propose_game_run.py`, `Backend/src/story_game/application/confirm_game_run_proposal.py` | Model invocation, prompt preparation, provider and model adapters, and model-derived outputs |
+| story-turn | `Backend/src/story_game/application/play_story_turn.py`, `Backend/src/story_game/application/*story_turn*.py`, `Backend/src/story_game/application/select_*.py`, `Backend/src/story_game/application/story_prompt_sections.py`, `Backend/src/story_game/application/summarize_story.py`, `Backend/src/story_game/application/story_summary/**`, `Backend/src/story_game/application/turn_schedule/**`, `Backend/src/story_game/application/turn_call_pool.py`, `Backend/src/story_game/application/world_approval/**`, `Backend/src/story_game/application/apply_selection_budget.py`, `Backend/src/story_game/application/expand_one_hop.py`, `Backend/src/story_game/application/populate_scene_locations.py`, `Backend/src/story_game/application/resolve_mentioned_entities.py`, `Backend/src/story_game/application/load_player_input.py`, `Backend/src/story_game/application/replay_story_input.py`, `Backend/src/story_game/application/rewind_story_to_input.py` | Context selection, turn extraction, change approval, and summary of one story turn |
+| persistence | `Backend/src/story_game/infrastructure/persistence/**`, `Backend/src/story_game/application/interrupt_pending_turns.py` | Atomic turn commit, revisioned world snapshots, and append-only story text |
 | prompt-profile | `Backend/src/story_game/domain/configuration.py`, `Backend/src/story_game/application/game_state/prompt_profile_validation.py`, `Backend/src/story_game/application/prompt_management/**`, `Backend/src/story_game/application/llm/prompt_selection.py`, `Backend/src/story_game/infrastructure/llm/prompts.py`, `Backend/prompts/**` | The prompt profile of a game, its validation, and the prompt package it selects from |
 | utils | `Backend/src/story_game/utils/**` | Technical building blocks without game knowledge, usable by every layer (first: logging) |
+| frontend | `Frontend-Web/src/**` | The web frontend: import direction, components and hooks, server data, and visible text |
+
+A change that adds, moves, or renames a file under `Backend/src/story_game`
+MUST, in the same change, assign it to a scope in this table or list it as a
+file without a scope. Enforced by: `Backend/tests/architecture/test_scopes.py`.
 
 ## 8. Changing this architecture
 
@@ -164,6 +172,12 @@ section makes its use discoverable from the binding architecture contract.
   owner's approval (rule 8).
 - Enforced by: `tests/architecture/test_utils_is_leaf.py`,
   `tests/architecture/test_dependencies.py`.
+
+## 12. Access to a run
+
+An operation that reads or changes a run on behalf of a caller MUST take the caller's identity in its request and check the membership itself, with the shared membership check. A router or another caller MUST NOT be the only guard. Operations that run only inside such an operation are exempt.
+
+Enforced by: `tests/architecture/test_run_access.py`.
 
 If a requirement or design does not fit these rules, the AI names the conflict
 and proposes solutions, and the project owner decides (skill

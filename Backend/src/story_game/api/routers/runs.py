@@ -296,6 +296,8 @@ def update_configuration(
         prompt_package_id=current.prompt_package_id,
         prompt_package_version=current.prompt_package_version,
     )
+    # The load above only supplies the current values; the operation checks the
+    # membership itself.
     # No pre-check here (unlike propose_run): update_configuration.apply()
     # already validates via the same PromptProfileValidator before writing,
     # and there is no expensive downstream call to save by failing earlier.
@@ -303,6 +305,7 @@ def update_configuration(
         dependencies.operations.update_configuration.apply(
             UpdateGameConfigurationRequest(
                 run_id=StableId(run_id),
+                initiator=initiator,
                 base_revision=StateRevision(payload.base_revision),
                 configuration=configuration,
             )
@@ -323,16 +326,11 @@ def edit_character(
     dependencies: Annotated[ApiDependencies, Depends(get_api_dependencies)],
     initiator: Annotated[RunInitiator, Depends(get_current_initiator)],
 ) -> GameStateModel:
-    # Loading is the membership check; a non-member never reaches the write.
-    unwrap(
-        dependencies.operations.load.apply(
-            LoadGameRequest(StableId(run_id), initiator.issuer, initiator.subject, None)
-        )
-    )
     updated = unwrap(
         dependencies.operations.edit_character.apply(
             EditRunCharacterRequest(
                 run_id=StableId(run_id),
+                initiator=initiator,
                 base_revision=StateRevision(payload.base_revision),
                 edit=EditCharacter(
                     StableId(entity_id),

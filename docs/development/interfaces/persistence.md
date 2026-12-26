@@ -2,7 +2,7 @@
 
 ## Purpose
 
-PostgreSQL stores completed `GameRun` / `GameState` data, scene images, versioned system prompts, the per-task model choice, the global world-tracking switch, the turn schedule and the scene-image automation rule. The application sees only narrow ports (`application/ports.py` and the ports of the prompt-management, model-settings, scene-image, scene-image-automation, turn-schedule and world-tracking packages); it must not depend on PostgreSQL details. Owner: infrastructure layer, `Backend/src/story_game/infrastructure/persistence/postgres/` (SQL in `migrations/`). Proposals before confirmation are not stored in PostgreSQL (see [http-api.md](./http-api.md)).
+PostgreSQL stores completed `GameRun` / `GameState` data, scene images, versioned system prompts, the per-task model choice, the global world-tracking switch, the summary interval, the turn schedule and the scene-image automation rule. The application sees only narrow ports (`application/ports.py` and the ports of the prompt-management, model-settings, scene-image, scene-image-automation, story-summary, turn-schedule and world-tracking packages); it must not depend on PostgreSQL details. Owner: infrastructure layer, `Backend/src/story_game/infrastructure/persistence/postgres/` (SQL in `migrations/`). Proposals before confirmation are not stored in PostgreSQL (see [http-api.md](./http-api.md)).
 
 ## Use
 
@@ -17,7 +17,10 @@ PostgreSQL stores completed `GameRun` / `GameState` data, scene images, versione
 | `ModelSettingsReader`/`Writer` | `PostgresModelSettingsStore` (`model_settings_store.py`) | versioned per-task model choice |
 | `WorldTrackingSettingReader`/`Writer` | `PostgresWorldTrackingStore` (`world_tracking_store.py`) | single-row switch |
 | `TurnScheduleSettingReader`/`Writer` | `PostgresTurnScheduleStore` (`turn_schedule_store.py`) | single-row turn schedule |
+| `StorySummarySettingReader`/`Writer` | `PostgresStorySummarySettingStore` (`story_summary_setting_store.py`) | single-row summary interval |
 | `SceneImageAutomationSettingReader`/`Writer` | `PostgresSceneImageAutomationStore` (`scene_image_automation_store.py`) | single-row automation rule |
+
+A stored state that cannot be read back is a `GameStateConsistencyError` in `load_state` and `commit_changes`.
 
 Store failures use the application errors `GameStateStoreError`, `GameStateNotFoundError`, `GameStateConflictError`, `GameStateConsistencyError` (re-exported in `infrastructure/persistence/errors.py` as `PersistenceError`, `PersistenceNotFoundError`, `PersistenceConflictError`, `PersistenceConsistencyError`).
 
@@ -27,7 +30,7 @@ Application operations that write: `CreateGameRun`, `UpdateGameConfiguration`, `
 
 ### Schema
 
-Migrations are `001_initial.sql` … `021_world_entity_profile.sql`. Identity and reference columns use the native `UUID` type. Keycloak `issuer`/`subject`, prompt package id/version and prompt-profile option ids are `TEXT`.
+Migrations are `001_initial.sql` … `024_story_summary_setting.sql`. Identity and reference columns use the native `UUID` type. Keycloak `issuer`/`subject`, prompt package id/version and prompt-profile option ids are `TEXT`.
 
 | Table | Content |
 |---|---|
@@ -46,6 +49,7 @@ Migrations are `001_initial.sql` … `021_world_entity_profile.sql`. Identity an
 | `llm_task_settings` | See [Model choice per task](#model-choice-per-task) |
 | `world_tracking_setting` | Single row (`id BOOLEAN PRIMARY KEY CHECK (id)`), `enabled`, `updated_at`, `updated_by`; no row means enabled |
 | `turn_schedule_setting` | Single row (`id BOOLEAN PRIMARY KEY CHECK (id)`), `max_parallel_calls` (1 to 4), `summary_alongside_extraction`, `updated_at`, `updated_by`; no row means 3 calls with the summary alongside |
+| `story_summary_setting` | Single row (`id BOOLEAN PRIMARY KEY CHECK (id)`), `turn_interval` (1 to 20), `updated_at`, `updated_by`; no row means the interval of `app.toml`; migration 024 |
 | `scene_image_automation_setting` | Single row (`id BOOLEAN PRIMARY KEY CHECK (id)`), `enabled`, `every_turns` (1 to 50), `updated_at`, `updated_by`; no row means off, every 5 turns |
 | `schema_migrations` | `version`, `applied_at` (written by the migration runner) |
 
@@ -71,7 +75,7 @@ Table `scene_images`: `image_id` (PK), `run_id` (`ON DELETE CASCADE`), `turn_seq
 
 - Not part of the canonical `GameState`: no revision reference, no state entry.
 - Check constraints: `ready` iff image data and content type are present; `failed` iff `error_message` is present; `pending` iff `completed_at` is null.
-- Reads always join `game_run_members`: a non-member sees the same result as for a missing image.
+- Reads are scoped to the `run_id` only; the membership is checked by the calling application operation, not by the adapter.
 
 ### System prompts
 

@@ -2,14 +2,15 @@
 
 ## State
 
-- Goal/Status: Befund dokumentiert, nicht begonnen. (2026-12-26)
-- Next step: Plan vorlegen und Freigabe einholen. (2026-12-26)
+- Goal/Status: Umgesetzt und geprüft, wartet auf Bestätigung. (2026-12-26)
+- Next step: Owner bestätigt den Abschluss. (2026-12-26)
 - Open: nichts
 - Decided:
+  - Eine gemeinsame Verlaufsliste, Aussehen und Texte unverändert (Owner, 2026-12-26)
   - Task aus dem Audit anlegen (Owner, 2026-12-26)
-- References: `Frontend-Web/src/routes/Settings/`, `docs/development/interfaces/catalog-frontend.md`
+- References: Spec TASK-123_spec.md; `Frontend-Web/src/routes/Settings/`, `docs/development/interfaces/catalog-frontend.md`
 
-State confirmed after entry 2026-12-26 — Befund aus dem Audit (bc11819801a4)
+State confirmed after entry 2026-12-26 — Umsetzung (23ed3c7e7f3e)
 
 ## 2026-12-26 — Befund aus dem Audit
 
@@ -22,6 +23,70 @@ State confirmed after entry 2026-12-26 — Befund aus dem Audit (bc11819801a4)
 ### Decided
 
 - Task aus dem Audit anlegen (Owner, 2026-12-26).
+
+### Open
+
+- Nichts.
+
+## 2026-12-26 — Vorgehen
+
+### Discussed
+
+- Eine gemeinsame Komponente zeigt Ladezustand, Fehler und Versionen. Die drei Stellen geben nur ihre Daten und den Text je Version hinein.
+- Aussehen und Texte bleiben gleich. Die Bildeinstellungen zeigen weiterhin keine Quelle der Version, weil es dort keine gibt.
+- Unabhängig von den Frontend-Regeln (`TASK-121`) umsetzbar.
+
+### Decided
+
+- Noch nichts.
+
+### Open
+
+- Siehe Kopf.
+
+## 2026-12-26 — Genauer erklärt
+
+### Discussed
+
+- Der Owner wünscht eine bessere Erklärung.
+- Gemeint ist der aufklappbare Verlauf in den Einstellungen: je Prompt, je Modell-Aufgabe und bei den Bildern die Liste gespeicherter Versionen mit Datum, Bearbeiter und Kennzeichen „aktiv“.
+- Der Code dafür steht dreimal da. Unterschiedlich sind nur die geladene Liste, die Textzeile je Version (Prompttext, Modell mit Optionen, Bildmodell mit Anzahl LoRAs) und das Kennzeichen der Herkunft, das bei den Bildern fehlt.
+- Folge heute: Eine Änderung an der Liste, etwa ein Knopf „Wiederherstellen“, müsste dreimal gebaut werden.
+
+### Decided
+
+- Noch nichts.
+
+### Open
+
+- Siehe Kopf.
+
+## 2026-12-26 — Bestätigt
+
+### Discussed
+
+- Vorgehen genauer erklärt.
+
+### Decided
+
+- Bestätigt (Owner, 2026-12-26).
+
+### Open
+
+- Nichts.
+
+## 2026-12-26 — Umsetzung
+
+### Discussed
+
+- `components/VersionHistory` zeigt Ladezustand, Fehler und Versionen; die drei Stellen geben Daten und Textzeile hinein.
+- Die Regeln für Kennzeichen, Hinweis und Fehlerzeile nutzen die Einstellungen mit; sie liegen jetzt in `styles/settingsText.css`, das Ansicht und Komponente laden. Die Regeln des Verlaufs liegen bei der Komponente.
+- Die Tests des heutigen Verhaltens waren vor dem Umbau grün und blieben unverändert grün (Vitest 379, `tsc -b` ohne Fehler, oxlint 2 bekannte Warnungen).
+- Bildvergleich der drei Verläufe: in vier von fünf Läufen pixelgleich; der erste Lauf wich in der Kopfzeile um höchstens 9 von 255 Helligkeitsstufen ab.
+
+### Decided
+
+- Nichts Neues.
 
 ### Open
 

@@ -1,4 +1,5 @@
 import type { StoryState, StoryTurn } from "../../api/types";
+import type { OpenPrompt } from "./PromptEntry";
 
 /** One narrated text inside a passage: the opening (`sequence` 0, no turn) or a turn. */
 export interface PassageSection {
@@ -39,4 +40,11 @@ export function storyPassages(story: StoryState): Passage[] {
 /** The newest text of a passage; the buttons below its box belong to it. */
 export function lastSection(passage: Passage): PassageSection {
   return passage.sections[passage.sections.length - 1];
+}
+
+/** A turn without input belongs to the box it continues, also while it runs or
+ *  after it failed; every other open prompt stands on its own. */
+export function placeOpenPrompt(passages: Passage[], openPrompt: OpenPrompt | null) {
+  const continuation = passages.length > 0 && openPrompt?.text === null ? openPrompt : null;
+  return { continuation, separatePrompt: continuation ? null : openPrompt };
 }

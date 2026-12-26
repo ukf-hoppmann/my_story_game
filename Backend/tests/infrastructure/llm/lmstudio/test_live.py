@@ -6,9 +6,9 @@ import pytest
 
 from story_game.application import Success
 from story_game.infrastructure.configuration import LlmTask, TomlLlmConfigurationLoader
-from story_game.infrastructure.llm.lmstudio import (
-    LmStudioStoryGenerationAdapter,
-    lmstudio_settings as LmStudioSettings,
+from story_game.infrastructure.llm.lmstudio import lmstudio_settings as LmStudioSettings
+from story_game.infrastructure.llm.openai_compatible.story_generation_adapter import (
+    OpenAiCompatibleStoryGenerationAdapter,
 )
 from story_game.infrastructure.llm.openai_compatible import (
     OpenAiCompatibleClient as LmStudioClient,
@@ -39,7 +39,7 @@ def test_live_lmstudio_story_boundary_roundtrip(
         )
     )
     try:
-        result = LmStudioStoryGenerationAdapter(client).generate(
+        result = OpenAiCompatibleStoryGenerationAdapter(client, "lmstudio", "LM Studio").generate(
             smoke_call(model_selection.model_id)
         )
     finally:

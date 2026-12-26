@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from collections.abc import Mapping
 from dataclasses import dataclass, replace
 from enum import StrEnum
 
@@ -66,7 +67,23 @@ class CharacterProfile:
 
     def filled_from(self, other: CharacterProfile) -> CharacterProfile:
         """This profile with its empty fields taken from ``other``."""
-        return replace(self, **(other.filled() | self.filled()))
+        return self.with_fields(other.filled() | self.filled())
+
+    def with_fields(self, values: Mapping[str, str]) -> CharacterProfile:
+        """This profile with the fields named in ``values`` set to them.
+
+        The value of ``gender`` is the value of a ``Gender``.
+        """
+        gender = values.get("gender")
+        return replace(
+            self,
+            age=values.get("age", self.age),
+            gender=self.gender if gender is None else Gender(gender),
+            appearance=values.get("appearance", self.appearance),
+            background=values.get("background", self.background),
+            traits=values.get("traits", self.traits),
+            abilities=values.get("abilities", self.abilities),
+        )
 
     def keeps(self, earlier: CharacterProfile) -> bool:
         """Whether nothing filled in ``earlier`` was changed or emptied and a

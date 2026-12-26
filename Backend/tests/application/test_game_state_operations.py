@@ -2,8 +2,10 @@ from __future__ import annotations
 
 from datetime import UTC, datetime
 
+import pytest
+
 import story_game.application.game_state as operations
-from story_game.application import Failure, Success
+from story_game.application import Failure, RunInitiator, Success
 from story_game.application.diagnostics import RevisionConflict
 from story_game.application.game_models import ConfigurationPersistenceRequest
 from story_game.application.llm import PromptCategory, PromptOption, PromptPackage
@@ -29,6 +31,10 @@ from story_game.domain import (
 )
 from tests.application.diagnostics_double import FakeDiagnosticsLog
 from tests.ids import sid
+
+
+MEMBER = RunInitiator("issuer", "subject")
+STRANGER = RunInitiator("https://elsewhere.example", "stranger")
 
 
 def configuration(tone: str = "balanced") -> GameConfiguration:
@@ -231,10 +237,10 @@ def test_configuration_revision_uses_a_dedicated_writer() -> None:
     assert hasattr(operations, "UpdateGameConfiguration")
     store = FakeStore()
     request = operations.UpdateGameConfigurationRequest(
-        sid("run-1"), StateRevision(1), configuration("dark")
+        sid("run-1"), MEMBER, StateRevision(1), configuration("dark")
     )
 
-    result = operations.UpdateGameConfiguration(store, validator()).apply(request)
+    result = operations.UpdateGameConfiguration(store, store, validator()).apply(request)
 
     assert isinstance(result, Success)
     assert store.configuration_request == ConfigurationPersistenceRequest(
@@ -268,12 +274,47 @@ def test_configuration_update_rejects_an_unknown_prompt_option_before_writing() 
     assert hasattr(operations, "InvalidPromptSelection")
     store = FakeStore()
     request = operations.UpdateGameConfigurationRequest(
-        sid("run-1"), StateRevision(1), configuration("unknown")
+        sid("run-1"), MEMBER, StateRevision(1), configuration("unknown")
     )
 
-    result = operations.UpdateGameConfiguration(store, validator()).apply(request)
+    result = operations.UpdateGameConfiguration(store, store, validator()).apply(request)
 
     assert result == Failure(operations.InvalidPromptSelection("tone", "unknown"))
+    assert store.configuration_request is None
+
+
+@pytest.mark.parametrize("tone", ["dark", "unknown"])
+def test_configuration_update_denies_a_non_member_and_writes_nothing(
+    tone: str,
+) -> None:
+    store = FakeStore()
+    request = operations.UpdateGameConfigurationRequest(
+        sid("run-1"), STRANGER, StateRevision(1), configuration(tone)
+    )
+
+    result = operations.UpdateGameConfiguration(store, store, validator()).apply(
+        request
+    )
+
+    assert result == Failure(
+        operations.RunAccessDenied(
+            "Die aufrufende Identität gehört nicht zu diesem GameRun."
+        )
+    )
+    assert store.configuration_request is None
+
+
+def test_configuration_update_maps_a_missing_run_to_typed_failure() -> None:
+    store = FakeStore()
+    request = operations.UpdateGameConfigurationRequest(
+        sid("missing"), MEMBER, StateRevision(1), configuration()
+    )
+
+    result = operations.UpdateGameConfiguration(store, store, validator()).apply(
+        request
+    )
+
+    assert result == Failure(operations.RunNotFound("missing"))
     assert store.configuration_request is None
 
 

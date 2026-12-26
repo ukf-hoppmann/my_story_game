@@ -23,9 +23,45 @@ from .models import (
 )
 from .ports import SceneImageStoreError, SceneImageWriter
 from .resolve_image_plan import ResolveImageGenerationPlan, ResolveImageGenerationPlanRequest
-from .select_scene_image_world import SelectSceneImageWorld, SelectSceneImageWorldRequest
+from .select_scene_image_world import (
+    SelectSceneImageWorld,
+    SelectSceneImageWorldRequest,
+    build_select_scene_image_world,
+)
 
 _MAX_SEED = 2**31 - 1
+
+
+def _random_seed() -> int:
+    return random.randint(0, _MAX_SEED)
+
+
+def build_request_scene_image(
+    load_game: LoadGame,
+    writer: SceneImageWriter,
+    resolve_plan: ResolveImageGenerationPlan,
+    defaults: SceneImageDefaults,
+    new_id: Callable[[], StableId],
+    now: Callable[[], datetime],
+    active_window: timedelta,
+    new_seed: Callable[[], int] = _random_seed,
+    diagnostics: DiagnosticsLog = NullDiagnosticsLog(),
+    *,
+    world_selection: SelectSceneImageWorld = build_select_scene_image_world(),
+) -> RequestSceneImage:
+    """Wire the request with the default world selection."""
+    return RequestSceneImage(
+        load_game,
+        writer,
+        resolve_plan,
+        defaults,
+        new_id,
+        now,
+        active_window,
+        new_seed,
+        diagnostics,
+        world_selection=world_selection,
+    )
 
 
 class RequestSceneImage:
@@ -46,9 +82,10 @@ class RequestSceneImage:
         new_id: Callable[[], StableId],
         now: Callable[[], datetime],
         active_window: timedelta,
-        new_seed: Callable[[], int] = lambda: random.randint(0, _MAX_SEED),
-        world_selection: SelectSceneImageWorld = SelectSceneImageWorld(),
+        new_seed: Callable[[], int] = _random_seed,
         diagnostics: DiagnosticsLog = NullDiagnosticsLog(),
+        *,
+        world_selection: SelectSceneImageWorld,
     ) -> None:
         self._load_game = load_game
         self._writer = writer
@@ -180,4 +217,4 @@ def _turn_not_found() -> Failure[SceneImageError]:
     )
 
 
-__all__ = ["RequestSceneImage"]
+__all__ = ["RequestSceneImage", "build_request_scene_image"]

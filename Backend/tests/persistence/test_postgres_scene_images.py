@@ -21,7 +21,6 @@ from tests.persistence.test_postgres_persistence import (  # noqa: E402,F401
     postgres_store,
 )
 
-ISSUER = "https://identity.example/realms/story"
 CREATED = datetime(2026, 10, 4, 12, tzinfo=UTC)
 
 
@@ -82,8 +81,8 @@ def test_a_pending_image_roundtrips_without_pixels(stores) -> None:
     assert record.loras == (PlannedLora("hat.safetensors", 0.9, ("fancyhat", "hat")),)
     assert (record.negative_prompt, record.refine_negative_prompt) == ("blurry", "ugly")
     assert record.created_at == CREATED and record.completed_at is None
-    assert store.get(run_id, image.image_id, ISSUER, "user-1") == record
-    assert store.load_content(run_id, image.image_id, ISSUER, "user-1") is None
+    assert store.get(run_id, image.image_id) == record
+    assert store.load_content(run_id, image.image_id) is None
 
 
 def test_prompts_and_a_finished_image_are_stored(stores) -> None:
@@ -96,11 +95,11 @@ def test_prompts_and_a_finished_image_are_stored(stores) -> None:
         image.image_id, SceneImageContent(b"\x89PNG-data", "image/png"), CREATED + timedelta(seconds=5)
     )
 
-    record = store.get(run_id, image.image_id, ISSUER, "user-1")
+    record = store.get(run_id, image.image_id)
     assert record.status is SceneImageStatus.READY
     assert (record.prompt, record.compact_prompt) == ("long prompt", "short prompt")
     assert record.completed_at == CREATED + timedelta(seconds=5)
-    assert store.load_content(run_id, image.image_id, ISSUER, "user-1") == SceneImageContent(
+    assert store.load_content(run_id, image.image_id) == SceneImageContent(
         b"\x89PNG-data", "image/png"
     )
 
@@ -112,10 +111,10 @@ def test_a_failed_image_keeps_its_message_and_has_no_content(stores) -> None:
 
     store.fail(image.image_id, "Modal ist nicht erreichbar.", CREATED + timedelta(seconds=1))
 
-    record = store.get(run_id, image.image_id, ISSUER, "user-1")
+    record = store.get(run_id, image.image_id)
     assert record.status is SceneImageStatus.FAILED
     assert record.error_message == "Modal ist nicht erreichbar."
-    assert store.load_content(run_id, image.image_id, ISSUER, "user-1") is None
+    assert store.load_content(run_id, image.image_id) is None
 
 
 def test_only_a_recent_pending_image_of_the_same_turn_is_active(stores) -> None:
@@ -132,15 +131,16 @@ def test_only_a_recent_pending_image_of_the_same_turn_is_active(stores) -> None:
     assert store.find_active(run_id, 4, created_after=horizon).image_id == other_turn.image_id
 
 
-def test_a_non_member_sees_nothing(stores) -> None:
+def test_an_image_is_read_only_through_its_own_run(stores) -> None:
     store, run_id = stores
     image = new_image(run_id)
     store.create_pending(image)
     store.complete(image.image_id, SceneImageContent(b"x", "image/png"), CREATED)
+    other = sid("another-run")
 
-    assert store.get(run_id, image.image_id, ISSUER, "someone-else") is None
-    assert store.list_for_run(run_id, ISSUER, "someone-else", 10) == ()
-    assert store.load_content(run_id, image.image_id, ISSUER, "someone-else") is None
+    assert store.get(other, image.image_id) is None
+    assert store.list_for_run(other, 10) == ()
+    assert store.load_content(other, image.image_id) is None
 
 
 def test_images_are_listed_newest_first_and_limited(stores) -> None:
@@ -150,7 +150,7 @@ def test_images_are_listed_newest_first_and_limited(stores) -> None:
             new_image(run_id, f"n{index}", index + 1, CREATED + timedelta(minutes=index))
         )
 
-    listed = store.list_for_run(run_id, ISSUER, "user-1", 2)
+    listed = store.list_for_run(run_id, 2)
 
     assert [record.turn_sequence for record in listed] == [3, 2]
 
@@ -175,9 +175,9 @@ def test_an_archived_image_is_hidden_from_every_read_but_kept(stores) -> None:
 
     store.archive(image.image_id, CREATED + timedelta(minutes=1))
 
-    assert store.get(run_id, image.image_id, ISSUER, "user-1") is None
-    assert store.list_for_run(run_id, ISSUER, "user-1", 10) == ()
-    assert store.load_content(run_id, image.image_id, ISSUER, "user-1") is None
+    assert store.get(run_id, image.image_id) is None
+    assert store.list_for_run(run_id, 10) == ()
+    assert store.load_content(run_id, image.image_id) is None
     with store._connections.connect() as connection:
         row = connection.execute(
             "SELECT image, archived_at FROM scene_images WHERE image_id = %s",

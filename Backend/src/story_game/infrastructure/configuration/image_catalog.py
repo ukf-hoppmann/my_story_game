@@ -11,7 +11,7 @@ from __future__ import annotations
 import math
 import re
 import tomllib
-from typing import Any
+from typing import Any, Literal, overload
 
 from story_game.application.contracts import Failure, OperationResult, Success
 from story_game.application.image_catalog import (
@@ -199,6 +199,16 @@ def _text(table: dict[str, Any], name: str, where: str, *, required: bool = Fals
     if required and not value:
         raise _Invalid(f"{where}: {name} darf nicht leer sein")
     return value
+
+
+@overload
+def _weight(
+    table: dict[str, Any], name: str, where: str, *, required: Literal[True]
+) -> float: ...
+
+
+@overload
+def _weight(table: dict[str, Any], name: str, where: str) -> float | None: ...
 
 
 def _weight(table: dict[str, Any], name: str, where: str, *, required: bool = False) -> float | None:

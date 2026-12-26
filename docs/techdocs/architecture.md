@@ -41,7 +41,10 @@ verständlich und testbar bleibt.
 - **Sichtbar zusammengesetzte Abläufe:** Die Composition Root verdrahtet
   konkrete Implementierungen, eine Policy entscheidet, *wann* etwas fachlich
   passiert, ein Workflow legt die Reihenfolge fest, eine Operation erledigt
-  genau einen Schritt. Die Verdrahtung wird nicht zum Gehirn der Anwendung.
+  genau einen Schritt. Die Verdrahtung wird nicht zum Gehirn der Anwendung. Keine Operation
+  erzeugt sich ihre Bausteine selbst: Sie bekommt sie übergeben, und die
+  Standardzusammenstellung steht in einer benannten Builder-Funktion, die App,
+  Tests und Werkzeuge gemeinsam benutzen.
 - **Austauschbare Infrastruktur:** Die Application beschreibt über schmale
   Ports, was sie braucht (Spielstand lesen, speichern, Modell aufrufen);
   Datenbank-, Datei- und Modelladapter erfüllen sie. Es gibt bewusst kein
@@ -79,7 +82,10 @@ zusammengesetzte Kette: Kontext auswählen → Erzählung erzeugen → Änderung
 extrahieren → fachlich prüfen und freigeben → speichern. Ein fälliges
 Zusammenfassungssegment entsteht vor dem Speichern, je nach Einstellung neben der
 Extraktion oder danach; wie viele Modellaufrufe zugleich laufen, ist ebenfalls
-[einstellbar](configuration.md). Die Eingabe wird vorher gespeichert
+[einstellbar](configuration.md). Ob ein Segment fällig ist und welche Züge es
+abdeckt, entscheidet eine Policy; ein neues Segment schließt immer an das letzte
+an (höchstens 20 Züge), auch nach einer gescheiterten Zusammenfassung. Die
+Eingabe wird vorher gespeichert
 (`SubmitStoryTurn`); der Zug selbst läuft danach in einem Hintergrund-Thread
 (`BackgroundTurnRunner`, ein Thread-Pool je Backend-Prozess), nicht im
 HTTP-Request. Das Frontend fragt den Status der Eingabe ab. Im Reiter „Story-Einstellungen“ eines laufenden Spiels lässt sich das Story-Profil dieses Laufs ändern (Voreinstellungen, Einzelwerte, Genre, Ton, Inhaltsprofil, Perspektive, Spielerfreiheit; die Steuerung bleibt fest). „Übernehmen“ schreibt über `PATCH …/configuration` eine neue Revision und gilt ab dem nächsten Zug; während eines laufenden Zugs ist es gesperrt, ein Zurückspulen behält die Einstellungen. Im Reiter „Welt“ lassen sich Name, weitere Namen (Aliase), Beschreibung und Steckbrief einer Figur (Alter, Geschlecht als Auswahl, Aussehen, Hintergrund, Charakterzüge, Fähigkeiten; alles freiwillig) ändern; das schreibt ebenso eine neue Revision ohne Zug, ist während eines Zugs gesperrt und bleibt beim Zurückspulen erhalten. Züge füllen nur leere Felder des Steckbriefs, ein ausgefülltes ändert kein Zug. Einen Namen vom Nutzer ersetzt ebenfalls kein Zug. Neben dem Eingabefeld steht ein Knopf, dessen Text mit dem Feld wechselt: Mit Text heißt er „Handlung ausführen“, bei leerem Feld „Weitererzählen“ und lässt die Geschichte ohne eigene Eingabe weiterlaufen (nur per Klick, nicht mit Enter): ein normaler Zug mit `player_input: null`, der statt der Eingabe die Anweisung `story_continuation` an das Modell schickt; der Verlauf zeigt dafür keine Aussage des Spielers. An jedem Prompt eines Laufs mit genau einem Mitglied (außer solange eine Eingabe läuft) bietet es „Ab hier neu erzählen“ an: ein Icon-Button, der den Prompt in das normale Eingabefeld schreibt (bearbeitbar, mit Hinweis, wie viele spätere Züge archiviert werden, und Abbrechen); beim Absenden ruft das Frontend den Replay-Endpunkt statt eines neuen Zugs auf, danach lädt es den Lauf neu und fragt die zurückgegebene Eingabe wie bei einem neuen Zug ab. Der Kontext enthält Fakten, Wissen und Ziele
@@ -110,7 +116,8 @@ Ausnahme für schwache lokale Modelle, Scope `llm-integration` §6c), entfallen
 in Zügen Extraktion und Freigabe: Ein Zug speichert eine leere Änderungsmenge,
 die Welt bleibt auf ihrem letzten Stand. Eine Policy liest die Einstellung bei
 jedem Zug neu. Der Spielstart erfasst die Welt immer, unabhängig vom Schalter. Die Freigabe (`ApproveWorldChanges`, gemeinsam für Züge und den Spielstart) prüft jeden Eintrag
-des Vorschlags einzeln. Eine neue Entität, die es schon gibt, wird nicht
+des Vorschlags einzeln, in fünf festen Schritten: Zuordnen, Bauen, Gruppieren,
+Anwenden, Berichten ([Katalog](../development/interfaces/catalog-application.md)). Eine neue Entität, die es schon gibt, wird nicht
 angelegt: erkannt an Name oder Alias (gleiche Art), sonst daran, dass das Modell
 selbst das Handle der vorhandenen nennt (`same_as`). Alles, was auf sie zeigt,
 zeigt auf die vorhandene, ihre übrigen Namen werden Aliase. Updates löschen
@@ -202,6 +209,8 @@ PostgreSQL ist der einzige persistente Speicher
 - Szenenbilder (`scene_images`, außerhalb des Spielzustands).
 - Globaler Schalter für Welt-Tracking (`world_tracking_setting`, höchstens
   eine Zeile; ohne Zeile ist Tracking an).
+- Intervall der Zusammenfassung (`story_summary_setting`, höchstens eine Zeile;
+  ohne Zeile gilt `app.toml`).
 - Ablauf eines Zuges (`turn_schedule_setting`, höchstens eine Zeile; ohne Zeile
   drei gleichzeitige Modellaufrufe, Zusammenfassung parallel).
 - Regel für automatische Szenenbilder (`scene_image_automation_setting`,
@@ -244,6 +253,7 @@ Die Regeln für die KI stehen in [architecture.md](../development/architecture.m
 | [story-turn](../development/architecture/story-turn.md) | Kontextauswahl, Extraktion, Freigabe und Zusammenfassung eines Zugs |
 | [persistence](../development/architecture/persistence.md) | Atomarer Zug-Commit, Revisionen, nur anhängender Erzähltext |
 | [prompt-profile](../development/architecture/prompt-profile.md) | Promptprofil eines Spiels, seine Prüfung und das Prompt-Paket |
+| [frontend](../development/architecture/frontend.md) | Web-Frontend: Importrichtung (per Test geprüft), Komponenten und Hooks, Serverdaten, Spielregeln im Backend, Texte aus den Übersetzungsdateien |
 
 Die Schnittstellenbeschreibungen und Kataloge wiederverwendbarer Bausteine
 stehen im [Index](../development/interfaces.md).

@@ -995,7 +995,7 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
   - Uid: bdcac35c-5cbe-4d19-950c-418ecf7d8a37.
   - Type: Story.
   - Parent: None.
-  - Status: Open.
+  - Status: Awaiting confirmation.
   - Created: 2026-12-26.
   - Priority: Normal.
   - Dependencies: None.
@@ -1013,7 +1013,9 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
     werden automatisch geprüft (`TASK-113`, `TASK-121`, `TASK-118`,
     `TASK-119`, `TASK-120`).
     5. Das Verhalten der Anwendung ist unverändert, außer der zusätzlichen
-    Zugriffsprüfung; alle Tests einschließlich PostgreSQL sind grün.
+    Zugriffsprüfung (`TASK-115`), dem Log bei Bildprompts (`TASK-112`) und der
+    Zusammenfassung (`TASK-117`); alle Tests einschließlich PostgreSQL sind
+    grün.
     6. Die Messungen aus den Notizen sind wiederholt, und die neuen Werte
     stehen daneben.
   - Summary: Der Aufbau ist im Kern gut. Diese Story räumt die Stellen auf, an
@@ -1025,7 +1027,7 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
   - Type: Task.
   - Parent: `STORY-025`.
   - Required for parent: Yes.
-  - Status: Open.
+  - Status: Awaiting confirmation.
   - Created: 2026-12-26.
   - Priority: Normal.
   - Dependencies: None.
@@ -1041,6 +1043,9 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
     4. In `api/app.py` entstehen die Adapter aller Aufgaben aus einer
     gemeinsamen Anbieterliste.
     5. Interface-Docs, Katalog und Techdocs nennen die neuen Klassen.
+    6. Ein Anbieter oder ein einzelnes Modell kann ein eigenes Format für
+    Anfrage und Antwort bekommen, ohne dass sich für die anderen etwas ändert;
+    ein Test zeigt beides an einem Beispiel.
   - Summary: Derselbe Code steht dreimal da, einmal je Modell-Anbieter. Danach
     gibt es ihn einmal, und ein neuer Anbieter ist schnell ergänzt.
 
@@ -1049,7 +1054,7 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
   - Type: Task.
   - Parent: `STORY-025`.
   - Required for parent: Yes.
-  - Status: Open.
+  - Status: Awaiting confirmation.
   - Created: 2026-12-26.
   - Priority: Normal.
   - Dependencies: None.
@@ -1061,6 +1066,10 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
     Dateien, auch künftige Regeln der Weltfreigabe.
     3. Der Pfadabgleich des Harness (`match_path`) bestätigt das für jede
     Datei der Liste, und der Sitzungsstart meldet keinen Tabellenfehler.
+    4. Die Tabelle bleibt gepflegt: Eine vom Owner freigegebene Regel verlangt,
+    dass jede neue, verschobene oder umbenannte Datei in derselben Änderung
+    zugeordnet wird, und ein Architekturtest schlägt fehl, wenn eine Datei
+    fehlt oder ein Eintrag ins Leere zeigt.
   - Summary: Die Regeln für die Weltfreigabe werden ausgerechnet bei der Datei
     nicht verlangt, die am häufigsten geändert wird. Das wird geschlossen.
 
@@ -1069,7 +1078,7 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
   - Type: Task.
   - Parent: `STORY-025`.
   - Required for parent: Yes.
-  - Status: Open.
+  - Status: Awaiting confirmation.
   - Created: 2026-12-26.
   - Priority: Normal.
   - Dependencies: `TASK-113`.
@@ -1088,6 +1097,10 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
     gezeigt.
     5. `story-turn` Regel 4 gilt inhaltlich unverändert; Katalog und
     Interface-Docs sind aktualisiert.
+    6. Jeder Schritt und jede Einzelregel wird übergeben und ist austauschbar;
+    jede der neun Aufräumregeln aus der Spec lässt sich in der Verdrahtung
+    weglassen, und ein Test zeigt je Regel, dass die Freigabe ohne sie eine
+    gültige Welt liefert. Im Spiel sind alle Regeln aktiv.
   - Summary: Die Datei, die Änderungen an der Welt prüft, wächst mit jeder
     Regel und wird unübersichtlich. Sie wird in klare Schritte geteilt, das
     Verhalten bleibt gleich.
@@ -1097,7 +1110,7 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
   - Type: Task.
   - Parent: `STORY-025`.
   - Required for parent: Yes.
-  - Status: Open.
+  - Status: Awaiting confirmation.
   - Created: 2026-12-26.
   - Priority: Normal.
   - Dependencies: None.
@@ -1114,6 +1127,8 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
     für die Prüfung.
     4. Statuscodes und Fehlercodes der API sind unverändert.
     5. Interface-Docs und Katalog sind aktualisiert.
+    6. Die vom Owner freigegebene Regel „Access to a run“ steht in
+    `architecture.md`.
   - Summary: Ob jemand ein Spiel ändern darf, prüft bei zwei Funktionen nur
     die äußere Schicht. Künftig prüft es die Funktion selbst, überall auf
     dieselbe Weise.
@@ -1123,7 +1138,7 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
   - Type: Task.
   - Parent: `STORY-025`.
   - Required for parent: Yes.
-  - Status: Open.
+  - Status: Awaiting confirmation.
   - Created: 2026-12-26.
   - Priority: Normal.
   - Dependencies: None.
@@ -1147,30 +1162,42 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
   - Type: Task.
   - Parent: `STORY-025`.
   - Required for parent: Yes.
-  - Status: Open.
+  - Status: Awaiting confirmation.
   - Created: 2026-12-26.
   - Priority: Normal.
   - Dependencies: None.
   - Goal: Ob nach einem Zug zusammengefasst wird und welche Züge dazugehören,
     entscheidet eine eigene, austauschbare Policy; `PlayStoryTurn` führt nur
-    aus.
+    aus. Das Intervall ist in den Einstellungen änderbar, eine gescheiterte
+    Zusammenfassung hält das Spiel nicht mehr auf, und die Zusammenfassung ist
+    Prosa.
   - Completion criteria: 1. Eine typisierte Policy entscheidet über Fälligkeit
     und Fenster und ist ohne Modell getestet, auch an den Grenzen (erster Zug,
     kurze Geschichte, nach dem Neu-Erzählen).
     2. `PlayStoryTurn` rechnet weder Intervall noch Fenster aus und behandelt
     die Policy wie `WorldTrackingPolicy`.
-    3. Intervall und Verhalten sind unverändert; ein gescheiterter
-    Zusammenfassungs-Aufruf bricht den Zug weiterhin nicht ab.
-    4. Katalog und Interface-Docs sind aktualisiert.
-  - Summary: Wann die Geschichte zusammengefasst wird, steht fest im
-    Zug-Ablauf. Als eigene Regel lässt es sich später leicht ändern.
+    3. Ein neuer Absatz schließt immer an den letzten an: Nach einer
+    gescheiterten Zusammenfassung und nach einer Änderung des Intervalls laufen
+    die folgenden Züge weiter, und Fehlendes wird nachgeholt. Je ein Test
+    zeigt das, auch mit PostgreSQL. Bei festem Intervall ohne Fehler entstehen
+    dieselben Absätze wie bisher.
+    4. In den Einstellungen unter „Spiel“ lässt sich „Zusammenfassung alle N
+    Züge“ (1 bis 20) ändern; es gilt für alle Spiele ab dem nächsten Zug. Bis
+    etwas gespeichert ist, gilt `app.toml`.
+    5. Der Zusammenfassungs-Prompt verlangt im Standard und in allen
+    Prompt-Sätzen Prosa ohne Listen, Überschriften und Markdown und beschreibt
+    den heutigen Ablauf (neuer Absatz statt Fortschreiben).
+    6. Katalog, Interface-Docs und Techdocs sind aktualisiert.
+  - Summary: Du stellst selbst ein, alle wie viele Züge zusammengefasst wird,
+    die Zusammenfassung liest sich als Text, und ein Fehler dabei hält das
+    Spiel nicht mehr auf.
 
 - `TASK-118` **Architekturtests auf die Bauregeln ausweiten**
   - Uid: fb2078ca-bd7f-432a-b35b-c28031e48e2f.
   - Type: Task.
   - Parent: `STORY-025`.
   - Required for parent: Yes.
-  - Status: Open.
+  - Status: Awaiting confirmation.
   - Created: 2026-12-26.
   - Priority: Normal.
   - Dependencies: `TASK-116`.
@@ -1193,7 +1220,7 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
   - Type: Task.
   - Parent: `STORY-025`.
   - Required for parent: Yes.
-  - Status: Open.
+  - Status: Awaiting confirmation.
   - Created: 2026-12-26.
   - Priority: Normal.
   - Dependencies: `TASK-114`.
@@ -1214,7 +1241,7 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
   - Type: Task.
   - Parent: `STORY-025`.
   - Required for parent: Yes.
-  - Status: Open.
+  - Status: Awaiting confirmation.
   - Created: 2026-12-26.
   - Priority: Normal.
   - Dependencies: None.
@@ -1236,7 +1263,7 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
   - Type: Task.
   - Parent: `STORY-025`.
   - Required for parent: Yes.
-  - Status: Open.
+  - Status: Awaiting confirmation.
   - Created: 2026-12-26.
   - Priority: Normal.
   - Dependencies: None.
@@ -1249,8 +1276,9 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
     passiert (heute: automatische Szenenbilder).
     3. Ein vom Owner freigegebener Scope für `Frontend-Web/src/**` steht in
     der Scopes-Tabelle.
-    4. Bestehende Abweichungen sind aufgelistet und haben, wenn sie behoben
-    werden sollen, einen eigenen Task.
+    4. Bestehende Abweichungen sind aufgelistet. Die Abweichung in der
+    Importrichtung ist behoben; größere haben, wenn sie behoben werden sollen,
+    einen eigenen Task.
   - Summary: Die Architekturregeln gelten bisher nur für das Backend. Das
     Frontend bekommt eigene, damit auch dort klein und wiederverwendbar gebaut
     wird.
@@ -1260,7 +1288,7 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
   - Type: Task.
   - Parent: `STORY-025`.
   - Required for parent: Yes.
-  - Status: Open.
+  - Status: Awaiting confirmation.
   - Created: 2026-12-26.
   - Priority: Normal.
   - Dependencies: `TASK-121`.
@@ -1282,7 +1310,7 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
   - Type: Task.
   - Parent: `STORY-025`.
   - Required for parent: Yes.
-  - Status: Open.
+  - Status: Awaiting confirmation.
   - Created: 2026-12-26.
   - Priority: Normal.
   - Dependencies: None.

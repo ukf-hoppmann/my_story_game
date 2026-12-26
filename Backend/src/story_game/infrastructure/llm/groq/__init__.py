@@ -1,23 +1,10 @@
-"""Groq provider adapters, built on the shared openai_compatible core.
+"""Groq's connection settings.
 
-There is no ``GroqClient`` type here anymore: after the shared-core
-refactor, every provider uses the same ``OpenAiCompatibleClient`` (see
-``infrastructure.llm.openai_compatible``), constructed with this package's
-own ``groq_settings`` factory.
+The task adapters are shared by every provider, see
+``infrastructure.llm.openai_compatible``; this package holds only what is
+Groq's own.
 """
 
-from .adapter import GroqStoryGenerationAdapter
-from .initialization_adapter import GroqStoryInitializationAdapter
-from .initial_extraction_adapter import GroqInitialWorldExtractionAdapter
 from .settings import groq_settings
-from .summary_adapter import GroqStorySummaryAdapter
-from .turn_extraction_adapter import GroqTurnExtractionAdapter
 
-__all__ = [
-    "GroqInitialWorldExtractionAdapter",
-    "GroqStoryGenerationAdapter",
-    "GroqStoryInitializationAdapter",
-    "GroqStorySummaryAdapter",
-    "GroqTurnExtractionAdapter",
-    "groq_settings",
-]
+__all__ = ["groq_settings"]

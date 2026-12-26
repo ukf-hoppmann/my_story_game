@@ -1,12 +1,11 @@
 from __future__ import annotations
 
+from dataclasses import replace
 from datetime import UTC, datetime
 from pathlib import Path
 
 
 from story_game.application import Failure, Success
-from story_game.application.approve_story_turn_changes import ApproveStoryTurnChanges
-from story_game.application.extract_story_turn_changes import ExtractStoryTurnChanges
 from story_game.application.game_state import (
     CommitCompletedTurn,
     LoadGame,
@@ -56,9 +55,12 @@ from story_game.domain import (
 from story_game.infrastructure.llm import FilePromptPackageCatalog
 from tests.application import turn_context_world as w
 from tests.application.player_input_double import InMemoryPlayerInputStore
+from tests.application.story_summary_double import fixed_interval_policy
 from tests.application.turn_schedule_double import FixedTurnSchedulePolicy
 from tests.application.world_tracking_double import FixedWorldTrackingPolicy
 from tests.ids import sid
+from story_game.application.extract_story_turn_changes import build_extract_story_turn_changes
+from story_game.application.world_approval.approve_story_turn_changes import build_approve_story_turn_changes
 
 
 PROMPT_ROOT = Path(__file__).parents[2] / "prompts"
@@ -166,16 +168,19 @@ def workflow(
     player_input="Ich gehe hinaus.",
     approve=None,
     diagnostics=None,
+    input_id=INPUT_ID,
+    new_ids=None,
+    run_id=RUN_ID,
 ) -> tuple[PlayStoryTurn, FakeStore]:
     state = w.game_state((w.TAVERN,), "Maren sitzt am Feuer.")
     resolved_store = store or FakeStore(state, run or run_with())
     resolved_store.inputs.create_pending(
         NewPlayerInput(
-            INPUT_ID, RUN_ID, INITIATOR.issuer, INITIATOR.subject, player_input
+            input_id, run_id, INITIATOR.issuer, INITIATOR.subject, player_input
         )
     )
     catalog = FilePromptPackageCatalog(PROMPT_ROOT)
-    ids = iter(f"generated-{number}" for number in range(1, 50))
+    ids = new_ids or iter(f"generated-{number}" for number in range(1, 50))
     operation = PlayStoryTurn(
         LoadGame(resolved_store, resolved_store),
         build_story_turn_context_selection(),
@@ -184,14 +189,14 @@ def workflow(
             FixedConfigurationResolver(),
             story_port or FakeStoryPort(),
         ),
-        ExtractStoryTurnChanges(
+        build_extract_story_turn_changes(
             ExtractionPromptSelectionResolver(catalog),
             FixedConfigurationResolver(),
             extraction_port or FakeExtractionPort(),
             *([diagnostics] if diagnostics is not None else []),
             parts=extraction_parts,
         ),
-        approve or ApproveStoryTurnChanges(lambda: sid(next(ids))),
+        approve or build_approve_story_turn_changes(lambda: sid(next(ids))),
         SummarizeStory(
             SummaryPromptSelectionResolver(catalog),
             FixedConfigurationResolver(),
@@ -199,7 +204,7 @@ def workflow(
         ),
         CommitCompletedTurn(resolved_store, resolved_store),
         inputs=resolved_store.inputs,
-        summary_interval=summary_interval,
+        summary_policy=fixed_interval_policy(summary_interval),
         world_tracking=world_tracking or FixedWorldTrackingPolicy(True),
         turn_schedule=turn_schedule or FixedTurnSchedulePolicy(),
         new_id=lambda: sid(next(ids)),
@@ -486,8 +491,9 @@ def test_the_summary_call_sees_only_its_own_window() -> None:
 
 
 def test_the_summary_window_includes_prior_committed_turns_up_to_the_interval() -> None:
-    """At interval=3 with two prior turns already committed, the window covers turns 1-3."""
+    """At interval=3 with two unsummarized turns, the window covers turns 1-3."""
     state = w.game_state((w.TAVERN,), "Erste Zeile.", "Zweite Zeile.")
+    state = replace(state, story=replace(state.story, summaries=()))
     store = FakeStore(state, run_with())
     summary_port = FakeSummaryPort()
     operation, _ = workflow(summary_port=summary_port, store=store, summary_interval=3)

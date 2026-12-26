@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import pytest
 
-from story_game.application.fill_character_profile import (
+from story_game.application.world_approval.fill_character_profile import (
     FillCharacterProfile,
     FillCharacterProfileRequest,
     FilledProfile,

@@ -264,7 +264,7 @@ class PostgresGameStore:
                         current_revision, request.changes.base_revision
                     )
                     self._require_no_pending_input(connection, request.run_id)
-                    current = self.snapshot_reader.read(
+                    current = self._read_stored_state(
                         connection, request.run_id, current_revision
                     )
                     updated = current.apply(request.changes)
@@ -275,6 +275,21 @@ class PostgresGameStore:
         except psycopg.Error as error:
             raise PersistenceError(
                 f"Die Änderung konnte nicht gespeichert werden: {request.run_id}"
+            ) from error
+
+    def _read_stored_state(
+        self,
+        connection: psycopg.Connection[Any],
+        run_id: StableId,
+        revision: StateRevision,
+    ) -> GameState:
+        """Read a state to change it; a broken stored state is not a rejection
+        of the change."""
+        try:
+            return self.snapshot_reader.read(connection, run_id, revision)
+        except (DomainError, KeyError, ValueError, TypeError) as error:
+            raise PersistenceConsistencyError(
+                f"Der gespeicherte GameState ist ungültig: {run_id}"
             ) from error
 
     def commit_turn(self, request: CompletedTurnPersistenceRequest) -> GameState:

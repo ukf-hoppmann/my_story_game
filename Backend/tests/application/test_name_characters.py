@@ -6,7 +6,7 @@ import pytest
 
 from story_game.application.diagnostics import CleanCause
 from story_game.application.llm import CandidateEntityUpdate, TurnChangeCandidate
-from story_game.application.name_characters import (
+from story_game.application.world_approval.name_characters import (
     NameCharacters,
     NameCharactersRequest,
     NamedCharacters,

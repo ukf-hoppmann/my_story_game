@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import pytest
 
-from story_game.application.apply_condition_changes import (
+from story_game.application.world_approval.apply_condition_changes import (
     ApplyConditionChanges,
     ApplyConditionChangesRequest,
 )

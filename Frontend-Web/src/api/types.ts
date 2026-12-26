@@ -547,6 +547,13 @@ export interface WorldTrackingStatus {
   enabled: boolean;
 }
 
+/** Summarize every `interval` turns, for all games; `updated_*` is null until first saved. */
+export interface StorySummarySetting {
+  interval: number;
+  updated_at: string | null;
+  updated_by: string | null;
+}
+
 /** Which model calls of a turn overlap after the narration. */
 export interface TurnSchedule {
   max_parallel_calls: number;

@@ -38,6 +38,7 @@ REST/JSON API of the backend (FastAPI, prefix `/api/v1`). It covers the full run
 | DELETE | `/api/v1/runs/{run_id}/scene-images/{image_id}` | member | 204 | Move the image to the trash (archive, reversible; the bytes and prompts stay). 404 `not_found` for an unknown, foreign or already archived image; 409 `scene_image_in_progress` while it is still being generated. |
 | GET | `/api/v1/settings/world-tracking` | user | 200 `{enabled}` | Whether world tracking is on. |
 | GET / PUT | `/api/v1/admin/settings/world-tracking` | admin | 200 `{enabled, updated_at, updated_by}` | Read / switch world tracking for all games. PUT body `{enabled: bool}`. |
+| GET / PUT | `/api/v1/admin/settings/story-summary` | admin | 200 `{interval, updated_at, updated_by}` | Read / change after how many turns the story is summarized, for all games, from the next turn. PUT body `{interval: int}`; 1 to 20, otherwise 422 `story_summary_invalid_interval`. Never saved: the value of `app.toml`, `updated_*` null. |
 | GET / PUT | `/api/v1/admin/settings/turn-schedule` | admin | 200 `{max_parallel_calls, summary_alongside_extraction, updated_at, updated_by}` | Read / change which model calls of a turn overlap after the narration, for all games from the next turn. PUT body `{max_parallel_calls: int, summary_alongside_extraction: bool}`; `max_parallel_calls` 1 to 4, otherwise 422 `turn_schedule_invalid_max_parallel_calls`. Never saved: 3, `true`. |
 | GET | `/api/v1/settings/scene-image-automation` | user | 200 `{enabled, every_turns}` | The rule for automatic scene images. The backend only stores it; the play screen applies it and requests a due image through the normal scene-image `POST`. |
 | GET / PUT | `/api/v1/admin/settings/scene-image-automation` | admin | 200 `{enabled, every_turns, updated_at, updated_by}` | Read / change the rule for all games. PUT body `{enabled: bool, every_turns: int}`; `every_turns` 1 to 50, otherwise 422 `scene_image_automation_invalid_every_turns`. Never saved: `enabled` false, `every_turns` 5. |
@@ -47,7 +48,7 @@ REST/JSON API of the backend (FastAPI, prefix `/api/v1`). It covers the full run
 | GET / POST / PUT | `/api/v1/admin/image/catalog`, `…/catalog/import`, `…/setting`, `…/setting/history` | admin | see [Admin: image](#admin-image) | Image catalog and the image-generation setting. |
 | POST | `/api/v1/diagnostics/frontend-errors` | user | 204 | Report a frontend tooling error. |
 
-"member" means: valid token and the caller `(issuer, subject)` is a member of the run (checked by the application operation `LoadGame`; otherwise 403 `not_a_run_member`). `GET /api/v1/runs` filters by `(issuer, subject)` directly.
+"member" means: valid token and the caller `(issuer, subject)` is a member of the run (checked by the application operation behind the endpoint, not by the router; otherwise 403 `not_a_run_member`). `GET /api/v1/runs` filters by `(issuer, subject)` directly. Exception: the scene-image `GET` and `DELETE` endpoints answer a non-member and an unknown run like a run without images (empty list, else 404 `not_found`), never 403.
 
 ### Run lifecycle
 
@@ -274,7 +275,7 @@ Every handled error has the form `{"error": <code>, "detail": <text>, ...}` (`ap
 | 500 | `prompt_package_configuration_invalid`, `scene_image_configuration_invalid`, `prompt_source_unavailable`, `model_catalog_unavailable`, `persistence_consistency_failed` | Server-side configuration or stored-data problem |
 | 502 | `story_model_unavailable` | Model unreachable or unusable output |
 | 502 | `scene_image_failed` | Prompt or render step failed |
-| 503 | `persistence_unavailable` | Store unreachable (also for prompt, model-setting, world-tracking, turn-schedule and scene-image-automation stores) |
+| 503 | `persistence_unavailable` | Store unreachable (also for prompt, model-setting, world-tracking, story-summary, turn-schedule and scene-image-automation stores) |
 | any | `http_error` | Other `HTTPException` |
 
 ### Initialization failures (proposal creation)
@@ -326,7 +327,7 @@ The turn runs in the background, so these failures reach the client as `error.ki
 - A turn runs all model calls first and writes once at the end ([persistence.md](./persistence.md)); a failed turn changes no world, story or revision, only its input becomes `failed`. Every successful turn creates exactly one new revision.
 - Turns run in one thread pool per backend process (one Uvicorn process). At start the API sets every input still `pending` to `failed` with kind `interrupted` (message "Durch Neustart des Backends abgebrochen"); a half-finished turn is never resumed.
 - `PATCH …/configuration` and turns use optimistic concurrency through the current revision; a stale revision gives 409 `revision_conflict`.
-- Authorization is enforced in the application (`LoadGame` membership check), not only by the router dependencies.
+- Authorization is enforced in the application: every operation on a run takes the caller and checks the membership itself (`check_run_membership`, root architecture rule 12), not only by the router dependencies.
 
 ## Related
 

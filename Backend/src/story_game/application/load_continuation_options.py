@@ -7,7 +7,7 @@ from dataclasses import dataclass
 from story_game.application.contracts import Failure, OperationResult, Success
 from story_game.application.game_state.error_mapping import map_game_state_error
 from story_game.application.game_state.errors import GameStateOperationError
-from story_game.application.load_player_input import _member_run
+from story_game.application.game_state.membership import load_member_run
 from story_game.application.ports import (
     ContinuationOptionsReader,
     GameRunReader,
@@ -38,7 +38,7 @@ class LoadContinuationOptions:
     def apply(
         self, request: LoadContinuationOptionsRequest
     ) -> OperationResult[tuple[str, ...], GameStateOperationError]:
-        member = _member_run(
+        member = load_member_run(
             self._run_reader, request.run_id, request.issuer, request.subject
         )
         if isinstance(member, Failure):

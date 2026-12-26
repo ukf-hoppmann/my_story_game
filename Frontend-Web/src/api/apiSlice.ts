@@ -45,6 +45,8 @@ import {
   fetchWorldTrackingStatus,
   saveTurnSchedule,
   saveWorldTracking,
+  fetchStorySummarySetting,
+  saveStorySummarySetting,
 } from "./client";
 import { toQueryError, type QueryError } from "./queryError";
 import type {
@@ -88,6 +90,7 @@ import type {
   SubmittedTurn,
   EditCharacterRequest,
   UpdateConfigurationRequest,
+  StorySummarySetting,
   TurnSchedule,
   TurnScheduleSetting,
   WorldTrackingSetting,
@@ -113,6 +116,7 @@ export const apiSlice = createApi({
     "AdminModel",
     "AdminImage",
     "WorldTracking",
+    "StorySummary",
     "TurnSchedule",
   ],
   endpoints: (builder) => ({
@@ -176,6 +180,26 @@ export const apiSlice = createApi({
         }
       },
       invalidatesTags: ["WorldTracking"],
+    }),
+    storySummarySetting: builder.query<StorySummarySetting, void>({
+      queryFn: async () => {
+        try {
+          return { data: await fetchStorySummarySetting() };
+        } catch (error) {
+          return { error: toQueryError(error, "apiSlice.storySummarySetting") };
+        }
+      },
+      providesTags: ["StorySummary"],
+    }),
+    saveStorySummarySetting: builder.mutation<StorySummarySetting, number>({
+      queryFn: async (interval) => {
+        try {
+          return { data: await saveStorySummarySetting(interval) };
+        } catch (error) {
+          return { error: toQueryError(error, "apiSlice.saveStorySummarySetting") };
+        }
+      },
+      invalidatesTags: ["StorySummary"],
     }),
     worldTrackingStatus: builder.query<WorldTrackingStatus, void>({
       queryFn: async () => {
@@ -641,6 +665,8 @@ export const {
   useWorldTrackingQuery,
   useSaveWorldTrackingMutation,
   useWorldTrackingStatusQuery,
+  useStorySummarySettingQuery,
+  useSaveStorySummarySettingMutation,
   useTurnScheduleQuery,
   useSaveTurnScheduleMutation,
   useListAdminPromptsQuery,

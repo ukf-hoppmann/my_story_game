@@ -990,3 +990,297 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
     5. Tests und Techdocs sind aktualisiert.
   - Summary: Figuren entwickeln sich durch das, was sie tun, statt jeden Zug
     umgeschrieben zu werden.
+
+- `NEW-audit` **Audit: Befunde zu Architektur, Modularität und Duplikaten beheben**
+  - Type: Story.
+  - Parent: None.
+  - Status: Open.
+  - Created: 2026-12-26.
+  - Priority: Normal.
+  - Dependencies: None.
+  - Goal: Die Befunde aus dem Audit vom 25.12.2026 sind abgearbeitet: Code
+    steht nur einmal da, Bausteine bleiben klein und austauschbar, und die
+    Architekturregeln werden dort geprüft, wo sie gelten.
+  - Completion criteria: 1. Provider-Adapter und Verlaufsliste gibt es nur
+    noch einmal (`NEW-audit-provider-adapter`, `NEW-audit-verlaufsliste`).
+    2. Die Freigabe der Weltänderungen und die Play-Ansicht bestehen aus
+    eigenständigen, einzeln getesteten Teilen (`NEW-audit-weltfreigabe`,
+    `NEW-audit-play-aufteilen`).
+    3. Zugriff, Verdrahtung und der Zeitpunkt der Zusammenfassung stehen je an
+    der Stelle, die die Architektur vorsieht (`NEW-audit-zugriffspruefung`,
+    `NEW-audit-verdrahtung`, `NEW-audit-zusammenfassungs-policy`).
+    4. Die Regeln decken die geregelten Dateien und das Frontend ab und werden
+    automatisch geprüft (`NEW-audit-scope-pfade`, `NEW-audit-frontend-regeln`,
+    `NEW-audit-architekturtests`, `NEW-audit-typpruefung`, `NEW-audit-ci`).
+    5. Das Verhalten der Anwendung ist unverändert, außer der zusätzlichen
+    Zugriffsprüfung; alle Tests einschließlich PostgreSQL sind grün.
+    6. Die Messungen aus den Notizen sind wiederholt, und die neuen Werte
+    stehen daneben.
+  - Summary: Der Aufbau ist im Kern gut. Diese Story räumt die Stellen auf, an
+    denen Code kopiert, zu groß geworden oder nicht durch Regeln geschützt
+    ist.
+
+- `NEW-audit-provider-adapter` **Provider-Adapter zu einem Satz für alle Anbieter zusammenlegen**
+  - Type: Task.
+  - Parent: `NEW-audit`.
+  - Required for parent: Yes.
+  - Status: Open.
+  - Created: 2026-12-26.
+  - Priority: Normal.
+  - Dependencies: None.
+  - Goal: Für jede der fünf Textaufgaben (Erzählen, Spielstart,
+    Start-Extraktion, Zug-Extraktion, Zusammenfassung) gibt es genau eine
+    Adapterklasse, die mit Provider-ID und Anzeigename für LM Studio, Groq und
+    Gemini gebaut wird.
+  - Completion criteria: 1. Statt 15 Adapterklassen gibt es fünf; ein weiterer
+    OpenAI-kompatibler Anbieter braucht keine neue Adapterklasse.
+    2. Fehlerarten, Fehlermeldungen und Log-Einträge (`llm.response_invalid`)
+    sind je Anbieter unverändert.
+    3. Die Adaptertests stehen einmal da und laufen für jeden Anbieter.
+    4. In `api/app.py` entstehen die Adapter aller Aufgaben aus einer
+    gemeinsamen Anbieterliste.
+    5. Interface-Docs, Katalog und Techdocs nennen die neuen Klassen.
+  - Summary: Derselbe Code steht dreimal da, einmal je Modell-Anbieter. Danach
+    gibt es ihn einmal, und ein neuer Anbieter ist schnell ergänzt.
+
+- `NEW-audit-scope-pfade` **Scope-Pfade an die Dateien anpassen, die sie regeln**
+  - Type: Task.
+  - Parent: `NEW-audit`.
+  - Required for parent: Yes.
+  - Status: Open.
+  - Created: 2026-12-26.
+  - Priority: Normal.
+  - Dependencies: None.
+  - Goal: Wer eine Datei ändert, für die ein Scope Regeln enthält, bekommt
+    diesen Scope vor der Änderung verlangt.
+  - Completion criteria: 1. Die Zuordnung der Dateien zu `story-turn` und
+    `llm-integration` ist vom Owner freigegeben.
+    2. Die Scopes-Tabelle in `architecture.md` erfasst alle zugeordneten
+    Dateien, auch künftige Regeln der Weltfreigabe.
+    3. Der Pfadabgleich des Harness (`match_path`) bestätigt das für jede
+    Datei der Liste, und der Sitzungsstart meldet keinen Tabellenfehler.
+  - Summary: Die Regeln für die Weltfreigabe werden ausgerechnet bei der Datei
+    nicht verlangt, die am häufigsten geändert wird. Das wird geschlossen.
+
+- `NEW-audit-weltfreigabe` **Freigabe der Weltänderungen in eigene Schritte teilen**
+  - Type: Task.
+  - Parent: `NEW-audit`.
+  - Required for parent: Yes.
+  - Status: Open.
+  - Created: 2026-12-26.
+  - Priority: Normal.
+  - Dependencies: `NEW-audit-scope-pfade`.
+  - Goal: `ApproveWorldChanges` zeigt nur noch den Ablauf der Freigabe; Bauen,
+    Gruppieren, Anwenden und Berichten sind eigene, einzeln getestete
+    Schritte.
+  - Completion criteria: 1. Charakterisierungstests halten das heutige
+    Verhalten fest und sind vor dem Umbau grün.
+    2. `ApproveWorldChanges.apply` hat unverändert Anfrage und Ergebnis; die
+    bestehenden Freigabetests laufen ohne inhaltliche Änderung grün.
+    3. Bauen der Operationen, Bilden der Einheiten, Anwenden mit
+    Konfliktlösung und Berichten sind eigene Leaves mit eigenen Tests ohne
+    Modell.
+    4. Eine neue Freigaberegel besteht aus einem eigenen Leaf und genau einer
+    Stelle im Ablauf; das ist in den Notizen an einer vorhandenen Regel
+    gezeigt.
+    5. `story-turn` Regel 4 gilt inhaltlich unverändert; Katalog und
+    Interface-Docs sind aktualisiert.
+  - Summary: Die Datei, die Änderungen an der Welt prüft, wächst mit jeder
+    Regel und wird unübersichtlich. Sie wird in klare Schritte geteilt, das
+    Verhalten bleibt gleich.
+
+- `NEW-audit-zugriffspruefung` **Zugriffsprüfung in die Operationen holen und nur einmal bauen**
+  - Type: Task.
+  - Parent: `NEW-audit`.
+  - Required for parent: Yes.
+  - Status: Open.
+  - Created: 2026-12-26.
+  - Priority: Normal.
+  - Dependencies: None.
+  - Goal: Jede Operation, die ein Spiel im Auftrag eines Nutzers liest oder
+    ändert, prüft selbst, ob er Mitglied ist, und diese Prüfung steht nur an
+    einer Stelle im Code.
+  - Completion criteria: 1. `UpdateGameConfiguration` und `EditRunCharacter`
+    erhalten die Identität des Aufrufers und lehnen Nichtmitglieder mit
+    `RunAccessDenied` ab; je ein Test prüft das ohne Router.
+    2. Die Mitgliedsprüfung gibt es einmal; `LoadGame`, `LoadPlayerInput`,
+    `SubmitStoryTurn`, `ReplayStoryInput` und `RewindStoryToInput` benutzen
+    sie.
+    3. Der Endpunkt zum Ändern einer Figur lädt das Spiel nicht mehr allein
+    für die Prüfung.
+    4. Statuscodes und Fehlercodes der API sind unverändert.
+    5. Interface-Docs und Katalog sind aktualisiert.
+  - Summary: Ob jemand ein Spiel ändern darf, prüft bei zwei Funktionen nur
+    die äußere Schicht. Künftig prüft es die Funktion selbst, überall auf
+    dieselbe Weise.
+
+- `NEW-audit-verdrahtung` **Bausteine nur noch in der Verdrahtung erzeugen**
+  - Type: Task.
+  - Parent: `NEW-audit`.
+  - Required for parent: Yes.
+  - Status: Open.
+  - Created: 2026-12-26.
+  - Priority: Normal.
+  - Dependencies: None.
+  - Goal: Welche Bausteine eine Operation benutzt, steht an einer sichtbaren
+    Stelle in der Verdrahtung; keine Operation erzeugt sich ihre Bausteine
+    selbst.
+  - Completion criteria: 1. `ExtractStoryTurnChanges` bekommt
+    `MergeExtractionParts` übergeben und erzeugt es nicht mehr in `apply`.
+    2. Keine Operation erzeugt eine andere Operation im Konstruktor, als
+    Standardwert oder in `apply`; Standardzusammenstellungen stehen in
+    benannten Builder-Funktionen.
+    3. In `api/app.py` hat jede Zusammenstellung ihren eigenen Builder, und
+    jeder Speicher wird nur einmal erzeugt.
+    4. Verhalten unverändert, alle Tests grün.
+  - Summary: An einigen Stellen holen sich Bausteine ihre Teile selbst. Danach
+    sieht man an einer Stelle, was womit zusammengebaut ist, und kann es dort
+    austauschen.
+
+- `NEW-audit-zusammenfassungs-policy` **Zeitpunkt der Zusammenfassung als eigene Policy**
+  - Type: Task.
+  - Parent: `NEW-audit`.
+  - Required for parent: Yes.
+  - Status: Open.
+  - Created: 2026-12-26.
+  - Priority: Normal.
+  - Dependencies: None.
+  - Goal: Ob nach einem Zug zusammengefasst wird und welche Züge dazugehören,
+    entscheidet eine eigene, austauschbare Policy; `PlayStoryTurn` führt nur
+    aus.
+  - Completion criteria: 1. Eine typisierte Policy entscheidet über Fälligkeit
+    und Fenster und ist ohne Modell getestet, auch an den Grenzen (erster Zug,
+    kurze Geschichte, nach dem Neu-Erzählen).
+    2. `PlayStoryTurn` rechnet weder Intervall noch Fenster aus und behandelt
+    die Policy wie `WorldTrackingPolicy`.
+    3. Intervall und Verhalten sind unverändert; ein gescheiterter
+    Zusammenfassungs-Aufruf bricht den Zug weiterhin nicht ab.
+    4. Katalog und Interface-Docs sind aktualisiert.
+  - Summary: Wann die Geschichte zusammengefasst wird, steht fest im
+    Zug-Ablauf. Als eigene Regel lässt es sich später leicht ändern.
+
+- `NEW-audit-architekturtests` **Architekturtests auf die Bauregeln ausweiten**
+  - Type: Task.
+  - Parent: `NEW-audit`.
+  - Required for parent: Yes.
+  - Status: Open.
+  - Created: 2026-12-26.
+  - Priority: Normal.
+  - Dependencies: `NEW-audit-verdrahtung`.
+  - Goal: Verstöße gegen die Bauregeln für Operationen fallen im Testlauf auf,
+    nicht erst beim nächsten Audit.
+  - Completion criteria: 1. Ein Test prüft für jede Operation der
+    Anwendungsschicht: `apply` mit genau einer typisierten Anfrage und dem
+    Ergebnis `Success` oder `Success | Failure`.
+    2. Ein Test verbietet, dass eine Operation eine andere erzeugt.
+    3. Ein Test verbietet Importe von der Infrastruktur zur API, und die
+    Importprüfung erkennt auch relative Importe über Schichtgrenzen.
+    4. Jeder neue Test ist an einem absichtlichen Verstoß geprüft.
+    5. Die Regeln in `architecture.md` nennen ihre Tests (`Enforced by`); der
+    Owner hat das freigegeben.
+  - Summary: Bisher wird automatisch nur geprüft, welche Schicht welche
+    benutzt. Künftig wird auch geprüft, ob die Bausteine richtig gebaut sind.
+
+- `NEW-audit-typpruefung` **Typprüfung für das Backend einrichten**
+  - Type: Task.
+  - Parent: `NEW-audit`.
+  - Required for parent: Yes.
+  - Status: Open.
+  - Created: 2026-12-26.
+  - Priority: Normal.
+  - Dependencies: `NEW-audit-weltfreigabe`.
+  - Goal: Die Typangaben im Backend werden von einem Werkzeug geprüft und
+    stimmen.
+  - Completion criteria: 1. Werkzeug und Strenge sind mit dem Owner
+    entschieden und in `Backend/pyproject.toml` eingetragen.
+    2. Der Lauf über `Backend/src/story_game` ist fehlerfrei; jede Ausnahme
+    ist im Code begründet.
+    3. Der Befehl steht in der technischen Dokumentation.
+    4. Echte Fehler, die dabei auffallen, sind mit Test behoben; sonst bleibt
+    das Verhalten unverändert.
+  - Summary: Der Code gibt überall Datentypen an, aber niemand prüft sie. Ein
+    Werkzeug findet solche Fehler künftig vor dem Start.
+
+- `NEW-audit-ci` **Automatische Prüfung bei jedem Push einrichten**
+  - Type: Task.
+  - Parent: `NEW-audit`.
+  - Required for parent: Yes.
+  - Status: Open.
+  - Created: 2026-12-26.
+  - Priority: Normal.
+  - Dependencies: None.
+  - Goal: Jeder Push auf GitHub wird automatisch geprüft, und ein Fehler ist
+    vor dem Zusammenführen sichtbar.
+  - Completion criteria: 1. Der Owner hat entschieden, ob und wo die Prüfung
+    läuft (z. B. GitHub Actions) und bei welchen Branches.
+    2. Geprüft werden die Backend-Tests einschließlich PostgreSQL sowie
+    Typprüfung, Lint und Tests des Frontends.
+    3. Persistenztests werden dort nicht still übersprungen; Live-Tests gegen
+    Modelle oder Modal laufen nicht mit.
+    4. Ein absichtlich roter Testlauf wird als Fehler gemeldet.
+    5. Die technische Dokumentation beschreibt den Ablauf.
+  - Summary: Heute laufen Tests nur, wenn jemand sie startet. Künftig prüft
+    GitHub jede Änderung von selbst.
+
+- `NEW-audit-frontend-regeln` **Architekturregeln für das Frontend festlegen**
+  - Type: Task.
+  - Parent: `NEW-audit`.
+  - Required for parent: Yes.
+  - Status: Open.
+  - Created: 2026-12-26.
+  - Priority: Normal.
+  - Dependencies: None.
+  - Goal: Für `Frontend-Web` gibt es verbindliche Architekturregeln, die vor
+    Änderungen gelesen werden müssen.
+  - Completion criteria: 1. Mit dem Owner geklärt sind mindestens: Aufteilung
+    der Ordner, was eine Komponente und was ein Hook tut, wo Serverdaten und
+    Regeln liegen, wann etwas in den Katalog der Bausteine kommt.
+    2. Entschieden ist, ob das Frontend selbst entscheiden darf, wann etwas
+    passiert (heute: automatische Szenenbilder).
+    3. Ein vom Owner freigegebener Scope für `Frontend-Web/src/**` steht in
+    der Scopes-Tabelle.
+    4. Bestehende Abweichungen sind aufgelistet und haben, wenn sie behoben
+    werden sollen, einen eigenen Task.
+  - Summary: Die Architekturregeln gelten bisher nur für das Backend. Das
+    Frontend bekommt eigene, damit auch dort klein und wiederverwendbar gebaut
+    wird.
+
+- `NEW-audit-play-aufteilen` **Play-Ansicht in eigenständige Teile zerlegen**
+  - Type: Task.
+  - Parent: `NEW-audit`.
+  - Required for parent: Yes.
+  - Status: Open.
+  - Created: 2026-12-26.
+  - Priority: Normal.
+  - Dependencies: `NEW-audit-frontend-regeln`.
+  - Goal: `Play.tsx` setzt die Ansicht nur noch zusammen; die einzelnen
+    Aufgaben stecken in eigenen Hooks und Komponenten.
+  - Completion criteria: 1. Der laufende Zug, „Ab hier neu erzählen“, Eingabe
+    mit Vorschlägen, Lesefenster mit Scrollposition und Seitennavigation sind
+    eigene Teile mit eigenen Tests.
+    2. Der Navigationseintrag und das Merken einer Einstellung im Browser sind
+    je einmal gebaut.
+    3. Bedienung und Aussehen sind unverändert; die bestehenden Tests in
+    `Play.test.tsx` laufen ohne inhaltliche Änderung grün.
+    4. Der Frontend-Katalog nennt die wiederverwendbaren Teile.
+  - Summary: Der Spielbildschirm steckt fast komplett in einer Datei.
+    Aufgeteilt lassen sich Teile einzeln ändern, ohne den Rest zu gefährden.
+
+- `NEW-audit-verlaufsliste` **Verlaufsliste in den Einstellungen nur einmal bauen**
+  - Type: Task.
+  - Parent: `NEW-audit`.
+  - Required for parent: Yes.
+  - Status: Open.
+  - Created: 2026-12-26.
+  - Priority: Normal.
+  - Dependencies: None.
+  - Goal: Prompts, Modelle und Bildeinstellungen zeigen ihren Verlauf mit
+    derselben Komponente.
+  - Completion criteria: 1. Eine gemeinsame Komponente zeigt Ladezustand,
+    Fehler und Versionen; die drei Stellen geben nur Daten und die Zeile je
+    Version hinein.
+    2. Aussehen und Texte sind unverändert; die Quelle der Version erscheint
+    weiterhin nur dort, wo es sie gibt.
+    3. Die Komponente ist getestet und steht im Frontend-Katalog.
+  - Summary: Die Liste früherer Versionen wurde dreimal fast gleich gebaut.
+    Danach gibt es sie einmal.

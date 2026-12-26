@@ -2,8 +2,8 @@
 
 ## State
 
-- Goal/Status: Umgesetzt, geprüft und auf dem Arbeitsbranch zusammengeführt; wartet auf Bestätigung. (2026-12-26)
-- Next step: Owner gibt den Merge nach `main` frei; danach „Weiter“ im Spiel mit echtem Modell ausprobieren. (2026-12-26)
+- Goal/Status: In `main` (Backend 0.8.0, Frontend 0.7.1), wartet auf Bestätigung. (2026-12-26)
+- Next step: „Weiter“ im Spiel mit echtem Modell ausprobieren, dann bestätigen. (2026-12-26)
 - Open:
   - Ob das Modell die Szene voranbringt und die Figur zurückhaltend bleibt, zeigt erst ein Spiel (2026-12-26)
 - Decided:
@@ -12,7 +12,7 @@
   - Task anlegen und planen (Owner, 2026-12-26)
 - References: Spec NEW-weiter-knopf_spec.md; TASK-108 (Anlass), TASK-104, STORY-016, STORY-017
 
-State confirmed after entry 2026-12-26 — Prüfung und Zusammenführung (a84a97e4ae09)
+State confirmed after entry 2026-12-26 — Merge nach `main` (00491af8d274)
 
 ## 2026-12-26 — Anlage und Planung
 
@@ -91,6 +91,20 @@ Anlass: Im zweiten Testspiel endete ein Abschnitt mit der Frage der Spielerfigur
 ### Decided
 
 - Nichts Neues entschieden.
+
+### Open
+
+- Siehe Kopf.
+
+## 2026-12-26 — Merge nach `main`
+
+### Discussed
+
+- Einstufung der Versionen: Backend Minor, weil die API bei Eingaben jetzt auch `null` liefert; Frontend Patch, weil der Knopf eine Teilfunktion der Spielansicht ist.
+
+### Decided
+
+- Merge nach `main` freigegeben (Owner, 2026-12-26).
 
 ### Open
 

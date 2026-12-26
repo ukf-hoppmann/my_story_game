@@ -20,7 +20,7 @@ PostgreSQL stores completed `GameRun` / `GameState` data, scene images, versione
 | `StorySummarySettingReader`/`Writer` | `PostgresStorySummarySettingStore` (`story_summary_setting_store.py`) | single-row summary interval |
 | `SceneImageAutomationSettingReader`/`Writer` | `PostgresSceneImageAutomationStore` (`scene_image_automation_store.py`) | single-row automation rule |
 
-A stored state that cannot be read back is a `GameStateConsistencyError` in `load_state` and `commit_changes`.
+A stored state that cannot be read back is a `GameStateConsistencyError` in `load_state`, `update_configuration`, `commit_changes` and `commit_turn`.
 
 Store failures use the application errors `GameStateStoreError`, `GameStateNotFoundError`, `GameStateConflictError`, `GameStateConsistencyError` (re-exported in `infrastructure/persistence/errors.py` as `PersistenceError`, `PersistenceNotFoundError`, `PersistenceConflictError`, `PersistenceConsistencyError`).
 

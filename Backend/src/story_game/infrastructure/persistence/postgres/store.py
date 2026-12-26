@@ -238,7 +238,7 @@ class PostgresGameStore:
                         connection, request.run_id
                     )
                     self._require_current(current_revision, request.base_revision)
-                    current = self.snapshot_reader.read(
+                    current = self._read_stored_state(
                         connection, request.run_id, current_revision
                     )
                     updated = current.reconfigure(
@@ -302,7 +302,7 @@ class PostgresGameStore:
                     self._require_current(
                         current_revision, request.changes.base_revision
                     )
-                    current = self.snapshot_reader.read(
+                    current = self._read_stored_state(
                         connection, request.run_id, current_revision
                     )
                     updated = current.complete_turn(

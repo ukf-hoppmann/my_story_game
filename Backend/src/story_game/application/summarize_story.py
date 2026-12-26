@@ -98,7 +98,7 @@ class SummarizeStory:
             sections={
                 "system": "\n".join(call.request.system_prompts),
                 "turns": "".join(
-                    turn.player_input + turn.narration for turn in call.request.turns
+                    (turn.player_input or "") + turn.narration for turn in call.request.turns
                 ),
             },
         )

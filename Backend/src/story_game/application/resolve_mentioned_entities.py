@@ -50,7 +50,7 @@ instead of enumerating declensions.
 @dataclass(frozen=True, slots=True)
 class ResolveMentionedEntitiesRequest:
     world: WorldState
-    player_input: str
+    player_input: str | None
     latest_prose: str
 
 
@@ -62,7 +62,7 @@ class ResolveMentionedEntities:
     ) -> OperationResult[tuple[EntityCandidate, ...], ContextSelectionError]:
         from_input = _matches(
             request.world,
-            request.player_input,
+            request.player_input or "",
             SelectionPriority.PLAYER_INPUT,
             "Spielereingabe",
         )

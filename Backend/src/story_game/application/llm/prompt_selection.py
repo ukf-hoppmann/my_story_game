@@ -62,6 +62,13 @@ class StoryPromptSelectionResolver:
             directives=package.directives_for(task.id),
         )
 
+    def continuation(self, configuration: GameConfiguration) -> PromptTask:
+        """The instruction that stands in for the input of a turn without one."""
+        return self.catalog.load(
+            configuration.prompt_package_id,
+            configuration.prompt_package_version,
+        ).task("story_continuation")
+
 
 class StoryInitializationPromptResolver:
     """Resolve the same narrative profile for an opening without state context."""

@@ -35,7 +35,7 @@ from story_game.domain import GameConfiguration
 
 @dataclass(frozen=True, slots=True)
 class GenerateStoryRequest:
-    """The already selected slice plus what the player just did.
+    """The already selected slice plus what the player just did, if anything.
 
     The configuration travels alongside the context because resolving the
     prompt needs the package reference, which the context does not carry.
@@ -43,9 +43,12 @@ class GenerateStoryRequest:
 
     context: SelectedStoryTurnContext
     configuration: GameConfiguration
-    player_input: str
+    player_input: str | None
+    """``None`` lets the story continue without a player input."""
 
     def __post_init__(self) -> None:
+        if self.player_input is None:
+            return
         player_input = self.player_input.strip()
         if not player_input:
             raise ValueError("Die Spielereingabe darf nicht leer sein")
@@ -82,6 +85,11 @@ class GenerateStory:
         )
         try:
             selection = self._prompt_resolver.resolve(request.configuration)
+            continuation = (
+                self._prompt_resolver.continuation(request.configuration)
+                if request.player_input is None
+                else None
+            )
             generation = self._generation_configuration_resolver.resolve(
                 GenerationTask.STORY
             )
@@ -99,6 +107,9 @@ class GenerateStory:
                     world_state=world_state_text(request.context),
                     story_state=story_state_text(request.context),
                     user_prompt=request.player_input,
+                    continuation_instruction=(
+                        None if continuation is None else continuation.text
+                    ),
                 ),
             )
         except (KeyError, ValueError) as error:
@@ -109,18 +120,24 @@ class GenerateStory:
                 )
             )
 
+        current = (
+            {"input": call.request.user_prompt}
+            if continuation is None
+            else {"continue": call.request.continuation_instruction}
+        )
         trace_prompt_origin(
             self._diagnostics,
             task="generate_story",
             configuration=request.configuration,
-            prompt_ids=(selection.task.id,),
+            prompt_ids=(selection.task.id,)
+            + (() if continuation is None else (continuation.id,)),
             directive_ids=tuple(directive.id for directive in selection.directives),
             sections={
                 "system": "\n".join(call.request.system_prompts),
                 "configuration": call.request.configuration,
                 "world": call.request.world_state,
                 "story": call.request.story_state,
-                "input": call.request.user_prompt,
+                **current,
             },
         )
         self._diagnostics.trace(
@@ -132,6 +149,7 @@ class GenerateStory:
                 world_state=call.request.world_state,
                 story_state=call.request.story_state,
                 user_prompt=call.request.user_prompt,
+                continuation_instruction=call.request.continuation_instruction,
             ),
             system_prompt_count=len(call.request.system_prompts),
         )

@@ -181,11 +181,14 @@ def configuration() -> GameConfiguration:
     )
 
 
-def turn(sequence: int, narration: str) -> StoryTurn:
+_NUMBERED = object()
+
+
+def turn(sequence: int, narration: str, player_input=_NUMBERED) -> StoryTurn:
     return StoryTurn(
         sid(f"turn-{sequence}"),
         StorySequence(sequence),
-        f"Eingabe {sequence}",
+        f"Eingabe {sequence}" if player_input is _NUMBERED else player_input,
         narration,
         StateRevision(sequence),
         StateRevision(sequence + 1),
@@ -193,9 +196,11 @@ def turn(sequence: int, narration: str) -> StoryTurn:
     )
 
 
-def story(*narrations: str) -> StoryState:
+def story(*narrations: str, inputs: tuple[str | None, ...] = ()) -> StoryState:
+    """``inputs`` sets the player input of the first turns; ``None`` is a turn without one."""
     turns = tuple(
-        turn(index, narration) for index, narration in enumerate(narrations, start=1)
+        turn(index, narration, *inputs[index - 1 : index])
+        for index, narration in enumerate(narrations, start=1)
     )
     if not turns:
         return StoryState()
@@ -216,11 +221,12 @@ def story(*narrations: str) -> StoryState:
 def game_state(
     scene: tuple[StableId, ...] = (TAVERN,),
     *narrations: str,
+    inputs: tuple[str | None, ...] = (),
 ) -> GameState:
     return GameState(
         sid("run"),
         StateRevision(1),
         configuration(),
         world(scene),
-        story(*narrations),
+        story(*narrations, inputs=inputs),
     )

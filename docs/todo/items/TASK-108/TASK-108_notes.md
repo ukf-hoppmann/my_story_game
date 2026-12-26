@@ -2,17 +2,17 @@
 
 ## State
 
-- Goal/Status: Umgesetzt, Prompt-Absatz steht in allen sechs Dateien. Kriterium 4 fehlt. In `main` (Backend 0.6.11). (2026-12-25)
-- Next step: Owner entscheidet über den ergänzten Absatz (Eintrag vom 2026-12-26). Danach Wirkung im Testspiel bewerten (`TASK-104`). (2026-12-26)
+- Goal/Status: Umgesetzt, der Prompt-Absatz steht in allen sechs Dateien und verlangt jetzt auch die Antwort auf Fragen. Kriterium 4 fehlt. In `main` (Backend 0.7.1). (2026-12-26)
+- Next step: Wirkung im zweiten Testspiel bewerten (`TASK-104`). (2026-12-26)
 - Open:
-  - Absatz ergänzen: Auf eine Frage folgt die Antwort noch im selben Abschnitt; Vorschlag liegt vor (2026-12-26)
   - Wirkung im Testspiel (Kriterium 4, 2026-12-25)
 - Decided:
+  - Absatz ergänzt: Wer angesprochen wird, antwortet noch im selben Abschnitt (Owner, 2026-12-26)
   - Plan und Regeltext freigegeben, Umsetzung in dieser Session (Owner, 2026-12-25)
   - Task unter `STORY-024` anlegen und planen (Owner, 2026-12-25)
 - References: Spec TASK-108_spec.md; STORY-024, TASK-104 (Vorschlag V1), STORY-018
 
-State confirmed after entry 2026-12-26 — Befund: Frage ohne Antwort (c88d5e79af6d)
+State confirmed after entry 2026-12-26 — Absatz ergänzt (83667dbb4373)
 
 ## 2026-12-25 — Anlage aus dem ersten Testspiel
 
@@ -91,6 +91,21 @@ Vorschlag für den Absatz, wortgleich in allen sechs Dateien (neu sind der zweit
 ### Decided
 
 - Noch nichts.
+
+### Open
+
+- Siehe Kopf.
+
+## 2026-12-26 — Absatz ergänzt
+
+### Discussed
+
+- Der Absatz steht wie vorgeschlagen in allen sechs Dateien, der Test prüft den neuen Wortlaut. Gegenüber dem Vorschlag sprachlich berichtigt: „Spricht die Spielerfigur jemanden an oder fragt sie etwas“ statt „Fragt oder sagt die Spielerfigur jemandem etwas“, und „Nennt der Spieler einen Weg“ statt „Nennt er“.
+- Mit echtem Modell nicht geprüft.
+
+### Decided
+
+- Absatz ergänzen und nach `main`, Backend 0.7.1 (Owner, 2026-12-26).
 
 ### Open
 

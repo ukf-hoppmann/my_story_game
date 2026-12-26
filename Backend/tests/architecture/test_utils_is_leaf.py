@@ -1,9 +1,10 @@
 from __future__ import annotations
 
-import ast
 from pathlib import Path
 
 import pytest
+
+from tests.helpers.source_tree import imported_modules, module_name
 
 SOURCE_ROOT = Path(__file__).parents[2] / "src" / "story_game"
 UTILS_FILES = sorted((SOURCE_ROOT / "utils").rglob("*.py"))
@@ -16,14 +17,7 @@ LAYERS = (
 
 
 def _imports(path: Path) -> set[str]:
-    tree = ast.parse(path.read_text(encoding="utf-8"), filename=str(path))
-    found: set[str] = set()
-    for node in ast.walk(tree):
-        if isinstance(node, ast.Import):
-            found.update(alias.name for alias in node.names)
-        elif isinstance(node, ast.ImportFrom) and node.module:
-            found.add(node.module)
-    return found
+    return imported_modules(module_name(path), path.read_text(encoding="utf-8"))
 
 
 def test_utils_package_exists() -> None:

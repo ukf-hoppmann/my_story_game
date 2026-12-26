@@ -19,6 +19,9 @@ dependencies = [
 test = [
     "pytest>=8,<9",
 ]
+typecheck = [
+    "mypy>=2.5,<3",
+]
 
 [tool.setuptools.packages.find]
 where = ["src"]
@@ -32,3 +35,9 @@ addopts = ["-ra"]
 markers = [
     "lmstudio_live: requires an explicitly configured and running LM Studio server",
 ]
+
+[tool.mypy]
+python_version = "3.13"
+files = ["src/story_game"]
+mypy_path = "src"
+warn_unused_ignores = true

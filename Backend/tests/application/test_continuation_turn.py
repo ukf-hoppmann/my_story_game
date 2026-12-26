@@ -55,9 +55,9 @@ def test_without_input_the_request_carries_the_continuation_instruction() -> Non
     assert prepared.user_prompt is None
     assert prepared.continuation_instruction == _instruction()
     # Task text, directives and configuration of story generation stay in force.
-    assert len(prepared.system_prompts) == 4
+    assert len(prepared.system_prompts) == 5
     assert _instruction() not in prepared.system_prompts
-    assert "Der Ton ist von Bedrohung" in prepared.configuration
+    assert "Eine raue, ressourcenarme" in prepared.configuration
 
 
 def test_with_input_no_continuation_instruction_is_sent() -> None:

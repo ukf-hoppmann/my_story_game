@@ -93,6 +93,7 @@ def test_loads_all_categories_defaults_and_non_selectable_boundary_directive() -
         "narrative_boundaries",
         "npc_agency",
         "genre_plot_variation",
+        "prose_and_dialogue_style",
     }
     assert {directive.id for directive in package.directives_for("worldstate_extraction")} == set()
     assert all(task.text for task in package.tasks)
@@ -713,7 +714,6 @@ def test_every_shipped_package_and_set_carries_the_same_continuation_instruction
             next(task["text"] for task in tasks if task["id"] == "story_continuation")
         )
 
-    assert len(files) == 6
     assert len(set(texts)) == 1
     assert " ".join(texts[0].split()) == CONTINUATION_INSTRUCTION
 

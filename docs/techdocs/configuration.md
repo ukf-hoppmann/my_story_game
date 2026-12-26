@@ -90,6 +90,9 @@ Details: [Szenenbilder betreiben](operations/szenenbilder.md).
 ## Prompt-Sätze (`Backend/prompts/<Paket>/sets/<label>.toml`)
 
 Testfunktion, um mehrere Prompt-Texte derselben Paketversion zu vergleichen.
+Derzeit wird kein Satz ausgeliefert: Es gibt nur `default`. Frühere Texte liegen
+als Ablage unter `Backend/prompts/story.base/backup/`; diese Dateien werden
+nicht geladen.
 Jede Datei hat den Aufbau von `<Version>.toml` (`package.id` und
 `package.version = "1"`); der Dateiname ist das Label (`a-z`, `0-9`, `_`,
 nicht `default`). Beim Start wird jeder Satz in die Datenbank übernommen:

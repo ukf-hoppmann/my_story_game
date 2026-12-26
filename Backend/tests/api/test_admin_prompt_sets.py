@@ -5,7 +5,6 @@ from __future__ import annotations
 from collections.abc import Iterator
 from dataclasses import replace
 from datetime import UTC, datetime
-from pathlib import Path
 from typing import Any
 
 import pytest
@@ -34,9 +33,10 @@ from tests.api.test_authentication import (
 )
 from tests.application.prompt_store_double import InMemoryPromptStore
 from tests.application.test_prompt_sets import _ActiveLabel
+from tests.prompt_set_fixtures import prompt_root_with_sets
 
 URL = "/api/v1/admin/prompt-sets"
-ROOT = Path(__file__).parents[2] / "prompts"
+ROOT = prompt_root_with_sets()
 ADMIN = VerifiedCaller(
     RunInitiator("http://keycloak.test/realms/story-game", "admin-1"),
     frozenset({"admin"}),

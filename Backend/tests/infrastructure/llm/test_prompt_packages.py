@@ -550,9 +550,13 @@ def test_every_prompt_set_shares_the_initial_extraction_text(source: Path) -> No
 
 
 PLAYER_ACTION_PARAGRAPH = (
-    "Was der Spieler als Handlung nennt, geschieht in diesem Abschnitt und ist an "
-    "seinem Ende getan. Nennt er einen Weg oder ein Ziel, kommen die Figuren dort "
-    "an, und der Abschnitt endet am neuen Ort. Hält sie etwas auf oder weigert sich "
+    "Was der Spieler als Handlung nennt, geschieht in diesem Abschnitt, und der "
+    "Abschnitt erzählt auch, was darauf folgt. Spricht die Spielerfigur jemanden an "
+    "oder fragt sie etwas, antwortet die angesprochene Figur noch im selben Abschnitt "
+    "in wörtlicher Rede. Beende den Abschnitt nie mit der Frage der Spielerfigur. "
+    "Halte den Weg bis zur Antwort kurz. Nennt der Spieler einen Weg oder ein Ziel, "
+    "kommen die Figuren dort an, und der Abschnitt endet am neuen Ort. Hält sie etwas "
+    "auf oder weigert sich "
     "eine andere Figur, erzähle, was geschieht. Wiederhole die Eingabe nicht mit "
     "ihren eigenen Worten, sondern erzähle, wie es geschieht und was daraus folgt."
 )

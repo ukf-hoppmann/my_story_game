@@ -33,6 +33,8 @@ sense.
 - Expected boundary and domain failures SHOULD become typed failure values at
   the responsible application operation. Unexpected programming defects MUST
   remain observable and MUST NOT be converted into an unspecified failure.
+- Enforced by: `tests/architecture/test_operation_contract.py`,
+  `tests/architecture/test_operation_construction.py`.
 
 ## 3. Ports and adapters
 
@@ -49,6 +51,7 @@ sense.
   boundary failures before they reach a use case. HTTP status codes, database
   exceptions, and model-provider response objects MUST remain in their owning
   outer adapter.
+- Enforced by: `tests/architecture/test_dependencies.py`.
 
 ## 4. Composition, workflow, and policy
 
@@ -173,6 +176,8 @@ section makes its use discoverable from the binding architecture contract.
 ## 12. Access to a run
 
 An operation that reads or changes a run on behalf of a caller MUST take the caller's identity in its request and check the membership itself, with the shared membership check. A router or another caller MUST NOT be the only guard. Operations that run only inside such an operation are exempt.
+
+Enforced by: `tests/architecture/test_run_access.py`.
 
 If a requirement or design does not fit these rules, the AI names the conflict
 and proposes solutions, and the project owner decides (skill

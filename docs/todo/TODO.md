@@ -573,34 +573,8 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
   - Summary: Figuren entwickeln sich durch das, was sie tun, statt jeden Zug
     umgeschrieben zu werden.
 
-<<<<<<< HEAD
-- `TASK-128` **Frontend-Tests nach `Frontend-Web/tests` umziehen**
-  - Uid: 9285654c-96e4-4ad8-8299-a43d8b8884a1.
-  - Type: Task.
-  - Parent: None.
-  - Status: Open.
-  - Created: 2026-12-26.
-  - Priority: Normal.
-  - Dependencies: `TASK-127`.
-  - Goal: Alle Tests der Oberfläche liegen in einem eigenen Ordner statt neben
-    dem Code, und die Architekturregeln nennen für jeden Teil des Projekts den
-    Ort seiner Tests.
-  - Completion criteria: 1. Unter `Frontend-Web/src` liegt keine Testdatei
-    mehr; alle liegen nach dem Schema der Testregel unter
-    `Frontend-Web/tests`.
-    2. Es laufen dieselben Tests wie vorher und sind grün; am Verhalten der
-    Oberfläche ändert sich nichts.
-    3. Typprüfung und Lint prüfen auch die umgezogenen Tests und sind grün.
-    4. `Frontend-Web/tests/README.md` nennt die Befehle.
-    5. Der Satz zum Ort der Tests steht in Abschnitt 6 der Architekturregeln.
-  - Summary: Die Tests der Oberfläche ziehen in einen eigenen Ordner um, damit
-    alle Tests leicht zu finden sind. Am Spiel ändert sich nichts.
-
 - `STORY-026` **Ziele im Spiel erkennen, anzeigen und abschließen**
   - Uid: 36b4f0f2-3d5c-4891-85c3-0d3ded6c760a.
-=======
-- `NEW-ziele` **Ziele im Spiel erkennen, anzeigen und abschließen**
->>>>>>> 69495f5603a0855d9c0cfd221a30341650f258d9
   - Type: Story.
   - Parent: `EPIC-002`.
   - Required for parent: No.
@@ -621,7 +595,8 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
   - Summary: Du siehst, was deine Figuren vorhaben und was davon erledigt ist.
     Kommt dran, sobald die Welt stabil ist.
 
-- `NEW-modal-konten` **Mehrere Modal-Konten für Szenenbilder, Auswahl in der Oberfläche**
+- `TASK-129` **Mehrere Modal-Konten für Szenenbilder, Auswahl in der Oberfläche**
+  - Uid: 7e2b4ba6-55c7-4136-a8ae-a1e2cc88747f.
   - Type: Task.
   - Parent: `STORY-012`.
   - Required for parent: No.

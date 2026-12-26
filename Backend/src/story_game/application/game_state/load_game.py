@@ -9,7 +9,8 @@ from story_game.application.ports import GameRunReader, GameStateReader, GameSta
 from story_game.domain import DomainError, StableId, StateRevision
 
 from .error_mapping import map_game_state_error
-from .errors import GameStateOperationError, RunAccessDenied
+from .errors import GameStateOperationError
+from .membership import check_run_membership
 from story_game.application.game_models import LoadedGame
 
 
@@ -39,13 +40,9 @@ class LoadGame:
     ) -> OperationResult[LoadedGame, GameStateOperationError]:
         try:
             run = self.run_reader.load_run(request.run_id)
-            identity = (request.issuer, request.subject)
-            if not any(member.identity == identity for member in run.members):
-                return Failure(
-                    RunAccessDenied(
-                        "Die aufrufende Identität gehört nicht zu diesem GameRun."
-                    )
-                )
+            denied = check_run_membership(run, request.issuer, request.subject)
+            if denied is not None:
+                return Failure(denied)
             state = self.state_reader.load_state(
                 request.run_id, revision=request.revision
             )

@@ -49,6 +49,7 @@ class PostgresPlayerInputStore:
                             new_input.text,
                         ),
                     ).fetchone()
+            assert row is not None  # INSERT ... RETURNING
             return _to_input(row)
         except UniqueViolation as error:
             raise PersistenceConflictError(
@@ -236,6 +237,7 @@ class PostgresPlayerInputStore:
                             new_input.text,
                         ),
                     ).fetchone()
+            assert row is not None  # INSERT ... RETURNING
             return _to_input(row)
         except (PersistenceConflictError, PersistenceNotFoundError):
             raise

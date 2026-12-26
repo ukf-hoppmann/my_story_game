@@ -116,6 +116,7 @@ class PostgresImageCatalogStore(ImageCatalogReader, ImageCatalogWriter):
                                 now,
                             ),
                         ).fetchone()
+                        assert inserted is not None  # upsert ... RETURNING
                         if inserted["inserted"]:
                             models_added += 1
                         else:
@@ -159,6 +160,7 @@ class PostgresImageCatalogStore(ImageCatalogReader, ImageCatalogWriter):
                                 now,
                             ),
                         ).fetchone()
+                        assert inserted is not None  # upsert ... RETURNING
                         if inserted["inserted"]:
                             loras_added += 1
                         else:

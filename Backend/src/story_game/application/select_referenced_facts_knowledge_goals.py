@@ -53,7 +53,7 @@ class SelectReferencedFactsKnowledgeGoals:
             goal
             for goal in world.goals
             if goal.id not in always_ids
-            and not selected_ids.isdisjoint(goal.related_entity_ids)
+            and not selected_ids.isdisjoint(goal.owner_entity_ids)
         )
         goals = (*request.always_goals, *referenced)
 
@@ -65,7 +65,7 @@ class SelectReferencedFactsKnowledgeGoals:
             ),
             *((goal, SelectionPriority.ONE_HOP) for goal in referenced),
         ):
-            for entity_id in goal.related_entity_ids:
+            for entity_id in goal.owner_entity_ids:
                 if entity_id in selected_ids:
                     continue
                 current = closure.get(entity_id)

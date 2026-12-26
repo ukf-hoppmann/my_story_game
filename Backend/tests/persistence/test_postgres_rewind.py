@@ -26,8 +26,11 @@ from story_game.application.scene_image import (
 )
 from story_game.domain import (
     AddFact,
+    AddGoal,
     ApprovedChangeSet,
     CharacterProfile,
+    Goal,
+    GoalKind,
     EditCharacter,
     Fact,
     StableId,
@@ -210,6 +213,32 @@ def test_a_user_edit_needs_the_current_revision_and_no_running_turn(played: Run)
     with pytest.raises(GameStateTurnInProgressError):
         played.store.commit_changes(_edit(played, 4))
     assert played.store.load_run(played.run_id).current_revision == StateRevision(4)
+
+
+def test_rewinding_keeps_the_quest_switch_and_takes_the_goals_of_the_target(
+    played: Run,
+) -> None:
+    store = played.store
+    quest = Goal(sid("quest"), GoalKind.MAIN, "Titel", "Beschreibung")
+    added = store.commit_changes(
+        StateChangePersistenceRequest(
+            played.run_id,
+            ApprovedChangeSet(sid(f"p-{uuid4()}"), StateRevision(4), (AddGoal(quest),)),
+        )
+    )
+    store.update_configuration(
+        ConfigurationPersistenceRequest(
+            played.run_id,
+            added.revision,
+            replace(added.configuration, quests_enabled=False),
+        )
+    )
+
+    rewound = store.rewind(played.rewind_request(3))
+
+    assert rewound.configuration.quests_enabled is False
+    assert rewound.world.goals == ()
+    assert store.load_state(played.run_id) == rewound
 
 
 def test_rewinding_archives_later_turns_inputs_segments_and_images(played: Run) -> None:
@@ -591,9 +620,9 @@ def test_migration_011_keeps_existing_rows_active_and_gives_segments_a_key(
     source = Path(PostgresSchemaMigrator(scoped).migration_directory)
     try:
         for path in source.glob("*.sql"):
-            # 018, 019 and 021 only add world columns the store always writes.
+            # 018, 019, 021 and 027 only add what the store always writes.
             version = int(path.name.split("_", 1)[0])
-            if version < 11 or version in (18, 19, 21):
+            if version < 11 or version in (18, 19, 21, 27):
                 shutil.copy(path, old / path.name)
         PostgresSchemaMigrator(scoped, old).migrate()
         run_id = sid(f"legacy-{uuid4()}")

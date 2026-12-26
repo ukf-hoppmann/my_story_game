@@ -130,7 +130,7 @@ def test_the_result_never_references_an_entity_it_does_not_carry() -> None:
         fact.subject_id is None or fact.subject_id in carried for fact in context.facts
     )
     assert all(entry.actor_id in carried for entry in context.knowledge)
-    assert all(set(goal.related_entity_ids) <= carried for goal in context.goals)
+    assert all(set(goal.owner_entity_ids) <= carried for goal in context.goals)
     assert ids(context.scene_locations) <= carried
 
 

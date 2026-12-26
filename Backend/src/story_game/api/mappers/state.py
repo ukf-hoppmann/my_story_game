@@ -418,7 +418,7 @@ def _world_to_api(world: WorldState) -> WorldStateModel:
                 title=item.title,
                 description=item.description,
                 status=item.status,
-                related_entity_ids=[reference.value for reference in item.related_entity_ids],
+                related_entity_ids=[reference.value for reference in item.owner_entity_ids],
             )
             for item in world.goals
         ],

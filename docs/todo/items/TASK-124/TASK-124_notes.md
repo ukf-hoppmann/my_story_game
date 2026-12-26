@@ -3,8 +3,9 @@
 ## State
 
 - Goal/Status: In `main` (Backend 0.8.0, Frontend 0.7.2 mit dem einen Knopf), wartet auf Bestätigung. (2026-12-26)
-- Next step: „Weitererzählen“ im Spiel mit echtem Modell ausprobieren, dann bestätigen. (2026-12-26)
+- Next step: Owner wählt, wie ein weitererzählter Abschnitt im Verlauf aussieht (Variante A oder B). (2026-12-26)
 - Open:
+  - Weitererzähltes in derselben Box mit dünnem Strich; offen ist, ob der Strich ein kleines „Neu erzählen“ trägt, Empfehlung ja (2026-12-26)
   - Ob das Modell die Szene voranbringt und die Figur zurückhaltend bleibt, zeigt erst ein Spiel (2026-12-26)
 - Decided:
   - Ein Knopf, dessen Text mit dem Feld wechselt (Variante A); Kriterium 1 angepasst (Owner, 2026-12-26)
@@ -13,7 +14,7 @@
   - Task anlegen und planen (Owner, 2026-12-26)
 - References: Spec TASK-124_spec.md; TASK-108 (Anlass), TASK-104, STORY-016, STORY-017
 
-State confirmed after entry 2026-12-26 — Der eine Knopf in `main` (6746afc0155a)
+State confirmed after entry 2026-12-26 — Weitererzähltes in derselben Box (c26caab40548)
 
 ## 2026-12-26 — Anlage und Planung
 
@@ -162,3 +163,26 @@ Vorschläge für A und B: Beschriftung „Weitererzählen“ statt „Handlung e
 ### Open
 
 - Siehe Kopf.
+
+## 2026-12-26 — Weitererzähltes in derselben Box
+
+### Discussed
+
+Wunsch des Owners nach dem ersten Ausprobieren: Ein weitererzählter Abschnitt ist nur eine Verlängerung des letzten Textes. Er soll in derselben Box stehen, ein schmaler Strich zeigt den neuen Text. Eigene Knöpfe für Bild und Neu-Erzählen braucht es dazwischen nicht. Zwei Varianten im Stil der App gezeigt:
+
+| Variante | Für | Gegen |
+|---|---|---|
+| A: Strich mit einem kleinen, blassen „Neu erzählen“ am Ende (Empfehlung) | der Abschnitt darüber, also auch die letzte eigene Eingabe, bleibt neu erzählbar | ein kleines Icon je Strich |
+| B: nur ein Strich | am ruhigsten | nach „Weitererzählen“ lässt sich nur noch der neueste Abschnitt neu erzählen, die eigene Eingabe davor nicht mehr |
+
+Für beide gilt: Bild und Neu-Erzählen stehen einmal unter der Box und gelten für den neuesten Abschnitt. Ein Bild bezieht die Abschnitte davor ohnehin mit ein; vorhandene Bilder bleiben an ihrer Stelle. „wird erzählt…“ und ein Fehler erscheinen in derselben Box unter dem Strich. Es gilt in Chat und Fließtext und auch direkt nach der Eröffnung. Nur die Darstellung ändert sich: Jeder Abschnitt bleibt ein eigener Zug, Speicherung, Modellanfragen und Zugzähler bleiben gleich.
+
+Beobachtung aus dem Screenshot des Owners (ein Zug): Der Abschnitt schließt direkt an den letzten Satz an, die anderen Figuren handeln, die eigene Figur entscheidet nichts, am Ende steht eine Frage an sie.
+
+### Decided
+
+- Noch nichts.
+
+### Open
+
+- Variante A oder B; danach Kriterium 3 um die Darstellung ergänzen.

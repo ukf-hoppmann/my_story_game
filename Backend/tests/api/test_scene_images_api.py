@@ -28,7 +28,6 @@ from story_game.application.scene_image import (
     ReadSceneImageCapabilities,
     RenderImage,
     RenderedImage,
-    RequestSceneImage,
     ResolveImageGenerationPlan,
     SceneImageContent,
     SceneImageDefaults,
@@ -50,6 +49,7 @@ from tests.api.test_api import (  # noqa: F401 - reused helpers and fixtures
     store,
 )
 from tests.ids import sid
+from story_game.application.scene_image.request_scene_image import build_request_scene_image
 
 PROMPT_ROOT = Path(__file__).resolve().parents[2] / "prompts"
 NOW = datetime(2026, 10, 4, 12, tzinfo=UTC)
@@ -158,7 +158,7 @@ def scene_operations(game_store, image_store, renderer, defaults=DEFAULTS) -> Sc
     catalog = FilePromptPackageCatalog(PROMPT_ROOT)
     counter = iter(range(1, 100))
     return SceneImageOperations(
-        request=RequestSceneImage(
+        request=build_request_scene_image(
             LoadGame(game_store, game_store),
             image_store,
             ResolveImageGenerationPlan(NoSetting(), EmptyCatalog(), defaults),

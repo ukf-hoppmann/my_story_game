@@ -32,6 +32,14 @@ class SelectSceneImageWorldRequest:
     """The window the image is written from, oldest first."""
 
 
+def build_select_scene_image_world(
+    max_characters: int = DEFAULT_MAX_CHARACTERS,
+    mentions: ResolveMentionedEntities = ResolveMentionedEntities(),
+) -> SelectSceneImageWorld:
+    """Wire the selection with the story turn's mention matching."""
+    return SelectSceneImageWorld(max_characters, mentions=mentions)
+
+
 class SelectSceneImageWorld:
     """Pick the cast and the scene location for one image, without a model call.
 
@@ -48,12 +56,13 @@ class SelectSceneImageWorld:
     def __init__(
         self,
         max_characters: int = DEFAULT_MAX_CHARACTERS,
-        mentions: ResolveMentionedEntities | None = None,
+        *,
+        mentions: ResolveMentionedEntities,
     ) -> None:
         if max_characters < 1:
             raise ValueError("max_characters muss mindestens 1 sein")
         self._max_characters = max_characters
-        self._mentions = mentions or ResolveMentionedEntities()
+        self._mentions = mentions
 
     def apply(
         self, request: SelectSceneImageWorldRequest
@@ -115,4 +124,5 @@ __all__ = [
     "DEFAULT_MAX_CHARACTERS",
     "SelectSceneImageWorld",
     "SelectSceneImageWorldRequest",
+    "build_select_scene_image_world",
 ]

@@ -11,6 +11,7 @@ from story_game.application import Failure, Success
 from story_game.application.extract_story_turn_changes import (
     ExtractStoryTurnChanges,
     ExtractStoryTurnChangesRequest,
+    build_extract_story_turn_changes,
 )
 from story_game.application.llm import (
     CandidateEntity,
@@ -66,7 +67,7 @@ class PartExtractor:
 
 
 def operation(extractor, parts: int) -> ExtractStoryTurnChanges:
-    return ExtractStoryTurnChanges(
+    return build_extract_story_turn_changes(
         ExtractionPromptSelectionResolver(FilePromptPackageCatalog(PROMPT_ROOT)),
         FixedConfigurationResolver(),
         extractor,
@@ -237,3 +238,21 @@ def test_merging_keeps_the_lifetime_of_a_fact() -> None:
     )
 
     assert merged.added_facts[0].lifetime is CandidateLifetime.SCENE
+
+
+def test_the_wiring_decides_how_the_parts_are_merged() -> None:
+    merged = TurnChangeCandidate()
+
+    class FixedMerge(MergeExtractionParts):
+        def apply(self, request: MergeExtractionPartsRequest):
+            return Success(merged)
+
+    split = build_extract_story_turn_changes(
+        ExtractionPromptSelectionResolver(FilePromptPackageCatalog(PROMPT_ROOT)),
+        FixedConfigurationResolver(),
+        PartExtractor(),
+        parts=2,
+        merge_parts=FixedMerge(),
+    )
+
+    assert split.apply(request()).data.candidate is merged

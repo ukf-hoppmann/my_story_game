@@ -49,7 +49,6 @@ from story_game.application.scene_image import (
     ReadSceneImageCapabilitiesRequest,
     RenderImage,
     RenderedImage,
-    RequestSceneImage,
     RequestSceneImageRequest,
     ResolveImageGenerationPlan,
     SceneImageContent,
@@ -72,6 +71,7 @@ from story_game.domain import (
 from story_game.infrastructure.llm import FilePromptPackageCatalog
 from tests.application import turn_context_world as w
 from tests.ids import sid
+from story_game.application.scene_image.request_scene_image import build_request_scene_image
 
 PROMPT_ROOT = Path(__file__).parents[2] / "prompts"
 RUN_ID = sid("run")
@@ -293,7 +293,7 @@ def request_operation(
     images = store or FakeImageStore()
     ids = iter(sid(f"image-{n}") for n in range(1, 50))
     return (
-        RequestSceneImage(
+        build_request_scene_image(
             LoadGame(game, game),
             images,
             ResolveImageGenerationPlan(

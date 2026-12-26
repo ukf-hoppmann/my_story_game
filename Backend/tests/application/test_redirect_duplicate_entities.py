@@ -11,8 +11,8 @@ from story_game.application.world_approval.build_approve_world_changes import (
 )
 from story_game.application import Success
 from story_game.application.world_approval.approve_initial_world import (
-    ApproveInitialWorld,
     ApproveInitialWorldRequest,
+    build_approve_initial_world,
 )
 from story_game.application.world_approval.approve_world_changes import (
     ApprovedWorldChanges,
@@ -493,7 +493,7 @@ def test_a_new_entity_is_matched_by_a_name_a_redirect_added() -> None:
 
 
 def test_the_initial_world_holds_a_twice_proposed_character_once() -> None:
-    world_at_start = ApproveInitialWorld().apply(
+    world_at_start = build_approve_initial_world().apply(
         ApproveInitialWorldRequest(
             WorldInitializationCandidate(
                 entities=(

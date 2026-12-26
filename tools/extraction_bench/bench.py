@@ -19,8 +19,8 @@ from pathlib import Path
 from typing import Any
 
 from story_game.application.world_approval.approve_story_turn_changes import (
-    ApproveStoryTurnChanges,
     ApproveStoryTurnChangesRequest,
+    build_approve_story_turn_changes,
 )
 from story_game.application.contracts import Failure
 from story_game.application.diagnostics import (
@@ -218,7 +218,7 @@ def check_domain(prepared: PreparedTurn, outcome: VariantOutcome) -> dict[str, A
     if outcome.candidate is None or outcome.projection is None:
         return {"approved": None, "rejection": None, "dropped": None, "dropped_codes": None}
     capture = CaptureDiagnostics()
-    approved = ApproveStoryTurnChanges(StableId.new, capture).apply(
+    approved = build_approve_story_turn_changes(StableId.new, capture).apply(
         ApproveStoryTurnChangesRequest(
             prepared.input.state, ExtractedTurnChanges(outcome.candidate, outcome.projection)
         )

@@ -18,9 +18,7 @@ import httpx
 
 from story_game.api.background_turns import BackgroundTurnRunner
 from story_game.application import (
-    ApproveStoryTurnChanges,
     ExtractInitialWorldState,
-    InitializeStory,
     ProposeGameRun,
     Success,
 )
@@ -35,7 +33,6 @@ from story_game.application.llm import (
 )
 from story_game.application.propose_game_run import ProposeGameRunRequest
 from story_game.application.run_initiator import RunInitiator
-from story_game.application.world_approval.approve_initial_world import ApproveInitialWorld
 from story_game.application.story_initialization import GenerateInitialStoryState
 from story_game.domain import (
     ActorProfile,
@@ -80,6 +77,9 @@ from tests.application.test_play_story_turn import (
 )
 from tests.application.test_propose_game_run import configuration
 from tests.ids import sid
+from story_game.application.initialize_story import build_initialize_story
+from story_game.application.world_approval.approve_initial_world import build_approve_initial_world
+from story_game.application.world_approval.approve_story_turn_changes import build_approve_story_turn_changes
 
 MARKER_PROSE = "ZEBRAPROSA"
 MARKER_INPUT = "ZEBRAEINGABE"
@@ -265,7 +265,7 @@ def _play_turn(router: LogRouter, *, model=_fake_model, store: FakeStore | None 
         story_port=OpenAiCompatibleStoryGenerationAdapter(client, "lmstudio", "LM Studio", router),
         extraction_port=OpenAiCompatibleTurnExtractionAdapter(client, "lmstudio", "LM Studio", router),
         summary_port=FakeSummaryPort(),
-        approve=ApproveStoryTurnChanges(lambda: sid(next(ids)), diagnostics),
+        approve=build_approve_story_turn_changes(lambda: sid(next(ids)), diagnostics),
         player_input=MARKER_INPUT,
         store=store,
     )
@@ -285,7 +285,7 @@ def _start_game(router: LogRouter) -> None:
     )
     client = _client(router, http_client)
     catalog = FilePromptPackageCatalog(PROMPT_ROOT)
-    initializer = InitializeStory(
+    initializer = build_initialize_story(
         GenerateInitialStoryState(
             StoryInitializationPromptResolver(catalog),
             _Config(),
@@ -300,7 +300,7 @@ def _start_game(router: LogRouter) -> None:
             diagnostics=diagnostics,
         ),
         diagnostics,
-        approve_world=ApproveInitialWorld(diagnostics=diagnostics),
+        approve_world=build_approve_initial_world(diagnostics=diagnostics),
     )
     propose = ProposeGameRun(
         initializer, InMemoryProposalStore(), diagnostics=diagnostics

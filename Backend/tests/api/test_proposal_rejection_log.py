@@ -12,7 +12,9 @@ import json
 import httpx
 
 from story_game.api.background_turns import BackgroundTurnRunner
-from story_game.application import ApproveStoryTurnChanges, Success
+from story_game.application import (
+    Success,
+)
 from story_game.application.execute_story_turn import ExecuteStoryTurn
 from story_game.application.select_extraction_excerpt import (
     SelectExtractionExcerptRequest,
@@ -40,6 +42,7 @@ from tests.application.test_play_story_turn import (
 )
 from tests.ids import sid
 from tests.infrastructure.log_capture import CapturedLogs
+from story_game.application.world_approval.approve_story_turn_changes import build_approve_story_turn_changes
 
 PROSE_MARKER = "ZEBRAPROSA"
 NAME_MARKER = "ZEBRAGEGENSTAND"
@@ -120,7 +123,7 @@ def test_a_dropped_possession_is_logged_with_code_and_item_but_no_text() -> None
         story_port=OpenAiCompatibleStoryGenerationAdapter(client, "lmstudio", "LM Studio", capture.router),
         extraction_port=OpenAiCompatibleTurnExtractionAdapter(client, "lmstudio", "LM Studio", capture.router),
         summary_port=FakeSummaryPort(),
-        approve=ApproveStoryTurnChanges(lambda: sid(next(ids)), diagnostics),
+        approve=build_approve_story_turn_changes(lambda: sid(next(ids)), diagnostics),
     )
     runner = BackgroundTurnRunner(ExecuteStoryTurn(play, store.inputs))
     runner.submit(request()).result(timeout=5)

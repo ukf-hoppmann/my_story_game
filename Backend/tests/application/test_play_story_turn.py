@@ -5,8 +5,6 @@ from pathlib import Path
 
 
 from story_game.application import Failure, Success
-from story_game.application.world_approval.approve_story_turn_changes import ApproveStoryTurnChanges
-from story_game.application.extract_story_turn_changes import ExtractStoryTurnChanges
 from story_game.application.game_state import (
     CommitCompletedTurn,
     LoadGame,
@@ -58,6 +56,8 @@ from tests.application import turn_context_world as w
 from tests.application.player_input_double import InMemoryPlayerInputStore
 from tests.application.world_tracking_double import FixedWorldTrackingPolicy
 from tests.ids import sid
+from story_game.application.extract_story_turn_changes import build_extract_story_turn_changes
+from story_game.application.world_approval.approve_story_turn_changes import build_approve_story_turn_changes
 
 
 PROMPT_ROOT = Path(__file__).parents[2] / "prompts"
@@ -181,13 +181,13 @@ def workflow(
             FixedConfigurationResolver(),
             story_port or FakeStoryPort(),
         ),
-        ExtractStoryTurnChanges(
+        build_extract_story_turn_changes(
             ExtractionPromptSelectionResolver(catalog),
             FixedConfigurationResolver(),
             extraction_port or FakeExtractionPort(),
             *([diagnostics] if diagnostics is not None else []),
         ),
-        approve or ApproveStoryTurnChanges(lambda: sid(next(ids))),
+        approve or build_approve_story_turn_changes(lambda: sid(next(ids))),
         SummarizeStory(
             SummaryPromptSelectionResolver(catalog),
             FixedConfigurationResolver(),

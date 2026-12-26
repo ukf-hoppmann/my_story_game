@@ -2,7 +2,7 @@
 
 ## State
 
-- Goal/Status: Umgesetzt und geprüft, wartet auf Bestätigung durch den Owner. (2026-12-26)
+- Goal/Status: Umgesetzt und geprüft, mit `main` zusammengeführt, wartet auf Bestätigung durch den Owner. (2026-12-26)
 - Next step: Owner prüft; in bestehenden Datenbanken den neuen Zusammenfassungs-Prompt übernehmen. (2026-12-26)
 - Open:
   - Fensterregel: Bleibt nach einem Fenster von 20 Zügen ein Rest unter N, folgt er erst, wenn wieder N Züge offen sind, nicht schon beim nächsten Zug. (2026-12-26)
@@ -16,7 +16,7 @@
   - Task aus dem Audit anlegen (Owner, 2026-12-26)
 - References: Spec TASK-117_spec.md; `application/story_summary/`; `docs/development/architecture.md` Regel 4, `story-turn` Regel 5
 
-State confirmed after entry 2026-12-26 — Umsetzung (8176f170d4b4)
+State confirmed after entry 2026-12-26 — Merge mit `main` (a925d7de3c38)
 
 ## 2026-12-26 — Befund aus dem Audit
 
@@ -146,6 +146,23 @@ State confirmed after entry 2026-12-26 — Umsetzung (8176f170d4b4)
 ### Decided
 
 - Nichts Neues entschieden.
+
+### Open
+
+- Siehe Kopf.
+
+## 2026-12-26 — Merge mit `main`
+
+### Discussed
+
+- Die Migration heißt jetzt `024_story_summary_setting.sql`; 023 gehört auf `main` dem Ablauf eines Zuges. Eine Datenbank mit angewandter 023 bekommt 024 und lässt sich danach einstellen (geprüft mit PostgreSQL 16).
+- `PlayStoryTurn` fragt die `SummaryPolicy` einmal je Zug nach der Erzählung, vor dem `TurnCallPool`. Ob der Aufruf neben der Extraktion oder danach läuft, entscheidet der Ablauf aus `TASK-055`; `summary_interval` gibt es in `PlayStoryTurn` nicht mehr.
+- Neue Tests in `test_summary_sequence.py`: gescheiterte Zusammenfassung parallel zur Extraktion mit Nachholen im nächsten Zug, und Fenster über mehrere Züge parallel zur Extraktion.
+- Der Hinweistext der Einstellung gilt auch mit parallelem Ablauf und blieb unverändert.
+
+### Decided
+
+- Nichts Neues.
 
 ### Open
 

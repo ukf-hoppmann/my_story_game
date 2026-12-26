@@ -2,7 +2,7 @@
 
 ## State
 
-- Goal/Status: Umgebaut und geprüft, wartet auf Bestätigung. (2026-12-26)
+- Goal/Status: Umgebaut und geprüft, mit `main` zusammengeführt, wartet auf Bestätigung. (2026-12-26)
 - Next step: Owner bestätigt `Completed`; verbliebene mypy-Meldungen der Einzelregeln bei `TASK-119` mitnehmen. (2026-12-26)
 - Open: nichts
 - Decided:
@@ -11,7 +11,7 @@
   - Task aus dem Audit anlegen (Owner, 2026-12-26)
 - References: Spec TASK-114_spec.md; `docs/development/architecture.md` Regel 1, `story-turn` Regel 4; STORY-024, TASK-064 (gleiches Vorgehen bei den Szenenbildern)
 
-State confirmed after entry 2026-12-26 — Umsetzung (4d1e90b8cdac)
+State confirmed after entry 2026-12-26 — Merge mit `main` (c2e38c04fc4d)
 
 ## 2026-12-26 — Befund aus dem Audit
 
@@ -120,3 +120,19 @@ State confirmed after entry 2026-12-26 — Umsetzung (4d1e90b8cdac)
 ### Open
 
 - Nichts.
+
+## 2026-12-26 — Merge mit `main`
+
+### Discussed
+
+- Die Änderungen aus `TASK-125` an `replace_text_handles.py` und `fill_character_profile.py` liegen in `application/world_approval/`: Textfelder über `PROFILE_TEXT_FIELDS`, Geschlecht als `Gender`, die reine Spielrolle zählt nicht als Hintergrund.
+- `ReplaceTextHandles` setzt die fünf Textfelder des Steckbriefs einzeln, damit mypy das Feld `Gender` ohne Ausnahme prüfen kann.
+- Der Branch-Test zu `with_fields` setzt für das Geschlecht jetzt einen `Gender`-Wert statt freien Text.
+
+### Decided
+
+- Nichts Neues.
+
+### Open
+
+- Siehe Kopf.

@@ -2,7 +2,7 @@
 
 ## State
 
-- Goal/Status: Umgesetzt und geprüft, wartet auf Bestätigung. (2026-12-26)
+- Goal/Status: Umgesetzt und geprüft, mit `main` zusammengeführt, wartet auf Bestätigung. (2026-12-26)
 - Next step: Owner prüft und bestätigt. (2026-12-26)
 - Open: beobachteter Fehler im Eingabefeld (nicht behoben), siehe letzter Eintrag. (2026-12-26)
 - Decided:
@@ -10,7 +10,7 @@
   - Task aus dem Audit anlegen (Owner, 2026-12-26)
 - References: Spec TASK-122_spec.md; `Frontend-Web/src/routes/Play/Play.tsx`, `docs/development/interfaces/catalog-frontend.md`
 
-State confirmed after entry 2026-12-26 — Umsetzung (ff2bc73b9210)
+State confirmed after entry 2026-12-26 — Merge mit `main` (284ee56c83ed)
 
 ## 2026-12-26 — Befund aus dem Audit
 
@@ -94,3 +94,18 @@ State confirmed after entry 2026-12-26 — Umsetzung (ff2bc73b9210)
 
 - Fehler im heutigen und alten Verhalten: Nach dem Wechsel zu „Welt“ und zurück ist ein mehrzeiliges Eingabefeld nur noch eine Zeile hoch, bis man tippt. Bewusst nicht behoben.
 
+## 2026-12-26 — Merge mit `main`
+
+### Discussed
+
+- `TASK-124` ist auf die Teile verteilt: `allowedActions` liefert `offersContinue`, `ActionArea` hat einen Knopf und kein Enter bei leerem Feld, `TextFeed` und `ChatFeed` zeigen Passagen, `PassageActions` und `LineReplayButton` liegen in `TurnActions.tsx`, `placeOpenPrompt` in `passages.ts`.
+- `Play.test.tsx` von `main` ist unverändert grün; Vitest 451 bestanden, `tsc -b` und `oxlint` ohne Meldung. `Play.tsx` hat 362 Zeilen (vorher auf dem Branch 344).
+- Im Browser bei 1280 und 420 px mit nachgestellter API angesehen: Text und Chat, Weitererzähltes, Neu-Erzählen, laufender und gescheiterter Zug.
+
+### Decided
+
+- Nichts Neues.
+
+### Open
+
+- Siehe Kopf.

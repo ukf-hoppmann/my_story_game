@@ -38,7 +38,7 @@ Spieler parallel mit getrennten Spielständen ausprobieren. Mehr dazu unter
 
 - Docker mit Docker Compose
 - Python 3.13 (für den Starter `./story-starter` und die Backend-Tests)
-- Node 20 (nur für Frontend-Tests außerhalb von Docker)
+- Node 24 (nur für Frontend-Tests außerhalb von Docker)
 - Mindestens ein Sprachmodell-Anbieter: LM Studio lokal (Standard), Groq oder
   Gemini (API-Key nötig, siehe [Konfiguration](docs/techdocs/configuration.md))
 - Optional für Szenenbilder: ein Modal-Zugang

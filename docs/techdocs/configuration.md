@@ -159,7 +159,7 @@ Der Import läuft über `POST /api/v1/admin/image/catalog/import`; welches Model
 | `FRONTEND_HOST_PORT` | Zahl | `5173` | nein | Host-Port des Frontends (nur 127.0.0.1) |
 | `PROXY_HOST_PORT` | Zahl | `80` | nein | Host-Port des nginx-Proxys |
 | `POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_DB` | Text | `story_game`, `story_game_dev`, `story_game` | nein | Zugang zur lokalen Datenbank |
-| `FRONTEND_NODE_TAG` | Text | `20-alpine` | nein | Node-Image des Frontends |
+| `FRONTEND_NODE_TAG` | Text | `24-alpine` | nein | Node-Image des Frontends |
 
 ## Frontend
 

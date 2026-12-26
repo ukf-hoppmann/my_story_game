@@ -497,6 +497,7 @@
     "newOption": {
       "add": "Neue Option",
       "id": "Options-ID",
+      "idPlaceholder": "z. B. melancholisch",
       "idHint": "Kleinbuchstaben, Ziffern und Unterstriche, 2 bis 40 Zeichen, mit einem Buchstaben am Anfang. Die ID lässt sich später nicht ändern.",
       "text": "Beschreibung für das Modell",
       "create": "Anlegen",

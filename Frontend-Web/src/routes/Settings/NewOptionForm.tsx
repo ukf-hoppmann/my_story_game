@@ -31,7 +31,7 @@ export function NewOptionForm({ category, onClose }: { category: string; onClose
         <input
           value={optionId}
           onChange={(event) => setOptionId(event.target.value)}
-          placeholder="melancholic"
+          placeholder={t("settings.newOption.idPlaceholder")}
           maxLength={40}
         />
       </label>

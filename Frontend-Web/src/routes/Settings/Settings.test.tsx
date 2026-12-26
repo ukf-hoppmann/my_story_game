@@ -259,6 +259,15 @@ describe("Settings", () => {
       await vi.waitFor(() => expect(screen.queryByLabelText("Options-ID")).not.toBeInTheDocument());
     });
 
+    it("shows the example id from the translations (TASK-127)", async () => {
+      vi.spyOn(client, "listAdminPrompts").mockResolvedValue(list);
+      renderSettings();
+      await userEvent.click(await screen.findByRole("tab", { name: "Optionen" }));
+      await userEvent.click(await screen.findByRole("button", { name: "Neue Option" }));
+
+      expect(screen.getByLabelText("Options-ID")).toHaveAttribute("placeholder", "z. B. melancholisch");
+    });
+
     it("rejects an id that is not a lowercase slug before sending it", async () => {
       vi.spyOn(client, "listAdminPrompts").mockResolvedValue(list);
       const create = vi.spyOn(client, "createPromptOption");

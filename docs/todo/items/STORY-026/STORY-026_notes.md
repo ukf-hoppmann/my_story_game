@@ -2,8 +2,8 @@
 
 ## State
 
-- Goal/Status: Freigegeben. `NEW-hauptquest-spielstart` ist in Arbeit, die übrigen vier Tasks sind offen. (2026-12-27)
-- Next step: Ersten Task prüfen, danach den Plan für Erzählung, Ende und Seite „Ziele“ vorlegen. (2026-12-27)
+- Goal/Status: `NEW-hauptquest-spielstart` ist umgesetzt und wartet auf Bestätigung, die übrigen vier Tasks sind offen. (2026-12-27)
+- Next step: Nach der Freigabe die drei Tasks in neuen Sessions mit Sonnet umsetzen. (2026-12-27)
 - Open:
   - Pläne für die drei folgenden Tasks freigeben (2026-12-27)
 - Decided:
@@ -26,7 +26,7 @@
   - Beim Spielstart entsteht nur die Hauptquest, sinnvoll abgeleitet (Owner, 2026-12-27)
 - References: Spec STORY-026_spec.md; NEW-hauptquest-spielstart, NEW-hauptquest-erzaehlung, NEW-hauptquest-ende, NEW-ziele-seite, NEW-hauptquest-testspiel; TASK-127, STORY-024, TASK-049, TASK-080
 
-State confirmed after entry 2026-12-27 — Freigabe, Quests als Option (b530b6b88770)
+State confirmed after entry 2026-12-27 — Plan für Erzählung, Ende und Seite „Ziele“ (53dba594c2f4)
 
 ## 2026-12-26 — Anlage
 
@@ -224,3 +224,20 @@ Backlog-Stand: Auf `main` heißt die Story `STORY-026`. `TODO.md` und `archive.m
 ### Open
 
 - Pläne für die folgenden Tasks.
+
+## 2026-12-27 — Plan für Erzählung, Ende und Seite „Ziele“
+
+### Discussed
+
+- Die drei Pläne stehen als Vorschlag in den Specs von `NEW-hauptquest-erzaehlung`, `NEW-hauptquest-ende` und `NEW-ziele-seite`.
+- Aufteilung: Eine Session baut das Backend der drei Tasks nacheinander, weil sie dieselben Dateien berühren. Eine zweite baut gleichzeitig die Seite „Ziele“ gegen die festgelegte Schnittstelle. Danach gemeinsame Prüfung wie beim ersten Task.
+- Kosten: ein kurzer Modellaufruf mehr je Zug, ein zweiter nur, wenn keine Hauptquest offen ist.
+- Empfehlung: erst nach diesen drei Tasks nach `main`, dann das Testspiel.
+
+### Decided
+
+- Nichts.
+
+### Open
+
+- Freigabe der drei Pläne (Owner).

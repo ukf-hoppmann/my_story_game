@@ -1041,6 +1041,9 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
     4. In `api/app.py` entstehen die Adapter aller Aufgaben aus einer
     gemeinsamen Anbieterliste.
     5. Interface-Docs, Katalog und Techdocs nennen die neuen Klassen.
+    6. Ein Anbieter oder ein einzelnes Modell kann ein eigenes Format für
+    Anfrage und Antwort bekommen, ohne dass sich für die anderen etwas ändert;
+    ein Test zeigt beides an einem Beispiel.
   - Summary: Derselbe Code steht dreimal da, einmal je Modell-Anbieter. Danach
     gibt es ihn einmal, und ein neuer Anbieter ist schnell ergänzt.
 

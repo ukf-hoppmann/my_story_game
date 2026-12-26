@@ -2,14 +2,15 @@
 
 ## State
 
-- Goal/Status: Audit gemacht, Befunde auf 12 Tasks verteilt; keine Umsetzung begonnen. (2026-12-26)
-- Next step: Owner gibt den ersten Task frei; Empfehlung `TASK-112`. (2026-12-26)
+- Goal/Status: Die 12 Tasks werden einzeln mit dem Owner durchgesprochen; besprochen ist `TASK-112`. Keine Umsetzung begonnen. (2026-12-26)
+- Next step: `TASK-113` besprechen, danach die übrigen in der empfohlenen Reihenfolge. (2026-12-26)
 - Open: nichts
 - Decided:
+  - Tasks einzeln durchgehen; passt alles, werden alle am Stück umgesetzt (Owner, 2026-12-26)
   - Story „Audit“ mit einem Task je abgegrenzter Aufgabe anlegen und die Befunde übertragen (Owner, 2026-12-26)
 - References: alle Tasks `NEW-audit-…`; TASK-006 (Einführung der Operationsarchitektur), TASK-039 (automatische Szenenbilder)
 
-State confirmed after entry 2026-12-26 — Befund aus dem Audit (0055ada212ec)
+State confirmed after entry 2026-12-26 — Vorgehen für die Story (d55aefbd9d51)
 
 ## 2026-12-26 — Befund aus dem Audit
 
@@ -54,6 +55,21 @@ State confirmed after entry 2026-12-26 — Befund aus dem Audit (0055ada212ec)
 ### Decided
 
 - Story „Audit“ mit einem Task je abgegrenzter Aufgabe anlegen und die Befunde übertragen (Owner, 2026-12-26).
+
+### Open
+
+- Nichts.
+
+## 2026-12-26 — Vorgehen für die Story
+
+### Discussed
+
+- Der Owner möchte die Tasks einzeln durchgehen und sie danach ohne weitere Unterbrechung umsetzen lassen.
+- Die Story ist nach `main` gemerged und mit dem Viewer abgeglichen; die Platzhalter haben jetzt ihre IDs.
+
+### Decided
+
+- Tasks einzeln durchgehen; passt alles, werden alle am Stück umgesetzt (Owner, 2026-12-26).
 
 ### Open
 

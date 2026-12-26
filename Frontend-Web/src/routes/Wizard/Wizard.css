@@ -25,6 +25,24 @@
   min-height: 100%;
 }
 
+/* The image only fills the column: in the flow its own size would set the
+   height of the frame. The crop sits above the middle: the motif is in the
+   upper part. */
+.wizard-art .image-slot__img {
+  position: absolute;
+  inset: 0;
+  object-position: center 35%;
+}
+
+/* Keeps the brand line readable, however much of the dark edge is cropped. */
+.wizard-art .image-slot::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0 0;
+  height: 110px;
+  background: linear-gradient(transparent, rgba(16, 8, 8, 0.9));
+}
+
 .wizard-art-brand {
   position: absolute;
   left: 22px;
@@ -312,7 +330,7 @@
     grid-template-columns: 1fr;
   }
   .wizard-art {
-    min-height: 180px;
+    min-height: 220px;
   }
   .wizard-preset-grid {
     grid-template-columns: 1fr;

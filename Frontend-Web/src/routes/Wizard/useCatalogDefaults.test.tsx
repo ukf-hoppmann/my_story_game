@@ -4,7 +4,7 @@ import type { ReactNode } from "react";
 import { Provider } from "react-redux";
 import { describe, expect, it } from "vitest";
 import type { PromptProfileCatalog } from "../../api/types";
-import wizardReducer, { fieldChanged } from "../../features/wizard/wizardSlice";
+import wizardReducer, { fieldChanged, wizardReset } from "../../features/wizard/wizardSlice";
 import { useCatalogDefaults } from "./useCatalogDefaults";
 
 function catalog(genre: string): PromptProfileCatalog {
@@ -52,5 +52,19 @@ describe("useCatalogDefaults", () => {
 
     rerender({ value: catalog("mystery") });
     expect(store.getState().wizard.genre).toBe("mystery");
+  });
+
+  it("seeds again when the dialog opens anew after a reset, with the same catalog", () => {
+    const value = catalog("fantasy");
+    const { store, rerender, unmount } = start();
+    rerender({ value });
+    act(() => void store.dispatch(wizardReset()));
+    unmount();
+
+    renderHook(() => useCatalogDefaults(value), {
+      wrapper: ({ children }: { children: ReactNode }) => <Provider store={store}>{children}</Provider>,
+    });
+
+    expect(store.getState().wizard.genre).toBe("fantasy");
   });
 });

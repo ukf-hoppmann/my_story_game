@@ -2,19 +2,19 @@
 
 ## State
 
-- Goal/Status: In `main` (Backend 0.8.0, Frontend 0.7.2 mit dem einen Knopf), wartet auf Bestätigung. (2026-12-26)
-- Next step: Owner wählt, wie ein weitererzählter Abschnitt im Verlauf aussieht (Variante A oder B). (2026-12-26)
+- Goal/Status: In `main` (Backend 0.8.0, Frontend 0.7.2 mit dem einen Knopf); die gemeinsame Box ist auf dem Arbeitsbranch umgesetzt und geprüft. Wartet auf Bestätigung. (2026-12-26)
+- Next step: Owner gibt den Merge der gemeinsamen Box nach `main` frei und probiert sie im Spiel aus. (2026-12-26)
 - Open:
-  - Weitererzähltes in derselben Box mit dünnem Strich; offen ist, ob der Strich ein kleines „Neu erzählen“ trägt, Empfehlung ja (2026-12-26)
   - Ob das Modell die Szene voranbringt und die Figur zurückhaltend bleibt, zeigt erst ein Spiel (2026-12-26)
 - Decided:
+  - Weitererzähltes steht in der Box des Textes davor; dünne Linie mit kleinem „Neu erzählen“ (Variante A; Owner, 2026-12-26)
   - Ein Knopf, dessen Text mit dem Feld wechselt (Variante A); Kriterium 1 angepasst (Owner, 2026-12-26)
   - Plan, Wortlaut der Anweisung und beide Regeltexte freigegeben; Umsetzung in einer neuen Session mit Sonnet (Owner, 2026-12-26)
   - Die eigene Figur darf beim Weitererzählen Kleinigkeiten tun (Owner, 2026-12-26)
   - Task anlegen und planen (Owner, 2026-12-26)
 - References: Spec TASK-124_spec.md; TASK-108 (Anlass), TASK-104, STORY-016, STORY-017
 
-State confirmed after entry 2026-12-26 — Weitererzähltes in derselben Box (c26caab40548)
+State confirmed after entry 2026-12-26 — Gemeinsame Box umgesetzt (a67bc49ecc58)
 
 ## 2026-12-26 — Anlage und Planung
 
@@ -186,3 +186,26 @@ Beobachtung aus dem Screenshot des Owners (ein Zug): Der Abschnitt schließt dir
 ### Open
 
 - Variante A oder B; danach Kriterium 3 um die Darstellung ergänzen.
+
+## 2026-12-26 — Gemeinsame Box umgesetzt
+
+### Discussed
+
+Der Owner hat Variante A gewählt. Umgesetzt nur im Frontend: Eine reine Funktion fasst die Züge zu Boxen zusammen, ein gemeinsamer Baustein zeichnet sie in beiden Ansichten. Backend, Daten, Modellanfragen und Zugzähler sind unverändert; auch ältere weitererzählte Abschnitte erscheinen dadurch zusammengefasst.
+
+Dabei festgelegt:
+
+- Unter der Eröffnung trägt die Linie kein Icon, weil die Eröffnung kein Zug ist und sich nicht neu erzählen lässt.
+- Scheitert eine Fortsetzung, wiederholt der Knopf unter der Box den gescheiterten Zug; der Text darüber bleibt über das Icon auf der Linie neu erzählbar.
+- Die Linie hat eine feste Höhe, damit der Text nicht rutscht, wenn die Icons während eines laufenden Zugs verschwinden.
+
+Geprüft: Tests zuerst rot (9), danach Vitest, Typen und Lint; acht absichtliche Fehler in Kopien werden alle gefunden. Browser bei 1280 und 420 px in Chat und Fließtext mit Bildern, laufendem und gescheitertem Zug. Backend nicht erneut geprüft, weil unverändert.
+
+### Decided
+
+- Variante A: Linie mit kleinem „Neu erzählen“ (Owner). Variante B verworfen, weil sich nach „Weitererzählen“ die eigene Eingabe davor nicht mehr neu erzählen ließe.
+- Die Abschlusskriterien bleiben unverändert; die Darstellung steht in der Spec.
+
+### Open
+
+- Merge nach `main` und Ausprobieren im Spiel.

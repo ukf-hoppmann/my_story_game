@@ -29,6 +29,8 @@ import { ErrorBanner } from "../../components/ErrorBanner/ErrorBanner";
 import type { StoryTurn } from "../../api/types";
 import { ChatBackgroundControls, ChatBackgroundLayer, DEFAULT_CHAT_OPACITY } from "./ChatBackground";
 import { ChatFeed } from "./ChatFeed";
+import { PassageBody } from "./PassageBody";
+import { lastSection, storyPassages, type Passage, type PassageSection } from "./passages";
 import { PromptEntry, type OpenPrompt } from "./PromptEntry";
 import { SceneArt, SceneImageStatus, TurnImageButton } from "./SceneArt";
 import { CharactersPanel, FactsPanel, GoalsPanel } from "./SidebarPanels";
@@ -194,16 +196,18 @@ export function Play() {
   // Replaying rewinds the run, which only a single player may do (the backend refuses otherwise).
   const canReplay = doc?.game_run.members.length === 1 && !turnRunning;
 
-  function replayButton(inputId: string, text: string | null, laterTurns: number) {
+  /** `onLine`: the quiet variant on the line below a text that was continued. */
+  function replayButton(inputId: string, text: string | null, laterTurns: number, onLine = false) {
     if (!canReplay) {
       return null;
     }
+    const label = onLine ? t("play.replay.sectionAbove") : t("play.replay.button");
     return (
       <button
         type="button"
-        className="play-replay-icon"
-        title={t("play.replay.button")}
-        aria-label={t("play.replay.button")}
+        className={onLine ? "passage-line-replay" : "play-replay-icon"}
+        title={label}
+        aria-label={label}
         onClick={() => {
           replayState.reset();
           setReplayTarget({ inputId, text, laterTurns });
@@ -217,9 +221,9 @@ export function Play() {
     );
   }
 
-  function turnReplayButton(turn: StoryTurn) {
+  function turnReplayButton(turn: StoryTurn, onLine = false) {
     const later = turns.filter((other) => other.sequence > turn.sequence).length;
-    return replayButton(turn.input_id ?? turn.id, turn.player_input, later);
+    return replayButton(turn.input_id ?? turn.id, turn.player_input, later, onLine);
   }
 
   function handleCancelReplay() {
@@ -253,6 +257,29 @@ export function Play() {
     openPrompt?.status === "failed" && known?.status === "failed"
       ? replayButton(known.input_id, known.text, 0)
       : null;
+
+  const passages = doc ? storyPassages(doc.game_state.story) : [];
+  // A turn without input belongs to the box it continues, also while it runs or after it failed.
+  const lastPassage = passages[passages.length - 1];
+  const continuation = lastPassage && openPrompt?.text === null ? openPrompt : null;
+  const separatePrompt = continuation ? null : openPrompt;
+
+  /** The buttons below a box; they belong to its newest text. */
+  function passageActions(passage: Passage) {
+    const { sequence, turn } = lastSection(passage);
+    const failed = passage === lastPassage && continuation ? failedReplayButton : null;
+    return (
+      <div className="play-turn-actions">
+        <TurnImageButton runId={runId} turn={sequence} />
+        {failed ?? (turn && turnReplayButton(turn))}
+      </div>
+    );
+  }
+
+  /** The opening has no turn, so it cannot be retold. */
+  function lineReplayButton({ turn }: PassageSection) {
+    return turn && turnReplayButton(turn, true);
+  }
 
   // Grow the field with its content; the CSS max-height caps it and lets the
   // rest scroll. Reset first so the field also shrinks again.
@@ -528,27 +555,20 @@ export function Play() {
 
             {activeTab === "story" && viewMode === "text" && (
               <div className="play-story-feed" ref={feedRef} onScroll={handleFeedScroll}>
-                {doc.game_state.story.initialization && (
-                  <div className="play-turn" data-turn={0}>
-                    <Paragraphs text={doc.game_state.story.initialization.narration} />
-                    <div className="play-turn-actions">
-                      <TurnImageButton runId={runId} turn={0} />
-                    </div>
-                  </div>
-                )}
-                {doc.game_state.story.turns.map((turn) => (
-                  <div className="play-turn" data-turn={turn.sequence} key={turn.id}>
-                    {turn.player_input !== null && (
-                      <p className="play-turn-input">{t("play.turnInputPrefix", { input: turn.player_input })}</p>
+                {passages.map((passage) => (
+                  <div className="play-turn" data-turn={passage.sections[0].sequence} key={passage.sections[0].sequence}>
+                    {passage.input !== null && (
+                      <p className="play-turn-input">{t("play.turnInputPrefix", { input: passage.input })}</p>
                     )}
-                    <Paragraphs text={turn.narration} />
-                    <div className="play-turn-actions">
-                      <TurnImageButton runId={runId} turn={turn.sequence} />
-                      {canReplay && turnReplayButton(turn)}
-                    </div>
+                    <PassageBody
+                      passage={passage}
+                      open={passage === lastPassage ? continuation : null}
+                      lineAction={lineReplayButton}
+                    />
+                    {passageActions(passage)}
                   </div>
                 ))}
-                {openPrompt && <PromptEntry prompt={openPrompt} variant="text" actions={failedReplayButton} />}
+                {separatePrompt && <PromptEntry prompt={separatePrompt} variant="text" actions={failedReplayButton} />}
               </div>
             )}
 
@@ -562,15 +582,16 @@ export function Play() {
                   <div className="play-story-feed play-chat" ref={feedRef} onScroll={handleFeedScroll}>
                     <ChatFeed
                       runId={runId}
-                      story={doc.game_state.story}
+                      passages={passages}
                       name={doc.game_run.name}
-                      turnActions={(turn) => (
-                        <div className="play-turn-actions">
-                          <TurnImageButton runId={runId} turn={turn.sequence} />
-                          {canReplay && turnReplayButton(turn)}
-                        </div>
-                      )}
-                      tail={openPrompt && <PromptEntry prompt={openPrompt} variant="chat" actions={failedReplayButton} />}
+                      continuation={continuation}
+                      actions={passageActions}
+                      lineAction={lineReplayButton}
+                      tail={
+                        separatePrompt && (
+                          <PromptEntry prompt={separatePrompt} variant="chat" actions={failedReplayButton} />
+                        )
+                      }
                     />
                   </div>
                 </div>

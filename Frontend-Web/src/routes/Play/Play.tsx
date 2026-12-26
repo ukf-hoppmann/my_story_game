@@ -1,11 +1,9 @@
-import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
+import { useLayoutEffect, useRef, useState, type CSSProperties } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import {
   useLoadRunQuery,
-  usePlayerInputQuery,
   useReplayInputMutation,
-  useSubmitTurnMutation,
   useStartPlaythroughMutation,
   useWorldTrackingStatusQuery,
 } from "../../api/apiSlice";
@@ -28,11 +26,12 @@ import { ErrorBanner } from "../../components/ErrorBanner/ErrorBanner";
 import type { StoryTurn } from "../../api/types";
 import { ChatBackgroundControls, ChatBackgroundLayer, DEFAULT_CHAT_OPACITY } from "./ChatBackground";
 import { ChatFeed } from "./ChatFeed";
-import { PromptEntry, type OpenPrompt } from "./PromptEntry";
+import { PromptEntry } from "./PromptEntry";
 import { SceneArt, SceneImageStatus, TurnImageButton } from "./SceneArt";
 import { CharactersPanel, FactsPanel, GoalsPanel } from "./SidebarPanels";
 import { StorySettings } from "./StorySettings";
 import { useAutoSceneImage } from "./useAutoSceneImage";
+import { useRunningTurn } from "./useRunningTurn";
 import { WorldView } from "./World/WorldView";
 import { activeFacts } from "./World/worldModel";
 import { useStoredChoice } from "../../utils/useStoredChoice";
@@ -65,9 +64,6 @@ const TURN_ERROR_KEYS: Record<string, string> = {
   revision_conflict: "play.errors.revisionConflict",
 };
 
-/** How often a running turn is asked for its status. */
-const TURN_POLL_INTERVAL_MS = 2000;
-
 type PlayTab = "story" | "world" | "chronicle" | "settings";
 
 export function Play() {
@@ -95,7 +91,6 @@ export function Play() {
   // beside, not inside, the game state (TASK-073), so a reload still has them.
   const continuationOptions = doc?.continuation_options ?? [];
   const { data: worldTracking } = useWorldTrackingStatusQuery();
-  const [submitTurn, submitState] = useSubmitTurnMutation();
   const [startPlaythrough, startState] = useStartPlaythroughMutation();
   const [replayInput, replayState] = useReplayInputMutation();
   const { createIfDue: createSceneImageIfDue, error: autoImageError } = useAutoSceneImage(runId);
@@ -107,60 +102,21 @@ export function Play() {
     laterTurns: number;
   } | null>(null);
 
-  // The input whose turn runs in the background: the one just submitted, or
-  // after a reload the run's pending `open_input`. It is polled until it is
-  // done or failed; a failed `open_input` needs no polling.
-  const [submittedId, setSubmittedId] = useState<string | null>(null);
-  const [submittedText, setSubmittedText] = useState<string | null>(null);
-  const [settledId, setSettledId] = useState<string | null>(null);
-  const finishedInputId = useRef<string | null>(null);
-  const openInput = doc?.open_input ?? null;
-  const polledId = submittedId ?? (openInput?.status === "pending" ? openInput.input_id : null);
-  const { currentData: polled } = usePlayerInputQuery(
-    { runId, inputId: polledId ?? "" },
-    {
-      skip: polledId === null,
-      pollingInterval: settledId === polledId ? 0 : TURN_POLL_INTERVAL_MS,
-    },
-  );
-
-  useEffect(() => {
-    if (!polled || polled.status === "pending") {
-      return;
-    }
-    setSettledId(polled.input_id);
-    if (polled.status === "done" && finishedInputId.current !== polled.input_id) {
-      // Load the finished turn, and with it the run's new suggestions, once.
-      finishedInputId.current = polled.input_id;
-      refetch();
-      if (polled.result) {
-        void createSceneImageIfDue(polled.result.state.story.current_turn_sequence);
-      }
-    }
-  }, [polled, refetch, createSceneImageIfDue]);
-
-  // What the story shows after its last turn: the prompt being narrated, or
-  // the failed one. A done input counts as running until the reloaded run
-  // contains its turn.
   const turns = doc?.game_state.story.turns ?? [];
-  const known = polled ?? (submittedId ? { text: submittedText, status: "pending" as const, error: null, input_id: submittedId } : openInput);
-  let openPrompt: OpenPrompt | null = null;
-  if (submitState.isLoading) {
-    openPrompt = { text: submittedText, status: "pending", error: null };
-  } else if (known && known.status !== "archived" && !turns.some((turn) => turn.input_id === known.input_id)) {
-    openPrompt = {
-      text: known.text,
-      status: known.status === "failed" ? "failed" : "pending",
-      error: known.status === "failed" ? known.error : null,
-    };
-  }
-  const turnRunning = openPrompt?.status === "pending";
+  const running = useRunningTurn({
+    runId,
+    openInput: doc?.open_input ?? null,
+    turns,
+    refetch,
+    onFinished: createSceneImageIfDue,
+  });
+  const { openPrompt, turnRunning } = running;
   const inputEmpty = input.trim().length === 0;
   // Retelling a turn without input needs no text; every other submission does.
   const canSubmit =
     !turnRunning && !replayState.isLoading && (!inputEmpty || replayTarget?.text === null);
   const canContinue =
-    inputEmpty && !turnRunning && !replayState.isLoading && !submitState.isLoading && !replayTarget;
+    inputEmpty && !turnRunning && !replayState.isLoading && !running.isSubmitting && !replayTarget;
   // Replaying rewinds the run, which only a single player may do (the backend refuses otherwise).
   const canReplay = doc?.game_run.members.length === 1 && !turnRunning;
 
@@ -210,19 +166,15 @@ export function Play() {
       return;
     }
     // Follow the returned input like a new background turn.
-    setSubmittedText(text);
-    setSubmittedId(result.data.input_id);
-    setSettledId(null);
-    finishedInputId.current = null;
+    running.follow(result.data.input_id, text);
     setInput("");
     setReplayTarget(null);
   }
 
   // A failed input has no turn: replaying it only reopens or replaces it.
-  const failedReplayButton =
-    openPrompt?.status === "failed" && known?.status === "failed"
-      ? replayButton(known.input_id, known.text, 0)
-      : null;
+  const failedReplayButton = running.failedInput
+    ? replayButton(running.failedInput.inputId, running.failedInput.text, 0)
+    : null;
 
   // Grow the field with its content; the CSS max-height caps it and lets the
   // rest scroll. Reset first so the field also shrinks again.
@@ -273,15 +225,11 @@ export function Play() {
   /** `text` is `null` to let the story continue without an input. */
   async function submitNewTurn(text: string | null) {
     // The prompt moves into the story at once; a refused submission gives it back.
-    setSubmittedText(text);
     setInput("");
     setActiveOption(null);
-    const result = await submitTurn({ runId, payload: { player_input: text } });
-    if ("error" in result) {
+    if (!(await running.submit(text))) {
       setInput(text ?? "");
-      return;
     }
-    setSubmittedId(result.data.input_id);
   }
 
   async function handleSubmitTurn() {
@@ -561,10 +509,10 @@ export function Play() {
               className="scene-art-error"
             />
 
-            {submitState.error && (
+            {running.submitError && (
               <p className="play-error-banner">
                 <ErrorBanner
-                  error={submitState.error}
+                  error={running.submitError}
                   knownCodes={TURN_ERROR_KEYS}
                   fallbackKey="play.errors.generic"
                   bare

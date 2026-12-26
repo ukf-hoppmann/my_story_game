@@ -317,6 +317,7 @@ CLEAN_CAUSES = {
     "character_description": "Beschreibung einer Figur verworfen",
     "unusable_profile_text": "Steckbrief-Angabe unbrauchbar",
     "profile_already_filled": "Steckbrief-Feld schon ausgefüllt",
+    "unusable_name": "Name nicht übernommen",
 }
 
 

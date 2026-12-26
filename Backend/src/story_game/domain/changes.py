@@ -24,12 +24,17 @@ class UpdateEntity:
 class EditCharacter:
     """The user's own edit of a character, never part of a turn.
 
-    Unlike ``UpdateEntity`` it may change and empty filled profile fields.
+    Unlike ``UpdateEntity`` it may change and empty filled profile fields and
+    change a settled name.
     """
 
     entity_id: StableId
     description: str
     profile: CharacterProfile
+    name: str | None = None
+    """The new label; ``None`` keeps it."""
+    aliases: tuple[str, ...] | None = None
+    """All aliases from now on; ``None`` keeps them."""
 
 
 @dataclass(frozen=True, slots=True)

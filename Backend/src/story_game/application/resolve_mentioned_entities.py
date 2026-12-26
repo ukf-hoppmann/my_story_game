@@ -99,14 +99,14 @@ def _matches(
 
 
 def _mentions(text: str, name: str) -> bool:
-    name = _without_leading_article(name)
+    name = without_leading_article(name)
     if not name:
         return False
     pattern = re.escape(name) + "(?:" + "|".join(_GERMAN_ENDINGS) + ")?"
     return re.search(rf"(?<!\w){pattern}(?!\w)", text, re.IGNORECASE) is not None
 
 
-def _without_leading_article(name: str) -> str:
+def without_leading_article(name: str) -> str:
     words = name.strip().split()
     if len(words) > 1 and words[0].casefold() in _GERMAN_ARTICLES:
         return " ".join(words[1:])

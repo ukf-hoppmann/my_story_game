@@ -185,7 +185,7 @@ def test_a_filled_seed_field_wins_and_an_empty_one_keeps_the_extracted_text(foun
     result = reconcile(WorldState(entities=(extracted,)), [seed])
 
     assert result.entities[0].profile == CharacterProfile(
-        age="Mitte 30", gender=Gender.FEMALE, traits="stur"
+        age="Mitte 30", gender=Gender.FEMALE, traits="stur", name_settled=True
     )
 
 
@@ -194,4 +194,12 @@ def test_a_seed_without_a_match_brings_its_profile() -> None:
 
     result = reconcile(WorldState(), [ControllableCharacterSeed("Maren", profile=profile)])
 
-    assert result.entities[0].profile == profile
+    assert result.entities[0].profile == replace(profile, name_settled=True)
+
+
+def test_a_name_that_is_only_an_alias_does_not_settle_the_label() -> None:
+    maren = character("Die Söldnerin", aliases=("Maren",))
+
+    result = reconcile(WorldState(entities=(maren,)), [ControllableCharacterSeed("Maren")])
+
+    assert not result.entities[0].profile.name_settled

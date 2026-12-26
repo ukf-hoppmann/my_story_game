@@ -174,7 +174,9 @@ def test_rewinding_writes_a_copy_of_the_state_before_the_input(played: Run) -> N
 
 
 def _edit(run: Run, base: int, **profile: str) -> StateChangePersistenceRequest:
-    edit = EditCharacter(sid("almas"), "Neu.", CharacterProfile(**profile))
+    edit = EditCharacter(
+        sid("almas"), "Neu.", CharacterProfile(**profile), "Almas Rhun", ("Almas",)
+    )
     changes = ApprovedChangeSet(sid(f"p-{uuid4()}"), StateRevision(base), (edit,))
     return StateChangePersistenceRequest(run.run_id, changes)
 
@@ -194,6 +196,8 @@ def test_a_user_edit_is_a_revision_without_a_turn_and_survives_a_rewind(
     assert store.load_state(played.run_id) == rewound
     almas = rewound.world.entity(sid("almas"))
     assert (almas.description, almas.profile.age) == ("Neu.", "50")
+    assert (almas.label, almas.aliases) == ("Almas Rhun", ("Almas",))
+    assert almas.profile.name_settled
     assert len(rewound.story.turns) == 1
 
 

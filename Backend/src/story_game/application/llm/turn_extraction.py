@@ -97,10 +97,9 @@ class CandidateSceneReference:
 class CandidateEntityUpdate:
     """A change to an entity that already exists.
 
-    Kind, label and description stay out on purpose: the domain forbids changing
-    an entity's kind, a rename would make the entity unrecognisable across turns,
-    and the description says what it is and stays. Conditions change one by one;
-    a profile only fills the empty fields of a character.
+    Kind and description stay out on purpose: the domain forbids changing an
+    entity's kind, and the description says what it is and stays. Conditions
+    change one by one; a profile only fills the empty fields of a character.
     """
 
     handle: str
@@ -110,10 +109,14 @@ class CandidateEntityUpdate:
     aliases: tuple[str, ...] | None = None
     evidence: str | None = None
     profile: CandidateProfile | None = None
+    new_name: str = ""
+    """The proper name the narration states for a character known by another
+    label; empty without one."""
 
     def __post_init__(self) -> None:
         object.__setattr__(self, "evidence", _stripped_or_none(self.evidence))
         object.__setattr__(self, "handle", _required(self.handle, "Das Handle"))
+        object.__setattr__(self, "new_name", self.new_name.strip())
         object.__setattr__(
             self,
             "ended_conditions",

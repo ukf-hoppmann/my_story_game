@@ -21,14 +21,18 @@ from story_game.application.llm import (
     CandidateCondition,
     CandidateEntity,
     CandidateEntityUpdate,
+    CandidateLink,
     CandidateProfile,
     TurnChangeCandidate,
     WorldInitializationCandidate,
 )
 from story_game.domain import (
+    ActorProfile,
+    ActorRole,
     CharacterProfile,
     EntityKind,
     Gender,
+    RelationKind,
     WorldEntity,
     WorldState,
 )
@@ -194,3 +198,108 @@ def test_the_game_start_follows_the_same_rules() -> None:
 
     assert world.entities[0].description == ""
     assert world.entities[0].profile == CharacterProfile(gender=Gender.MALE)
+
+
+STRANGER = WorldEntity(
+    sid("stranger"),
+    EntityKind.CHARACTER,
+    "hagere Frau",
+    actor=ActorProfile(ActorRole.NEUTRAL),
+    aliases=("Botin",),
+)
+
+
+def meet(*, new=(), updates=(), links=()) -> tuple[WorldState, list[tuple]]:
+    """Like ``play``, in a world with a character whose name is not known yet."""
+    numbers = count(1)
+    diagnostics = FakeDiagnosticsLog()
+    world = WorldState(entities=(BRINA, LAMP, STRANGER))
+    changes = ApproveWorldChanges(lambda: sid(f"id-{next(numbers)}"), diagnostics).apply(
+        ApproveWorldChangesRequest(
+            world=world,
+            candidate=TurnChangeCandidate(
+                new_entities=new, entity_updates=updates, added_links=links
+            ),
+            origin=ProposalOrigin.TURN,
+            entity_handles={"e1": BRINA.id, "e2": LAMP.id, "e3": STRANGER.id},
+        )
+    ).data
+    for item in changes.operations:
+        world = world.apply_operation(item.operation)
+    return world, [
+        (event.area, event.index, event.cause, event.count)
+        for event in diagnostics.recorded
+        if isinstance(event, ProposalItemCleaned)
+    ]
+
+
+def test_a_character_is_called_by_the_name_it_states() -> None:
+    world, cleaned = meet(
+        updates=(
+            CandidateEntityUpdate(
+                "e3",
+                (CandidateCondition("müde"),),
+                aliases=("Botin", "Marte"),
+                profile=CandidateProfile(age="um die 50"),
+                new_name="Marte",
+            ),
+        )
+    )
+
+    marte = world.entity(STRANGER.id)
+    assert (marte.label, marte.aliases) == ("Marte", ("hagere Frau", "Botin"))
+    assert marte.profile == CharacterProfile(age="um die 50", name_settled=True)
+    assert [item.name for item in marte.conditions] == ["müde"]
+    assert cleaned == []
+
+
+def test_a_character_named_and_proposed_again_as_new_stays_one() -> None:
+    """The shape of the duplicate in the second test game."""
+    world, _ = meet(
+        new=(character("n1", "Marte", age="um die 50"),),
+        updates=(CandidateEntityUpdate("e3", new_name="Marte"),),
+        links=(CandidateLink("n1", "e2", RelationKind.POSSESSES),),
+    )
+
+    marte = world.entity(STRANGER.id)
+    assert len(world.entities) == 3
+    assert (marte.label, marte.aliases) == ("Marte", ("hagere Frau", "Botin"))
+    assert marte.profile == CharacterProfile(age="um die 50", name_settled=True)
+    assert [(link.source_id, link.target_id) for link in world.links] == [
+        (STRANGER.id, LAMP.id)
+    ]
+
+
+def test_an_alias_from_an_update_counts_when_the_same_turn_proposes_a_character() -> None:
+    world, _ = meet(
+        new=(character("n1", "Marte", age="um die 50"),),
+        updates=(CandidateEntityUpdate("e3", aliases=("Marte",)),),
+    )
+
+    stranger = world.entity(STRANGER.id)
+    assert len(world.entities) == 3
+    assert (stranger.label, stranger.aliases) == ("hagere Frau", ("Botin", "Marte"))
+    assert stranger.profile == CharacterProfile(age="um die 50")
+
+
+def test_an_alias_that_belongs_to_someone_else_does_not_attract_a_duplicate() -> None:
+    world, _ = meet(
+        new=(character("n1", "Lampe"), character("n2", "Brina", traits="wach")),
+        updates=(CandidateEntityUpdate("e3", aliases=("Brina",)),),
+    )
+
+    assert world.entity(BRINA.id).profile.traits == "wach"
+    assert world.entity(STRANGER.id).profile == CharacterProfile()
+
+
+def test_a_name_that_cannot_be_used_is_reported_and_the_rest_stays() -> None:
+    world, cleaned = meet(
+        updates=(
+            CandidateEntityUpdate("e3", (CandidateCondition("müde"),), new_name="Brina"),
+        )
+    )
+
+    stranger = world.entity(STRANGER.id)
+    assert (stranger.label, stranger.aliases) == ("hagere Frau", ("Botin",))
+    assert [item.name for item in stranger.conditions] == ["müde"]
+    assert cleaned == [("entity_updates", 0, CleanCause.UNUSABLE_NAME, 1)]

@@ -222,10 +222,11 @@ def test_an_update_names_single_conditions_and_no_description(with_evidence) -> 
     name = "_WireEntityUpdateWithEvidence" if with_evidence else "_WireEntityUpdate"
     definition = _schema(with_evidence)["$defs"][name]
 
-    fields = set(definition["properties"])
-    assert fields == {"handle", "new_conditions", "ended_conditions", "aliases", "profile"} | (
-        {"evidence"} if with_evidence else set()
-    )
+    # The name comes first, so that it is decided before anything else is written.
+    assert tuple(definition["properties"]) == (
+        "handle", "new_name", "new_conditions", "ended_conditions", "aliases", "profile"
+    ) + (("evidence",) if with_evidence else ())
+    assert "new_name" in definition["required"]
     assert {"handle", "new_conditions", "ended_conditions"} <= set(definition["required"])
     assert definition["properties"]["ended_conditions"]["items"] == {"type": "string"}
 
@@ -315,3 +316,20 @@ def test_a_new_entity_and_an_update_carry_a_profile() -> None:
 
     assert candidate.new_entities[0].profile == CandidateProfile(age="um die 60")
     assert candidate.entity_updates[0].profile == CandidateProfile(gender=Gender.FEMALE)
+
+
+@pytest.mark.parametrize(("answered", "name"), [("Marte", "Marte"), (None, ""), (" ", "")])
+def test_the_new_name_of_an_update_reaches_the_candidate(answered, name) -> None:
+    answer = json.loads(_candidate_json(link_kind="located_in", quantity=None))
+    answer["entity_updates"] = [
+        {
+            "handle": "e1", "new_name": answered, "new_conditions": [],
+            "ended_conditions": [], "aliases": None, "profile": None,
+        }
+    ]
+
+    candidate = parse_response(
+        _call(with_evidence=False), json.dumps(answer), call_id=None, router=LogRouter.silent()
+    )
+
+    assert candidate.entity_updates[0].new_name == name

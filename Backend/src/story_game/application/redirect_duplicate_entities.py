@@ -37,6 +37,8 @@ class RedirectDuplicateEntitiesRequest:
     handles: Mapping[str, StableId] = field(default_factory=dict)
     used_up: frozenset[StableId] = frozenset()
     """Entities the proposal validly deactivates; they do not count as existing."""
+    labels: Mapping[StableId, str] = field(default_factory=dict)
+    """The new label of every existing character the proposal gives its name."""
 
 
 @dataclass(frozen=True, slots=True)
@@ -57,8 +59,9 @@ class RedirectedEntities:
     """The request's references, the duplicates pointing at their target."""
     redirects: tuple[Redirect, ...] = ()
     aliases: Mapping[StableId, tuple[str, ...]] = field(default_factory=dict)
-    """All aliases of every entity an update or a redirect touches: its own,
-    those of all updates of the proposal, then those of the redirects."""
+    """All aliases of every entity an update, a new label or a redirect touches:
+    the label it had, its own, those of all updates of the proposal, then those
+    of the redirects."""
     gained: tuple[StableId, ...] = ()
     """Existing entities that got an alias through a redirect."""
 
@@ -73,6 +76,8 @@ class _Known:
     label: str
     own_aliases: tuple[str, ...]
     index: int | None = None
+    given: set[str] = field(default_factory=set)
+    """Names only this proposal gives it, in an update."""
 
 
 class RedirectDuplicateEntities:
@@ -80,7 +85,9 @@ class RedirectDuplicateEntities:
 
     Character and creature count as the same kind. Names compare by label or
     alias, ignoring case and, for characters, an addition in parentheses. The
-    first match in world order wins, then the order of the proposal.
+    first match in world order wins, then the order of the proposal. The names
+    and aliases the proposal itself gives an existing entity count too, unless
+    another entity of the same kind already has them.
 
     An item only matches one the proposal does not take from someone: the
     existing one has no owner, or the proposal gives the new one no other.
@@ -103,13 +110,18 @@ class RedirectDuplicateEntities:
                 entity.id,
                 entity.kind,
                 _keys(entity.kind, entity.label, entity.aliases),
-                entity.label,
-                entity.aliases,
+                request.labels.get(entity.id, entity.label),
+                (
+                    (entity.label, *entity.aliases)
+                    if entity.id in request.labels
+                    else entity.aliases
+                ),
             )
             for entity in request.world.active_entities
             if entity.id not in request.used_up
         ]
         existing = {other.id: other for other in known}
+        _add_given_names(request, existing)
         redirects: list[Redirect] = []
         added: dict[StableId, list[str]] = {}
         proposed = tuple(enumerate(request.candidate.new_entities))
@@ -141,7 +153,7 @@ class RedirectDuplicateEntities:
                 continue
             entity_ids[item.local_ref] = found.id
             for name in (item.label, *item.aliases):
-                key = _key(item.kind, name)
+                key = name_key(item.kind, name)
                 if key not in found.names:
                     found.names.add(key)
                     added.setdefault(found.id, []).append(name)
@@ -154,12 +166,35 @@ class RedirectDuplicateEntities:
                 (*other.own_aliases, *updated.get(other.id, ()), *added.get(other.id, ())),
             )
             for other in known
-            if other.id in updated or other.id in added
+            if other.id in updated or other.id in added or other.id in request.labels
         }
         gained = tuple(
             other.id for other in known if other.index is None and other.id in added
         )
         return Success(RedirectedEntities(entity_ids, tuple(redirects), aliases, gained))
+
+
+def _add_given_names(
+    request: RedirectDuplicateEntitiesRequest, existing: Mapping[StableId, _Known]
+) -> None:
+    """Remember the names the updates give, each for the first entity only."""
+    given = [
+        (existing[entity_id], name) for entity_id, name in request.labels.items()
+        if entity_id in existing
+    ]
+    given += [
+        (existing[request.handles[update.handle]], alias)
+        for update in request.candidate.entity_updates
+        if request.handles.get(update.handle) in existing
+        for alias in update.aliases or ()
+    ]
+    for entity, name in given:
+        key = name_key(entity.kind, name)
+        if not any(
+            same_kind(entity.kind, other.kind) and key in other.names | other.given
+            for other in existing.values()
+        ):
+            entity.given.add(key)
 
 
 def _update_aliases(
@@ -223,7 +258,7 @@ _BEINGS = (EntityKind.CHARACTER, EntityKind.CREATURE)
 _ADDITION = re.compile(r"\s*\([^()]*\)\s*$")
 
 
-def _key(kind: EntityKind, name: str) -> str:
+def name_key(kind: EntityKind, name: str) -> str:
     """The form under which two names of an entity of ``kind`` are equal."""
     if kind is EntityKind.CHARACTER:
         name = _ADDITION.sub("", name) or name
@@ -231,7 +266,7 @@ def _key(kind: EntityKind, name: str) -> str:
 
 
 def _keys(kind: EntityKind, label: str, aliases: tuple[str, ...]) -> set[str]:
-    return {_key(kind, name) for name in (label, *aliases)}
+    return {name_key(kind, name) for name in (label, *aliases)}
 
 
 def same_kind(first: EntityKind, second: EntityKind) -> bool:
@@ -240,4 +275,6 @@ def same_kind(first: EntityKind, second: EntityKind) -> bool:
 
 
 def _same(item: CandidateEntity, names: set[str], other: _Known) -> bool:
-    return same_kind(item.kind, other.kind) and not names.isdisjoint(other.names)
+    return same_kind(item.kind, other.kind) and not names.isdisjoint(
+        other.names | other.given
+    )

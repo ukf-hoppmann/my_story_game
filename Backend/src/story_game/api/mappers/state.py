@@ -251,14 +251,20 @@ def _stored_profile_from_api(
 ) -> CharacterProfile:
     if model is None:
         return CharacterProfile()
-    return replace(profile_from_api(model), edited_by_user=model.edited_by_user)
+    return replace(
+        profile_from_api(model),
+        edited_by_user=model.edited_by_user,
+        name_settled=model.name_settled,
+    )
 
 
 def _profile_to_api(entity: WorldEntity) -> StoredCharacterProfileModel | None:
     if entity.kind is not EntityKind.CHARACTER:
         return None
     return StoredCharacterProfileModel(
-        **entity.profile.filled(), edited_by_user=entity.profile.edited_by_user
+        **entity.profile.filled(),
+        edited_by_user=entity.profile.edited_by_user,
+        name_settled=entity.profile.name_settled,
     )
 
 

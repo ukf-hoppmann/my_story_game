@@ -26,6 +26,9 @@ from story_game.domain import (
 CHARACTER_DESCRIPTION_MAX_LENGTH = 2000
 """Limit for a description the user writes; stored ones are not checked."""
 
+CHARACTER_ALIASES_MAX = 30
+"""Limit for the aliases the user writes; stored ones are not checked."""
+
 
 class APIModel(BaseModel):
     model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
@@ -59,6 +62,8 @@ class CharacterProfileModel(APIModel):
 class StoredCharacterProfileModel(CharacterProfileModel):
     edited_by_user: bool = False
     """The user changed this character during the game."""
+    name_settled: bool = False
+    """The user or a turn has named it; no turn changes its label again."""
 
 
 class WorldEntityModel(APIModel):

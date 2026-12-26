@@ -2,17 +2,16 @@
 
 ## State
 
-- Goal/Status: Regelentwurf vorgelegt, wartet auf den Owner. (2026-12-26)
-- Next step: Owner gibt den Entwurf frei oder ändert ihn. (2026-12-26)
-- Open:
-  - Freigabe der sieben Regeln aus dem Eintrag „Regelentwurf“, ohne feste Zeilengrenze (2026-12-26)
-  - Automatische Szenenbilder als einzige Ausnahme im Browser lassen (2026-12-26)
-  - Die eine Abweichung in der Importrichtung gleich hier beheben (ändert Kriterium 4) (2026-12-26)
+- Goal/Status: Vorgehen vom Owner bestätigt, Umsetzung steht an. (2026-12-26)
+- Next step: Umsetzen. (2026-12-26)
+- Open: nichts
 - Decided:
+  - Sieben Regeln ohne Zeilengrenze; Szenenbilder bleiben die einzige Ausnahme (Owner, 2026-12-26)
+  - `stylePresets.ts` wird in diesem Task verschoben (Owner, 2026-12-26)
   - Task aus dem Audit anlegen (Owner, 2026-12-26)
-- References: `docs/development/architecture.md`, `docs/development/interfaces/catalog-frontend.md`; TASK-039, TASK-054 (Ablage der Frontend-Tests)
+- References: Spec TASK-121_spec.md; `docs/development/architecture.md`, `docs/development/interfaces/catalog-frontend.md`; TASK-039, TASK-054 (Ablage der Frontend-Tests)
 
-State confirmed after entry 2026-12-26 — Regelentwurf (282eb6ea027d)
+State confirmed after entry 2026-12-26 — Freigegeben (82a10a3fa277)
 
 ## 2026-12-26 — Befund aus dem Audit
 
@@ -65,3 +64,17 @@ State confirmed after entry 2026-12-26 — Regelentwurf (282eb6ea027d)
 ### Open
 
 - Siehe Kopf.
+
+## 2026-12-26 — Freigegeben
+
+### Discussed
+
+- Die sieben Regeln, die Ausnahme für automatische Szenenbilder und das Verschieben von `stylePresets.ts` vorgelegt.
+
+### Decided
+
+- Bestätigt (Owner, 2026-12-26). Kriterium 4 im Backlog ist angepasst.
+
+### Open
+
+- Nichts.

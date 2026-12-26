@@ -2,8 +2,8 @@
 
 ## State
 
-- Goal/Status: Umfang vom Owner bestätigt (Policy, Einstellung, Fehlerbehebung, Prosa), nicht begonnen. (2026-12-26)
-- Next step: Umsetzen, sobald alle Tasks der Story besprochen sind. (2026-12-26)
+- Goal/Status: Umfang vom Owner bestätigt (Policy, Einstellung, Fehlerbehebung, Prosa), Umsetzung steht an. (2026-12-26)
+- Next step: Umsetzen. (2026-12-26)
 - Open: nichts
 - Decided:
   - Zusammenfassung als Prosa (Owner, 2026-12-26)
@@ -12,7 +12,7 @@
   - Task aus dem Audit anlegen (Owner, 2026-12-26)
 - References: Spec TASK-117_spec.md; `docs/development/architecture.md` Regel 4, `story-turn` Regel 5; `application/world_tracking/` (Vorbild)
 
-State confirmed after entry 2026-12-26 — Stichpunkte statt Prosa (377c180cbeed)
+State confirmed after entry 2026-12-26 — Neuer Stand von `main` (7e55ec4a1abc)
 
 ## 2026-12-26 — Befund aus dem Audit
 
@@ -108,6 +108,22 @@ State confirmed after entry 2026-12-26 — Stichpunkte statt Prosa (377c180cbeed
 ### Decided
 
 - Umfang aus dem vorigen Eintrag bestätigt („Ansonsten passt das“); dazu Prosa (Owner, 2026-12-26).
+
+### Open
+
+- Nichts.
+
+## 2026-12-26 — Neuer Stand von `main`
+
+### Discussed
+
+- Migration 022 ist vergeben; die Einstellung bekommt 023.
+- Ein Zug kann jetzt ohne Eingabe sein; im Abschnitt [turns] fehlt dann die Zeile „Spieler: …“. Der neue Prompt-Text passt dazu.
+- Der Fehler nach einer gescheiterten Zusammenfassung ist auf 0.8.0 erneut nachgestellt.
+
+### Decided
+
+- Nichts Neues entschieden.
 
 ### Open
 

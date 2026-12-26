@@ -995,7 +995,7 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
   - Uid: bdcac35c-5cbe-4d19-950c-418ecf7d8a37.
   - Type: Story.
   - Parent: None.
-  - Status: Open.
+  - Status: In progress.
   - Created: 2026-12-26.
   - Priority: Normal.
   - Dependencies: None.
@@ -1276,8 +1276,9 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
     passiert (heute: automatische Szenenbilder).
     3. Ein vom Owner freigegebener Scope für `Frontend-Web/src/**` steht in
     der Scopes-Tabelle.
-    4. Bestehende Abweichungen sind aufgelistet und haben, wenn sie behoben
-    werden sollen, einen eigenen Task.
+    4. Bestehende Abweichungen sind aufgelistet. Die Abweichung in der
+    Importrichtung ist behoben; größere haben, wenn sie behoben werden sollen,
+    einen eigenen Task.
   - Summary: Die Architekturregeln gelten bisher nur für das Backend. Das
     Frontend bekommt eigene, damit auch dort klein und wiederverwendbar gebaut
     wird.

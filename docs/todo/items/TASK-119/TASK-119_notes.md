@@ -2,15 +2,15 @@
 
 ## State
 
-- Goal/Status: Vorgehen vom Owner bestätigt, nicht begonnen. (2026-12-26)
-- Next step: Umsetzen, sobald alle Tasks der Story besprochen sind. (2026-12-26)
+- Goal/Status: Vorgehen vom Owner bestätigt, Umsetzung steht an. (2026-12-26)
+- Next step: Umsetzen. (2026-12-26)
 - Open: nichts
 - Decided:
   - mypy in Standardstrenge, alle Meldungen beheben (Owner, 2026-12-26)
   - Task aus dem Audit anlegen (Owner, 2026-12-26)
 - References: Spec TASK-119_spec.md; `docs/development/architecture.md` Regel 2 (typisierter Vertrag); `TASK-114`, `TASK-120`
 
-State confirmed after entry 2026-12-26 — Bestätigt (c891e3afbb1a)
+State confirmed after entry 2026-12-26 — Neuer Stand von `main` (6e1d481f3d91)
 
 ## 2026-12-26 — Befund aus dem Audit
 
@@ -62,6 +62,20 @@ State confirmed after entry 2026-12-26 — Bestätigt (c891e3afbb1a)
 ### Decided
 
 - Bestätigt (Owner, 2026-12-26).
+
+### Open
+
+- Nichts.
+
+## 2026-12-26 — Neuer Stand von `main`
+
+### Discussed
+
+- Mit dem Zug ohne Eingabe (Backend 0.8.0) meldet mypy 87 statt 85 Fehler in 17 Dateien. Neu: `generate_story.py` und `story_generation_wire.py`, beide weil Eingabe oder Anweisung leer sein kann.
+
+### Decided
+
+- Nichts Neues entschieden.
 
 ### Open
 

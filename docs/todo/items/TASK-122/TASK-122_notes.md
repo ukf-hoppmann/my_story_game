@@ -2,15 +2,15 @@
 
 ## State
 
-- Goal/Status: Aufteilung vorgelegt, wartet auf den Owner. (2026-12-26)
-- Next step: Owner bestätigt die Aufteilung. (2026-12-26)
-- Open:
-  - Aufteilung aus dem Eintrag „Aufteilung“ (2026-12-26)
+- Goal/Status: Vorgehen vom Owner bestätigt, Umsetzung steht an. (2026-12-26)
+- Next step: Umsetzen. (2026-12-26)
+- Open: nichts
 - Decided:
+  - Aufteilung in vier Hooks und vier Komponenten (Owner, 2026-12-26)
   - Task aus dem Audit anlegen (Owner, 2026-12-26)
-- References: `Frontend-Web/src/routes/Play/Play.tsx`, `docs/development/interfaces/catalog-frontend.md`
+- References: Spec TASK-122_spec.md; `Frontend-Web/src/routes/Play/Play.tsx`, `docs/development/interfaces/catalog-frontend.md`
 
-State confirmed after entry 2026-12-26 — Aufteilung (c2ff09c827d6)
+State confirmed after entry 2026-12-26 — Freigegeben, neuer Stand von `main` (af035895275c)
 
 ## 2026-12-26 — Befund aus dem Audit
 
@@ -61,3 +61,18 @@ State confirmed after entry 2026-12-26 — Aufteilung (c2ff09c827d6)
 ### Open
 
 - Siehe Kopf.
+
+## 2026-12-26 — Freigegeben, neuer Stand von `main`
+
+### Discussed
+
+- Aufteilung vorgelegt.
+- Mit dem Weiter-Knopf (Frontend 0.7.1) hat `Play.tsx` 709 Zeilen, davon 608 in der Komponente, und `Play.test.tsx` 56 statt 48 Testfälle. Der Knopf gehört zum Teil „Eingabe“, die Aufteilung bleibt sonst gleich.
+
+### Decided
+
+- Bestätigt (Owner, 2026-12-26).
+
+### Open
+
+- Nichts.

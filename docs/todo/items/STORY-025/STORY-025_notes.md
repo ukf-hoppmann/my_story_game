@@ -2,16 +2,17 @@
 
 ## State
 
-- Goal/Status: Die 12 Tasks werden einzeln mit dem Owner durchgesprochen; bestätigt sind alle außer `TASK-121` und `TASK-122`. Keine Umsetzung begonnen. (2026-12-26)
-- Next step: `TASK-121` und `TASK-122` bestätigen lassen, dann alle Tasks umsetzen. (2026-12-26)
+- Goal/Status: Alle 12 Tasks sind vom Owner bestätigt; die Umsetzung läuft auf `claude/dazzling-babbage-evz0k4`. (2026-12-26)
+- Next step: Reihenfolge 113, 114, 116, 115, 117, 112, 118, 119, 120, 121, 123, 122. (2026-12-26)
 - Open:
   - Beim Besprechen gefundener Fehler: Nach einer gescheiterten Zusammenfassung wird jeder weitere Zug abgelehnt, siehe `TASK-117` (2026-12-26)
 - Decided:
+  - Alle 12 Tasks umsetzen; `main` bleibt bis zur Freigabe des Merges unberührt (Owner, 2026-12-26)
   - Tasks einzeln durchgehen; passt alles, werden alle am Stück umgesetzt (Owner, 2026-12-26)
   - Story „Audit“ mit einem Task je abgegrenzter Aufgabe anlegen und die Befunde übertragen (Owner, 2026-12-26)
 - References: `TASK-112` bis `TASK-123`; TASK-006 (Einführung der Operationsarchitektur), TASK-039 (automatische Szenenbilder)
 
-State confirmed after entry 2026-12-26 — Vorgehen für die Story (d55aefbd9d51)
+State confirmed after entry 2026-12-26 — Abgleich mit `main` vor der Umsetzung (0c21f6a8b7c6)
 
 ## 2026-12-26 — Befund aus dem Audit
 
@@ -71,6 +72,31 @@ State confirmed after entry 2026-12-26 — Vorgehen für die Story (d55aefbd9d51
 ### Decided
 
 - Tasks einzeln durchgehen; passt alles, werden alle am Stück umgesetzt (Owner, 2026-12-26).
+
+### Open
+
+- Nichts.
+
+## 2026-12-26 — Abgleich mit `main` vor der Umsetzung
+
+### Discussed
+
+- Auf `main` kamen dazu: Zug ohne Eingabe („Weiter“, `NEW-weiter-knopf`, Backend 0.8.0, Frontend 0.7.1) und der ergänzte Absatz aus `TASK-108`. Der Stand ist ohne Konflikte in den Branch geholt.
+- Messungen wiederholt:
+
+| Prüfung | 0.7.0 | 0.8.0 / 0.7.1 |
+|---|---|---|
+| Importzyklen, Importe gegen die Schichtrichtung | 0 | 0 |
+| Kopierte Zeilen Backend / Frontend | 2,24 % / 1,07 % | 2,19 % / 1,03 % |
+| mypy | 85 Fehler | 87 Fehler |
+| Dateien ohne Scope | 104 | 104 |
+| `Play.tsx` | 683 Zeilen | 709 Zeilen |
+
+- Einordnung: Das Audit bleibt gültig, keine weiteren Tasks. Die neue Funktion hält sich an die Regeln; die Zeile „Spieler: …“ gibt es dadurch nur noch einmal (`exchange_text`). Angepasst sind die Angaben in `TASK-117`, `TASK-119` und `TASK-122`.
+
+### Decided
+
+- Alle 12 Tasks umsetzen (Owner, 2026-12-26).
 
 ### Open
 

@@ -2,16 +2,16 @@
 
 ## State
 
-- Goal/Status: Vorgehen vom Owner bestätigt, nicht begonnen. (2026-12-26)
-- Next step: Umsetzen, sobald alle Tasks der Story besprochen sind. (2026-12-26)
-- Open:
-  - Darf `architecture.md` bei den Regeln 2, 3 und 12 den zugehörigen Test nennen (`Enforced by`)? Der Wortlaut der Regeln bleibt. (2026-12-26)
+- Goal/Status: Vorgehen vom Owner bestätigt, Umsetzung steht an. (2026-12-26)
+- Next step: Umsetzen. (2026-12-26)
+- Open: nichts
 - Decided:
+  - `architecture.md` nennt bei den Regeln 2, 3 und 12 den Test (Owner, 2026-12-26)
   - Vier neue Architekturtests (Owner, 2026-12-26)
   - Task aus dem Audit anlegen (Owner, 2026-12-26)
 - References: Spec TASK-118_spec.md; `Backend/tests/architecture/`, `docs/development/architecture.md` Regeln 2, 3 und 6; TASK-053 (verschiebt den Testordner)
 
-State confirmed after entry 2026-12-26 — Bestätigt (18f052f1ee2d)
+State confirmed after entry 2026-12-26 — Testverweise freigegeben (c8e4c7c560b6)
 
 ## 2026-12-26 — Befund aus dem Audit
 
@@ -65,3 +65,17 @@ State confirmed after entry 2026-12-26 — Bestätigt (18f052f1ee2d)
 ### Open
 
 - Siehe Kopf.
+
+## 2026-12-26 — Testverweise freigegeben
+
+### Discussed
+
+- `architecture.md` darf bei den Regeln 2, 3 und 12 den zugehörigen Test nennen; der Wortlaut bleibt.
+
+### Decided
+
+- Bestätigt (Owner, 2026-12-26).
+
+### Open
+
+- Nichts.

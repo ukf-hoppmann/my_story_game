@@ -2,18 +2,21 @@
 
 ## State
 
-- Goal/Status: Angelegt, noch nicht begonnen. (2026-12-26)
-- Next step: Die vier offenen Fragen mit dem Owner klären. (2026-12-26)
+- Goal/Status: Die 13 Punkte werden einzeln mit dem Owner besprochen; Punkt 1 ist entschieden. (2026-12-26)
+- Next step: Punkt 2 („Ziele“) besprechen. (2026-12-26)
 - Open:
-  - Frage 1: „Ziele“ in der Navigation entfernen oder mit Funktion füllen? (2026-12-26)
+  - Punkte 3 bis 13 besprechen (2026-12-26)
+  - Frage 1: „Ziele“ in der Navigation und im Seitenfeld ausblenden, bis das Spiel Ziele anlegt? (2026-12-26)
   - Frage 2: Rest nach einem 20er-Fenster schon beim nächsten Zug zusammenfassen oder so lassen? (2026-12-26)
   - Frage 3: Frontend-Tests neben dem Code lassen? (2026-12-26)
   - Frage 4: Die fünf `*.d.er`-Dateien löschen? (2026-12-26)
 - Decided:
+  - Punkt 1: Eingabefeld beheben (Owner, 2026-12-26)
+  - Alle 13 Punkte einzeln der Reihe nach besprechen (Owner, 2026-12-26)
   - Sammel-Task für die kleinen Funde anlegen (Owner, 2026-12-26)
 - References: Spec TASK-127_spec.md; STORY-025, TASK-112, TASK-115, TASK-117, TASK-120, TASK-121, TASK-122
 
-State confirmed after entry 2026-12-26 — Anlage (f4dc6c78b208)
+State confirmed after entry 2026-12-26 — Besprechung der 13 Punkte (76b448c7a15d)
 
 ## 2026-12-26 — Anlage
 
@@ -37,3 +40,21 @@ State confirmed after entry 2026-12-26 — Anlage (f4dc6c78b208)
 ### Open
 
 - Die vier Fragen oben.
+
+## 2026-12-26 — Besprechung der 13 Punkte
+
+### Discussed
+
+Der Owner möchte die Punkte der Spec einzeln und der Reihe nach besprechen. Ablauf: erst Bedienung (1 bis 4), dann Verhalten (5 bis 7), dann Code und Doku (8 bis 13).
+
+**Punkt 1, Eingabefeld nach dem Wechsel zu „Welt“ und zurück:** Der Text bleibt, das Feld zeigt aber nur eine Zeile. Empfehlung: beheben, kleine Änderung ohne Nachteil.
+
+**Punkt 2, „Ziele“:** Beim Prüfen am Code gefunden: Weder ein Zug noch der Spielstart legt Ziele an. Auch das Feld „Ziele“ neben der Geschichte bleibt deshalb immer leer („Noch keine Ziele bekannt.“). Die Datenbank und der Kontext für das Modell könnten Ziele aufnehmen.
+
+### Decided
+
+- Punkt 1: beheben (Owner).
+
+### Open
+
+- Punkte 2 bis 13.

@@ -13,6 +13,24 @@ from __future__ import annotations
 from dataclasses import dataclass, replace
 from typing import Callable, Mapping
 
+from story_game.application.world_approval.approval_data import (
+    AREAS,
+    ApprovedOperation,
+    ApprovedWorldChanges,
+    ApproveWorldChangesRequest,
+    Drop,
+    DroppedItem,
+    Item,
+    ItemKey,
+    SceneEntry,
+    Unit,
+)
+from story_game.application.world_approval.references import (
+    References,
+    UnknownReference,
+    UnusableReference,
+    resolve,
+)
 from story_game.application.world_approval.apply_condition_changes import (
     ApplyConditionChanges,
     ApplyConditionChangesRequest,
@@ -106,158 +124,13 @@ from story_game.domain import (
 
 
 @dataclass(frozen=True, slots=True)
-class ApproveWorldChangesRequest:
-    """The world to approve against, the candidate and how it names things.
-
-    The handle mappings turn the short handles of a comparison call back into
-    stable IDs; at game start there are none, so they stay empty.
-    """
-
-    world: WorldState
-    candidate: TurnChangeCandidate
-    origin: ProposalOrigin
-    entity_handles: Mapping[str, StableId] = None  # type: ignore[assignment]
-    link_handles: Mapping[str, StableId] = None  # type: ignore[assignment]
-    fact_handles: Mapping[str, StableId] = None  # type: ignore[assignment]
-    sequence: StorySequence | None = None
-    """Number of the turn the changes belong to; stamps a deactivation. Without
-    one (game start) a deactivation is dropped and no scene fact expires."""
-
-    def __post_init__(self) -> None:
-        for name in ("entity_handles", "link_handles", "fact_handles"):
-            if getattr(self, name) is None:
-                object.__setattr__(self, name, {})
-
-
-@dataclass(frozen=True, slots=True)
-class ApprovedOperation:
-    """One approved operation together with the quote the model offered for it."""
-
-    operation: StateOperation
-    evidence: str | None
-
-
-@dataclass(frozen=True, slots=True)
-class DroppedItem:
-    """One proposal item that was left out, and why (free of model text)."""
-
-    area: str
-    index: int
-    cause: DropCause
-    code: InvariantCode | None = None
-
-
-@dataclass(frozen=True, slots=True)
-class ApprovedWorldChanges:
-    """What may be applied, in application order, and what was dropped."""
-
-    operations: tuple[ApprovedOperation, ...]
-    dropped: tuple[DroppedItem, ...] = ()
-    expired: tuple[DeactivateFact, ...] = ()
-    """Scene facts the change of scene ends, to be applied after ``operations``.
-    They are no items of the proposal and are not counted as such."""
-
-
-ItemKey = tuple[str, int]
-"""Area and position of one proposal item, e.g. ``("added_links", 2)``."""
-
-_AREAS = (
-    "new_entities",
-    "entity_updates",
-    "removed_links",
-    "added_links",
-    "removed_facts",
-    "added_facts",
-    "deactivated_entities",
-    "scene",
-)
-
-
-class _UnknownReference(Exception):
-    """A handle or local reference the proposal cannot resolve.
-
-    ``str(error)`` is the user-facing text and may contain the model's value;
-    the diagnostics only get ``area``, ``shape`` and ``code`` (a domain code).
-    """
-
-    def __init__(self, message: str, *, shape: RefShape | None = None) -> None:
-        super().__init__(message)
-        self.shape = shape
-
-
-class _Unusable(Exception):
-    """A reference to a new entity that was itself dropped for its local reference."""
-
-    def __init__(self, entity: ItemKey) -> None:
-        super().__init__("unusable reference")
-        self.entity = entity
-
-
-@dataclass(slots=True)
-class _Drop:
-    """Why one proposal item was left out (text-free except ``reason``)."""
-
-    cause: DropCause
-    code: InvariantCode | None = None
-    ref_shape: RefShape | None = None
-    dependency: ItemKey | None = None
-    reason: str | None = None
-    """Domain or user-facing text; goes to the content log only."""
-
-
-@dataclass(frozen=True, slots=True)
-class _Item:
-    """One proposal item that could be turned into a state operation."""
-
-    key: ItemKey
-    operation: StateOperation
-    evidence: str | None
-    needs: tuple[StableId, ...] = ()
-    """IDs of new entities of this proposal the operation refers to."""
-
-
-@dataclass(frozen=True, slots=True)
-class _Unit:
-    """Items that are approved or dropped together, in application order."""
-
-    items: tuple[_Item, ...]
-
-
-@dataclass(frozen=True, slots=True)
 class _Folded:
-    units: tuple[_Unit, ...]
-    scene: tuple[tuple[StableId, _Item], ...]
-    drops: dict[ItemKey, _Drop]
-    conflict: dict[ItemKey, _Drop] | None
+    units: tuple[Unit, ...]
+    scene: tuple[SceneEntry, ...]
+    drops: dict[ItemKey, Drop]
+    conflict: dict[ItemKey, Drop] | None
     restated: frozenset[StableId] = frozenset()
     """Active facts and links the proposal names once more."""
-
-
-class _References:
-    """Resolve the references of one proposal and remember what an item needs."""
-
-    def __init__(
-        self,
-        entities: dict[str, StableId],
-        poisoned: dict[str, ItemKey],
-        new_entities: dict[StableId, ItemKey],
-    ) -> None:
-        self.entities = entities
-        self.poisoned = poisoned
-        self.new_entities = new_entities
-        self.needs: list[StableId] = []
-
-    def entity(self, reference: str) -> StableId:
-        if reference in self.poisoned:
-            raise _Unusable(self.poisoned[reference])
-        found = _resolve(reference, self.entities)
-        if found in self.new_entities:
-            self.needs.append(found)
-        return found
-
-    def take_needs(self) -> tuple[StableId, ...]:
-        needs, self.needs = tuple(dict.fromkeys(self.needs)), []
-        return needs
 
 
 class ApproveWorldChanges:
@@ -320,7 +193,7 @@ class ApproveWorldChanges:
         # Before anything compares a text: no handle of this call stays in one.
         replaced = self._replace_handles(request)
         request = replace(request, candidate=replaced.candidate)
-        drops: dict[ItemKey, _Drop] = {}
+        drops: dict[ItemKey, Drop] = {}
         references = self._entity_references(request, drops)
         used_up = self._used_up_items(request, drops)
         redirected = self._redirect(request, references, drops, used_up)
@@ -370,7 +243,7 @@ class ApproveWorldChanges:
                 tuple(item for item in built.cleaned if item.key not in folded.drops),
             )
         )
-        total = sum(len(getattr(request.candidate, area)) for area in _AREAS)
+        total = sum(len(getattr(request.candidate, area)) for area in AREAS)
         self._diagnostics.record(
             ProposalApproved(
                 proposal=request.origin,
@@ -381,7 +254,7 @@ class ApproveWorldChanges:
         dropped = tuple(
             DroppedItem(key[0], key[1], drop.cause, drop.code)
             for key, drop in sorted(
-                folded.drops.items(), key=lambda pair: (_AREAS.index(pair[0][0]), pair[0][1])
+                folded.drops.items(), key=lambda pair: (AREAS.index(pair[0][0]), pair[0][1])
             )
         )
         return Success(ApprovedWorldChanges(tuple(operations), dropped, expired))
@@ -412,7 +285,7 @@ class ApproveWorldChanges:
             return ()
         named = self._scene_fact_expiry.apply(
             SceneFactExpiryRequest(
-                request.world, tuple(location for location, _ in folded.scene)
+                request.world, tuple(entry.location_id for entry in folded.scene)
             )
         ).data
         removed = {
@@ -429,8 +302,8 @@ class ApproveWorldChanges:
     # ------------------------------------------------------------ references
 
     def _entity_references(
-        self, request: ApproveWorldChangesRequest, drops: dict[ItemKey, _Drop]
-    ) -> _References:
+        self, request: ApproveWorldChangesRequest, drops: dict[ItemKey, Drop]
+    ) -> References:
         """Map every usable entity reference of this turn to a stable ID.
 
         A local reference that shadows a handle or is used twice is unusable:
@@ -451,7 +324,7 @@ class ApproveWorldChanges:
             key = ("new_entities", index)
             if item.local_ref in known or counts[item.local_ref] > 1:
                 poisoned.setdefault(item.local_ref, key)
-                drops[key] = _Drop(
+                drops[key] = Drop(
                     DropCause.INVARIANT,
                     code=InvariantCode.DUPLICATE_ID,
                     ref_shape=ref_shape(item.local_ref),
@@ -460,16 +333,16 @@ class ApproveWorldChanges:
                 continue
             if index in body_parts:
                 poisoned.setdefault(item.local_ref, key)
-                drops[key] = _Drop(DropCause.BODY_PART)
+                drops[key] = Drop(DropCause.BODY_PART)
                 continue
             entities[item.local_ref] = self._new_id()
             new_entities[entities[item.local_ref]] = key
         for reference in poisoned:
             entities.pop(reference, None)
-        return _References(entities, poisoned, new_entities)
+        return References(entities, poisoned, new_entities)
 
     def _used_up_items(
-        self, request: ApproveWorldChangesRequest, drops: dict[ItemKey, _Drop]
+        self, request: ApproveWorldChangesRequest, drops: dict[ItemKey, Drop]
     ) -> frozenset[StableId]:
         """The items whose deactivation holds; one still in use is dropped."""
         checked = self._deactivations.apply(
@@ -481,14 +354,14 @@ class ApproveWorldChanges:
             )
         ).data
         for index in checked.still_in_use:
-            drops["deactivated_entities", index] = _Drop(DropCause.STILL_IN_USE)
+            drops["deactivated_entities", index] = Drop(DropCause.STILL_IN_USE)
         return checked.used_up
 
     def _redirect(
         self,
         request: ApproveWorldChangesRequest,
-        refs: _References,
-        drops: dict[ItemKey, _Drop],
+        refs: References,
+        drops: dict[ItemKey, Drop],
         used_up: frozenset[StableId],
     ) -> RedirectedEntities:
         """Point duplicates at their target; each counts as a dropped item."""
@@ -504,7 +377,7 @@ class ApproveWorldChanges:
         refs.entities = dict(found.entity_ids)
         for redirect in found.redirects:
             target = redirect.target_index
-            drops["new_entities", redirect.index] = _Drop(
+            drops["new_entities", redirect.index] = Drop(
                 redirect.cause,
                 dependency=None if target is None else ("new_entities", target),
             )
@@ -512,13 +385,13 @@ class ApproveWorldChanges:
 
     @staticmethod
     def _drop_no_things(
-        candidate: TurnChangeCandidate, refs: _References, drops: dict[ItemKey, _Drop]
+        candidate: TurnChangeCandidate, refs: References, drops: dict[ItemKey, Drop]
     ) -> None:
         """Drop the items the model calls no thing, unless they were redirected."""
         for index, item in enumerate(candidate.new_entities):
             key = ("new_entities", index)
             if item.is_no_thing and key not in drops:
-                drops[key] = _Drop(DropCause.NOT_A_THING)
+                drops[key] = Drop(DropCause.NOT_A_THING)
                 refs.poisoned.setdefault(item.local_ref, key)
                 refs.entities.pop(item.local_ref, None)
 
@@ -570,7 +443,7 @@ class ApproveWorldChanges:
         self,
         request: ApproveWorldChangesRequest,
         world: WorldState,
-        refs: _References,
+        refs: References,
         built: "_Built",
         aliases: Mapping[StableId, tuple[str, ...]],
         profiles: Mapping[StableId, list[CandidateProfile]],
@@ -619,7 +492,7 @@ class ApproveWorldChanges:
                 try:
                     stored = world.entity(entity_id)
                 except DomainError as error:
-                    raise _UnknownReference(str(error)) from error
+                    raise UnknownReference(str(error)) from error
                 # Several updates of one entity build on each other.
                 current = updated.get(entity_id, stored)
                 changed = self._changed_conditions(
@@ -647,7 +520,7 @@ class ApproveWorldChanges:
             built.item(
                 ("removed_links", index),
                 refs,
-                lambda item=item: RemoveLink(_resolve(item.handle, request.link_handles)),
+                lambda item=item: RemoveLink(resolve(item.handle, request.link_handles)),
                 item.evidence,
                 unknown=InvariantCode.LINK_UNKNOWN,
             )
@@ -677,7 +550,7 @@ class ApproveWorldChanges:
             built.item(
                 ("removed_facts", index),
                 refs,
-                lambda item=item: RemoveFact(_resolve(item.handle, request.fact_handles)),
+                lambda item=item: RemoveFact(resolve(item.handle, request.fact_handles)),
                 item.evidence,
                 unknown=InvariantCode.FACT_UNKNOWN,
             )
@@ -715,7 +588,7 @@ class ApproveWorldChanges:
                 continue
 
             def deactivate(item=item) -> StateOperation:
-                entity_id = _resolve(item.handle, request.entity_handles)
+                entity_id = resolve(item.handle, request.entity_handles)
                 if request.sequence is None or world.entity(entity_id).kind is not EntityKind.ITEM:
                     raise ValidationError(
                         "Nur Gegenstände können in einem Zug stillgelegt werden",
@@ -775,7 +648,7 @@ class ApproveWorldChanges:
 
     # ----------------------------------------------------------------- units
 
-    def _units(self, built: "_Built", world: WorldState) -> tuple[_Unit, ...]:
+    def _units(self, built: "_Built", world: WorldState) -> tuple[Unit, ...]:
         """Group the items: a move is one unit, everything else stands alone.
 
         A move is a removed ``located_in`` link plus an added one for the same
@@ -784,7 +657,7 @@ class ApproveWorldChanges:
         same way: its removed ``possesses`` (or ``located_in``) link and the
         added ``possesses`` or ``located_in`` link for the same item are a pair.
         """
-        by_area: dict[str, list[_Item]] = {}
+        by_area: dict[str, list[Item]] = {}
         for item in built.items:
             by_area.setdefault(item.key[0], []).append(item)
         world_links = {link.id: link for link in world.links}
@@ -814,27 +687,27 @@ class ApproveWorldChanges:
                 ),
             )
         ).data
-        units: list[_Unit] = []
+        units: list[Unit] = []
         for item in by_area.get("new_entities", []) + by_area.get("entity_updates", []):
-            units.append(_Unit((item,)))
+            units.append(Unit((item,)))
         for removal in by_area.get("removed_links", []):
             target = pairs.get(removal.key)
             if target is None and removal.operation.link_id in kept_places:
-                built.drops[removal.key] = _Drop(DropCause.LOCATION_WITHOUT_SUCCESSOR)
+                built.drops[removal.key] = Drop(DropCause.LOCATION_WITHOUT_SUCCESSOR)
             elif target is None:
-                units.append(_Unit((removal,)))
+                units.append(Unit((removal,)))
             elif target in additions:
-                units.append(_Unit((removal, additions[target])))
+                units.append(Unit((removal, additions[target])))
             else:
                 # The new place could not even be built: the old one stays.
-                built.drops[removal.key] = _Drop(DropCause.PAIR, dependency=target)
+                built.drops[removal.key] = Drop(DropCause.PAIR, dependency=target)
         for item in by_area.get("added_links", []):
             if item.key not in paired:
-                units.append(_Unit((item,)))
+                units.append(Unit((item,)))
         for item in by_area.get("removed_facts", []) + by_area.get("added_facts", []):
-            units.append(_Unit((item,)))
+            units.append(Unit((item,)))
         for item in by_area.get("deactivated_entities", []):
-            units.append(_Unit((item,)))
+            units.append(Unit((item,)))
         return tuple(units)
 
     # ------------------------------------------------------------------ fold
@@ -842,9 +715,9 @@ class ApproveWorldChanges:
     def _fold(
         self,
         world: WorldState,
-        units: tuple[_Unit, ...],
-        scene: list[tuple[StableId, _Item]],
-        build_drops: dict[ItemKey, _Drop],
+        units: tuple[Unit, ...],
+        scene: list[SceneEntry],
+        build_drops: dict[ItemKey, Drop],
         merged: frozenset[StableId],
     ) -> _Folded:
         """Apply the units in order to a working copy, dropping what fails.
@@ -868,13 +741,13 @@ class ApproveWorldChanges:
     def _attempt(
         self,
         world: WorldState,
-        units: tuple[_Unit, ...],
-        scene: list[tuple[StableId, _Item]],
-        hard: dict[ItemKey, _Drop],
+        units: tuple[Unit, ...],
+        scene: list[SceneEntry],
+        hard: dict[ItemKey, Drop],
         merged: frozenset[StableId],
     ) -> _Folded:
         working = world
-        applied: list[_Unit] = []
+        applied: list[Unit] = []
         drops = dict(hard)
         gone: dict[StableId, ItemKey] = {}
         restated: set[StableId] = set()
@@ -895,17 +768,17 @@ class ApproveWorldChanges:
                 None,
             )
             if blocked is not None:
-                self._drop_unit(drops, unit, blocked[0], _Drop(DropCause.DEPENDENCY, dependency=blocked[1]))
+                self._drop_unit(drops, unit, blocked[0], Drop(DropCause.DEPENDENCY, dependency=blocked[1]))
                 continue
             before = working
-            added: list[_Item] = []
+            added: list[Item] = []
             try:
                 for item in unit.items:
                     equal = self._equal_entry.apply(
                         FindEqualEntryRequest(working, item.operation)
                     ).data
                     if equal is not None:
-                        drops[item.key] = _Drop(DropCause.DUPLICATE)
+                        drops[item.key] = Drop(DropCause.DUPLICATE)
                         restated.add(equal)
                         continue
                     working = apply(working, item.operation)
@@ -917,69 +790,74 @@ class ApproveWorldChanges:
                 partner = self._conflicting(unit, failing, error, applied)
                 if partner is not None:
                     other, other_item = partner
-                    conflict: dict[ItemKey, _Drop] = {}
+                    conflict: dict[ItemKey, Drop] = {}
                     self._drop_unit(
                         conflict, unit, failing,
-                        _Drop(DropCause.CONFLICT, code, dependency=other_item.key, reason=str(error)),
+                        Drop(DropCause.CONFLICT, code, dependency=other_item.key, reason=str(error)),
                     )
                     self._drop_unit(
                         conflict, other, other_item,
-                        _Drop(DropCause.CONFLICT, code, dependency=failing.key, reason=str(error)),
+                        Drop(DropCause.CONFLICT, code, dependency=failing.key, reason=str(error)),
                     )
                     return _Folded((), (), drops, conflict)
                 self._drop_unit(
-                    drops, unit, failing, _Drop(DropCause.INVARIANT, code, reason=str(error))
+                    drops, unit, failing, Drop(DropCause.INVARIANT, code, reason=str(error))
                 )
                 for item in unit.items:
                     if isinstance(item.operation, CreateEntity):
                         gone[item.operation.entity.id] = item.key
                 continue
             if added:
-                applied.append(_Unit(tuple(added)))
+                applied.append(Unit(tuple(added)))
 
-        kept: list[tuple[StableId, _Item]] = []
-        for location_id, item in scene:
+        kept: list[SceneEntry] = []
+        for entry in scene:
+            item = entry.item
             if item.key in hard:
                 continue
             missing = next((gone[need] for need in item.needs if need in gone), None)
             if missing is not None:
-                drops[item.key] = _Drop(DropCause.DEPENDENCY, dependency=missing)
+                drops[item.key] = Drop(DropCause.DEPENDENCY, dependency=missing)
                 continue
-            if location_id in merged and any(location_id == other for other, _ in kept):
+            if entry.location_id in merged and any(
+                entry.location_id == other.location_id for other in kept
+            ):
                 continue
-            kept.append((location_id, item))
+            kept.append(entry)
         while kept:
             try:
-                apply(working, SetSceneLocations(tuple(location for location, _ in kept)))
+                apply(working, SetSceneLocations(tuple(e.location_id for e in kept)))
                 break
             except DomainError as error:
                 code = getattr(error, "code", InvariantCode.UNCLASSIFIED)
                 subject = getattr(error, "subject_id", None)
-                failing = [pair for pair in kept if pair[0] == subject] or kept
-                for _, item in failing:
-                    drops[item.key] = _Drop(DropCause.INVARIANT, code, reason=str(error))
-                kept = [pair for pair in kept if pair not in failing]
+                failing_entries = [e for e in kept if e.location_id == subject] or kept
+                for entry in failing_entries:
+                    drops[entry.item.key] = Drop(
+                        DropCause.INVARIANT, code, reason=str(error)
+                    )
+                kept = [e for e in kept if e not in failing_entries]
         return _Folded(
             tuple(applied), tuple(kept), drops, None, frozenset(restated)
         )
 
     @staticmethod
     def _drop_unit(
-        drops: dict[ItemKey, _Drop], unit: _Unit, failing: _Item, reason: _Drop
+        drops: dict[ItemKey, Drop], unit: Unit, failing: Item, reason: Drop
     ) -> None:
         """Drop a whole unit; the failing item gets ``reason``, the rest follow it."""
         drops[failing.key] = reason
         for item in unit.items:
             if item is not failing:
-                drops[item.key] = _Drop(DropCause.PAIR, dependency=failing.key)
+                drops[item.key] = Drop(DropCause.PAIR, dependency=failing.key)
 
     @staticmethod
     def _conflicting(
-        unit: _Unit,
-        failing: _Item,
+        unit: Unit,
+        failing: Item,
         error: DomainError,
-        applied: list[_Unit],
-    ) -> tuple[_Unit, _Item] | None:
+        applied: list[Unit],
+    ) -> tuple[Unit, Item] | None:
         """The applied item of this proposal that a duplicate-place/owner clashes with."""
         code = getattr(error, "code", None)
         operation = failing.operation
@@ -1009,8 +887,8 @@ class ApproveWorldChanges:
         if not folded.scene:
             return None
         return ApprovedOperation(
-            SetSceneLocations(tuple(location for location, _ in folded.scene)),
-            folded.scene[0][1].evidence,
+            SetSceneLocations(tuple(entry.location_id for entry in folded.scene)),
+            folded.scene[0].item.evidence,
         )
 
     # ------------------------------------------------------------- reporting
@@ -1019,7 +897,7 @@ class ApproveWorldChanges:
         self,
         request: ApproveWorldChangesRequest,
         entities: dict[str, StableId],
-        drops: dict[ItemKey, _Drop],
+        drops: dict[ItemKey, Drop],
     ) -> None:
         """One text-free event per dropped item, its text in the content log."""
         if not drops:
@@ -1033,8 +911,8 @@ class ApproveWorldChanges:
             if known is not None and known not in kinds:
                 kinds[known] = new.kind
                 new_ids.add(known)
-        total = sum(len(getattr(candidate, area)) for area in _AREAS)
-        for key in sorted(drops, key=lambda k: (_AREAS.index(k[0]), k[1])):
+        total = sum(len(getattr(candidate, area)) for area in AREAS)
+        for key in sorted(drops, key=lambda k: (AREAS.index(k[0]), k[1])):
             area, index = key
             drop = drops[key]
             item = getattr(candidate, area)[index]
@@ -1081,11 +959,11 @@ class ApproveWorldChanges:
 class _Built:
     """The items that could be built, plus what could not."""
 
-    def __init__(self, refs: _References, drops: dict[ItemKey, _Drop]) -> None:
+    def __init__(self, refs: References, drops: dict[ItemKey, Drop]) -> None:
         self._refs = refs
         self.drops = drops
-        self.items: list[_Item] = []
-        self.scene: list[tuple[StableId, _Item]] = []
+        self.items: list[Item] = []
+        self.scene: list[SceneEntry] = []
         self.attempts: dict[ItemKey, tuple[StableId, RelationKind, StableId]] = {}
         self.cleaned: list[CleanedItem] = []
 
@@ -1099,28 +977,28 @@ class _Built:
         refs.take_needs()
         try:
             operation = build()
-        except _Unusable as error:
-            self.drops[key] = _Drop(DropCause.DEPENDENCY, dependency=error.entity)
-        except _UnknownReference as error:
-            self.drops[key] = _Drop(
+        except UnusableReference as error:
+            self.drops[key] = Drop(DropCause.DEPENDENCY, dependency=error.entity)
+        except UnknownReference as error:
+            self.drops[key] = Drop(
                 DropCause.UNKNOWN_REFERENCE, unknown, error.shape, reason=str(error)
             )
         except DomainError as error:
             code = getattr(error, "code", InvariantCode.UNCLASSIFIED)
-            self.drops[key] = _Drop(DropCause.INVARIANT, code, reason=str(error))
+            self.drops[key] = Drop(DropCause.INVARIANT, code, reason=str(error))
         else:
             # ``None``: nothing of the item is left to apply; it is not dropped.
             if operation is not None:
-                self.items.append(_Item(key, operation, evidence, refs.take_needs()))
+                self.items.append(Item(key, operation, evidence, refs.take_needs()))
 
     def scene_item(self, key: ItemKey, refs, reference: str, evidence) -> None:
         refs.take_needs()
         try:
             location = refs.entity(reference)
-        except _Unusable as error:
-            self.drops[key] = _Drop(DropCause.DEPENDENCY, dependency=error.entity)
-        except _UnknownReference as error:
-            self.drops[key] = _Drop(
+        except UnusableReference as error:
+            self.drops[key] = Drop(DropCause.DEPENDENCY, dependency=error.entity)
+        except UnknownReference as error:
+            self.drops[key] = Drop(
                 DropCause.UNKNOWN_REFERENCE,
                 InvariantCode.ENTITY_UNKNOWN,
                 error.shape,
@@ -1128,7 +1006,10 @@ class _Built:
             )
         else:
             self.scene.append(
-                (location, _Item(key, SetSceneLocations((location,)), evidence, refs.take_needs()))
+                SceneEntry(
+                    location,
+                    Item(key, SetSceneLocations((location,)), evidence, refs.take_needs()),
+                )
             )
 
 
@@ -1139,12 +1020,3 @@ _PLACEMENT = (RelationKind.LOCATED_IN, RelationKind.POSSESSES)
 def _thing(kind: RelationKind, source: StableId, target: StableId) -> StableId:
     """The thing a placement link is about: the item for ``possesses``, else the source."""
     return target if kind is RelationKind.POSSESSES else source
-
-
-def _resolve(reference: str, known: dict[str, StableId]) -> StableId:
-    try:
-        return known[reference]
-    except KeyError as error:
-        raise _UnknownReference(
-            f"Unbekannte Referenz: {reference!r}", shape=ref_shape(reference)
-        ) from error

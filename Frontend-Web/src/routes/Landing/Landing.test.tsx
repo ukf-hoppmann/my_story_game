@@ -17,14 +17,14 @@ function renderLanding() {
 }
 
 describe("Landing", () => {
-  it("renders the headline and all five genres", () => {
+  it("renders the headline and all six genres", () => {
     renderLanding();
 
     expect(
       screen.getByRole("heading", { name: "Geschichten, die deinen Entscheidungen folgen." }),
     ).toBeInTheDocument();
 
-    for (const genre of ["Dark Fantasy", "Fantasy", "Science Fiction", "Mystery", "Steampunk"]) {
+    for (const genre of ["Dark Fantasy", "Fantasy", "Science Fiction", "Mystery", "Steampunk", "Romance"]) {
       expect(screen.getByText(genre)).toBeInTheDocument();
     }
   });

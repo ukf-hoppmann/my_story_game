@@ -10,6 +10,7 @@ const GENRE_IMAGES: Record<string, string> = {
   science_fiction: "/assets/story-wizard/science_fiction.png",
   mystery: "/assets/story-wizard/mystery.png",
   steam_punk: "/assets/story-wizard/steam_punk.png",
+  romance: "/assets/story-wizard/romance.png",
 };
 
 /**

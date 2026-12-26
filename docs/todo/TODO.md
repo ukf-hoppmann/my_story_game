@@ -1297,7 +1297,8 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
   - Summary: Die Liste früherer Versionen wurde dreimal fast gleich gebaut.
     Danach gibt es sie einmal.
 
-- `NEW-weiter-knopf` **Weiter-Knopf: die Geschichte ohne eigene Eingabe fortsetzen**
+- `TASK-124` **Weiter-Knopf: die Geschichte ohne eigene Eingabe fortsetzen**
+  - Uid: daf2bebe-3825-4808-9298-eea050c39ce0.
   - Type: Task.
   - Parent: `EPIC-002`.
   - Required for parent: No.

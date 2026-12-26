@@ -1,4 +1,4 @@
-# NEW-weiter-knopf — Weiter-Knopf: die Geschichte ohne eigene Eingabe fortsetzen
+# TASK-124 — Weiter-Knopf: die Geschichte ohne eigene Eingabe fortsetzen
 
 ## State
 
@@ -10,7 +10,7 @@
   - Plan, Wortlaut der Anweisung und beide Regeltexte freigegeben; Umsetzung in einer neuen Session mit Sonnet (Owner, 2026-12-26)
   - Die eigene Figur darf beim Weitererzählen Kleinigkeiten tun (Owner, 2026-12-26)
   - Task anlegen und planen (Owner, 2026-12-26)
-- References: Spec NEW-weiter-knopf_spec.md; TASK-108 (Anlass), TASK-104, STORY-016, STORY-017
+- References: Spec TASK-124_spec.md; TASK-108 (Anlass), TASK-104, STORY-016, STORY-017
 
 State confirmed after entry 2026-12-26 — Merge nach `main` (00491af8d274)
 

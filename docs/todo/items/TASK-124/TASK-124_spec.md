@@ -1,4 +1,4 @@
-# NEW-weiter-knopf — Spezifikation: Zug ohne Eingabe
+# TASK-124 — Spezifikation: Zug ohne Eingabe
 
 Verhalten, Wortlaut der Anweisung und Regeltexte freigegeben durch den Owner am
 2026-12-26. Die Regeltexte sind eingetragen.

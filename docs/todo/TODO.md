@@ -1064,6 +1064,10 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
     Dateien, auch künftige Regeln der Weltfreigabe.
     3. Der Pfadabgleich des Harness (`match_path`) bestätigt das für jede
     Datei der Liste, und der Sitzungsstart meldet keinen Tabellenfehler.
+    4. Die Tabelle bleibt gepflegt: Eine vom Owner freigegebene Regel verlangt,
+    dass jede neue, verschobene oder umbenannte Datei in derselben Änderung
+    zugeordnet wird, und ein Architekturtest schlägt fehl, wenn eine Datei
+    fehlt oder ein Eintrag ins Leere zeigt.
   - Summary: Die Regeln für die Weltfreigabe werden ausgerechnet bei der Datei
     nicht verlangt, die am häufigsten geändert wird. Das wird geschlossen.
 

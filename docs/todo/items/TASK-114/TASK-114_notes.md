@@ -2,15 +2,16 @@
 
 ## State
 
-- Goal/Status: Befund dokumentiert, nicht begonnen. (2026-12-26)
-- Next step: Schnitt und Plan vorlegen, nachdem die Scope-Pfade stimmen. (2026-12-26)
+- Goal/Status: Schnitt vorgelegt, wartet auf den Owner. (2026-12-26)
+- Next step: Owner bestätigt Schnitt und Zeitpunkt. (2026-12-26)
 - Open:
-  - Zeitpunkt: STORY-024 ändert dieselbe Datei; nicht parallel zu deren Tasks umbauen (2026-12-26)
+  - Schnitt in fünf Schritte, siehe Eintrag vom 2026-12-26 (2026-12-26)
+  - Zeitpunkt: Empfehlung jetzt; `STORY-024` hat gerade keine Umsetzung an dieser Datei offen, `TASK-107` kommt erst danach (2026-12-26)
 - Decided:
   - Task aus dem Audit anlegen (Owner, 2026-12-26)
 - References: `docs/development/architecture.md` Regel 1, `story-turn` Regel 4; STORY-024, TASK-064 (gleiches Vorgehen bei den Szenenbildern)
 
-State confirmed after entry 2026-12-26 — Befund aus dem Audit (cca51a253d01)
+State confirmed after entry 2026-12-26 — Schnitt und Absicherung (c255309987b0)
 
 ## 2026-12-26 — Befund aus dem Audit
 
@@ -30,6 +31,32 @@ State confirmed after entry 2026-12-26 — Befund aus dem Audit (cca51a253d01)
 ### Decided
 
 - Task aus dem Audit anlegen (Owner, 2026-12-26).
+
+### Open
+
+- Siehe Kopf.
+
+## 2026-12-26 — Schnitt und Absicherung
+
+### Discussed
+
+- Vorgelegter Schnitt; `ApproveWorldChanges` behält nur die Reihenfolge:
+
+| Schritt | Aufgabe | heute |
+|---|---|---|
+| 1. Zuordnen | Namen und Kürzel auflösen, Doppelte umleiten, Körperteile, noch Benutztes und Nicht-Dinge aussortieren, Figuren der Szene folgen lassen | `_replace_handles`, `_entity_references`, `_used_up_items`, `_redirect`, `_drop_no_things` |
+| 2. Bauen | aus jedem Eintrag eine Änderung machen, eine kleine Funktion je Art | `_build`, `_changed_conditions`, `_changed_profile`, `_Built` |
+| 3. Gruppieren | was nur zusammen gilt, etwa ein Umzug | `_units`, `_thing` |
+| 4. Anwenden | nacheinander auf eine Arbeitskopie, Ungültiges und Widersprüche samt Abhängigem weglassen | `_fold`, `_attempt`, `_conflicting`, `_drop_unit` |
+| 5. Berichten | was wegfiel und warum | `_report_drops` |
+
+- Keine Liste beliebig einsteckbarer Regeln: Die Reihenfolge ist wichtig (z. B. erst umleiten, dann Nicht-Dinge aussortieren), und Regel 4 der Architektur verlangt, dass sie sichtbar bleibt. Eine neue Regel ist ein eigener Baustein, eine Zeile im passenden Schritt und ein Grund in `DropCause`.
+- Absicherung: 93 Freigabetests in vier Dateien plus die Tests der Einzelregeln bleiben inhaltlich unverändert. Zusätzlich laufen während des Umbaus alte und neue Fassung mit denselben zufällig erzeugten Vorschlägen gegeneinander; jede Abweichung ist ein Fehler. Dieser Vergleich wird nicht Teil des Projekts.
+- Zeitpunkt: Kein anderer Branch ändert die Datei. `TASK-107` wird sie voraussichtlich wieder ändern; vorher teilen ist günstiger.
+
+### Decided
+
+- Noch nichts.
 
 ### Open
 

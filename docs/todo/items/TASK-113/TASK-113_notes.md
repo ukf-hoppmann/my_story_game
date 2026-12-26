@@ -2,15 +2,17 @@
 
 ## State
 
-- Goal/Status: Befund dokumentiert, nicht begonnen. (2026-12-26)
-- Next step: Dateiliste mit dem Owner abstimmen; eine Regeländerung braucht seine Freigabe. (2026-12-26)
+- Goal/Status: Vorgehen vom Owner bestätigt, nicht begonnen. (2026-12-26)
+- Next step: Wortlaut der Pflegeregel freigeben lassen; umsetzen, sobald alle Tasks der Story besprochen sind. (2026-12-26)
 - Open:
-  - Pfade ergänzen oder die Dateien in Pakete (z. B. `application/world_approval/`) verschieben und das Paket eintragen (2026-12-26)
+  - Wortlaut der Pflegeregel in `architecture.md` (Vorschlag in der Spec) (2026-12-26)
 - Decided:
+  - Die Tabelle wird auch gepflegt, nicht nur einmal nachgetragen (Owner, 2026-12-26)
+  - Freigabe in den Ordner `application/world_approval/`, die übrigen 16 Dateien einzeln eintragen (Owner, 2026-12-26)
   - Task aus dem Audit anlegen (Owner, 2026-12-26)
-- References: `docs/development/architecture.md` (Scopes-Tabelle), `docs/development/architecture/story-turn.md`, `TASK-114`
+- References: Spec TASK-113_spec.md; `docs/development/architecture.md` (Scopes-Tabelle), `docs/development/architecture/story-turn.md`, `TASK-114`
 
-State confirmed after entry 2026-12-26 — Warum die Dateien nicht erfasst sind (06f20eb0a34d)
+State confirmed after entry 2026-12-26 — Zuordnung bestätigt, Tabelle dauerhaft pflegen (64bfe8d3b5c4)
 
 ## 2026-12-26 — Befund aus dem Audit
 
@@ -57,6 +59,29 @@ State confirmed after entry 2026-12-26 — Warum die Dateien nicht erfasst sind 
 ### Decided
 
 - Noch nichts.
+
+### Open
+
+- Siehe Kopf.
+
+## 2026-12-26 — Zuordnung bestätigt, Tabelle dauerhaft pflegen
+
+### Discussed
+
+- Der Owner bestätigt die Zuordnung und verlangt zusätzlich, dass die Tabelle gepflegt wird. Einmal nachtragen reicht nicht.
+- Ein Ordner allein genügt nicht: Lose Dateien direkt unter `application/` könnten weiter fehlen, und umbenannte Dateien hinterlassen Einträge, die ins Leere zeigen.
+
+| Weg | Für | Gegen |
+|---|---|---|
+| Nur eine Regel | schnell | wird wieder vergessen, der Hook schweigt |
+| Regel und Test (Vorschlag) | eine fehlende Datei fällt im Testlauf auf | wer eine Datei anlegt, muss sie zuordnen |
+
+- Dateien ohne eigene Bereichsregeln gibt es weiter (nach der Zuordnung 114 von 240, etwa `api/**`, `domain/**`, `application/scene_image/**`). Sie stehen in einer Liste „ohne Scope“, ganze Ordner als ein Eintrag, die 19 losen Dateien unter `application/` einzeln.
+
+### Decided
+
+- Zuordnung und eigener Ordner für die Freigabe (Owner, 2026-12-26).
+- Die Tabelle wird gepflegt; als Kriterium 4 aufgenommen (Owner, 2026-12-26).
 
 ### Open
 

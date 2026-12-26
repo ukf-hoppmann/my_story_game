@@ -116,6 +116,11 @@ contract remains binding together with this scope.
   rule as §5: never canonical narrative content, never persisted as part of
   `GameState` or a `StoryTurn`, pure UI presentation data. They are stored with
   the run only when the caller confirms the proposal.
+- While quests are enabled for the run (§6d), a successful Story-initialization
+  result MAY also contain one proposed main quest (title and description),
+  derived from the initial prompt, the narrative configuration, and the opening
+  prose. It becomes a canonical `Goal` only through the confirmation (§6b). A
+  missing main quest MUST NOT fail the opening.
 - Story initialization alone MUST NOT persist a GameState. Canonical
   persistence remains unavailable until the separate initial WorldState
   extraction and validation workflow has completed successfully.
@@ -258,7 +263,11 @@ contract remains binding together with this scope.
   character or item from the resulting world. Confirmation MUST NOT accept
   arbitrary caller-supplied WorldState content: it MAY only select and role-
   assign among what the cached proposal already contains, except that the
-  caller MAY edit the description and the profile of a character in it.
+  caller MAY edit the description and the profile of a character in it and the
+  title and description of its main quest.
+- Confirmation turns the proposed main quest into one open main `Goal` that
+  belongs to every character confirmed as player, or to no character when there
+  is none. The caller MUST NOT add a main quest the proposal does not contain.
 - Dropping a character or item at confirmation MUST also drop every link and
   fact that referenced it, so confirmation can never produce the same class of
   dangling-reference failure Initial extraction guards against. Confirmation
@@ -290,6 +299,13 @@ scope remains binding unchanged.
   Domain validation.
 - Re-enabling world tracking MUST NOT reconstruct missed changes. Extraction
   resumes against the existing, possibly incomplete WorldState.
+
+## 6d. Main quest
+
+- Quests are an option of the run (`GameConfiguration.quests_enabled`), chosen
+  by the player and changeable during the game. While they are disabled, no
+  model call MAY be asked for a main quest or for the end of one, and no goal
+  MAY enter a story request. Stored goals stay unchanged.
 
 ## 7. Extensibility without a universal model service
 
@@ -341,6 +357,9 @@ scope remains binding unchanged.
   unknown/expired/not-owned proposal without distinguishing the three, and
   that only a successful confirmation persists a GameRun and discards the
   proposal.
+- Main-quest tests MUST cover an opening without a main quest, the owners after
+  confirmation in player and director control, and that a run with disabled
+  quests asks for none.
 - Disabled-world-tracking tests MUST cover that turn Extraction is not invoked
   and that a turn still commits a new revision.
 - Architecture tests MUST enforce inward dependency direction for model ports,

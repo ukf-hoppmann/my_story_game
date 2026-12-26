@@ -15,3 +15,8 @@ Items:
 - my_story_game:TASK-079
 - my_story_game:TASK-080
 - my_story_game:TASK-124
+- my_story_game:NEW-hauptquest-spielstart
+- my_story_game:NEW-hauptquest-erzaehlung
+- my_story_game:NEW-hauptquest-ende
+- my_story_game:NEW-ziele-seite
+- my_story_game:NEW-hauptquest-testspiel

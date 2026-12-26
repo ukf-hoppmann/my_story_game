@@ -455,13 +455,15 @@ def test_turn_extraction_prompts_explain_the_register(source: Path, task_id: str
         assert "sofern noch nicht im [register] vorhanden" in text
 
 
-@pytest.mark.parametrize("source", PROMPT_SOURCES[1:], ids=lambda path: path.name)
-def test_every_prompt_set_shares_the_turn_extraction_texts(source: Path) -> None:
-    base, other = _task_texts(PROMPT_SOURCES[0]), _task_texts(source)
+def test_every_prompt_set_shares_the_turn_extraction_texts() -> None:
+    """Holds without a shipped set, too: then there is nothing to compare."""
+    base = _task_texts(PROMPT_SOURCES[0])
 
-    assert {key: other[key] for key in EXTRACTION_TASKS} == {
-        key: base[key] for key in EXTRACTION_TASKS
-    }
+    for source in PROMPT_SOURCES[1:]:
+        other = _task_texts(source)
+        assert {key: other[key] for key in EXTRACTION_TASKS} == {
+            key: base[key] for key in EXTRACTION_TASKS
+        }, source.name
 
 
 ENTITY_TASKS = ("worldstate_extraction", "worldstate_extraction_entities")

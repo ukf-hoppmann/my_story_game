@@ -2,14 +2,14 @@
 
 ## State
 
-- Goal/Status: Das Verhalten ist entschieden und steht in der Spec. Umgesetzt ist nichts. (2026-12-27)
-- Next step: Freigabe von Regeltexten, Aufteilung in Tasks und Plan für den ersten Task einholen. (2026-12-27)
+- Goal/Status: Freigegeben. `NEW-hauptquest-spielstart` ist in Arbeit, die übrigen vier Tasks sind offen. (2026-12-27)
+- Next step: Ersten Task prüfen, danach den Plan für Erzählung, Ende und Seite „Ziele“ vorlegen. (2026-12-27)
 - Open:
-  - Regeltexte in der Spec freigeben (2026-12-27)
-  - Bekommen auch schon laufende Spiele eine Hauptquest? Vorschlag: ja, mit dem nächsten Zug (2026-12-27)
-  - Fünf Tasks anlegen und die Abhängigkeit von `STORY-024` streichen? (2026-12-27)
-  - Seit 81b824d fehlt `Backend/prompts/story.base/1.toml` auf `main`: Das Backend startet nicht. Vor der Umsetzung beheben (2026-12-27)
+  - Pläne für die drei folgenden Tasks freigeben (2026-12-27)
 - Decided:
+  - Quests sind ein optionales Feature: je Spiel ein- und ausschaltbar (Owner, 2026-12-27)
+  - Regeltexte, fünf Tasks und das Streichen der Abhängigkeit von `STORY-024` freigegeben; laufende Spiele bekommen eine Hauptquest (Owner, 2026-12-27)
+  - Umsetzung in neuen Sessions mit Sonnet (Owner, 2026-12-27)
   - Mehrere Spielerfiguren teilen sich eine Hauptquest (Owner, 2026-12-27)
   - Der Wizard zeigt die Hauptquest vor dem Start; Titel und Beschreibung sind dort änderbar (Owner, 2026-12-27)
   - Nach dem Ende einer Hauptquest leitet die KI die nächste ab (Owner, 2026-12-27)
@@ -24,9 +24,9 @@
   - Erledigt und gescheitert setzt das Spiel, wenn die Erzählung es zeigt; aufgegeben nur der Spieler; er kann ein Ziel wieder öffnen (Owner, 2026-12-27)
   - Das Hauptziel bestimmt die KI; eigener Modellaufruf im Zug (Owner, 2026-12-27)
   - Beim Spielstart entsteht nur die Hauptquest, sinnvoll abgeleitet (Owner, 2026-12-27)
-- References: Spec STORY-026_spec.md; TASK-127, STORY-024, TASK-049, TASK-080
+- References: Spec STORY-026_spec.md; NEW-hauptquest-spielstart, NEW-hauptquest-erzaehlung, NEW-hauptquest-ende, NEW-ziele-seite, NEW-hauptquest-testspiel; TASK-127, STORY-024, TASK-049, TASK-080
 
-State confirmed after entry 2026-12-27 — Empfehlungen angenommen, Regeltexte und Aufteilung (a0be1d5fc1bd)
+State confirmed after entry 2026-12-27 — Freigabe, Quests als Option (b530b6b88770)
 
 ## 2026-12-26 — Anlage
 
@@ -201,3 +201,26 @@ Backlog-Stand: Auf `main` heißt die Story `STORY-026`. `TODO.md` und `archive.m
 ### Open
 
 - Regeltexte, laufende Spiele, Tasks samt Abhängigkeit und `1.toml`, siehe Kopf.
+
+## 2026-12-27 — Freigabe, Quests als Option
+
+### Discussed
+
+- Der Owner gibt Regeltexte, Aufteilung und den ersten Task frei und möchte Quests ein- und ausschalten können, je nachdem, wie man spielen will.
+- Wo der Schalter sitzt:
+
+| Möglichkeit | Dafür | Dagegen |
+|---|---|---|
+| je Spiel, in der Spielkonfiguration | passt zu „je nachdem, wie man spielen möchte“; Weg über Wizard und Einstellungen gibt es schon | – |
+| global durch den Admin, wie die Weltverfolgung | ein Schalter für alles | gilt für alle Spieler und Spiele zugleich |
+
+- Gewählt: je Spiel, jederzeit änderbar, Vorgabe an. Ausgeschaltet bleiben gespeicherte Ziele erhalten, wirken aber nirgends. Die freigegebenen Regeltexte bekommen dafür je einen Satz.
+- `main` hat sich geändert: `gemini_combined` ist jetzt der Standard-Prompt, es gibt keine weiteren Sätze mehr, und das Backend startet wieder. Der Lauf auf GitHub war trotzdem rot, weil ein Vergleichstest ohne Sätze übersprungen wurde; behoben auf dem Arbeitsbranch.
+
+### Decided
+
+- Quests sind je Spiel abschaltbar; der Rest wie vorgeschlagen (Owner).
+
+### Open
+
+- Pläne für die folgenden Tasks.

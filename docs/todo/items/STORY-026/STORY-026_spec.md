@@ -1,8 +1,7 @@
 # STORY-026 — Spezifikation: Ziele im Spiel
 
-Das Verhalten hat der Owner am 2026-12-27 entschieden. Noch nicht freigegeben
-sind die mit **Vorschlag** markierte Stelle und die Regeltexte am Ende. Gründe
-und verworfene Wege stehen in den Notizen.
+Verhalten und Regeltexte hat der Owner am 2026-12-27 freigegeben. Gründe und
+verworfene Wege stehen in den Notizen.
 
 ## Umfang
 
@@ -10,6 +9,20 @@ und verworfene Wege stehen in den Notizen.
 - Nebenquests sind nur vorbereitet: Das Datenmodell kennt sie, aber nichts legt
   sie an. Sie kommen erst, wenn die Hauptquest stabil läuft.
 - Nur Ziele der Spielerfiguren, nie die von NPCs. Der Spieler legt keine an.
+
+## Quests ein- und ausschalten
+
+- Quests sind eine Einstellung des einzelnen Spiels (`quests_enabled` in der
+  Spielkonfiguration), im Wizard im Schritt „Stil“ und im laufenden Spiel unter
+  „Einstellungen“ änderbar. Vorgabe: an, auch für schon laufende Spiele.
+- Aus heißt: Die Eröffnung fragt nach keiner Hauptquest, kein Zug prüft oder
+  leitet eine ab, und kein Ziel steht im Erzähl-Prompt. Das Feld neben der
+  Geschichte und „Ziele“ in der Navigation sind ausgeblendet.
+- Gespeicherte Ziele bleiben unverändert. Nach dem Einschalten geht es mit der
+  offenen Hauptquest weiter; ist keine offen, leitet der nächste Zug eine ab.
+  Was in der Zwischenzeit geschah, prüft nur „Noch mal prüfen“.
+- „Ab hier neu erzählen“ ändert den Schalter nicht, wie die übrige
+  Konfiguration.
 
 ## Modell
 
@@ -51,8 +64,8 @@ und verworfene Wege stehen in den Notizen.
 - Ist danach keine Hauptquest offen, leitet ein weiterer Aufruf mit dem
   Story-Modell die nächste ab, aus Prämisse, Zusammenfassungen, letzten Zügen
   und neuer Erzählung. Das gilt auch, wenn der Spieler die alte aufgegeben hat.
-- **Vorschlag:** Auch ein Spiel, das vor dieser Story begann, bekommt so mit
-  seinem nächsten Zug eine Hauptquest. Bisher war es ausgenommen.
+- Auch ein Spiel, das vor dieser Story begann, bekommt so mit seinem nächsten
+  Zug eine Hauptquest, wenn Quests an sind.
 - Beides geht durch die gemeinsame Freigabe und wird mit dem Zug gespeichert.
 - Scheitert ein Aufruf auch beim zweiten Versuch, bleibt der Zug gültig, und die
   Ziele bleiben, wie sie sind.
@@ -62,10 +75,10 @@ und verworfene Wege stehen in den Notizen.
 
 - Offene Ziele stehen immer im Erzähl-Prompt, mit den Figuren, denen sie
   gehören. Beendete stehen nicht darin.
-- Ein neuer Absatz in `story_generation`, in allen ausgelieferten Prompt-Dateien
-  gleich: Die Quest gibt eine Richtung vor, keinen Zwang. Die Spielerfigur
-  verfolgt sie nur auf Eingabe des Spielers. Der Text nennt sie nicht wie eine
-  Aufgabenliste.
+- Eine eigene Prompt-Aufgabe, die nur mit eingeschalteten Quests und offener
+  Hauptquest dazukommt: Die Quest gibt eine Richtung vor, keinen Zwang. Die
+  Spielerfigur verfolgt sie nur auf Eingabe des Spielers. Der Text nennt sie
+  nicht wie eine Aufgabenliste.
 - Einer der Vorschläge zum Weiterspielen führt zur Hauptquest.
 
 ## Oberfläche
@@ -89,32 +102,14 @@ und verworfene Wege stehen in den Notizen.
 - Nebenquests erkennen, Ziele von NPCs, geheime Pläne, Fortschrittsbalken.
 - Ein Spiel mit mehreren Spielern und eine eigene Hauptquest je Figur.
 
-## Regeltexte zur Freigabe
+## Regeltexte
 
-Jede Regel wird zusammen mit dem Task eingetragen, der sie umsetzt.
+Freigegeben. Jede Regel wird zusammen mit dem Task eingetragen, der sie umsetzt.
+Eingetragen sind die von `NEW-hauptquest-spielstart`: `llm-integration` §5a, §6b
+und der erste Punkt von §6d. Es fehlen noch:
 
-`llm-integration` §5a, neuer Punkt:
+`llm-integration` §6d, weitere Punkte:
 
-> - A successful Story-initialization result MAY also contain one proposed main
->   quest (title and description), derived from the initial prompt, the
->   narrative configuration, and the opening prose. It becomes a canonical
->   `Goal` only through the confirmation (§6b). A missing main quest MUST NOT
->   fail the opening.
-
-`llm-integration` §6b, Ausnahme im dritten Punkt ergänzt und neuer Punkt:
-
-> … except that the caller MAY edit the description and the profile of a
-> character in it and the title and description of its main quest.
->
-> - Confirmation turns the proposed main quest into one open main `Goal` that
->   belongs to every character confirmed as player, or to no character when
->   there is none. The caller MUST NOT add a main quest the proposal does not
->   contain.
-
-`llm-integration`, neuer Abschnitt §6d:
-
-> ## 6d. Main quest on turns
->
 > - Whether the narration ends the open main quest MUST be asked in a call of
 >   its own, with its own port and prompt task and the model of turn Extraction.
 >   It receives the narration and the open main quest, never the player's input
@@ -128,12 +123,10 @@ Jede Regel wird zusammen mit dem Task eingetragen, der sie umsetzt.
 >   shared approval (scope `story-turn`, rule 4).
 > - While world tracking is disabled (§6c), neither call runs.
 
-`llm-integration` §8, neuer Punkt:
+`llm-integration` §8, Ergänzung der Tests zur Hauptquest:
 
-> - Main-quest tests MUST cover an opening without a main quest, the owners after
->   confirmation in player and director control, an end without a quote, the
->   derivation of the next quest, and that a failed call keeps the turn and the
->   goals.
+> … an end without a quote, the derivation of the next quest, and that a failed
+> call keeps the turn and the goals.
 
 `story-turn` Regel 1: „fact or goal“ wird zu „fact“ (Ziele haben keine
 Sichtbarkeit).
@@ -142,7 +135,7 @@ Sichtbarkeit).
 facts and knowledge“, dazu:
 
 > Every open goal belongs to the always-included frame; an ended goal is never
-> selected.
+> selected, and no goal at all while quests are disabled for the run.
 
 `story-turn` Regel 4, neuer Punkt:
 
@@ -168,7 +161,7 @@ main quest, summary)“.
 >    rejected while an input is `pending`. The repeated check reads the turns
 >    since the quest began, at most the latest 20, and its answer passes the
 >    approval of rule 4. Reopening a main quest is rejected while another one is
->    open.
+>    open. All three are rejected while quests are disabled for the run.
 
 `persistence` Regel 3, Ergänzung:
 

@@ -25,6 +25,18 @@ class WorldTrackingStatusModel(APIModel):
     enabled: bool
 
 
+class StorySummarySettingModel(APIModel):
+    """Summarize every ``interval`` turns; ``updated_*`` is empty until first changed."""
+
+    interval: int
+    updated_at: datetime | None = None
+    updated_by: str | None = None
+
+
+class UpdateStorySummarySettingRequestModel(APIModel):
+    interval: int
+
+
 class SceneImageAutomationModel(APIModel):
     """Automatic scene images; ``updated_*`` is empty until first changed."""
 

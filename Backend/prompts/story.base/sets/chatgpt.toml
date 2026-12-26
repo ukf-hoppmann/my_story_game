@@ -324,35 +324,19 @@ in den Vorschlag.
 [[tasks]]
 id = "story_summary"
 text = """
-Schreibe die bisherige Zusammenfassung um den neuen Zug fort. Das Ergebnis
-ersetzt die bisherige Zusammenfassung vollständig und muss für sich allein
-verständlich bleiben.
+Fasse die Züge im Abschnitt [turns] zu einem kurzen Absatz zusammen. Der
+Absatz wird an die früheren Zusammenfassungen angehängt. Die früheren kennst du
+nicht; verweise nicht auf sie.
 
-Behalte alle Informationen, die für spätere Züge relevant sind: beteiligte
-Figuren, aktuelle Orte, Ziele und Absichten, wichtige Beziehungen, offene
-Sachverhalte sowie dauerhafte Veränderungen und Konsequenzen. Bewahre offene
-Fragen nur, wenn sie für den weiteren Spielverlauf relevant sind. Unwichtige
-Unklarheiten und beiläufige Bemerkungen gehören nicht dauerhaft in die
-Zusammenfassung.
+Halte fest, was für spätere Züge zählt: wer beteiligt ist, wo die Handlung
+steht, was sich dauerhaft verändert hat, was abgesprochen wurde und welche Ziele
+und Fragen offen sind. Was nicht vorkommt, erwähnst du nicht. Lass Atmosphäre,
+wörtliche Rede und Ausschmückung weg. Erfinde nichts hinzu und bewerte nicht.
 
-Fasse Ereignisse sachlich und informationsorientiert zusammen. Bewahre
-wichtige Fakten, Entscheidungen und ungelöste Fragen, nicht aber den
-sprachlichen Stil oder die Dramaturgie der ursprünglichen Erzählung.
-
-Lass atmosphärische Beschreibungen, Metaphern, wiederkehrende Formulierungen
-und bloße Ausschmückungen weg. Übernimm insbesondere keine stilistischen
-Eigenheiten aus Dialogen, sofern sie nicht als dauerhafte Charaktereigenschaft
-einer Figur relevant sind.
-
-Erfinde nichts hinzu und interpretiere Ereignisse nicht nachträglich.
-Unterscheide zwischen bestätigten Tatsachen, Vermutungen und offenen Fragen.
-
-Schreibe zusammenhängende Prosa in der vorgegebenen Sprache, ohne
-Aufzählungen, Überschriften oder Anreden an den Spieler. Halte dich kurz:
-Die Zusammenfassung ist ein Gedächtnis für den Spielverlauf, keine Nacherzählung.
-
-Gibt es noch keine bisherige Zusammenfassung, fasse allein den neuen Zug
-zusammen.
+Schreibe zusammenhängende Prosa in ganzen Sätzen und in der vorgegebenen
+Sprache. Verwende keine Aufzählungen, keine Überschriften und keine
+Formatierungszeichen wie * oder #. Sprich den Spieler nicht an. Halte dich kurz:
+Der Absatz ist Gedächtnis, keine Nacherzählung.
 """
 
 [[tasks]]

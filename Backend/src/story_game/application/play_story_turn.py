@@ -38,6 +38,7 @@ from story_game.application.story_turn_context import (
 )
 from story_game.application.story_turn_context_errors import ContextSelectionError
 from story_game.application.story_turn_errors import StoryTurnError, StoryTurnErrorKind
+from story_game.application.story_summary import SummaryPolicy
 from story_game.application.summarize_story import SummarizeStory, SummarizeStoryRequest
 from story_game.application.world_tracking import WorldTrackingPolicy
 from story_game.domain import (
@@ -46,7 +47,6 @@ from story_game.domain import (
     GameRunStatus,
     GameState,
     StableId,
-    StorySequence,
     StorySummarySegment,
 )
 
@@ -69,14 +69,14 @@ class PlayedStoryTurn:
     """
 
     summary_failure: StoryTurnError | None = None
-    """Set when this turn reached a summary interval boundary but the new
-    segment could not be produced.
+    """Set when a summary was due with this turn but the new segment could not
+    be produced.
 
     Prose and world changes are already paid for by then, so losing the whole
     turn over its summary segment would be the worse trade. The turn stands;
     the failure stays visible so a caller can show it instead of silently
-    drifting without that segment. ``None`` on turns that are not themselves
-    an interval boundary, since no segment is even attempted then.
+    drifting without that segment; a later turn catches up. ``None`` on turns
+    with no summary due, since no segment is even attempted then.
     """
 
     continuation_options: tuple[str, ...] = ()
@@ -118,14 +118,12 @@ class PlayStoryTurn:
         commit_turn: CommitCompletedTurn,
         *,
         inputs: PlayerInputStore,
-        summary_interval: int = 4,
+        summary_policy: SummaryPolicy,
         world_tracking: WorldTrackingPolicy,
         new_id: Callable[[], StableId] = StableId.new,
         now: Callable[[], datetime] = lambda: datetime.now(UTC),
         diagnostics: DiagnosticsLog = NullDiagnosticsLog(),
     ) -> None:
-        if summary_interval < 1:
-            raise ValueError("summary_interval muss mindestens 1 sein")
         self._load_game = load_game
         self._select_context = select_context
         self._generate_story = generate_story
@@ -134,7 +132,7 @@ class PlayStoryTurn:
         self._summarize_story = summarize_story
         self._commit_turn = commit_turn
         self._inputs = inputs
-        self._summary_interval = summary_interval
+        self._summary_policy = summary_policy
         self._world_tracking = world_tracking
         self._new_id = new_id
         self._now = now
@@ -230,27 +228,21 @@ class PlayStoryTurn:
             changes = ApprovedChangeSet(self._new_id(), state.revision)
             proposed = None
 
-        next_sequence = state.story.current_turn_sequence + 1
         new_summary_segment: StorySummarySegment | None = None
         summary_failure: StoryTurnError | None = None
-        if next_sequence % self._summary_interval == 0:
-            window_start = next_sequence - self._summary_interval + 1
-            already_committed = state.story.turns[
-                max(0, len(state.story.turns) - self._summary_interval + 1) :
-            ]
-            window_turns = tuple(
-                SummarizedTurn(turn.player_input, turn.narration)
-                for turn in already_committed
-            ) + (SummarizedTurn(player_input, narrated.data.text),)
+        window = self._summary_policy.window(
+            state.story, SummarizedTurn(player_input, narrated.data.text)
+        )
+        if window is not None:
             summarized = self._summarize_story.apply(
-                SummarizeStoryRequest(window_turns, state.configuration)
+                SummarizeStoryRequest(window.turns, state.configuration)
             )
             if isinstance(summarized, Failure):
                 summary_failure = summarized.error
             else:
                 new_summary_segment = StorySummarySegment(
-                    StorySequence(window_start),
-                    StorySequence(next_sequence),
+                    window.from_sequence,
+                    window.through_sequence,
                     summarized.data.text,
                     state.revision.next(),
                 )

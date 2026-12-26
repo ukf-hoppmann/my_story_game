@@ -141,6 +141,13 @@ from story_game.application.scene_image_automation import (
     SceneImageAutomationOperations,
     SetSceneImageAutomation,
 )
+from story_game.application.story_summary import (
+    GetStorySummarySetting,
+    SetStorySummarySetting,
+    StoredSummaryPolicy,
+    StorySummaryOperations,
+    SummaryPolicy,
+)
 from story_game.application.world_tracking import (
     GetWorldTracking,
     SetWorldTracking,
@@ -223,6 +230,7 @@ from story_game.infrastructure.persistence.postgres import (
     PostgresSceneImageAutomationStore,
     PostgresSceneImageStore,
     PostgresSchemaMigrator,
+    PostgresStorySummarySettingStore,
     PostgresWorldTrackingStore,
 )
 
@@ -274,6 +282,15 @@ def create_app(
             proposal_store = InMemoryProposalStore()
             world_tracking_store = PostgresWorldTrackingStore(connections)
             world_tracking_policy = StoredWorldTrackingPolicy(world_tracking_store, diagnostics)
+            story_summary_store = PostgresStorySummarySettingStore(connections)
+            default_summary_interval = (
+                TomlAppConfigurationLoader()
+                .load_story_summary(resolved_settings.config_path)
+                .interval
+            )
+            summary_policy = StoredSummaryPolicy(
+                story_summary_store, default_summary_interval, diagnostics
+            )
             image_catalog_store = PostgresImageCatalogStore(connections)
             image_setting_store = PostgresImageGenerationSettingStore(connections)
             llm_clients = _build_llm_clients(resolved_settings, router=log_router)
@@ -308,6 +325,7 @@ def create_app(
                 generation_config,
                 llm_clients,
                 world_tracking_policy,
+                summary_policy,
                 diagnostics,
             )
             resolved = ApiDependencies(
@@ -347,6 +365,9 @@ def create_app(
                 model_settings=_compose_model_settings(model_source, model_store),
                 image_catalog=_compose_image_catalog(image_catalog_store, image_setting_store),
                 world_tracking=_compose_world_tracking(world_tracking_store),
+                story_summary=_compose_story_summary(
+                    story_summary_store, default_summary_interval
+                ),
                 scene_image_automation=_compose_scene_image_automation(
                     scene_image_automation_store
                 ),
@@ -492,6 +513,15 @@ def _compose_world_tracking(store: PostgresWorldTrackingStore) -> WorldTrackingO
     return WorldTrackingOperations(
         get=GetWorldTracking(store),
         set=SetWorldTracking(store),
+    )
+
+
+def _compose_story_summary(
+    store: PostgresStorySummarySettingStore, default_interval: int
+) -> StorySummaryOperations:
+    return StorySummaryOperations(
+        get=GetStorySummarySetting(store, default_interval),
+        set=SetStorySummarySetting(store),
     )
 
 
@@ -673,6 +703,7 @@ def _compose_turn_operations(
     generation_config: GenerationConfigurationResolver,
     clients: _LlmClients,
     world_tracking: WorldTrackingPolicy,
+    summary_policy: SummaryPolicy,
     diagnostics: DiagnosticsLog,
 ) -> TurnOperations:
     summary_settings = TomlAppConfigurationLoader().load_story_summary(
@@ -722,7 +753,7 @@ def _compose_turn_operations(
         ),
         CommitCompletedTurn(store, store, diagnostics),
         inputs=inputs,
-        summary_interval=summary_settings.interval,
+        summary_policy=summary_policy,
         world_tracking=world_tracking,
         diagnostics=diagnostics,
     )

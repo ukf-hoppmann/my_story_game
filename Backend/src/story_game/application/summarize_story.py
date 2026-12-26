@@ -45,7 +45,7 @@ class SummarizeStory:
     """Produce one new, self-contained summary segment for a turn window.
 
     Only the window's own turns are sent — never earlier segments or turns —
-    so the call stays bounded by the configured summary interval regardless
+    so the call stays bounded by the summary policy's window regardless
     of how long the game has run. The result is appended to the chain of
     segments by the caller; this class never rewrites an existing segment.
     """

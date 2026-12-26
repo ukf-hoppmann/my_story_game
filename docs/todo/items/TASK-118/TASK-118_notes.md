@@ -2,8 +2,8 @@
 
 ## State
 
-- Goal/Status: Vorgehen vom Owner bestätigt, Umsetzung steht an. (2026-12-26)
-- Next step: Umsetzen. (2026-12-26)
+- Goal/Status: Umgesetzt und geprüft, wartet auf Bestätigung. (2026-12-26)
+- Next step: Owner prüft und setzt `Completed`. (2026-12-26)
 - Open: nichts
 - Decided:
   - `architecture.md` nennt bei den Regeln 2, 3 und 12 den Test (Owner, 2026-12-26)
@@ -11,7 +11,7 @@
   - Task aus dem Audit anlegen (Owner, 2026-12-26)
 - References: Spec TASK-118_spec.md; `Backend/tests/architecture/`, `docs/development/architecture.md` Regeln 2, 3 und 6; TASK-053 (verschiebt den Testordner)
 
-State confirmed after entry 2026-12-26 — Testverweise freigegeben (c8e4c7c560b6)
+State confirmed after entry 2026-12-26 — Umsetzung (bf6df5979105)
 
 ## 2026-12-26 — Befund aus dem Audit
 
@@ -75,6 +75,26 @@ State confirmed after entry 2026-12-26 — Testverweise freigegeben (c8e4c7c560b
 ### Decided
 
 - Bestätigt (Owner, 2026-12-26).
+
+### Open
+
+- Nichts.
+
+## 2026-12-26 — Umsetzung
+
+### Discussed
+
+- Neu in `Backend/tests/architecture/`: `test_operation_contract.py` (Regel 2), `test_operation_construction.py` (Regeln 2 und 4), `test_run_access.py` (Regel 12); `test_dependencies.py` verbietet Infrastruktur → API. Gemeinsame AST-Helfer in `Backend/tests/helpers/`; alle Importprüfungen lösen relative Importe auf.
+- Operation ist eine öffentliche Klasse der Anwendungsschicht (kein `Protocol`) mit `apply`, oder mit Methoden und einer Anfrage `<Name>Request`. So fällt auch eine Operation mit umbenanntem `apply` auf. Geprüft: 96 Operationen, davon 18 mit Lauf-Bezug; der Abgleich mit dem Katalog zeigt keine Lücke.
+- Als Lauf-Bezug zählt ein Feld `run_id` oder `…_run_id` (also auch `source_run_id` von `StartPlaythrough`).
+- Einzige Ausnahme von Regel 12: `CommitCompletedTurn` (läuft nur in `PlayStoryTurn` nach dessen Prüfung). `ExecuteStoryTurn` braucht keinen Eintrag: Der Test sieht die Prüfung über `PlayStoryTurn`.
+- Grenze des Tests zu Regel 12: Er prüft, dass die Prüfung benutzt wird, nicht, dass ihr Ergebnis beachtet wird; das sichern die Verhaltenstests.
+- Verstöße im heutigen Code: keine. Jeder Test ist an Beispielen mit Verstoß geprüft (stehen als Testfälle daneben).
+- Ergebnis (mit `TASK-119`): Backend 2690 bestanden, 10 übersprungen (LM Studio); Tools 187 bestanden.
+
+### Decided
+
+- Nichts Neues.
 
 ### Open
 

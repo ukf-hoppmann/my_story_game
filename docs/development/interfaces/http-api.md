@@ -38,6 +38,7 @@ REST/JSON API of the backend (FastAPI, prefix `/api/v1`). It covers the full run
 | DELETE | `/api/v1/runs/{run_id}/scene-images/{image_id}` | member | 204 | Move the image to the trash (archive, reversible; the bytes and prompts stay). 404 `not_found` for an unknown, foreign or already archived image; 409 `scene_image_in_progress` while it is still being generated. |
 | GET | `/api/v1/settings/world-tracking` | user | 200 `{enabled}` | Whether world tracking is on. |
 | GET / PUT | `/api/v1/admin/settings/world-tracking` | admin | 200 `{enabled, updated_at, updated_by}` | Read / switch world tracking for all games. PUT body `{enabled: bool}`. |
+| GET / PUT | `/api/v1/admin/settings/story-summary` | admin | 200 `{interval, updated_at, updated_by}` | Read / change after how many turns the story is summarized, for all games, from the next turn. PUT body `{interval: int}`; 1 to 20, otherwise 422 `story_summary_invalid_interval`. Never saved: the value of `app.toml`, `updated_*` null. |
 | GET | `/api/v1/settings/scene-image-automation` | user | 200 `{enabled, every_turns}` | The rule for automatic scene images. The backend only stores it; the play screen applies it and requests a due image through the normal scene-image `POST`. |
 | GET / PUT | `/api/v1/admin/settings/scene-image-automation` | admin | 200 `{enabled, every_turns, updated_at, updated_by}` | Read / change the rule for all games. PUT body `{enabled: bool, every_turns: int}`; `every_turns` 1 to 50, otherwise 422 `scene_image_automation_invalid_every_turns`. Never saved: `enabled` false, `every_turns` 5. |
 | GET / PUT / POST | `/api/v1/admin/prompts`, `…/history`, `…/reset`, `…/options`, `…/options/**` | admin | see [Admin: prompts](#admin-prompts) | Manage system prompts and prompt options. |
@@ -272,7 +273,7 @@ Every handled error has the form `{"error": <code>, "detail": <text>, ...}` (`ap
 | 500 | `prompt_package_configuration_invalid`, `scene_image_configuration_invalid`, `prompt_source_unavailable`, `model_catalog_unavailable`, `persistence_consistency_failed` | Server-side configuration or stored-data problem |
 | 502 | `story_model_unavailable` | Model unreachable or unusable output |
 | 502 | `scene_image_failed` | Prompt or render step failed |
-| 503 | `persistence_unavailable` | Store unreachable (also for prompt, model-setting, world-tracking and scene-image-automation stores) |
+| 503 | `persistence_unavailable` | Store unreachable (also for prompt, model-setting, world-tracking, story-summary and scene-image-automation stores) |
 | any | `http_error` | Other `HTTPException` |
 
 ### Initialization failures (proposal creation)

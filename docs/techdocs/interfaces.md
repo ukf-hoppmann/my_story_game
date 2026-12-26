@@ -33,6 +33,7 @@ wiederverwendbaren Bausteine: [Index](../development/interfaces.md).
 | Bildkatalog und Bildeinstellung verwalten | `GET /api/v1/admin/image/catalog`, `POST …/catalog/import`, `GET/PUT …/setting`, `GET …/setting/history` | Rolle `admin` |
 | Welt-Tracking schalten | `GET/PUT /api/v1/admin/settings/world-tracking` (`{"enabled": bool}`, Antwort mit `updated_at`, `updated_by`) | Rolle `admin` |
 | Welt-Tracking abfragen | `GET /api/v1/settings/world-tracking` (`{"enabled": bool}`) | angemeldet |
+| Intervall der Zusammenfassung einstellen | `GET/PUT /api/v1/admin/settings/story-summary` (`{"interval": 1–20}`, Antwort mit `updated_at`, `updated_by`) | Rolle `admin` |
 | Automatische Szenenbilder einstellen | `GET/PUT /api/v1/admin/settings/scene-image-automation` (`{"enabled": bool, "every_turns": 1–50}`, Antwort mit `updated_at`, `updated_by`) | Rolle `admin` |
 | Regel für automatische Szenenbilder abfragen | `GET /api/v1/settings/scene-image-automation` (`{"enabled": bool, "every_turns": Zahl}`) | angemeldet |
 | Diagnose | `POST /api/v1/diagnostics/frontend-errors` | angemeldet |

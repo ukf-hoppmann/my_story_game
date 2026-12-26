@@ -2,7 +2,7 @@
 
 ## Purpose
 
-PostgreSQL stores completed `GameRun` / `GameState` data, scene images, versioned system prompts, the per-task model choice, the global world-tracking switch and the scene-image automation rule. The application sees only narrow ports (`application/ports.py` and the ports of the prompt-management, model-settings, scene-image, scene-image-automation and world-tracking packages); it must not depend on PostgreSQL details. Owner: infrastructure layer, `Backend/src/story_game/infrastructure/persistence/postgres/` (SQL in `migrations/`). Proposals before confirmation are not stored in PostgreSQL (see [http-api.md](./http-api.md)).
+PostgreSQL stores completed `GameRun` / `GameState` data, scene images, versioned system prompts, the per-task model choice, the global world-tracking switch, the summary interval and the scene-image automation rule. The application sees only narrow ports (`application/ports.py` and the ports of the prompt-management, model-settings, scene-image, scene-image-automation, story-summary and world-tracking packages); it must not depend on PostgreSQL details. Owner: infrastructure layer, `Backend/src/story_game/infrastructure/persistence/postgres/` (SQL in `migrations/`). Proposals before confirmation are not stored in PostgreSQL (see [http-api.md](./http-api.md)).
 
 ## Use
 
@@ -16,6 +16,7 @@ PostgreSQL stores completed `GameRun` / `GameState` data, scene images, versione
 | `PromptVersionReader`/`Writer`, `PromptOptionUsage`, `PromptPackageCatalog` | `PostgresPromptStore`, `PostgresPromptOptionUsage`, `DbPromptPackageCatalog` (`prompt_store.py`) | versioned prompts, archive/restore/purge |
 | `ModelSettingsReader`/`Writer` | `PostgresModelSettingsStore` (`model_settings_store.py`) | versioned per-task model choice |
 | `WorldTrackingSettingReader`/`Writer` | `PostgresWorldTrackingStore` (`world_tracking_store.py`) | single-row switch |
+| `StorySummarySettingReader`/`Writer` | `PostgresStorySummarySettingStore` (`story_summary_setting_store.py`) | single-row summary interval |
 | `SceneImageAutomationSettingReader`/`Writer` | `PostgresSceneImageAutomationStore` (`scene_image_automation_store.py`) | single-row automation rule |
 
 A stored state that cannot be read back is a `GameStateConsistencyError` in `load_state` and `commit_changes`.
@@ -28,7 +29,7 @@ Application operations that write: `CreateGameRun`, `UpdateGameConfiguration`, `
 
 ### Schema
 
-Migrations are `001_initial.sql` … `021_world_entity_profile.sql`. Identity and reference columns use the native `UUID` type. Keycloak `issuer`/`subject`, prompt package id/version and prompt-profile option ids are `TEXT`.
+Migrations are `001_initial.sql` … `023_story_summary_setting.sql`. Identity and reference columns use the native `UUID` type. Keycloak `issuer`/`subject`, prompt package id/version and prompt-profile option ids are `TEXT`.
 
 | Table | Content |
 |---|---|
@@ -46,6 +47,7 @@ Migrations are `001_initial.sql` … `021_world_entity_profile.sql`. Identity an
 | `system_prompts` | See [System prompts](#system-prompts) |
 | `llm_task_settings` | See [Model choice per task](#model-choice-per-task) |
 | `world_tracking_setting` | Single row (`id BOOLEAN PRIMARY KEY CHECK (id)`), `enabled`, `updated_at`, `updated_by`; no row means enabled |
+| `story_summary_setting` | Single row (`id BOOLEAN PRIMARY KEY CHECK (id)`), `turn_interval` (1 to 20), `updated_at`, `updated_by`; no row means the interval of `app.toml`; migration 023 |
 | `scene_image_automation_setting` | Single row (`id BOOLEAN PRIMARY KEY CHECK (id)`), `enabled`, `every_turns` (1 to 50), `updated_at`, `updated_by`; no row means off, every 5 turns |
 | `schema_migrations` | `version`, `applied_at` (written by the migration runner) |
 

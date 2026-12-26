@@ -2,17 +2,21 @@
 
 ## State
 
-- Goal/Status: Umfang vom Owner bestätigt (Policy, Einstellung, Fehlerbehebung, Prosa), Umsetzung steht an. (2026-12-26)
-- Next step: Umsetzen. (2026-12-26)
-- Open: nichts
+- Goal/Status: Umgesetzt und geprüft, wartet auf Bestätigung durch den Owner. (2026-12-26)
+- Next step: Owner prüft; in bestehenden Datenbanken den neuen Zusammenfassungs-Prompt übernehmen. (2026-12-26)
+- Open:
+  - Fensterregel: Bleibt nach einem Fenster von 20 Zügen ein Rest unter N, folgt er erst, wenn wieder N Züge offen sind, nicht schon beim nächsten Zug. (2026-12-26)
+  - `app.toml` erlaubt weiter ein `interval` über 20; die Oberfläche nur 1 bis 20. (2026-12-26)
+  - „Auf Original zurücksetzen“ ist bei nie bearbeiteten Einträgen ausgegraut, auch wenn das Original neuer ist; nicht Teil des Tasks. (2026-12-26)
+  - Einstellungen bei 420 px: Die Reiterleiste macht die Seite 739 px breit, auf allen Reitern; nicht Teil des Tasks. (2026-12-26)
 - Decided:
   - Zusammenfassung als Prosa (Owner, 2026-12-26)
   - Einstellung „alle N Züge“ unter „Spiel“, neue Fensterregel, die den Fehler behebt (Owner, 2026-12-26)
   - Das Intervall wird in den Einstellungen unter „Spiel“ änderbar; Tendenz zur reinen Anzahl der Züge (Owner, 2026-12-26)
   - Task aus dem Audit anlegen (Owner, 2026-12-26)
-- References: Spec TASK-117_spec.md; `docs/development/architecture.md` Regel 4, `story-turn` Regel 5; `application/world_tracking/` (Vorbild)
+- References: Spec TASK-117_spec.md; `application/story_summary/`; `docs/development/architecture.md` Regel 4, `story-turn` Regel 5
 
-State confirmed after entry 2026-12-26 — Neuer Stand von `main` (7e55ec4a1abc)
+State confirmed after entry 2026-12-26 — Umsetzung (8176f170d4b4)
 
 ## 2026-12-26 — Befund aus dem Audit
 
@@ -128,3 +132,21 @@ State confirmed after entry 2026-12-26 — Neuer Stand von `main` (7e55ec4a1abc)
 ### Open
 
 - Nichts.
+
+## 2026-12-26 — Umsetzung
+
+### Discussed
+
+- Der Fehler war vor dem Umbau mit Tests nachgestellt (nach gescheiterter Zusammenfassung und nach Intervallwechsel); bei festem Intervall ohne Fehler entstehen dieselben Absätze wie vorher.
+- Die Policy liegt in `application/story_summary/`, die Einstellung in `story_summary_setting` (Migration 023).
+- Prompts in bestehenden Datenbanken: Beim Start werden nur fehlende Einträge ergänzt, gespeicherte Texte nie überschrieben. Nachgestellt: Der alte Text bleibt. „Auf Original zurücksetzen“ am Eintrag ist erst nach einer eigenen Bearbeitung aktiv (etwas ändern, speichern, zurücksetzen); sonst „Alle Aufgaben zurücksetzen“, das auch andere bearbeitete Aufgaben zurücksetzt. Beides wirkt nur auf den aktiven Prompt-Satz. Daran wurde nichts geändert.
+- Hinweistext: Aus dem Kontextaufbau (letzte zwei Züge im Wortlaut, letzte zwei Absätze) folgt, dass ab Intervall 4 zeitweise Züge weder wörtlich noch zusammengefasst beim Modell ankommen. Der Text sagt das.
+- Browser geprüft (1280 und 420 px, ungültige Werte, ohne Admin-Rolle), mit echtem Backend und ersetzter Anmeldung, ohne Keycloak und ohne Modell.
+
+### Decided
+
+- Nichts Neues entschieden.
+
+### Open
+
+- Siehe Kopf.

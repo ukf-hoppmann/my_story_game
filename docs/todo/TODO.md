@@ -1095,6 +1095,10 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
     gezeigt.
     5. `story-turn` Regel 4 gilt inhaltlich unverändert; Katalog und
     Interface-Docs sind aktualisiert.
+    6. Jeder Schritt und jede Einzelregel wird übergeben und ist austauschbar;
+    jede der neun Aufräumregeln aus der Spec lässt sich in der Verdrahtung
+    weglassen, und ein Test zeigt je Regel, dass die Freigabe ohne sie eine
+    gültige Welt liefert. Im Spiel sind alle Regeln aktiv.
   - Summary: Die Datei, die Änderungen an der Welt prüft, wächst mit jeder
     Regel und wird unübersichtlich. Sie wird in klare Schritte geteilt, das
     Verhalten bleibt gleich.
@@ -1121,6 +1125,8 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
     für die Prüfung.
     4. Statuscodes und Fehlercodes der API sind unverändert.
     5. Interface-Docs und Katalog sind aktualisiert.
+    6. Die vom Owner freigegebene Regel „Access to a run“ steht in
+    `architecture.md`.
   - Summary: Ob jemand ein Spiel ändern darf, prüft bei zwei Funktionen nur
     die äußere Schicht. Künftig prüft es die Funktion selbst, überall auf
     dieselbe Weise.

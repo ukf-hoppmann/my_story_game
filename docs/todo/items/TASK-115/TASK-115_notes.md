@@ -2,15 +2,16 @@
 
 ## State
 
-- Goal/Status: Befund dokumentiert, nicht begonnen. Über die heutige API ist kein unbefugter Zugriff möglich. (2026-12-26)
-- Next step: Owner bestätigt Vorgehen und neue Architekturregel. (2026-12-26)
-- Open:
-  - Neue Architekturregel „Zugriff prüft die Operation selbst“, Wortlaut im Eintrag vom 2026-12-26 (2026-12-26)
+- Goal/Status: Vorgehen und Architekturregel vom Owner bestätigt, nicht begonnen. (2026-12-26)
+- Next step: Umsetzen, sobald alle Tasks der Story besprochen sind. (2026-12-26)
+- Open: nichts
 - Decided:
+  - Gemeinsame Mitgliedsprüfung, auch in den zwei Operationen ohne Prüfung (Owner, 2026-12-26)
+  - Neue Architekturregel 12 „Access to a run“ freigegeben, Wortlaut in der Spec (Owner, 2026-12-26)
   - Task aus dem Audit anlegen (Owner, 2026-12-26)
-- References: `Backend/src/story_game/api/routers/runs.py`, `Backend/src/story_game/application/game_state/`
+- References: Spec TASK-115_spec.md; `Backend/src/story_game/api/routers/runs.py`, `Backend/src/story_game/application/game_state/`
 
-State confirmed after entry 2026-12-26 — Vorgehen und Regelvorschlag (980754ce62eb)
+State confirmed after entry 2026-12-26 — Bestätigt (a7680cfdd04e)
 
 ## 2026-12-26 — Befund aus dem Audit
 
@@ -53,3 +54,17 @@ State confirmed after entry 2026-12-26 — Vorgehen und Regelvorschlag (980754ce
 ### Open
 
 - Siehe Kopf.
+
+## 2026-12-26 — Bestätigt
+
+### Discussed
+
+- Vorgehen und Regeltext vorgelegt.
+
+### Decided
+
+- Bestätigt („Beides passt“); die Regel steht als Kriterium 6 (Owner, 2026-12-26).
+
+### Open
+
+- Nichts.

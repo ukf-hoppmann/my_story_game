@@ -2,14 +2,15 @@
 
 ## State
 
-- Goal/Status: Befund dokumentiert, nicht begonnen. (2026-12-26)
-- Next step: Plan vorlegen und Freigabe einholen. (2026-12-26)
-- Open: nichts
+- Goal/Status: Vorgehen vorgelegt, wartet auf den Owner. (2026-12-26)
+- Next step: Owner bestätigt das Vorgehen. (2026-12-26)
+- Open:
+  - Vorgehen aus dem Eintrag „Vorgehen“ (2026-12-26)
 - Decided:
   - Task aus dem Audit anlegen (Owner, 2026-12-26)
 - References: `Frontend-Web/src/routes/Settings/`, `docs/development/interfaces/catalog-frontend.md`
 
-State confirmed after entry 2026-12-26 — Befund aus dem Audit (bc11819801a4)
+State confirmed after entry 2026-12-26 — Vorgehen (3d00d45228e5)
 
 ## 2026-12-26 — Befund aus dem Audit
 
@@ -26,3 +27,19 @@ State confirmed after entry 2026-12-26 — Befund aus dem Audit (bc11819801a4)
 ### Open
 
 - Nichts.
+
+## 2026-12-26 — Vorgehen
+
+### Discussed
+
+- Eine gemeinsame Komponente zeigt Ladezustand, Fehler und Versionen. Die drei Stellen geben nur ihre Daten und den Text je Version hinein.
+- Aussehen und Texte bleiben gleich. Die Bildeinstellungen zeigen weiterhin keine Quelle der Version, weil es dort keine gibt.
+- Unabhängig von den Frontend-Regeln (`TASK-121`) umsetzbar.
+
+### Decided
+
+- Noch nichts.
+
+### Open
+
+- Siehe Kopf.

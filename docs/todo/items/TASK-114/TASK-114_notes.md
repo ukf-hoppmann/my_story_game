@@ -2,16 +2,16 @@
 
 ## State
 
-- Goal/Status: Schnitt vorgelegt und um weglassbare Regeln ergänzt, wartet auf den Owner. (2026-12-26)
-- Next step: Owner bestätigt Schnitt und Zeitpunkt. (2026-12-26)
-- Open:
-  - Schnitt in fünf Schritte mit weglassbaren Regeln, siehe Einträge vom 2026-12-26 (2026-12-26)
-  - Zeitpunkt: Empfehlung jetzt; `STORY-024` hat gerade keine Umsetzung an dieser Datei offen, `TASK-107` kommt erst danach (2026-12-26)
+- Goal/Status: Schnitt und weglassbare Regeln vom Owner bestätigt, nicht begonnen. (2026-12-26)
+- Next step: Umsetzen, sobald alle Tasks der Story besprochen sind. (2026-12-26)
+- Open: nichts
 - Decided:
+  - Schnitt in fünf Schritte als Composite, neun Aufräumregeln einzeln weglassbar (Owner, 2026-12-26)
+  - Umsetzung jetzt, vor `TASK-107` (Owner, 2026-12-26)
   - Task aus dem Audit anlegen (Owner, 2026-12-26)
-- References: `docs/development/architecture.md` Regel 1, `story-turn` Regel 4; STORY-024, TASK-064 (gleiches Vorgehen bei den Szenenbildern)
+- References: Spec TASK-114_spec.md; `docs/development/architecture.md` Regel 1, `story-turn` Regel 4; STORY-024, TASK-064 (gleiches Vorgehen bei den Szenenbildern)
 
-State confirmed after entry 2026-12-26 — Zusammensteckbar, Teile weglassen (a5db67a9fecf)
+State confirmed after entry 2026-12-26 — Bestätigt (e5a4e2862cce)
 
 ## 2026-12-26 — Befund aus dem Audit
 
@@ -86,3 +86,17 @@ State confirmed after entry 2026-12-26 — Zusammensteckbar, Teile weglassen (a5
 ### Open
 
 - Siehe Kopf.
+
+## 2026-12-26 — Bestätigt
+
+### Discussed
+
+- Schnitt, Tabelle der weglassbaren Teile und Zeitpunkt vorgelegt.
+
+### Decided
+
+- Bestätigt („Beides passt“); als Kriterium 6 aufgenommen (Owner, 2026-12-26).
+
+### Open
+
+- Nichts.

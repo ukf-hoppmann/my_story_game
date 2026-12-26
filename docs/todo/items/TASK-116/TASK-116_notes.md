@@ -2,14 +2,15 @@
 
 ## State
 
-- Goal/Status: Befund dokumentiert, nicht begonnen. (2026-12-26)
-- Next step: Plan vorlegen und Freigabe einholen. (2026-12-26)
-- Open: nichts
+- Goal/Status: Vorgehen vorgelegt, wartet auf den Owner. (2026-12-26)
+- Next step: Owner bestätigt das Vorgehen. (2026-12-26)
+- Open:
+  - Vorgehen aus dem Eintrag „Vorgehen“ (2026-12-26)
 - Decided:
   - Task aus dem Audit anlegen (Owner, 2026-12-26)
 - References: `docs/development/architecture.md` Regeln 2 und 4, `docs/development/interfaces/application-composition.md`; `TASK-118` (sichert das Ergebnis)
 
-State confirmed after entry 2026-12-26 — Befund aus dem Audit (df8b847d5cd9)
+State confirmed after entry 2026-12-26 — Vorgehen (7eb46324b3d3)
 
 ## 2026-12-26 — Befund aus dem Audit
 
@@ -36,3 +37,21 @@ State confirmed after entry 2026-12-26 — Befund aus dem Audit (df8b847d5cd9)
 ### Open
 
 - Nichts.
+
+## 2026-12-26 — Vorgehen
+
+### Discussed
+
+- Alle sieben Operationen mit eingebauten Standardbausteinen bekommen sie künftig übergeben, ohne Ersatz. Vergisst man einen, startet das Backend nicht, statt still den Standard zu nehmen.
+- Standardzusammenstellungen stehen in Builder-Funktionen neben der Operation; App, Tests und Vergleichs-Tool benutzen dieselben.
+- In `api/app.py` bekommen Prompt-Sätze, Bildkatalog, Welt-Tracking und Szenenbild-Automatik eigene Builder, die Speicher werden je einmal erzeugt. `app.py` bleibt die eine Stelle für die Verdrahtung.
+- Ausnahme: `NullDiagnosticsLog()` als Standard bleibt. Es ist kein fachlicher Baustein, sondern „nicht protokollieren“, und erspart Tests viel Aufbau.
+- Der Builder für die Freigabe entsteht schon mit `TASK-114`.
+
+### Decided
+
+- Noch nichts.
+
+### Open
+
+- Siehe Kopf.

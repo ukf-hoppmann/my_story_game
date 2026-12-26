@@ -68,7 +68,7 @@ The catalog ports are owned by the application (`PromptPackageCatalog` in `Backe
 At runtime the prompts come from the database, not from the files:
 
 - `DbPromptPackageCatalog` (`Backend/src/story_game/infrastructure/persistence/postgres/prompt_store.py`) reads the append-only table `system_prompts` (migration `007_system_prompts.sql`).
-- At startup `SeedPromptPackages` loads the files through `FilePromptPackageCatalog` imports what the database lacks and renews every never-edited entry (active `source` is not `ui`) whose text differs from the file, as a new `toml_seed` version. Entries edited in the UI, trashed entries and entries the files no longer ship stay; a seed failure is fatal.
+- At startup `SeedPromptPackages` loads the files through `FilePromptPackageCatalog`, imports what the database lacks and renews every never-edited entry (active `source` is not `ui`) whose text differs from the file, as a new `toml_seed` version. Entries edited in the UI, trashed entries and entries the files no longer ship stay; a seed failure is fatal.
 - The files stay the originals for `ResetPromptText`, for archive protection of shipped options, and for telling shipped options from custom ones.
 
 ### llm.toml

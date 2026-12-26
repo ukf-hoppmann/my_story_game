@@ -4,13 +4,15 @@ from dataclasses import replace
 
 import pytest
 
+from story_game.application.world_approval.build_approve_world_changes import (
+    build_approve_world_changes,
+)
 from story_game.application import Success
 from story_game.application.world_approval.approve_story_turn_changes import (
     ApproveStoryTurnChanges,
     ApproveStoryTurnChangesRequest,
 )
 from story_game.application.world_approval.approve_world_changes import (
-    ApproveWorldChanges,
     ApproveWorldChangesRequest,
 )
 from story_game.application.extract_story_turn_changes import ExtractedTurnChanges
@@ -1044,7 +1046,7 @@ def _approve_scene(
     sequence: StorySequence | None = StorySequence(3),
     diagnostics: FakeDiagnosticsLog | None = None,
 ):
-    result = ApproveWorldChanges(diagnostics=diagnostics or FakeDiagnosticsLog()).apply(
+    result = build_approve_world_changes(diagnostics=diagnostics or FakeDiagnosticsLog()).apply(
         ApproveWorldChangesRequest(
             world=world or _scene_world("hall"),
             candidate=candidate,

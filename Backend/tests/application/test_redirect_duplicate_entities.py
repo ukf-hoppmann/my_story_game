@@ -6,6 +6,9 @@ from itertools import count
 
 import pytest
 
+from story_game.application.world_approval.build_approve_world_changes import (
+    build_approve_world_changes,
+)
 from story_game.application import Success
 from story_game.application.world_approval.approve_initial_world import (
     ApproveInitialWorld,
@@ -13,7 +16,6 @@ from story_game.application.world_approval.approve_initial_world import (
 )
 from story_game.application.world_approval.approve_world_changes import (
     ApprovedWorldChanges,
-    ApproveWorldChanges,
     ApproveWorldChangesRequest,
 )
 from story_game.application.diagnostics import (
@@ -96,7 +98,7 @@ def approve(
 ) -> ApprovedWorldChanges:
     numbers = count(1)
     current = current or world()
-    result = ApproveWorldChanges(
+    result = build_approve_world_changes(
         lambda: sid(f"new-{next(numbers)}"), diagnostics or FakeDiagnosticsLog()
     ).apply(
         ApproveWorldChangesRequest(

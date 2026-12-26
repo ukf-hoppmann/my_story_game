@@ -1,0 +1,265 @@
+"""Settle what every name of a proposal stands for (step 1 of the approval).
+
+Handles in texts become names, what is certainly no new entity is sorted out,
+duplicates point at the existing entity and a being that loses its place
+follows the scene. The order matters: texts are cleaned before anything
+compares them, a valid deactivation no longer counts for the redirect, the
+redirect comes before the model's own "no thing" (which saves what exists), and
+the scene is followed last, because a "new" scene may be the place that was
+left.
+"""
+
+from __future__ import annotations
+
+from dataclasses import dataclass, replace
+from typing import Callable, Mapping
+
+from story_game.application.contracts import Success
+from story_game.application.diagnostics import CleanCause, DropCause, ref_shape
+from story_game.application.world_approval.approval_data import (
+    ApproveWorldChangesRequest,
+    Drop,
+    ItemKey,
+)
+from story_game.application.world_approval.check_item_deactivations import (
+    CheckItemDeactivations,
+    CheckItemDeactivationsRequest,
+)
+from story_game.application.world_approval.find_body_part_items import (
+    FindBodyPartItems,
+    FindBodyPartItemsRequest,
+)
+from story_game.application.world_approval.find_no_things import (
+    FindNoThings,
+    FindNoThingsRequest,
+)
+from story_game.application.world_approval.follow_scene import (
+    FollowScene,
+    FollowSceneRequest,
+)
+from story_game.application.world_approval.redirect_duplicate_entities import (
+    RedirectDuplicateEntities,
+    RedirectDuplicateEntitiesRequest,
+    RedirectedEntities,
+)
+from story_game.application.world_approval.references import References
+from story_game.application.world_approval.replace_text_handles import (
+    ReplacedTexts,
+    ReplaceTextHandles,
+    ReplaceTextHandlesRequest,
+)
+from story_game.application.world_approval.report_cleaned_items import CleanedItem
+from story_game.domain import InvariantCode, StableId
+
+
+@dataclass(frozen=True, slots=True)
+class AssignedReferences:
+    proposal: ApproveWorldChangesRequest
+    """The request with the cleaned and completed candidate."""
+    references: References
+    redirected: RedirectedEntities
+    drops: Mapping[ItemKey, Drop]
+    cleaned: tuple[CleanedItem, ...]
+
+    @property
+    def merged(self) -> frozenset[StableId]:
+        """What the redirected new entities point at."""
+        return frozenset(
+            self.references.entities[
+                self.proposal.candidate.new_entities[redirect.index].local_ref
+            ]
+            for redirect in self.redirected.redirects
+        )
+
+
+class AssignReferences:
+    """Map every usable reference to an ID; a new entity gets one here.
+
+    A local reference that shadows a handle or is used twice is unusable: every
+    entity item with it is dropped, and so is everything naming it. Each of the
+    rules is skipped with ``None``.
+    """
+
+    def __init__(
+        self,
+        new_id: Callable[[], StableId],
+        text_handles: ReplaceTextHandles | None,
+        body_parts: FindBodyPartItems | None,
+        deactivations: CheckItemDeactivations | None,
+        redirect_duplicates: RedirectDuplicateEntities | None,
+        no_things: FindNoThings | None,
+        follow_scene: FollowScene | None,
+    ) -> None:
+        self._new_id = new_id
+        self._text_handles = text_handles
+        self._body_parts = body_parts
+        self._deactivations = deactivations
+        self._redirect_duplicates = redirect_duplicates
+        self._no_things = no_things
+        self._follow_scene = follow_scene
+
+    def apply(
+        self, request: ApproveWorldChangesRequest
+    ) -> Success[AssignedReferences]:
+        replaced = self._replace_handles(request)
+        request = replace(request, candidate=replaced.candidate)
+        drops: dict[ItemKey, Drop] = {}
+        references = self._entity_references(request, drops)
+        used_up = self._used_up_items(request, drops)
+        redirected = self._redirect(request, references, drops, used_up)
+        self._drop_no_things(request, references, drops)
+        request, followed = self._follow(request, references)
+        return Success(
+            AssignedReferences(
+                request,
+                references,
+                redirected,
+                drops,
+                (*replaced.cleaned, *followed),
+            )
+        )
+
+    def _replace_handles(self, request: ApproveWorldChangesRequest) -> ReplacedTexts:
+        if self._text_handles is None:
+            return ReplacedTexts(request.candidate)
+        known = {entity.id: entity for entity in request.world.entities}
+        entities = {
+            handle: known[entity_id]
+            for handle, entity_id in request.entity_handles.items()
+            if entity_id in known
+        }
+        return self._text_handles.apply(
+            ReplaceTextHandlesRequest(
+                request.candidate,
+                entities,
+                frozenset((*request.link_handles, *request.fact_handles)),
+            )
+        ).data
+
+    def _entity_references(
+        self, request: ApproveWorldChangesRequest, drops: dict[ItemKey, Drop]
+    ) -> References:
+        candidate = request.candidate
+        counts: dict[str, int] = {}
+        for item in candidate.new_entities:
+            counts[item.local_ref] = counts.get(item.local_ref, 0) + 1
+        known = dict(request.entity_handles)
+        entities = dict(known)
+        poisoned: dict[str, ItemKey] = {}
+        new_entities: dict[StableId, ItemKey] = {}
+        body_parts: frozenset[int] = frozenset()
+        if self._body_parts is not None:
+            body_parts = self._body_parts.apply(
+                FindBodyPartItemsRequest(request.world, candidate)
+            ).data
+        for index, item in enumerate(candidate.new_entities):
+            key = ("new_entities", index)
+            if item.local_ref in known or counts[item.local_ref] > 1:
+                poisoned.setdefault(item.local_ref, key)
+                drops[key] = Drop(
+                    DropCause.INVARIANT,
+                    code=InvariantCode.DUPLICATE_ID,
+                    ref_shape=ref_shape(item.local_ref),
+                    reason=f"Die lokale Referenz {item.local_ref!r} ist bereits vergeben.",
+                )
+                continue
+            if index in body_parts:
+                poisoned.setdefault(item.local_ref, key)
+                drops[key] = Drop(DropCause.BODY_PART)
+                continue
+            entities[item.local_ref] = self._new_id()
+            new_entities[entities[item.local_ref]] = key
+        for reference in poisoned:
+            entities.pop(reference, None)
+        return References(entities, poisoned, new_entities)
+
+    def _used_up_items(
+        self, request: ApproveWorldChangesRequest, drops: dict[ItemKey, Drop]
+    ) -> frozenset[StableId]:
+        """The items whose deactivation holds; one still in use is dropped."""
+        if self._deactivations is None:
+            return frozenset()
+        checked = self._deactivations.apply(
+            CheckItemDeactivationsRequest(
+                request.world,
+                request.candidate,
+                request.entity_handles,
+                request.sequence,
+            )
+        ).data
+        for index in checked.still_in_use:
+            drops["deactivated_entities", index] = Drop(DropCause.STILL_IN_USE)
+        return checked.used_up
+
+    def _redirect(
+        self,
+        request: ApproveWorldChangesRequest,
+        references: References,
+        drops: dict[ItemKey, Drop],
+        used_up: frozenset[StableId],
+    ) -> RedirectedEntities:
+        """Point duplicates at their target; each counts as a dropped item."""
+        if self._redirect_duplicates is None:
+            return RedirectedEntities(references.entities)
+        found = self._redirect_duplicates.apply(
+            RedirectDuplicateEntitiesRequest(
+                request.world,
+                request.candidate,
+                references.entities,
+                request.entity_handles,
+                used_up,
+            )
+        ).data
+        references.entities = dict(found.entity_ids)
+        for redirect in found.redirects:
+            target = redirect.target_index
+            drops["new_entities", redirect.index] = Drop(
+                redirect.cause,
+                dependency=None if target is None else ("new_entities", target),
+            )
+        return found
+
+    def _drop_no_things(
+        self,
+        request: ApproveWorldChangesRequest,
+        references: References,
+        drops: dict[ItemKey, Drop],
+    ) -> None:
+        if self._no_things is None:
+            return
+        found = self._no_things.apply(
+            FindNoThingsRequest(
+                request.candidate,
+                frozenset(index for area, index in drops if area == "new_entities"),
+            )
+        ).data
+        for index in sorted(found):
+            key = ("new_entities", index)
+            local_ref = request.candidate.new_entities[index].local_ref
+            drops[key] = Drop(DropCause.NOT_A_THING)
+            references.poisoned.setdefault(local_ref, key)
+            references.entities.pop(local_ref, None)
+
+    def _follow(
+        self, request: ApproveWorldChangesRequest, references: References
+    ) -> tuple[ApproveWorldChangesRequest, tuple[CleanedItem, ...]]:
+        """The request with completed moves, and what was completed."""
+        if self._follow_scene is None:
+            return request, ()
+        followed = self._follow_scene.apply(
+            FollowSceneRequest(
+                request.world,
+                request.candidate,
+                references.entities,
+                request.link_handles,
+            )
+        ).data
+        return replace(request, candidate=followed.candidate), tuple(
+            CleanedItem(
+                ("removed_links", index), CleanCause.FOLLOWED_SCENE, (followed.place,)
+            )
+            for index in followed.followed
+        )
+
+
+__all__ = ["AssignReferences", "AssignedReferences"]

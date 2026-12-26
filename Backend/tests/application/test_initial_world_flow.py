@@ -5,9 +5,11 @@ from __future__ import annotations
 from datetime import UTC, datetime
 from itertools import count
 
+from story_game.application.world_approval.build_approve_world_changes import (
+    build_approve_world_changes,
+)
 from story_game.application import Success
 from story_game.application.world_approval.approve_initial_world import ApproveInitialWorld
-from story_game.application.world_approval.approve_world_changes import ApproveWorldChanges
 from story_game.application.diagnostics import ProposalItemDropped, ProposalOrigin
 from story_game.application.initial_world_extraction import ExtractInitialWorldState
 from story_game.application.initialize_story import InitializeStory
@@ -105,7 +107,7 @@ def test_a_start_with_two_owners_of_one_item_still_yields_a_proposal() -> None:
         diagnostics,
         approve_world=ApproveInitialWorld(
             diagnostics=diagnostics,
-            approve_world_changes=ApproveWorldChanges(new_id, diagnostics),
+            approve_world_changes=build_approve_world_changes(new_id, diagnostics),
         ),
     )
     store = RecordingProposalStore()
@@ -167,7 +169,7 @@ def test_first_person_seed_replaces_the_model_narrator_in_the_proposal() -> None
             support.RecordingExtractor(Success(candidate)),
         ),
         approve_world=ApproveInitialWorld(
-            approve_world_changes=ApproveWorldChanges(new_id)
+            approve_world_changes=build_approve_world_changes(new_id)
         ),
     )
 

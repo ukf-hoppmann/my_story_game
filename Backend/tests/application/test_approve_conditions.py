@@ -4,12 +4,14 @@ from __future__ import annotations
 
 from itertools import count
 
+from story_game.application.world_approval.build_approve_world_changes import (
+    build_approve_world_changes,
+)
 from story_game.application.world_approval.approve_initial_world import (
     ApproveInitialWorld,
     ApproveInitialWorldRequest,
 )
 from story_game.application.world_approval.approve_world_changes import (
-    ApproveWorldChanges,
     ApproveWorldChangesRequest,
 )
 from story_game.application.diagnostics import (
@@ -71,7 +73,7 @@ def update(**changes) -> CandidateEntityUpdate:
 def approve(*updates, new_entities=()):
     numbers = count(1)
     diagnostics = FakeDiagnosticsLog()
-    changes = ApproveWorldChanges(
+    changes = build_approve_world_changes(
         lambda: sid(f"id-{next(numbers)}"), diagnostics
     ).apply(
         ApproveWorldChangesRequest(

@@ -88,6 +88,15 @@ cd Backend && pytest
 cd Frontend-Web && npm test
 ```
 
+Typprüfung des Backends mit mypy (Standardstrenge, Einstellungen in
+`Backend/pyproject.toml`), ohne Meldungen:
+
+```bash
+cd Backend
+pip install -e '.[typecheck]'
+mypy
+```
+
 ## Dokumentation
 
 - [Architektur](docs/techdocs/architecture.md)

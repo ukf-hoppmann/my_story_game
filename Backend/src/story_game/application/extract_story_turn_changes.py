@@ -20,6 +20,7 @@ from story_game.application.extraction_trace import (
 )
 from story_game.application.llm import (
     ExtractionPart,
+    ExtractionPromptSelection,
     ExtractionPromptSelectionResolver,
     GenerationConfiguration,
     GenerationConfigurationResolver,
@@ -227,6 +228,7 @@ class ExtractStoryTurnChanges:
             request.configuration.prompt_package_id,
             request.configuration.prompt_package_version,
         )
+        selections: tuple[ExtractionPromptSelection, ...]
         if len(self._groups) == 1:
             selections = (self._prompt_resolver.resolve(*package),)
             world_state = projection.text

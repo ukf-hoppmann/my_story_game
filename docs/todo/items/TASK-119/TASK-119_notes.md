@@ -2,15 +2,15 @@
 
 ## State
 
-- Goal/Status: Vorgehen vom Owner bestätigt, Umsetzung steht an. (2026-12-26)
-- Next step: Umsetzen. (2026-12-26)
+- Goal/Status: Umgesetzt und geprüft, wartet auf Bestätigung. (2026-12-26)
+- Next step: Owner bestätigt. (2026-12-26)
 - Open: nichts
 - Decided:
   - mypy in Standardstrenge, alle Meldungen beheben (Owner, 2026-12-26)
   - Task aus dem Audit anlegen (Owner, 2026-12-26)
 - References: Spec TASK-119_spec.md; `docs/development/architecture.md` Regel 2 (typisierter Vertrag); `TASK-114`, `TASK-120`
 
-State confirmed after entry 2026-12-26 — Neuer Stand von `main` (6e1d481f3d91)
+State confirmed after entry 2026-12-26 — Umsetzung (f17f5749f2fe)
 
 ## 2026-12-26 — Befund aus dem Audit
 
@@ -72,6 +72,24 @@ State confirmed after entry 2026-12-26 — Neuer Stand von `main` (6e1d481f3d91)
 ### Discussed
 
 - Mit dem Zug ohne Eingabe (Backend 0.8.0) meldet mypy 87 statt 85 Fehler in 17 Dateien. Neu: `generate_story.py` und `story_generation_wire.py`, beide weil Eingabe oder Anweisung leer sein kann.
+
+### Decided
+
+- Nichts Neues entschieden.
+
+### Open
+
+- Nichts.
+
+## 2026-12-26 — Umsetzung
+
+### Discussed
+
+- `mypy` in `Backend/`: keine Meldung in 277 Quelldateien (mypy 2.5.0, mit `warn_unused_ignores`). Vorher 37 Meldungen in 17 Dateien, davon eine überflüssige Ausnahme.
+- Jede Meldung geprüft: kein echter Fehler, nur ungenaue Angaben. Deshalb kein neuer Test.
+- Im Quelltext steht kein `# type: ignore` mehr. `Any` neu an einer Stelle mit Begründung (`turn_extraction_wire.py`, dynamisches Schema). Drei Arten `assert` an Stellen, an denen die Datenbank oder die Anfrage immer einen Wert liefert.
+- Neu: `CharacterProfile.with_fields`, `StoryGenerationRequest.current_text`. Die Schemata der Zug-Extraktion sind unverändert (verglichen).
+- Tests: Backend 2593 bestanden, 10 übersprungen; Tools 187 bestanden.
 
 ### Decided
 

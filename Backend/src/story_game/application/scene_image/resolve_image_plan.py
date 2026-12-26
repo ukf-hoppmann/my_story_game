@@ -10,6 +10,7 @@ from story_game.application.image_catalog import (
     ImageCatalogStoreError,
     ImageGenerationSetting,
     ImageGenerationSettingReader,
+    ImageLoraEntry,
     ImageModelEntry,
     ImageSettingStoreError,
     PromptStyle,
@@ -71,7 +72,13 @@ class ResolveImageGenerationPlan:
             )
         return Success(self._plan(setting, models, loras, request.seed))
 
-    def _plan(self, setting: ImageGenerationSetting, models, loras, seed: int) -> ImageGenerationPlan:  # type: ignore[no-untyped-def]
+    def _plan(
+        self,
+        setting: ImageGenerationSetting,
+        models: tuple[ImageModelEntry, ...],
+        loras: tuple[ImageLoraEntry, ...],
+        seed: int,
+    ) -> ImageGenerationPlan:
         by_key = {model.key: model for model in models}
         by_file = {lora.file: lora for lora in loras}
         model = by_key[setting.model_key]

@@ -2,7 +2,8 @@
 
 from __future__ import annotations
 
-from typing import Literal
+from collections.abc import Sequence
+from typing import Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, create_model
 
@@ -150,23 +151,24 @@ class _WireSceneReferenceWithEvidence(_WireSceneReference):
 
 
 class _WireCandidate(_WireModel):
-    new_entities: list[_WireNewEntity]
-    entity_updates: list[_WireEntityUpdate]
-    added_links: list[_WireLink]
-    removed_links: list[_WireRemoval] = Field(
+    # ``Sequence``, not ``list``: the variant with evidence narrows the items.
+    new_entities: Sequence[_WireNewEntity]
+    entity_updates: Sequence[_WireEntityUpdate]
+    added_links: Sequence[_WireLink]
+    removed_links: Sequence[_WireRemoval] = Field(
         description="Relations the narration ended, e.g. a place that was left."
     )
-    added_facts: list[_WireFact]
-    removed_facts: list[_WireRemoval] = Field(
+    added_facts: Sequence[_WireFact]
+    removed_facts: Sequence[_WireRemoval] = Field(
         description="Facts the narration made untrue."
     )
-    deactivated_entities: list[_WireRemoval] = Field(
+    deactivated_entities: Sequence[_WireRemoval] = Field(
         description=(
             "Items the narration used up or destroyed, so they no longer exist. "
             "Not for items that were only handed over or put down."
         )
     )
-    scene: list[_WireSceneReference] = Field(
+    scene: Sequence[_WireSceneReference] = Field(
         description=(
             "Where the narration looks after this turn, most relevant first. "
             "Repeat the current scene when it did not move; use an empty list "
@@ -229,7 +231,8 @@ def parse_response(
 ) -> TurnChangeCandidate:
     answer = _wire_model(call.request).model_validate_json(text)
     wire = _full_model(call.request).model_construct(
-        **{area: getattr(answer, area, []) for area in _WireCandidate.model_fields}
+        _fields_set=None,
+        **{area: getattr(answer, area, []) for area in _WireCandidate.model_fields},
     )
     return _candidate_from_wire(wire, call_id, router)
 
@@ -244,7 +247,9 @@ def _wire_model(request: TurnExtractionRequest) -> type[_WireModel]:
     if set(request.parts) == set(ExtractionPart):
         return full
     areas = {area for part in request.parts for area in PART_AREAS[part]}
-    fields = {
+    # ``Any``: pydantic's field definitions are built at run time; with a
+    # precise value type no overload of ``create_model`` matches.
+    fields: dict[str, Any] = {
         name: (field.annotation, field)
         for name, field in full.model_fields.items()
         if name in areas
@@ -351,7 +356,7 @@ def _evidence(item: _WireModel) -> str | None:
     return getattr(item, "evidence", None)
 
 
-def _removals(items: list[_WireRemoval]) -> tuple[CandidateRemoval, ...]:
+def _removals(items: Sequence[_WireRemoval]) -> tuple[CandidateRemoval, ...]:
     return tuple(CandidateRemoval(item.handle, _evidence(item)) for item in items)
 
 

@@ -121,9 +121,9 @@ class GenerateStory:
             )
 
         current = (
-            {"input": call.request.user_prompt}
+            {"input": call.request.current_text}
             if continuation is None
-            else {"continue": call.request.continuation_instruction}
+            else {"continue": call.request.current_text}
         )
         trace_prompt_origin(
             self._diagnostics,

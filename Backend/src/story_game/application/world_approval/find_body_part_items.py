@@ -15,8 +15,8 @@ import re
 from dataclasses import dataclass
 
 from story_game.application.contracts import Success
-from story_game.application.llm import TurnChangeCandidate
-from story_game.domain import EntityKind, WorldState
+from story_game.application.llm import CandidateEntity, TurnChangeCandidate
+from story_game.domain import EntityKind, WorldEntity, WorldState
 
 _BODY_PARTS_DE = """
     arm arme auge augen augenbraue augenbrauen augenlid augenlider bauch bein
@@ -99,12 +99,13 @@ class FindBodyPartItems:
     def apply(
         self, request: FindBodyPartItemsRequest
     ) -> Success[frozenset[int]]:
+        entities: tuple[WorldEntity | CandidateEntity, ...] = (
+            *request.world.active_entities,
+            *request.candidate.new_entities,
+        )
         names = [
             name
-            for entity in (
-                *request.world.active_entities,
-                *request.candidate.new_entities,
-            )
+            for entity in entities
             if entity.kind is EntityKind.CHARACTER
             for name in (entity.label, *entity.aliases)
         ]

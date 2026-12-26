@@ -153,6 +153,7 @@
     },
     "replay": {
       "button": "Ab hier neu erzählen",
+      "sectionAbove": "Abschnitt darüber neu erzählen",
       "title": "Ab hier neu erzählen",
       "laterTurns_one": "{{count}} späterer Zug wird archiviert",
       "laterTurns_other": "{{count}} spätere Züge werden archiviert",

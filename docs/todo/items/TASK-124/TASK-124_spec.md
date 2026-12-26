@@ -11,8 +11,16 @@ Verhalten, Wortlaut der Anweisung und Regeltexte freigegeben durch den Owner am
 - Die eigene Figur darf Kleinigkeiten tun, die sich aus der Szene ergeben. Sie
   trifft keine Entscheidung, beginnt nichts Neues und sagt höchstens ein kurzes
   Wort. Das gilt bei jeder Einstellung der Spielerfreiheit, auch bei `strict`.
-- Im Verlauf steht kein „Du: …“ und keine Sprechblase des Spielers. Der Knopf
-  zum Neu-Erzählen hängt wie sonst unter dem Abschnitt.
+- Im Verlauf steht kein „Du: …“ und keine Sprechblase des Spielers. Der Abschnitt
+  steht in der Box des Textes, den er fortsetzt, getrennt durch eine dünne
+  Linie. Das gilt in Chat und Fließtext, für mehrere Fortsetzungen
+  hintereinander und auch nach der Eröffnung.
+- Bild und Neu-Erzählen stehen einmal unter der Box und gelten für den neuesten
+  Abschnitt. Am Ende jeder Linie steht ein kleines, blasses „Abschnitt darüber
+  neu erzählen“; unter der Eröffnung fehlt es, weil sie kein Zug ist. Bilder
+  früherer Abschnitte bleiben an ihrer Stelle.
+- „wird erzählt…“ und ein Fehler erscheinen in derselben Box unter der Linie;
+  nach einem Fehler wiederholt der Knopf unter der Box den gescheiterten Zug.
 
 ## Anweisung an das Modell
 
@@ -86,6 +94,8 @@ wortgleich:
   im Zusammenfassungsfenster, neu erzählt (unverändert und mit Text), gescheitert
   und wiederholt; leerer Text bleibt abgelehnt; Wortlaut in allen Sets gleich.
 - Migration auf einer Datenbank mit vorhandenen Zügen.
-- Oberfläche: Zustände des Knopfs, Verlauf ohne Sprechblase, schmale Breite.
+- Oberfläche: Zustände des Knopfs, Verlauf ohne Sprechblase, gemeinsame Box in
+  beiden Ansichten (Linie, Knöpfe, laufender und gescheiterter Zug), schmale
+  Breite.
 - Ob das Modell die Szene voranbringt und die Figur zurückhaltend bleibt, zeigt
   nur ein Spiel mit echtem Modell.

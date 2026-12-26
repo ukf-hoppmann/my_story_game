@@ -1,7 +1,8 @@
 # STORY-026 — Spezifikation: Ziele im Spiel
 
 Das Verhalten hat der Owner am 2026-12-27 entschieden. Noch nicht freigegeben
-sind die Regeltexte am Ende. Gründe und verworfene Wege stehen in den Notizen.
+sind die mit **Vorschlag** markierte Stelle und die Regeltexte am Ende. Gründe
+und verworfene Wege stehen in den Notizen.
 
 ## Umfang
 
@@ -49,8 +50,9 @@ sind die Regeltexte am Ende. Gründe und verworfene Wege stehen in den Notizen.
   Erwähnung beendet nichts. Titel und Beschreibung ändert der Aufruf nie.
 - Ist danach keine Hauptquest offen, leitet ein weiterer Aufruf mit dem
   Story-Modell die nächste ab, aus Prämisse, Zusammenfassungen, letzten Zügen
-  und neuer Erzählung. Das gilt auch, wenn der Spieler die alte aufgegeben hat
-  oder das Spiel vor dieser Story begann.
+  und neuer Erzählung. Das gilt auch, wenn der Spieler die alte aufgegeben hat.
+- **Vorschlag:** Auch ein Spiel, das vor dieser Story begann, bekommt so mit
+  seinem nächsten Zug eine Hauptquest. Bisher war es ausgenommen.
 - Beides geht durch die gemeinsame Freigabe und wird mit dem Zug gespeichert.
 - Scheitert ein Aufruf auch beim zweiten Versuch, bleibt der Zug gültig, und die
   Ziele bleiben, wie sie sind.

@@ -6,6 +6,7 @@
 - Next step: Freigabe von Regeltexten, Aufteilung in Tasks und Plan für den ersten Task einholen. (2026-12-27)
 - Open:
   - Regeltexte in der Spec freigeben (2026-12-27)
+  - Bekommen auch schon laufende Spiele eine Hauptquest? Vorschlag: ja, mit dem nächsten Zug (2026-12-27)
   - Fünf Tasks anlegen und die Abhängigkeit von `STORY-024` streichen? (2026-12-27)
   - Seit 81b824d fehlt `Backend/prompts/story.base/1.toml` auf `main`: Das Backend startet nicht. Vor der Umsetzung beheben (2026-12-27)
 - Decided:
@@ -25,7 +26,7 @@
   - Beim Spielstart entsteht nur die Hauptquest, sinnvoll abgeleitet (Owner, 2026-12-27)
 - References: Spec STORY-026_spec.md; TASK-127, STORY-024, TASK-049, TASK-080
 
-State confirmed after entry 2026-12-27 — Empfehlungen angenommen, Regeltexte und Aufteilung (dfff160fc894)
+State confirmed after entry 2026-12-27 — Empfehlungen angenommen, Regeltexte und Aufteilung (a0be1d5fc1bd)
 
 ## 2026-12-26 — Anlage
 
@@ -177,8 +178,10 @@ Backlog-Stand: Auf `main` heißt die Story `STORY-026`. `TODO.md` und `archive.m
 - Der Owner nimmt alle vier Empfehlungen und den neuen Wortlaut an. Ziel, Kriterien und Zusammenfassung in `TODO.md` sind angepasst.
 - Beim Ausarbeiten festgelegt, Einzelheiten in der Spec:
   - `related_entity_ids` wird umbenannt und trägt künftig die Figuren, denen ein Ziel gehört. Ein zweites Feld daneben hätte keinen Nutzen, weil bisher nichts Ziele anlegt.
-  - Eine neue Hauptquest entsteht immer dann, wenn nach einem Zug keine offen ist. Damit sind Ende, Aufgeben, eine fehlende Quest aus der Eröffnung und schon laufende Spiele mit einer Regel abgedeckt. Das ersetzt den Vorschlag, laufende Spiele auszunehmen.
+  - Eine neue Hauptquest entsteht immer dann, wenn nach einem Zug keine offen ist. Damit sind Ende, Aufgeben und eine fehlende Quest aus der Eröffnung mit einer Regel abgedeckt.
   - Ob der Beleg wörtlich in der Erzählung steht, wird nur protokolliert. Es zur Bedingung zu machen, würde bei kleinen Modellen echte Enden verwerfen; das Testspiel zeigt, ob es nötig ist.
+  - Höchstens eine offene Hauptquest im Spiel statt je Figur: folgt daraus, dass sich die Figuren eine teilen.
+- Laufende Spiele: Der angenommene Entwurf nahm sie aus. Mit der Regel „keine offen, also ableiten“ bekämen sie ohne Mehraufwand eine Hauptquest; sie auszunehmen, bräuchte eine eigene Bedingung. Empfehlung: einschließen. Offen.
 - Aufteilung (Vorschlag, je eine Session):
 
 | Task | Ergebnis | Braucht |
@@ -197,4 +200,4 @@ Backlog-Stand: Auf `main` heißt die Story `STORY-026`. `TODO.md` und `archive.m
 
 ### Open
 
-- Regeltexte, Tasks samt Abhängigkeit und `1.toml`, siehe Kopf.
+- Regeltexte, laufende Spiele, Tasks samt Abhängigkeit und `1.toml`, siehe Kopf.

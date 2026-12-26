@@ -333,6 +333,27 @@ describe("Wizard", () => {
     expect(screen.getByText("Prosastil")).toBeInTheDocument();
   });
 
+  it("Stil: offers quests, on by default, without opening the own combination", async () => {
+    vi.spyOn(client, "fetchPromptProfileCatalog").mockResolvedValue(catalog);
+    const proposeRun = vi.spyOn(client, "proposeRun").mockResolvedValue(proposal);
+    const user = userEvent.setup();
+    renderWizard();
+    await screen.findByRole("button", { name: "Dark Fantasy" });
+    await fillWeltStep(user);
+    await fillFigurStep(user);
+
+    const quests = screen.getByRole("checkbox", { name: "Quests" });
+    expect(quests).toBeChecked();
+    expect(quests).toHaveAccessibleDescription(
+      "Deine Geschichte bekommt eine Hauptquest. Schalte sie aus, wenn du lieber ohne Ziel spielst. Du kannst das im Spiel jederzeit ändern.",
+    );
+    await user.click(quests);
+    await user.click(screen.getByRole("button", { name: "Vorschlag erstellen" }));
+
+    await screen.findByRole("heading", { name: "Geschichte bestätigen" });
+    expect(proposeRun.mock.calls[0][0].quests_enabled).toBe(false);
+  });
+
   it("Stil: picking a preset sets all five underlying fields", async () => {
     vi.spyOn(client, "fetchPromptProfileCatalog").mockResolvedValue(catalog);
     const user = userEvent.setup();

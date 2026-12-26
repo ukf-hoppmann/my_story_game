@@ -33,6 +33,7 @@ import {
   itemRemovalToggled,
   stepChanged,
   proposalReceived,
+  questsToggled,
   type WizardStep,
   type WizardTextField,
   wizardReset,
@@ -40,6 +41,7 @@ import {
 import { matchingPresetId, type StylePresetValues } from "../../components/PromptProfile/stylePresets";
 import { CategoryField } from "../../components/PromptProfile/CategoryField";
 import { PresetGrid } from "../../components/PromptProfile/PresetGrid";
+import { ToggleField } from "../../components/ToggleField/ToggleField";
 import { ProfileFields } from "../../components/CharacterProfile/ProfileFields";
 import { Disclosure } from "./Disclosure";
 import { ProposedCharacterTexts } from "./ProposedCharacterTexts";
@@ -392,6 +394,15 @@ export function Wizard() {
                   />
                 </div>
               )}
+
+              <div className="wizard-quests">
+                <ToggleField
+                  label={t("quests.label")}
+                  hint={t("wizard.questsHint")}
+                  checked={wizard.questsEnabled}
+                  onChange={(checked) => dispatch(questsToggled(checked))}
+                />
+              </div>
 
               <ErrorBanner error={proposeState.error} fallbackKey="wizard.proposeError" className="wizard-error" />
 

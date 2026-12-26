@@ -317,6 +317,12 @@
   margin: 0 0 6px;
 }
 
+.wizard-quests {
+  margin-top: 22px;
+  padding-top: 18px;
+  border-top: 1px solid var(--surface-line);
+}
+
 .wizard-hint-block {
   color: var(--text-faint);
   font-size: 0.8rem;

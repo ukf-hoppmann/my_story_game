@@ -7,10 +7,17 @@ import { ErrorBanner } from "../../components/ErrorBanner/ErrorBanner";
 import { CategoryField } from "../../components/PromptProfile/CategoryField";
 import { PresetGrid } from "../../components/PromptProfile/PresetGrid";
 import { matchingPresetId, type StylePresetValues } from "../../components/PromptProfile/stylePresets";
+import { ToggleField } from "../../components/ToggleField/ToggleField";
 import { ChevronDownIcon } from "../../icons";
 import "./StorySettings.css";
 
 type Field = keyof EditablePromptProfile;
+
+/** Everything this screen changes; applied and discarded together. */
+interface Draft {
+  profile: EditablePromptProfile;
+  questsEnabled: boolean;
+}
 
 /** Catalog category, profile field, and label key, in display order. */
 type Row = [category: string, field: Field, label: string];
@@ -47,7 +54,7 @@ function sameProfile(left: EditablePromptProfile, right: EditablePromptProfile):
   return fields.every((field) => (left[field] ?? "") === (right[field] ?? ""));
 }
 
-/** Changes the story profile of one running game. Nothing is stored until
+/** Changes the story profile and the quests switch of one running game. Nothing is stored until
  *  "Übernehmen"; the next turn is narrated with the stored profile. */
 export function StorySettings({
   runId,
@@ -63,17 +70,22 @@ export function StorySettings({
   const { t } = useTranslation();
   const { data: catalog, error: catalogError } = usePromptProfileCatalogQuery();
   const [updateConfiguration, updateState] = useUpdateConfigurationMutation();
-  const [draft, setDraft] = useState<EditablePromptProfile | null>(null);
+  const [draft, setDraft] = useState<Draft | null>(null);
   const [combinationOpen, setCombinationOpen] = useState(false);
 
-  const saved = editable(state);
-  const current = draft ?? saved;
-  const changed = !sameProfile(current, saved);
+  const saved: Draft = { profile: editable(state), questsEnabled: state.configuration.quests_enabled };
+  const current = draft?.profile ?? saved.profile;
+  const questsEnabled = draft?.questsEnabled ?? saved.questsEnabled;
+  const changed = !sameProfile(current, saved.profile) || questsEnabled !== saved.questsEnabled;
   const director = state.configuration.prompt_profile.control_mode === "director";
 
-  function edit(patch: Partial<EditablePromptProfile>) {
+  function change(patch: Partial<Draft>) {
     updateState.reset();
-    setDraft({ ...current, ...patch });
+    setDraft({ profile: current, questsEnabled, ...patch });
+  }
+
+  function edit(patch: Partial<EditablePromptProfile>) {
+    change({ profile: { ...current, ...patch } });
   }
 
   function applyPreset(values: StylePresetValues) {
@@ -89,6 +101,7 @@ export function StorySettings({
         base_revision: state.revision,
         language: state.configuration.language,
         prompt_profile: tone ? { ...profile, tone } : profile,
+        quests_enabled: questsEnabled,
       },
     });
     if ("error" in result) {
@@ -142,6 +155,15 @@ export function StorySettings({
           </section>
 
           <section>{rows(OTHERS)}</section>
+
+          <section>
+            <ToggleField
+              label={t("quests.label")}
+              hint={t("quests.hint")}
+              checked={questsEnabled}
+              onChange={(checked) => change({ questsEnabled: checked })}
+            />
+          </section>
 
           {Boolean(updateState.error) && (
             <div role="alert">

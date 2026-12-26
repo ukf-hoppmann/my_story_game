@@ -19,6 +19,7 @@ import { Button } from "../../components/Button/Button";
 import { ErrorBanner } from "../../components/ErrorBanner/ErrorBanner";
 import { VersionHistory } from "../../components/VersionHistory/VersionHistory";
 import { formatDateTime } from "../../utils/formatDateTime";
+import { ImageAccountSettings } from "./ImageAccountSettings";
 import { ImageAutomationSettings } from "./ImageAutomationSettings";
 
 const DEFAULT_MAX_LORAS = 6;
@@ -609,8 +610,8 @@ function SettingForm({
 }
 
 /**
- * Admin page "Bilder": when images are created automatically, and below that
- * how they are made: import the image catalog and choose model, LoRAs,
+ * Admin page "Bilder": when images are created automatically, which Modal
+ * account renders them, and below that how they are made: import the image catalog and choose model, LoRAs,
  * refinement and negative prompts used for every scene image. Every save is a
  * new version; without one the defaults from the backend configuration apply.
  */
@@ -626,6 +627,7 @@ export function ImageSettings() {
       </div>
       <p className="settings-muted">{t("settings.images.intro")}</p>
       <ImageAutomationSettings />
+      <ImageAccountSettings />
       {(catalog.isLoading || setting.isLoading) && (
         <p className="settings-muted">{t("settings.images.loading")}</p>
       )}

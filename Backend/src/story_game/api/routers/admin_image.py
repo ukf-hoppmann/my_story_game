@@ -1,4 +1,4 @@
-"""Admin endpoints for the image catalog and the image-generation setting (role ``admin``)."""
+"""Admin endpoints for the image catalog, setting, and account (role ``admin``)."""
 
 from __future__ import annotations
 
@@ -8,8 +8,10 @@ from fastapi import APIRouter, Depends, HTTPException, status
 
 from story_game.api.auth import VerifiedCaller
 from story_game.api.dependencies import ApiDependencies, get_api_dependencies, require_admin
-from story_game.api.results import unwrap
+from story_game.api.results import OperationFailed, unwrap
 from story_game.api.schemas.admin_image import (
+    ImageAccountModel,
+    ImageAccountsModel,
     ImageCatalogImportResultModel,
     ImageCatalogModel,
     ImageGenerationSettingFieldsModel,
@@ -19,8 +21,15 @@ from story_game.api.schemas.admin_image import (
     ImageLoraModel,
     ImageModelModel,
     ImportImageCatalogRequestModel,
+    SelectImageAccountRequestModel,
     SelectedLoraModel,
     SkippedCatalogEntryModel,
+)
+from story_game.application.image_accounts import (
+    GetImageAccountsRequest,
+    ImageAccountOperations,
+    ImageAccountsView,
+    SelectImageAccountRequest,
 )
 from story_game.application.image_catalog import (
     GetImageGenerationSettingRequest,
@@ -35,6 +44,7 @@ from story_game.application.image_catalog import (
     SelectedLora,
     UpdateImageGenerationSettingRequest,
 )
+from story_game.application.scene_image import SceneImageError, SceneImageErrorKind
 
 router = APIRouter(prefix="/api/v1/admin/image", tags=["admin-image"])
 
@@ -46,6 +56,17 @@ def _operations(dependencies: ApiDependencies) -> ImageCatalogOperations:
             detail="Die Bildverwaltung ist nicht eingerichtet",
         )
     return dependencies.image_catalog
+
+
+def _accounts(dependencies: ApiDependencies) -> ImageAccountOperations:
+    if dependencies.image_accounts is None:
+        raise OperationFailed(
+            SceneImageError(
+                SceneImageErrorKind.DISABLED,
+                "Szenenbilder sind in dieser Installation nicht aktiviert.",
+            )
+        )
+    return dependencies.image_accounts
 
 
 def _editor(caller: VerifiedCaller) -> str:
@@ -98,6 +119,19 @@ def _version(version: ImageGenerationSettingVersion) -> ImageGenerationSettingVe
         refine_strength=setting.refine_strength,
         negative_prompt=setting.negative_prompt,
         refine_negative_prompt=setting.refine_negative_prompt,
+    )
+
+
+def _accounts_model(view: ImageAccountsView) -> ImageAccountsModel:
+    selection = view.selection
+    return ImageAccountsModel(
+        accounts=[
+            ImageAccountModel(account_id=account.account_id, label=account.label)
+            for account in view.accounts
+        ],
+        active_account_id=view.active_account_id,
+        updated_at=None if selection is None else selection.updated_at,
+        updated_by=None if selection is None else selection.updated_by,
     )
 
 
@@ -200,3 +234,34 @@ def setting_history(
         _operations(dependencies).setting_history.apply(ListImageGenerationSettingHistoryRequest())
     )
     return ImageGenerationSettingHistoryModel(versions=[_version(v) for v in versions])
+
+
+@router.get(
+    "/accounts",
+    response_model=ImageAccountsModel,
+    summary="List the accounts at the image provider and the one that renders new images",
+)
+def read_accounts(
+    dependencies: Annotated[ApiDependencies, Depends(get_api_dependencies)],
+    _admin: Annotated[VerifiedCaller, Depends(require_admin)],
+) -> ImageAccountsModel:
+    return _accounts_model(unwrap(_accounts(dependencies).get.apply(GetImageAccountsRequest())))
+
+
+@router.put(
+    "/accounts/active",
+    response_model=ImageAccountsModel,
+    summary="Select the account that renders new images of all games",
+)
+def select_account(
+    payload: SelectImageAccountRequestModel,
+    dependencies: Annotated[ApiDependencies, Depends(get_api_dependencies)],
+    admin: Annotated[VerifiedCaller, Depends(require_admin)],
+) -> ImageAccountsModel:
+    return _accounts_model(
+        unwrap(
+            _accounts(dependencies).select.apply(
+                SelectImageAccountRequest(payload.account_id, _editor(admin))
+            )
+        )
+    )

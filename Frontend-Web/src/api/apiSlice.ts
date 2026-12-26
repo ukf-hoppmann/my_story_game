@@ -4,6 +4,7 @@ import {
   archiveSceneImage,
   createSceneImage,
   fetchImageCatalog,
+  fetchImageAccounts,
   fetchImageSetting,
   fetchImageSettingHistory,
   importImageCatalog,
@@ -26,6 +27,7 @@ import {
   fetchPlayerInput,
   proposeRun,
   resetModelSettings,
+  selectImageAccount,
   selectPromptSet,
   archivePromptOption,
   listArchivedPromptOptions,
@@ -52,6 +54,7 @@ import { toQueryError, type QueryError } from "./queryError";
 import type {
   AdminModelOverview,
   AdminPromptSetOverview,
+  ImageAccounts,
   ImageCatalog,
   ImageCatalogImportResult,
   ImageSettingFields,
@@ -115,6 +118,7 @@ export const apiSlice = createApi({
     "AdminPromptSet",
     "AdminModel",
     "AdminImage",
+    "ImageAccount",
     "WorldTracking",
     "StorySummary",
     "TurnSchedule",
@@ -531,6 +535,26 @@ export const apiSlice = createApi({
       },
       invalidatesTags: ["AdminImage"],
     }),
+    imageAccounts: builder.query<ImageAccounts, void>({
+      queryFn: async () => {
+        try {
+          return { data: await fetchImageAccounts() };
+        } catch (error) {
+          return { error: toQueryError(error, "apiSlice.imageAccounts") };
+        }
+      },
+      providesTags: ["ImageAccount"],
+    }),
+    selectImageAccount: builder.mutation<ImageAccounts, string>({
+      queryFn: async (accountId) => {
+        try {
+          return { data: await selectImageAccount(accountId) };
+        } catch (error) {
+          return { error: toQueryError(error, "apiSlice.selectImageAccount") };
+        }
+      },
+      invalidatesTags: ["ImageAccount"],
+    }),
     imageSettingHistory: builder.query<ImageSettingHistory, void>({
       queryFn: async () => {
         try {
@@ -648,6 +672,8 @@ export const {
   useImageSettingQuery,
   useSaveImageSettingMutation,
   useImageSettingHistoryQuery,
+  useImageAccountsQuery,
+  useSelectImageAccountMutation,
   useBackendVersionQuery,
   useSceneImageCapabilitiesQuery,
   useLazySceneImageCapabilitiesQuery,

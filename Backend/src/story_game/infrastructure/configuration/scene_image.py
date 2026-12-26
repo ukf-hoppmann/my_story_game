@@ -1,13 +1,14 @@
-"""Validated ``[scene_image]`` settings and Modal credentials.
+"""Validated ``[scene_image]`` settings and the Modal accounts.
 
 The feature is off unless ``enabled = true``: the target deployment may not
 be able to reach Modal at all, so every default is the disabled state.
-Credentials never live in ``app.toml``; they are read from the sibling,
-gitignored ``scene_image.secrets.toml`` (llm-integration §3).
+Credentials never live in ``app.toml``; the accounts are read from the
+sibling, gitignored ``scene_image.secrets.toml`` (llm-integration §3).
 """
 
 from __future__ import annotations
 
+import re
 import tomllib
 from dataclasses import dataclass
 from pathlib import Path
@@ -18,6 +19,9 @@ from .app_config import AppConfigurationError
 
 MIN_REFINE_STRENGTH = 0.1
 MAX_REFINE_STRENGTH = 0.8
+
+_STANDARD_ACCOUNT_ID = "standard"
+_ACCOUNT_ID = re.compile(r"[A-Za-z0-9_-]{1,64}")
 
 
 @dataclass(frozen=True, slots=True)
@@ -38,6 +42,16 @@ class ModalCredentials:
     @property
     def bearer(self) -> str:
         return f"{self.key}.{self.secret}"
+
+
+@dataclass(frozen=True, slots=True)
+class ModalAccount:
+    """One Modal account that runs the image service: its address and its token."""
+
+    account_id: str
+    label: str
+    url: str
+    credentials: ModalCredentials
 
 
 @dataclass(frozen=True, slots=True)
@@ -146,26 +160,75 @@ def _modal(table: dict[str, Any], path: Path) -> ModalSettings:
     )
 
 
-def load_modal_credentials(config_path: str | Path) -> ModalCredentials | None:
-    """Read ``scene_image.secrets.toml`` next to ``config_path``; ``None`` if absent."""
+def load_modal_accounts(
+    config_path: str | Path, standard_url: str
+) -> tuple[ModalAccount, ...]:
+    """Read the accounts of ``scene_image.secrets.toml`` next to ``config_path``.
+
+    ``[modal]`` holds only a token; it is the account ``standard`` at
+    ``standard_url`` (``scene_image.modal.url``). Every ``[accounts.<id>]``
+    names its own address. The standard account comes first, the others keep
+    the order of the file. A missing file has no accounts.
+    """
     path = Path(config_path).parent / "scene_image.secrets.toml"
     if not path.is_file():
-        return None
+        return ()
     try:
         document = tomllib.loads(path.read_text(encoding="utf-8"))
-    except (OSError, tomllib.TOMLDecodeError) as error:
+    except (OSError, UnicodeDecodeError, tomllib.TOMLDecodeError) as error:
         raise AppConfigurationError(
             f"Die Szenenbild-Secrets konnten nicht gelesen werden: {path}"
         ) from error
-    _keys(document, {"modal"}, "die Secrets-Konfiguration", path)
-    table = document.get("modal")
-    if not isinstance(table, dict):
-        raise AppConfigurationError(f"{path}: modal muss eine Tabelle sein")
-    _keys(table, {"key", "secret"}, "modal", path)
-    return ModalCredentials(
-        key=_text(table.get("key"), "modal.key", path),
-        secret=_text(table.get("secret"), "modal.secret", path),
+    _keys(document, {"modal", "accounts"}, "der Secrets-Datei", path)
+    accounts: list[ModalAccount] = []
+    if "modal" in document:
+        table = _table(document["modal"], "modal", path)
+        _keys(table, {"key", "secret"}, "modal", path)
+        accounts.append(
+            ModalAccount(
+                _STANDARD_ACCOUNT_ID,
+                "Standard",
+                standard_url,
+                _credentials(table, "modal", path),
+            )
+        )
+    for account_id, entry in _table(document.get("accounts", {}), "accounts", path).items():
+        if not _ACCOUNT_ID.fullmatch(account_id):
+            raise AppConfigurationError(
+                f"{path}: accounts darf nur Kennungen aus Buchstaben, Ziffern, '-' und '_'"
+                " mit höchstens 64 Zeichen enthalten"
+            )
+        if account_id == _STANDARD_ACCOUNT_ID and "modal" in document:
+            raise AppConfigurationError(
+                f"{path}: accounts.{account_id} gibt es schon als [modal]"
+            )
+        accounts.append(_account(account_id, entry, path))
+    return tuple(accounts)
+
+
+def _account(account_id: str, entry: Any, path: Path) -> ModalAccount:
+    label = f"accounts.{account_id}"
+    table = _table(entry, label, path)
+    _keys(table, {"label", "url", "key", "secret"}, label, path)
+    return ModalAccount(
+        account_id,
+        _text(table.get("label", account_id), f"{label}.label", path),
+        _url(table.get("url"), f"{label}.url", path),
+        _credentials(table, label, path),
     )
+
+
+def _credentials(table: dict[str, Any], label: str, path: Path) -> ModalCredentials:
+    return ModalCredentials(
+        key=_text(table.get("key"), f"{label}.key", path),
+        secret=_text(table.get("secret"), f"{label}.secret", path),
+    )
+
+
+def _table(value: Any, label: str, path: Path) -> dict[str, Any]:
+    if not isinstance(value, dict):
+        raise AppConfigurationError(f"{path}: {label} muss eine Tabelle sein")
+    return value
 
 
 def _keys(document: dict[str, Any], allowed: set[str], label: str, path: Path) -> None:
@@ -215,9 +278,10 @@ def _url(value: Any, label: str, path: Path) -> str:
 __all__ = [
     "MAX_REFINE_STRENGTH",
     "MIN_REFINE_STRENGTH",
+    "ModalAccount",
     "ModalCredentials",
     "ModalSettings",
     "SceneImageSettings",
-    "load_modal_credentials",
+    "load_modal_accounts",
     "parse_scene_image",
 ]

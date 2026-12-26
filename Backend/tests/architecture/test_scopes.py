@@ -46,6 +46,7 @@ FILES_WITHOUT_SCOPE = (
     f"{_APPLICATION}/start_playthrough.py",
     f"{_APPLICATION}/start_playthrough_errors.py",
     f"{_APPLICATION}/game_state/**",
+    f"{_APPLICATION}/image_accounts/**",
     f"{_APPLICATION}/image_catalog/**",
     f"{_APPLICATION}/model_settings/**",
     f"{_APPLICATION}/prompt_sets/**",

@@ -593,3 +593,28 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
     5. Tests und Techdocs sind aktualisiert.
   - Summary: Du siehst, was deine Figuren vorhaben und was davon erledigt ist.
     Kommt dran, sobald die Welt stabil ist.
+
+- `NEW-modal-konten` **Mehrere Modal-Konten für Szenenbilder, Auswahl in der Oberfläche**
+  - Type: Task.
+  - Parent: `STORY-012`.
+  - Required for parent: No.
+  - Status: Awaiting confirmation.
+  - Created: 2026-12-26.
+  - Priority: Normal.
+  - Dependencies: None.
+  - Goal: Der Owner kann mehrere Modal-Konten auf dem Server einrichten und in
+    den Einstellungen wählen, welches davon neue Szenenbilder rendert.
+  - Completion criteria: 1. `scene_image.secrets.toml` nimmt mehrere Konten mit
+    Name, Adresse und Token auf; das bisherige Format mit einem Konto geht
+    weiter.
+    2. Der Admin wählt das Konto unter Einstellungen → Bilder. Die Auswahl gilt
+    für alle Spiele ab dem nächsten Bild, ohne Neustart.
+    3. Das Konto wird am Bild gespeichert; beide Stufen laufen darüber, ein
+    Wechsel stört kein Bild in Arbeit.
+    4. Fehlt das gewählte Konto in der Datei, wird mit einer Meldung abgelehnt.
+    Die App nimmt nie von sich aus ein anderes.
+    5. Tokens und Adressen stehen weder in Datenbank noch Browser.
+    6. Tests mit zwei nachgestellten Konten und die Techdocs sind aktualisiert.
+  - Summary: Du kannst mehrere Modal-Konten in einer Datei auf dem Server
+    hinterlegen und in den Bild-Einstellungen auswählen, über welches die
+    nächsten Bilder laufen.

@@ -51,6 +51,11 @@ from tests.api.test_api import (  # noqa: F401 - reused helpers and fixtures
     start_draft_run,
     store,
 )
+from tests.application.image_account_double import (
+    PRIVATE,
+    InMemoryImageAccountDirectory,
+    InMemoryImageAccountSelectionStore,
+)
 from tests.ids import sid
 from story_game.application.scene_image.request_scene_image import build_request_scene_image
 
@@ -163,7 +168,13 @@ def scene_operations(game_store, image_store, renderer, defaults=DEFAULTS) -> Sc
         request=build_request_scene_image(
             LoadGame(game_store, game_store),
             image_store,
-            ResolveImageGenerationPlan(NoSetting(), EmptyCatalog(), defaults),
+            ResolveImageGenerationPlan(
+                NoSetting(),
+                EmptyCatalog(),
+                defaults,
+                InMemoryImageAccountDirectory(PRIVATE),
+                InMemoryImageAccountSelectionStore(),
+            ),
             defaults,
             new_id=lambda: sid(f"api-image-{next(counter)}"),
             new_seed=lambda: 7,

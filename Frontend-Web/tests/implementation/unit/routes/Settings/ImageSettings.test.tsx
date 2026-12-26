@@ -101,6 +101,12 @@ function mockLoad(setting: ImageSettingVersion | null, catalog: ImageCatalog = C
     updated_at: null,
     updated_by: null,
   });
+  vi.spyOn(client, "fetchImageAccounts").mockResolvedValue({
+    accounts: [{ account_id: "standard", label: "Standard" }],
+    active_account_id: "standard",
+    updated_at: null,
+    updated_by: null,
+  });
 }
 
 describe("ImageSettings", () => {
@@ -114,6 +120,13 @@ describe("ImageSettings", () => {
 
     expect(await screen.findByText(/Es gelten die Werte aus der Konfiguration/)).toBeInTheDocument();
     expect(screen.getByText("3 Modelle und 3 LoRAs im Katalog.")).toBeInTheDocument();
+  });
+
+  it("offers the account for new images on the same page", async () => {
+    mockLoad(null);
+    renderPage();
+
+    expect(await screen.findByRole("combobox", { name: "Konto für neue Bilder" })).toHaveValue("standard");
   });
 
   it("imports a catalog file and reports counts and skipped entries", async () => {

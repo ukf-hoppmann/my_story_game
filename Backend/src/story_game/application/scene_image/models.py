@@ -79,6 +79,8 @@ class ImageGenerationPlan:
     width: int
     height: int
     seed: int
+    account_id: str | None = None
+    """The account at the image provider; ``None`` when none is configured."""
 
 
 @dataclass(frozen=True, slots=True)
@@ -112,6 +114,7 @@ class SceneImageRecord:
     loras: tuple[PlannedLora, ...] = ()
     negative_prompt: str | None = None
     refine_negative_prompt: str | None = None
+    account_id: str | None = None
     prompt: str | None = None
     compact_prompt: str | None = None
     error_message: str | None = None
@@ -182,6 +185,7 @@ class ImageRenderRequest:
     loras: tuple[RenderLora, ...] = ()
     negative_prompt: str | None = None
     refinement: ImageRefinement | None = None
+    account_id: str | None = None
 
     def __post_init__(self) -> None:
         if not self.prompt.strip():

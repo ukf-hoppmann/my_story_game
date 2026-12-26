@@ -2,16 +2,18 @@
 
 ## State
 
-- Goal/Status: Vorgehen vom Owner bestätigt, Umsetzung steht an. (2026-12-26)
-- Next step: Umsetzen. (2026-12-26)
-- Open: nichts
+- Goal/Status: Umgesetzt und geprüft, wartet auf Bestätigung. (2026-12-26)
+- Next step: Owner bestätigt den Task. (2026-12-26)
+- Open:
+  - Abweichungen von Regel 2, 5 (Kopien von `formatDateTime`), 6 und 7 ohne eigenen Task: beheben oder stehen lassen? (2026-12-26)
+  - Test liegt neben dem Code statt unter `Backend/tests` (Testregel des Harness); so liegen alle Frontend-Tests. Der Owner kann anders entscheiden. (2026-12-26)
 - Decided:
   - Sieben Regeln ohne Zeilengrenze; Szenenbilder bleiben die einzige Ausnahme (Owner, 2026-12-26)
   - `stylePresets.ts` wird in diesem Task verschoben (Owner, 2026-12-26)
   - Task aus dem Audit anlegen (Owner, 2026-12-26)
-- References: Spec TASK-121_spec.md; `docs/development/architecture.md`, `docs/development/interfaces/catalog-frontend.md`; TASK-039, TASK-054 (Ablage der Frontend-Tests)
+- References: Spec TASK-121_spec.md; `docs/development/architecture/frontend.md`, `Frontend-Web/src/importDirection.test.ts`; TASK-122, TASK-123, TASK-039, TASK-054
 
-State confirmed after entry 2026-12-26 — Freigegeben (82a10a3fa277)
+State confirmed after entry 2026-12-26 — Umsetzung und bestehende Abweichungen (15a557fe9b31)
 
 ## 2026-12-26 — Befund aus dem Audit
 
@@ -78,3 +80,36 @@ State confirmed after entry 2026-12-26 — Freigegeben (82a10a3fa277)
 ### Open
 
 - Nichts.
+
+## 2026-12-26 — Umsetzung und bestehende Abweichungen
+
+### Discussed
+
+- Scope `frontend` angelegt, `stylePresets.ts` samt Test nach `components/PromptProfile/` verschoben, Test für Regel 1 geschrieben. Er war vorher nur wegen `PresetGrid.tsx` → `stylePresets.ts` rot; kein weiterer Befund.
+- Gegenprobe: je ein absichtlicher Verstoß (Ansicht importiert Ansicht, `components` importiert `features`) wurde gemeldet, danach zurückgenommen.
+- Behandlung der Dateien außerhalb der Ordner (im Test begründet): `main.tsx`, `App.tsx` dürfen alles importieren; `appVersion.ts` darf von überall gelesen werden und importiert nichts; `routes/routes.tsx` darf als einzige mehrere Ansichten importieren; `styles/` ist unterste Ebene; Tests und `setupTests.ts` sind ausgenommen. Ein neuer Ordner oder eine neue Datei ohne Zuordnung lässt den Test scheitern.
+
+**Bestehende Abweichungen** (Stand nach der Änderung; Regel 2 aus einer Textsuche, nicht vollständig geprüft):
+
+| Regel | Abweichung | Task |
+|---|---|---|
+| 1 | keine mehr | — |
+| 2 | Verhalten in Komponenten: `Play.tsx` (Abfrage des Zugs, Scrollposition, gemerkte Einstellungen) | `TASK-122` |
+| 2 | Verhalten in Komponenten: Abfrage in `SceneImageStatus` (`SceneArt.tsx`), Tasten in `SceneImageLightbox.tsx`, Außenklick in `HeaderMenu.tsx`, Vorbelegung in `Wizard.tsx`, Feldhöhe in `Settings.tsx` | keiner |
+| 2 | Rechenfunktionen ohne eigene Tests in `.tsx`-Dateien, u. a. `ImageSettings.tsx`, `Settings.tsx`, `StorySettings.tsx`, `ModelSettings.tsx` | keiner |
+| 3, 4 | keine gefunden | — |
+| 5 | Verlaufsliste dreimal gebaut | `TASK-123` |
+| 5 | `formatDateTime` in `Settings.tsx`, `GameSettings.tsx`, `ModelSettings.tsx` kopiert, obwohl `utils/formatDateTime.ts` existiert (Funktion, kein UI-Teil) | keiner |
+| 6 | `Play` | `TASK-122` |
+| 6 | `Wizard`, `SettingForm` in `ImageSettings.tsx` | keiner (laut Spec) |
+| 7 | Platzhalter „melancholic“ in `NewOptionForm.tsx` | keiner |
+
+- Tests: Vitest 366 bestanden, `tsc -b` ohne Fehler, oxlint nur die zwei vorhandenen Warnungen, `Backend/tests/architecture` 329 bestanden.
+
+### Decided
+
+- Nichts Neues.
+
+### Open
+
+- Siehe Kopf.

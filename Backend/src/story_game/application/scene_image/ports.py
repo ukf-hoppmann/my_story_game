@@ -51,18 +51,19 @@ class SceneImageArchiver(Protocol):
 
 
 class SceneImageReader(Protocol):
-    """Reads scoped to a run member; a non-member sees "not found"."""
+    """Reads the images of one run that are not archived.
 
-    def get(
-        self, run_id: StableId, image_id: StableId, issuer: str, subject: str
-    ) -> SceneImageRecord | None: ...
+    Membership is the calling operation's job, not the adapter's.
+    """
+
+    def get(self, run_id: StableId, image_id: StableId) -> SceneImageRecord | None: ...
 
     def list_for_run(
-        self, run_id: StableId, issuer: str, subject: str, limit: int
+        self, run_id: StableId, limit: int
     ) -> tuple[SceneImageRecord, ...]: ...
 
     def load_content(
-        self, run_id: StableId, image_id: StableId, issuer: str, subject: str
+        self, run_id: StableId, image_id: StableId
     ) -> SceneImageContent | None: ...
 
 

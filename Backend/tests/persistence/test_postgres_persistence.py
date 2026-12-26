@@ -16,6 +16,7 @@ from story_game.application.game_models import (  # noqa: E402
     CompletedTurnPersistenceRequest,
     ConfigurationPersistenceRequest,
     LoadedGame,
+    StateChangePersistenceRequest,
 )
 from story_game.application import (  # noqa: E402
     CharacterDecision,
@@ -38,6 +39,8 @@ from story_game.domain import (  # noqa: E402
     ActorRole,
     CharacterProfile,
     AddGoal,
+    DomainError,
+    EditCharacter,
     ApprovedChangeSet,
     EntityKind,
     Fact,
@@ -65,6 +68,7 @@ from story_game.domain import (  # noqa: E402
 )
 from story_game.infrastructure.persistence.errors import (  # noqa: E402
     PersistenceConflictError,
+    PersistenceConsistencyError,
     PersistenceNotFoundError,
 )
 from story_game.infrastructure.persistence.postgres import (  # noqa: E402
@@ -349,6 +353,54 @@ def test_configuration_revision_does_not_create_a_story_turn(
         assert updated.story == StoryState()
         assert store.load_state(run_id, revision=StateRevision(1)) == state
         assert store.load_run(run_id).current_revision == StateRevision(2)
+    finally:
+        _delete_run(connections, run_id)
+
+
+def _edit_of(run_id: StableId, entity: str) -> StateChangePersistenceRequest:
+    edit = EditCharacter(sid(entity), "Neu.", CharacterProfile())
+    return StateChangePersistenceRequest(
+        run_id, ApprovedChangeSet(sid(f"edit-{uuid4()}"), StateRevision(1), (edit,))
+    )
+
+
+def test_a_change_on_a_broken_stored_state_is_a_consistency_error(
+    postgres_store: tuple[PostgresGameStore, PostgresConnectionFactory],
+) -> None:
+    store, connections = postgres_store
+    run_id = sid(f"integration-{uuid4()}")
+    run, state = initial(run_id)
+
+    try:
+        store.create(run, state)
+        with connections.connect() as connection:
+            connection.execute(
+                # The scene now points at an entity that is no location.
+                "UPDATE world_entities SET kind = 'item' WHERE run_id = %s AND entity_id = %s",
+                (run_id.value, sid("dungeon").value),
+            )
+            connection.commit()
+
+        with pytest.raises(PersistenceConsistencyError):
+            store.commit_changes(_edit_of(run_id, "almas"))
+    finally:
+        _delete_run(connections, run_id)
+
+
+def test_a_change_the_domain_rejects_stays_a_domain_error(
+    postgres_store: tuple[PostgresGameStore, PostgresConnectionFactory],
+) -> None:
+    store, connections = postgres_store
+    run_id = sid(f"integration-{uuid4()}")
+    run, state = initial(run_id)
+
+    try:
+        store.create(run, state)
+
+        with pytest.raises(DomainError):
+            store.commit_changes(_edit_of(run_id, "dungeon"))
+
+        assert store.load_state(run_id) == state
     finally:
         _delete_run(connections, run_id)
 

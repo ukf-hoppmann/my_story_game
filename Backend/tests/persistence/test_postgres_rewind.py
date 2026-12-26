@@ -232,10 +232,10 @@ def test_rewinding_archives_later_turns_inputs_segments_and_images(played: Run) 
         assert archived.turn_id == played.turn_ids[sequence]
     assert played.inputs.get(played.run_id, failed_id).status is PlayerInputStatus.ARCHIVED
     assert played.inputs.open_input(played.run_id) is None
-    listed = played.images.list_for_run(played.run_id, ISSUER, SUBJECT, 10)
+    listed = played.images.list_for_run(played.run_id, 10)
     assert [image.image_id for image in listed] == [kept_image]
     for image_id in later_images:
-        assert played.images.get(played.run_id, image_id, ISSUER, SUBJECT) is None
+        assert played.images.get(played.run_id, image_id) is None
     assert played.count("SELECT count(*) AS n FROM scene_images WHERE run_id = %s") == 3
 
 
@@ -359,7 +359,7 @@ def test_a_failure_halfway_rolls_the_whole_rewind_back(played: Run) -> None:
         "SELECT count(*) AS n FROM story_turns WHERE run_id = %s AND archived_at IS NOT NULL"
     ) == 0
     assert played.inputs.get(played.run_id, played.input_ids[2]).status is PlayerInputStatus.DONE
-    assert played.images.get(played.run_id, image_id, ISSUER, SUBJECT) is not None
+    assert played.images.get(played.run_id, image_id) is not None
 
 
 def test_rewinding_can_reopen_the_target_input_as_pending(played: Run) -> None:
@@ -550,12 +550,12 @@ def test_archived_images_are_invisible_to_every_reader(played: Run) -> None:
         SceneImageContent(b"png", "image/png"),
         datetime(2026, 10, 4, 12, 1, tzinfo=UTC),
     )
-    assert played.images.load_content(played.run_id, image_id, ISSUER, SUBJECT) is not None
+    assert played.images.load_content(played.run_id, image_id) is not None
 
     played.store.rewind(played.rewind_request(2))
 
-    assert played.images.load_content(played.run_id, image_id, ISSUER, SUBJECT) is None
-    assert played.images.get(played.run_id, image_id, ISSUER, SUBJECT) is None
+    assert played.images.load_content(played.run_id, image_id) is None
+    assert played.images.get(played.run_id, image_id) is None
     assert played.images.find_active(
         played.run_id, 2, created_after=datetime(2000, 1, 1, tzinfo=UTC)
     ) is None

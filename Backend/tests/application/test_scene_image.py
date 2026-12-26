@@ -6,6 +6,7 @@ from pathlib import Path
 
 from story_game.application import Failure, RunInitiator, Success
 from story_game.application.game_state import LoadGame
+from story_game.application.ports import GameStateNotFoundError, GameStateStoreError
 from story_game.application.image_catalog import (
     ImageGenerationSetting,
     ImageGenerationSettingVersion,
@@ -95,6 +96,8 @@ class FakeGameStore:
         )
 
     def load_run(self, run_id):
+        if run_id != RUN_ID:
+            raise GameStateNotFoundError("missing")
         return self.run
 
     def load_state(self, run_id, *, revision=None):
@@ -182,27 +185,24 @@ class FakeImageStore:
         self._check()
         self.archived.add(image_id)
 
-    def _visible(self, run_id, issuer, subject) -> bool:
-        return run_id == RUN_ID and (issuer, subject) == (INITIATOR.issuer, INITIATOR.subject)
-
-    def get(self, run_id, image_id, issuer, subject):
+    def get(self, run_id, image_id):
         self._check()
         record = self.records.get(image_id)
-        if record is None or record.run_id != run_id or not self._visible(run_id, issuer, subject):
+        if record is None or record.run_id != run_id:
             return None
         return None if image_id in self.archived else record
 
-    def list_for_run(self, run_id, issuer, subject, limit):
+    def list_for_run(self, run_id, limit):
         self._check()
-        if not self._visible(run_id, issuer, subject):
-            return ()
         return tuple(
-            record for record in self.records.values() if record.image_id not in self.archived
+            record
+            for record in self.records.values()
+            if record.run_id == run_id and record.image_id not in self.archived
         )[:limit]
 
-    def load_content(self, run_id, image_id, issuer, subject):
+    def load_content(self, run_id, image_id):
         self._check()
-        if self.get(run_id, image_id, issuer, subject) is None:
+        if self.get(run_id, image_id) is None:
             return None
         return self.contents.get(image_id)
 
@@ -874,6 +874,11 @@ def test_the_render_leaf_adds_a_refinement_only_with_a_compact_prompt() -> None:
 # --- reads -----------------------------------------------------------------
 
 
+def member_runs() -> FakeGameStore:
+    """The run of the images, with ``INITIATOR`` as its only member."""
+    return FakeGameStore(None)
+
+
 def finished_image():
     job, store = job_for()
     generate_operation(store).apply(job)
@@ -883,9 +888,9 @@ def finished_image():
 def test_a_member_can_list_load_and_download_an_image() -> None:
     image_id, store = finished_image()
 
-    listed = ListSceneImages(store).apply(ListSceneImagesRequest(RUN_ID, INITIATOR))
-    loaded = LoadSceneImage(store).apply(LoadSceneImageRequest(RUN_ID, image_id, INITIATOR))
-    content = LoadSceneImageContent(store).apply(
+    listed = ListSceneImages(member_runs(), store).apply(ListSceneImagesRequest(RUN_ID, INITIATOR))
+    loaded = LoadSceneImage(member_runs(), store).apply(LoadSceneImageRequest(RUN_ID, image_id, INITIATOR))
+    content = LoadSceneImageContent(member_runs(), store).apply(
         LoadSceneImageContentRequest(RUN_ID, image_id, INITIATOR)
     )
 
@@ -897,11 +902,11 @@ def test_a_member_can_list_load_and_download_an_image() -> None:
 def test_an_outsider_and_a_missing_image_look_the_same() -> None:
     image_id, store = finished_image()
 
-    outsider = LoadSceneImage(store).apply(LoadSceneImageRequest(RUN_ID, image_id, OUTSIDER))
-    missing = LoadSceneImage(store).apply(
+    outsider = LoadSceneImage(member_runs(), store).apply(LoadSceneImageRequest(RUN_ID, image_id, OUTSIDER))
+    missing = LoadSceneImage(member_runs(), store).apply(
         LoadSceneImageRequest(RUN_ID, sid("nope"), INITIATOR)
     )
-    outsider_content = LoadSceneImageContent(store).apply(
+    outsider_content = LoadSceneImageContent(member_runs(), store).apply(
         LoadSceneImageContentRequest(RUN_ID, image_id, OUTSIDER)
     )
 
@@ -914,7 +919,7 @@ def test_content_of_a_pending_image_is_not_found() -> None:
     operation, store = request_operation()
     record = accepted(operation).record
 
-    result = LoadSceneImageContent(store).apply(
+    result = LoadSceneImageContent(member_runs(), store).apply(
         LoadSceneImageContentRequest(RUN_ID, record.image_id, INITIATOR)
     )
 
@@ -933,7 +938,7 @@ def test_capabilities_report_only_that_images_are_on_and_the_turn_window() -> No
 
 
 def archive_operation(store, now=NOW, window=timedelta(minutes=15)):
-    return ArchiveSceneImage(store, store, now=lambda: now, active_window=window)
+    return ArchiveSceneImage(member_runs(), store, store, now=lambda: now, active_window=window)
 
 
 def archive_request(image_id, initiator=INITIATOR):
@@ -948,8 +953,8 @@ def test_a_member_archives_a_finished_image_and_it_disappears_from_reads() -> No
     assert isinstance(result, Success)
     assert result.data.image_id == image_id
     assert image_id in store.archived
-    listed = ListSceneImages(store).apply(ListSceneImagesRequest(RUN_ID, INITIATOR))
-    loaded = LoadSceneImage(store).apply(LoadSceneImageRequest(RUN_ID, image_id, INITIATOR))
+    listed = ListSceneImages(member_runs(), store).apply(ListSceneImagesRequest(RUN_ID, INITIATOR))
+    loaded = LoadSceneImage(member_runs(), store).apply(LoadSceneImageRequest(RUN_ID, image_id, INITIATOR))
     assert listed.data == ()
     assert loaded.error.kind is SceneImageErrorKind.NOT_FOUND
 
@@ -1030,3 +1035,41 @@ def test_chosen_trigger_words_limit_the_planned_words_and_none_chosen_plans_all(
         ("cat.safetensors", ("cat",)),
         ("hat.safetensors", ("fancyhat",)),
     ]
+
+
+def test_an_outsider_and_an_unknown_run_list_no_images() -> None:
+    image_id, store = finished_image()
+    operation = ListSceneImages(member_runs(), store)
+
+    outsider = operation.apply(ListSceneImagesRequest(RUN_ID, OUTSIDER))
+    unknown = operation.apply(ListSceneImagesRequest(sid("elsewhere"), INITIATOR))
+
+    assert outsider == unknown == Success(())
+
+
+def test_an_unreadable_run_is_a_store_failure_of_every_image_operation() -> None:
+    image_id, store = finished_image()
+
+    class DownRuns:
+        def load_run(self, run_id):
+            raise GameStateStoreError("down")
+
+    results = (
+        ListSceneImages(DownRuns(), store).apply(
+            ListSceneImagesRequest(RUN_ID, INITIATOR)
+        ),
+        LoadSceneImage(DownRuns(), store).apply(
+            LoadSceneImageRequest(RUN_ID, image_id, INITIATOR)
+        ),
+        LoadSceneImageContent(DownRuns(), store).apply(
+            LoadSceneImageContentRequest(RUN_ID, image_id, INITIATOR)
+        ),
+        ArchiveSceneImage(
+            DownRuns(), store, store, now=lambda: NOW, active_window=timedelta(minutes=15)
+        ).apply(archive_request(image_id)),
+    )
+
+    assert [result.error.kind for result in results] == [
+        SceneImageErrorKind.STORE_UNAVAILABLE
+    ] * 4
+    assert image_id not in store.archived

@@ -2,19 +2,19 @@
 
 ## State
 
-- Goal/Status: Umgesetzt und geprüft, wartet auf Bestätigung. (2026-12-26)
-- Next step: Owner bestätigt den Task und entscheidet die offenen Punkte, spätestens vor `TASK-118`. (2026-12-26)
+- Goal/Status: Umgesetzt, um Szenenbilder und beschädigten Spielstand ergänzt und geprüft, wartet auf Bestätigung. (2026-12-26)
+- Next step: Owner bestätigt den Task. (2026-12-26)
 - Open:
-  - Szenenbilder lesen und archivieren filtert nach Mitglied erst im Datenbankadapter, nicht mit der gemeinsamen Prüfung; passt nicht zum Wortlaut von Regel 12 (2026-12-26)
-  - `ExecuteStoryTurn` schreibt ohne eigene Prüfung den Fehlstatus der Eingabe (2026-12-26)
-  - Figur ändern bei beschädigtem Spielstand antwortet anders als früher (2026-12-26)
+  - Andere Schreibwege übersetzen einen beschädigten Spielstand nicht in `persistence_consistency_failed` (`update_configuration`, `commit_turn`, `rewind`) (2026-12-26)
 - Decided:
   - Gemeinsame Mitgliedsprüfung, auch in den zwei Operationen ohne Prüfung (Owner, 2026-12-26)
   - Neue Architekturregel 12 „Access to a run“ freigegeben, Wortlaut in der Spec (Owner, 2026-12-26)
   - Task aus dem Audit anlegen (Owner, 2026-12-26)
+  - Auch die vier Szenenbild-Operationen nutzen die gemeinsame Prüfung (Planungs-Session, 2026-12-26)
+  - `ExecuteStoryTurn` bleibt, er fällt unter die Ausnahme der Regel (Planungs-Session, 2026-12-26)
 - References: Spec TASK-115_spec.md; `Backend/src/story_game/application/game_state/membership.py`
 
-State confirmed after entry 2026-12-26 — Umsetzung (d97c335f16a4)
+State confirmed after entry 2026-12-26 — Nacharbeit nach der Prüfung (11546426ba52)
 
 ## 2026-12-26 — Befund aus dem Audit
 
@@ -90,3 +90,20 @@ State confirmed after entry 2026-12-26 — Umsetzung (d97c335f16a4)
 - `ListSceneImages`, `LoadSceneImage`, `LoadSceneImageContent`, `ArchiveSceneImage`: Die Identität steht in der Anfrage, gefiltert wird aber in `PostgresSceneImageStore` (Nichtmitglied: leere Liste bzw. „nicht gefunden“ statt 403). Nichts ist ungeschützt. Empfehlung: vor `TASK-118` entscheiden, ob die Regel diesen Weg zulässt oder die Operationen umgebaut werden.
 - `ExecuteStoryTurn` umschließt `PlayStoryTurn` und setzt nach jedem Fehlschlag die Eingabe auf `failed`, auch nach einer Ablehnung. Es läuft heute nur nach `SubmitStoryTurn` oder `ReplayStoryInput`.
 - Figur ändern: Früher meldete das Laden einen beschädigten Spielstand als 500 `persistence_consistency_failed`. Jetzt liest ihn nur noch der Schreibweg, der ihn nicht so übersetzt (422 oder ungefangener Fehler). Nur bei kaputten Daten.
+
+## 2026-12-26 — Nacharbeit nach der Prüfung
+
+### Discussed
+
+- Die Planungs-Session hat nach ihrer Prüfung zwei Ergänzungen verlangt.
+- `ListSceneImages`, `LoadSceneImage`, `LoadSceneImageContent` und `ArchiveSceneImage` prüfen jetzt selbst (`scene_image/run_access.py`, auf `load_member_run`). Kein anderer Aufrufer nutzte den `SceneImageReader`; der Filter in `PostgresSceneImageStore` und die Identität im Port sind entfallen. Nach außen unverändert: leere Liste bzw. 404, nie 403; Datenbank nicht erreichbar 503.
+- `commit_changes` übersetzt Fehler beim Lesen des gespeicherten Stands wie `load_state`; eine unzulässige Änderung bleibt 422.
+- Für `TASK-118`: `ExecuteStoryTurn` hat keine eigene Prüfung und fällt unter die Ausnahme der Regel, weil er nur nach `SubmitStoryTurn` oder `ReplayStoryInput` läuft. `PlayStoryTurn`, `StartPlaythrough` und `RequestSceneImage` prüfen über `LoadGame`; die Szenenbild-Operationen über `is_run_member`.
+
+### Decided
+
+- Szenenbilder auf die gemeinsame Prüfung umstellen, Fehlercode bei beschädigtem Stand wiederherstellen, `ExecuteStoryTurn` lassen (Planungs-Session, 2026-12-26).
+
+### Open
+
+- `update_configuration`, `commit_turn` und `rewind` lesen den Stand ohne diese Übersetzung. Nicht geändert.

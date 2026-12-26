@@ -18,6 +18,8 @@ PostgreSQL stores completed `GameRun` / `GameState` data, scene images, versione
 | `WorldTrackingSettingReader`/`Writer` | `PostgresWorldTrackingStore` (`world_tracking_store.py`) | single-row switch |
 | `SceneImageAutomationSettingReader`/`Writer` | `PostgresSceneImageAutomationStore` (`scene_image_automation_store.py`) | single-row automation rule |
 
+A stored state that cannot be read back is a `GameStateConsistencyError` in `load_state` and `commit_changes`.
+
 Store failures use the application errors `GameStateStoreError`, `GameStateNotFoundError`, `GameStateConflictError`, `GameStateConsistencyError` (re-exported in `infrastructure/persistence/errors.py` as `PersistenceError`, `PersistenceNotFoundError`, `PersistenceConflictError`, `PersistenceConsistencyError`).
 
 `GameStateTurnInProgressError` (subclass of `GameStateConflictError`, `PersistenceTurnInProgressError`) reports a rewind or a change outside a turn (`commit_changes`) blocked by a `pending` input.
@@ -69,7 +71,7 @@ Table `scene_images`: `image_id` (PK), `run_id` (`ON DELETE CASCADE`), `turn_seq
 
 - Not part of the canonical `GameState`: no revision reference, no state entry.
 - Check constraints: `ready` iff image data and content type are present; `failed` iff `error_message` is present; `pending` iff `completed_at` is null.
-- Reads always join `game_run_members`: a non-member sees the same result as for a missing image.
+- Reads are scoped to the `run_id` only; the membership is checked by the calling application operation, not by the adapter.
 
 ### System prompts
 

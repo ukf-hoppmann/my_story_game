@@ -1,10 +1,11 @@
-"""Read-side operations; every read is scoped to a member of the run."""
+"""Read-side operations; each checks that the caller is a member of the run."""
 
 from __future__ import annotations
 
 from dataclasses import dataclass
 
 from story_game.application.contracts import Failure, OperationResult, Success
+from story_game.application.ports import GameRunReader
 from story_game.application.run_initiator import RunInitiator
 from story_game.domain import StableId
 
@@ -16,6 +17,7 @@ from .models import (
     SceneImageRecord,
 )
 from .ports import SceneImageReader, SceneImageStoreError
+from .run_access import is_run_member
 
 _LIST_LIMIT = 50
 
@@ -63,58 +65,50 @@ class ReadSceneImageCapabilitiesRequest:
 
 
 class ListSceneImages:
-    def __init__(self, reader: SceneImageReader) -> None:
+    def __init__(self, runs: GameRunReader, reader: SceneImageReader) -> None:
+        self._runs = runs
         self._reader = reader
 
     def apply(
         self, request: ListSceneImagesRequest
     ) -> OperationResult[tuple[SceneImageRecord, ...], SceneImageError]:
         try:
-            return Success(
-                self._reader.list_for_run(
-                    request.run_id,
-                    request.initiator.issuer,
-                    request.initiator.subject,
-                    _LIST_LIMIT,
-                )
-            )
+            if not is_run_member(self._runs, request.run_id, request.initiator):
+                return Success(())
+            return Success(self._reader.list_for_run(request.run_id, _LIST_LIMIT))
         except SceneImageStoreError:
             return _unavailable()
 
 
 class LoadSceneImage:
-    def __init__(self, reader: SceneImageReader) -> None:
+    def __init__(self, runs: GameRunReader, reader: SceneImageReader) -> None:
+        self._runs = runs
         self._reader = reader
 
     def apply(
         self, request: LoadSceneImageRequest
     ) -> OperationResult[SceneImageRecord, SceneImageError]:
         try:
-            record = self._reader.get(
-                request.run_id,
-                request.image_id,
-                request.initiator.issuer,
-                request.initiator.subject,
-            )
+            if not is_run_member(self._runs, request.run_id, request.initiator):
+                return _not_found()
+            record = self._reader.get(request.run_id, request.image_id)
         except SceneImageStoreError:
             return _unavailable()
         return _not_found() if record is None else Success(record)
 
 
 class LoadSceneImageContent:
-    def __init__(self, reader: SceneImageReader) -> None:
+    def __init__(self, runs: GameRunReader, reader: SceneImageReader) -> None:
+        self._runs = runs
         self._reader = reader
 
     def apply(
         self, request: LoadSceneImageContentRequest
     ) -> OperationResult[SceneImageContent, SceneImageError]:
         try:
-            content = self._reader.load_content(
-                request.run_id,
-                request.image_id,
-                request.initiator.issuer,
-                request.initiator.subject,
-            )
+            if not is_run_member(self._runs, request.run_id, request.initiator):
+                return _not_found()
+            content = self._reader.load_content(request.run_id, request.image_id)
         except SceneImageStoreError:
             return _unavailable()
         return _not_found() if content is None else Success(content)

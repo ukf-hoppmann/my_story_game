@@ -2,10 +2,11 @@
 
 ## State
 
-- Goal/Status: Die zehn Punkte sind umgesetzt und geprüft, auf dem Arbeits-Branch; noch nicht auf `main`. (2026-12-26)
-- Next step: Freigabe des Owners für `main`, dann Releases und Tagesbericht. (2026-12-26)
-- Open: Freigabe für `main`. (2026-12-26)
+- Goal/Status: Die zehn Punkte sind umgesetzt, geprüft und auf `main` (Backend 0.9.5, Frontend 0.7.11). (2026-12-26)
+- Next step: Bestätigung des Owners, dann Abschluss. (2026-12-26)
+- Open: Bestätigung des Abschlusses. (2026-12-26)
 - Decided:
+  - Zehn Punkte auf `main` bringen (Owner, 2026-12-26)
   - Umsetzung freigegeben, in neuen Sessions mit Sonnet; Story für Ziele anlegen (Owner, 2026-12-26)
   - Punkt 13: Die fünf `*.d.er`-Dateien löschen (Owner, 2026-12-26)
   - Punkt 12: überall „LM-Studio-Adapter“ (Owner, 2026-12-26)
@@ -26,7 +27,7 @@
   - Sammel-Task für die kleinen Funde anlegen (Owner, 2026-12-26)
 - References: Spec TASK-127_spec.md; STORY-025, TASK-112, TASK-115, TASK-117, TASK-120, TASK-121, TASK-122, TASK-054
 
-State confirmed after entry 2026-12-26 — Umsetzung und Prüfung (50580e886de6)
+State confirmed after entry 2026-12-26 — Auf `main` (cffb26ecbf95)
 
 ## 2026-12-26 — Anlage
 
@@ -270,3 +271,17 @@ Weitere Funde, nicht geändert:
 ### Open
 
 - Freigabe für `main`.
+
+## 2026-12-26 — Auf `main`
+
+### Discussed
+
+- Merge ed1d893, danach Release Backend 0.9.5 (43dd79a) und Frontend 0.7.11 (db20f70).
+
+### Decided
+
+- Auf `main` bringen (Owner).
+
+### Open
+
+- Bestätigung des Abschlusses.

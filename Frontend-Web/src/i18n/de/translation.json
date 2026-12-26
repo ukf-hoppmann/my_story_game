@@ -19,6 +19,10 @@
     "toolingGeneric": "Ein technischer Fehler ist aufgetreten und wurde protokolliert. Bitte versuche es erneut.",
     "backendError": "Fehler: {{message}}"
   },
+  "quests": {
+    "label": "Quests",
+    "hint": "Deine Geschichte bekommt eine Hauptquest. Schalte sie aus, wenn du lieber ohne Ziel spielst."
+  },
   "characterProfile": {
     "title": "Steckbrief",
     "empty": "Noch nichts festgelegt.",
@@ -409,6 +413,7 @@
     "loadingOptions": "Lade Optionen …",
     "catalogError": "Optionen konnten nicht geladen werden. Bitte versuche es erneut.",
     "laterHint": "Du kannst alles später anpassen.",
+    "questsHint": "$t(quests.hint) Du kannst das im Spiel jederzeit ändern.",
     "premisePlaceholder": "Worum geht es in deiner Geschichte?",
     "controlModePlayer": "Ich-Charakter",
     "controlModeDirector": "Regie",

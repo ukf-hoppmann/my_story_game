@@ -78,6 +78,8 @@ export interface WizardState {
   challenge: string;
   contentProfile: string;
   controlMode: ControlMode;
+  /** Whether the story gets a main quest. */
+  questsEnabled: boolean;
   characters: WizardCharacterDraft[];
   runName: string;
   proposal: WizardProposalState | null;
@@ -100,6 +102,7 @@ const initialState: WizardState = {
   challenge: "",
   contentProfile: "",
   controlMode: "player",
+  questsEnabled: true,
   characters: [EMPTY_CHARACTER],
   runName: "",
   proposal: null,
@@ -125,6 +128,9 @@ const wizardSlice = createSlice({
       if (action.payload === "player" && state.characters.length > 1) {
         state.characters = [state.characters[0]];
       }
+    },
+    questsToggled(state, action: PayloadAction<boolean>) {
+      state.questsEnabled = action.payload;
     },
     characterAdded(state) {
       state.characters.push(EMPTY_CHARACTER);
@@ -235,6 +241,7 @@ export const {
   fieldChanged,
   stepChanged,
   controlModeChanged,
+  questsToggled,
   characterAdded,
   characterRemoved,
   characterFieldChanged,
@@ -267,6 +274,7 @@ export function buildProposeRequest(state: WizardState): ProposeRunRequest {
           state.controlMode === "player" && hasProfileText(character.profile) ? character.profile : undefined,
       })),
     language: "de",
+    quests_enabled: state.questsEnabled,
     prompt_profile: {
       genre: state.genre,
       tone: state.tone.trim() || undefined,

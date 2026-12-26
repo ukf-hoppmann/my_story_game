@@ -18,6 +18,7 @@ import wizardReducer, {
   isPlayerNameMissing,
   itemRemovalToggled,
   proposalReceived,
+  questsToggled,
   stepChanged,
   wizardReset,
   type WizardState,
@@ -190,6 +191,7 @@ describe("buildProposeRequest", () => {
       control_mode: "player",
       controllable_characters: [{ name: "Elian", description: "Reisender" }],
       language: "de",
+      quests_enabled: true,
       prompt_profile: {
         genre: "dark_fantasy",
         tone: "dark",
@@ -213,6 +215,12 @@ describe("buildProposeRequest", () => {
     expect(buildProposeRequest({ ...profiled, controlMode: "director" }).controllable_characters).toEqual([
       { name: "Elian" },
     ]);
+  });
+
+  it("asks for no quest once the switch is off", () => {
+    const state = wizardReducer(filled, questsToggled(false));
+
+    expect(buildProposeRequest(state).quests_enabled).toBe(false);
   });
 
   it("omits tone from the payload when it was never set", () => {

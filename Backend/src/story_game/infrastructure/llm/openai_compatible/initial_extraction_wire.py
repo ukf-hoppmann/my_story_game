@@ -22,6 +22,7 @@ from story_game.utils.logging.router import LogRouter
 
 from .wire_condition import WireCondition, conditions_from_wire
 from .wire_link import normalize_link_quantity
+from .wire_profile import PROFILE_FIELD, WireProfile, profile_from_wire
 
 
 class _WireModel(BaseModel):
@@ -39,6 +40,7 @@ class _WireEntity(_WireModel):
         description="Identity label; for a character use the character's proper name.",
     )
     description: str = ""
+    profile: WireProfile | None = PROFILE_FIELD
     conditions: list[WireCondition]
     aliases: list[str]
 
@@ -145,6 +147,7 @@ def _candidate_from_wire(
                 item.description,
                 conditions_from_wire(item.conditions),
                 tuple(item.aliases),
+                profile=profile_from_wire(item.profile),
             )
             for item in wire.entities
         ),

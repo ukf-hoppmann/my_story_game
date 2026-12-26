@@ -39,6 +39,7 @@ import type {
   SceneImageCapabilities,
   SceneImageList,
   SubmittedTurn,
+  EditCharacterRequest,
   UpdateConfigurationRequest,
   WorldTrackingSetting,
   WorldTrackingStatus,
@@ -147,6 +148,17 @@ export async function updateConfiguration(
   payload: UpdateConfigurationRequest,
 ): Promise<GameState> {
   return request(`/api/v1/runs/${runId}/configuration`, {
+    method: "PATCH",
+    body: JSON.stringify(payload),
+  });
+}
+
+export async function editCharacter(
+  runId: string,
+  entityId: string,
+  payload: EditCharacterRequest,
+): Promise<GameState> {
+  return request(`/api/v1/runs/${runId}/characters/${entityId}`, {
     method: "PATCH",
     body: JSON.stringify(payload),
   });

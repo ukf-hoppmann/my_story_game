@@ -193,9 +193,9 @@ def test_a_new_entity_keeps_only_lasting_conditions_once() -> None:
         new_entities=(
             CandidateEntity(
                 "n1",
-                EntityKind.CHARACTER,
+                EntityKind.CREATURE,
                 "Ottilie",
-                "Eine Müllerin.",
+                "Eine graue Stute.",
                 (lasting("blind"), momentary("lehnt am Tisch"), lasting("Blind")),
             ),
         )
@@ -203,7 +203,7 @@ def test_a_new_entity_keeps_only_lasting_conditions_once() -> None:
 
     (operation,) = [item.operation for item in changes.operations]
     assert isinstance(operation, CreateEntity)
-    assert operation.entity.description == "Eine Müllerin."
+    assert operation.entity.description == "Eine graue Stute."
     assert operation.entity.conditions == (Condition("blind"),)
     assert cleaned(diagnostics) == [
         ("new_entities", 0, CleanCause.MOMENTARY_CONDITION, 1)

@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 import type { EntityKind, WorldEntity, WorldState } from "../../../api/types";
 import { ImageSlot } from "../../../components/ImageSlot/ImageSlot";
 import { BannerIcon, KeyIcon, MapPinIcon, PawIcon, PersonIcon } from "../../../icons";
+import { CharacterProfileSection, type CharacterEditing } from "./CharacterProfileSection";
 import { factsAbout, knowledgeOf, relationsOf, type KnowledgeStatus } from "./worldModel";
 import { EntityLinkButton, KnowersList, LifeBar, SectionHeading, VisibilityPill } from "./WorldParts";
 
@@ -23,11 +24,12 @@ export interface EntityDetailProps {
   turn: number;
   turnRange: { min: number; max: number };
   onOpen: (entity: WorldEntity) => void;
+  editing?: CharacterEditing;
 }
 
-/** Everything the world holds about one entity: description, conditions,
+/** Everything the world holds about one entity: description, profile, conditions,
  *  relations, its own knowledge (actors only) and the facts about it. */
-export function EntityDetail({ world, entity, turn, turnRange, onOpen }: EntityDetailProps) {
+export function EntityDetail({ world, entity, turn, turnRange, onOpen, editing }: EntityDetailProps) {
   const { t } = useTranslation();
   const Icon = KIND_ICON[entity.kind];
   const relations = relationsOf(world, entity.id);
@@ -59,7 +61,11 @@ export function EntityDetail({ world, entity, turn, turnRange, onOpen }: EntityD
         </div>
       </div>
 
-      {entity.description && <p className="world-desc">{entity.description}</p>}
+      {entity.kind === "character" ? (
+        <CharacterProfileSection key={entity.id} entity={entity} editing={editing} />
+      ) : (
+        entity.description && <p className="world-desc">{entity.description}</p>
+      )}
 
       {entity.conditions.length > 0 && (
         <section>
@@ -124,7 +130,7 @@ export function EntityDetail({ world, entity, turn, turnRange, onOpen }: EntityD
   );
 }
 
-function KnowledgeSection({ world, entity, turn, turnRange }: Omit<EntityDetailProps, "onOpen">) {
+function KnowledgeSection({ world, entity, turn, turnRange }: Omit<EntityDetailProps, "onOpen" | "editing">) {
   const { t } = useTranslation();
   const [filter, setFilter] = useState<KnowledgeFilter>("all");
   const entries = knowledgeOf(world, entity.id, turn);

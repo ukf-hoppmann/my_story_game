@@ -9,8 +9,10 @@ from uuid import UUID
 from psycopg.types.json import Jsonb
 
 from story_game.domain import (
+    PROFILE_FIELDS,
     ActorProfile,
     ActorRole,
+    CharacterProfile,
     Condition,
     EntityKind,
     EntityLink,
@@ -123,7 +125,24 @@ def entity_values(
         ),
         "aliases": jsonb(list(entity.aliases)),
         "inactive_at": _sequence_value(entity.inactive_at),
+        "profile": jsonb(_profile_values(entity.profile)),
     }
+
+
+def _profile_values(profile: CharacterProfile) -> dict[str, Any]:
+    """Only what is filled, so an empty profile is ``{}`` like an old row."""
+    values: dict[str, Any] = dict(profile.filled())
+    if profile.edited_by_user:
+        values["edited_by_user"] = True
+    return values
+
+
+def _profile_from_row(row: Mapping[str, Any]) -> CharacterProfile:
+    values = row.get("profile") or {}
+    return CharacterProfile(
+        **{name: str(values.get(name) or "") for name in PROFILE_FIELDS},
+        edited_by_user=bool(values.get("edited_by_user")),
+    )
 
 
 def entity_from_row(row: Mapping[str, Any]) -> WorldEntity:
@@ -146,6 +165,7 @@ def entity_from_row(row: Mapping[str, Any]) -> WorldEntity:
             for item in _json_list(row.get("aliases"), "aliases")
         ),
         _optional_sequence(row),
+        _profile_from_row(row),
     )
 
 

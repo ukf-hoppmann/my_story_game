@@ -38,5 +38,8 @@ def test_causes_and_statuses_are_explained() -> None:
     assert causes <= set(CAUSE_LABELS)
     assert causes <= set(DROP_CAUSES)
     assert "deactivated_entities" in AREA_LABELS
-    assert {"handle_in_text", "followed_scene"} <= set(CLEAN_CAUSES)
+    assert {
+        "handle_in_text", "followed_scene", "character_description",
+        "unusable_profile_text", "profile_already_filled",
+    } <= set(CLEAN_CAUSES)
     assert {"done", "failed", "running", "interrupted"} <= set(STATUS_HELP)

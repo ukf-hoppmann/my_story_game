@@ -9,6 +9,7 @@ from uuid import UUID
 from pydantic import BaseModel, ConfigDict, Field
 
 from story_game.domain import (
+    PROFILE_FIELD_MAX_LENGTH,
     ActorRole,
     EntityKind,
     FactLifetime,
@@ -19,6 +20,10 @@ from story_game.domain import (
     RelationKind,
     VisibilityScope,
 )
+
+
+CHARACTER_DESCRIPTION_MAX_LENGTH = 2000
+"""Limit for a description the user writes; stored ones are not checked."""
 
 
 class APIModel(BaseModel):
@@ -39,6 +44,22 @@ class ActorProfileModel(APIModel):
     role: ActorRole
 
 
+class CharacterProfileModel(APIModel):
+    """What is fixed about a character, in words; every field may be empty."""
+
+    age: str = Field(default="", max_length=PROFILE_FIELD_MAX_LENGTH)
+    gender: str = Field(default="", max_length=PROFILE_FIELD_MAX_LENGTH)
+    appearance: str = Field(default="", max_length=PROFILE_FIELD_MAX_LENGTH)
+    background: str = Field(default="", max_length=PROFILE_FIELD_MAX_LENGTH)
+    traits: str = Field(default="", max_length=PROFILE_FIELD_MAX_LENGTH)
+    abilities: str = Field(default="", max_length=PROFILE_FIELD_MAX_LENGTH)
+
+
+class StoredCharacterProfileModel(CharacterProfileModel):
+    edited_by_user: bool = False
+    """The user changed this character during the game."""
+
+
 class WorldEntityModel(APIModel):
     id: UUID
     kind: EntityKind
@@ -48,6 +69,8 @@ class WorldEntityModel(APIModel):
     conditions: list[ConditionModel] = Field(default_factory=list)
     aliases: list[str] = Field(default_factory=list)
     inactive_at: int | None = Field(default=None, ge=1)
+    profile: StoredCharacterProfileModel | None = None
+    """Only characters have one."""
 
 
 class EntityLinkModel(APIModel):
@@ -196,6 +219,7 @@ class GameRunMemberModel(APIModel):
 class ControllableCharacterSeedModel(APIModel):
     name: str = Field(min_length=1)
     description: str = ""
+    profile: CharacterProfileModel = Field(default_factory=CharacterProfileModel)
 
 
 class GameRunModel(APIModel):

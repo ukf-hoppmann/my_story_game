@@ -11,6 +11,7 @@ from story_game.application.game_models import (
     CompletedTurnPersistenceRequest,
     ConfigurationPersistenceRequest,
     RewindPersistenceRequest,
+    StateChangePersistenceRequest,
 )
 from story_game.application.player_input import (
     NewPlayerInput,
@@ -26,6 +27,8 @@ from story_game.application.scene_image import (
 from story_game.domain import (
     AddFact,
     ApprovedChangeSet,
+    CharacterProfile,
+    EditCharacter,
     Fact,
     StableId,
     StateRevision,
@@ -168,6 +171,41 @@ def test_rewinding_writes_a_copy_of_the_state_before_the_input(played: Run) -> N
     # Nothing was deleted: the earlier revisions stay readable and consecutive.
     assert played.count("SELECT count(*) AS n FROM game_state_revisions WHERE run_id = %s") == 5
     assert store.load_state(played.run_id, revision=StateRevision(2)).revision.value == 2
+
+
+def _edit(run: Run, base: int, **profile: str) -> StateChangePersistenceRequest:
+    edit = EditCharacter(sid("almas"), "Neu.", CharacterProfile(**profile))
+    changes = ApprovedChangeSet(sid(f"p-{uuid4()}"), StateRevision(base), (edit,))
+    return StateChangePersistenceRequest(run.run_id, changes)
+
+
+def test_a_user_edit_is_a_revision_without_a_turn_and_survives_a_rewind(
+    played: Run,
+) -> None:
+    store = played.store
+
+    edited = store.commit_changes(_edit(played, 4, age="50"))
+
+    assert edited.revision == StateRevision(5)
+    assert store.load_run(played.run_id).current_revision == StateRevision(5)
+    assert store.load_state(played.run_id) == edited
+    assert len(edited.story.turns) == 3
+    rewound = store.rewind(played.rewind_request(2))
+    assert store.load_state(played.run_id) == rewound
+    almas = rewound.world.entity(sid("almas"))
+    assert (almas.description, almas.profile.age) == ("Neu.", "50")
+    assert len(rewound.story.turns) == 1
+
+
+def test_a_user_edit_needs_the_current_revision_and_no_running_turn(played: Run) -> None:
+    with pytest.raises(PersistenceConflictError):
+        played.store.commit_changes(_edit(played, 3))
+    played.inputs.create_pending(
+        NewPlayerInput(sid(f"input-{uuid4()}"), played.run_id, ISSUER, SUBJECT, "Weiter")
+    )
+    with pytest.raises(GameStateTurnInProgressError):
+        played.store.commit_changes(_edit(played, 4))
+    assert played.store.load_run(played.run_id).current_revision == StateRevision(4)
 
 
 def test_rewinding_archives_later_turns_inputs_segments_and_images(played: Run) -> None:
@@ -549,9 +587,9 @@ def test_migration_011_keeps_existing_rows_active_and_gives_segments_a_key(
     source = Path(PostgresSchemaMigrator(scoped).migration_directory)
     try:
         for path in source.glob("*.sql"):
-            # 018 only adds world columns the store always writes.
+            # 018, 019 and 021 only add world columns the store always writes.
             version = int(path.name.split("_", 1)[0])
-            if version < 11 or version in (18, 19):
+            if version < 11 or version in (18, 19, 21):
                 shutil.copy(path, old / path.name)
         PostgresSchemaMigrator(scoped, old).migrate()
         run_id = sid(f"legacy-{uuid4()}")

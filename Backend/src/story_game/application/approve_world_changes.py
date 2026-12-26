@@ -35,6 +35,10 @@ from story_game.application.diagnostics import (
     RefShape,
     ref_shape,
 )
+from story_game.application.fill_character_profile import (
+    FillCharacterProfile,
+    FillCharacterProfileRequest,
+)
 from story_game.application.find_body_part_items import (
     FindBodyPartItems,
     FindBodyPartItemsRequest,
@@ -48,7 +52,11 @@ from story_game.application.keep_last_location import (
     KeepLastLocation,
     KeepLastLocationRequest,
 )
-from story_game.application.llm import CandidateLifetime, TurnChangeCandidate
+from story_game.application.llm import (
+    CandidateLifetime,
+    CandidateProfile,
+    TurnChangeCandidate,
+)
 from story_game.application.redirect_duplicate_entities import (
     RedirectDuplicateEntities,
     RedirectDuplicateEntitiesRequest,
@@ -73,6 +81,7 @@ from story_game.domain import (
     ActorRole,
     AddFact,
     AddLink,
+    CharacterProfile,
     CreateEntity,
     DeactivateEntity,
     DeactivateFact,
@@ -258,7 +267,10 @@ class ApproveWorldChanges:
     is not created; what refers to it points at the existing one
     (``RedirectDuplicateEntities``). Conditions are added and ended one by one,
     momentary ones are not stored (``ApplyConditionChanges``), and the
-    description of an existing entity never changes. Fixed rules without a
+    description of an existing entity never changes. A profile only fills the
+    empty fields of a character (``FillCharacterProfile``), also when a
+    redirected duplicate brings it; a description proposed for a character is
+    not stored. Fixed rules without a
     model drop or clean what is certainly wrong, in this order: handles in
     texts (``ReplaceTextHandles``), body parts proposed as items
     (``FindBodyPartItems``), deactivating an item that is still used
@@ -285,6 +297,7 @@ class ApproveWorldChanges:
         follow_scene: FollowScene = FollowScene(),
         last_location: KeepLastLocation = KeepLastLocation(),
         equal_entry: FindEqualEntry = FindEqualEntry(),
+        fill_profile: FillCharacterProfile = FillCharacterProfile(),
     ) -> None:
         self._new_id = new_id
         self._diagnostics = diagnostics
@@ -297,6 +310,7 @@ class ApproveWorldChanges:
         self._follow_scene = follow_scene
         self._last_location = last_location
         self._equal_entry = equal_entry
+        self._fill_profile = fill_profile
         self._report_cleaned = ReportCleanedItems(diagnostics)
 
     def apply(
@@ -326,12 +340,12 @@ class ApproveWorldChanges:
             CleanedItem(("removed_links", index), CleanCause.FOLLOWED_SCENE, (followed.place,))
             for index in followed.followed
         )
-        self._build(request, references, built, redirected.aliases)
-        units = self._units(built, world)
-
-        keep_names = self._alias_updates(world, redirected)
-        for operation in keep_names:
+        profiles = self._redirected_profiles(candidate, redirected)
+        kept = self._redirect_updates(world, redirected, profiles)
+        for operation in kept:
             world = world.apply_operation(operation)
+        self._build(request, world, references, built, redirected.aliases, profiles)
+        units = self._units(built, world)
 
         merged = frozenset(
             entity_ids[candidate.new_entities[redirect.index].local_ref]
@@ -339,7 +353,7 @@ class ApproveWorldChanges:
         )
         folded = self._fold(world, units, built.scene, drops, merged)
         scene_ops = self._scene_operation(folded)
-        operations = [ApprovedOperation(operation, None) for operation in keep_names]
+        operations = [ApprovedOperation(operation, None) for operation in kept]
         operations += [
             ApprovedOperation(item.operation, item.evidence)
             for unit in folded.units
@@ -509,46 +523,90 @@ class ApproveWorldChanges:
                 refs.entities.pop(item.local_ref, None)
 
     @staticmethod
-    def _alias_updates(
-        world: WorldState, redirected: RedirectedEntities
+    def _redirected_profiles(
+        candidate: TurnChangeCandidate, redirected: RedirectedEntities
+    ) -> dict[StableId, list[CandidateProfile]]:
+        """The profiles redirected duplicates bring along, by their target."""
+        profiles: dict[StableId, list[CandidateProfile]] = {}
+        for redirect in redirected.redirects:
+            item = candidate.new_entities[redirect.index]
+            if item.profile is not None:
+                target = redirected.entity_ids[item.local_ref]
+                profiles.setdefault(target, []).append(item.profile)
+        return profiles
+
+    def _redirect_updates(
+        self,
+        world: WorldState,
+        redirected: RedirectedEntities,
+        profiles: Mapping[StableId, list[CandidateProfile]],
     ) -> tuple[StateOperation, ...]:
-        """The aliases a redirect adds, kept even if every other update falls."""
-        return tuple(
-            UpdateEntity(
-                replace(world.entity(entity_id), aliases=redirected.aliases[entity_id])
-            )
-            for entity_id in redirected.gained
-        )
+        """What redirects add to existing entities (aliases, empty profile
+        fields), kept even if every other update falls."""
+        updates: list[StateOperation] = []
+        for entity in world.entities:
+            changed = entity
+            if entity.id in redirected.gained:
+                changed = replace(changed, aliases=redirected.aliases[entity.id])
+            if entity.kind is EntityKind.CHARACTER:
+                changed = replace(
+                    changed,
+                    profile=self._filled(entity.profile, profiles.get(entity.id, ())),
+                )
+            if changed != entity:
+                updates.append(UpdateEntity(changed))
+        return tuple(updates)
+
+    def _filled(self, profile: CharacterProfile, proposed) -> CharacterProfile:
+        """``profile`` with its empty fields filled; a dropped duplicate is not
+        also reported as cleaned."""
+        for item in proposed:
+            profile = self._fill_profile.apply(
+                FillCharacterProfileRequest(profile, item)
+            ).data.profile
+        return profile
 
     def _build(
         self,
         request: ApproveWorldChangesRequest,
+        world: WorldState,
         refs: _References,
         built: "_Built",
         aliases: Mapping[StableId, tuple[str, ...]],
+        profiles: Mapping[StableId, list[CandidateProfile]],
     ) -> None:
-        """Turn every item into an operation; unresolvable ones are dropped."""
+        """Turn every item into an operation; unresolvable ones are dropped.
+
+        ``world`` already holds what the redirects add."""
         candidate = request.candidate
-        world = request.world
         entities = refs.entities
         for index, item in enumerate(candidate.new_entities):
             key = ("new_entities", index)
             if key in built.drops:
                 continue
             changed = self._changed_conditions(built, key, (), item.conditions)
+            is_character = item.kind is EntityKind.CHARACTER
+            if is_character and item.description:
+                built.cleaned.append(
+                    CleanedItem(key, CleanCause.CHARACTER_DESCRIPTION, (item.description,))
+                )
+            profile = self._changed_profile(
+                built, key, item.kind, CharacterProfile(), item.profile
+            )
+            if is_character:
+                profile = self._filled(
+                    profile, profiles.get(entities[item.local_ref], ())
+                )
             built.item(key, refs, lambda: CreateEntity(
                 WorldEntity(
                     id=entities[item.local_ref],
                     kind=item.kind,
                     label=item.label,
-                    description=item.description,
-                    actor=(
-                        ActorProfile(ActorRole.NEUTRAL)
-                        if item.kind is EntityKind.CHARACTER
-                        else None
-                    ),
+                    description="" if is_character else item.description,
+                    actor=ActorProfile(ActorRole.NEUTRAL) if is_character else None,
                     conditions=changed.conditions,
                     aliases=aliases.get(entities[item.local_ref], item.aliases),
+                    profile=profile,
                 )
             ), item.evidence, unknown=InvariantCode.ENTITY_UNKNOWN)
 
@@ -572,6 +630,9 @@ class ApproveWorldChanges:
                     current,
                     conditions=changed.conditions,
                     aliases=aliases.get(entity_id, current.aliases),
+                    profile=self._changed_profile(
+                        built, key, current.kind, current.profile, item.profile
+                    ),
                 )
                 if entity == current:
                     return None
@@ -685,6 +746,32 @@ class ApproveWorldChanges:
             CleanedItem(key, CleanCause.UNKNOWN_CONDITION, changed.unknown)
         )
         return changed
+
+    def _changed_profile(
+        self,
+        built: "_Built",
+        key: ItemKey,
+        kind: EntityKind,
+        current: CharacterProfile,
+        proposed: CandidateProfile | None,
+    ) -> CharacterProfile:
+        """The profile after one item; what it leaves out is remembered."""
+        if proposed is None:
+            return current
+        filled = self._fill_profile.apply(
+            FillCharacterProfileRequest(current, proposed)
+        ).data
+        if kind is not EntityKind.CHARACTER:
+            texts = (*filled.profile.filled().values(), *filled.unusable)
+            built.cleaned.append(CleanedItem(key, CleanCause.UNUSABLE_PROFILE_TEXT, texts))
+            return current
+        built.cleaned.append(
+            CleanedItem(key, CleanCause.UNUSABLE_PROFILE_TEXT, filled.unusable)
+        )
+        built.cleaned.append(
+            CleanedItem(key, CleanCause.PROFILE_ALREADY_FILLED, filled.already_filled)
+        )
+        return filled.profile
 
     # ----------------------------------------------------------------- units
 

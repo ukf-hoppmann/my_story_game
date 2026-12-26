@@ -34,7 +34,11 @@ to architecture.md (rules 3, 5, 10). -->
    writes a new revision whose world and story metadata copy the target
    revision, and marks later turns, inputs, summary segments and scene images
    as archived. Reads of the current state ignore archived rows; revisions
-   stay consecutive.
+   stay consecutive. The profile and description of a character the user has
+   edited stay as they are now, for every such character that exists in the
+   target revision. A user edit of a character writes a new revision without a
+   turn, guarded by the base-revision check; it is rejected while an input is
+   `pending`.
 4. The run's latest continuation options MUST be written in the same
    transaction as the turn or the new run that produced them, replaced by
    every committed turn and emptied by a rewind. A failed turn leaves them

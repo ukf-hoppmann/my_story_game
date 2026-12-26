@@ -93,7 +93,7 @@ Not part of the stored configuration: provider URLs, credentials, raw prompts, r
 
 | Element | Fields | Invariants |
 |---|---|---|
-| `WorldEntity` | `id`, `kind`, `label`, `description`, `actor` (`ActorProfile(role)`), `conditions` (`Condition(name, description)`), `aliases`, optional `inactive_at` (`StorySequence`) | `actor` is allowed only for `character`, `creature`, `faction`. The kind of an existing entity cannot change (`UpdateEntity`). `inactive_at` set = history only (see below). |
+| `WorldEntity` | `id`, `kind`, `label`, `description`, `actor` (`ActorProfile(role)`), `conditions` (`Condition(name, description)`), `aliases`, optional `inactive_at` (`StorySequence`), `profile` (`CharacterProfile`, see below) | `profile` is empty unless the kind is `character` (`ENTITY_PROFILE_KIND`). `actor` is allowed only for `character`, `creature`, `faction`. The kind of an existing entity cannot change (`UpdateEntity`). `inactive_at` set = history only (see below). |
 | `EntityLink` | `id`, `source_id`, `target_id`, `kind`, `visibility`, optional `quantity`, `description` | Both ends exist, no self-link. `quantity` ≥ 1 and only for `possesses`/`contains`. Relation rules below. |
 | `Fact` | `id`, `statement`, `visibility`, optional `subject_id`, optional `inactive_at` (`StorySequence`), `lifetime` (`FactLifetime`: `permanent` (default), `scene`) | `subject_id` must be an existing entity. `visibility.scope = actor_known` requires `actor_id`; every other scope forbids it. |
 | `KnowledgeEntry` | `actor_id`, `fact_id`, `learned_at`, optional `forgotten_at` (both `StorySequence` turn numbers) | Actor must be an actor entity, fact must exist, one entry per (actor, fact), `forgotten_at >= learned_at`. |
@@ -139,6 +139,7 @@ An LLM never changes state directly. An unapproved proposed change set is a tran
 | Operation | Effect |
 |---|---|
 | `CreateEntity`, `UpdateEntity` | Add an entity; replace an existing entity by id with a new value (kind is immutable). |
+| `EditCharacter` | The user's own edit: replace description and profile of an active character. Never part of a turn. |
 | `AddLink`, `RemoveLink` | Add or remove a link. |
 | `AddFact`, `RemoveFact` | Add a fact; remove a fact together with the knowledge entries about it. |
 | `DeactivateFact`, `ReactivateFact`, `DeactivateEntity`, `ReactivateEntity` | Set or clear `inactive_at` (a `StorySequence`) on a fact or entity: it stays in the world as history but leaves every prompt input. |
@@ -152,13 +153,15 @@ There is no operation to remove an entity or a goal, and none to add a rule.
 
 **Fact lifetime.** A `permanent` fact stays; a `scene` fact counts until the scene changes, then the turn deactivates it (`story-turn` rule 4, see [llm-integration.md](./llm-integration.md)). The domain only stores the value. Facts from game start and facts stored before the field existed are `permanent`. A momentary statement is not a lifetime: it never becomes a `Fact`.
 
+**Character profile.** `CharacterProfile` (`domain/character_profile.py`) holds six optional short texts, each at most `PROFILE_FIELD_MAX_LENGTH` (300) characters (`PROFILE_FIELD_TOO_LONG`): `age`, `gender`, `appearance`, `background` (role and origin), `traits`, `abilities`; `PROFILE_FIELDS` is their fixed order. An empty string means "not known". `UpdateEntity` may fill an empty field but never change or empty a filled one (`ENTITY_PROFILE_CHANGE`); `EditCharacter` may do both and sets `edited_by_user`. That mark is not shown to a model; `GameState.rewound_to` uses it to keep the user's edits (description and profile) for every character that exists in the target revision.
+
 `GameState` entry points:
 
 | Method | Result | Preconditions |
 |---|---|---|
 | `apply(ApprovedChangeSet)` | Next revision without a story change | Argument must be an `ApprovedChangeSet` (else `ChangeRejectedError`); `changes.base_revision == revision` (else `RevisionConflictError`); each operation must satisfy the `WorldState` invariants (else `ValidationError`/`InvalidReferenceError`) |
 | `reconfigure(configuration, base_revision=)` | State-only revision with a new configuration | `base_revision == revision` |
-| `rewound_to(target)` | Next revision copying world and story of an older revision of the same run, keeping the current configuration | `target.run_id == run_id`, `target.revision < revision` (else `ChangeRejectedError`) |
+| `rewound_to(target)` | Next revision copying world and story of an older revision of the same run, keeping the current configuration and the characters the user edited | `target.run_id == run_id`, `target.revision < revision` (else `ChangeRejectedError`) |
 | `complete_turn(changes, turn, new_summary_segment)` | Next revision with world changes, the `StoryTurn` and an optional summary segment | `turn.based_on_revision == revision`, `turn.resulting_revision == revision.next()`, `changes.base_revision == revision` |
 | `validate_members(members)` | – | Every controlled entity id of every member is an existing entity with an actor of role `player`. |
 

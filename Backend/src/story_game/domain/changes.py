@@ -5,6 +5,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import TypeAlias
 
+from .character_profile import CharacterProfile
 from .value_objects import StableId, StateRevision, StorySequence
 from .world import EntityLink, Fact, Goal, KnowledgeEntry, WorldEntity
 
@@ -17,6 +18,18 @@ class CreateEntity:
 @dataclass(frozen=True, slots=True)
 class UpdateEntity:
     entity: WorldEntity
+
+
+@dataclass(frozen=True, slots=True)
+class EditCharacter:
+    """The user's own edit of a character, never part of a turn.
+
+    Unlike ``UpdateEntity`` it may change and empty filled profile fields.
+    """
+
+    entity_id: StableId
+    description: str
+    profile: CharacterProfile
 
 
 @dataclass(frozen=True, slots=True)
@@ -108,6 +121,7 @@ class UpdateGoal:
 StateOperation: TypeAlias = (
     CreateEntity
     | UpdateEntity
+    | EditCharacter
     | AddLink
     | RemoveLink
     | AddFact

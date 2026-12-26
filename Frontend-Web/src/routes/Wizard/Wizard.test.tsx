@@ -247,6 +247,60 @@ describe("Wizard", () => {
     expect(screen.getByRole("button", { name: "Weiter" })).toBeEnabled();
   });
 
+  it("Figur: the optional profile opens on demand and is only offered for the own character", async () => {
+    vi.spyOn(client, "fetchPromptProfileCatalog").mockResolvedValue(catalog);
+    const proposeRun = vi.spyOn(client, "proposeRun").mockResolvedValue(proposal);
+    const user = userEvent.setup();
+    renderWizard();
+    await screen.findByRole("button", { name: "Dark Fantasy" });
+    await fillWeltStep(user);
+    await screen.findByLabelText("Prämisse");
+
+    expect(screen.queryByLabelText("Alter")).not.toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Steckbrief (freiwillig)" }));
+    await user.type(screen.getByLabelText("Alter"), "Mitte 30");
+    await user.click(screen.getByRole("button", { name: "Regie" }));
+    expect(screen.queryByRole("button", { name: "Steckbrief (freiwillig)" })).not.toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Ich-Charakter" }));
+    await fillFigurStep(user);
+    await user.click(screen.getByRole("button", { name: "Vorschlag erstellen" }));
+
+    await screen.findByRole("heading", { name: "Geschichte bestätigen" });
+    expect(proposeRun.mock.calls[0][0].controllable_characters[0]).toMatchObject({
+      name: "Elian",
+      profile: { age: "Mitte 30" },
+    });
+  });
+
+  it("Bestätigen: shows what is known about a character and sends the changes", async () => {
+    const [elian, ...others] = proposal.world.entities;
+    const profile = { age: "Mitte 30", gender: "", appearance: "", background: "", traits: "stur", abilities: "" };
+    vi.spyOn(client, "fetchPromptProfileCatalog").mockResolvedValue(catalog);
+    vi.spyOn(client, "proposeRun").mockResolvedValue({
+      ...proposal,
+      world: { ...proposal.world, entities: [{ ...elian, description: "Ein Kurier.", profile }, ...others] },
+    });
+    const confirmRun = vi.spyOn(client, "confirmRun").mockResolvedValue(activeDocument);
+    vi.spyOn(client, "startPlaythrough").mockResolvedValue(activeDocument);
+    const user = userEvent.setup();
+    renderWizard();
+    await screen.findByRole("button", { name: "Dark Fantasy" });
+    await fillWeltStep(user);
+    await fillFigurStep(user);
+    await user.click(screen.getByRole("button", { name: "Vorschlag erstellen" }));
+
+    expect(await screen.findByText("Ein Kurier. · Mitte 30 · stur")).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Angaben zu Elian" }));
+    await user.clear(screen.getByLabelText("Alter"));
+    await user.type(screen.getByLabelText("Alter"), "Ende 20");
+    await user.click(screen.getByRole("button", { name: "Geschichte beginnen" }));
+
+    await screen.findByText("Play-Route");
+    expect(confirmRun.mock.calls[0][0].character_decisions).toEqual([
+      { entity_id: "char-1", role: "player", removed: false, profile: { ...profile, age: "Ende 20" } },
+    ]);
+  });
+
   it("Figur: Regie (director mode) proceeds without a character name", async () => {
     vi.spyOn(client, "fetchPromptProfileCatalog").mockResolvedValue(catalog);
     const user = userEvent.setup();

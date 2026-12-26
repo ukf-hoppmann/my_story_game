@@ -12,6 +12,7 @@ from story_game.application.game_models import (
     CompletedTurnPersistenceRequest,
     ConfigurationPersistenceRequest,
     RewindPersistenceRequest,
+    StateChangePersistenceRequest,
     RunSummary,
 )
 from story_game.domain import (
@@ -252,6 +253,30 @@ class PostgresGameStore:
                 f"Die Konfiguration konnte nicht gespeichert werden: {request.run_id}"
             ) from error
 
+    def commit_changes(self, request: StateChangePersistenceRequest) -> GameState:
+        try:
+            with self.connections.connect() as connection:
+                with connection.transaction():
+                    current_revision = self._locked_revision(
+                        connection, request.run_id
+                    )
+                    self._require_current(
+                        current_revision, request.changes.base_revision
+                    )
+                    self._require_no_pending_input(connection, request.run_id)
+                    current = self.snapshot_reader.read(
+                        connection, request.run_id, current_revision
+                    )
+                    updated = current.apply(request.changes)
+                    self._persist_advanced_state(connection, current, updated)
+                    return updated
+        except (PersistenceConflictError, PersistenceNotFoundError):
+            raise
+        except psycopg.Error as error:
+            raise PersistenceError(
+                f"Die Änderung konnte nicht gespeichert werden: {request.run_id}"
+            ) from error
+
     def commit_turn(self, request: CompletedTurnPersistenceRequest) -> GameState:
         try:
             with self.connections.connect() as connection:
@@ -309,10 +334,7 @@ class PostgresGameStore:
                         connection, request.run_id
                     )
                     self._require_current(current_revision, request.base_revision)
-                    if self._has_pending_input(connection, request):
-                        raise PersistenceTurnInProgressError(
-                            "Im GameRun läuft bereits ein Zug"
-                        )
+                    self._require_no_pending_input(connection, request.run_id)
                     sequence, target_revision = self._answered_turn(
                         connection, request
                     )
@@ -382,16 +404,15 @@ class PostgresGameStore:
             ) from error
 
     @staticmethod
-    def _has_pending_input(
-        connection: psycopg.Connection[Any], request: RewindPersistenceRequest
-    ) -> bool:
-        return (
-            connection.execute(
-                "SELECT 1 FROM player_inputs WHERE run_id = %s AND status = 'pending'",
-                (request.run_id.value,),
-            ).fetchone()
-            is not None
-        )
+    def _require_no_pending_input(
+        connection: psycopg.Connection[Any], run_id: StableId
+    ) -> None:
+        pending = connection.execute(
+            "SELECT 1 FROM player_inputs WHERE run_id = %s AND status = 'pending'",
+            (run_id.value,),
+        ).fetchone()
+        if pending is not None:
+            raise PersistenceTurnInProgressError("Im GameRun läuft bereits ein Zug")
 
     @staticmethod
     def _answered_turn(

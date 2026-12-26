@@ -80,7 +80,7 @@ extrahieren → fachlich prüfen und freigeben → speichern → bei Bedarf
 Zusammenfassungssegment erzeugen. Die Eingabe wird vorher gespeichert
 (`SubmitStoryTurn`); der Zug selbst läuft danach in einem Hintergrund-Thread
 (`BackgroundTurnRunner`, ein Thread-Pool je Backend-Prozess), nicht im
-HTTP-Request. Das Frontend fragt den Status der Eingabe ab. Im Reiter „Story-Einstellungen“ eines laufenden Spiels lässt sich das Story-Profil dieses Laufs ändern (Voreinstellungen, Einzelwerte, Genre, Ton, Inhaltsprofil, Perspektive, Spielerfreiheit; die Steuerung bleibt fest). „Übernehmen“ schreibt über `PATCH …/configuration` eine neue Revision und gilt ab dem nächsten Zug; während eines laufenden Zugs ist es gesperrt, ein Zurückspulen behält die Einstellungen. An jedem Prompt eines Laufs mit genau einem Mitglied (außer solange eine Eingabe läuft) bietet es „Ab hier neu erzählen“ an: ein Icon-Button, der den Prompt in das normale Eingabefeld schreibt (bearbeitbar, mit Hinweis, wie viele spätere Züge archiviert werden, und Abbrechen); beim Absenden ruft das Frontend den Replay-Endpunkt statt eines neuen Zugs auf, danach lädt es den Lauf neu und fragt die zurückgegebene Eingabe wie bei einem neuen Zug ab. Der Kontext enthält Fakten, Wissen und Ziele
+HTTP-Request. Das Frontend fragt den Status der Eingabe ab. Im Reiter „Story-Einstellungen“ eines laufenden Spiels lässt sich das Story-Profil dieses Laufs ändern (Voreinstellungen, Einzelwerte, Genre, Ton, Inhaltsprofil, Perspektive, Spielerfreiheit; die Steuerung bleibt fest). „Übernehmen“ schreibt über `PATCH …/configuration` eine neue Revision und gilt ab dem nächsten Zug; während eines laufenden Zugs ist es gesperrt, ein Zurückspulen behält die Einstellungen. Im Reiter „Welt“ lassen sich Beschreibung und Steckbrief einer Figur (Alter, Geschlecht, Aussehen, Rolle und Herkunft, Charakterzüge, Fähigkeiten; alles freiwillig) ändern; das schreibt ebenso eine neue Revision ohne Zug, ist während eines Zugs gesperrt und bleibt beim Zurückspulen erhalten. Züge füllen nur leere Felder des Steckbriefs, ein ausgefülltes ändert kein Zug. An jedem Prompt eines Laufs mit genau einem Mitglied (außer solange eine Eingabe läuft) bietet es „Ab hier neu erzählen“ an: ein Icon-Button, der den Prompt in das normale Eingabefeld schreibt (bearbeitbar, mit Hinweis, wie viele spätere Züge archiviert werden, und Abbrechen); beim Absenden ruft das Frontend den Replay-Endpunkt statt eines neuen Zugs auf, danach lädt es den Lauf neu und fragt die zurückgegebene Eingabe wie bei einem neuen Zug ab. Der Kontext enthält Fakten, Wissen und Ziele
 ohne Filter nach Sichtbarkeit; verdeckte Fakten gehen derzeit unmarkiert in den
 Prompt (Kennzeichnung offen, TASK-018). Die vorgeschlagenen
 Fakten und Entitäten können als nicht mehr aktiv markiert werden
@@ -136,11 +136,13 @@ leer bleiben: Dann nimmt das Modell die Hauptfigur aus der Prämisse, und der
 Spieler wählt sie im Vorschlag aus (ein bloßes „Ich“/„Du“ ist vorausgewählt).
 Ist eine Figur angelegt, gleicht danach `ReconcileSeedCharacter` die im
 Wizard angelegte Figur (Player Mode) mit der Welt ab: Gibt es schon eine Figur
-mit diesem Namen oder Alias, bleibt sie und übernimmt die Beschreibung. In
+mit diesem Namen oder Alias, bleibt sie und übernimmt die Beschreibung und die
+ausgefüllten Felder des Steckbriefs. In
 Ich- und Du-Perspektive wird sonst die vom Modell erzeugte Erzählerfigur
 („Ich“, „Du“) zusammengeführt: Sie trägt dann den Namen der angelegten Figur,
 das alte Label wird Alias, Beziehungen und Fakten bleiben. Sonst wird die Figur
-neu angelegt; ein Duplikat entfernt man bei der Bestätigung. Auch diese Figur
+neu angelegt; ein Duplikat entfernt man bei der Bestätigung. Dort lassen sich
+auch Beschreibung und Steckbrief jeder Figur ändern. Auch diese Figur
 bleibt neutral, bis sie bei der Bestätigung zur Spielerfigur wird. Neue Figuren, die die Freigabe eines Zugs anlegt, bekommen wie beim
 Spielstart die neutrale Akteursrolle (damit sie Gegenstände besitzen können);
 Orte, Gegenstände, Kreaturen und Fraktionen bleiben ohne Rolle. Bestehende

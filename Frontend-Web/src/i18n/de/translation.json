@@ -19,6 +19,36 @@
     "toolingGeneric": "Ein technischer Fehler ist aufgetreten und wurde protokolliert. Bitte versuche es erneut.",
     "backendError": "Fehler: {{message}}"
   },
+  "characterProfile": {
+    "title": "Steckbrief",
+    "empty": "Noch nichts festgelegt.",
+    "edit": "Figur bearbeiten",
+    "save": "Speichern",
+    "description": "Beschreibung",
+    "hint": "Alles ist freiwillig. Was hier steht, ändert die Geschichte nicht mehr.",
+    "turnRunning": "Während erzählt wird, lässt sich nichts speichern.",
+    "fields": {
+      "age": "Alter",
+      "gender": "Geschlecht",
+      "appearance": "Aussehen",
+      "background": "Rolle und Herkunft",
+      "traits": "Eigenschaften",
+      "abilities": "Fähigkeiten"
+    },
+    "placeholders": {
+      "age": "z. B. Mitte 30",
+      "gender": "z. B. weiblich",
+      "appearance": "z. B. groß, graue Augen, Narbe am Kinn",
+      "background": "z. B. Botin aus dem Grenzland",
+      "traits": "z. B. misstrauisch, trockener Humor",
+      "abilities": "z. B. liest Spuren, spricht drei Sprachen"
+    },
+    "errors": {
+      "save": "Das Speichern hat nicht geklappt. Versuch's noch mal.",
+      "revisionConflict": "Das Spiel wurde inzwischen geändert. Speichere noch einmal.",
+      "turnInProgress": "Es wird gerade erzählt. Speichere, sobald der Abschnitt fertig ist."
+    }
+  },
   "imageSlot": {
     "defaultPlaceholder": "Platzhalter · Bild folgt"
   },
@@ -374,10 +404,12 @@
     "playerModeHint": "Lege deine Figur hier fest oder lass die Felder leer: Dann nimmt die KI die Hauptfigur aus deiner Prämisse, und du wählst im Vorschlag, wen du spielst.",
     "directorModeHint": "Kein Name? Kein Problem — die KI schlägt dir passende Figuren aus deiner Prämisse vor, sobald du den Vorschlag erstellst.",
     "characterHeading": "Figur {{number}}",
-    "playerNameMissing": "Gib deiner Figur einen Namen, damit deine Beschreibung übernommen wird.",
+    "playerNameMissing": "Gib deiner Figur einen Namen, damit deine Angaben übernommen werden.",
     "namePlaceholderOptional": "Name deiner Figur (optional)",
     "descriptionPlaceholder": "Beschreibe deine Figur in wenigen Sätzen …",
     "addCharacter": "Weitere Figur hinzufügen",
+    "profileOptional": "Steckbrief (freiwillig)",
+    "characterTexts": "Angaben zu {{name}}",
     "hideCustomCombo": "Eigene Kombination ausblenden",
     "showCustomCombo": "Eigene Kombination wählen",
     "proposeError": "Der Vorschlag konnte nicht erstellt werden. Bitte versuche es erneut.",

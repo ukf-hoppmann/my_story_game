@@ -6,6 +6,7 @@ from dataclasses import dataclass, field, replace
 from enum import StrEnum
 from typing import TYPE_CHECKING
 
+from .character_profile import CharacterProfile
 from .errors import (
     ChangeRejectedError,
     InvalidReferenceError,
@@ -79,6 +80,8 @@ class WorldEntity:
     aliases: tuple[str, ...] = ()
     inactive_at: StorySequence | None = None
     """Story sequence from which the entity is history only; ``None`` = active."""
+    profile: CharacterProfile = CharacterProfile()
+    """Only characters have one; empty for every other kind."""
 
     def __post_init__(self) -> None:
         object.__setattr__(self, "label", _require_text(self.label, "Die Bezeichnung"))
@@ -99,6 +102,12 @@ class WorldEntity:
             raise ValidationError(
                 "Nur Charaktere, Kreaturen und Fraktionen können Akteure sein",
                 code=InvariantCode.ENTITY_ACTOR_KIND,
+                subject_id=self.id,
+            )
+        if self.kind is not EntityKind.CHARACTER and self.profile != CharacterProfile():
+            raise ValidationError(
+                "Nur Charaktere haben einen Steckbrief",
+                code=InvariantCode.ENTITY_PROFILE_KIND,
                 subject_id=self.id,
             )
 
@@ -562,10 +571,46 @@ class WorldState:
                 code=InvariantCode.ENTITY_KIND_CHANGE,
                 subject_id=entity.id,
             )
-        entities = tuple(
-            entity if existing.id == entity.id else existing for existing in self.entities
+        if not entity.profile.keeps(current.profile):
+            raise ValidationError(
+                "Eine ausgefüllte Angabe im Steckbrief ändert nur der Nutzer",
+                code=InvariantCode.ENTITY_PROFILE_CHANGE,
+                subject_id=entity.id,
+            )
+        return self._replace_entity(entity)
+
+    def edit_character(
+        self, entity_id: StableId, description: str, profile: CharacterProfile
+    ) -> WorldState:
+        """Replace what the user may change about a character, outside a turn."""
+        current = self.entity(entity_id)
+        self._require_active_entity(entity_id)
+        return self._replace_entity(
+            replace(
+                current,
+                description=description,
+                profile=replace(profile, edited_by_user=True),
+            )
         )
-        return replace(self, entities=entities)
+
+    def with_user_edits_of(self, newer: WorldState) -> WorldState:
+        """This world, but characters the user edited in ``newer`` as they are there."""
+        edited = {
+            item.id: item for item in newer.entities if item.profile.edited_by_user
+        }
+        return replace(
+            self,
+            entities=tuple(
+                replace(
+                    item,
+                    description=edited[item.id].description,
+                    profile=edited[item.id].profile,
+                )
+                if item.id in edited
+                else item
+                for item in self.entities
+            ),
+        )
 
     def add_link(self, link: EntityLink) -> WorldState:
         self._require_active_entity(link.source_id)
@@ -669,6 +714,7 @@ class WorldState:
             CreateEntity,
             DeactivateEntity,
             DeactivateFact,
+            EditCharacter,
             GrantKnowledge,
             ReactivateEntity,
             ReactivateFact,
@@ -683,6 +729,10 @@ class WorldState:
             return self.add_entity(operation.entity)
         if isinstance(operation, UpdateEntity):
             return self.update_entity(operation.entity)
+        if isinstance(operation, EditCharacter):
+            return self.edit_character(
+                operation.entity_id, operation.description, operation.profile
+            )
         if isinstance(operation, AddLink):
             return self.add_link(operation.link)
         if isinstance(operation, RemoveLink):

@@ -1,6 +1,7 @@
 import { createSlice, type PayloadAction } from "@reduxjs/toolkit";
 import type {
   CharacterDecision,
+  CharacterProfile,
   ConfirmRunProposalRequest,
   ControlMode,
   ItemDecision,
@@ -8,17 +9,29 @@ import type {
   RunProposal,
   WorldState,
 } from "../../api/types";
+import {
+  EMPTY_PROFILE,
+  hasProfileText,
+  profileTexts,
+  type ProfileField,
+} from "../../components/CharacterProfile/characterProfile";
 
 export type WizardStep = "welt" | "figur" | "stil" | "review";
 
 export interface WizardCharacterDraft {
   name: string;
   description: string;
+  profile: CharacterProfile;
 }
+
+const EMPTY_CHARACTER: WizardCharacterDraft = { name: "", description: "", profile: EMPTY_PROFILE };
 
 interface CharacterDecisionState {
   role: "player" | "npc";
   removed: boolean;
+  /** Set once the user touches it; until then the proposal's text stands. */
+  description?: string;
+  profile?: CharacterProfile;
 }
 
 interface ItemDecisionState {
@@ -87,7 +100,7 @@ const initialState: WizardState = {
   challenge: "",
   contentProfile: "",
   controlMode: "player",
-  characters: [{ name: "", description: "" }],
+  characters: [EMPTY_CHARACTER],
   runName: "",
   proposal: null,
   characterDecisions: {},
@@ -114,22 +127,32 @@ const wizardSlice = createSlice({
       }
     },
     characterAdded(state) {
-      state.characters.push({ name: "", description: "" });
+      state.characters.push(EMPTY_CHARACTER);
     },
     characterRemoved(state, action: PayloadAction<number>) {
       state.characters.splice(action.payload, 1);
       if (state.characters.length === 0) {
-        state.characters.push({ name: "", description: "" });
+        state.characters.push(EMPTY_CHARACTER);
       }
     },
     characterFieldChanged(
       state,
-      action: PayloadAction<{ index: number; field: keyof WizardCharacterDraft; value: string }>,
+      action: PayloadAction<{ index: number; field: "name" | "description"; value: string }>,
     ) {
       const { index, field, value } = action.payload;
       const character = state.characters[index];
       if (character) {
         character[field] = value;
+      }
+    },
+    characterProfileChanged(
+      state,
+      action: PayloadAction<{ index: number; field: ProfileField; value: string }>,
+    ) {
+      const { index, field, value } = action.payload;
+      const character = state.characters[index];
+      if (character) {
+        character.profile = { ...character.profile, [field]: value };
       }
     },
     proposalReceived(state, action: PayloadAction<RunProposal>) {
@@ -179,6 +202,23 @@ const wizardSlice = createSlice({
         decision.removed = !decision.removed;
       }
     },
+    characterDescriptionEdited(state, action: PayloadAction<{ entityId: string; value: string }>) {
+      const decision = state.characterDecisions[action.payload.entityId];
+      if (decision) {
+        decision.description = action.payload.value;
+      }
+    },
+    characterProfileEdited(
+      state,
+      action: PayloadAction<{ entityId: string; field: ProfileField; value: string }>,
+    ) {
+      const { entityId, field, value } = action.payload;
+      const decision = state.characterDecisions[entityId];
+      const entity = state.proposal?.world.entities.find((item) => item.id === entityId);
+      if (decision && entity) {
+        decision.profile = { ...(decision.profile ?? profileTexts(entity.profile)), [field]: value };
+      }
+    },
     itemRemovalToggled(state, action: PayloadAction<string>) {
       const decision = state.itemDecisions[action.payload];
       if (decision) {
@@ -198,6 +238,9 @@ export const {
   characterAdded,
   characterRemoved,
   characterFieldChanged,
+  characterProfileChanged,
+  characterDescriptionEdited,
+  characterProfileEdited,
   proposalReceived,
   characterRoleChanged,
   characterRemovalToggled,
@@ -219,6 +262,9 @@ export function buildProposeRequest(state: WizardState): ProposeRunRequest {
       .map((character) => ({
         name: character.name.trim(),
         description: character.description.trim() || undefined,
+        // Director mode does not offer it: there only the proposal is edited.
+        profile:
+          state.controlMode === "player" && hasProfileText(character.profile) ? character.profile : undefined,
       })),
     language: "de",
     prompt_profile: {
@@ -237,15 +283,15 @@ export function buildProposeRequest(state: WizardState): ProposeRunRequest {
 }
 
 /** In player mode the character may stay blank (the user then picks the player
- *  from the proposal), but a description without a name would be dropped by
- *  `buildProposeRequest` — the Figur step asks for the name instead. */
+ *  from the proposal), but a description or profile without a name would be
+ *  dropped by `buildProposeRequest` — the Figur step asks for the name instead. */
 export function isPlayerNameMissing(state: WizardState): boolean {
   const character = state.characters[0];
   return (
     state.controlMode === "player" &&
     character !== undefined &&
     character.name.trim().length === 0 &&
-    character.description.trim().length > 0
+    (character.description.trim().length > 0 || hasProfileText(character.profile))
   );
 }
 
@@ -264,7 +310,7 @@ export function buildConfirmRequest(state: WizardState): ConfirmRunProposalReque
   }
 
   const characterDecisions: CharacterDecision[] = Object.entries(state.characterDecisions).map(
-    ([entity_id, decision]) => ({ entity_id, role: decision.role, removed: decision.removed }),
+    ([entity_id, decision]) => ({ entity_id, ...decision }),
   );
   const itemDecisions: ItemDecision[] = Object.entries(state.itemDecisions).map(
     ([entity_id, decision]) => ({ entity_id, removed: decision.removed }),

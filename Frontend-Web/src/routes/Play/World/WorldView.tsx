@@ -2,6 +2,7 @@ import { useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import type { WorldEntity, WorldState } from "../../../api/types";
 import { Tabs } from "../../../components/Tabs/Tabs";
+import type { CharacterEditing } from "./CharacterProfileSection";
 import { EntityDetail } from "./EntityDetail";
 import { FactsTab } from "./FactsTab";
 import { KnowledgeMatrix } from "./KnowledgeMatrix";
@@ -23,6 +24,8 @@ export interface WorldViewProps {
   /** The story's current turn sequence — the slider's default position. */
   currentTurn: number;
   trackingOff?: boolean;
+  /** Lets the user change characters; without it the view is read-only. */
+  editing?: CharacterEditing;
 }
 
 /**
@@ -31,7 +34,7 @@ export interface WorldViewProps {
  * Shows everything the world holds, including forgotten knowledge and
  * every visibility — nothing is hidden from the viewer yet.
  */
-export function WorldView({ world, currentTurn, trackingOff = false }: WorldViewProps) {
+export function WorldView({ world, currentTurn, trackingOff = false, editing }: WorldViewProps) {
   const { t } = useTranslation();
   const [tab, setTab] = useState<WorldTabId>("characters");
   const [selection, setSelection] = useState<Partial<Record<EntityTabId, string>>>({});
@@ -54,6 +57,7 @@ export function WorldView({ world, currentTurn, trackingOff = false }: WorldView
         turn={turn}
         turnRange={range}
         onOpen={openEntity}
+        editing={editing}
       />
     ),
   });
@@ -118,9 +122,10 @@ interface EntityBrowserProps {
   turn: number;
   turnRange: { min: number; max: number };
   onOpen: (entity: WorldEntity) => void;
+  editing?: CharacterEditing;
 }
 
-function EntityBrowser({ world, tab, selectedId, onSelect, turn, turnRange, onOpen }: EntityBrowserProps) {
+function EntityBrowser({ world, tab, selectedId, onSelect, turn, turnRange, onOpen, editing }: EntityBrowserProps) {
   const { t } = useTranslation();
   const entities = entitiesOfTab(world, tab);
   const history = (
@@ -163,7 +168,14 @@ function EntityBrowser({ world, tab, selectedId, onSelect, turn, turnRange, onOp
           </button>
         ))}
       </nav>
-      <EntityDetail world={world} entity={selected} turn={turn} turnRange={turnRange} onOpen={onOpen} />
+      <EntityDetail
+        world={world}
+        entity={selected}
+        turn={turn}
+        turnRange={turnRange}
+        onOpen={onOpen}
+        editing={editing}
+      />
       {history}
     </div>
   );

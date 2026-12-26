@@ -13,7 +13,9 @@ from story_game.domain import GameRole, GameRunStatus
 from story_game.api.default_configuration import DEFAULT_GAME_CONFIGURATION
 
 from .common import (
+    CHARACTER_DESCRIPTION_MAX_LENGTH,
     APIModel,
+    CharacterProfileModel,
     ControllableCharacterSeedModel,
     EditablePromptProfileModel,
     PlayerInputSummaryModel,
@@ -95,9 +97,16 @@ class RunProposalModel(APIModel):
 
 
 class CharacterDecisionModel(APIModel):
+    """``description`` and ``profile`` are complete new texts; a missing or
+    ``null`` one keeps what the proposal says."""
+
     entity_id: UUID
     role: Literal["player", "npc"]
     removed: bool = False
+    description: str | None = Field(
+        default=None, max_length=CHARACTER_DESCRIPTION_MAX_LENGTH
+    )
+    profile: CharacterProfileModel | None = None
 
 
 class ItemDecisionModel(APIModel):
@@ -150,6 +159,14 @@ class UpdateConfigurationRequestModel(APIModel):
     base_revision: int = Field(ge=1)
     language: str = Field(min_length=1)
     prompt_profile: EditablePromptProfileModel
+
+
+class EditCharacterRequestModel(APIModel):
+    """The complete new description and profile of a character, not a patch."""
+
+    base_revision: int = Field(ge=1)
+    description: str = Field(default="", max_length=CHARACTER_DESCRIPTION_MAX_LENGTH)
+    profile: CharacterProfileModel = Field(default_factory=CharacterProfileModel)
 
 
 class RunSummaryModel(APIModel):

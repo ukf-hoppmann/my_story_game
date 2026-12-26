@@ -1,0 +1,81 @@
+"""Fill the empty fields of a character's profile from a proposal (no model)."""
+
+from __future__ import annotations
+
+import re
+from dataclasses import dataclass, replace
+
+from story_game.application.comparison_key import comparison_key
+from story_game.application.contracts import Success
+from story_game.application.llm import CandidateProfile
+from story_game.domain import (
+    PROFILE_FIELD_MAX_LENGTH,
+    PROFILE_FIELDS,
+    CharacterProfile,
+)
+
+
+@dataclass(frozen=True, slots=True)
+class FillCharacterProfileRequest:
+    current: CharacterProfile
+    proposed: CandidateProfile
+
+
+@dataclass(frozen=True, slots=True)
+class FilledProfile:
+    profile: CharacterProfile
+    unusable: tuple[str, ...] = ()
+    """Placeholders and texts that are too long; the field stays empty."""
+    already_filled: tuple[str, ...] = ()
+    """Texts for a field that already says something else."""
+
+
+class FillCharacterProfile:
+    """Take every usable text for an empty field; a filled one stays.
+
+    A text that only says that nothing is known ("unbekannt", "Alter nicht
+    genannt") counts as none: stored, it would block the field for good.
+    """
+
+    def apply(self, request: FillCharacterProfileRequest) -> Success[FilledProfile]:
+        new: dict[str, str] = {}
+        unusable: list[str] = []
+        already_filled: list[str] = []
+        for name in PROFILE_FIELDS:
+            text = " ".join(getattr(request.proposed, name).split())
+            current = getattr(request.current, name)
+            if not text:
+                continue
+            if _says_nothing(text) or len(text) > PROFILE_FIELD_MAX_LENGTH:
+                unusable.append(text)
+            elif not current:
+                new[name] = text
+            elif comparison_key(text) != comparison_key(current):
+                already_filled.append(text)
+        return Success(
+            FilledProfile(
+                replace(request.current, **new), tuple(unusable), tuple(already_filled)
+            )
+        )
+
+
+_ADDITION = re.compile(r"\s*\([^()]*\)\s*$")
+
+_PLACEHOLDER = re.compile(
+    r"(?:(?:alter|geschlecht|aussehen|rolle|herkunft|hintergrund|eigenschaften|charakter"
+    r"|charakterzüge|fähigkeiten) )?(?:(?:ist|sind|wird|werden) )?"
+    r"(?:unbekannt|unklar|unbestimmt|undefiniert|leer|offen"
+    r"|(?:noch )?nicht (?:näher )?(?:bekannt|genannt|angegeben|erwähnt|beschrieben"
+    r"|bestimmt|festgelegt|definiert|spezifiziert)"
+    r"|keine?|keine (?:angaben?|informationen?|besonderen|nennung|erwähnung)"
+    r"|null|none|nil|n a|na|unknown|unspecified|undefined"
+    r"|not (?:known|mentioned|specified|stated|given))"
+)
+
+
+def _says_nothing(text: str) -> bool:
+    key = comparison_key(_ADDITION.sub("", text) or text)
+    return not any(char.isalnum() for char in key) or bool(_PLACEHOLDER.fullmatch(key))
+
+
+__all__ = ["FillCharacterProfile", "FillCharacterProfileRequest", "FilledProfile"]

@@ -43,6 +43,9 @@ class SceneImageCharacterContext:
     description: str = ""
     conditions: tuple[SceneImageConditionContext, ...] = ()
     items: tuple[SceneImageItemContext, ...] = ()
+    age: str = ""
+    gender: str = ""
+    appearance: str = ""
 
 
 @dataclass(frozen=True, slots=True)

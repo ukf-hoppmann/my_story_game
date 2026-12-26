@@ -26,6 +26,7 @@ REST/JSON API of the backend (FastAPI, prefix `/api/v1`). It covers the full run
 | POST | `/api/v1/runs` | user | 201 `GameDocument` | Confirm a proposal as a `draft` run (revision 1). |
 | POST | `/api/v1/runs/{run_id}/playthroughs` | member | 201 `GameDocument` | Fork a `draft` run into a new independent `active` run (new `run_id`, revision 1). |
 | PATCH | `/api/v1/runs/{run_id}/configuration` | member | 200 `GameStateModel` | Replace language and the editable prompt profile as a new configuration revision. |
+| PATCH | `/api/v1/runs/{run_id}/characters/{entity_id}` | member | 200 `GameStateModel` | Replace a character's description and profile as a new revision without a turn. |
 | POST | `/api/v1/runs/{run_id}/turns` | member | 202 `{input_id, status}` | Store the player input as `pending` and play its turn in the background. |
 | POST | `/api/v1/runs/{run_id}/inputs/{input_id}/replay` | member | 202 `{input_id, status}` | Rewind to before the input and re-narrate it (unchanged or edited) in the background. |
 | GET | `/api/v1/runs/{run_id}/inputs/{input_id}` | member | 200 `PlayerInputModel` | Status of a stored input; the turn result once it is `done`. |
@@ -67,7 +68,7 @@ Request (`ProposeRunRequestModel`):
 |---|---|---|
 | `initial_prompt` | string | min length 1 |
 | `control_mode` | `"player"` \| `"director"` | required |
-| `controllable_characters` | `[{name, description=""}]` | `player` mode: 0 or 1 entry (without one the player is chosen at confirmation); `director` mode: 0..n. Names unique (case-insensitive). |
+| `controllable_characters` | `[{name, description="", profile={}}]`; `profile` has the six optional texts of a character (at most 300 characters each), and what it fills wins over the extraction (`player` mode) | `player` mode: 0 or 1 entry (without one the player is chosen at confirmation); `director` mode: 0..n. Names unique (case-insensitive). |
 | `language` | string, optional | default `de` |
 | `prompt_profile` | object, optional | see below; omitted means the server default profile |
 
@@ -94,10 +95,11 @@ Response (`RunProposalModel`): `proposal_id`, `continuation {narration, options[
 
 #### `POST /api/v1/runs`
 
-Request (`ConfirmRunProposalRequestModel`): `proposal_id`, optional `run_name` (blank/omitted falls back to `suggested_title`), `character_decisions: [{entity_id, role: "player"|"npc", removed=false}]`, `item_decisions: [{entity_id, removed=false}]`.
+Request (`ConfirmRunProposalRequestModel`): `proposal_id`, optional `run_name` (blank/omitted falls back to `suggested_title`), `character_decisions: [{entity_id, role: "player"|"npc", removed=false, description=null, profile=null}]`, `item_decisions: [{entity_id, removed=false}]`.
 
 - Creates a `draft` `GameRun` at revision 1; the caller becomes `owner`. Characters decided as `player` become the member's controlled entities (`player` mode requires exactly one).
 - Removing an entity also drops its links and facts.
+- `description` (at most 2000 characters) and `profile` of a decision replace the proposed texts as a whole, only for a `character` (422 otherwise); `null` or missing keeps them. This is no user edit during the game (`edited_by_user` stays false).
 - A proposal can be confirmed only by the identity that created it, once. Unknown, expired and foreign proposals all give the same 404 `not_found`.
 
 #### `POST /api/v1/runs/{run_id}/playthroughs`
@@ -120,6 +122,10 @@ Response `PlayerInputModel`: `input_id`, `text`, `status` (`pending` | `done` | 
 - `failed`: `error.kind` is a `StoryTurnErrorKind` value (`invalid_configuration`, `model_failure`, `model_timeout`, `invalid_model_response`, `invalid_candidate_reference`, `domain_rejection`, `unknown_member`, `run_not_active`) or `interrupted` (backend restarted while pending) or `internal_error`. `timeout_seconds` is set only for `model_timeout` (the configured limit of the provider call). A failed turn leaves world, story and revision unchanged.
 - `archived`: a `failed` input replaced by a newer submission; its error is dropped.
 
+#### `PATCH /api/v1/runs/{run_id}/characters/{entity_id}`
+
+Body `{base_revision, description, profile}`: the complete new texts, not a patch; a missing text empties it. `description` has at most 2000 characters, each of the six profile fields at most 300. The character is marked `edited_by_user`; its description and profile then survive a replay. Errors: 409 `revision_conflict` (other revision), 409 `turn_in_progress` (an input is `pending`), 422 `domain_validation_failed` (unknown or inactive entity, not a character).
+
 #### `PATCH /api/v1/runs/{run_id}/configuration`
 
 Request: `{base_revision (≥1), language, prompt_profile}`; the profile is complete, not a partial patch. The server keeps the run's current `control_mode`, `narrative_boundaries`, prompt package id and version; they cannot be changed here. Validates membership, base revision and option ids; returns the new `GameStateModel`.
@@ -129,7 +135,7 @@ Request: `{base_revision (≥1), language, prompt_profile}`; the profile is comp
 `GameDocument = {schema_version: 1, game_run, game_state, open_input, continuation_options}`. `continuation_options` (`list[str]`, empty when none) are the run's latest suggested next moves, stored beside the game state and replaced by every committed turn; a rewind ("Ab hier neu erzählen") empties them. Only `GET /runs/{run_id}` fills them; confirm and playthrough responses carry `[]`. `open_input` (`PlayerInputModel` without `result`, or `null`) is the run's latest `pending` or `failed` input; a client shows it after a reload and keeps polling when it is `pending`.
 
 - `game_run` (`GameRunModel`): `id`, `name`, `status`, `current_revision`, `members[{issuer, subject, game_role, controlled_entity_ids[]}]`, `created_at`, `updated_at`.
-- `game_state` (`GameStateModel`): `run_id`, `revision`, `configuration` (language, full prompt profile, `narrative_boundaries`, `prompt_package_id`, `prompt_package_version`), `world` (`entities`, `links`, `facts`, `knowledge`, `rules`, `goals`, `scene_location_ids`), `story` (`turns`, `summaries`, `current_turn_sequence`, optional `initialization`). Each turn in `story.turns` has `id`, `sequence`, `player_input`, `narration`, `based_on_revision`, `resulting_revision`, `completed_at` and `input_id` (the stored input it answers). Each fact in `world.facts` has `subject_id` and `inactive_at` (both nullable) and `lifetime` (`permanent`, default, or `scene`; see [domain-model.md](./domain-model.md)).
+- `game_state` (`GameStateModel`): `run_id`, `revision`, `configuration` (language, full prompt profile, `narrative_boundaries`, `prompt_package_id`, `prompt_package_version`), `world` (`entities`, `links`, `facts`, `knowledge`, `rules`, `goals`, `scene_location_ids`), `story` (`turns`, `summaries`, `current_turn_sequence`, optional `initialization`). Each turn in `story.turns` has `id`, `sequence`, `player_input`, `narration`, `based_on_revision`, `resulting_revision`, `completed_at` and `input_id` (the stored input it answers). Each fact in `world.facts` has `subject_id` and `inactive_at` (both nullable) and `lifetime` (`permanent`, default, or `scene`; see [domain-model.md](./domain-model.md)). Each entity in `world.entities` has `profile` (`age`, `gender`, `appearance`, `background`, `traits`, `abilities`, each a string of at most 300 characters, empty = unknown, and `edited_by_user`); it is `null` for every kind but `character`.
 - `schema_version` increases only on breaking changes (removed or renamed field, changed type or meaning). Adding a field with a default is additive.
 - Semantics of the contained fields: [domain-model.md](./domain-model.md).
 

@@ -10,6 +10,7 @@ from story_game.application.diagnostics_reporting import ReportFrontendErrorReje
 from story_game.application.game_state import (
     RunAccessDenied,
     RunConflict,
+    RunTurnInProgress,
     RunNotFound,
     InvalidPromptPackageReference,
     InvalidPromptSelection,
@@ -167,6 +168,8 @@ async def _operation_failed(request: Request, exc: Exception) -> JSONResponse:
         return _error_response(404, "not_found", error.detail)
     if isinstance(error, RunConflict):
         return _error_response(409, "revision_conflict", error.detail)
+    if isinstance(error, RunTurnInProgress):
+        return _error_response(409, "turn_in_progress", error.detail)
     if isinstance(error, RunAccessDenied):
         return _error_response(403, "not_a_run_member", error.detail)
     if isinstance(error, StateRejected):

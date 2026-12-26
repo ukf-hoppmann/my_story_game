@@ -437,7 +437,8 @@ def test_several_updates_and_a_redirect_lose_no_alias() -> None:
 
     expected = ("der Müller", "Alter", "Brummbär", "Meister Brin")
     updates = operations_of(changes, UpdateEntity)
-    assert [update.entity.aliases for update in updates] == [expected] * 3
+    # The redirect adds all aliases; only the new condition is left to update.
+    assert [update.entity.aliases for update in updates] == [expected] * 2
     assert aliases_of(changes, BRIN) == expected
 
 

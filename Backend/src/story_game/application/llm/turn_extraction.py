@@ -18,6 +18,7 @@ from .initial_extraction import (
     CandidateEntity,
     CandidateFact,
     CandidateLink,
+    CandidateProfile,
 )
 
 
@@ -98,7 +99,8 @@ class CandidateEntityUpdate:
 
     Kind, label and description stay out on purpose: the domain forbids changing
     an entity's kind, a rename would make the entity unrecognisable across turns,
-    and the description says what it is and stays. Conditions change one by one.
+    and the description says what it is and stays. Conditions change one by one;
+    a profile only fills the empty fields of a character.
     """
 
     handle: str
@@ -107,6 +109,7 @@ class CandidateEntityUpdate:
     """Names of existing conditions that no longer apply."""
     aliases: tuple[str, ...] | None = None
     evidence: str | None = None
+    profile: CandidateProfile | None = None
 
     def __post_init__(self) -> None:
         object.__setattr__(self, "evidence", _stripped_or_none(self.evidence))

@@ -20,6 +20,7 @@ from story_game.application.story_turn_context import (
     SelectStoryTurnContextRequest,
     build_story_turn_context_selection,
 )
+from story_game.domain import CharacterProfile
 from story_game.infrastructure.llm import FilePromptPackageCatalog
 from tests.application import turn_context_world as w
 
@@ -70,6 +71,25 @@ def test_world_state_text_carries_the_selected_world() -> None:
     assert "Bertram" in text
     assert "Silber verletzt Geister." in text
     assert "Finde den Geheimgang" in text
+
+
+def test_world_state_text_names_only_the_filled_fields_of_a_profile() -> None:
+    selected = context()
+    bertram = next(item for item in selected.entities if item.label == "Bertram")
+    profile = CharacterProfile(age="um die 60", abilities="kennt jeden im Ort")
+    with_profile = replace(
+        selected,
+        entities=tuple(
+            replace(item, profile=profile) if item is bertram else item
+            for item in selected.entities
+        ),
+    )
+
+    text = world_state_text(with_profile)
+
+    assert "Steckbrief: Alter: um die 60; Fähigkeiten: kennt jeden im Ort" in text
+    assert text.count("Steckbrief:") == 1
+    assert "Geschlecht" not in text
 
 
 def test_world_state_text_names_the_scene() -> None:

@@ -40,8 +40,9 @@ class ReconcileSeedCharacter:
 
     Deterministic, no model call. The model often names a first- or
     second-person narrator only by pronoun, so the seed is matched by name or
-    alias, else merged into a narrator-pronoun character, else added. The
-    character keeps the neutral role; the player role is a confirmation
+    alias, else merged into a narrator-pronoun character, else added. What the
+    seed says about the character wins; its empty profile fields keep the
+    extracted text. The character keeps the neutral role; the player role is a confirmation
     decision.
     """
 
@@ -75,6 +76,7 @@ class ReconcileSeedCharacter:
                             label=seed.name,
                             description=seed.description,
                             actor=ActorProfile(ActorRole.NEUTRAL),
+                            profile=seed.profile,
                         )
                     )
             return Success(replace(world, entities=tuple(entities)))
@@ -103,6 +105,7 @@ def _named_match(entity: WorldEntity, seed: ControllableCharacterSeed) -> WorldE
         entity,
         description=seed.description or entity.description,
         actor=entity.actor or ActorProfile(ActorRole.NEUTRAL),
+        profile=seed.profile.filled_from(entity.profile),
     )
 
 
@@ -116,6 +119,7 @@ def _merged_narrator(entity: WorldEntity, seed: ControllableCharacterSeed) -> Wo
         description=seed.description or entity.description,
         aliases=aliases,
         actor=entity.actor or ActorProfile(ActorRole.NEUTRAL),
+        profile=seed.profile.filled_from(entity.profile),
     )
 
 

@@ -36,6 +36,7 @@ from story_game.infrastructure.persistence.in_memory_proposal_store import (  # 
 from story_game.domain import (  # noqa: E402
     ActorProfile,
     ActorRole,
+    CharacterProfile,
     AddGoal,
     ApprovedChangeSet,
     EntityKind,
@@ -624,6 +625,41 @@ def test_the_fact_lifetime_roundtrips_and_old_rows_are_permanent(
             )
         old = store.load_state(run_id).world.fact(sid("f-old"))
         assert old.lifetime is FactLifetime.PERMANENT
+    finally:
+        _delete_run(connections, run_id)
+
+
+def test_the_profile_of_a_character_roundtrips_and_old_rows_are_empty(
+    postgres_store: tuple[PostgresGameStore, PostgresConnectionFactory],
+) -> None:
+    store, connections = postgres_store
+    run_id = sid(f"integration-{uuid4()}")
+    run, state = initial(run_id)
+    profile = CharacterProfile(
+        age="Mitte 30",
+        gender="weiblich",
+        appearance="graue Augen",
+        background="Botin",
+        traits="misstrauisch",
+        abilities="liest Karten",
+        edited_by_user=True,
+    )
+    brina = WorldEntity(sid("brina"), EntityKind.CHARACTER, "Brina", profile=profile)
+    world = replace(state.world, entities=(*state.world.entities, brina))
+
+    try:
+        store.create(run, replace(state, world=world))
+        assert store.load_state(run_id).world == world
+
+        # A row written without the column, as before the migration.
+        with connections.connect() as connection:
+            connection.execute(
+                "INSERT INTO world_entities (run_id, revision, position, entity_id,"
+                " kind, label, description) VALUES (%s, 1, 99, %s, 'character', 'Alt', '')",
+                (run_id.value, sid("old").value),
+            )
+        old = store.load_state(run_id).world.entity(sid("old"))
+        assert old.profile == CharacterProfile()
     finally:
         _delete_run(connections, run_id)
 

@@ -24,6 +24,7 @@ export type VisibilityScope = "public" | "player_known" | "actor_known" | "direc
 export interface ControllableCharacterSeed {
   name: string;
   description?: string;
+  profile?: CharacterProfile;
 }
 
 export interface RunSummary {
@@ -61,6 +62,16 @@ export interface Visibility {
   actor_id: string | null;
 }
 
+/** What is fixed about a character, in words; an empty string means unknown. */
+export interface CharacterProfile {
+  age: string;
+  gender: string;
+  appearance: string;
+  background: string;
+  traits: string;
+  abilities: string;
+}
+
 export interface WorldEntity {
   id: string;
   kind: EntityKind;
@@ -71,6 +82,8 @@ export interface WorldEntity {
   aliases: string[];
   /** Story-turn sequence from which the entry is history only; null or missing = active. */
   inactive_at?: number | null;
+  /** Only characters have one; `edited_by_user` marks an edit during the game. */
+  profile?: (CharacterProfile & { edited_by_user?: boolean }) | null;
 }
 
 export interface EntityLink {
@@ -251,10 +264,14 @@ export interface RunProposal {
   suggested_title: string;
 }
 
+/** `description` and `profile` are complete new texts; a missing one keeps
+ *  what the proposal says. */
 export interface CharacterDecision {
   entity_id: string;
   role: "player" | "npc";
   removed: boolean;
+  description?: string;
+  profile?: CharacterProfile;
 }
 
 export interface ItemDecision {
@@ -273,6 +290,13 @@ export interface UpdateConfigurationRequest {
   base_revision: number;
   language: string;
   prompt_profile: EditablePromptProfile;
+}
+
+/** The complete new description and profile, not a patch. */
+export interface EditCharacterRequest {
+  base_revision: number;
+  description: string;
+  profile: CharacterProfile;
 }
 
 export interface PlayTurnRequest {

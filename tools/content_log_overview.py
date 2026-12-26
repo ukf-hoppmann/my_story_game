@@ -314,6 +314,9 @@ CLEAN_CAUSES = {
     "unknown_condition": "unbekannter beendeter Zustand",
     "handle_in_text": "Kürzel im Text ersetzt",
     "followed_scene": "Figur folgt dem Schauplatz",
+    "character_description": "Beschreibung einer Figur verworfen",
+    "unusable_profile_text": "Steckbrief-Angabe unbrauchbar",
+    "profile_already_filled": "Steckbrief-Feld schon ausgefüllt",
 }
 
 

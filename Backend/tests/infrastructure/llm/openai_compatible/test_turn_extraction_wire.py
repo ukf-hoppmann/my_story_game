@@ -11,6 +11,7 @@ from story_game.application import LLMGenerationCall, ModelSelection
 from story_game.application.llm import (
     CandidateItemType,
     CandidateLifetime,
+    CandidateProfile,
     GenerationOptions,
     TurnExtractionRequest,
 )
@@ -222,7 +223,7 @@ def test_an_update_names_single_conditions_and_no_description(with_evidence) -> 
     definition = _schema(with_evidence)["$defs"][name]
 
     fields = set(definition["properties"])
-    assert fields == {"handle", "new_conditions", "ended_conditions", "aliases"} | (
+    assert fields == {"handle", "new_conditions", "ended_conditions", "aliases", "profile"} | (
         {"evidence"} if with_evidence else set()
     )
     assert {"handle", "new_conditions", "ended_conditions"} <= set(definition["required"])
@@ -289,3 +290,28 @@ def test_a_condition_outside_the_schema_is_rejected(condition) -> None:
         parse_response(
             _call(with_evidence=False), json.dumps(answer), call_id=None, router=LogRouter.silent()
         )
+
+
+def test_a_new_entity_and_an_update_carry_a_profile() -> None:
+    answer = json.loads(_candidate_json(link_kind="located_in", quantity=None))
+    empty = dict.fromkeys(("age", "gender", "appearance", "background", "traits", "abilities"))
+    answer["new_entities"] = [
+        {
+            "local_ref": "n1", "kind": "character", "label": "Odo", "same_as": None,
+            "item_type": None, "description": "", "conditions": [], "aliases": [],
+            "profile": {**empty, "age": "um die 60"},
+        }
+    ]
+    answer["entity_updates"] = [
+        {
+            "handle": "e1", "new_conditions": [], "ended_conditions": [], "aliases": None,
+            "profile": {**empty, "gender": "weiblich"},
+        }
+    ]
+
+    candidate = parse_response(
+        _call(with_evidence=False), json.dumps(answer), call_id=None, router=LogRouter.silent()
+    )
+
+    assert candidate.new_entities[0].profile == CandidateProfile(age="um die 60")
+    assert candidate.entity_updates[0].profile == CandidateProfile(gender="weiblich")

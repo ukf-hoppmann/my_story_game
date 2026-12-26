@@ -29,6 +29,7 @@ from story_game.utils.logging.router import LogRouter
 
 from .wire_condition import WireCondition, conditions_from_wire
 from .wire_link import normalize_link_quantity
+from .wire_profile import PROFILE_FIELD, WireProfile, profile_from_wire
 
 
 class _WireModel(BaseModel):
@@ -60,6 +61,7 @@ class _WireNewEntity(_WireModel):
         description="What an item is; null for every other kind.",
     )
     description: str = ""
+    profile: WireProfile | None = PROFILE_FIELD
     conditions: list[WireCondition]
     aliases: list[str]
 
@@ -74,6 +76,7 @@ class _WireEntityUpdate(_WireModel):
         description="Names of existing conditions that no longer apply."
     )
     aliases: list[str] | None = None
+    profile: WireProfile | None = PROFILE_FIELD
 
 
 class _WireLink(_WireModel):
@@ -291,6 +294,7 @@ def _candidate_from_wire(
                 _evidence(item),
                 item.same_as,
                 None if item.item_type is None else _ITEM_TYPES[item.item_type],
+                profile_from_wire(item.profile),
             )
             for item in wire.new_entities
         ),
@@ -301,6 +305,7 @@ def _candidate_from_wire(
                 tuple(item.ended_conditions),
                 None if item.aliases is None else tuple(item.aliases),
                 _evidence(item),
+                profile_from_wire(item.profile),
             )
             for item in wire.entity_updates
         ),

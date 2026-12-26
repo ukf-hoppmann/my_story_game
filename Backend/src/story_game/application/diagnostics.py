@@ -367,6 +367,12 @@ class CleanCause(StrEnum):
     """A handle of the call in a text, replaced by the name of its entity."""
     FOLLOWED_SCENE = "followed_scene"
     """A removed place without a new one, completed by the main scene location."""
+    CHARACTER_DESCRIPTION = "character_description"
+    """A description for a character; only the user writes one."""
+    UNUSABLE_PROFILE_TEXT = "unusable_profile_text"
+    """A placeholder, a text that is too long, or a profile for another kind."""
+    PROFILE_ALREADY_FILLED = "profile_already_filled"
+    """A text for a profile field that already says something else."""
 
 
 @dataclass(frozen=True, slots=True)

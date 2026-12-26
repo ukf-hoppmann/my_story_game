@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import re
 import time
 from collections.abc import Iterator
 from dataclasses import replace
@@ -50,10 +51,13 @@ from story_game.application.game_state import (
     ListPlayableRuns,
     LoadGame,
     PromptProfileValidator,
+    EditRunCharacter,
     UpdateGameConfiguration,
 )
 from story_game.application.llm import (
     CandidateEntity,
+    CandidateEntityUpdate,
+    CandidateProfile,
     ExtractionPromptSelectionResolver,
     InitialExtractionPromptSelectionResolver,
     LLMError,
@@ -61,6 +65,7 @@ from story_game.application.llm import (
     StoryInitializationPromptResolver,
     StoryPromptSelectionResolver,
     SummaryPromptSelectionResolver,
+    TurnChangeCandidate,
     WorldInitializationCandidate,
 )
 from story_game.application.player_input import NewPlayerInput, PlayerInputStatus
@@ -90,7 +95,7 @@ from story_game.infrastructure.persistence.in_memory_proposal_store import (
 )
 from tests.application.player_input_double import InMemoryPlayerInputStore
 from tests.application.world_tracking_double import FixedWorldTrackingPolicy
-from tests.ids import uuid_text
+from tests.ids import sid, uuid_text
 
 from tests.api.llm_doubles import (
     FakeGenerationConfigurationResolver,
@@ -156,6 +161,21 @@ class MemoryGameStore:
         self.runs[request.run_id] = replace(run, current_revision=updated.revision)
         return updated
 
+    def commit_changes(self, request) -> GameState:
+        run = self.runs[request.run_id]
+        self._require_no_pending_input(run.id)
+        updated = self.states[run.id][run.current_revision].apply(request.changes)
+        self.states[run.id][updated.revision] = updated
+        self.runs[run.id] = replace(run, current_revision=updated.revision)
+        return updated
+
+    def _require_no_pending_input(self, run_id: StableId) -> None:
+        if any(
+            item.run_id == run_id and item.status is PlayerInputStatus.PENDING
+            for item in self.inputs.inputs.values()
+        ):
+            raise GameStateTurnInProgressError("läuft")
+
     def commit_turn(self, request) -> GameState:
         self.inputs.complete(request)
         run = self.runs[request.run_id]
@@ -174,11 +194,7 @@ class MemoryGameStore:
         run = self.load_run(request.run_id)
         if run.current_revision != request.base_revision:
             raise GameStateConflictError("Revision")
-        if any(
-            item.run_id == run.id and item.status is PlayerInputStatus.PENDING
-            for item in self.inputs.inputs.values()
-        ):
-            raise GameStateTurnInProgressError("läuft")
+        self._require_no_pending_input(run.id)
         current = self.states[run.id][run.current_revision]
         target_turn = next(
             (turn for turn in current.story.turns if turn.input_id == request.input_id),
@@ -225,7 +241,12 @@ class MemoryGameStore:
 
 
 def build_dependencies(
-    store: MemoryGameStore, *, extraction_port=None, story_init_port=None, story_port=None
+    store: MemoryGameStore,
+    *,
+    extraction_port=None,
+    story_init_port=None,
+    story_port=None,
+    turn_extraction_port=None,
 ) -> ApiDependencies:
     catalog = FilePromptPackageCatalog(PROMPT_ROOT)
     validator = PromptProfileValidator(catalog)
@@ -236,6 +257,7 @@ def build_dependencies(
         create=CreateGameRun(store, validator),
         load=LoadGame(store, store),
         update_configuration=UpdateGameConfiguration(store, validator),
+        edit_character=EditRunCharacter(store),
         commit_turn=CommitCompletedTurn(store, store),
         list_playable_runs=ListPlayableRuns(store),
     )
@@ -268,7 +290,7 @@ def build_dependencies(
         ExtractStoryTurnChanges(
             ExtractionPromptSelectionResolver(catalog),
             generation_config,
-            FakeTurnExtractionPort(),
+            turn_extraction_port or FakeTurnExtractionPort(),
         ),
         ApproveStoryTurnChanges(),
         SummarizeStory(
@@ -421,6 +443,15 @@ def complete_state_document() -> dict[str, object]:
                         "conditions": [],
                         "aliases": [],
                         "inactive_at": None,
+                        "profile": {
+                            "age": "Mitte 30",
+                            "gender": "",
+                            "appearance": "",
+                            "background": "",
+                            "traits": "",
+                            "abilities": "",
+                            "edited_by_user": False,
+                        },
                     },
                     {
                         "id": uuid_text("dungeon"),
@@ -431,6 +462,7 @@ def complete_state_document() -> dict[str, object]:
                         "conditions": [],
                         "aliases": [],
                         "inactive_at": None,
+                        "profile": None,
                     },
                 ],
                 "links": [],
@@ -639,6 +671,70 @@ def test_api_confirming_lets_the_caller_assign_and_reject_proposed_characters(
             entity["id"] for entity in body["game_state"]["world"]["entities"]
         }
         assert world_entity_ids == {maren_id}
+
+
+def test_api_takes_a_profile_from_the_seed_and_from_the_confirmation(
+    store: MemoryGameStore,
+) -> None:
+    class BrinaExtractionPort:
+        def extract(self, call):
+            return Success(
+                WorldInitializationCandidate(
+                    entities=(
+                        CandidateEntity(
+                            "a",
+                            EntityKind.CHARACTER,
+                            "Brina",
+                            profile=CandidateProfile(age="20", gender="weiblich"),
+                        ),
+                        CandidateEntity("b", EntityKind.CHARACTER, "Odo"),
+                    )
+                )
+            )
+
+    def profile(**texts: str) -> dict[str, object]:
+        fields = ("age", "gender", "appearance", "background", "traits", "abilities")
+        return {name: texts.get(name, "") for name in fields} | {"edited_by_user": False}
+
+    with TestClient(
+        dev_identity_app(build_dependencies(store, extraction_port=BrinaExtractionPort()))
+    ) as client:
+        proposal = client.post(
+            "/api/v1/runs/proposals",
+            json={
+                "initial_prompt": "Brina und Odo erreichen den Turm.",
+                "control_mode": "player",
+                "controllable_characters": [
+                    {"name": "Brina", "profile": {"age": "Mitte 30"}}
+                ],
+            },
+        ).json()
+        brina, odo = proposal["world"]["entities"]
+        assert brina["profile"] == profile(age="Mitte 30", gender="weiblich")
+
+        confirmed = client.post(
+            "/api/v1/runs",
+            json={
+                "proposal_id": proposal["proposal_id"],
+                "character_decisions": [
+                    {"entity_id": brina["id"], "role": "player"},
+                    {
+                        "entity_id": odo["id"],
+                        "role": "npc",
+                        "description": "Hütet den Turm.",
+                        "profile": {"traits": "wortkarg"},
+                    },
+                ],
+            },
+        )
+
+    assert confirmed.status_code == 201
+    first, second = confirmed.json()["game_state"]["world"]["entities"]
+    assert first["profile"] == profile(age="Mitte 30", gender="weiblich")
+    assert (second["description"], second["profile"]) == (
+        "Hütet den Turm.",
+        profile(traits="wortkarg"),
+    )
 
 
 def test_api_lists_runs_for_the_dev_identity(client: TestClient) -> None:
@@ -1141,6 +1237,64 @@ def test_api_updates_a_runs_configuration_as_a_new_revision(client: TestClient) 
     assert body["configuration"]["prompt_package_id"] == "story.base"
 
 
+def _seeded_character_url(store: MemoryGameStore) -> str:
+    seed_document(store, complete_state_document())
+    return f"/api/v1/runs/{uuid_text('run-1')}/characters/{uuid_text('almas')}"
+
+
+def test_api_edits_a_character_as_a_new_revision_without_a_turn(
+    client: TestClient, store: MemoryGameStore
+) -> None:
+    url = _seeded_character_url(store)
+
+    response = client.patch(
+        url,
+        json={
+            "base_revision": 1,
+            "description": "Sucht das magische Schwert.",
+            "profile": {"gender": "männlich", "abilities": "liest alte Schriften"},
+        },
+    )
+
+    assert response.status_code == 200
+    body = response.json()
+    assert body["revision"] == 2
+    assert body["story"]["turns"] == complete_state_document()["game_state"]["story"]["turns"]
+    almas = body["world"]["entities"][0]
+    assert almas["description"] == "Sucht das magische Schwert."
+    assert almas["profile"] == {
+        "age": "",
+        "gender": "männlich",
+        "appearance": "",
+        "background": "",
+        "traits": "",
+        "abilities": "liest alte Schriften",
+        "edited_by_user": True,
+    }
+
+
+def test_api_rejects_a_character_edit_it_cannot_apply(
+    client: TestClient, store: MemoryGameStore
+) -> None:
+    url = _seeded_character_url(store)
+    dungeon = url.replace(uuid_text("almas"), uuid_text("dungeon"))
+    nobody = url.replace(uuid_text("almas"), uuid_text("nobody"))
+
+    def error(target: str, **body: object) -> tuple[int, str]:
+        response = client.patch(target, json={"base_revision": 1, **body})
+        return response.status_code, response.json().get("error", "")
+
+    assert error(url, base_revision=7) == (409, "revision_conflict")
+    assert error(dungeon, profile={"age": "alt"}) == (422, "domain_validation_failed")
+    assert error(nobody) == (422, "domain_validation_failed")
+    assert error(url, profile={"age": "x" * 301})[0] == 422
+    assert error(url, profile={"charisma": "hoch"})[0] == 422
+    store.inputs.create_pending(
+        NewPlayerInput(sid("open"), sid("run-1"), DEV_ISSUER, DEV_SUBJECT, "Weiter")
+    )
+    assert error(url) == (409, "turn_in_progress")
+
+
 def test_api_rejects_a_configuration_update_against_a_stale_revision(
     client: TestClient,
 ) -> None:
@@ -1231,6 +1385,121 @@ def test_api_replays_a_changed_input_as_a_new_one_and_archives_the_old(
     assert [t["player_input"] for t in done["result"]["state"]["story"]["turns"]] == ["Ich klopfe."]
     old = client.get(f"/api/v1/runs/{run_id}/inputs/{first['input_id']}").json()
     assert old["status"] == "archived"
+
+
+def test_api_keeps_a_character_the_same_from_the_start_through_turn_edit_and_replay(
+    store: MemoryGameStore,
+) -> None:
+    class StartPort:
+        def extract(self, call):
+            return Success(
+                WorldInitializationCandidate(
+                    entities=(
+                        CandidateEntity(
+                            "a", EntityKind.CHARACTER, "Brina", "Steht am Tor.",
+                            profile=CandidateProfile(age="20", gender="weiblich"),
+                        ),
+                        CandidateEntity("b", EntityKind.CHARACTER, "Odo"),
+                    )
+                )
+            )
+
+    class TurnPort:
+        """The first telling describes both characters, the second only Odo."""
+
+        answers = iter(
+            (
+                {
+                    "Brina": CandidateProfile(age="50", abilities="schwimmt"),
+                    "Odo": CandidateProfile(age="um die 60", gender="unbekannt"),
+                },
+                {"Odo": CandidateProfile(age="um die 70")},
+            )
+        )
+
+        def extract(self, call):
+            def handle(name: str) -> str:
+                return re.search(rf"(e\d+) character {name}\b", call.request.world_state)[1]
+
+            return Success(
+                TurnChangeCandidate(
+                    entity_updates=tuple(
+                        CandidateEntityUpdate(handle(name), profile=profile)
+                        for name, profile in next(self.answers).items()
+                    )
+                )
+            )
+
+    def characters(state: dict) -> dict[str, dict]:
+        """Description and filled profile fields by name."""
+        return {
+            item["label"]: {"description": item["description"]}
+            | {key: text for key, text in item["profile"].items() if text}
+            for item in state["world"]["entities"]
+        }
+
+    dependencies = build_dependencies(
+        store, extraction_port=StartPort(), turn_extraction_port=TurnPort()
+    )
+    with TestClient(dev_identity_app(dependencies)) as client:
+        proposal = client.post(
+            "/api/v1/runs/proposals",
+            json={
+                "initial_prompt": "Brina und Odo erreichen den Turm.",
+                "control_mode": "player",
+                "controllable_characters": [
+                    {"name": "Brina", "profile": {"age": "Mitte 30"}}
+                ],
+            },
+        ).json()
+        brina, odo = (item["id"] for item in proposal["world"]["entities"])
+        draft = client.post(
+            "/api/v1/runs",
+            json={
+                "proposal_id": proposal["proposal_id"],
+                "character_decisions": [
+                    {"entity_id": brina, "role": "player"},
+                    {"entity_id": odo, "role": "npc", "profile": {"traits": "wortkarg"}},
+                ],
+            },
+        ).json()
+        run = client.post(f"/api/v1/runs/{draft['game_run']['id']}/playthroughs").json()
+        run_id = run["game_run"]["id"]
+        assert characters(run["game_state"]) == {
+            "Brina": {"description": "", "age": "Mitte 30", "gender": "weiblich"},
+            "Odo": {"description": "", "traits": "wortkarg"},
+        }
+
+        turn = play_turn_and_wait(client, run_id, "Wir überqueren den Fluss.")
+        told = turn["result"]["state"]
+        assert characters(told) == {
+            "Brina": {
+                "description": "", "age": "Mitte 30", "gender": "weiblich",
+                "abilities": "schwimmt",
+            },
+            "Odo": {"description": "", "age": "um die 60", "traits": "wortkarg"},
+        }
+
+        edited = client.patch(
+            f"/api/v1/runs/{run_id}/characters/{brina}",
+            json={
+                "base_revision": told["revision"],
+                "description": "Botin.",
+                "profile": {"age": "Ende 30", "abilities": "schwimmt"},
+            },
+        )
+        assert edited.status_code == 200
+
+        assert replay(client, run_id, turn["input_id"]).status_code == 202
+        again = wait_for_input(client, run_id, turn["input_id"])["result"]["state"]
+
+    assert characters(again) == {
+        "Brina": {
+            "description": "Botin.", "age": "Ende 30", "abilities": "schwimmt",
+            "edited_by_user": True,
+        },
+        "Odo": {"description": "", "age": "um die 70", "traits": "wortkarg"},
+    }
 
 
 def test_api_replay_accepts_an_empty_body_as_unchanged(client: TestClient) -> None:

@@ -17,6 +17,13 @@ class RunConflict:
 
 
 @dataclass(frozen=True, slots=True)
+class RunTurnInProgress:
+    """A running turn blocks this change."""
+
+    detail: str
+
+
+@dataclass(frozen=True, slots=True)
 class RunAccessDenied:
     """The caller is authenticated but not a member of the requested run."""
 
@@ -67,6 +74,7 @@ class StateStoreUnavailable:
 GameStateOperationError: TypeAlias = (
     RunNotFound
     | RunConflict
+    | RunTurnInProgress
     | RunAccessDenied
     | StateRejected
     | InvalidPromptSelection

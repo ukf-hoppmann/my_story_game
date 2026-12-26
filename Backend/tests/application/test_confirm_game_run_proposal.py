@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from dataclasses import replace
 from datetime import UTC, datetime
 
 from story_game.application import Failure, Success
@@ -15,6 +16,7 @@ from story_game.application.run_initiator import RunInitiator
 from story_game.domain import (
     ActorProfile,
     ActorRole,
+    CharacterProfile,
     EntityKind,
     EntityLink,
     Fact,
@@ -378,3 +380,54 @@ def test_propagates_persistence_conflicts_and_keeps_the_proposal_cached() -> Non
     assert result == Failure(RunConflict("Die Run-ID existiert bereits."))
     assert len(creator.requests) == 1
     assert store.deleted == []
+
+
+def confirmed_world(world: WorldState, *decisions: CharacterDecision):
+    store = RecordingProposalStore(cached_proposal(control_mode="director", world=world))
+    creator = RecordingGameRunCreator()
+    result = ConfirmGameRunProposal(
+        store, creator, new_id=lambda: sid("run"), now=lambda: FIXED_TIME
+    ).apply(request(character_decisions=decisions))
+    return result, creator
+
+
+def test_a_role_changes_nothing_else_about_a_character() -> None:
+    before = replace(
+        maren(), description="Kartografin.", profile=CharacterProfile(age="Mitte 30")
+    )
+
+    _, creator = confirmed_world(
+        WorldState(entities=(before,)), CharacterDecision(before.id, "player")
+    )
+
+    (after,) = creator.requests[0].state.world.entities
+    assert after == replace(before, actor=ActorProfile(ActorRole.PLAYER))
+
+
+def test_the_callers_texts_replace_those_of_the_proposal() -> None:
+    before = replace(maren(), profile=CharacterProfile(age="Mitte 30", gender="weiblich"))
+    wanted = CharacterProfile(age="Ende 20", traits="stur")
+
+    _, creator = confirmed_world(
+        WorldState(entities=(before,)),
+        CharacterDecision(
+            before.id, "npc", description="  Kartografin.  ", profile=wanted
+        ),
+    )
+
+    (after,) = creator.requests[0].state.world.entities
+    assert after.description == "Kartografin."
+    assert after.profile == wanted
+    assert not after.profile.edited_by_user
+
+
+def test_only_a_character_can_be_described() -> None:
+    lamp = WorldEntity(id=sid("lamp"), kind=EntityKind.ITEM, label="Lampe")
+
+    result, creator = confirmed_world(
+        WorldState(entities=(maren(), lamp)),
+        CharacterDecision(lamp.id, "npc", description="Leuchtet."),
+    )
+
+    assert isinstance(result, Failure)
+    assert creator.requests == []

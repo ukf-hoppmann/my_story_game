@@ -446,6 +446,7 @@ export function Play() {
             world={doc.game_state.world}
             currentTurn={doc.game_state.story.current_turn_sequence}
             trackingOff={worldTracking?.enabled === false}
+            editing={{ runId, revision: doc.game_state.revision, turnRunning, onConflict: refetch }}
           />
         )}
 

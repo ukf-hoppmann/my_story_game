@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
-from story_game.domain import StoryState, WorldState
+from story_game.domain import CharacterProfile, StoryState, WorldState
 
 
 @dataclass(frozen=True, slots=True)
@@ -13,6 +13,7 @@ class ControllableCharacterSeed:
 
     name: str
     description: str = ""
+    profile: CharacterProfile = CharacterProfile()
 
     def __post_init__(self) -> None:
         name = self.name.strip()

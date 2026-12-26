@@ -9,8 +9,8 @@ offenen Fragen in den Notizen; diese Funde erst nach der Entscheidung umsetzen.
 | Nr. | Fund | Stelle | Ergebnis |
 |---|---|---|---|
 | 1 | Nach dem Wechsel in „Welt“ und zurück ist ein mehrzeiliges Eingabefeld nur eine Zeile hoch, bis man tippt | `Frontend-Web/src/routes/Play/useActionDraft.ts`: Die Höhe wird nur bei geändertem Text oder Inhalt berechnet, nicht wenn das Feld neu erscheint | Das Feld hat sofort die passende Höhe |
-| 2 | „Ziele“ in der Navigation sieht aus wie ein Eintrag, tut aber nichts | `Frontend-Web/src/routes/Play/PlayNav.tsx` | Frage 1 |
-| 3 | Bei 420 px Breite macht die Reiterleiste die Einstellungsseite 739 px breit, auf allen Reitern | `Frontend-Web/src/routes/Settings/` | Die Seite scrollt bei 420 px nicht seitlich, alle Reiter bleiben erreichbar |
+| 2 | „Ziele“ in der Navigation sieht aus wie ein Eintrag, tut aber nichts | `Frontend-Web/src/routes/Play/PlayNav.tsx` | Keine Änderung: bleibt als Platzhalter, bis Ziele umgesetzt werden (Owner) |
+| 3 | Bei 420 px Breite macht die Reiterleiste die Einstellungsseite 739 px breit, auf allen Reitern | Klasse `settings` in `Frontend-Web/src/routes/Settings/`: Sie wird nicht schmaler als ihr Inhalt, deshalb greift das Wischen in `components/Tabs/Tabs.css` nicht | Die Seite scrollt bei 360 und 420 px auf keinem Reiter seitlich, alle Reiter bleiben erreichbar; Darstellung der Reiter offen (Notizen, Punkt 3) |
 | 4 | „Auf Original zurücksetzen“ ist ausgegraut, solange ein Text nie bearbeitet wurde, auch wenn das mitgelieferte Original neuer ist | `Frontend-Web/src/routes/Settings/Settings.tsx` (`disabled={!version.is_modified …}`) | Der Knopf ist aktiv, sobald der gespeicherte Text vom mitgelieferten Original abweicht |
 
 ## Verhalten

@@ -313,21 +313,19 @@ in den Vorschlag.
 [[tasks]]
 id = "story_summary"
 text = """
-Schreibe die bisherige Zusammenfassung um den neuen Zug fort. Das Ergebnis
-ersetzt die bisherige Zusammenfassung vollständig und muss für sich allein
-verständlich bleiben.
+Fasse die Züge im Abschnitt [turns] zu einem kurzen Absatz zusammen. Der
+Absatz wird an die früheren Zusammenfassungen angehängt. Die früheren kennst du
+nicht; verweise nicht auf sie.
 
-Behalte alles, was für spätere Züge zählt: wer beteiligt ist, wo die Handlung
-steht, welche Absichten und offenen Fragen bestehen und was sich dauerhaft
-verändert hat. Lass fallen, was nur Ausschmückung war. Erfinde nichts hinzu und
-bewerte nicht; gib ausschließlich wieder, was tatsächlich erzählt wurde.
+Halte fest, was für spätere Züge zählt: wer beteiligt ist, wo die Handlung
+steht, was sich dauerhaft verändert hat, was abgesprochen wurde und welche Ziele
+und Fragen offen sind. Was nicht vorkommt, erwähnst du nicht. Lass Atmosphäre,
+wörtliche Rede und Ausschmückung weg. Erfinde nichts hinzu und bewerte nicht.
 
-Schreibe zusammenhängende Prosa in der vorgegebenen Sprache, ohne
-Aufzählungen, Überschriften oder Anreden an den Spieler. Halte dich kurz: die
-Zusammenfassung ist Gedächtnis, nicht Nacherzählung.
-
-Gibt es noch keine bisherige Zusammenfassung, fasse allein den neuen Zug
-zusammen.
+Schreibe zusammenhängende Prosa in ganzen Sätzen und in der vorgegebenen
+Sprache. Verwende keine Aufzählungen, keine Überschriften und keine
+Formatierungszeichen wie * oder #. Sprich den Spieler nicht an. Halte dich kurz:
+Der Absatz ist Gedächtnis, keine Nacherzählung.
 """
 
 [[tasks]]

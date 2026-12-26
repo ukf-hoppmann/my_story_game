@@ -336,3 +336,25 @@
     grid-template-columns: 1fr;
   }
 }
+
+/* Lower windows: tighter spacing, so a short step fits without scrolling. */
+@media (max-height: 1100px) {
+  .wizard-page {
+    padding-block: 20px;
+  }
+  .wizard-form {
+    padding-block: 24px;
+  }
+  .wizard-form h2 {
+    margin-bottom: 14px;
+  }
+  .wizard-stepper {
+    margin-bottom: 18px;
+  }
+  .wizard-form-foot {
+    margin-top: 18px;
+  }
+  .wizard-hint--above-foot + .wizard-form-foot {
+    margin-top: 10px;
+  }
+}

@@ -3667,3 +3667,30 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
     Anzeige (`STORY-021`) gibt es inzwischen. Offen war nur noch, ob der Name
     einer neuen Entität in der Erzählung steht. Laut Auswertung in
     `TASK-083` sagen Belege nichts über die Relevanz.
+
+- `TASK-127` **Kleine Funde aus dem Audit beheben**
+  - Uid: f3bf7e66-4de0-4b0d-824e-0d0675b286f5.
+  - Type: Task.
+  - Parent: `EPIC-002`.
+  - Required for parent: No.
+  - Status: Completed.
+  - Created: 2026-12-26.
+  - Priority: Normal.
+  - Dependencies: None.
+  - Goal: Die kleinen Funde, die bei der Umsetzung von `STORY-025`
+    aufgefallen sind und dort nicht dazugehörten, sind behoben oder mit
+    Begründung verworfen.
+  - Completion criteria: 1. Die offenen Fragen aus den Notizen sind mit dem
+    Owner entschieden.
+    2. Jeder Fund aus der Spec ist behoben oder mit Begründung in den Notizen
+    verworfen.
+    3. Behobenes Verhalten ist mit einem Test abgesichert, der vorher
+    fehlschlägt.
+    4. Alle Tests, Typprüfung und Lint sind grün; betroffene Doku ist
+    aktualisiert.
+  - Summary: Ein paar Kleinigkeiten in Bedienung, Fehlermeldungen und Doku, die
+    beim Audit aufgefallen sind. Dringend ist nichts davon.
+  - Resolution: Vom Owner am 2026-12-26 als erledigt bestätigt. Zehn Punkte
+    behoben in Backend 0.9.5 und Frontend 0.7.11 (Merge ed1d893). Die Punkte
+    2 und 6 bleiben mit Begründung in den Notizen unverändert, Punkt 10 ist
+    der eigene Task `NEW-frontend-tests-umzug`.

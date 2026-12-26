@@ -2,10 +2,11 @@
 
 ## State
 
-- Goal/Status: Die zehn Punkte sind umgesetzt, geprüft und auf `main` (Backend 0.9.5, Frontend 0.7.11). (2026-12-26)
-- Next step: Bestätigung des Owners, dann Abschluss. (2026-12-26)
-- Open: Bestätigung des Abschlusses. (2026-12-26)
+- Goal/Status: Abgeschlossen, auf `main` (Backend 0.9.5, Frontend 0.7.11). (2026-12-26)
+- Next step: Keiner; weiter mit `NEW-frontend-tests-umzug`, sobald freigegeben. (2026-12-26)
+- Open: Nichts. (2026-12-26)
 - Decided:
+  - Abgeschlossen (Owner, 2026-12-26)
   - Zehn Punkte auf `main` bringen (Owner, 2026-12-26)
   - Umsetzung freigegeben, in neuen Sessions mit Sonnet; Story für Ziele anlegen (Owner, 2026-12-26)
   - Punkt 13: Die fünf `*.d.er`-Dateien löschen (Owner, 2026-12-26)
@@ -27,7 +28,7 @@
   - Sammel-Task für die kleinen Funde anlegen (Owner, 2026-12-26)
 - References: Spec TASK-127_spec.md; STORY-025, TASK-112, TASK-115, TASK-117, TASK-120, TASK-121, TASK-122, TASK-054
 
-State confirmed after entry 2026-12-26 — Auf `main` (cffb26ecbf95)
+State confirmed after entry 2026-12-26 — Abschluss (c54b66882459)
 
 ## 2026-12-26 — Anlage
 
@@ -285,3 +286,13 @@ Weitere Funde, nicht geändert:
 ### Open
 
 - Bestätigung des Abschlusses.
+
+## 2026-12-26 — Abschluss
+
+### Decided
+
+- Als erledigt abgeschlossen (Owner).
+
+### Open
+
+- Nichts.

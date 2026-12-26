@@ -1,0 +1,124 @@
+# Prüft jeden Push auf main und claude/**. Meldet nur, sperrt nichts.
+name: Prüfung
+
+on:
+  push:
+    branches:
+      - main
+      - "claude/**"
+
+permissions:
+  contents: read
+
+# Ein neuer Push auf denselben Branch bricht den alten Lauf ab.
+concurrency:
+  group: pruefung-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  backend-tests:
+    name: Backend- und Tools-Tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          # Wegwerf-Datenbank nur für diesen Lauf, ohne Passwort.
+          POSTGRES_HOST_AUTH_METHOD: trust
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      STORY_GAME_POSTGRES_DSN: postgresql://postgres@localhost:5432/postgres
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+          cache: pip
+          cache-dependency-path: Backend/pyproject.toml
+      - name: Abhängigkeiten installieren
+        run: python -m pip install -e './Backend[test]'
+      - name: Backend-Tests
+        working-directory: Backend
+        run: python -m pytest --junitxml="$RUNNER_TEMP/backend.xml"
+      # Ein übersprungener Test fällt sonst nicht auf. Erlaubt sind nur die
+      # Live-Tests gegen LM Studio.
+      - name: Keine Tests außer den Live-Tests übersprungen
+        if: ${{ !cancelled() }}
+        run: |
+          python - "$RUNNER_TEMP/backend.xml" <<'PY'
+          import sys
+          import xml.etree.ElementTree as ET
+
+          LIVE = "Live LM-Studio-Test nur mit --run-lmstudio-live"
+          unexpected = [
+              f"{case.get('classname')}::{case.get('name')}: {skipped.get('message')}"
+              for case in ET.parse(sys.argv[1]).iter("testcase")
+              for skipped in case.findall("skipped")
+              if skipped.get("type") != "pytest.xfail" and skipped.get("message") != LIVE
+          ]
+          if unexpected:
+              print("\n".join(unexpected))
+              sys.exit(f"{len(unexpected)} Tests unerwartet übersprungen")
+          PY
+      - name: Tools-Tests
+        if: ${{ !cancelled() }}
+        env:
+          PYTHONPATH: Backend/src:.:Backend
+        run: python -m pytest tools/tests -ra
+
+  backend-typen:
+    name: Typprüfung Backend
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+          cache: pip
+          cache-dependency-path: Backend/pyproject.toml
+      - name: Abhängigkeiten installieren
+        working-directory: Backend
+        run: python -m pip install -e '.[typecheck]'
+      - name: mypy
+        working-directory: Backend
+        run: mypy
+
+  frontend:
+    name: Frontend
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: Frontend-Web
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # Vitest 5 nennt Node 22.12 als Mindestversion.
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: Frontend-Web/package-lock.json
+      - name: Abhängigkeiten installieren
+        run: npm ci
+      - name: Typen
+        run: npx tsc -b
+      - name: Lint
+        if: ${{ !cancelled() }}
+        run: npm run lint
+      - name: Tests
+        if: ${{ !cancelled() }}
+        run: npm test

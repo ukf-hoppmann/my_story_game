@@ -97,6 +97,24 @@ pip install -e '.[typecheck]'
 mypy
 ```
 
+### Prüfung auf GitHub
+
+Jeder Push auf `main` und `claude/**` wird mit
+[`.github/workflows/pruefung.yml`](.github/workflows/pruefung.yml) geprüft, in
+drei parallelen Jobs:
+
+| Job | Prüft |
+| --- | --- |
+| Backend- und Tools-Tests | `pytest` in `Backend/` mit PostgreSQL 16, danach `tools/tests` |
+| Typprüfung Backend | `mypy` |
+| Frontend | `tsc -b`, `oxlint`, `vitest run` |
+
+Wird im Backend ein anderer Test als die Live-Tests gegen LM Studio
+übersprungen (z. B. weil die Datenbank fehlt), ist der Lauf rot.
+
+Das Ergebnis steht auf GitHub unter „Actions“ und als Häkchen oder Kreuz am
+Commit. Die Prüfung meldet nur; sie sperrt weder Push noch Merge.
+
 ## Dokumentation
 
 - [Architektur](docs/techdocs/architecture.md)

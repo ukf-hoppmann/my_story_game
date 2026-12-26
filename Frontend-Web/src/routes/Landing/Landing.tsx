@@ -17,6 +17,7 @@ const GENRES = [
   { genreKey: "science_fiction", image: "/assets/story-landing/genre-science_fiction.png" },
   { genreKey: "mystery", image: "/assets/story-landing/genre-mystery.png" },
   { genreKey: "steam_punk", image: "/assets/story-landing/genre-steam_punk.png" },
+  { genreKey: "romance", image: "/assets/story-landing/genre-romance.png" },
 ] as const;
 
 const HERO_IMAGE_URL = "/assets/story-landing/landing-hero.png";

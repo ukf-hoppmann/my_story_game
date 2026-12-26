@@ -70,13 +70,14 @@
     "heroSub": "Lege eine Welt, eine Figur und einen Ton fest — den Rest schreibt die Geschichte gemeinsam mit dir, Zug für Zug.",
     "startStory": "Neue Geschichte beginnen",
     "heroArtPlaceholder": "Platzhalter · Titelbild folgt",
-    "genresLabel": "Fünf Welten, ein Werkzeug",
+    "genresLabel": "Sechs Welten, ein Werkzeug",
     "genres": {
       "dark_fantasy": "Dark Fantasy",
       "fantasy": "Fantasy",
       "science_fiction": "Science Fiction",
       "mystery": "Mystery",
-      "steam_punk": "Steampunk"
+      "steam_punk": "Steampunk",
+      "romance": "Romance"
     },
     "howItWorksLabel": "So funktioniert's",
     "steps": {

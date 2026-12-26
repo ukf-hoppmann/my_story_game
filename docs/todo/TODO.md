@@ -578,7 +578,7 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
   - Type: Task.
   - Parent: `EPIC-002`.
   - Required for parent: No.
-  - Status: Open.
+  - Status: Awaiting confirmation.
   - Created: 2026-12-26.
   - Priority: Normal.
   - Dependencies: None.
@@ -595,3 +595,45 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
     aktualisiert.
   - Summary: Ein paar Kleinigkeiten in Bedienung, Fehlermeldungen und Doku, die
     beim Audit aufgefallen sind. Dringend ist nichts davon.
+
+- `NEW-frontend-tests-umzug` **Frontend-Tests nach `Frontend-Web/tests` umziehen**
+  - Type: Task.
+  - Parent: None.
+  - Status: Open.
+  - Created: 2026-12-26.
+  - Priority: Normal.
+  - Dependencies: `TASK-127`.
+  - Goal: Alle Tests der Oberfläche liegen in einem eigenen Ordner statt neben
+    dem Code, und die Architekturregeln nennen für jeden Teil des Projekts den
+    Ort seiner Tests.
+  - Completion criteria: 1. Unter `Frontend-Web/src` liegt keine Testdatei
+    mehr; alle liegen nach dem Schema der Testregel unter
+    `Frontend-Web/tests`.
+    2. Es laufen dieselben Tests wie vorher und sind grün; am Verhalten der
+    Oberfläche ändert sich nichts.
+    3. Typprüfung und Lint prüfen auch die umgezogenen Tests und sind grün.
+    4. `Frontend-Web/tests/README.md` nennt die Befehle.
+    5. Der Satz zum Ort der Tests steht in Abschnitt 6 der Architekturregeln.
+  - Summary: Die Tests der Oberfläche ziehen in einen eigenen Ordner um, damit
+    alle Tests leicht zu finden sind. Am Spiel ändert sich nichts.
+
+- `NEW-ziele` **Ziele im Spiel erkennen, anzeigen und abschließen**
+  - Type: Story.
+  - Parent: `EPIC-002`.
+  - Required for parent: No.
+  - Status: Open.
+  - Created: 2026-12-26.
+  - Priority: Important.
+  - Dependencies: `STORY-024`.
+  - Goal: Das Spiel erkennt aus der Geschichte, was die Figuren vorhaben,
+    zeigt offene und erledigte Ziele und berücksichtigt sie beim Erzählen.
+  - Completion criteria: 1. Mit dem Owner ist entschieden, wie Ziele
+    entstehen, sich ändern und enden.
+    2. Spielstart und Züge legen Ziele an und schließen sie ab, geprüft und
+    freigegeben wie jede andere Änderung der Welt.
+    3. „Ziele“ in der Navigation und das Feld neben der Geschichte zeigen
+    offene und erledigte Ziele.
+    4. Die Erzählung berücksichtigt offene Ziele.
+    5. Tests und Techdocs sind aktualisiert.
+  - Summary: Du siehst, was deine Figuren vorhaben und was davon erledigt ist.
+    Kommt dran, sobald die Welt stabil ist.

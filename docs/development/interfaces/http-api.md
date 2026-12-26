@@ -234,7 +234,7 @@ The image catalog (models and LoRAs) comes from a local file the admin uploads; 
 | `STORY_GAME_KEYCLOAK_JWKS_URI` | optional; default `<issuer>/protocol/openid-connect/certs` (Compose sets the in-network Keycloak URL) |
 | `STORY_GAME_POSTGRES_DSN` | `postgresql://story_game:story_game_dev@localhost:5433/story_game` |
 | `STORY_GAME_AUTO_MIGRATE` | default `true`; apply SQL migrations at startup |
-| `STORY_GAME_PROMPT_ROOT` | `prompts`; TOML prompt packages used as first-start seed |
+| `STORY_GAME_PROMPT_ROOT` | `prompts`; TOML prompt packages; at every start they fill in and renew never-edited prompts |
 | `STORY_GAME_CONFIG_PATH` | `configs/app.toml` |
 | `STORY_GAME_LLM_CONFIG_PATH` | `configs/llm.toml` |
 | `STORY_GAME_CORS_ALLOWED_ORIGINS` | comma-separated; default `http://localhost:5173`; Compose sets `http://storygame.localhost` |

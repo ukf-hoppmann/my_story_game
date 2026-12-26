@@ -1,6 +1,6 @@
-import { useEffect } from "react";
 import { useTranslation } from "react-i18next";
 import type { SceneImage } from "../../api/types";
+import { useLightboxKeys } from "./useLightboxKeys";
 import { useZoomPan } from "./useZoomPan";
 import { MAX_SCALE } from "./zoomPan";
 import "./SceneImageLightbox.css";
@@ -23,21 +23,7 @@ export function SceneImageLightbox({
   const { t } = useTranslation();
   const { view, frameRef, frameHandlers, zoomIn, zoomOut, reset, wasJustDragged } = useZoomPan();
 
-  useEffect(() => {
-    function handleKey(event: KeyboardEvent) {
-      if (event.key === "Escape") {
-        onClose();
-      } else if (event.key === "+" || event.key === "=") {
-        zoomIn();
-      } else if (event.key === "-") {
-        zoomOut();
-      } else if (event.key === "0") {
-        reset();
-      }
-    }
-    document.addEventListener("keydown", handleKey);
-    return () => document.removeEventListener("keydown", handleKey);
-  }, [onClose, zoomIn, zoomOut, reset]);
+  useLightboxKeys({ onClose, zoomIn, zoomOut, reset });
 
   const refine = image.refine
     ? t("play.sceneImage.debug.refineOn", {

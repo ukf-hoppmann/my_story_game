@@ -1,13 +1,11 @@
-import { useEffect } from "react";
 import { useTranslation } from "react-i18next";
 import { useCreateSceneImageMutation } from "../../api/apiSlice";
 import { ImagePlaceholderIcon } from "../../icons";
 import { ErrorBanner } from "../../components/ErrorBanner/ErrorBanner";
 import { SceneImageView } from "./SceneImageView";
+import { useSceneImagePolling } from "./useSceneImagePolling";
 import { useSceneImages, versionsInEffectAt } from "./sceneImages";
 import "./SceneArt.css";
-
-const POLL_MS = 2000;
 
 /** The scene picture in the flowing-text view: the picture that is in effect
  *  at `turn` (the newest one without a turn), or a placeholder, plus the
@@ -36,13 +34,7 @@ export function SceneImageStatus({ runId }: { runId: string }) {
   const { enabled, images, refetch } = useSceneImages(runId);
   const latest = images[0];
   const latestPending = latest?.status === "pending";
-  useEffect(() => {
-    if (!latestPending) {
-      return;
-    }
-    const timer = setInterval(() => void refetch(), POLL_MS);
-    return () => clearInterval(timer);
-  }, [latestPending, refetch]);
+  useSceneImagePolling(latestPending, refetch);
 
   if (!enabled || (!latestPending && latest?.status !== "failed")) {
     return null;

@@ -69,3 +69,15 @@
   border-top: 1px solid var(--surface-line);
   padding-top: 14px;
 }
+
+/* On narrow screens badges and long titles move to further lines. */
+@media (max-width: 899px) {
+  .accordion-header {
+    flex-wrap: wrap;
+  }
+
+  .accordion-title {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+}

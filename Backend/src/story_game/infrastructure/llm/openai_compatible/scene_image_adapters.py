@@ -30,10 +30,6 @@ COMPACT_FORMAT: WireFormat[CompactImagePromptRequest, SceneImagePromptText] = Wi
 class _ImagePromptAdapter(OpenAiCompatibleTaskAdapter):
     invalid_answer = "hat keinen gültigen Bildprompt geliefert."
 
-    def _adapter_name(self) -> str:
-        # Die Bildprompt-Meldung nennt den Anzeigenamen unverändert.
-        return self._provider_label
-
 
 class OpenAiCompatibleSceneImagePromptAdapter(_ImagePromptAdapter, SceneImagePromptPort):
     task = "scene_image_prompt"

@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from dataclasses import replace
 from datetime import UTC, datetime, timedelta
 
 import pytest
@@ -27,6 +28,7 @@ from story_game.application.model_settings import (
     ResetModelSettingsRequest,
     SeedModelSettings,
     SeedModelSettingsRequest,
+    TaskModelSetting,
     UpdateModelSetting,
     UpdateModelSettingRequest,
 )
@@ -290,3 +292,79 @@ def test_the_error_type_is_a_closed_value() -> None:
     error = ModelSettingsError(ModelSettingsErrorKind.NOT_FOUND, " x ")
 
     assert error.message == "x"
+
+
+def _ship(ops: _Operations, **changes) -> TaskModelSetting:  # type: ignore[no-untyped-def]
+    """An update changes the shipped setting of the story task."""
+    ops.source.original_list = tuple(
+        replace(setting, **changes) if setting.task == STORY else setting
+        for setting in ops.source.original_list
+    )
+    return next(s for s in ops.source.original_list if s.task == STORY)
+
+
+@pytest.mark.parametrize(
+    "changes",
+    [{"model_ref": "model.story.groq"}, {"temperature": 0.8}, {"max_output_tokens": 700}],
+)
+def test_a_start_renews_a_never_edited_setting(changes) -> None:  # type: ignore[no-untyped-def]
+    ops = _Operations().seeded()
+    old = ops.active(STORY).setting
+    shipped = _ship(ops, **changes)
+
+    result = ops.seed.apply(SeedModelSettingsRequest())
+
+    assert isinstance(result, Success)
+    assert result.data.seeded is True
+    history = ops.store.list_history(STORY)
+    assert [v.setting for v in history] == [shipped, old]
+    assert history[0].source == ModelSettingSource.TOML_SEED
+    assert history[0].created_by is None
+    assert history[0].is_active
+    assert len(ops.store.list_history(SUMMARY)) == 1
+
+
+def test_a_start_keeps_a_setting_edited_in_the_ui() -> None:
+    ops = _Operations().seeded()
+    ops.edit()
+    _ship(ops, temperature=0.8)
+    rows_before = list(ops.store.rows)
+
+    ops.seeded()
+
+    assert ops.store.rows == rows_before
+
+
+def test_a_start_renews_a_setting_that_was_reset_to_an_older_original() -> None:
+    ops = _Operations().seeded()
+    ops.edit()
+    assert isinstance(ops.reset.apply(ResetModelSettingsRequest(STORY, EDITOR)), Success)
+    shipped = _ship(ops, temperature=0.8)
+
+    ops.seeded()
+
+    assert ops.active(STORY).setting == shipped
+    assert ops.active(STORY).source == ModelSettingSource.TOML_SEED
+
+
+def test_a_start_keeps_a_setting_the_files_no_longer_ship() -> None:
+    ops = _Operations().seeded()
+    ops.source.original_list = tuple(s for s in ops.source.original_list if s.task != STORY)
+    rows_before = list(ops.store.rows)
+
+    ops.seeded()
+
+    assert ops.store.rows == rows_before
+
+
+def test_a_second_start_after_a_renewal_writes_nothing() -> None:
+    ops = _Operations().seeded()
+    _ship(ops, temperature=0.8)
+    ops.seeded()
+    rows_before = list(ops.store.rows)
+
+    result = ops.seed.apply(SeedModelSettingsRequest())
+
+    assert isinstance(result, Success)
+    assert result.data.seeded is False
+    assert ops.store.rows == rows_before

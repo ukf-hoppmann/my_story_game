@@ -177,6 +177,43 @@ def test_seeding_from_toml_into_postgres_is_the_story_prompt_source(prompts, tmp
     assert catalog.load(package_id, "1") == source.load(package_id, "1")
 
 
+def test_a_start_renews_an_outdated_text_in_postgres_only_once(prompts, tmp_path) -> None:
+    from story_game.application import Success
+    from story_game.application.prompt_management import (
+        SeedPromptPackages,
+        SeedPromptPackagesRequest,
+    )
+
+    store, catalog, package_id = prompts
+    package_dir = tmp_path / package_id
+    package_dir.mkdir()
+    toml_path = package_dir / "1.toml"
+    original_toml = (PROMPT_ROOT / "story.base" / "1.toml").read_text(encoding="utf-8")
+    original_toml = original_toml.replace('id = "story.base"', f'id = "{package_id}"', 1)
+    toml_path.write_text(original_toml, encoding="utf-8")
+    source = FilePromptPackageCatalog(tmp_path)
+    seed = SeedPromptPackages(source, store, store, StableId.new, lambda: datetime.now(UTC))
+    assert isinstance(seed.apply(SeedPromptPackagesRequest()), Success)
+    old = source.load(package_id, "1").task("story_generation").text
+    first_line = old.splitlines()[0]
+    toml_path.write_text(original_toml.replace(first_line, "Neue Zeile. " + first_line, 1), "utf-8")
+    new_text = source.load(package_id, "1").task("story_generation").text
+    assert new_text != old
+
+    renewed = seed.apply(SeedPromptPackagesRequest())
+    again = seed.apply(SeedPromptPackagesRequest())
+
+    assert isinstance(renewed, Success) and isinstance(again, Success)
+    assert [r.package_id for r in renewed.data.seeded] == [package_id]
+    assert again.data.seeded == ()
+    assert catalog.load(package_id, "1") == source.load(package_id, "1")
+    history = store.list_history(package_id, "1", PromptEntryKind.TASK, "story_generation")
+    assert [(v.entry.text, v.source, v.is_active) for v in history] == [
+        (new_text, PromptVersionSource.TOML_SEED, True),
+        (old, PromptVersionSource.TOML_SEED, False),
+    ]
+
+
 def test_deactivating_an_entry_keeps_its_history_but_drops_it_from_the_active_set(prompts) -> None:
     store, catalog, package_id = prompts
     keep = PromptEntry(PromptEntryKind.TASK, "keep", "Bleibt", 0)

@@ -2,16 +2,18 @@
 
 ## State
 
-- Goal/Status: Die meisten Fragen sind entschieden, der Entwurf der Spec liegt vor. Umgesetzt ist nichts. (2026-12-27)
-- Next step: Die vier offenen Fragen und den neuen Wortlaut mit dem Owner klären, danach Umsetzungsplan mit Regeltexten. (2026-12-27)
+- Goal/Status: Das Verhalten ist entschieden und steht in der Spec. Umgesetzt ist nichts. (2026-12-27)
+- Next step: Freigabe von Regeltexten, Aufteilung in Tasks und Plan für den ersten Task einholen. (2026-12-27)
 - Open:
-  - Mehrere Spielerfiguren: eine gemeinsame Hauptquest oder je Figur eine? Empfehlung: eine gemeinsame (2026-12-27)
-  - Hauptquest vor dem Start im Wizard zeigen und dort änderbar? Empfehlung: ja (2026-12-27)
-  - Was folgt auf eine beendete Hauptquest? Empfehlung: Die KI leitet die nächste ab (2026-12-27)
-  - Jetzt beginnen oder auf den Abschluss von `STORY-024` warten? Empfehlung: jetzt (2026-12-27)
-  - Neuer Wortlaut für Ziel und Kriterien der Story, siehe Spec; braucht das Ja des Owners (2026-12-27)
-  - Regeländerungen an `llm-integration` §5a und §6b und `story-turn` Regeln 1, 2, 4 und einer neuen; Wortlaut kommt mit dem Plan (2026-12-27)
+  - Regeltexte in der Spec freigeben (2026-12-27)
+  - Fünf Tasks anlegen und die Abhängigkeit von `STORY-024` streichen? (2026-12-27)
+  - Seit 81b824d fehlt `Backend/prompts/story.base/1.toml` auf `main`: Das Backend startet nicht. Vor der Umsetzung beheben (2026-12-27)
 - Decided:
+  - Mehrere Spielerfiguren teilen sich eine Hauptquest (Owner, 2026-12-27)
+  - Der Wizard zeigt die Hauptquest vor dem Start; Titel und Beschreibung sind dort änderbar (Owner, 2026-12-27)
+  - Nach dem Ende einer Hauptquest leitet die KI die nächste ab (Owner, 2026-12-27)
+  - Jetzt beginnen, nicht auf den Abschluss von `STORY-024` warten; ersetzt die Entscheidung vom 2026-12-26 (Owner, 2026-12-27)
+  - Neuer Wortlaut für Ziel und Kriterien der Story (Owner, 2026-12-27)
   - Zuerst nur die Hauptquest; Nebenquests nur vorbereiten und erst beginnen, wenn die Hauptquest stabil läuft (Owner, 2026-12-27)
   - Speichern, wem ein Ziel gehört, für ein mögliches Spiel mit mehreren Spielern (Owner, 2026-12-27)
   - Auch die Regie hat Spieler; Ziele gibt es dort genauso (Owner, 2026-12-27)
@@ -19,13 +21,11 @@
   - Nur Ziele der Spielerfigur, nie die von NPCs (Owner, 2026-12-27)
   - Ziele entstehen nur aus der Erzählung, der Spieler legt keine an (Owner, 2026-12-27)
   - Erledigt und gescheitert setzt das Spiel, wenn die Erzählung es zeigt; aufgegeben nur der Spieler; er kann ein Ziel wieder öffnen (Owner, 2026-12-27)
-  - Das Hauptziel bestimmt die KI (Owner, 2026-12-27)
-  - Eigener Modellaufruf im Zug (Owner, 2026-12-27)
+  - Das Hauptziel bestimmt die KI; eigener Modellaufruf im Zug (Owner, 2026-12-27)
   - Beim Spielstart entsteht nur die Hauptquest, sinnvoll abgeleitet (Owner, 2026-12-27)
-  - Story anlegen; umgesetzt wird sie, sobald die Welt stabil ist (Owner, 2026-12-26)
-- References: Spec STORY-026_spec.md (Entwurf); TASK-127, STORY-024, TASK-049, TASK-080
+- References: Spec STORY-026_spec.md; TASK-127, STORY-024, TASK-049, TASK-080
 
-State confirmed after entry 2026-12-27 — Hauptquest zuerst, Besitz und erneutes Prüfen (225b8990f180)
+State confirmed after entry 2026-12-27 — Empfehlungen angenommen, Regeltexte und Aufteilung (dfff160fc894)
 
 ## 2026-12-26 — Anlage
 
@@ -169,3 +169,32 @@ Backlog-Stand: Auf `main` heißt die Story `STORY-026`. `TODO.md` und `archive.m
 ### Open
 
 - Gemeinsame Hauptquest, Anzeige im Wizard, Folgequest, Beginn, Wortlaut der Story und Regeltexte, siehe Kopf.
+
+## 2026-12-27 — Empfehlungen angenommen, Regeltexte und Aufteilung
+
+### Discussed
+
+- Der Owner nimmt alle vier Empfehlungen und den neuen Wortlaut an. Ziel, Kriterien und Zusammenfassung in `TODO.md` sind angepasst.
+- Beim Ausarbeiten festgelegt, Einzelheiten in der Spec:
+  - `related_entity_ids` wird umbenannt und trägt künftig die Figuren, denen ein Ziel gehört. Ein zweites Feld daneben hätte keinen Nutzen, weil bisher nichts Ziele anlegt.
+  - Eine neue Hauptquest entsteht immer dann, wenn nach einem Zug keine offen ist. Damit sind Ende, Aufgeben, eine fehlende Quest aus der Eröffnung und schon laufende Spiele mit einer Regel abgedeckt. Das ersetzt den Vorschlag, laufende Spiele auszunehmen.
+  - Ob der Beleg wörtlich in der Erzählung steht, wird nur protokolliert. Es zur Bedingung zu machen, würde bei kleinen Modellen echte Enden verwerfen; das Testspiel zeigt, ob es nötig ist.
+- Aufteilung (Vorschlag, je eine Session):
+
+| Task | Ergebnis | Braucht |
+|---|---|---|
+| 1. Hauptquest beim Spielstart | Quest aus der Eröffnung, im Wizard änderbar, gespeichert, neben der Geschichte sichtbar | – |
+| 2. Erzählung verfolgt die Hauptquest | offene Ziele immer im Prompt, neuer Absatz, passender Vorschlag | 1 |
+| 3. Ende erkennen und nächste Quest ableiten | Prüfung und Ableitung im Zug | 1 |
+| 4. Seite „Ziele“ | Übersicht, noch mal prüfen, aufgeben, wieder öffnen | 3 |
+| 5. Testspiel | Owner bewertet, ob die Quest passt und richtig endet | 2, 3, 4 |
+
+- Befund auf `main`: 81b824d hat `story.base/1.toml` und vier der fünf Prompt-Sätze nach `others/` verschoben. Den Ordner lädt der Code nicht. Ohne `1.toml` startet das Backend nicht, 377 Tests scheitern (ohne die Persistenz-Tests). Mit zurückgelegter `1.toml` bleiben 18 Tests rot, die die verschobenen Sätze erwarten.
+
+### Decided
+
+- Alle vier Empfehlungen und der neue Wortlaut der Story (Owner).
+
+### Open
+
+- Regeltexte, Tasks samt Abhängigkeit und `1.toml`, siehe Kopf.

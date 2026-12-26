@@ -582,18 +582,23 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
   - Created: 2026-12-26.
   - Priority: Important.
   - Dependencies: `STORY-024`.
-  - Goal: Das Spiel erkennt aus der Geschichte, was die Figuren vorhaben,
-    zeigt offene und erledigte Ziele und berücksichtigt sie beim Erzählen.
+  - Goal: Das Spiel leitet aus der Geschichte eine Hauptquest für die
+    Spielerfiguren ab, zeigt sie, berücksichtigt sie beim Erzählen und
+    erkennt, wann sie endet. Nebenquests sind vorbereitet.
   - Completion criteria: 1. Mit dem Owner ist entschieden, wie Ziele
     entstehen, sich ändern und enden.
-    2. Spielstart und Züge legen Ziele an und schließen sie ab, geprüft und
-    freigegeben wie jede andere Änderung der Welt.
-    3. „Ziele“ in der Navigation und das Feld neben der Geschichte zeigen
-    offene und erledigte Ziele.
-    4. Die Erzählung berücksichtigt offene Ziele.
-    5. Tests und Techdocs sind aktualisiert.
-  - Summary: Du siehst, was deine Figuren vorhaben und was davon erledigt ist.
-    Kommt dran, sobald die Welt stabil ist.
+    2. Der Spielstart legt eine Hauptquest an, und Züge schließen sie ab,
+    geprüft und freigegeben wie jede andere Änderung der Welt.
+    3. Jedes Ziel speichert, welchen Figuren es gehört.
+    4. „Ziele“ in der Navigation und das Feld neben der Geschichte zeigen
+    offene und beendete Ziele; der Spieler kann eines erneut prüfen lassen,
+    aufgeben und wieder öffnen.
+    5. Die Erzählung berücksichtigt die offene Hauptquest.
+    6. In einem Testspiel hat der Owner bewertet, ob die Hauptquest passt und
+    richtig endet.
+    7. Tests und Techdocs sind aktualisiert.
+  - Summary: Deine Geschichte bekommt eine Hauptquest. Du siehst, worum es
+    geht und was schon erledigt ist, und die Erzählung richtet sich danach.
 
 - `TASK-129` **Mehrere Modal-Konten für Szenenbilder, Auswahl in der Oberfläche**
   - Uid: 7e2b4ba6-55c7-4136-a8ae-a1e2cc88747f.

@@ -2,16 +2,17 @@
 
 ## State
 
-- Goal/Status: Entschieden und beschrieben, noch nicht begonnen. (2026-12-26)
-- Next step: Nach `TASK-127` umsetzen, sobald der Owner es freigibt. (2026-12-26)
-- Open: Nichts. (2026-12-26)
+- Goal/Status: Umgesetzt und geprüft, auf dem Arbeits-Branch; noch nicht auf `main`. (2026-12-26)
+- Next step: Freigabe des Owners für `main`. (2026-12-26)
+- Open: Freigabe für `main`. (2026-12-26)
 - Decided:
+  - Umsetzung freigegeben, in einer neuen Session mit Sonnet (Owner, 2026-12-26)
   - Satz zum Ort der Tests in die Architekturregeln (Owner, 2026-12-26)
   - Eigener Task, umgesetzt nach `TASK-127` (Owner, 2026-12-26)
   - Frontend-Tests ziehen nach `Frontend-Web/tests`, `tools/tests` bleibt (Owner, 2026-12-26)
 - References: Spec NEW-frontend-tests-umzug_spec.md; TASK-127, TASK-054, TASK-053
 
-State confirmed after entry 2026-12-26 — Anlage (879c5dcc5f7b)
+State confirmed after entry 2026-12-26 — Umsetzung und Prüfung (0fc3323590a3)
 
 ## 2026-12-26 — Anlage
 
@@ -31,3 +32,36 @@ State confirmed after entry 2026-12-26 — Anlage (879c5dcc5f7b)
 ### Open
 
 - Nichts.
+
+## 2026-12-26 — Freigabe
+
+### Discussed
+
+- Seit der Spec ist Frontend 0.7.11 dazugekommen: jetzt 62 Testdateien und 472 Tests.
+- Tests, die später noch unter `src` angelegt werden, sollen weiter laufen und nicht still wegfallen. Deshalb schränkt der Umzug das Suchmuster von Vitest nicht auf `tests` ein.
+
+### Decided
+
+- Umsetzung in einer neuen Session mit Sonnet (Owner).
+
+### Open
+
+- Nichts.
+
+## 2026-12-26 — Umsetzung und Prüfung
+
+### Discussed
+
+- Umzug in 49026d2, Regeln und Anleitung in 6230368. `integration` hat 8 Dateien (App, Routen und die ganzen Seiten Landing, Library, Play mit StorySettings, Settings, Wizard), `unit` die übrigen 54. Maßstab: Rendert der Test die ganze App oder eine ganze Seite, ist er `integration`.
+- Geprüft: 62 Dateien und 472 Tests vorher und nachher mit denselben Namen, alle grün. In den Tests änderten sich nur Pfade. Typprüfung, Lint und Build ohne Fehler, Lauf auf GitHub grün.
+- Die Prüfungen greifen auch am neuen Ort: Ein falscher Import, ein Typfehler und ein Lint-Fehler wurden absichtlich eingebaut, gemeldet und zurückgenommen.
+- Nicht geprüft: Start mit Docker Compose. Unter `src` hat sich außer dem Verschieben nichts geändert.
+- Gemeldet, nicht geändert: Der Scope `frontend` nennt nur `Frontend-Web/src/**`. Das ist wie beim Backend, dessen Scopes die Tests auch nicht nennen. In `.claude-harness/config.toml` steht als Testordner nur `Backend/tests`.
+
+### Decided
+
+- Nichts Neues.
+
+### Open
+
+- Freigabe für `main`.

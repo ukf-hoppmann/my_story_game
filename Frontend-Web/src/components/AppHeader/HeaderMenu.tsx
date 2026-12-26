@@ -1,9 +1,10 @@
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { useBackendVersionQuery } from "../../api/apiSlice";
 import { APP_VERSION } from "../../appVersion";
 import { MenuIcon } from "../../icons";
+import { useDismiss } from "./useDismiss";
 
 export interface HeaderMenuProps {
   username: string | undefined;
@@ -22,29 +23,8 @@ export function HeaderMenu({ username, admin }: HeaderMenuProps) {
   const rootRef = useRef<HTMLDivElement>(null);
   const backendVersion = useBackendVersionQuery(undefined, { skip: !open });
 
-  useEffect(() => {
-    if (!open) {
-      return;
-    }
-    const onPointerDown = (event: MouseEvent) => {
-      if (!rootRef.current?.contains(event.target as Node)) {
-        setOpen(false);
-      }
-    };
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") {
-        setOpen(false);
-      }
-    };
-    document.addEventListener("mousedown", onPointerDown);
-    document.addEventListener("keydown", onKeyDown);
-    return () => {
-      document.removeEventListener("mousedown", onPointerDown);
-      document.removeEventListener("keydown", onKeyDown);
-    };
-  }, [open]);
-
-  const close = () => setOpen(false);
+  const close = useCallback(() => setOpen(false), []);
+  useDismiss(open, rootRef, close);
 
   return (
     <div className="header-menu" ref={rootRef}>

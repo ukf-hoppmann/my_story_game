@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, useState } from "react";
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
   usePromptHistoryQuery,
@@ -16,6 +16,7 @@ import { Accordion } from "../../components/Accordion/Accordion";
 import { Button } from "../../components/Button/Button";
 import { ErrorBanner } from "../../components/ErrorBanner/ErrorBanner";
 import { Tabs } from "../../components/Tabs/Tabs";
+import { useAutoSizeTextarea } from "../../components/useAutoSizeTextarea";
 import { VersionHistory } from "../../components/VersionHistory/VersionHistory";
 import { CloseIcon, PlusIcon } from "../../icons";
 import { formatOptionLabel } from "../../utils/formatOptionLabel";
@@ -52,15 +53,7 @@ function AutoSizeTextarea({
   value: string;
   onChange: (value: string) => void;
 }) {
-  const ref = useRef<HTMLTextAreaElement>(null);
-
-  useLayoutEffect(() => {
-    const box = ref.current;
-    if (box) {
-      box.style.height = "auto";
-      box.style.height = `${box.scrollHeight + 2}px`;
-    }
-  }, [value]);
+  const ref = useAutoSizeTextarea(value, { extraHeight: 2 });
 
   return (
     <textarea

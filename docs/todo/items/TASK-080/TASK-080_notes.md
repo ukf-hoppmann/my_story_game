@@ -2,19 +2,21 @@
 
 ## State
 
-- Goal/Status: Sammelbecken für Mängel am Story-Prompt; Analyse Weltwissen und Befund „Story wird mit der Zeit konfus“ erfasst, noch nichts umgesetzt (2026-12-18).
-- Next step: Mit dem Owner entscheiden, welche Punkte zuerst umgesetzt werden (Vorschlag Punkte 1–3); für das Konfus-Werden zuerst an einem echten Lauf messen (Prompt-Größe und Fehler je Zug) (2026-12-18).
+- Goal/Status: Sammelbecken für Mängel am Story-Prompt; Kennzeichnung der Spielerfigur ist erledigt (`TASK-125`), der Rest offen. (2026-12-26)
+- Next step: Altersvorgabe als erstes Stück planen und dem Owner den Wortlaut vorlegen. (2026-12-26)
 - Open:
-  - Welche Punkte zuerst umgesetzt werden (2026-12-18)
+  - Wortlaut der Altersvorgabe; Vorschlag vom 2026-12-24: keine Romantik oder Erotik mit Figuren unter 18 oder ohne geklärtes Alter (2026-12-26)
+  - Welche Sichtbarkeitsstufen als verborgen gelten (mindestens `director_only`, eventuell Wissen anderer Figuren), wie sie im Prompt erscheinen und was im Director Mode ohne Spielerfigur gilt; wirkt erst nach `TASK-049` (2026-12-26)
+  - Gedächtnis: Abstand der Zusammenfassung auf 3 stellen oder die Vorgaben in `app.toml` ändern (2026-12-26)
   - Wie die Welt-Prämisse (Punkt 4) gespeichert wird; berührt `GameConfiguration`, Persistenz und Architektur (2026-12-18)
-  - Was das Konfus-Werden verursacht (Hypothesen A–E im Eintrag vom 2026-12-18, Konfus-Werden) und welche Gegenmaßnahme zuerst (2026-12-18)
-  - Verhältnis zu `TASK-018` (verdecktes Wissen kennzeichnen) und `TASK-049` (Wissen/Sichtbarkeit befüllen): Punkt 2 überschneidet sich (2026-12-18)
-  - Altersvorgabe für romantische Szenen in allen Genres statt nur in `romance`: Vorschlag, Entscheidung offen (2026-12-24)
+  - Was das Konfus-Werden verursacht (Hypothesen A–E im Eintrag vom 2026-12-18) und welche Gegenmaßnahme zuerst kommt (2026-12-18)
 - Decided:
+  - Die Altersvorgabe gehört zu diesem Task (Kriterium 4) und kommt zuerst (Owner, 2026-12-26)
+  - `TASK-018` geht in Kriterium 3 auf (Owner, 2026-12-26)
   - Dieses Item sammelt weitere Auffälligkeiten am Story-Prompt (2026-12-18)
-- References: TASK-018, TASK-049, TASK-079; Code `application/generate_story.py`, `application/story_prompt_sections.py`, `application/select_always_included.py`, `application/apply_selection_budget.py`, `infrastructure/llm/openai_compatible/story_generation_wire.py`, `Backend/prompts/story.base/1.toml`
+- References: TASK-018, TASK-049, TASK-079; Code `application/generate_story.py`, `application/story_prompt_sections.py`, `application/select_always_included.py`, `application/apply_selection_budget.py`, `infrastructure/llm/openai_compatible/story_generation_wire.py`, `Backend/prompts/story.base/1.toml`, TASK-117, TASK-125
 
-State confirmed after entry 2026-12-24 — Altersvorgabe gilt nur im Genre `romance` (6be901e45c61)
+State confirmed after entry 2026-12-26 — Backlog bereinigt (bb816332b0ae)
 
 
 ## 2026-12-18 — Analyse: Welches Wissen geht in den Story-Prompt
@@ -100,3 +102,21 @@ Ideen, was man tun kann (alle ungeprüft, nach Aufwand sortiert):
 ### Open
 
 - Ob die Direktive vorgezogen wird; Empfehlung: ja, weil klein und unabhängig.
+
+## 2026-12-26 — Backlog bereinigt
+
+### Discussed
+
+- Stand der Befunde vom 2026-12-18: Punkt 1 ist zum Teil erledigt, die Spielerfigur trägt im Weltausschnitt „Spielerfigur“ (`TASK-125`). Die Größe der Prompt-Teile wird geloggt (Idee 1 beim Konfus-Werden). Offen bleiben Punkt 2 bis 5.
+- Aus `TASK-018` übernommen: Die Kontextauswahl filtert bewusst nicht nach `Visibility`, damit das Modell auf verdeckte Ziele hinarbeiten kann. Zu beobachten ist, ob es verdeckte Plotpunkte dadurch vorzeitig ausspricht.
+- Gedächtnis: Laut Messung in `TASK-117` decken die Zusammenfassungen bei Abstand 1 nur die zwei Züge ab, die ohnehin im Wortlaut im Prompt stehen; Älteres fehlt. Bei zwei Zügen im Wortlaut ist 3 der größte Abstand ohne Lücke (bei 4 kann ein Zug fehlen). Der Abstand ist unter Einstellungen, „Spiel“ änderbar.
+- Altersvorgabe: Im Satz `sets/gemini_combined.toml` steht sie für den Erzähltext auch beim Genre `romance` nicht, nur im Bildstil.
+- Open from 2026-12-24 (ob die Direktive vorgezogen wird) resolved: ja.
+
+### Decided
+
+- Altersvorgabe als Kriterium 4 aufnehmen und zuerst angehen; `TASK-018` hier zusammenführen (Owner).
+
+### Open
+
+- Siehe Kopf.

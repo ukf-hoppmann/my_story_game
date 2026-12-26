@@ -7,6 +7,7 @@
 - Open:
   - Soll das Vergleichs-Tool Züge aus einem Export-ZIP lesen? Ohne das ist die Messung nach dem Leeren der Datenbank nicht wiederholbar (2026-12-24)
 - Decided:
+  - `TASK-097` (Zählung im Vergleichs-Tool) abgelehnt (Owner, 2026-12-26)
   - `TASK-126` abgeschlossen (Owner, 2026-12-26)
   - Doppelte Figur aus dem zweiten Testspiel: Eigenname einmal als Bezeichnung, Namen aus Updates zählen beim Wiedererkennen, Name und Aliase von Hand änderbar (`TASK-126`) (Owner, 2026-12-26)
   - Steckbrief nachbessern: Geschlecht als Auswahl, keine Spielrolle und keine Stimmungen in den Feldern (`TASK-125`) (Owner, 2026-12-26)
@@ -20,7 +21,6 @@
   - Schritt 1 nach `main` (Owner, 2026-12-25)
   - Plan für Schritt 1 und Regeltext (`story-turn` Regeln 3 und 4) freigegeben; Umsetzung in neuen Sessions mit Sonnet (Owner, 2026-12-25)
   - Reihenfolge: Wiedererkennen, nichts Unnötiges, Testspiel, Steckbrief, Entwicklung; alles in dieser Story (Owner, 2026-12-25)
-  - Zählung im Vergleichs-Tool ist zurückgestellt und nicht mehr erforderlich (Owner, 2026-12-25)
   - Stabilität geht vor Steckbrief und Charakterentwicklung (Owner, 2026-12-24)
   - Namensregel freigegeben und in `story-turn` Regel 4 und `llm-integration` §6 eingetragen (Owner, 2026-12-24)
   - Kein Zusammenführen vorhandener Dubletten: Das Spiel ist im Aufbau, die Datenbank kann geleert werden (Owner, 2026-12-24)
@@ -28,7 +28,7 @@
   - Der Stand von `TASK-055` kommt nach `main` und ist die Basis (Owner, 2026-12-25)
 - References: Spec STORY-024_spec.md; TASK-083 (Befunde und Vorschläge M1 bis M4), STORY-020, STORY-022, TASK-055, TASK-079
 
-State confirmed after entry 2026-12-26 — Doppelte Figur im zweiten Testspiel (5fa728a3f0f9)
+State confirmed after entry 2026-12-26 — Zählung im Vergleichs-Tool abgelehnt (c615a5283341)
 
 ## 2026-12-24 — Anlage aus TASK-083
 
@@ -307,6 +307,20 @@ State confirmed after entry 2026-12-26 — Doppelte Figur im zweiten Testspiel (
 ### Decided
 
 - Siehe Kopf.
+
+### Open
+
+- Siehe Kopf.
+
+## 2026-12-26 — Zählung im Vergleichs-Tool abgelehnt
+
+### Discussed
+
+- `TASK-097` war seit 2026-12-25 zurückgestellt und nicht erforderlich. Die Auswertung der Testspiele kam ohne die Zählung aus.
+
+### Decided
+
+- `TASK-097` ablehnen (Owner, 2026-12-26).
 
 ### Open
 

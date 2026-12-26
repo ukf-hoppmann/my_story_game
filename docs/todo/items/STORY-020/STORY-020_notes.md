@@ -2,18 +2,18 @@
 
 ## State
 
-- Goal/Status: Spec steht; Umsetzung noch nicht gestartet. (2026-12-18)
-- Next step: Owner prüft die Spec und gibt die Umsetzung frei (Sonnet-Session). (2026-12-18)
-- Open:
-  - Prompt-Texte der Varianten V1 bis V3 werden bei der Umsetzung entworfen und dem Owner gezeigt. (2026-12-18)
+- Goal/Status: Abgeschlossen, vom Owner bestätigt. (2026-12-26)
+- Next step: Keiner. (2026-12-26)
+- Open: Nichts; ein Vergleich V0 gegen V4 wurde nicht gemessen. (2026-12-26)
 - Decided:
+  - Abschluss bestätigt; geteilte Extraktion und Register sind die Varianten im Spiel (Owner, 2026-12-26)
   - Vergleich in einem eigenständigen Tool auf gespeicherten Zügen, nicht im Spiel. (2026-12-18)
   - Welt aus der Datenbank (Basisrevision), Namenserkennung als Backend-Klasse im Tool. (2026-12-18)
   - Textfreie Benchmarks und getrennte Inhaltsdatei. (2026-12-18)
   - Kein Umschalter im Spiel und keine Architekturänderung vor der Entscheidung. (2026-12-18)
-- References: TASK-083, TASK-084, TASK-055, STORY-019
+- References: TASK-083, TASK-084, TASK-055, STORY-019, TASK-087, TASK-088, TASK-089, TASK-099
 
-State confirmed after entry 2026-12-18 — Anlage (d893e310626b)
+State confirmed after entry 2026-12-26 — Backlog bereinigt (dd3741b7fc84)
 
 ## 2026-12-18 — Anlage
 
@@ -57,3 +57,19 @@ Beobachtungen:
 - V3 Schritt 1 mit Denken findet 9 Ereignisse (4 neu), ohne Denken 6 (0 neu); unbekannte Handles in beiden Fällen 0.
 - Ohne Denken ist V0 deutlich „übereifrig“: 24 statt etwa 14 Änderungen, viele Aktualisierungen und entfernte Beziehungen.
 - Ohne Referenz lässt sich „richtig“ nicht beurteilen. Nötig sind festgeschriebene Züge (neu gespielt, mit `base_revision` im Log) und ein Vergleich über Dateien hinweg (ohne Denken gegen mit Denken).
+
+## 2026-12-26 — Backlog bereinigt
+
+### Discussed
+
+- Das Tool ist mit `TASK-087` bis `TASK-089` fertig. Der bisherige Kopf („Umsetzung noch nicht gestartet“) war veraltet.
+- Kriterium 4 (Entscheidung des Owners): Ins Spiel kamen die geteilte Extraktion in drei Aufrufen (`TASK-055`) und das Register aller Einträge (`TASK-099`).
+- Open from 2026-12-18 (Prompt-Texte der Varianten) resolved: mit den Tasks entworfen.
+
+### Decided
+
+- Die Story wird abgeschlossen; drei Aufrufe bleiben Standard (Owner).
+
+### Open
+
+- Nichts. Die Zählung von Dubletten im Tool (`TASK-097`) ist abgelehnt.

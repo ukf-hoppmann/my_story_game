@@ -2,13 +2,14 @@
 
 ## State
 
-- Goal/Status: `TASK-093`, `TASK-094` und `TASK-095` abgeschlossen, `TASK-092` in Arbeit (Messung offen). (2026-12-25)
-- Next step: Wirkung im Testspiel aus `STORY-024` ansehen; danach `TASK-096` (nach `TASK-049`). (2026-12-25)
+- Goal/Status: `TASK-092` bis `TASK-095` abgeschlossen; offen sind `TASK-096` (erforderlich) und `TASK-103`. (2026-12-26)
+- Next step: Wirkung im Testspiel aus `STORY-024` ansehen; danach `TASK-096` (nach `TASK-049`). (2026-12-26)
 - Open:
-  - Verhältnis zu `TASK-049`: Kriterium 2 dort (Vergessen-Operation) überschneidet sich mit dieser Story; entweder dorthin verschieben oder dort belassen (2026-12-21)
-  - Wie die Extraktion Vergessen und Verlieren zuverlässig vorschlägt (Prompt und Schema) (2026-12-20)
+  - Wie die Extraktion Vergessen zuverlässig vorschlägt (Prompt und Schema) (2026-12-20)
   - Ob später (d) alte Fakten verdichten ergänzt wird (2026-12-20)
 - Decided:
+  - Das Vergessen liegt allein in `TASK-096`, nicht mehr in `TASK-049` (Owner, 2026-12-26)
+  - `TASK-092` abgeschlossen (Owner, 2026-12-26)
   - Gegenstände: vorerst genügt die Besitzbeziehung; weitere Regeln können später kommen und dürfen nicht verbaut werden (Owner, 2026-12-20)
   - Gegenstände werden als Mischung aus (b) und (c) behandelt (Owner, 2026-12-21)
   - Weitergegeben oder abgelegt = (b); verbraucht oder zerstört = (c) (Owner, 2026-12-21)
@@ -20,7 +21,7 @@
   - `TASK-103` gehört zu dieser Story; Beschreibung schützen und Prüfregeln liegen unter `STORY-024` (Owner, 2026-12-25)
 - References: TASK-083, STORY-024, TASK-079, TASK-049, TASK-018, TASK-080, TASK-090, TASK-025, TASK-028
 
-State confirmed after entry 2026-12-25 — `TASK-095` vor dem Testspiel (1bdf9d910731)
+State confirmed after entry 2026-12-26 — Backlog bereinigt (829d6ce4425c)
 
 ## 2026-12-21 — Anlage und Übernahme aus TASK-079 und TASK-049
 
@@ -172,6 +173,21 @@ Vorgeschlagene Reihenfolge: zuerst Gegenstände (Fälle 1 und 2) und die Prompt-
 ### Decided
 
 - `TASK-095` wird vor dem Testspiel umgesetzt (Owner, 2026-12-25).
+
+### Open
+
+- Siehe Kopf.
+
+## 2026-12-26 — Backlog bereinigt
+
+### Discussed
+
+- Open from 2026-12-21 (Verhältnis zu `TASK-049`) resolved: Kriterium 2 dort ist gestrichen. `TASK-049` legt Wissen an, `TASK-096` lässt es vergessen.
+- `TASK-092` ist ohne Vorher/Nachher-Messung abgeschlossen; Gründe in dessen Notizen.
+
+### Decided
+
+- Beides vom Owner bestätigt.
 
 ### Open
 

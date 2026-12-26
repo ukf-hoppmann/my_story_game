@@ -8,8 +8,8 @@
   - Punkt 7b: Noch nicht zusammengefasste Züge alle im Wortlaut mitgeben? (2026-12-26)
   - Punkte 8 bis 13 besprechen (2026-12-26)
   - Eigenen Eintrag für Ziele anlegen? (2026-12-26)
-  - Frage 3: Frontend-Tests neben dem Code lassen? (2026-12-26)
-  - Frage 4: Die fünf `*.d.er`-Dateien löschen? (2026-12-26)
+  - Punkt 10 (Frage 3): Frontend-Tests neben dem Code und die Tests der Werkzeuge in `tools/tests` lassen? (2026-12-26)
+  - Punkt 13 (Frage 4): Die fünf `*.d.er`-Dateien löschen? (2026-12-26)
 - Decided:
   - Punkt 7: Abstand über 20 beim Start ablehnen, Vorgabe 5 statt 1 (Owner, 2026-12-26)
   - Punkt 6: Rest nach langem Rückstand bleibt, wie er ist (Owner, 2026-12-26)
@@ -19,8 +19,9 @@
   - Punkt 2: „Ziele“ bleibt stehen, Ziele kommen nach der stabilen Welt (Owner, 2026-12-26)
   - Punkt 1: Eingabefeld beheben (Owner, 2026-12-26)
   - Alle 13 Punkte einzeln der Reihe nach besprechen (Owner, 2026-12-26)
+  - `TASK-054` (Ablage der Tests) geht in Frage 3 auf (Owner, 2026-12-26)
   - Sammel-Task für die kleinen Funde anlegen (Owner, 2026-12-26)
-- References: Spec TASK-127_spec.md; STORY-025, TASK-112, TASK-115, TASK-117, TASK-120, TASK-121, TASK-122
+- References: Spec TASK-127_spec.md; STORY-025, TASK-112, TASK-115, TASK-117, TASK-120, TASK-121, TASK-122, TASK-054
 
 State confirmed after entry 2026-12-26 — Besprechung der 13 Punkte (85529a7cff6b)
 
@@ -46,6 +47,22 @@ State confirmed after entry 2026-12-26 — Besprechung der 13 Punkte (85529a7cff
 ### Open
 
 - Die vier Fragen oben.
+
+## 2026-12-26 — Ablage der Tests aus TASK-054
+
+### Discussed
+
+- `TASK-054` stellte dieselbe Frage wie Frage 3 und nahm zusätzlich `tools/tests` mit. Die Harness-Config kennt nur einen Testordner, `Backend/tests`.
+- Möglichkeiten aus `TASK-054`: Frontend als Teilprojekt mit eigenem Testordner, bewusste Ausnahme für Tests neben dem Code, Umzug nach `Frontend-Web/tests`. Bei einem Umzug braucht es einen eigenen Eintrag für die Umsetzung.
+- Empfehlung bleibt: neben dem Code lassen, `tools/tests` ebenso, und beides als bewusste Ausnahme festhalten.
+
+### Decided
+
+- `TASK-054` hier zusammenführen (Owner).
+
+### Open
+
+- Frage 3 mit `tools/tests`, siehe Kopf.
 
 ## 2026-12-26 — Besprechung der 13 Punkte
 

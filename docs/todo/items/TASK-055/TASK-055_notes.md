@@ -2,7 +2,7 @@
 
 ## State
 
-- Goal/Status: Umgesetzt, in `main` und in einem ganzen Spiel mit echtem Modell gelaufen; Vergleich mit der gemeinsamen Extraktion fehlt. Zusammenfassung parallel und Ablauf einstellbar: fertig auf dem Branch, nicht mit echtem Modell geprüft. (2026-12-26)
+- Goal/Status: Umgesetzt, in `main` und in einem ganzen Spiel mit echtem Modell gelaufen; Vergleich mit der gemeinsamen Extraktion fehlt. Zusammenfassung parallel und Ablauf einstellbar: in `main` (Backend 0.9.1, Frontend 0.7.5), nicht mit echtem Modell geprüft. (2026-12-26)
 - Next step: Owner entscheidet nach dem Testspiel aus `STORY-024`, ob 3 Aufrufe Standard bleiben und ob V0 gegen V4 noch gemessen wird. (2026-12-25)
 - Open:
   - Gewinn und Qualität mit dem Extraktionsmodell sind nicht gemessen; ob 3 der Standard bleibt. (2026-12-21)
@@ -16,7 +16,7 @@
   - Zusammenfassung parallel zur Extraktion; was gleichzeitig läuft, stellt der Admin im Tab „Spiel“ ein. (2026-12-26)
 - References: Spec TASK-055_spec.md; TASK-083, STORY-020, STORY-024
 
-State confirmed after entry 2026-12-26 — Zusammenfassung parallel, Ablauf einstellbar (d13c69935586)
+State confirmed after entry 2026-12-26 — Zusammenfassung parallel, Ablauf einstellbar (da75134ecc16)
 
 ## 2026-12-21 — Aufteilung und Messung
 
@@ -86,6 +86,7 @@ State confirmed after entry 2026-12-26 — Zusammenfassung parallel, Ablauf eins
 ### Decided
 
 - Zusammenfassung parallel, dazu die Einstellung im Tab „Spiel“ (Owner, 2026-12-26).
+- Nach `main` gemergt (Owner, 2026-12-26).
 
 ### Open
 

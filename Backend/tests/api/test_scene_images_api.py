@@ -7,7 +7,8 @@ from pathlib import Path
 import pytest
 from fastapi.testclient import TestClient
 
-from story_game.application import Failure, Success
+from story_game.api.dependencies import get_current_initiator
+from story_game.application import Failure, RunInitiator, Success
 from story_game.application.llm import (
     CompactImagePromptResolver,
     SceneImageGenreStyleResolver,
@@ -15,6 +16,7 @@ from story_game.application.llm import (
     SceneImagePromptText,
 )
 from story_game.application.game_state import LoadGame
+from story_game.application.ports import GameStateStoreError
 from story_game.application.scene_image import (
     CompactImagePrompt,
     ComposeImagePrompt,
@@ -36,6 +38,7 @@ from story_game.application.scene_image import (
     SceneImageOperations,
     SceneImageRecord,
     SceneImageStatus,
+    SceneImageStoreError,
 )
 from story_game.infrastructure.llm import FilePromptPackageCatalog
 from tests.api.llm_doubles import FakeGenerationConfigurationResolver
@@ -405,3 +408,90 @@ def test_an_image_still_being_generated_cannot_be_deleted(
     assert response.status_code == 409
     assert response.json()["error"] == "scene_image_in_progress"
     assert image_store.archived == set()
+
+
+# --- access: the four endpoints that read or archive an image -------------
+
+
+def finished_image(client: TestClient) -> tuple[str, str]:
+    run_id = active_run(client)
+    play_turn_and_wait(client, run_id)
+    created = client.post(f"/api/v1/runs/{run_id}/scene-images")
+    return run_id, created.json()["image_id"]
+
+
+def image_answers(client: TestClient, run_id: str, image_id: str) -> list[tuple]:
+    """List, load, download, delete, in this order, as status and error or count."""
+    base = f"/api/v1/runs/{run_id}/scene-images"
+    listed = client.get(base)
+    answers: list[tuple] = [
+        (listed.status_code, len(listed.json()["images"]))
+        if listed.status_code == 200
+        else (listed.status_code, listed.json()["error"])
+    ]
+    for response in (
+        client.get(f"{base}/{image_id}"),
+        client.get(f"{base}/{image_id}/content"),
+        client.delete(f"{base}/{image_id}"),
+    ):
+        ok = response.status_code in (200, 204)
+        answers.append((response.status_code, "" if ok else response.json()["error"]))
+    return answers
+
+
+HIDDEN = [(200, 0), (404, "not_found"), (404, "not_found"), (404, "not_found")]
+
+
+def test_a_member_reads_and_archives_an_image(enabled_client: TestClient) -> None:
+    run_id, image_id = finished_image(enabled_client)
+
+    assert image_answers(enabled_client, run_id, image_id) == [
+        (200, 1),
+        (200, ""),
+        (200, ""),
+        (204, ""),
+    ]
+
+
+def test_a_non_member_learns_nothing_about_images(
+    enabled_client: TestClient, image_store: MemoryImageStore
+) -> None:
+    run_id, image_id = finished_image(enabled_client)
+    enabled_client.app.dependency_overrides[get_current_initiator] = (
+        lambda: RunInitiator(DEV_ISSUER, "stranger")
+    )
+
+    assert image_answers(enabled_client, run_id, image_id) == HIDDEN
+    assert not image_store.archived
+
+
+def test_an_unknown_run_looks_like_a_run_without_images(
+    enabled_client: TestClient, image_store: MemoryImageStore
+) -> None:
+    _, image_id = finished_image(enabled_client)
+
+    assert image_answers(enabled_client, str(sid("elsewhere")), image_id) == HIDDEN
+    assert not image_store.archived
+
+
+def test_an_unreachable_database_is_reported_as_unavailable(
+    enabled_client: TestClient,
+    image_store: MemoryImageStore,
+    store: MemoryGameStore,  # noqa: F811
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    run_id, image_id = finished_image(enabled_client)
+
+    def down(error: type[Exception]):
+        def fail(*args, **kwargs):
+            raise error("down")
+
+        return fail
+
+    monkeypatch.setattr(store, "load_run", down(GameStateStoreError))
+    for method in ("get", "list_for_run", "load_content"):
+        monkeypatch.setattr(image_store, method, down(SceneImageStoreError))
+
+    assert image_answers(enabled_client, run_id, image_id) == [
+        (503, "persistence_unavailable")
+    ] * 4

@@ -2,7 +2,41 @@
 
 from __future__ import annotations
 
-from story_game.domain import RelationKind, StableId
+from dataclasses import dataclass
+
+from story_game.domain import EntityKind, RelationKind, StableId
+
+
+@dataclass(frozen=True, slots=True)
+class LinkEnd:
+    """What the fit of a link depends on at one of its ends."""
+
+    kind: EntityKind
+    is_actor: bool
+
+
+def fits(kind: RelationKind, source: LinkEnd, target: LinkEnd) -> bool:
+    """Whether the Domain takes a link of ``kind`` between such ends."""
+    if kind is RelationKind.POSSESSES:
+        return source.is_actor and target.kind is EntityKind.ITEM
+    if kind is RelationKind.LOCATED_IN:
+        return target.kind is EntityKind.LOCATION
+    if kind is RelationKind.CONTAINS:
+        return target.kind is not EntityKind.LOCATION
+    if kind is RelationKind.MEMBER_OF:
+        return target.kind is EntityKind.FACTION
+    if kind is RelationKind.KNOWS:
+        return source.is_actor and target.is_actor
+    return True
+
+
+def lies_on(kind: RelationKind, source: LinkEnd, target: LinkEnd) -> bool:
+    """An item put on or into another one, said as ``located_in``."""
+    return (
+        kind is RelationKind.LOCATED_IN
+        and source.kind is EntityKind.ITEM
+        and target.kind is EntityKind.ITEM
+    )
 
 
 def placed_thing(
@@ -20,4 +54,4 @@ def placed_thing(
     return None
 
 
-__all__ = ["placed_thing"]
+__all__ = ["LinkEnd", "fits", "lies_on", "placed_thing"]

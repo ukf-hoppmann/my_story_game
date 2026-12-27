@@ -55,7 +55,9 @@ def build_approve_world_changes(
     *,
     text_handles: ReplaceTextHandles | None = ReplaceTextHandles(),
     body_parts: FindBodyPartItems | None = FindBodyPartItems(),
-    deactivations: CheckItemDeactivations | None = CheckItemDeactivations(),
+    deactivations: CheckItemDeactivations | None = CheckItemDeactivations(
+        ApplyConditionChanges()
+    ),
     redirect_duplicates: RedirectDuplicateEntities | None = RedirectDuplicateEntities(),
     no_things: FindNoThings | None = FindNoThings(),
     follow_scene: FollowScene | None = FollowScene(),

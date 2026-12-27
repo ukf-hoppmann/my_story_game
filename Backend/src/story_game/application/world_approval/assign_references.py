@@ -117,7 +117,7 @@ class AssignReferences:
         request = replace(request, candidate=named.candidate)
         drops: dict[ItemKey, Drop] = {}
         references = self._entity_references(request, drops)
-        used_up = self._used_up_items(request, drops)
+        used_up = self._used_up_items(request, references, drops)
         redirected = self._redirect(request, references, drops, used_up, named.labels)
         self._drop_no_things(request, references, drops)
         request, followed = self._follow(request, references)
@@ -196,7 +196,10 @@ class AssignReferences:
         return References(entities, poisoned, new_entities)
 
     def _used_up_items(
-        self, request: ApproveWorldChangesRequest, drops: dict[ItemKey, Drop]
+        self,
+        request: ApproveWorldChangesRequest,
+        references: References,
+        drops: dict[ItemKey, Drop],
     ) -> frozenset[StableId]:
         """The items whose deactivation holds; one still in use is dropped."""
         if self._deactivations is None:
@@ -207,6 +210,7 @@ class AssignReferences:
                 request.candidate,
                 request.entity_handles,
                 request.sequence,
+                frozenset(references.poisoned),
             )
         ).data
         for index in checked.still_in_use:

@@ -3,13 +3,13 @@
 ## State
 
 - Goal/Status: Erstes Spiel mit Hauptquest (7 Züge) liegt als Export vor. Fund: Eine Quest, die mehrere kleine Aufträge verlangt, galt nach dem ersten angenommenen als erledigt. (2026-12-27)
-- Next step: Owner entscheidet über den Vorschlag „Etappen mit Anzahl“. (2026-12-27)
-- Open:
-  - Etappen mit Anzahl für Quests, als neue Aufgabe unter `STORY-026`? (2026-12-27)
-- Decided: Noch nichts. (2026-12-27)
+- Next step: Nach `NEW-quest-etappen` ein neues Spiel mit leerer Datenbank spielen und bewerten. (2026-12-27)
+- Open: Nichts. (2026-12-27)
+- Decided:
+  - Etappen mit Anzahl umsetzen, Aufgabe `NEW-quest-etappen` (Owner, 2026-12-27)
 - References: STORY-026, STORY-026_spec.md; TASK-104 (Gegenstände aus demselben Spiel)
 
-State confirmed after entry 2026-12-27 — Etappen bei einfachen Quests (5e3124ab4f47)
+State confirmed after entry 2026-12-27 — Etappen freigegeben (2438325b8537)
 
 ## 2026-12-27 — Quest zu früh erledigt
 
@@ -62,6 +62,20 @@ Vorschlag zu C:
 ### Decided
 
 - Noch nichts.
+
+### Open
+
+- Siehe Kopf.
+
+## 2026-12-27 — Etappen freigegeben
+
+### Discussed
+
+- Der Owner gibt Weg C samt den Ergänzungen frei. Alles Weitere steht in `NEW-quest-etappen`.
+
+### Decided
+
+- Etappen mit Anzahl umsetzen (Owner, 2026-12-27).
 
 ### Open
 

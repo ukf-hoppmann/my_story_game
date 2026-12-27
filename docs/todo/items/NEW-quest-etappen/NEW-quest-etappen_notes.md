@@ -2,15 +2,15 @@
 
 ## State
 
-- Goal/Status: Freigegeben, noch nicht begonnen. (2026-12-27)
-- Next step: In einer neuen Session mit Sonnet umsetzen, sobald „Gegenstände mit festem Verbleib“ (`STORY-024`) fertig ist. (2026-12-27)
-- Open: Nichts. (2026-12-27)
+- Goal/Status: Umgesetzt und geprüft auf `claude/quest-etappen`, wartet auf Bestätigung. (2026-12-27)
+- Next step: Der Owner spielt ein Testspiel mit dem echten Modell und bestätigt die Aufgabe. (2026-12-27)
+- Open: Ob das kleine Modell passende Etappen anlegt und richtig meldet, ist ungeprüft (kein LM Studio in der Cloud). (2026-12-27)
 - Decided:
   - Etappen mit Anzahl für alle Quests samt Regeländerungen; 0 von 1 ist der Normalfall (Owner, 2026-12-27)
   - Etappen sind im Wizard und unter „Ziele“ änderbar (Owner, 2026-12-27)
 - References: Spec NEW-quest-etappen_spec.md; TASK-134 (Befund und Abwägung), STORY-026, STORY-024
 
-State confirmed after entry 2026-12-27 — Freigabe und Einzelheiten (0410d4adf49e)
+State confirmed after entry 2026-12-27 — Umsetzung (42708eff327c)
 
 ## 2026-12-27 — Freigabe und Einzelheiten
 
@@ -31,3 +31,20 @@ State confirmed after entry 2026-12-27 — Freigabe und Einzelheiten (0410d4adf4
 ### Open
 
 - Siehe Kopf.
+
+## 2026-12-27 — Umsetzung
+
+### Discussed
+
+- Umgesetzt wie in der Spec; Regeltext und Prompts wörtlich übernommen. Migration 028.
+- Kleine Auslegungen beim Umsetzen:
+  - Ein Ziel ohne angegebene Etappen hat in der Domäne eine aus dem Titel; ein erledigtes dazu den Eintrag am Zug seines Endes (wie die Migration).
+  - Ein gezählter Eintrag ohne Namen fällt mit `goal_stages_invalid` weg.
+  - Meldet das Modell trotz Schema `completed`, gilt das als `open`; das Gezählte bleibt.
+  - Zählen und Beenden steckt in `judge_check`; Zug, Folgequest und „Noch mal prüfen“ benutzen dieselbe Funktion.
+  - Die Etappen im Erzähl-Prompt stehen als „— Etappen: …“ hinter der Zielzeile.
+- Geprüft: Backend-Tests mit echtem PostgreSQL (3332 bestanden, 10 nur mit LM Studio), Architekturtests, mypy, Tools-Tests, Frontend-Tests (592), Typprüfung, Lint, Build. Durchlauf der Spec als Test `test_quest_stages_walkthrough.py`. Wizard, „Ziele“ und Seitenfeld im Browser bei 1366 und 390 px mit Test-Doubles statt Modell; die App kennt nur das dunkle Design.
+- Nicht geprüft: LM Studio und jedes echte Modell; Anmeldung über Keycloak (im Browser ersetzt).
+- Beobachtet: Der Frontend-Test „hides the button while an input is running“ fiel einmal im Gesamtlauf und lief danach fünfmal grün.
+- Hinweis für den Betrieb: Prompts, die in den Einstellungen von Hand geändert wurden, behalten ihren alten Text; die neuen Texte kommen dann erst nach „Zurücksetzen“ an.
+

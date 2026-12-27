@@ -131,6 +131,15 @@ from tests.application.world_tracking_double import FixedWorldTrackingPolicy
 from .live_settings import live_base_url
 from story_game.application.extract_story_turn_changes import build_extract_story_turn_changes
 from story_game.application.initialize_story import build_initialize_story
+from story_game.application.llm import MainQuestPromptResolver
+from story_game.application.main_quest.follow_main_quest import (
+    FollowMainQuest,
+    build_follow_main_quest,
+)
+from story_game.infrastructure.llm.openai_compatible.main_quest_adapters import (
+    OpenAiCompatibleMainQuestCheckAdapter,
+    OpenAiCompatibleMainQuestDerivationAdapter,
+)
 from story_game.application.world_approval.approve_initial_world import build_approve_initial_world
 from story_game.application.world_approval.approve_story_turn_changes import build_approve_story_turn_changes
 
@@ -227,6 +236,17 @@ def _catalog() -> FilePromptPackageCatalog:
 
 def _resolver() -> TomlGenerationConfigurationResolver:
     return TomlGenerationConfigurationResolver(_configuration_path())
+
+
+def _follow_main_quest(client, diagnostics: DiagnosticsLog) -> FollowMainQuest:
+    """Both main-quest calls of a turn against the live model."""
+    return build_follow_main_quest(
+        MainQuestPromptResolver(_catalog()),
+        _resolver(),
+        OpenAiCompatibleMainQuestCheckAdapter(client, "lmstudio", "LM Studio"),
+        OpenAiCompatibleMainQuestDerivationAdapter(client, "lmstudio", "LM Studio"),
+        diagnostics,
+    )
 
 
 def _debug_router():
@@ -700,6 +720,7 @@ class HumanStoryTurnSupport:
                     diagnostics,
                 ),
                 CommitCompletedTurn(store, store, diagnostics),
+                follow_main_quest=_follow_main_quest(printing, diagnostics),
                 inputs=store.inputs,
                 summary_policy=fixed_interval_policy(4),
                 world_tracking=FixedWorldTrackingPolicy(True),
@@ -931,6 +952,7 @@ class HumanFullPlaythroughSupport:
                     diagnostics,
                 ),
                 CommitCompletedTurn(store, store, diagnostics),
+                follow_main_quest=_follow_main_quest(printing, diagnostics),
                 inputs=inputs,
                 summary_policy=fixed_interval_policy(4),
                 world_tracking=FixedWorldTrackingPolicy(True),

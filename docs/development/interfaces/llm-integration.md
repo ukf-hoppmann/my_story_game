@@ -145,7 +145,7 @@ An unknown outcome or an empty title is `INVALID_RESPONSE`. Failed calls are rec
 
 ### Story-turn pipeline
 
-`PlayStoryTurn.apply` (`Backend/src/story_game/application/play_story_turn.py`) runs these steps in order (the summary of step 5 may overlap step 4, see there), for an input that `SubmitStoryTurn` already stored as `pending` (the request carries its `input_id`; the text is read from the stored input):
+`PlayStoryTurn.apply` (`Backend/src/story_game/application/play_story_turn.py`) runs these steps in order (the summary of step 5 and the main-quest calls may overlap step 4; the latter run whenever step 4 runs and `quests_enabled` is set: `FollowMainQuest` is queued with `TurnCallPool.queue_behind` after the summary, so of five calls it is the one that waits, and its candidate goes into the approval of step 4), for an input that `SubmitStoryTurn` already stored as `pending` (the request carries its `input_id`; the text is read from the stored input):
 
 1. Load the game and check membership, then require the run to be active (otherwise `RUN_NOT_ACTIVE`). The controlled entity ids may be empty for director control.
 2. `SelectStoryTurnContext` (`Backend/src/story_game/application/story_turn_context.py`) selects the context deterministically, without a model call. The defaults of `SelectionBudget` (`Backend/src/story_game/application/story_turn_context_models.py`) are 15 entities, 20 facts, and 3 summary segments (every open goal goes, with its active owners; goals are not counted); verbatim go all turns after the last summary segment, at least the latest 2 and at most the latest 20; the composition root overrides only the summary segment count from `context_segment_count` in `app.toml`.

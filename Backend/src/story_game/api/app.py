@@ -37,6 +37,7 @@ from story_game.application.extract_story_turn_changes import (
     build_extract_story_turn_changes,
 )
 from story_game.application.initialize_story import build_initialize_story
+from story_game.application.main_quest.follow_main_quest import build_follow_main_quest
 from story_game.application.execute_story_turn import ExecuteStoryTurn
 from story_game.application.interrupt_pending_turns import (
     InterruptPendingTurns,
@@ -65,6 +66,7 @@ from story_game.application.llm import (
     SceneImageGenreStyleResolver,
     SceneImagePromptResolver,
     InitialExtractionPromptSelectionResolver,
+    MainQuestPromptResolver,
     StoryInitializationPromptResolver,
     StoryPromptSelectionResolver,
     SummaryPromptSelectionResolver,
@@ -197,6 +199,10 @@ from story_game.infrastructure.llm.openai_compatible.providers import (
     ChatProvider,
     adapters_by_provider,
 )
+from story_game.infrastructure.llm.openai_compatible.main_quest_adapters import (
+    OpenAiCompatibleMainQuestCheckAdapter,
+    OpenAiCompatibleMainQuestDerivationAdapter,
+)
 from story_game.infrastructure.llm.openai_compatible.scene_image_adapters import (
     OpenAiCompatibleCompactImagePromptAdapter,
     OpenAiCompatibleSceneImagePromptAdapter,
@@ -216,6 +222,8 @@ from story_game.infrastructure.llm.openai_compatible.turn_extraction_adapter imp
 from story_game.infrastructure.llm.provider_router import (
     RoutingCompactImagePromptAdapter,
     RoutingInitialWorldExtractionAdapter,
+    RoutingMainQuestCheckAdapter,
+    RoutingMainQuestDerivationAdapter,
     RoutingSceneImagePromptAdapter,
     RoutingStoryGenerationAdapter,
     RoutingStoryInitializationAdapter,
@@ -796,6 +804,25 @@ def _compose_turn_operations(
             diagnostics,
         ),
         CommitCompletedTurn(store, store, diagnostics),
+        follow_main_quest=build_follow_main_quest(
+            MainQuestPromptResolver(catalog),
+            generation_config,
+            RoutingMainQuestCheckAdapter(
+                adapters_by_provider(
+                    OpenAiCompatibleMainQuestCheckAdapter,
+                    clients.providers,
+                    clients.router,
+                )
+            ),
+            RoutingMainQuestDerivationAdapter(
+                adapters_by_provider(
+                    OpenAiCompatibleMainQuestDerivationAdapter,
+                    clients.providers,
+                    clients.router,
+                )
+            ),
+            diagnostics,
+        ),
         inputs=inputs,
         summary_policy=summary_policy,
         world_tracking=world_tracking,

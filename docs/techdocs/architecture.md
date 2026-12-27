@@ -79,7 +79,8 @@ Der Browser meldet sich per Keycloak an (`keycloak-js`, stiller
 `check-sso` beim Start; die Landing-Page ist ohne Login erreichbar) und ruft
 die API mit dem Bearer-Token auf. Ein Zug läuft in der Application als sichtbar
 zusammengesetzte Kette: Kontext auswählen → Erzählung erzeugen → Änderungen
-extrahieren → fachlich prüfen und freigeben → speichern. Ein fälliges
+extrahieren → fachlich prüfen und freigeben → speichern. Bei eingeschalteten
+Quests läuft neben der Extraktion ein Aufruf zur Hauptquest (siehe unten). Ein fälliges
 Zusammenfassungssegment entsteht vor dem Speichern, je nach Einstellung neben der
 Extraktion oder danach; wie viele Modellaufrufe zugleich laufen, ist ebenfalls
 [einstellbar](configuration.md). Ob ein Segment fällig ist und welche Züge es
@@ -173,7 +174,17 @@ zeigt sie im letzten Schritt; Titel und Beschreibung sind dort änderbar, leere
 Texte werden abgelehnt. Beim Bestätigen wird daraus ein offenes Hauptziel, das
 allen als Spieler bestätigten Figuren gehört; ist in der Regie keine markiert,
 gehört es niemandem. Fehlt die Quest in der Antwort, gilt die Eröffnung
-trotzdem. Ein Zug prüft oder leitet bisher keine Quest ab.
+trotzdem.
+
+Im Zug fragt ein eigener Aufruf mit dem Modell der Extraktion, ob die neue
+Erzählung die offene Hauptquest erledigt oder scheitern lässt. Er bekommt nur
+die Erzählung und die Quest, nicht die Eingabe und nicht die Welt. Ein Ende
+braucht einen Belegsatz; ohne ihn bleibt die Quest offen
+(`goal_end_without_quote`). Ist danach keine Hauptquest offen, leitet ein
+zweiter Aufruf mit dem Story-Modell die nächste ab. Beide Antworten gehen
+durch die gemeinsame Freigabe und werden mit dem Zug gespeichert. Jeder Aufruf
+wird einmal wiederholt; scheitert er auch dann, gilt der Zug, und die Ziele
+bleiben. Ohne Quests oder ohne Welt-Tracking läuft keiner der beiden.
 
 Alle Modellaufrufe laufen über Ports; Modell, Temperatur und
 Ausgabelänge je Task löst ein Resolver bei jedem Aufruf aus der Datenbank

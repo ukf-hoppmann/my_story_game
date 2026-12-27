@@ -15,13 +15,15 @@ nächsten Zug. Lässt sich der Wert nicht
 lesen, bleibt Tracking an.
 
 **Ablauf eines Zuges** (Tab „Spiel“ in `/settings`): welche Modellaufrufe nach der
-Erzählung gleichzeitig laufen, also die Teile der Extraktion (`[extraction] parts`)
-und die Zusammenfassung. Die Änderung gilt für alle Spiele ab dem nächsten Zug.
+Erzählung gleichzeitig laufen, also die Teile der Extraktion (`[extraction] parts`),
+die Zusammenfassung und bei eingeschalteten Quests die Hauptquest (prüfen, danach
+bei Bedarf die nächste ableiten; beides nacheinander im selben Platz). Ein Zug hat
+so bis zu fünf Aufrufe nach der Erzählung. Die Änderung gilt für alle Spiele ab dem nächsten Zug.
 Lässt sich der Wert nicht lesen, gilt der Standard.
 
 | Einstellung | Typ | Standard | Wirkung |
 |---|---|---|---|
-| Gleichzeitige Modellaufrufe | Zahl 1–4 | 4 | Obergrenze je Zug; was nicht hineinpasst, wartet, die Zusammenfassung zuletzt. 1: alles nacheinander. LM Studio braucht „Max Concurrent Predictions“ mindestens in dieser Höhe und genug Kontext für alle Aufrufe zugleich |
+| Gleichzeitige Modellaufrufe | Zahl 1–4 | 4 | Obergrenze je Zug; was nicht hineinpasst, wartet, die Hauptquest zuletzt. 1: alles nacheinander. LM Studio braucht „Max Concurrent Predictions“ mindestens in dieser Höhe und genug Kontext für alle Aufrufe zugleich |
 | Zusammenfassung parallel zur Welt-Erfassung | bool | an | Aus: Die Zusammenfassung startet erst nach Extraktion und Freigabe. Ohne Wirkung bei 1 oder ausgeschaltetem Welt-Tracking |
 
 Beispiele: höchstens zwei zugleich = 2; alles nacheinander = 1; erst die Extraktion

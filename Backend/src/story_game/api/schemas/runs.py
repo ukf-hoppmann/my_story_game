@@ -6,8 +6,12 @@ from datetime import datetime
 from typing import Annotated, Literal
 from uuid import UUID
 
-from pydantic import Field
+from pydantic import Field, StringConstraints
 
+from story_game.application.initialization_models import (
+    MAIN_QUEST_DESCRIPTION_MAX_LENGTH,
+    MAIN_QUEST_TITLE_MAX_LENGTH,
+)
 from story_game.domain import CHARACTER_NAME_MAX_LENGTH, GameRole, GameRunStatus
 
 from story_game.api.default_configuration import DEFAULT_GAME_CONFIGURATION
@@ -83,12 +87,8 @@ class ContinuationModel(APIModel):
     options: list[str] = Field(default_factory=list)
 
 
-MAIN_QUEST_TITLE_MAX_LENGTH = 120
-MAIN_QUEST_DESCRIPTION_MAX_LENGTH = 1000
-
-
 class MainQuestModel(APIModel):
-    """The main quest the opening proposes."""
+    """A proposed main quest, of the opening or for a running game."""
 
     title: str = Field(min_length=1)
     description: str = Field(min_length=1)
@@ -197,6 +197,40 @@ class GoalActionRequestModel(APIModel):
     """An action on one goal, guarded by the revision the user saw."""
 
     base_revision: int = Field(ge=1)
+
+
+_QuestTitle = Annotated[
+    str,
+    StringConstraints(
+        strip_whitespace=True, min_length=1, max_length=MAIN_QUEST_TITLE_MAX_LENGTH
+    ),
+]
+_QuestDescription = Annotated[
+    str,
+    StringConstraints(
+        strip_whitespace=True,
+        min_length=1,
+        max_length=MAIN_QUEST_DESCRIPTION_MAX_LENGTH,
+    ),
+]
+REJECTED_TITLES_MAX = 10
+
+
+class ProposeMainQuestRequestModel(APIModel):
+    """Ask for a new main quest; ``rejected_titles`` are not to come again."""
+
+    base_revision: int = Field(ge=1)
+    rejected_titles: list[_QuestTitle] = Field(
+        default_factory=list, max_length=REJECTED_TITLES_MAX
+    )
+
+
+class StartMainQuestRequestModel(APIModel):
+    """Start a main quest with the texts the user settled on."""
+
+    base_revision: int = Field(ge=1)
+    title: _QuestTitle
+    description: _QuestDescription
 
 
 class GoalCheckResultModel(APIModel):

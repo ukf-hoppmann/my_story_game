@@ -1,4 +1,4 @@
-"""Why an action of the goals page is refused."""
+"""Why an action on goals and main quests is refused."""
 
 from __future__ import annotations
 
@@ -23,7 +23,7 @@ _MESSAGES = {
     GoalErrorKind.GOAL_NOT_ENDED: "Das Ziel ist noch offen.",
     GoalErrorKind.MAIN_QUEST_ALREADY_OPEN: "Es ist schon eine andere Hauptquest offen.",
     GoalErrorKind.WORLD_TRACKING_DISABLED: (
-        "Ohne Weltverfolgung lässt sich keine Quest prüfen."
+        "Ohne Weltverfolgung lässt sich keine Quest prüfen oder vorschlagen."
     ),
     GoalErrorKind.NOTHING_TO_CHECK: (
         "Seit dem Beginn der Quest gibt es noch keinen Zug."

@@ -13,6 +13,7 @@ from story_game.application.main_quest.errors import GoalError, GoalErrorKind
 from story_game.application.main_quest.goal_access import (
     GoalRequest,
     load_member_goal,
+    open_main_quest,
 )
 from story_game.application.ports import (
     GameRunReader,
@@ -55,10 +56,7 @@ class ReopenGoal:
         state, goal = loaded.data.state, loaded.data.goal
         if goal.status is GoalStatus.OPEN:
             return Failure(GoalError(GoalErrorKind.GOAL_NOT_ENDED))
-        if goal.kind is GoalKind.MAIN and any(
-            other.kind is GoalKind.MAIN and other.status is GoalStatus.OPEN
-            for other in state.world.goals
-        ):
+        if goal.kind is GoalKind.MAIN and open_main_quest(state.world) is not None:
             return Failure(GoalError(GoalErrorKind.MAIN_QUEST_ALREADY_OPEN))
         try:
             changes = ApprovedChangeSet(

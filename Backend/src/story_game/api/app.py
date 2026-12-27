@@ -43,6 +43,10 @@ from story_game.application.main_quest.recheck_main_quest import RecheckMainQues
 from story_game.application.world_approval.approve_goals import ApproveGoals
 from story_game.application.main_quest.follow_main_quest import build_follow_main_quest
 from story_game.application.main_quest.operations import GoalOperations
+from story_game.application.main_quest.derive_main_quest import DeriveMainQuest
+from story_game.application.select_always_included import SelectAlwaysIncluded
+from story_game.application.main_quest.propose_main_quest import ProposeMainQuest
+from story_game.application.main_quest.start_main_quest import StartMainQuest
 from story_game.application.main_quest.reopen_goal import ReopenGoal
 from story_game.application.execute_story_turn import ExecuteStoryTurn
 from story_game.application.interrupt_pending_turns import (
@@ -73,6 +77,7 @@ from story_game.application.llm import (
     SceneImagePromptResolver,
     InitialExtractionPromptSelectionResolver,
     MainQuestCheckPort,
+    MainQuestDerivationPort,
     MainQuestPromptResolver,
     StoryInitializationPromptResolver,
     StoryPromptSelectionResolver,
@@ -374,6 +379,7 @@ def create_app(
                 goals=_compose_goal_operations(
                     store,
                     input_store,
+                    resolved_settings,
                     prompt_catalog,
                     generation_config,
                     llm_clients,
@@ -647,12 +653,16 @@ def _compose_game_state_operations(
 def _compose_goal_operations(
     store: PostgresGameStore,
     inputs: PostgresPlayerInputStore,
+    settings: ApiSettings,
     catalog: PromptPackageCatalog,
     generation_config: GenerationConfigurationResolver,
     clients: _LlmClients,
     world_tracking: WorldTrackingPolicy,
     diagnostics: DiagnosticsLog,
 ) -> GoalOperations:
+    summary_settings = TomlAppConfigurationLoader().load_story_summary(
+        settings.config_path
+    )
     return GoalOperations(
         abandon=AbandonGoal(store, store, store),
         reopen=ReopenGoal(store, store, store),
@@ -670,6 +680,33 @@ def _compose_goal_operations(
             ),
             ApproveGoals(diagnostics=diagnostics),
         ),
+        propose=ProposeMainQuest(
+            store,
+            store,
+            inputs,
+            world_tracking,
+            SelectAlwaysIncluded(),
+            DeriveMainQuest(
+                MainQuestPromptResolver(catalog),
+                generation_config,
+                _main_quest_derivation_port(clients),
+                diagnostics,
+            ),
+            SelectionBudget(
+                summary_segment_count=summary_settings.context_segment_count
+            ),
+        ),
+        start=StartMainQuest(store, store, store),
+    )
+
+
+def _main_quest_derivation_port(clients: _LlmClients) -> MainQuestDerivationPort:
+    return RoutingMainQuestDerivationAdapter(
+        adapters_by_provider(
+            OpenAiCompatibleMainQuestDerivationAdapter,
+            clients.providers,
+            clients.router,
+        )
     )
 
 
@@ -861,13 +898,7 @@ def _compose_turn_operations(
             MainQuestPromptResolver(catalog),
             generation_config,
             _main_quest_check_port(clients),
-            RoutingMainQuestDerivationAdapter(
-                adapters_by_provider(
-                    OpenAiCompatibleMainQuestDerivationAdapter,
-                    clients.providers,
-                    clients.router,
-                )
-            ),
+            _main_quest_derivation_port(clients),
             diagnostics,
         ),
         inputs=inputs,

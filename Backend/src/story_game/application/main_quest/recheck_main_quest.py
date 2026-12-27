@@ -12,7 +12,6 @@ from story_game.application.game_state.error_mapping import map_game_state_error
 from story_game.application.game_state.errors import (
     GameStateOperationError,
     RunConflict,
-    RunTurnInProgress,
 )
 from story_game.application.llm import MainQuestOutcome, MainQuestVerdict
 from story_game.application.main_quest.check_main_quest import (
@@ -23,10 +22,10 @@ from story_game.application.main_quest.errors import GoalError, GoalErrorKind
 from story_game.application.main_quest.goal_access import (
     GoalRequest,
     LoadedGoal,
+    check_no_turn_running,
     load_member_goal,
 )
 from story_game.application.main_quest.models import MainQuestCandidate, MainQuestEnd
-from story_game.application.player_input import PlayerInputStatus
 from story_game.application.ports import (
     GameRunReader,
     GameStateReader,
@@ -66,8 +65,7 @@ class RecheckMainQuest:
 
     Every reason to refuse is checked before the model call. No database
     transaction is open while the model answers; a state that changed in the
-    meantime is a conflict, and nothing is stored. The next quest is not derived
-    here, the next turn does that.
+    meantime is a conflict, and nothing is stored.
     """
 
     def __init__(
@@ -118,12 +116,9 @@ class RecheckMainQuest:
             return Failure(GoalError(GoalErrorKind.GOAL_NOT_OPEN))
         if not self._world_tracking.extraction_enabled():
             return Failure(GoalError(GoalErrorKind.WORLD_TRACKING_DISABLED))
-        try:
-            open_input = self._inputs.open_input(request.run_id)
-        except GameStateStoreError as error:
-            return Failure(map_game_state_error(error))
-        if open_input is not None and open_input.status is PlayerInputStatus.PENDING:
-            return Failure(RunTurnInProgress("Gerade läuft ein Zug."))
+        free = check_no_turn_running(self._inputs, request.run_id)
+        if isinstance(free, Failure):
+            return free
         began = 0 if goal.started_at is None else goal.started_at.value
         narrations = tuple(
             turn.narration

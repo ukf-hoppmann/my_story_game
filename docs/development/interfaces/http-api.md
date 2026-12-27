@@ -30,6 +30,8 @@ REST/JSON API of the backend (FastAPI, prefix `/api/v1`). It covers the full run
 | POST | `/api/v1/runs/{run_id}/goals/{goal_id}/abandon` | member | 200 `GameStateModel` | Give up an open goal as a new revision without a turn. |
 | POST | `/api/v1/runs/{run_id}/goals/{goal_id}/reopen` | member | 200 `GameStateModel` | Make an ended goal open again. |
 | POST | `/api/v1/runs/{run_id}/goals/{goal_id}/check` | member | 200 `{outcome, quote, game_state}` | Ask the model again whether the open quest has ended. |
+| POST | `/api/v1/runs/{run_id}/main-quest/proposals` | member | 200 `{title, description}` | Ask the model for a new main quest; nothing is stored. |
+| POST | `/api/v1/runs/{run_id}/main-quest` | member | 200 `GameStateModel` | Start a new main quest as a new revision without a turn. |
 | POST | `/api/v1/runs/{run_id}/turns` | member | 202 `{input_id, status}` | Store the player input (or none) as `pending` and play its turn in the background. |
 | POST | `/api/v1/runs/{run_id}/inputs/{input_id}/replay` | member | 202 `{input_id, status}` | Rewind to before the input and re-narrate it (unchanged or edited) in the background. |
 | GET | `/api/v1/runs/{run_id}/inputs/{input_id}` | member | 200 `PlayerInputModel` | Status of a stored input; the turn result once it is `done`. |
@@ -139,7 +141,15 @@ Body `{base_revision (≥1)}`; the answer is the new `GameStateModel`. `abandon`
 
 #### `POST /api/v1/runs/{run_id}/goals/{goal_id}/check`
 
-Body `{base_revision (≥1)}`. Answers `{outcome, quote, game_state}`: `outcome` is `open`, `completed` or `failed`, `quote` the sentence that ends the quest or `null`; `game_state` has a new revision only after an end. An end without a quote answers `open`. The model is asked inside the request, about the turns after `started_at` (without it all turns), at most the latest 20, and once again after a failure. Every refusal comes before the model call: `goal_not_found`, `revision_conflict`, `quests_disabled`, `goal_not_open`, `world_tracking_disabled`, `turn_in_progress`, `goal_nothing_to_check`. A state that changed during the call gives `revision_conflict` and nothing is stored; a model that fails twice gives 502 `story_model_unavailable`. No next quest is derived; the next turn does that.
+Body `{base_revision (≥1)}`. Answers `{outcome, quote, game_state}`: `outcome` is `open`, `completed` or `failed`, `quote` the sentence that ends the quest or `null`; `game_state` has a new revision only after an end. An end without a quote answers `open`. The model is asked inside the request, about the turns after `started_at` (without it all turns), at most the latest 20, and once again after a failure. Every refusal comes before the model call: `goal_not_found`, `revision_conflict`, `quests_disabled`, `goal_not_open`, `world_tracking_disabled`, `turn_in_progress`, `goal_nothing_to_check`. A state that changed during the call gives `revision_conflict` and nothing is stored; a model that fails twice gives 502 `story_model_unavailable`. No next quest is derived.
+
+#### `POST /api/v1/runs/{run_id}/main-quest/proposals`
+
+Body `{base_revision (≥1), rejected_titles?}`; `rejected_titles` holds at most 10 titles of earlier proposals (each 1 to 120 characters), which the model is told not to repeat. Answers `{title, description}`; a text over 120 or 1000 characters is cut after a word and ends with `…`. Nothing is stored. The model is asked inside the request and once again after a failure. Every refusal comes before the model call: `revision_conflict`, `quests_disabled`, `main_quest_already_open`, `world_tracking_disabled`, `turn_in_progress`; a model that fails twice gives 502 `story_model_unavailable`.
+
+#### `POST /api/v1/runs/{run_id}/main-quest`
+
+Body `{base_revision (≥1), title, description}` (1 to 120 and 1 to 1000 characters after trimming, else 422); the answer is the new `GameStateModel`. The new open `main` goal belongs to every active player character (none: to the story) and has `started_at` = the latest turn, none before the first one. The texts need not stem from a proposal. Refused with `revision_conflict`, `turn_in_progress`, `quests_disabled` and `main_quest_already_open`.
 
 #### `PATCH /api/v1/runs/{run_id}/configuration`
 
@@ -276,7 +286,7 @@ Every handled error has the form `{"error": <code>, "detail": <text>, ...}` (`ap
 | 409 | `rewind_multiplayer` | Replay in a run with more than one member |
 | 404 | `input_not_found` | Replay of an unknown, foreign or archived input |
 | 404 | `goal_not_found` | The run has no goal with this id |
-| 409 | `quests_disabled`, `goal_not_open`, `goal_not_ended`, `main_quest_already_open`, `world_tracking_disabled`, `goal_nothing_to_check` | A goal action the state of the run does not allow |
+| 409 | `quests_disabled`, `goal_not_open`, `goal_not_ended`, `main_quest_already_open`, `world_tracking_disabled`, `goal_nothing_to_check` | A goal or main-quest action the state of the run does not allow |
 | 409 | `playthrough_source_not_draft` | Fork from a run that is not `draft` |
 | 409 | `scene_image_disabled` | Scene images switched off |
 | 409 | `scene_image_in_progress` | Archiving a scene image that is still being generated (a pending image older than the active window counts as abandoned and may be archived) |

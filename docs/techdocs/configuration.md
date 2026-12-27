@@ -122,6 +122,12 @@ Eröffnung eine Hauptquest ab: Ihr Text steht dann zusätzlich in den
 Systemanweisungen der Eröffnung. Auch sie wird beim Start in einer
 vorhandenen Datenbank nachgetragen.
 
+Die Aufgabe `main_quest_narration` sagt dem Erzählmodell, wie es mit der
+offenen Hauptquest umgeht: als Richtung, nicht als Zwang. Ihr Text steht nach
+den Direktiven in den Systemanweisungen eines Zuges, mit und ohne Eingabe,
+solange eine offene Hauptquest im Kontext steht. Auch sie wird beim Start in
+einer vorhandenen Datenbank nachgetragen.
+
 Wie viel wörtliche Rede ein Abschnitt enthält, bestimmt die Kategorie
 `prose_style`; Eröffnung und Zug weisen das Modell in `<Version>.toml` und in
 allen Sätzen wortgleich an, sie den allgemeinen Stilregeln vorzuziehen. Die

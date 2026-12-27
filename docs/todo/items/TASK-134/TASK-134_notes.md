@@ -9,7 +9,7 @@
 - Decided: Noch nichts. (2026-12-27)
 - References: STORY-026, STORY-026_spec.md; TASK-104 (Gegenstände aus demselben Spiel)
 
-State confirmed after entry 2026-12-27 — Quest zu früh erledigt (0ebf0d9ecc4d)
+State confirmed after entry 2026-12-27 — Etappen bei einfachen Quests (5e3124ab4f47)
 
 ## 2026-12-27 — Quest zu früh erledigt
 
@@ -42,6 +42,22 @@ Vorschlag zu C:
 - Die Etappen gehören zu `Goal`, Nebenquests bekommen sie später ohne Zusatz.
 - Betroffen: `llm-integration` §6d, `story-turn` Regel 4 („Goals“), Spec von `STORY-026` (Fortschritt war dort ausgeschlossen).
 - Reihenfolge: nach „Gegenstände mit festem Verbleib“ (`STORY-024`), beide ändern Freigabe und Prompts.
+
+### Decided
+
+- Noch nichts.
+
+### Open
+
+- Siehe Kopf.
+
+## 2026-12-27 — Etappen bei einfachen Quests
+
+### Discussed
+
+- Frage des Owners: Passen Etappen auch zu „Finde den Schatz“ und zu Quests, die heute niemand vorhersieht? Seine Idee: Das wäre einfach 0 von 1.
+- Antwort: Ja. Eine Etappe mit Anzahl 1 ist der Normalfall und fängt alles auf, was sich nicht zählen lässt.
+- Ergänzung zum Vorschlag: Mehr als 1 von 1 gibt es nur, wenn die Quest selbst mehrere Dinge verlangt. Zwischenschritte auf dem Weg (Karte finden, Insel erreichen) sind keine Etappen; sie würden den Weg vorschreiben. Bei 1 von 1 zeigt die Oberfläche keine Zahl.
 
 ### Decided
 

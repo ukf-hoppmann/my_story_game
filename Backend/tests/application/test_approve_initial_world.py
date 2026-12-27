@@ -290,9 +290,9 @@ def test_an_almost_entirely_invalid_candidate_still_yields_a_world() -> None:
     world, diagnostics = approve(
         WorldInitializationCandidate(
             entities=(character("eva"),),
-            links=(CandidateLink("eva", "weg", RelationKind.LOCATED_IN),),
-            facts=(CandidateFact("Nichts.", "weg"),),
-            scene_refs=("weg",),
+            links=(CandidateLink("eva", "weg_1", RelationKind.LOCATED_IN),),
+            facts=(CandidateFact("Nichts.", "weg_1"),),
+            scene_refs=("weg_1",),
         )
     )
 

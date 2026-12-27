@@ -3,8 +3,8 @@
 ## State
 
 - Goal/Status: `TASK-130` bis `TASK-133` sind in `main` und bestätigt; offen ist nur noch das Testspiel. (2026-12-27)
-- Next step: Testspiel `TASK-134` mit echtem Modell durch den Owner. (2026-12-27)
-- Open: Nichts. (2026-12-27)
+- Next step: Owner entscheidet über die Frage nach dem Ende einer Quest; Testspiel `TASK-134` mit echtem Modell. (2026-12-27)
+- Open: Nach dem Ende einer Hauptquest fragen statt automatisch die nächste ableiten? Vorschlag liegt beim Owner. (2026-12-27)
 - Decided:
   - `TASK-130` bis `TASK-133` bestätigt (Owner, 2026-12-27)
   - Nach `main` mergen, sobald alles getestet ist, ohne weitere Rückfrage (Owner, 2026-12-27)
@@ -28,7 +28,7 @@
   - Beim Spielstart entsteht nur die Hauptquest, sinnvoll abgeleitet (Owner, 2026-12-27)
 - References: Spec STORY-026_spec.md; TASK-130, TASK-131, TASK-132, TASK-133, TASK-134; TASK-127, STORY-024, TASK-049, TASK-080
 
-State confirmed after entry 2026-12-27 — Tasks bestätigt (1c9db0d2d4e6)
+State confirmed after entry 2026-12-27 — Vorschlag: nach dem Ende einer Hauptquest fragen (78e4c781ab7d)
 
 ## 2026-12-26 — Anlage
 
@@ -294,3 +294,20 @@ Backlog-Stand: Auf `main` heißt die Story `STORY-026`. `TODO.md` und `archive.m
 ### Decided
 
 - `TASK-130` bis `TASK-133` sind abgeschlossen (Owner). Die Story bleibt offen, bis das Testspiel `TASK-134` gespielt und bewertet ist (Kriterium 6).
+
+## 2026-12-27 — Vorschlag: nach dem Ende einer Hauptquest fragen
+
+### Discussed
+
+- Anlass: Der Owner nahm an, dass nach einer fertigen Quest noch keine neue beginnt, und schlägt eine Frage vor, etwa „Hauptquest abgeschlossen, neue starten“.
+- Stand: Die nächste Quest entsteht schon automatisch im selben Zug. In der Geschichte weist nichts auf das Ende oder die neue Quest hin; das Feld neben der Geschichte zeigt einfach die neue.
+- Möglichkeiten:
+  - A: automatisch lassen und nur einen Hinweis zeigen. Kleinster Aufwand, aber keine Wahl, und die neue Quest beginnt mitten in der Schlussszene.
+  - B: fragen. Unter dem Abschnitt, der die Quest beendet, steht das Ergebnis mit „Neue Hauptquest starten“. Wer weiterspielt, spielt ohne Quest; der Knopf bleibt auf der Seite „Ziele“. Die Karte erscheint nur nach dem Zug, der die Quest beendet, deshalb muss kein „Später“ gespeichert werden.
+  - C: je Spiel einstellbar, automatisch oder fragen. Mehr Einstellungen ohne erkennbaren Bedarf.
+- Empfehlung: B. Nach dem Klick zeigt die KI einen Vorschlag wie im letzten Schritt des Startdialogs, Titel und Beschreibung änderbar, mit „Starten“ und „Anderer Vorschlag“. Gespeichert wird erst beim Starten.
+- Folgen von B: Der Modellaufruf für die nächste Quest entfällt im Zug und läuft nur auf Klick. Laufende Spiele ohne Quest und aufgegebene Quests bekommen denselben Knopf statt einer automatischen Quest. `story-turn` Regeln 4 und 9 ändern sich, das braucht die Freigabe des Owners. Keine Migration. Umfang: ein Task mit Backend und Frontend.
+
+### Open
+
+- Entscheidung des Owners über B, einen neuen Task und die Regeländerung. B ersetzt zwei Entscheidungen vom 2026-12-27: die nächste Quest leitet die KI automatisch ab, und laufende Spiele bekommen automatisch eine.

@@ -1,8 +1,8 @@
 """Apply the units of a proposal to a working copy (step 4 of the approval).
 
 What violates an invariant is left out with everything that depends on it, two
-contradicting items of the proposal both fall, and the scene facts a change of
-scene ends are named. Nothing here writes state.
+contradicting items of the proposal both fall, and the scene facts and items a
+change of scene ends are named. Nothing here writes state.
 """
 
 from __future__ import annotations
@@ -29,6 +29,10 @@ from story_game.application.world_approval.place_new_items import (
     PlaceNewItemsRequest,
 )
 from story_game.application.world_approval.report_cleaned_items import CleanedItem
+from story_game.application.world_approval.scene_item_expiry import (
+    SceneItemExpiryPolicy,
+    SceneItemExpiryRequest,
+)
 from story_game.application.world_approval.scene_fact_expiry import (
     SceneFactExpiryPolicy,
     SceneFactExpiryRequest,
@@ -36,6 +40,7 @@ from story_game.application.world_approval.scene_fact_expiry import (
 from story_game.domain import (
     AddLink,
     CreateEntity,
+    DeactivateEntity,
     DeactivateFact,
     DomainError,
     EntityKind,
@@ -71,7 +76,7 @@ class ApplyChangesRequest:
 class AppliedChanges:
     operations: tuple[ApprovedOperation, ...]
     """In application order: ``kept``, the units, the scene."""
-    expired: tuple[DeactivateFact, ...]
+    expired: tuple[DeactivateFact | DeactivateEntity, ...]
     drops: Mapping[ItemKey, Drop]
     """The request's drops plus what did not apply."""
     cleaned: tuple[CleanedItem, ...] = ()
@@ -108,10 +113,12 @@ class ApplyChanges:
         equal_entry: FindEqualEntry | None,
         scene_fact_expiry: SceneFactExpiryPolicy | None,
         place_new_items: PlaceNewItems | None,
+        scene_item_expiry: SceneItemExpiryPolicy | None,
     ) -> None:
         self._equal_entry = equal_entry
         self._scene_fact_expiry = scene_fact_expiry
         self._place_new_items = place_new_items
+        self._scene_item_expiry = scene_item_expiry
 
     def apply(self, request: ApplyChangesRequest) -> Success[AppliedChanges]:
         folded = self._fold(request)
@@ -133,10 +140,34 @@ class ApplyChanges:
                     folded.scene[0].item.evidence,
                 )
             )
-        expired = self._expired_facts(request, operations, folded)
+        expired: tuple[DeactivateFact | DeactivateEntity, ...] = self._expired_facts(
+            request, operations, folded
+        )
+        expired += self._left_items(request, placed, folded)
         return Success(
             AppliedChanges(tuple(operations), expired, folded.drops, cleaned)
         )
+
+    def _left_items(
+        self,
+        request: ApplyChangesRequest,
+        placed: list[ApprovedOperation],
+        folded: _Folded,
+    ) -> tuple[DeactivateEntity, ...]:
+        """Deactivations for the items the policy names."""
+        world = folded.world
+        if self._scene_item_expiry is None or request.sequence is None or world is None:
+            return ()
+        for approved in placed:
+            world = world.apply_operation(approved.operation)
+        named = self._scene_item_expiry.apply(
+            SceneItemExpiryRequest(
+                request.previous_world,
+                world,
+                tuple(entry.location_id for entry in folded.scene),
+            )
+        ).data
+        return tuple(DeactivateEntity(item, request.sequence) for item in named)
 
     def _place(
         self, request: ApplyChangesRequest, folded: _Folded

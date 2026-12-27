@@ -53,6 +53,9 @@ from story_game.application.world_approval.report_changes import ReportChanges
 from story_game.application.world_approval.report_cleaned_items import (
     ReportCleanedItems,
 )
+from story_game.application.world_approval.scene_item_expiry import (
+    SceneItemExpiryPolicy,
+)
 from story_game.application.world_approval.scene_fact_expiry import (
     SceneFactExpiryPolicy,
 )
@@ -79,6 +82,7 @@ def build_approve_world_changes(
     name_characters: NameCharacters | None = NameCharacters(),
     one_whereabouts: KeepOneWhereabouts | None = KeepOneWhereabouts(),
     only_mentioned: FindOnlyMentionedItems | None = FindOnlyMentionedItems(),
+    scene_item_expiry: SceneItemExpiryPolicy | None = SceneItemExpiryPolicy(),
     item_places: type[TranslateItemPlaces] | None = TranslateItemPlaces,
     place_new_items: type[PlaceNewItems] | None = PlaceNewItems,
 ) -> ApproveWorldChanges:
@@ -107,6 +111,7 @@ def build_approve_world_changes(
             equal_entry,
             scene_fact_expiry,
             None if place_new_items is None else place_new_items(new_id),
+            scene_item_expiry,
         ),
         ReportChanges(diagnostics, ReportCleanedItems(diagnostics)),
         ApproveGoals(new_id, diagnostics),

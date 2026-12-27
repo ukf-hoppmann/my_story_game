@@ -76,6 +76,7 @@ CASES = {
         added_links=(CandidateLink("e6", "e7", RelationKind.LOCATED_IN),),
     ),
     "place_new_items": TurnChangeCandidate(new_entities=(_item("n1", "Beutel"),)),
+    "scene_item_expiry": TurnChangeCandidate(scene=(CandidateSceneReference("e5"),)),
     "name_characters": TurnChangeCandidate(
         entity_updates=(_named("e1", "Mira"),)
     ),

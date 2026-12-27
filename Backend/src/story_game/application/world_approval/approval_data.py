@@ -9,6 +9,7 @@ from story_game.application.diagnostics import DropCause, ProposalOrigin, RefSha
 from story_game.application.llm import TurnChangeCandidate
 from story_game.application.main_quest.models import MainQuestCandidate
 from story_game.domain import (
+    DeactivateEntity,
     DeactivateFact,
     InvariantCode,
     StableId,
@@ -66,8 +67,9 @@ class ApprovedWorldChanges:
 
     operations: tuple[ApprovedOperation, ...]
     dropped: tuple[DroppedItem, ...] = ()
-    expired: tuple[DeactivateFact, ...] = ()
-    """Scene facts the change of scene ends, to be applied after ``operations``.
+    expired: tuple[DeactivateFact | DeactivateEntity, ...] = ()
+    """Scene facts and left items the change of scene ends, to be applied after
+    ``operations``.
     They are no items of the proposal and are not counted as such."""
 
 

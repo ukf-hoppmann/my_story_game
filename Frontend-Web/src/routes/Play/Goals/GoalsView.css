@@ -130,7 +130,7 @@
 
 /* Stages of a goal. */
 .goals-view .goals-stages {
-  margin: 0 0 12px;
+  margin: 12px 0 0;
   gap: 8px;
 }
 

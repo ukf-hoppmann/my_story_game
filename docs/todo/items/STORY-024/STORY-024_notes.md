@@ -9,6 +9,7 @@
   - Falscher Schauplatzwechsel und fehlende dauerhafte Fakten aus dem dritten Testspiel: eigene Aufgaben daraus machen? (2026-12-27)
   - Soll das Vergleichs-Tool Züge aus einem Export-ZIP lesen? Ohne das ist die Messung nach dem Leeren der Datenbank nicht wiederholbar (2026-12-24)
 - Decided:
+  - Seltener Randfall bei „Löschen gilt“ bleibt, wie er ist (Owner, 2026-12-27)
   - Gegenstände mit festem Verbleib: Plan mit sechs Punkten samt Änderung von `story-turn` Regel 4 und `llm-integration` §6a freigegeben; Umsetzung in einer neuen Session mit Sonnet (Owner, 2026-12-27)
   - `TASK-097` (Zählung im Vergleichs-Tool) abgelehnt (Owner, 2026-12-26)
   - `TASK-126` abgeschlossen (Owner, 2026-12-26)
@@ -31,7 +32,7 @@
   - Der Stand von `TASK-055` kommt nach `main` und ist die Basis (Owner, 2026-12-25)
 - References: Spec STORY-024_spec.md, STORY-024_spec_gegenstaende.md; TASK-083 (Befunde und Vorschläge M1 bis M4), STORY-020, STORY-022, TASK-055, TASK-079
 
-State confirmed after entry 2026-12-27 — Umsetzung „Gegenstände mit festem Verbleib“ (eef7a80e188b)
+State confirmed after entry 2026-12-27 — Korrektur „Löschen gilt“ und verbleibender Randfall (1254fa75bb3a)
 
 ## 2026-12-24 — Anlage aus TASK-083
 
@@ -370,6 +371,22 @@ State confirmed after entry 2026-12-27 — Umsetzung „Gegenstände mit festem 
 ### Decided
 
 - Noch nichts.
+
+### Open
+
+- Siehe Kopf.
+
+## 2026-12-27 — Korrektur „Löschen gilt“ und verbleibender Randfall
+
+### Discussed
+
+- Die Gegenprüfung fand, dass eine Beziehung, die selbst wegfällt (überstimmt, doppelt), eine Stilllegung trotzdem verhinderte. Behoben in `b5a7cc3`: Entschieden wird jetzt beim Anwenden, nur wirklich Übernommenes hält den Gegenstand.
+- Randfall: Derselbe Vorschlag legt einen Gegenstand still, nennt ihn in einer wegfallenden Beziehung und schlägt einen neuen gleichnamigen vor. Der neue wird auf den alten umgeleitet, der alte dann stillgelegt, es bleibt keiner. Das weicht von `story-turn` Regel 4 ab („does not count as existing“).
+- Möglichkeiten: ein zweiter Durchlauf der Freigabe (schließt die Lücke, mehr Aufwand in der Freigabe) oder so lassen (sehr unwahrscheinliche Kombination).
+
+### Decided
+
+- Randfall so lassen (Owner, 2026-12-27).
 
 ### Open
 

@@ -31,7 +31,7 @@
   - Der Stand von `TASK-055` kommt nach `main` und ist die Basis (Owner, 2026-12-25)
 - References: Spec STORY-024_spec.md, STORY-024_spec_gegenstaende.md; TASK-083 (Befunde und Vorschläge M1 bis M4), STORY-020, STORY-022, TASK-055, TASK-079
 
-State confirmed after entry 2026-12-27 — Gegenprüfung und Auslegungen (3300dda34733)
+State confirmed after entry 2026-12-27 — Gegenprüfung und Auslegungen (0724067c7dce)
 
 ## 2026-12-24 — Anlage aus TASK-083
 
@@ -370,6 +370,22 @@ State confirmed after entry 2026-12-27 — Gegenprüfung und Auslegungen (3300dd
 ### Decided
 
 - Noch nichts.
+
+### Open
+
+- Siehe Kopf.
+
+## 2026-12-27 — Korrektur „Löschen gilt“ und verbleibender Randfall
+
+### Discussed
+
+- Die Gegenprüfung fand, dass eine Beziehung, die selbst wegfällt (überstimmt, doppelt), eine Stilllegung trotzdem verhinderte. Behoben in `b5a7cc3`: Entschieden wird jetzt beim Anwenden, nur wirklich Übernommenes hält den Gegenstand.
+- Randfall: Derselbe Vorschlag legt einen Gegenstand still, nennt ihn in einer wegfallenden Beziehung und schlägt einen neuen gleichnamigen vor. Der neue wird auf den alten umgeleitet, der alte dann stillgelegt, es bleibt keiner. Das weicht von `story-turn` Regel 4 ab („does not count as existing“).
+- Möglichkeiten: ein zweiter Durchlauf der Freigabe (schließt die Lücke, mehr Aufwand in der Freigabe) oder so lassen (sehr unwahrscheinliche Kombination).
+
+### Decided
+
+- Randfall so lassen (Owner, 2026-12-27).
 
 ### Open
 

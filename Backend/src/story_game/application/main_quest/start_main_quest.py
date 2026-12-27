@@ -9,6 +9,7 @@ from story_game.application.contracts import Failure, OperationResult, Success
 from story_game.application.game_models import StateChangePersistenceRequest
 from story_game.application.game_state.error_mapping import map_game_state_error
 from story_game.application.game_state.errors import GameStateOperationError
+from story_game.application.initialization_models import ProposedStage
 from story_game.application.main_quest.errors import GoalError, GoalErrorKind
 from story_game.application.main_quest.goal_access import (
     load_member_quests,
@@ -22,6 +23,7 @@ from story_game.application.ports import (
 )
 from story_game.application.run_initiator import RunInitiator
 from story_game.domain import (
+    MAX_GOAL_STAGES,
     ActorRole,
     AddGoal,
     ApprovedChangeSet,
@@ -29,10 +31,12 @@ from story_game.domain import (
     GameState,
     Goal,
     GoalKind,
+    GoalStage,
     GoalStatus,
     StableId,
     StateRevision,
     StorySequence,
+    ValidationError,
 )
 
 
@@ -43,6 +47,8 @@ class StartMainQuestRequest:
     base_revision: StateRevision
     title: str
     description: str
+    stages: tuple[ProposedStage, ...]
+    """All of them; none is counted yet."""
 
 
 class StartMainQuest:
@@ -80,6 +86,9 @@ class StartMainQuest:
         state = loaded.data
         if open_main_quest(state.world) is not None:
             return Failure(GoalError(GoalErrorKind.MAIN_QUEST_ALREADY_OPEN))
+        stages = _stages(request.stages)
+        if stages is None:
+            return Failure(GoalError(GoalErrorKind.GOAL_STAGES_INVALID))
         latest = state.story.current_turn_sequence
         players = tuple(
             entity.id
@@ -95,6 +104,7 @@ class StartMainQuest:
                 GoalStatus.OPEN,
                 players,
                 started_at=StorySequence(latest) if latest else None,
+                stages=stages,
             )
             changes = ApprovedChangeSet(
                 self._new_id(), request.base_revision, (AddGoal(quest),)
@@ -106,6 +116,16 @@ class StartMainQuest:
             )
         except (GameStateStoreError, DomainError) as error:
             return Failure(map_game_state_error(error))
+
+
+def _stages(proposed: tuple[ProposedStage, ...]) -> tuple[GoalStage, ...] | None:
+    """``None`` when the stages are not possible."""
+    if not 1 <= len(proposed) <= MAX_GOAL_STAGES:
+        return None
+    try:
+        return tuple(GoalStage(stage.text, stage.target) for stage in proposed)
+    except ValidationError:
+        return None
 
 
 __all__ = ["StartMainQuest", "StartMainQuestRequest"]

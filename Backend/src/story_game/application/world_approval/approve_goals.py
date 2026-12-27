@@ -1,4 +1,4 @@
-"""Approve the main-quest part of a turn: the end of the quest.
+"""Approve the main-quest part of a turn: what is counted and the end.
 
 The last step of the world-change approval (``story-turn`` rule 4, "Goals") and
 the whole approval of a repeated check. Nothing here writes state.
@@ -16,8 +16,15 @@ from story_game.application.diagnostics import (
     ProposalItemDropped,
     ProposalOrigin,
 )
-from story_game.application.llm import MainQuestOutcome
-from story_game.application.main_quest.models import MainQuestCandidate, MainQuestEnd
+from story_game.application.main_quest.count_achieved import (
+    Counted,
+    judge_check,
+)
+from story_game.application.main_quest.models import (
+    Achieved,
+    MainQuestCandidate,
+    MainQuestCheck,
+)
 from story_game.application.world_approval.approval_data import (
     ApprovedOperation,
     DroppedItem,
@@ -32,11 +39,7 @@ from story_game.domain import (
 )
 
 END_AREA = "main_quest_end"
-
-_ENDED_STATUS = {
-    MainQuestOutcome.COMPLETED: GoalStatus.COMPLETED,
-    MainQuestOutcome.FAILED: GoalStatus.FAILED,
-}
+PROGRESS_AREA = "main_quest_progress"
 
 
 @dataclass(frozen=True, slots=True)
@@ -46,7 +49,9 @@ class ApproveGoalsRequest:
     candidate: MainQuestCandidate
     origin: ProposalOrigin
     sequence: StorySequence
-    """The turn that ends the quest."""
+    """The turn that counts and may end the quest."""
+    one_per_stage: bool = True
+    """Holds in a turn; a repeated check may count several per stage."""
 
 
 @dataclass(frozen=True, slots=True)
@@ -55,71 +60,120 @@ class ApprovedGoals:
     dropped: tuple[DroppedItem, ...]
     proposed: int
     """How many parts the candidate had; each counts as one proposal item."""
+    counted: tuple[Counted, ...] = ()
+    """What was newly counted."""
 
 
 class ApproveGoals:
-    """An end needs a quote.
+    """Count what is achieved.
 
-    Title and description of an existing goal are never changed, and no goal is
-    added: only the user starts a main quest.
+    Title, description and the texts and targets of the stages of a goal are
+    never changed, and no goal is added: only the user starts a main quest.
     """
 
-    def __init__(
-        self, diagnostics: DiagnosticsLog = NullDiagnosticsLog()
-    ) -> None:
+    def __init__(self, diagnostics: DiagnosticsLog = NullDiagnosticsLog()) -> None:
         self._diagnostics = diagnostics
 
     def apply(self, request: ApproveGoalsRequest) -> Success[ApprovedGoals]:
-        end = request.candidate.end
-        if end is None:
-            return Success(ApprovedGoals((), (), 0))
-        if end.quote is None:
-            return self._drop(request, end, InvariantCode.GOAL_END_WITHOUT_QUOTE)
+        candidate = request.candidate
+        world = request.world
+        operations: list[ApprovedOperation] = []
+        dropped: list[DroppedItem] = []
+        counted: tuple[Counted, ...] = ()
+        proposed = 0
+        if candidate.check is not None:
+            check = candidate.check
+            proposed = len(check.achieved) + check.failed
+            counted = self._check(request, world, check, operations, dropped)
+        return Success(
+            ApprovedGoals(tuple(operations), tuple(dropped), proposed, counted)
+        )
+
+    def _check(
+        self,
+        request: ApproveGoalsRequest,
+        world: WorldState,
+        check: MainQuestCheck,
+        operations: list[ApprovedOperation],
+        dropped: list[DroppedItem],
+    ) -> tuple[Counted, ...]:
         try:
-            quest = request.world.goal(end.goal_id)
+            quest = world.goal(check.goal_id)
             if quest.status is not GoalStatus.OPEN:
-                return self._drop(request, end, InvariantCode.GOAL_PERIOD_INVALID)
+                self._drop(
+                    request,
+                    END_AREA,
+                    check,
+                    InvariantCode.GOAL_PERIOD_INVALID,
+                    dropped,
+                )
+                return ()
+            judged = judge_check(
+                quest.stages, check, request.sequence, request.one_per_stage
+            )
+            for index, code in judged.rejected:
+                self._drop(
+                    request,
+                    PROGRESS_AREA,
+                    check.achieved[index],
+                    code,
+                    dropped,
+                    index=index,
+                )
+            if judged.end_code is not None:
+                self._drop(request, END_AREA, check, judged.end_code, dropped)
+            if not judged.counted and judged.status is None:
+                return ()
+            status = judged.status or GoalStatus.OPEN
             operation = UpdateGoal(
                 replace(
                     quest,
-                    status=_ENDED_STATUS[end.outcome],
-                    ended_at=request.sequence,
+                    status=status,
+                    ended_at=None if judged.status is None else request.sequence,
+                    stages=judged.stages,
                 )
             )
-            request.world.apply_operation(operation)
+            world.apply_operation(operation)
         except DomainError as error:
             code = getattr(error, "code", InvariantCode.UNCLASSIFIED)
-            return self._drop(request, end, code, str(error))
-        return Success(
-            ApprovedGoals((ApprovedOperation(operation, end.quote),), (), 1)
-        )
+            self._drop(request, END_AREA, check, code, dropped, str(error))
+            return ()
+        if judged.status is GoalStatus.FAILED:
+            evidence = check.quote
+        else:
+            evidence = judged.counted[-1].quote if judged.counted else None
+        operations.append(ApprovedOperation(operation, evidence))
+        return judged.counted
 
     def _drop(
         self,
         request: ApproveGoalsRequest,
-        item: MainQuestEnd,
+        area: str,
+        item: MainQuestCheck | Achieved,
         code: InvariantCode,
+        dropped: list[DroppedItem],
         reason: str | None = None,
-    ) -> Success[ApprovedGoals]:
+        *,
+        index: int = 0,
+    ) -> None:
         content = self._diagnostics.content(
             "approve_world_changes.dropped",
-            area=END_AREA,
-            index=0,
+            area=area,
+            index=index,
             item=item,
             reason=reason,
         )
         self._diagnostics.record(
             ProposalItemDropped(
                 proposal=request.origin,
-                area=END_AREA,
-                index=0,
+                area=area,
+                index=index,
                 code=code,
                 cause=DropCause.INVARIANT,
                 content_id=content.content_id,
             )
         )
-        dropped = DroppedItem(END_AREA, 0, DropCause.INVARIANT, code)
-        return Success(ApprovedGoals((), (dropped,), 1))
+        dropped.append(DroppedItem(area, index, DropCause.INVARIANT, code))
 
 
 __all__ = [
@@ -127,4 +181,5 @@ __all__ = [
     "ApproveGoalsRequest",
     "ApprovedGoals",
     "END_AREA",
+    "PROGRESS_AREA",
 ]

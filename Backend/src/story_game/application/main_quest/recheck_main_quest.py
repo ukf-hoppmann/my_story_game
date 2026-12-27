@@ -7,6 +7,7 @@ from dataclasses import dataclass
 
 from story_game.application.contracts import Failure, OperationResult, Success
 from story_game.application.diagnostics import ProposalOrigin
+from story_game.application.extraction_trace import normalize_quote
 from story_game.application.game_models import StateChangePersistenceRequest
 from story_game.application.game_state.error_mapping import map_game_state_error
 from story_game.application.game_state.errors import (
@@ -25,7 +26,11 @@ from story_game.application.main_quest.goal_access import (
     check_no_turn_running,
     load_member_goal,
 )
-from story_game.application.main_quest.models import MainQuestCandidate, MainQuestEnd
+from story_game.application.main_quest.models import (
+    Achieved,
+    MainQuestCandidate,
+    MainQuestCheck,
+)
 from story_game.application.ports import (
     GameRunReader,
     GameStateReader,
@@ -46,22 +51,36 @@ from story_game.domain import (
     GoalStatus,
     StableId,
     StorySequence,
+    StoryTurn,
 )
 
 _MAX_TURNS = 20
 
 
 @dataclass(frozen=True, slots=True)
+class CountedEntry:
+    """Something the repeated check counted."""
+
+    stage: int
+    """Position of the stage, from 0."""
+    name: str
+    turn: int
+    quote: str
+
+
+@dataclass(frozen=True, slots=True)
 class RecheckedMainQuest:
     outcome: MainQuestOutcome
     quote: str | None
-    """The sentence that ends the quest; ``None`` while it stays open."""
+    """The sentence that shows the failure or the last new entry of a completed
+    quest; ``None`` while it stays open."""
     state: GameState
-    """A new revision only when the quest ended."""
+    """A new revision when something was counted or the quest ended."""
+    counted: tuple[CountedEntry, ...] = ()
 
 
 class RecheckMainQuest:
-    """Ask the model once more; an end passes the approval of the goals.
+    """Ask the model once more; what it finds passes the approval of the goals.
 
     Every reason to refuse is checked before the model call. No database
     transaction is open while the model answers; a state that changed in the
@@ -106,6 +125,15 @@ class RecheckMainQuest:
             return checked
         return self._store(request, loaded.data, checked.data)
 
+    def _turns_since(self, loaded: LoadedGoal) -> tuple[StoryTurn, ...]:
+        began = loaded.goal.started_at
+        first = 0 if began is None else began.value
+        return tuple(
+            turn
+            for turn in loaded.state.story.turns
+            if turn.sequence.value > first
+        )[-_MAX_TURNS:]
+
     def _prepare(
         self, request: GoalRequest, loaded: LoadedGoal
     ) -> OperationResult[
@@ -119,12 +147,7 @@ class RecheckMainQuest:
         free = check_no_turn_running(self._inputs, request.run_id)
         if isinstance(free, Failure):
             return free
-        began = 0 if goal.started_at is None else goal.started_at.value
-        narrations = tuple(
-            turn.narration
-            for turn in state.story.turns
-            if turn.sequence.value > began
-        )[-_MAX_TURNS:]
+        narrations = tuple(turn.narration for turn in self._turns_since(loaded))
         if not narrations:
             return Failure(GoalError(GoalErrorKind.NOTHING_TO_CHECK))
         labels = {entity.id: entity.label for entity in state.world.active_entities}
@@ -133,6 +156,7 @@ class RecheckMainQuest:
                 narrations,
                 goal.title,
                 goal.description,
+                goal.stages,
                 tuple(
                     labels[item] for item in goal.owner_entity_ids if item in labels
                 ),
@@ -155,17 +179,33 @@ class RecheckMainQuest:
                 RunConflict("Der Spielstand hat sich inzwischen geändert.")
             )
         unchanged = Success(RecheckedMainQuest(MainQuestOutcome.OPEN, None, current))
-        if verdict.outcome is MainQuestOutcome.OPEN:
+        failed = verdict.outcome is MainQuestOutcome.FAILED
+        if not failed and not verdict.achieved:
             return unchanged
+        turns = self._turns_since(loaded)
         # The quest ends with the latest turn; there is one, or nothing was read.
         approved = self._approve.apply(
             ApproveGoalsRequest(
                 loaded.state.world,
                 MainQuestCandidate(
-                    MainQuestEnd(loaded.goal.id, verdict.outcome, verdict.quote)
+                    MainQuestCheck(
+                        loaded.goal.id,
+                        tuple(
+                            Achieved(
+                                item.quote,
+                                item.stage,
+                                item.name,
+                                _turn_of(item.quote, turns),
+                            )
+                            for item in verdict.achieved
+                        ),
+                        failed,
+                        verdict.quote,
+                    )
                 ),
                 ProposalOrigin.TURN,
                 StorySequence(loaded.state.story.current_turn_sequence),
+                one_per_stage=False,
             )
         ).data
         if not approved.operations:
@@ -181,7 +221,29 @@ class RecheckMainQuest:
             )
         except (GameStateStoreError, DomainError) as error:
             return Failure(map_game_state_error(error))
-        return Success(RecheckedMainQuest(verdict.outcome, verdict.quote, state))
+        counted = tuple(
+            CountedEntry(
+                item.stage, item.entry.name, item.entry.counted_at.value, item.quote
+            )
+            for item in approved.counted
+        )
+        status = state.world.goal(loaded.goal.id).status
+        if status is GoalStatus.FAILED:
+            outcome, quote = MainQuestOutcome.FAILED, verdict.quote
+        elif status is GoalStatus.COMPLETED:
+            outcome, quote = MainQuestOutcome.COMPLETED, counted[-1].quote
+        else:
+            outcome, quote = MainQuestOutcome.OPEN, None
+        return Success(RecheckedMainQuest(outcome, quote, state, counted))
 
 
-__all__ = ["RecheckMainQuest", "RecheckedMainQuest"]
+def _turn_of(quote: str | None, turns: tuple[StoryTurn, ...]) -> StorySequence:
+    """The turn whose narration holds the quote, else the latest one."""
+    key = normalize_quote(quote or "")
+    for turn in turns:
+        if key and key in normalize_quote(turn.narration):
+            return turn.sequence
+    return turns[-1].sequence
+
+
+__all__ = ["CountedEntry", "RecheckMainQuest", "RecheckedMainQuest"]

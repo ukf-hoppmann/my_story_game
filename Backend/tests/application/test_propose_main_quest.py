@@ -15,8 +15,10 @@ from story_game.application.game_state import (
 )
 from story_game.application.initialization_models import (
     MAIN_QUEST_DESCRIPTION_MAX_LENGTH,
+    MAIN_QUEST_STAGE_TEXT_MAX_LENGTH,
     MAIN_QUEST_TITLE_MAX_LENGTH,
     ProposedMainQuest,
+    ProposedStage,
 )
 from story_game.application.llm import LLMError, LLMErrorKind
 from story_game.application.main_quest.errors import GoalError, GoalErrorKind
@@ -176,7 +178,9 @@ def test_two_failed_calls_fail_the_proposal() -> None:
 
 
 def test_a_text_over_the_limit_is_cut_at_a_word_and_ends_with_an_ellipsis() -> None:
-    long = ProposedMainQuest("Wort " * 40, "Satz " * 300)
+    long = ProposedMainQuest(
+        "Wort " * 40, "Satz " * 300, (ProposedStage("Teil " * 60, 2),)
+    )
 
     result = propose(GoalStore(), ScriptedPort(Success(long)))
 
@@ -185,6 +189,9 @@ def test_a_text_over_the_limit_is_cut_at_a_word_and_ends_with_an_ellipsis() -> N
     assert result.data.description.endswith("Satz…")
     assert len(result.data.title) <= MAIN_QUEST_TITLE_MAX_LENGTH
     assert len(result.data.description) <= MAIN_QUEST_DESCRIPTION_MAX_LENGTH
+    (stage,) = result.data.stages
+    assert stage.text.endswith("Teil…") and stage.target == 2
+    assert len(stage.text) <= MAIN_QUEST_STAGE_TEXT_MAX_LENGTH
 
 
 def _rejected(store, expected, **options) -> None:

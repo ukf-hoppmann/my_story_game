@@ -64,7 +64,7 @@ def labels(world) -> list[str]:
     return [entity.label for entity in world.entities]
 
 
-def test_two_owners_of_one_item_drop_both_links_and_keep_the_rest() -> None:
+def test_of_two_owners_of_one_item_the_last_counts() -> None:
     world, diagnostics = approve(
         WorldInitializationCandidate(
             entities=(
@@ -104,25 +104,23 @@ def test_two_owners_of_one_item_drop_both_links_and_keep_the_rest() -> None:
     assert labels(world) == [
         "Eva", "Lora", "Narrator", "Wohnzimmer", "Couch", "Stoffgewebe",
     ]
-    assert [link.kind for link in world.links] == [RelationKind.LOCATED_IN] * 3
+    assert [link.kind for link in world.links] == [
+        *[RelationKind.LOCATED_IN] * 3, RelationKind.POSSESSES,
+    ]
+    assert world.links[-1].source_id == world.entities[1].id
     assert len(world.facts) == 2
     assert world.scene_location_ids == (world.entities[3].id,)
     events = dropped(diagnostics)
     assert [(e.area, e.index, e.cause, e.code, e.proposal) for e in events] == [
         (
-            "added_links", 3, DropCause.CONFLICT,
-            InvariantCode.POSSESSES_DUPLICATE_OWNER, ProposalOrigin.INITIAL_WORLD,
-        ),
-        (
-            "added_links", 4, DropCause.CONFLICT,
-            InvariantCode.POSSESSES_DUPLICATE_OWNER, ProposalOrigin.INITIAL_WORLD,
+            "added_links", 3, DropCause.SUPERSEDED, None, ProposalOrigin.INITIAL_WORLD,
         ),
     ]
     (summary,) = [
         e for e in diagnostics.recorded if isinstance(e, ProposalPartiallyApproved)
     ]
     assert (summary.proposal, summary.approved, summary.dropped) == (
-        ProposalOrigin.INITIAL_WORLD, 12, 2,
+        ProposalOrigin.INITIAL_WORLD, 13, 1,
     )
 
 
@@ -292,9 +290,9 @@ def test_an_almost_entirely_invalid_candidate_still_yields_a_world() -> None:
     world, diagnostics = approve(
         WorldInitializationCandidate(
             entities=(character("eva"),),
-            links=(CandidateLink("eva", "weg", RelationKind.LOCATED_IN),),
-            facts=(CandidateFact("Nichts.", "weg"),),
-            scene_refs=("weg",),
+            links=(CandidateLink("eva", "weg_1", RelationKind.LOCATED_IN),),
+            facts=(CandidateFact("Nichts.", "weg_1"),),
+            scene_refs=("weg_1",),
         )
     )
 

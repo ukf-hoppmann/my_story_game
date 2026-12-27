@@ -39,6 +39,7 @@ from story_game.application.story_turn_context import (
 )
 from story_game.application.diagnostics import (
     ProposalApproved,
+    DropCause,
     ProposalItemDropped,
     ProposalOrigin,
     ProposalPartiallyApproved,
@@ -184,8 +185,11 @@ def test_new_entities_of_other_kinds_get_no_actor() -> None:
         )
     )
 
-    assert len(changes) == 4
-    assert all(isinstance(c, CreateEntity) and c.entity.actor is None for c in changes)
+    created = [c for c in changes if isinstance(c, CreateEntity)]
+    assert len(created) == 4
+    assert all(c.entity.actor is None for c in created)
+    # The new item lies at the scene (STORY-024).
+    assert [type(c) for c in changes if not isinstance(c, CreateEntity)] == [AddLink]
 
 
 def test_a_handle_resolves_to_the_entity_it_stood_for() -> None:
@@ -544,7 +548,10 @@ def test_a_domain_drop_names_code_item_and_kinds_of_the_link() -> None:
     )
 
     assert isinstance(result, Success)
-    assert [type(c) for c in result.data.approved.changes] == [CreateEntity, AddLink, AddFact]
+    # The second link places the new item at the scene (STORY-024).
+    assert [type(c) for c in result.data.approved.changes] == [
+        CreateEntity, AddLink, AddFact, AddLink,
+    ]
     (event,) = _dropped(diagnostics)
     assert event.code is InvariantCode.POSSESSES_SOURCE_NOT_ACTOR
     assert (event.area, event.index) == ("added_links", 1)
@@ -713,7 +720,7 @@ def test_two_places_for_one_thing_in_one_proposal_drop_both() -> None:
     }
 
 
-def test_two_possessors_for_one_thing_in_one_proposal_drop_both() -> None:
+def test_of_two_possessors_for_one_thing_in_one_proposal_the_last_counts() -> None:
     diagnostics = FakeDiagnosticsLog()
 
     result = approve(
@@ -730,11 +737,16 @@ def test_two_possessors_for_one_thing_in_one_proposal_drop_both() -> None:
     )
 
     assert isinstance(result, Success)
-    kinds = [(type(c), getattr(getattr(c, "link", None), "target_id", None)) for c in result.data.approved.changes]
-    assert kinds == [(RemoveLink, None), (AddLink, w.SWORD)]
-    assert {(e.area, e.index) for e in _dropped(diagnostics)} == {
-        ("added_links", 0),
-        ("added_links", 1),
+    changes = result.data.approved.changes
+    added = [(c.link.source_id, c.link.target_id) for c in changes if isinstance(c, AddLink)]
+    assert sorted(added, key=str) == sorted([(w.WIRT, w.LAMP), (w.WIRT, w.SWORD)], key=str)
+    # The lamp leaves its old container without the proposal saying so.
+    assert {c.link_id for c in changes if isinstance(c, RemoveLink)} == {
+        w.sid("l-maren-sword"),
+        w.sid("l-tavern-lamp"),
+    }
+    assert {(e.area, e.index, e.cause) for e in _dropped(diagnostics)} == {
+        ("added_links", 0, DropCause.SUPERSEDED),
     }
 
 

@@ -144,6 +144,7 @@ class DeriveMainQuest:
                 "derive_main_quest.result",
                 title=derived.data.title,
                 description=derived.data.description,
+                stages=derived.data.stages,
             ),
         )
         return Success(derived.data)

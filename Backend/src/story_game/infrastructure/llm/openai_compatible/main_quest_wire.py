@@ -4,26 +4,63 @@ from __future__ import annotations
 
 from typing import Literal
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 from story_game.application.initialization_models import ProposedMainQuest
 from story_game.application.llm import (
     LLMGenerationCall,
+    MainQuestAchievement,
     MainQuestCheckRequest,
     MainQuestDerivationRequest,
     MainQuestOutcome,
     MainQuestVerdict,
 )
 
+from story_game.application.story_prompt_sections import stage_status
+
 from ..json_schema import strict_json_schema
 from .models import ChatMessage, ChatRequest, ChatResponse, JsonSchema
+from .narration_wire import WireStage, proposed_stages, usable_stage_list
+
+
+_ACHIEVED_FIELDS = ("quote", "stage", "name")
+
+
+class _WireAchieved(BaseModel):
+    model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
+
+    quote: str = ""
+    stage: str = ""
+    name: str = ""
 
 
 class _WireVerdict(BaseModel):
+    """Unusable parts cost an entry, not the answer (llm-integration §6d)."""
+
     model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
 
-    outcome: Literal["open", "completed", "failed"]
+    achieved: list[_WireAchieved] = Field(default_factory=list)
+    outcome: Literal["open", "failed"]
     quote: str
+
+    @field_validator("achieved", mode="before")
+    @classmethod
+    def _keep_what_is_usable(cls, value: object) -> object:
+        if not isinstance(value, list):
+            return []
+        return [
+            {
+                key: item[key] if isinstance(item.get(key), str) else ""
+                for key in _ACHIEVED_FIELDS
+            }
+            for item in value
+            if isinstance(item, dict)
+        ]
+
+    @field_validator("outcome", mode="before")
+    @classmethod
+    def _completed_is_counted_not_reported(cls, value: object) -> object:
+        return "open" if value == "completed" else value
 
 
 class _WireQuest(BaseModel):
@@ -31,6 +68,9 @@ class _WireQuest(BaseModel):
 
     title: str = Field(min_length=1)
     description: str = Field(min_length=1)
+    stages: list[WireStage] = Field(default_factory=list)
+
+    _stages = field_validator("stages", mode="before")(usable_stage_list)
 
 
 _CHECK_SCHEMA = strict_json_schema(_WireVerdict)
@@ -44,6 +84,11 @@ def build_check_request(
     quest = [f"title: {request.title}", f"description: {request.description}"]
     if request.owners:
         quest.append("owners: " + ", ".join(request.owners))
+    quest.append("stages:")
+    quest += [
+        f"- s{number}: {stage.text} ({stage_status(stage.target, stage.counted)})"
+        for number, stage in enumerate(request.stages, start=1)
+    ]
     sections = (
         "[language]\n" + request.language,
         "[main_quest]\n" + "\n".join(quest),
@@ -56,7 +101,14 @@ def build_check_request(
 
 def parse_check_response(response: ChatResponse) -> MainQuestVerdict:
     wire = _WireVerdict.model_validate_json(response.text)
-    return MainQuestVerdict(MainQuestOutcome(wire.outcome), wire.quote)
+    return MainQuestVerdict(
+        MainQuestOutcome(wire.outcome),
+        wire.quote,
+        tuple(
+            MainQuestAchievement(item.quote, item.stage, item.name)
+            for item in wire.achieved
+        ),
+    )
 
 
 def build_derivation_request(
@@ -84,7 +136,9 @@ def build_derivation_request(
 
 def parse_derivation_response(response: ChatResponse) -> ProposedMainQuest:
     wire = _WireQuest.model_validate_json(response.text)
-    return ProposedMainQuest(wire.title, wire.description)
+    return ProposedMainQuest(
+        wire.title, wire.description, proposed_stages(wire.stages)
+    )
 
 
 def _chat_request(call, system_prompts, sections, name, schema) -> ChatRequest:

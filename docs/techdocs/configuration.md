@@ -129,8 +129,9 @@ den Direktiven in den Systemanweisungen eines Zuges, mit und ohne Eingabe,
 solange eine offene Hauptquest im Kontext steht. Auch sie wird beim Start in
 einer vorhandenen Datenbank nachgetragen.
 
-Zwei weitere Aufgaben gehören zum Lauf einer Quest: `main_quest_check` fragt
-mit dem Modell der Extraktion, ob die Erzählung die offene Hauptquest beendet.
+Zwei weitere Aufgaben gehören zum Zählen und Beenden einer Quest:
+`main_quest_check` fragt mit dem Modell der Extraktion, was die Erzählung für
+die Etappen der offenen Hauptquest abschließt.
 `main_quest_next` leitet mit dem Story-Modell eine neue Hauptquest ab, wenn der
 Spieler danach fragt. Auch sie werden beim Start in einer vorhandenen Datenbank nachgetragen.
 

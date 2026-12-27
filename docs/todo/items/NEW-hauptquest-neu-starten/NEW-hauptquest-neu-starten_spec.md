@@ -1,12 +1,15 @@
 # NEW-hauptquest-neu-starten — Spezifikation: neue Hauptquest auf Knopfdruck
 
 Vom Owner am 2026-12-27 freigegeben. Zusammenhang und Regeln stehen in
-`STORY-026_spec.md` und in der Architektur; hier stehen Bausteine und Formen.
+`STORY-026_spec.md`, `NEW-quest-etappen_spec.md` und in der Architektur; hier
+stehen Bausteine und Formen.
 
 ## Im Zug
 
-- `FollowMainQuest` prüft nur noch das Ende der offenen Hauptquest, mit einer
-  Wiederholung wie bisher. Ist keine offen, läuft kein Aufruf zur Hauptquest.
+- `FollowMainQuest` prüft nur noch die offene Hauptquest, mit einer Wiederholung
+  wie bisher. Ist keine offen, läuft kein Aufruf zur Hauptquest. Zählen und
+  Beenden bleiben, wie sie sind; ob die Quest endet, muss `FollowMainQuest` nicht
+  mehr vorher wissen, das entscheidet allein die Freigabe mit `judge_check`.
 - Kandidat und Freigabe kennen keine nächste Quest mehr. Was dadurch
   niemand mehr braucht, entfällt: Felder, Bereich `main_quest_next` bei den
   Verwerfungen, Parameter für Zusammenfassungen und letzte Züge.
@@ -33,12 +36,16 @@ In `application/main_quest/`, jede mit eigener Prüfung der Mitgliedschaft:
 - Eine Wiederholung bei Fehler, wie bei „Noch mal prüfen“. Alle Sperrgründe
   werden vor dem Modellaufruf geprüft; während des Aufrufs ist keine
   Datenbank-Transaktion offen.
-- Ein Text über der Höchstlänge wird am Wortende gekürzt und endet mit „…“, damit
-  er sich starten lässt.
+- Der Vorschlag bringt Etappen mit, wie bisher beim Ableiten: unbrauchbare fallen
+  weg, ohne brauchbare gilt eine aus dem Titel mit Anzahl 1.
+- Ein Text über der Höchstlänge, auch der einer Etappe, wird am Wortende gekürzt
+  und endet mit „…“, damit er sich starten lässt.
 
 **Starten**
 
 - Besitzer sind alle aktiven Spielerfiguren, ohne Spielerfigur keine.
+- Die Etappen kommen als vollständige Liste, geprüft wie beim Bestätigen im
+  Wizard, und beginnen ohne gezählte Einträge.
 - `started_at` ist der letzte Zug; vor dem ersten Zug bleibt es leer („seit der
   Eröffnung“). „Noch mal prüfen“ liest damit nur die Züge danach.
 - Dass der Text aus einem Vorschlag stammt, wird nicht geprüft: Der Spieler darf
@@ -50,12 +57,12 @@ Verbindlich für Backend und Frontend:
 
 | Anfrage | Body | Antwort 200 |
 |---|---|---|
-| `POST /api/v1/runs/{run_id}/main-quest/proposals` | `{base_revision, rejected_titles}` | `{title, description}` |
-| `POST /api/v1/runs/{run_id}/main-quest` | `{base_revision, title, description}` | `GameStateModel` |
+| `POST /api/v1/runs/{run_id}/main-quest/proposals` | `{base_revision, rejected_titles}` | `MainQuestModel`: `{title, description, stages: [{text, target}]}` |
+| `POST /api/v1/runs/{run_id}/main-quest` | `{base_revision, title, description, stages: [{text, target}]}` | `GameStateModel` |
 
 `rejected_titles` darf fehlen und hat höchstens 10 Einträge. Für Titel gelten
-höchstens 120, für die Beschreibung höchstens 1000 Zeichen, mit den vorhandenen
-Konstanten.
+höchstens 120, für die Beschreibung höchstens 1000 und für den Text einer Etappe
+höchstens 200 Zeichen, mit den vorhandenen Konstanten.
 
 | Fall | Status und Code | gilt für |
 |---|---|---|
@@ -63,7 +70,8 @@ Konstanten.
 | Quests für das Spiel aus | 409 `quests_disabled` | beide |
 | Schon eine Hauptquest offen | 409 `main_quest_already_open` | beide |
 | Weltverfolgung aus | 409 `world_tracking_disabled` | Vorschlag |
-| Titel oder Beschreibung leer oder zu lang | 422 | Starten |
+| Titel oder Beschreibung leer, ein Text zu lang | 422 | Starten |
+| Etappen fehlen, sind zu viele, ohne Text oder mit Anzahl außerhalb 1 bis 5 | 422 `goal_stages_invalid` | Starten |
 | Modell antwortet auch beim zweiten Mal nicht | 502 `story_model_unavailable` | Vorschlag |
 
 Alle Codes gibt es schon. Die Meldung zu `world_tracking_disabled` muss auch zum
@@ -93,9 +101,9 @@ neue Hauptquest.“ entfällt.
 **Nach dem Klick**, an beiden Stellen derselbe Baustein:
 
 - Während die KI antwortet: „Die KI überlegt sich eine Quest …“, Knopf gesperrt.
-- Danach „Titel“ und „Worum es geht“ zum Ändern wie im Wizard, dazu „Starten“,
-  „Anderer Vorschlag“ und „Abbrechen“. Mit leerem Feld ist „Starten“ gesperrt, mit
-  dem vorhandenen Hinweis.
+- Danach „Titel“, „Worum es geht“ und die Etappen zum Ändern wie im Wizard, dazu
+  „Starten“, „Anderer Vorschlag“ und „Abbrechen“. Mit leerem Feld ist „Starten“
+  gesperrt, mit dem vorhandenen Hinweis.
 - „Anderer Vorschlag“ schickt die Titel der bisherigen Vorschläge mit, höchstens
   die letzten 10, so wie die KI sie geliefert hat. Bis die Antwort kommt, bleibt
   der alte Vorschlag stehen, ebenso nach einem Fehler.
@@ -106,8 +114,9 @@ neue Hauptquest.“ entfällt.
 
 **Sonst**
 
-- Die beiden Felder der Hauptquest liegen in `components/` und werden von Wizard
-  und Spielseite genutzt (`frontend` Regel 5).
+- Titel, Beschreibung und Etappen der Hauptquest bilden einen Baustein in
+  `components/`, den Wizard und Spielseite nutzen (`frontend` Regel 5). Für die
+  Etappen gibt es dort schon `StageFields`.
 - Feld neben der Geschichte ohne offene Quest: „Gerade keine Hauptquest. Unter
   „Ziele“ kannst du eine starten.“
 - Wizard, wenn die Eröffnung keine Quest liefert: „Für diese Geschichte gibt es
@@ -127,7 +136,7 @@ neue Hauptquest.“ entfällt.
 - Backend: Ein Zug ohne offene Quest und ein Zug, der eine beendet, fragen nach
   keiner neuen; Kontext des Vorschlags mit Zügen, ohne Zug und mit abgelehnten
   Titeln; jeder Sperrgrund je Operation, fremdes Spiel; Vorschlag speichert
-  nichts; Besitzer im Spieler-Modus und in der Regie mit zwei und ohne
+  nichts; geänderte Etappen, unbrauchbare Etappen; Besitzer im Spieler-Modus und in der Regie mit zwei und ohne
   Spielerfigur; Start vor dem ersten Zug; „Ab hier neu erzählen“ davor nimmt die
   gestartete Quest zurück.
 - Frontend: Karte bei erledigt und gescheitert, nicht nach Aufgeben, nicht im

@@ -8,9 +8,9 @@
 - Decided:
   - Nach dem Ende fragen statt automatisch die nächste Quest ableiten (Owner, 2026-12-27)
   - Umsetzung in einer neuen Session mit Sonnet (Owner, 2026-12-27)
-- References: Spec NEW-hauptquest-neu-starten_spec.md; STORY-026, TASK-132, TASK-133
+- References: Spec NEW-hauptquest-neu-starten_spec.md; STORY-026, TASK-132, TASK-133, NEW-quest-etappen
 
-State confirmed after entry 2026-12-27 — Freigabe und Spec (ec17ca306de1)
+State confirmed after entry 2026-12-27 — Mit den Etappen zusammengeführt (375620aa4ae1)
 
 ## 2026-12-27 — Freigabe und Spec
 
@@ -29,3 +29,14 @@ State confirmed after entry 2026-12-27 — Freigabe und Spec (ec17ca306de1)
 ### Open
 
 - Merge nach `main`: Die Erlaubnis vom 2026-12-27 galt für `TASK-131` bis `TASK-133`.
+
+## 2026-12-27 — Mit den Etappen zusammengeführt
+
+### Discussed
+
+- Während die Session lief, kam `NEW-quest-etappen` nach `main` und änderte dieselben Dateien und Regeln. `main` ist in den Arbeitsbranch geführt, die Spec um die Etappen ergänzt: Der Vorschlag bringt sie mit, sie sind vor dem Starten änderbar wie im Wizard.
+- Am freigegebenen Verhalten ändert sich nichts: Das Spiel zählt und beendet, eine neue Quest startet der Spieler.
+
+### Open
+
+- Siehe Kopf.

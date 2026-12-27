@@ -57,6 +57,8 @@ class ApproveStoryTurnChangesRequest:
     game_state: GameState
     extracted: ExtractedTurnChanges
     main_quest: MainQuestCandidate | None = None
+    narration: str = ""
+    """The text the changes were extracted from."""
 
 
 def build_approve_story_turn_changes(
@@ -116,6 +118,7 @@ class ApproveStoryTurnChanges:
                 fact_handles=projection.fact_handles,
                 sequence=StorySequence(state.story.current_turn_sequence + 1),
                 main_quest=request.main_quest,
+                narration=request.narration,
             )
         )
         proposed = ProposedChangeSet(

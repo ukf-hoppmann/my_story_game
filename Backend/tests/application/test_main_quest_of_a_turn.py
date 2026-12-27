@@ -11,6 +11,7 @@ from story_game.application import Failure, Success
 from story_game.application.llm import (
     LLMError,
     LLMErrorKind,
+    MainQuestAchievement,
     MainQuestOutcome,
     MainQuestVerdict,
     StorySummaryText,
@@ -33,7 +34,12 @@ from tests.application.turn_schedule_double import FixedTurnSchedulePolicy
 from tests.application.world_tracking_double import FixedWorldTrackingPolicy
 
 UNAVAILABLE = Failure(LLMError(LLMErrorKind.UNAVAILABLE, "weg"))
-ENDED = Success(MainQuestVerdict(MainQuestOutcome.COMPLETED, NARRATION))
+ENDED = Success(
+    MainQuestVerdict(
+        MainQuestOutcome.OPEN,
+        achieved=(MainQuestAchievement(NARRATION, "s1", "Am Ziel"),),
+    )
+)
 
 
 def play(check, **options):

@@ -9,8 +9,12 @@ from story_game.application.diagnostics import (
     ProposalItemDropped,
     ProposalOrigin,
 )
-from story_game.application.llm import MainQuestOutcome, TurnChangeCandidate
-from story_game.application.main_quest.models import MainQuestCandidate, MainQuestEnd
+from story_game.application.llm import TurnChangeCandidate
+from story_game.application.main_quest.models import (
+    Achieved,
+    MainQuestCandidate,
+    MainQuestCheck,
+)
 from story_game.application.world_approval.approve_goals import (
     ApproveGoals,
     ApproveGoalsRequest,
@@ -22,6 +26,8 @@ from story_game.application.world_approval.build_approve_world_changes import (
     build_approve_world_changes,
 )
 from story_game.domain import (
+    GoalStage,
+    GoalStageEntry,
     GoalStatus,
     InvariantCode,
     StorySequence,
@@ -38,8 +44,16 @@ def world(*goals):
     return replace(w.world(), goals=goals)
 
 
-def end(quote="Du stehst im Geheimgang.", outcome=MainQuestOutcome.COMPLETED):
-    return MainQuestEnd(QUEST.id, outcome, quote)
+def reached(quote="Du stehst im Geheimgang.", goal=QUEST):
+    """Fills the only stage of the simple quest."""
+    return MainQuestCheck(goal.id, (Achieved(quote, "s1", "Gang betreten"),), False, None)
+
+
+def lost(quote="Du stehst im Geheimgang."):
+    return MainQuestCheck(QUEST.id, (), True, quote)
+
+
+end = reached
 
 
 def approve(candidate, goals=(QUEST,), diagnostics=None):
@@ -57,7 +71,7 @@ def operations(data):
 
 
 def test_an_end_with_a_quote_ends_the_quest_in_this_turn() -> None:
-    data = approve(MainQuestCandidate(end(outcome=MainQuestOutcome.FAILED)))
+    data = approve(MainQuestCandidate(lost()))
 
     assert operations(data) == [
         UpdateGoal(replace(QUEST, status=GoalStatus.FAILED, ended_at=StorySequence(3)))
@@ -69,7 +83,7 @@ def test_an_end_with_a_quote_ends_the_quest_in_this_turn() -> None:
 def test_an_end_without_a_quote_is_dropped_and_reported() -> None:
     diagnostics = FakeDiagnosticsLog()
 
-    data = approve(MainQuestCandidate(end(quote=None)), diagnostics=diagnostics)
+    data = approve(MainQuestCandidate(lost(quote=None)), diagnostics=diagnostics)
 
     assert data.operations == ()
     (dropped,) = data.dropped
@@ -86,7 +100,7 @@ def test_an_end_without_a_quote_is_dropped_and_reported() -> None:
 
 def test_an_end_of_a_quest_that_is_not_open_is_dropped() -> None:
     ended = w.goals()[1]
-    stale = MainQuestEnd(ended.id, MainQuestOutcome.COMPLETED, "Ja.")
+    stale = reached("Ja.", ended)
 
     data = approve(MainQuestCandidate(stale), goals=(ended,))
 
@@ -131,7 +145,7 @@ def test_a_dropped_end_shows_in_the_result_and_the_counts() -> None:
 
     data = _funnel(
         TurnChangeCandidate(),
-        MainQuestCandidate(end(quote=None)),
+        MainQuestCandidate(lost(quote=None)),
         diagnostics=diagnostics,
     )
 
@@ -147,3 +161,43 @@ def test_without_a_candidate_no_goal_changes() -> None:
     data = _funnel(TurnChangeCandidate(), None)
 
     assert data.operations == () and data.dropped == ()
+
+
+COUNTING = replace(
+    QUEST, stages=(GoalStage("Aufträge", 2), GoalStage("Geleit", 1))
+)
+
+
+def test_counting_updates_the_goal_and_keeps_it_open() -> None:
+    check = MainQuestCheck(
+        QUEST.id, (Achieved("Fertig.", "s1", "Zaun"),), False, None
+    )
+
+    data = approve(MainQuestCandidate(check), goals=(COUNTING,))
+
+    (operation,) = operations(data)
+    assert operation.goal.status is GoalStatus.OPEN
+    assert operation.goal.stages[0].entries == (
+        GoalStageEntry("Zaun", StorySequence(3)),
+    )
+    assert data.operations[0].evidence == "Fertig."
+
+
+def test_a_dropped_entry_is_reported_by_area_and_position() -> None:
+    diagnostics = FakeDiagnosticsLog()
+    check = MainQuestCheck(
+        QUEST.id,
+        (Achieved("Fertig.", "s1", "Zaun"), Achieved(None, "s2", "Geleit")),
+        False,
+        None,
+    )
+
+    data = approve(MainQuestCandidate(check), goals=(COUNTING,), diagnostics=diagnostics)
+
+    (dropped,) = data.dropped
+    assert (dropped.area, dropped.index, dropped.code) == (
+        "main_quest_progress",
+        1,
+        InvariantCode.GOAL_ENTRY_WITHOUT_QUOTE,
+    )
+    assert data.proposed == 2

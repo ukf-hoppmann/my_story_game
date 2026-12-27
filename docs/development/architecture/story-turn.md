@@ -43,15 +43,23 @@ addition to architecture.md and architecture/llm-integration.md. -->
      invariant is dropped together with everything that depends on it (links,
      facts and scene entries of a dropped new entity). A move (removing the
      old `located_in` and adding the new one) is kept or dropped as a pair.
-     Likewise handing over or putting down an item (removing the old
-     `possesses` and adding the new `possesses` or a `located_in` for the same
-     item) is kept or dropped as a pair. When two items of the same proposal
-     contradict each other, both are dropped. The `located_in` of a character
+     When two items of the same proposal contradict each other, both are
+     dropped, except for two whereabouts of the same item (below). The
+     `located_in` of a character
      or creature is removed only together with an approved new one. When the
      proposal removes it without a resolvable new place, the main scene
      location of the proposal becomes the new one, if that is a different
-     place. The deactivation of an item that the same proposal updates or links
-     is dropped.
+     place. The deactivation of an item is dropped when the same proposal
+     updates or links that item with something that can itself be stored.
+   - **Whereabouts of items:** An item has one whereabouts: an owner
+     (`possesses`), a place (`located_in`) or a container (`contains`). The old
+     one is removed only together with a usable new one; otherwise it stays. Of
+     several owners or places in one proposal the last usable one counts, and an
+     owner outweighs a place. A new owner replaces the old owner or place even
+     when the proposal does not remove it; a new place ends an ownership only
+     when the proposal removes it. An item put on or into another item takes over
+     the whereabouts of that item, else the main scene location. A new item
+     without a usable whereabouts is placed at the main scene location.
    - **Existing entities:** A new entity that names an existing active one, or
      an earlier new one of the same proposal, of the same kind is not created:
      everything referring to it is redirected to that entity, and its other
@@ -66,10 +74,11 @@ addition to architecture.md and architecture/llm-integration.md. -->
    - **What is not stored:** A new fact or condition the extraction classifies
      as momentary is dropped. A new fact or link that equals one still active
      after the turn is dropped. A new item that, by a fixed word list, is only
-     a body part or gesture of a character is dropped. A new item that turn
+     a body part or gesture of a character is dropped. A new item that the
      extraction classifies as not a thing of its own (a part of something, an
      effect, a gesture, scenery) is dropped, unless it is redirected to an
-     existing entity. A turn never changes the description of an existing
+     existing entity. A new item without a usable whereabouts that the narration
+     only mentions in direct speech is dropped. A turn never changes the description of an existing
      entity; it adds or ends single conditions. A turn MAY fill an empty field
      of a character's profile with what the narration states; it never changes
      a filled one. A turn MAY give an existing character its proper name once;
@@ -83,11 +92,21 @@ addition to architecture.md and architecture/llm-integration.md. -->
      approved scene locations, every scene fact that was active before the
      turn is marked inactive by a fixed policy without a model call; facts
      added in the same turn stay. If the scene is dropped, the previous scene
-     stays.
-   - **Goals:** A turn MAY end the open main quest as completed or failed; an
-     end without a quote is dropped. It never adds a goal and never changes the
-     title or description of one. Only the user abandons or reopens a goal or
-     starts a new main quest (rule 9).
+     stays. On such a change every item without an owner whose place was in the
+     scene before the turn and no longer is, is marked inactive by a fixed
+     policy, with what only it contains. A later new item that carries the name
+     of an inactive item is not created when the place of that item is in the
+     scene before or after the turn: the inactive item becomes active again.
+     This is reported like a redirect.
+   - **Goals:** A turn MAY count what the narration completes for a stage of the
+     open main quest, at most one entry per stage. An entry without a quote, for
+     an unknown or full stage, or with a name already counted in that stage is
+     dropped. The quest is completed when every stage has reached its target. A
+     turn MAY end the open main quest as failed; an end without a quote, or of a
+     quest the same turn completes, is dropped. It never adds a goal and never
+     changes the title, the description, or the texts and targets of the stages
+     of one. Only the user abandons or reopens a goal, changes its stages,
+     removes a counted entry, or starts a new main quest (rule 9).
    - **Reporting:** Every dropped item is reported with area, position and
      invariant code, free of model text; its text goes only to the content
      log. Every item cleaned without being dropped is reported the same way.
@@ -114,14 +133,17 @@ addition to architecture.md and architecture/llm-integration.md. -->
    Before the re-run the run is rewound to the revision before that input
    (scope `persistence`, rule 3). Rewinding is allowed only in runs with
    exactly one member and while no input of the run is `pending`.
-9. Outside a turn the user MAY abandon an open goal, reopen an ended one, and
-   have the model check the open main quest again. A change writes a new
+9. Outside a turn the user MAY abandon an open goal, reopen an ended one,
+   change the stages of an open one or remove an entry counted for it, and have
+   the model check the open main quest again. A change writes a new
    revision without a turn, guarded by the base-revision check, and is rejected
    while an input is `pending`. The repeated check reads the turns since the
    quest began, at most the latest 20, and its answer passes the approval of
-   rule 4. While no main quest is open, the user MAY have the model propose the
-   next one (scope `llm-integration`, §6d) and start it, with its title and
-   description edited or not. The proposal is not stored. The started quest
-   belongs to the player characters and begins with the latest turn. Reopening
-   and starting a main quest are rejected while another one is open. All of
-   this is rejected while quests are disabled for the run.
+   rule 4, where it MAY count several entries per stage. A change of stages
+   that would complete the goal is rejected. Reopening a completed goal removes
+   the entry counted last. While no main quest is open, the user MAY have the
+   model propose the next one (scope `llm-integration`, §6d) and start it, with
+   its title, description, and stages edited or not. The proposal is not stored.
+   The started quest belongs to the player characters and begins with the latest
+   turn. Reopening and starting a main quest are rejected while another one is
+   open. All of this is rejected while quests are disabled for the run.

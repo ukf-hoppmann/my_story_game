@@ -15,6 +15,7 @@ from story_game.application.main_quest.goal_access import (
     load_member_goal,
     open_main_quest,
 )
+from story_game.application.main_quest.stage_changes import without_last_counted
 from story_game.application.ports import (
     GameRunReader,
     GameStateReader,
@@ -58,11 +59,24 @@ class ReopenGoal:
             return Failure(GoalError(GoalErrorKind.GOAL_NOT_ENDED))
         if goal.kind is GoalKind.MAIN and open_main_quest(state.world) is not None:
             return Failure(GoalError(GoalErrorKind.MAIN_QUEST_ALREADY_OPEN))
+        stages = goal.stages
+        if goal.status is GoalStatus.COMPLETED:
+            # A completed quest has every stage full; an open one must not.
+            stages = without_last_counted(stages)
         try:
             changes = ApprovedChangeSet(
                 self._new_id(),
                 request.base_revision,
-                (UpdateGoal(replace(goal, status=GoalStatus.OPEN, ended_at=None)),),
+                (
+                    UpdateGoal(
+                        replace(
+                            goal,
+                            status=GoalStatus.OPEN,
+                            ended_at=None,
+                            stages=stages,
+                        )
+                    ),
+                ),
             )
             return Success(
                 self._writer.commit_changes(

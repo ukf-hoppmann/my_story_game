@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from dataclasses import replace
 
+from story_game.application.initialization_models import ProposedMainQuest
 from story_game.api.schemas.common import (
     ActorProfileModel,
     CharacterProfileModel,
@@ -14,6 +15,8 @@ from story_game.api.schemas.common import (
     GameRunMemberModel,
     GameRunModel,
     GoalModel,
+    GoalStageEntryModel,
+    GoalStageModel,
     KnowledgeEntryModel,
     PlayerInputErrorModel,
     PlayerInputSummaryModel,
@@ -29,6 +32,7 @@ from story_game.api.schemas.common import (
 from story_game.api.schemas.runs import (
     ContinuationModel,
     MainQuestModel,
+    MainQuestStageModel,
     RunProposalModel,
 )
 from story_game.api.schemas.state import (
@@ -52,6 +56,8 @@ from story_game.domain import (
     GameRunMember,
     GameState,
     Goal,
+    GoalStage,
+    GoalStageEntry,
     KnowledgeEntry,
     PromptProfile,
     StableId,
@@ -168,11 +174,19 @@ def proposal_to_api(proposal: GameRunProposal) -> RunProposalModel:
         main_quest=(
             None
             if proposal.main_quest is None
-            else MainQuestModel(
-                title=proposal.main_quest.title,
-                description=proposal.main_quest.description,
-            )
+            else main_quest_to_api(proposal.main_quest)
         ),
+    )
+
+
+def main_quest_to_api(quest: ProposedMainQuest) -> MainQuestModel:
+    return MainQuestModel(
+        title=quest.title,
+        description=quest.description,
+        stages=[
+            MainQuestStageModel(text=stage.text, target=stage.target)
+            for stage in quest.stages
+        ],
     )
 
 
@@ -355,6 +369,17 @@ def _world_from_api(model: WorldStateModel) -> WorldState:
                 tuple(StableId(reference) for reference in item.owner_entity_ids),
                 None if item.started_at is None else StorySequence(item.started_at),
                 None if item.ended_at is None else StorySequence(item.ended_at),
+                tuple(
+                    GoalStage(
+                        stage.text,
+                        stage.target,
+                        tuple(
+                            GoalStageEntry(entry.name, StorySequence(entry.counted_at))
+                            for entry in stage.entries
+                        ),
+                    )
+                    for stage in item.stages
+                ),
             )
             for item in model.goals
         ),
@@ -437,6 +462,19 @@ def _world_to_api(world: WorldState) -> WorldStateModel:
                 owner_entity_ids=[reference.value for reference in item.owner_entity_ids],
                 started_at=None if item.started_at is None else item.started_at.value,
                 ended_at=None if item.ended_at is None else item.ended_at.value,
+                stages=[
+                    GoalStageModel(
+                        text=stage.text,
+                        target=stage.target,
+                        entries=[
+                            GoalStageEntryModel(
+                                name=entry.name, counted_at=entry.counted_at.value
+                            )
+                            for entry in stage.entries
+                        ],
+                    )
+                    for stage in item.stages
+                ],
             )
             for item in world.goals
         ],

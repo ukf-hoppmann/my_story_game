@@ -8,8 +8,10 @@ from story_game.application.contracts import Failure, OperationResult, Success
 from story_game.application.game_state.errors import GameStateOperationError
 from story_game.application.initialization_models import (
     MAIN_QUEST_DESCRIPTION_MAX_LENGTH,
+    MAIN_QUEST_STAGE_TEXT_MAX_LENGTH,
     MAIN_QUEST_TITLE_MAX_LENGTH,
     ProposedMainQuest,
+    ProposedStage,
 )
 from story_game.application.main_quest.clip_text import clip_at_word
 from story_game.application.main_quest.derive_main_quest import (
@@ -119,6 +121,13 @@ class ProposeMainQuest:
                 clip_at_word(derived.data.title, MAIN_QUEST_TITLE_MAX_LENGTH),
                 clip_at_word(
                     derived.data.description, MAIN_QUEST_DESCRIPTION_MAX_LENGTH
+                ),
+                tuple(
+                    ProposedStage(
+                        clip_at_word(stage.text, MAIN_QUEST_STAGE_TEXT_MAX_LENGTH),
+                        stage.target,
+                    )
+                    for stage in derived.data.stages
                 ),
             )
         )

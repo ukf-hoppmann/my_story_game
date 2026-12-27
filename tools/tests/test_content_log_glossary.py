@@ -33,6 +33,7 @@ def test_causes_and_statuses_are_explained() -> None:
     causes = {
         "invariant", "unknown_reference", "dependency", "pair", "conflict", "duplicate_name",
         "same_as", "not_a_thing", "body_part", "still_in_use", "location_without_successor", "duplicate",
+        "superseded", "only_mentioned", "returned",
     }
     assert causes <= set(CAUSE_HELP)
     assert causes <= set(CAUSE_LABELS)
@@ -41,5 +42,10 @@ def test_causes_and_statuses_are_explained() -> None:
     assert {
         "handle_in_text", "followed_scene", "character_description",
         "unusable_profile_text", "profile_already_filled", "unusable_name",
+        "placed_in_scene",
     } <= set(CLEAN_CAUSES)
     assert {"done", "failed", "running", "interrupted"} <= set(STATUS_HELP)
+
+
+def test_the_counted_part_of_the_main_quest_has_an_area_label() -> None:
+    assert AREA_LABELS["main_quest_progress"] == "Gezähltes der Hauptquest"

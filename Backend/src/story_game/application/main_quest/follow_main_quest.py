@@ -21,7 +21,11 @@ from story_game.application.main_quest.check_main_quest import (
     CheckMainQuestRequest,
 )
 from story_game.application.main_quest.goal_access import open_main_quest
-from story_game.application.main_quest.models import MainQuestCandidate, MainQuestEnd
+from story_game.application.main_quest.models import (
+    Achieved,
+    MainQuestCandidate,
+    MainQuestCheck,
+)
 from story_game.application.story_turn_errors import StoryTurnError
 from story_game.domain import GameState
 
@@ -39,8 +43,8 @@ class FollowMainQuest:
 
     Without an open quest nothing is asked; a new one is only started by the
     user. A call that fails twice leaves the candidate empty and is logged, so
-    this operation never fails a turn. An end without a quote leaves the quest
-    open; it travels along so that the approval reports it.
+    this operation never fails a turn. The check travels along whether or not it
+    ends the quest; the approval counts it and reports what it drops.
     """
 
     def __init__(
@@ -63,6 +67,7 @@ class FollowMainQuest:
             (request.narration,),
             quest.title,
             quest.description,
+            quest.stages,
             tuple(labels[item] for item in quest.owner_entity_ids if item in labels),
             state.configuration,
         )
@@ -77,11 +82,19 @@ class FollowMainQuest:
             )
             return Success(MainQuestCandidate())
         verdict = checked.data
-        if verdict.outcome is MainQuestOutcome.OPEN:
+        if verdict.outcome is MainQuestOutcome.OPEN and not verdict.achieved:
             return Success(MainQuestCandidate())
         return Success(
             MainQuestCandidate(
-                MainQuestEnd(quest.id, verdict.outcome, verdict.quote)
+                MainQuestCheck(
+                    quest.id,
+                    tuple(
+                        Achieved(item.quote, item.stage, item.name)
+                        for item in verdict.achieved
+                    ),
+                    verdict.outcome is MainQuestOutcome.FAILED,
+                    verdict.quote,
+                )
             )
         )
 

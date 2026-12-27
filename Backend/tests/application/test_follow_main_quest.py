@@ -15,7 +15,11 @@ from story_game.application.main_quest.follow_main_quest import (
     FollowMainQuest,
     FollowMainQuestRequest,
 )
-from story_game.application.main_quest.models import MainQuestCandidate, MainQuestEnd
+from story_game.application.main_quest.models import (
+    Achieved,
+    MainQuestCandidate,
+    MainQuestCheck,
+)
 from story_game.domain import GoalStatus, StorySequence
 from tests.application import turn_context_world as w
 from tests.application.diagnostics_double import FakeDiagnosticsLog
@@ -28,6 +32,12 @@ from tests.application.main_quest_double import (
 from tests.ids import sid
 
 UNAVAILABLE = Failure(LLMError(LLMErrorKind.UNAVAILABLE, "Weg."))
+FILLING = MainQuestCheck(
+    sid("g-main"),
+    (Achieved("Du stehst im Geheimgang.", "s1", "Geheimgang betreten"),),
+    False,
+    None,
+)
 
 
 def follow(check, diagnostics=None):
@@ -60,24 +70,25 @@ def test_an_open_quest_that_stays_open_gives_an_empty_candidate() -> None:
 
 
 @pytest.mark.parametrize(
-    "outcome", [MainQuestOutcome.COMPLETED, MainQuestOutcome.FAILED]
+    ("verdict", "expected"),
+    [
+        (COMPLETED, FILLING),
+        (
+            MainQuestVerdict(MainQuestOutcome.FAILED, "Der Gang stürzt ein."),
+            MainQuestCheck(sid("g-main"), (), True, "Der Gang stürzt ein."),
+        ),
+        # Without a quote it travels along, so that the approval reports it.
+        (
+            MainQuestVerdict(MainQuestOutcome.FAILED),
+            MainQuestCheck(sid("g-main"), (), True, None),
+        ),
+    ],
+    ids=["achieved", "failed", "without-quote"],
 )
-def test_an_end_with_a_quote_is_the_candidate(outcome) -> None:
-    verdict = MainQuestVerdict(outcome, "Der Gang stürzt ein.")
-
+def test_what_the_check_names_is_the_candidate(verdict, expected) -> None:
     candidate = apply(follow(ScriptedPort(Success(verdict))), state(w.goals()[0]))
 
-    assert candidate == MainQuestCandidate(
-        MainQuestEnd(sid("g-main"), outcome, "Der Gang stürzt ein.")
-    )
-
-
-def test_an_end_without_a_quote_is_carried_along_for_the_approval() -> None:
-    check = ScriptedPort(Success(MainQuestVerdict(MainQuestOutcome.COMPLETED)))
-
-    candidate = apply(follow(check), state(w.goals()[0]))
-
-    assert candidate.end == MainQuestEnd(sid("g-main"), MainQuestOutcome.COMPLETED, None)
+    assert candidate == MainQuestCandidate(expected)
 
 
 @pytest.mark.parametrize(
@@ -103,7 +114,7 @@ def test_the_call_is_repeated_once() -> None:
 
     candidate = apply(follow(check), state(w.goals()[0]))
 
-    assert candidate.end is not None
+    assert candidate.check is not None
     assert len(check.calls) == 2
 
 

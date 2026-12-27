@@ -4,26 +4,38 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
-from story_game.application.llm import MainQuestOutcome
-from story_game.domain import StableId
+from story_game.domain import StableId, StorySequence
 
 
 @dataclass(frozen=True, slots=True)
-class MainQuestEnd:
-    """The narration ends this quest, the model says."""
+class Achieved:
+    """Something the model says the narration completes."""
+
+    quote: str | None
+    """Without one the approval drops it."""
+    stage: str
+    """The code of the stage, as the model wrote it."""
+    name: str
+    counted_at: StorySequence | None = None
+    """``None``: the turn of the approval."""
+
+
+@dataclass(frozen=True, slots=True)
+class MainQuestCheck:
+    """What the narration does to this quest, the model says."""
 
     goal_id: StableId
-    outcome: MainQuestOutcome
-    """``completed`` or ``failed``."""
+    achieved: tuple[Achieved, ...]
+    failed: bool
     quote: str | None
-    """Without one the approval drops the end."""
+    """The sentence that shows the failure; without one the approval drops it."""
 
 
 @dataclass(frozen=True, slots=True)
 class MainQuestCandidate:
-    """The untrusted main-quest part of one turn; empty while nothing ends."""
+    """The untrusted main-quest part of one turn; empty while nothing happens."""
 
-    end: MainQuestEnd | None = None
+    check: MainQuestCheck | None = None
 
 
-__all__ = ["MainQuestCandidate", "MainQuestEnd"]
+__all__ = ["Achieved", "MainQuestCandidate", "MainQuestCheck"]

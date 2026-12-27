@@ -478,7 +478,11 @@ describe("Wizard", () => {
     expect(screen.getByRole("button", { name: "Geschichte beginnen" })).toBeEnabled();
   });
 
-  const mainQuest = { title: "Den Bruder finden", description: "Lio ist verschwunden." };
+  const mainQuest = {
+    title: "Den Bruder finden",
+    description: "Lio ist verschwunden.",
+    stages: [{ text: "Den Bruder finden", target: 1 }],
+  };
   const noQuestHint = "Für diese Geschichte gibt es noch keine Hauptquest.";
 
   async function openReview(mainQuestOfProposal: RunProposal["main_quest"], quests = true) {
@@ -513,7 +517,7 @@ describe("Wizard", () => {
 
   it("Bestätigen: cannot start with an empty quest text and says why", async () => {
     const user = await openReview(mainQuest);
-    const hint = "Gib der Hauptquest einen Titel und beschreibe, worum es geht.";
+    const hint = "Gib der Hauptquest einen Titel, beschreibe, worum es geht, und gib jeder Etappe einen Text.";
     expect(screen.queryByText(hint)).not.toBeInTheDocument();
 
     await user.clear(screen.getByLabelText("Titel"));
@@ -533,6 +537,21 @@ describe("Wizard", () => {
 
     await screen.findByText("Play-Route");
     expect(confirmRun.mock.calls[0][0]).not.toHaveProperty("main_quest");
+  });
+
+  it("Bestätigen: shows the stages and sends the changed list", async () => {
+    const confirmRun = vi.spyOn(client, "confirmRun").mockResolvedValue(activeDocument);
+    vi.spyOn(client, "startPlaythrough").mockResolvedValue(activeDocument);
+    const user = await openReview(mainQuest);
+
+    expect(screen.getByLabelText("Etappe 1")).toHaveValue("Den Bruder finden");
+    await user.selectOptions(screen.getByLabelText("Anzahl für Etappe 1"), "3");
+    await user.click(screen.getByRole("button", { name: "Geschichte beginnen" }));
+
+    await screen.findByText("Play-Route");
+    expect(confirmRun.mock.calls[0][0].main_quest).toEqual({
+      stages: [{ text: "Den Bruder finden", target: 3 }],
+    });
   });
 
   it("Bestätigen: says so when quests are on but none came", async () => {

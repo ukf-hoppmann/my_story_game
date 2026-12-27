@@ -1,0 +1,59 @@
+"""Find the items that can come back instead of being made anew (no model)."""
+
+from __future__ import annotations
+
+from dataclasses import dataclass
+from typing import Mapping
+
+from story_game.application.contracts import Success
+from story_game.application.llm import TurnChangeCandidate
+from story_game.domain import (
+    EntityKind,
+    RelationKind,
+    StableId,
+    WorldEntity,
+    WorldState,
+)
+
+
+@dataclass(frozen=True, slots=True)
+class FindReturningItemsRequest:
+    world: WorldState
+    """The world before the proposal."""
+    candidate: TurnChangeCandidate
+    entity_ids: Mapping[str, StableId]
+    """Every usable reference and what it stands for."""
+
+
+class FindReturningItems:
+    """The inactive items whose place belongs to the scene before or after the turn.
+
+    The scene after the turn is what the proposal names, the previous one when
+    it names none.
+    """
+
+    def apply(
+        self, request: FindReturningItemsRequest
+    ) -> Success[tuple[WorldEntity, ...]]:
+        scene = set(request.world.scene_location_ids) | {
+            request.entity_ids[entry.reference]
+            for entry in request.candidate.scene
+            if entry.reference in request.entity_ids
+        }
+        lying = {
+            link.source_id
+            for link in request.world.links
+            if link.kind is RelationKind.LOCATED_IN and link.target_id in scene
+        }
+        return Success(
+            tuple(
+                entity
+                for entity in request.world.entities
+                if entity.inactive_at is not None
+                and entity.kind is EntityKind.ITEM
+                and entity.id in lying
+            )
+        )
+
+
+__all__ = ["FindReturningItems", "FindReturningItemsRequest"]

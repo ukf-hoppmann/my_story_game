@@ -29,9 +29,23 @@ from story_game.application.world_approval.find_body_part_items import (
 )
 from story_game.application.world_approval.find_equal_entry import FindEqualEntry
 from story_game.application.world_approval.find_no_things import FindNoThings
+from story_game.application.world_approval.find_returning_items import (
+    FindReturningItems,
+)
+from story_game.application.world_approval.find_only_mentioned_items import (
+    FindOnlyMentionedItems,
+)
 from story_game.application.world_approval.follow_scene import FollowScene
 from story_game.application.world_approval.group_changes import GroupChanges
+from story_game.application.world_approval.keep_item_in_use import KeepItemInUse
 from story_game.application.world_approval.keep_last_location import KeepLastLocation
+from story_game.application.world_approval.place_new_items import PlaceNewItems
+from story_game.application.world_approval.translate_item_places import (
+    TranslateItemPlaces,
+)
+from story_game.application.world_approval.keep_one_whereabouts import (
+    KeepOneWhereabouts,
+)
 from story_game.application.world_approval.name_characters import NameCharacters
 from story_game.application.world_approval.redirect_duplicate_entities import (
     RedirectDuplicateEntities,
@@ -42,6 +56,9 @@ from story_game.application.world_approval.replace_text_handles import (
 from story_game.application.world_approval.report_changes import ReportChanges
 from story_game.application.world_approval.report_cleaned_items import (
     ReportCleanedItems,
+)
+from story_game.application.world_approval.scene_item_expiry import (
+    SceneItemExpiryPolicy,
 )
 from story_game.application.world_approval.scene_fact_expiry import (
     SceneFactExpiryPolicy,
@@ -55,7 +72,9 @@ def build_approve_world_changes(
     *,
     text_handles: ReplaceTextHandles | None = ReplaceTextHandles(),
     body_parts: FindBodyPartItems | None = FindBodyPartItems(),
-    deactivations: CheckItemDeactivations | None = CheckItemDeactivations(),
+    deactivations: CheckItemDeactivations | None = CheckItemDeactivations(
+        ApplyConditionChanges()
+    ),
     redirect_duplicates: RedirectDuplicateEntities | None = RedirectDuplicateEntities(),
     no_things: FindNoThings | None = FindNoThings(),
     follow_scene: FollowScene | None = FollowScene(),
@@ -65,8 +84,14 @@ def build_approve_world_changes(
     condition_changes: ApplyConditionChanges = ApplyConditionChanges(),
     fill_profile: FillCharacterProfile = FillCharacterProfile(),
     name_characters: NameCharacters | None = NameCharacters(),
+    one_whereabouts: KeepOneWhereabouts | None = KeepOneWhereabouts(),
+    only_mentioned: FindOnlyMentionedItems | None = FindOnlyMentionedItems(),
+    scene_item_expiry: SceneItemExpiryPolicy | None = SceneItemExpiryPolicy(),
+    returning_items: FindReturningItems | None = FindReturningItems(),
+    item_places: type[TranslateItemPlaces] | None = TranslateItemPlaces,
+    place_new_items: type[PlaceNewItems] | None = PlaceNewItems,
 ) -> ApproveWorldChanges:
-    """Wire the six steps with their rules.
+    """Wire the steps with their rules.
 
     The game uses all rules (``story-turn`` rule 4). Passing ``None`` leaves a
     rule out of this wiring, another object replaces it.
@@ -81,10 +106,20 @@ def build_approve_world_changes(
             no_things,
             follow_scene,
             name_characters,
+            only_mentioned,
+            returning_items,
         ),
         BuildChanges(new_id, BuildEntityChanges(condition_changes, fill_profile)),
+        None if item_places is None else item_places(new_id),
+        one_whereabouts,
         GroupChanges(last_location),
-        ApplyChanges(equal_entry, scene_fact_expiry),
+        ApplyChanges(
+            equal_entry,
+            scene_fact_expiry,
+            None if place_new_items is None else place_new_items(new_id),
+            scene_item_expiry,
+            None if deactivations is None else KeepItemInUse(),
+        ),
         ReportChanges(diagnostics, ReportCleanedItems(diagnostics)),
         ApproveGoals(diagnostics),
     )

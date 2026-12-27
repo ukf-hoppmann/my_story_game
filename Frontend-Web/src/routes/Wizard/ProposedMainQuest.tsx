@@ -1,13 +1,14 @@
 import { useId } from "react";
 import { useTranslation } from "react-i18next";
 import { useAppDispatch, useAppSelector } from "../../app/hooks";
+import { StageFields } from "../../components/GoalStages/StageFields";
 import { useAutoSizeTextarea } from "../../components/useAutoSizeTextarea";
-import { editedMainQuest, mainQuestEdited } from "../../features/wizard/wizardSlice";
+import { editedMainQuest, mainQuestEdited, mainQuestStagesEdited } from "../../features/wizard/wizardSlice";
 
 const TITLE_MAX_LENGTH = 120;
 const DESCRIPTION_MAX_LENGTH = 1000;
 
-/** The main quest of the proposal, both texts open to change. Says so when
+/** The main quest of the proposal, texts and stages open to change. Says so when
  *  quests are on but none came; shows nothing without quests. */
 export function ProposedMainQuest() {
   const { t } = useTranslation();
@@ -48,6 +49,11 @@ export function ProposedMainQuest() {
               onChange={(event) => dispatch(mainQuestEdited({ field: "description", value: event.target.value }))}
             />
           </div>
+          <StageFields
+            stages={quest.stages}
+            blank={() => ({ text: "", target: 1 })}
+            onChange={(stages) => dispatch(mainQuestStagesEdited(stages))}
+          />
         </div>
       ) : (
         <p className="wizard-hint">{t("wizard.mainQuest.none")}</p>

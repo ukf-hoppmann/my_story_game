@@ -20,6 +20,7 @@ from ..json_schema import strict_json_schema
 from .models import ChatMessage, ChatRequest, JsonSchema
 from story_game.utils.logging.router import LogRouter
 
+from .wire_item_type import ITEM_TYPE_FIELD, WireItemType, item_type_from_wire
 from .wire_condition import WireCondition, conditions_from_wire
 from .wire_link import normalize_link_quantity
 from .wire_profile import PROFILE_FIELD, WireProfile, profile_from_wire
@@ -39,6 +40,7 @@ class _WireEntity(_WireModel):
         min_length=1,
         description="Identity label; for a character use the character's proper name.",
     )
+    item_type: WireItemType = ITEM_TYPE_FIELD
     description: str = ""
     profile: WireProfile | None = PROFILE_FIELD
     conditions: list[WireCondition]
@@ -147,6 +149,7 @@ def _candidate_from_wire(
                 item.description,
                 conditions_from_wire(item.conditions),
                 tuple(item.aliases),
+                item_type=item_type_from_wire(item.item_type),
                 profile=profile_from_wire(item.profile),
             )
             for item in wire.entities

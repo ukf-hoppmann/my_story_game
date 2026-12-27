@@ -9,6 +9,10 @@ verworfene Wege stehen in den Notizen.
 - Nebenquests sind nur vorbereitet: Das Datenmodell kennt sie, aber nichts legt
   sie an. Sie kommen erst, wenn die Hauptquest stabil läuft.
 - Nur Ziele der Spielerfiguren, nie die von NPCs. Der Spieler legt keine an.
+- Freigegeben am 2026-12-27, noch nicht umgesetzt: Etappen mit Anzahl
+  ([NEW-quest-etappen_spec.md](../NEW-quest-etappen/NEW-quest-etappen_spec.md)).
+  Wo sie von den Abschnitten unten abweicht (Prüfen, Enden, Oberfläche), gilt
+  sie, sobald sie umgesetzt ist.
 
 ## Quests ein- und ausschalten
 
@@ -69,8 +73,8 @@ verworfene Wege stehen in den Notizen.
 ## Nächste Hauptquest
 
 - Von allein entsteht keine. Ist keine offen, startet der Spieler eine neue: Die
-  KI schlägt sie aus Prämisse, Zusammenfassungen und letzten Zügen vor, Titel
-  und Beschreibung sind änderbar, gespeichert wird erst beim Starten.
+  KI schlägt sie aus Prämisse, Zusammenfassungen und letzten Zügen vor, Titel,
+  Beschreibung und Etappen sind änderbar, gespeichert wird erst beim Starten.
 - Das gilt nach jedem Ende, nach dem Aufgeben und für Spiele, die ohne Hauptquest
   laufen. Bis dahin geht das Spiel ohne Quest weiter.
 - Endet eine Quest in einem Zug, steht das unter dem Abschnitt, zusammen mit dem

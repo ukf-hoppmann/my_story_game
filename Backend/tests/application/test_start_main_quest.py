@@ -12,6 +12,7 @@ from story_game.application.game_state import (
     RunConflict,
     RunTurnInProgress,
 )
+from story_game.application.initialization_models import ProposedStage
 from story_game.application.main_quest.errors import GoalError, GoalErrorKind
 from story_game.application.main_quest.start_main_quest import (
     StartMainQuest,
@@ -20,6 +21,7 @@ from story_game.application.main_quest.start_main_quest import (
 from story_game.domain import (
     ActorRole,
     GoalKind,
+    GoalStage,
     GoalStatus,
     StateRevision,
     StorySequence,
@@ -32,7 +34,10 @@ from tests.ids import sid
 ENDED = quest(GoalStatus.FAILED, ended_at=StorySequence(1))
 
 
-def start(store, *, initiator=INITIATOR, base=None):
+STAGES = (ProposedStage("Spuren finden", 2), ProposedStage("Ihn stellen"))
+
+
+def start(store, *, initiator=INITIATOR, base=None, stages=STAGES):
     return StartMainQuest(store, store, store, lambda: sid("g-new")).apply(
         StartMainQuestRequest(
             RUN_ID,
@@ -40,6 +45,7 @@ def start(store, *, initiator=INITIATOR, base=None):
             base or store.state.revision,
             "Den Verräter finden",
             "Wer Bertram bezahlt, ist bekannt.",
+            stages,
         )
     )
 
@@ -60,7 +66,23 @@ def test_the_quest_begins_with_the_latest_turn_and_belongs_to_the_players() -> N
     )
     assert (new.started_at, new.ended_at) == (StorySequence(3), None)
     assert new.owner_entity_ids == (w.MAREN, w.ALMA, w.BRUDER)
+    assert new.stages == (GoalStage("Spuren finden", 2), GoalStage("Ihn stellen"))
     assert store.commits == 1
+
+
+@pytest.mark.parametrize(
+    "stages",
+    [
+        (),
+        (ProposedStage("a"),) * 4,
+        (ProposedStage("  "),),
+        (ProposedStage("a", 0),),
+        (ProposedStage("a", 6),),
+    ],
+    ids=["none", "four", "blank", "zero", "six"],
+)
+def test_impossible_stages_are_refused(stages) -> None:
+    _refused(GoalStore(), GoalErrorKind.GOAL_STAGES_INVALID, stages=stages)
 
 
 def test_before_the_first_turn_it_counts_as_since_the_opening() -> None:

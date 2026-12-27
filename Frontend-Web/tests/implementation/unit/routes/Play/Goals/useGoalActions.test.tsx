@@ -40,13 +40,13 @@ describe("useGoalActions", () => {
     expect(result.current.pending).toEqual({ goalId: "g1", action: "check" });
     expect(check).toHaveBeenCalledWith("run-1", "g1", { base_revision: 3 });
 
-    await act(async () => answer({ outcome: "completed", quote: "Da ist er.", game_state: state(4) }));
+    await act(async () => answer({ outcome: "completed", counted: [], quote: "Da ist er.", game_state: state(4) }));
     expect(result.current.pending).toBeNull();
-    expect(result.current.feedback).toMatchObject({ goalId: "g1", result: { outcome: "completed", quote: "Da ist er." } });
+    expect(result.current.feedback).toMatchObject({ goalId: "g1", result: { outcome: "completed", counted: [], quote: "Da ist er." } });
   });
 
   it("drops a result once the game moved past it", async () => {
-    vi.spyOn(client, "recheckMainQuest").mockResolvedValue({ outcome: "open", quote: null, game_state: state(3) });
+    vi.spyOn(client, "recheckMainQuest").mockResolvedValue({ outcome: "open", counted: [], quote: null, game_state: state(3) });
     const { result, rerender } = render();
     await act(() => result.current.run("check", GOAL));
     expect(result.current.feedback).not.toBeNull();

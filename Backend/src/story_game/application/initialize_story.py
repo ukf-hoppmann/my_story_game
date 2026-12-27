@@ -113,8 +113,12 @@ class InitializeStory:
         if isinstance(extracted, Failure):
             return extracted
         self._diagnostics.trace("initialize_story.world_approval.start")
+        opening = generated.data.story_state.initialization
         approved = self._approve_world.apply(
-            ApproveInitialWorldRequest(extracted.data.candidate)
+            ApproveInitialWorldRequest(
+                extracted.data.candidate,
+                "" if opening is None else opening.narration,
+            )
         )
         if isinstance(approved, Failure):
             return approved

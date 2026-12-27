@@ -209,7 +209,9 @@
         "open": "Die Quest ist noch offen.",
         "completed": "Die Quest ist erledigt.",
         "failed": "Die Quest ist gescheitert.",
-        "quote": "„{{quote}}“"
+        "quote": "„{{quote}}“",
+        "nothingNew": "Nichts Neues. Die Quest ist noch offen.",
+        "counted": "Neu gezählt:"
       },
       "errors": {
         "notFound": "Dieses Ziel gibt es nicht mehr.",
@@ -222,7 +224,19 @@
         "trackingOff": "Ohne Welt-Tracking lässt sich nichts prüfen.",
         "nothingToCheck": "Seit Beginn der Quest gab es noch keinen Zug.",
         "modelUnavailable": "Das Modell hat nicht geantwortet. Versuch es später noch mal.",
-        "generic": "Das hat nicht geklappt. Versuch es noch mal."
+        "generic": "Das hat nicht geklappt. Versuch es noch mal.",
+        "stagesInvalid": "So sind die Etappen nicht möglich.",
+        "stagesComplete": "Damit wäre die Quest erledigt.",
+        "entryNotFound": "Diesen Eintrag gibt es nicht mehr."
+      },
+      "stages": {
+        "progress": "{{count}} von {{target}}",
+        "entry": "{{name}} (Zug {{turn}})",
+        "notCounted": "Zählt nicht",
+        "notCountedLabel": "„{{name}}“ zählt nicht",
+        "change": "Etappen ändern",
+        "save": "Speichern",
+        "cancel": "Abbrechen"
       }
     },
     "goalStatus": {
@@ -481,7 +495,7 @@
       "heading": "Hauptquest",
       "title": "Titel",
       "description": "Worum es geht",
-      "textMissing": "Gib der Hauptquest einen Titel und beschreibe, worum es geht.",
+      "textMissing": "Gib der Hauptquest einen Titel, beschreibe, worum es geht, und gib jeder Etappe einen Text.",
       "none": "Für diese Geschichte gibt es noch keine Hauptquest."
     },
     "noPlayerSelected": "Wähle eine Figur als Spieler, bevor du beginnst.",
@@ -754,5 +768,14 @@
         "unsupported": "Dieses Modell wertet keinen Negativ-Prompt aus."
       }
     }
+  },
+  "goalStages": {
+    "heading": "Etappen",
+    "text": "Etappe {{number}}",
+    "target": "Anzahl",
+    "targetLabel": "Anzahl für Etappe {{number}}",
+    "add": "Etappe ergänzen",
+    "remove": "Entfernen",
+    "removeLabel": "Etappe {{number}} entfernen"
   }
 }

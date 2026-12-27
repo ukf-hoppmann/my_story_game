@@ -305,9 +305,15 @@ class DropCause(StrEnum):
     STILL_IN_USE = "still_in_use"
     """A deactivation of an item the same proposal updates or links."""
     LOCATION_WITHOUT_SUCCESSOR = "location_without_successor"
-    """The removed place of a figure or creature that gets no new one."""
+    """A removed whereabouts of a being or an item that gets no new one."""
     DUPLICATE = "duplicate"
     """A new fact or link that equals one still active after the turn."""
+    SUPERSEDED = "superseded"
+    """A whereabouts of an item that another one of the same proposal outweighs."""
+    ONLY_MENTIONED = "only_mentioned"
+    """A new item without whereabouts that only direct speech speaks of."""
+    RETURNED = "returned"
+    """A new item that was left behind earlier and is active again; redirected."""
 
 
 class ProposalOrigin(StrEnum):
@@ -393,6 +399,8 @@ class CleanCause(StrEnum):
     """A text for a profile field that already says something else."""
     UNUSABLE_NAME = "unusable_name"
     """No proper name, or the name of someone else."""
+    PLACED_IN_SCENE = "placed_in_scene"
+    """An item put on an item, or new without whereabouts, got one."""
 
 
 @dataclass(frozen=True, slots=True)
@@ -400,7 +408,7 @@ class ProposalItemCleaned:
     """Something in a proposal item was changed, the item itself went on.
 
     ``area`` and ``index`` name the item, ``count`` how many parts ``cause``
-    removed, replaced or (``followed_scene``) added. ``content_id`` points to
+    removed, replaced or (``followed_scene``, ``placed_in_scene``) added. ``content_id`` points to
     their text in the content file.
     """
 

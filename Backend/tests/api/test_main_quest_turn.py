@@ -20,6 +20,7 @@ from story_game.application.initialization_models import (  # noqa: E402
     ProposedMainQuest,
 )
 from story_game.application.llm import (  # noqa: E402
+    MainQuestAchievement,
     MainQuestOutcome,
     MainQuestVerdict,
 )
@@ -39,6 +40,14 @@ from tests.persistence.test_postgres_persistence import (  # noqa: E402,F401
     _delete_run,
     postgres_store,
 )
+
+
+def reached() -> MainQuestVerdict:
+    """Fills the only stage of the simple quest."""
+    return MainQuestVerdict(
+        MainQuestOutcome.OPEN,
+        achieved=(MainQuestAchievement("[Test] Zugprosa.", "s1", "Am Ziel"),),
+    )
 
 
 class Model:
@@ -97,7 +106,7 @@ def test_retelling_from_before_the_end_of_a_quest_restores_it(postgres_store) ->
     with playing(postgres_store) as (client, run_id, model):
         assert summary(client, run_id) == [("[Test] Quest", "open", None, None)]
         play_turn_and_wait(client, run_id, "Ich sehe mich um.")
-        model.verdict = MainQuestVerdict(MainQuestOutcome.COMPLETED, "[Test] Zugprosa.")
+        model.verdict = reached()
 
         ending = play_turn_and_wait(client, run_id, "Ich gehe weiter.")
 
@@ -129,13 +138,14 @@ def _start(client: TestClient, run_id: str):
             "base_revision": revision,
             "title": "Die nächste Quest",
             "description": "Sie ist erfüllt.",
+            "stages": [{"text": "Die nächste Quest", "target": 1}],
         },
     )
 
 
 def test_a_game_with_quests_from_start_to_the_goals_page(postgres_store) -> None:  # noqa: F811
     with playing(postgres_store) as (client, run_id, model):
-        model.verdict = MainQuestVerdict(MainQuestOutcome.COMPLETED, "[Test] Zugprosa.")
+        model.verdict = reached()
         play_turn_and_wait(client, run_id)
         model.verdict = MainQuestVerdict(MainQuestOutcome.OPEN)
         assert _start(client, run_id).status_code == 200

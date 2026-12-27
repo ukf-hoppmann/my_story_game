@@ -20,15 +20,17 @@ from story_game.api.mappers import (
     player_input_to_api,
     proposal_to_api,
 )
-from story_game.api.mappers.state import profile_from_api
+from story_game.api.mappers.state import main_quest_to_api, profile_from_api
 from story_game.api.results import OperationFailed, unwrap
 from story_game.api.schemas.runs import (
     CharacterDecisionModel,
     ConfirmRunProposalRequestModel,
     ContinuationModel,
+    CountedEntryModel,
     EditCharacterRequestModel,
     GoalActionRequestModel,
     GoalCheckResultModel,
+    GoalStagesRequestModel,
     ItemDecisionModel,
     MainQuestModel,
     PlayerInputModel,
@@ -50,11 +52,17 @@ from story_game.application.load_player_input import (
     LoadOpenPlayerInputRequest,
     LoadPlayerInputRequest,
 )
+from story_game.application.initialization_models import ProposedStage
+from story_game.application.main_quest.change_goal_stages import (
+    ChangeGoalStagesRequest,
+    StageEdit,
+)
 from story_game.application.main_quest.goal_access import GoalRequest
 from story_game.application.main_quest.propose_main_quest import (
     ProposeMainQuestRequest,
 )
 from story_game.application.main_quest.start_main_quest import StartMainQuestRequest
+from story_game.application.main_quest.remove_goal_entry import RemoveGoalEntryRequest
 from story_game.application.player_input import PlayerInputStatus
 from story_game.application.replay_story_input import ReplayStoryInputRequest
 from story_game.application.submit_story_turn import SubmitStoryTurnRequest
@@ -237,7 +245,14 @@ def confirm_run(
                     None
                     if payload.main_quest is None
                     else MainQuestEdit(
-                        payload.main_quest.title, payload.main_quest.description
+                        payload.main_quest.title,
+                        payload.main_quest.description,
+                        None
+                        if payload.main_quest.stages is None
+                        else tuple(
+                            ProposedStage(stage.text, stage.target)
+                            for stage in payload.main_quest.stages
+                        ),
                     )
                 ),
             )
@@ -429,8 +444,72 @@ def check_goal(
     return GoalCheckResultModel(
         outcome=checked.outcome.value,
         quote=checked.quote,
+        counted=[
+            CountedEntryModel(
+                stage=item.stage, name=item.name, turn=item.turn, quote=item.quote
+            )
+            for item in checked.counted
+        ],
         game_state=game_state_to_api(checked.state),
     )
+
+
+@runs_router.post(
+    "/{run_id}/goals/{goal_id}/stages",
+    response_model=GameStateModel,
+    summary="Replace the stages of an open goal as a new revision",
+)
+def change_goal_stages(
+    run_id: Annotated[UUID, Path()],
+    goal_id: Annotated[UUID, Path()],
+    payload: GoalStagesRequestModel,
+    dependencies: Annotated[ApiDependencies, Depends(get_api_dependencies)],
+    initiator: Annotated[RunInitiator, Depends(get_current_initiator)],
+) -> GameStateModel:
+    updated = unwrap(
+        dependencies.goals.change_stages.apply(
+            ChangeGoalStagesRequest(
+                StableId(run_id),
+                initiator,
+                StableId(goal_id),
+                StateRevision(payload.base_revision),
+                tuple(
+                    StageEdit(stage.text, stage.target, stage.keeps)
+                    for stage in payload.stages
+                ),
+            )
+        )
+    )
+    return game_state_to_api(updated)
+
+
+@runs_router.post(
+    "/{run_id}/goals/{goal_id}/stages/{stage}/entries/{entry}/remove",
+    response_model=GameStateModel,
+    summary="Remove one counted entry of an open goal as a new revision",
+)
+def remove_goal_entry(
+    run_id: Annotated[UUID, Path()],
+    goal_id: Annotated[UUID, Path()],
+    stage: Annotated[int, Path(ge=0)],
+    entry: Annotated[int, Path(ge=0)],
+    payload: GoalActionRequestModel,
+    dependencies: Annotated[ApiDependencies, Depends(get_api_dependencies)],
+    initiator: Annotated[RunInitiator, Depends(get_current_initiator)],
+) -> GameStateModel:
+    updated = unwrap(
+        dependencies.goals.remove_entry.apply(
+            RemoveGoalEntryRequest(
+                StableId(run_id),
+                initiator,
+                StableId(goal_id),
+                StateRevision(payload.base_revision),
+                stage,
+                entry,
+            )
+        )
+    )
+    return game_state_to_api(updated)
 
 
 def _goal_request(
@@ -468,7 +547,7 @@ def propose_main_quest(
             )
         )
     )
-    return MainQuestModel(title=proposed.title, description=proposed.description)
+    return main_quest_to_api(proposed)
 
 
 @runs_router.post(
@@ -490,6 +569,9 @@ def start_main_quest(
                 StateRevision(payload.base_revision),
                 payload.title,
                 payload.description,
+                tuple(
+                    ProposedStage(stage.text, stage.target) for stage in payload.stages
+                ),
             )
         )
     )

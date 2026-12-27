@@ -11,7 +11,6 @@ from story_game.application.llm import (
     CandidateEntity,
     CandidateEntityUpdate,
     CandidateFact,
-    CandidateItemType,
     CandidateLifetime,
     CandidateLink,
     CandidateRemoval,
@@ -28,6 +27,7 @@ from ..json_schema import strict_json_schema
 from .models import ChatMessage, ChatRequest, JsonSchema
 from story_game.utils.logging.router import LogRouter
 
+from .wire_item_type import ITEM_TYPE_FIELD, WireItemType, item_type_from_wire
 from .wire_condition import WireCondition, conditions_from_wire
 from .wire_link import normalize_link_quantity
 from .wire_profile import PROFILE_FIELD, WireProfile, profile_from_wire
@@ -58,9 +58,7 @@ class _WireNewEntity(_WireModel):
             "under another name; otherwise null."
         ),
     )
-    item_type: Literal["ding", "teil", "wirkung", "geste", "kulisse"] | None = Field(
-        description="What an item is; null for every other kind.",
-    )
+    item_type: WireItemType = ITEM_TYPE_FIELD
     description: str = ""
     profile: WireProfile | None = PROFILE_FIELD
     conditions: list[WireCondition]
@@ -202,15 +200,6 @@ _LIFETIMES = {
 }
 """The wire words are German: the prompt names exactly these."""
 
-_ITEM_TYPES = {
-    "ding": CandidateItemType.THING,
-    "teil": CandidateItemType.PART,
-    "wirkung": CandidateItemType.EFFECT,
-    "geste": CandidateItemType.GESTURE,
-    "kulisse": CandidateItemType.SCENERY,
-}
-
-
 def build_request(call: LLMGenerationCall[TurnExtractionRequest]) -> ChatRequest:
     parts = call.request.parts
     wire_model = _wire_model(call.request)
@@ -305,7 +294,7 @@ def _candidate_from_wire(
                 tuple(item.aliases),
                 _evidence(item),
                 item.same_as,
-                None if item.item_type is None else _ITEM_TYPES[item.item_type],
+                item_type_from_wire(item.item_type),
                 profile_from_wire(item.profile),
             )
             for item in wire.new_entities

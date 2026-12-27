@@ -14,6 +14,9 @@ class GoalErrorKind(StrEnum):
     MAIN_QUEST_ALREADY_OPEN = "main_quest_already_open"
     WORLD_TRACKING_DISABLED = "world_tracking_disabled"
     NOTHING_TO_CHECK = "goal_nothing_to_check"
+    GOAL_STAGES_INVALID = "goal_stages_invalid"
+    GOAL_STAGES_COMPLETE = "goal_stages_complete"
+    GOAL_ENTRY_NOT_FOUND = "goal_entry_not_found"
 
 
 _MESSAGES = {
@@ -28,6 +31,15 @@ _MESSAGES = {
     GoalErrorKind.NOTHING_TO_CHECK: (
         "Seit dem Beginn der Quest gibt es noch keinen Zug."
     ),
+    GoalErrorKind.GOAL_STAGES_INVALID: (
+        "So sind die Etappen nicht möglich: eine bis drei, jede mit Text und "
+        "einer Anzahl von 1 bis 5, die nicht kleiner ist als schon gezählt."
+    ),
+    GoalErrorKind.GOAL_STAGES_COMPLETE: (
+        "Damit wäre die Quest erledigt. Selbst als erledigt markieren lässt "
+        "sie sich nicht."
+    ),
+    GoalErrorKind.GOAL_ENTRY_NOT_FOUND: "Diesen gezählten Eintrag gibt es nicht.",
 }
 
 

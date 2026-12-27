@@ -12,6 +12,7 @@ function goal(patch: Partial<Goal> = {}): Goal {
     owner_entity_ids: [],
     started_at: null,
     ended_at: null,
+    stages: [{ text: "Den Kurier finden", target: 1, entries: [] }],
     ...patch,
   };
 }

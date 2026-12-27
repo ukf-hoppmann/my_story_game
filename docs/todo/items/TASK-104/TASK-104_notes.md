@@ -2,22 +2,25 @@
 
 ## State
 
-- Goal/Status: Erstes Testspiel (8 Züge) ausgewertet, daraus sind vier Tasks geworden (2026-12-25). Zweites Testspiel (11 Züge) liegt als Export vor; ausgewertet ist bisher nur die eine doppelte Figur, daraus ist `TASK-126` geworden. (2026-12-26)
+- Goal/Status: Erstes Testspiel (8 Züge) ausgewertet, daraus sind vier Tasks geworden (2026-12-25). Zweites Testspiel (11 Züge) liegt als Export vor; ausgewertet ist bisher nur die eine doppelte Figur, daraus ist `TASK-126` geworden. Drittes Testspiel (7 Züge) auf Gegenstände ausgewertet, daraus ist die Spec „Gegenstände mit festem Verbleib“ in `STORY-024` geworden. (2026-12-27)
 - Next step: Den Rest des zweiten Testspiels (11 Züge) auswerten. (2026-12-26)
 - Open:
+  - Drittes Testspiel: falscher Schauplatzwechsel in Zug 5, kein dauerhafter Fakt zu Auftrag und Lohn, falsch entfernte `knows`-Beziehungen in Zug 2 (2026-12-27)
   - Befund aus dem zweiten Testspiel: Frage an eine Figur ohne Antwort im selben Abschnitt, siehe `TASK-108` (2026-12-26)
   - Im zweiten Testspiel ansehen: Handlung ausgeführt (`TASK-108`, Kriterium 4), neuer Schauplatz genannt und Figuren ohne Ortsangabe (`TASK-109`), Einordnung neuer Gegenstände (`TASK-110`), Griffe und Haltungen als anhaltend (`TASK-111`), Füllung des Steckbriefs (`TASK-106`), Geschlecht richtig gewählt und keine Stimmungen in den Charakterzügen (`TASK-125`), doppelte Einträge (`TASK-099`, `TASK-100`) (2026-12-26)
   - Im nächsten Spiel ansehen, ob das Modell den Eigennamen einer schon bekannten Figur in `new_name` nennt, und nur echte Eigennamen (`TASK-126`) (2026-12-26)
   - Im nächsten Spiel ansehen, ob bei getrennten Extraktions-Aufrufen Beziehungen oder Fakten wegfallen, weil sie eine gerade benannte Figur mit dem neuen Namen statt mit dem Handle ansprechen (`TASK-126`) (2026-12-26)
   - Charakterzüge: Trotz geschärftem Prompt wurde ein momentaner Ausdruck zum Charakterzug, bisher ein Fall. Weiter beobachten oder das Feld nur noch dem Nutzer überlassen (`TASK-125`)? (2026-12-26)
   - Die übrigen Punkte des zweiten Testspiels sind noch nicht ausgewertet (2026-12-26)
+  - Beim nächsten Spielstart ansehen, ob ein Schauplatz entsteht, ein Schiff ein Ort ist und jeder Gegenstand einen Besitzer oder Platz hat; das Ergebnis mit E4B entscheidet über R1 und den Modellvergleich; R2 ist durch `STORY-024` weitgehend erledigt (2026-12-27)
   - Kriterium 3: `TASK-100` hat sich bewährt, Empfehlung: bleibt; `TASK-097` war hier nicht nötig (2026-12-25)
 - Decided:
+  - Prompts für Spielstart und Züge ändern: Schauplätze zuerst, Schiffe als Orte, wichtiges Eingebautes als Gegenstand (Owner, 2026-12-27)
   - Doppelte Figur: N1, N2 und N3 umsetzen (`TASK-126`), N4 nicht (Owner, 2026-12-26)
   - Für V1 bis V4 Tasks anlegen und planen (Owner, 2026-12-25)
 - References: STORY-024, TASK-105, TASK-106, TASK-098, TASK-099, TASK-100, TASK-101, TASK-102, TASK-095, TASK-055, TASK-083, TASK-108, TASK-109, TASK-110, TASK-111, TASK-125, TASK-126
 
-State confirmed after entry 2026-12-26 — Doppelte Figur im zweiten Testspiel (f8c33c992231)
+State confirmed after entry 2026-12-27 — Übernahme der Prompts in main (b9bda1d2f122)
 
 ## 2026-12-25 — Auswertung des ersten Testspiels
 
@@ -139,3 +142,77 @@ Empfehlung: N1 und N2 zusammen, danach N3. N4 nicht.
 ### Open
 
 - Siehe Kopf.
+
+## 2026-12-27 — Drittes Testspiel: Gegenstände
+
+### Discussed
+
+Grundlage: Export mit Datenbank und Logs vom 2026-12-27, 7 Züge, Logmodus `debug`, Modell Gemma 4 E4B. Ausgewertet sind die Gegenstände.
+
+- 8 Gegenstände, 7 davon am Ende ohne Verbleib, 0 gelöscht. Das Modell schlug genau eine Löschung vor, die Freigabe verwarf sie.
+
+| Ursache | Gegenstände |
+|---|---|
+| Besitz entfernt, obwohl der neue Ort ein unbekannter Verweis war: Das Paar greift nur, wenn beide Enden auflösbar sind | 2 |
+| Löschung als `still_in_use` verworfen, obwohl Update (nur momentan) und Beziehung (Ziel kein Ort) selbst wegfielen | 1 (auch in Zeile 1) |
+| Zwei Besitzer im selben Vorschlag, beide verworfen | 2 |
+| Möbelstück: beim Spielstart gibt es keine Einordnung | 1 |
+| Nur in wörtlicher Rede versprochen; der Prompt nennt „versprochen“ als Grund zum Anlegen | 3 |
+
+- Die ersten beiden Zeilen sind mit der echten Freigabe nachgestellt.
+- Beim Spielstart nannte das Modell den Schauplatz nur in `scene_refs`, nicht als Ort. Bis Zug 2 gab es deshalb keinen Ort, an dem etwas liegen konnte.
+- Folge für die Erzählung: Der verlorene Besitz fehlt im Prompt des nächsten Zugs.
+- Nebenbefunde: In Zug 5 sprang der Schauplatz ohne Anlass zurück. Alle Fakten zu Auftrag, Lohn und Termin ordnete das Modell als momentan ein. In Zug 2 entfernte es zwei `knows`-Beziehungen, die laut eigener Begründung bleiben sollten.
+
+### Decided
+
+- Lösung in `STORY-024`, Spec STORY-024_spec_gegenstaende.md (Owner, 2026-12-27).
+
+### Open
+
+- Siehe Kopf.
+
+## 2026-12-27 — Spielstart ohne Schauplatz
+
+### Discussed
+
+Grundlage: Export vom 2026-12-27 mit Logs von drei Spielstarts, Gemma 4 E4B. Nur der Spielstart ist ausgewertet, die Züge im Log nicht.
+
+- Keiner der drei Starts hat einen Schauplatz. Zweimal war ein Schiff, in dem die Handlung spielt, als Gegenstand eingeordnet; Aufenthalt und Schauplatz wurden deshalb verworfen. Einmal nannte das Modell den Raum nur in `scene_refs` und legte ihn nicht an.
+- Anteil des Prompts: Fahrzeuge kamen nicht vor, Gegenstände brauchten keinen Platz, und Eingebautes war durch „besitzen oder weitergeben“ ausgeschlossen. Der Schauplatz wird erst am Ende der Antwort genannt, wenn die Einträge schon geschrieben sind.
+- Anteil des Modells: Dass jeder Schauplatz angelegt werden muss, stand schon im Prompt.
+
+| Nr. | Vorschlag | Für | Gegen |
+|---|---|---|---|
+| P | Prompts: Schauplätze zuerst, Schiffe als Orte, jeder Gegenstand mit Besitzer oder Platz, neues Beispiel | hilft jedem Modell | Wirkung nur mit echtem Modell messbar |
+| R1 | Feste Regel beim Start: Ein Gegenstand, in dem eine Figur ist und der als Schauplatz genannt wird, wird zum Ort | mit den geloggten Antworten nachgestellt: beide Schiff-Starts stimmen | hilft nicht, wenn der Ort gar nicht angelegt ist; ändert `llm-integration` §6a und `story-turn` Regel 4 |
+| R2 | Feste Regel beim Start: Was weder Besitzer noch Platz hat, kommt an den Hauptschauplatz | ordnet den Rest zu | rät; braucht dieselbe Regeländerung |
+| M | Größeres offenes Modell, verglichen mit einem Skript, das geloggte Eröffnungen nachspielt | beseitigt vermutlich mehr als eine Regel | nicht gemessen; braucht mehr Speicher |
+
+- In den Zügen musste auch die Stufe „ding“ in `item_type` wichtiges Eingebautes einschließen, sonst hätte die Freigabe es als „teil“ oder „kulisse“ verworfen.
+- Empfehlung: zuerst P, dann ein neuer Start; R1 und R2 nur, wenn P und ein größeres Modell nicht reichen.
+
+### Decided
+
+- P umsetzen, für Spielstart und Züge (Owner, 2026-12-27).
+
+### Open
+
+- R1, R2 und M sind nicht entschieden, siehe Kopf.
+
+## 2026-12-27 — Übernahme der Prompts in main
+
+### Discussed
+
+- Vor der Übernahme kamen die Regeln aus `STORY-024` (Verbleib von Gegenständen) in `main`. Beide ändern dieselben Prompts. Zusammengeführt ist es so: Die Texte aus `STORY-024` bleiben, dazu kommen Schauplätze zuerst, Schiffe als Orte und wichtiges Eingebautes als Gegenstand.
+- `item_type` gibt es seit `STORY-024` auch beim Spielstart. Die Stufe „ding“ schließt dort jetzt ebenfalls wichtiges Eingebautes ein, sonst fiele die defekte Maschine beim Start weg.
+- R2 ist durch `STORY-024` weitgehend erledigt: Neue Gegenstände ohne Verbleib liegen am Hauptschauplatz, und ein nur in `scene_refs` genannter Raum wird als Ort angelegt.
+- Die drei geloggten Starts, erneut durch die Freigabe gespielt (Einordnung der Gegenstände dabei ergänzt, weil die alten Antworten sie nicht enthalten): Zwei haben jetzt einen Schauplatz. Der dritte hat keinen, weil das Schiff als Gegenstand eingeordnet war. Diesen Fall deckt nur der neue Prompt oder R1 ab.
+
+### Decided
+
+- Prompts in `main` übernehmen (Owner, 2026-12-27).
+
+### Open
+
+- R1 und M sind nicht entschieden, siehe Kopf.

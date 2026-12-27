@@ -1,4 +1,4 @@
-"""A figure's place is only removed together with a new one (TASK-102, rule 5)."""
+"""A place is only removed together with a new one (TASK-102, rule 5, STORY-024)."""
 
 from __future__ import annotations
 
@@ -40,11 +40,13 @@ def test_a_figure_or_creature_keeps_its_place_without_a_new_one() -> None:
     approval.assert_no_text_logged("Brin", "Halle")
 
 
-def test_an_item_may_lose_its_place() -> None:
+def test_an_item_keeps_its_place_without_a_new_one() -> None:
     approval = approve("l3")
 
-    assert approval.dropped == []
-    assert place(approval, BOOK) is None
+    assert approval.dropped == [
+        ("removed_links", 0, DropCause.LOCATION_WITHOUT_SUCCESSOR)
+    ]
+    assert place(approval, BOOK) == HALL
 
 
 def test_a_move_is_kept() -> None:

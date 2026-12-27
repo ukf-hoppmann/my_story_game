@@ -2,11 +2,12 @@
 
 ## State
 
-- Goal/Status: `TASK-130` bis `TASK-133` sind in `main` und bestätigt; `NEW-hauptquest-neu-starten` ist in Arbeit, das Testspiel offen. (2026-12-27)
-- Next step: `NEW-hauptquest-neu-starten` prüfen; Testspiel `TASK-134` mit echtem Modell, es muss darauf nicht warten. (2026-12-27)
+- Goal/Status: `TASK-130` bis `TASK-133` sind in `main` und bestätigt. Das erste Testspiel zeigte, dass eine Quest mit mehreren Aufträgen zu früh endet; dafür ist `NEW-quest-etappen` in `main` und wartet auf Bestätigung. `NEW-hauptquest-neu-starten` ist in Arbeit. (2026-12-27)
+- Next step: `NEW-hauptquest-neu-starten` prüfen; Testspiel `TASK-134`, es muss darauf nicht warten. (2026-12-27)
 - Open: Nichts. (2026-12-27)
 - Decided:
   - Nach dem Ende einer Hauptquest fragt das Spiel, eine neue startet der Spieler; ersetzt „die KI leitet automatisch die nächste ab“ (Owner, 2026-12-27)
+  - Quests bekommen ein bis drei Etappen mit fester Anzahl; das Spiel zählt (Owner, 2026-12-27)
   - `TASK-130` bis `TASK-133` bestätigt (Owner, 2026-12-27)
   - Nach `main` mergen, sobald alles getestet ist, ohne weitere Rückfrage (Owner, 2026-12-27)
   - Pläne für `TASK-131`, `TASK-132` und `TASK-133` freigegeben (Owner, 2026-12-27)
@@ -26,9 +27,9 @@
   - Erledigt und gescheitert setzt das Spiel, wenn die Erzählung es zeigt; aufgegeben nur der Spieler; er kann ein Ziel wieder öffnen (Owner, 2026-12-27)
   - Das Hauptziel bestimmt die KI; eigener Modellaufruf im Zug (Owner, 2026-12-27)
   - Beim Spielstart entsteht nur die Hauptquest, sinnvoll abgeleitet (Owner, 2026-12-27)
-- References: Spec STORY-026_spec.md; NEW-hauptquest-neu-starten, TASK-130, TASK-131, TASK-132, TASK-133, TASK-134; TASK-127, STORY-024, TASK-049, TASK-080
+- References: Spec STORY-026_spec.md; TASK-130, TASK-131, TASK-132, TASK-133, TASK-134, NEW-quest-etappen, NEW-hauptquest-neu-starten; TASK-127, STORY-024, TASK-049, TASK-080
 
-State confirmed after entry 2026-12-27 — Neue Hauptquest auf Knopfdruck (d3a45200d336)
+State confirmed after entry 2026-12-27 — Etappen und neue Hauptquest zusammengeführt (812bb2ae51e7)
 
 ## 2026-12-26 — Anlage
 
@@ -319,3 +320,25 @@ Backlog-Stand: Auf `main` heißt die Story `STORY-026`. `TODO.md` und `archive.m
 - Möglichkeit B aus dem Vorschlag: fragen statt automatisch ableiten, umgesetzt in einer neuen Session mit Sonnet (Owner). Task `NEW-hauptquest-neu-starten` unter dieser Story, dort stehen die Einzelheiten.
 - Damit entfallen zwei Entscheidungen vom 2026-12-27: Die nächste Quest entsteht nicht mehr automatisch, und laufende Spiele ohne Quest bekommen den Knopf.
 - `story-turn` Regeln 4 und 9 und `llm-integration` §6d und §8 sind angepasst.
+
+## 2026-12-27 — Etappen mit Anzahl
+
+### Discussed
+
+- Anlass ist das erste Testspiel (`TASK-134`): Eine Quest hatte keinen Zwischenstand und endete nach dem ersten Auftrag.
+- Folge für den Umfang der Story: Der bisher ausgeschlossene Fortschritt kommt als Zählung dazu, Balken bleiben draußen. Ob eine Quest erledigt ist, entscheidet nicht mehr das Modell.
+
+### Decided
+
+- Etappen mit Anzahl für alle Quests, Aufgabe `NEW-quest-etappen` (Owner, 2026-12-27).
+
+### Open
+
+- Siehe Kopf.
+
+## 2026-12-27 — Etappen und neue Hauptquest zusammengeführt
+
+### Discussed
+
+- Beide Änderungen entstanden gleichzeitig auf verschiedenen Branches und ändern dieselben Regeln. Sie widersprechen sich nicht: Das Spiel zählt die Etappen und beendet die Quest, eine neue startet der Spieler. Der Vorschlag bringt Etappen mit, die er vor dem Starten ändern kann, wie im Wizard.
+- `story-turn` Regeln 4 und 9 und `llm-integration` §6d und §8 enthalten jetzt beides.

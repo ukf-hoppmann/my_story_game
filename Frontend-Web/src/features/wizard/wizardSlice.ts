@@ -7,6 +7,7 @@ import type {
   ItemDecision,
   MainQuest,
   MainQuestEdit,
+  MainQuestStage,
   ProposeRunRequest,
   RunProposal,
   WorldState,
@@ -17,6 +18,7 @@ import {
   profileTexts,
   type ProfileField,
 } from "../../components/CharacterProfile/characterProfile";
+import { hasStageTexts } from "../../components/GoalStages/stages";
 
 export type WizardStep = "welt" | "figur" | "stil" | "review";
 
@@ -239,8 +241,11 @@ const wizardSlice = createSlice({
         decision.removed = !decision.removed;
       }
     },
-    mainQuestEdited(state, action: PayloadAction<{ field: keyof MainQuest; value: string }>) {
+    mainQuestEdited(state, action: PayloadAction<{ field: "title" | "description"; value: string }>) {
       state.mainQuestEdit[action.payload.field] = action.payload.value;
+    },
+    mainQuestStagesEdited(state, action: PayloadAction<MainQuestStage[]>) {
+      state.mainQuestEdit.stages = action.payload;
     },
     wizardReset() {
       return initialState;
@@ -264,6 +269,7 @@ export const {
   characterRemovalToggled,
   itemRemovalToggled,
   mainQuestEdited,
+  mainQuestStagesEdited,
   wizardReset,
 } = wizardSlice.actions;
 
@@ -330,10 +336,13 @@ export function editedMainQuest(state: WizardState): MainQuest | null {
   return proposed ? { ...proposed, ...state.mainQuestEdit } : null;
 }
 
-/** A proposed main quest needs both texts before the story can start. */
+/** A proposed main quest needs all its texts before the story can start. */
 export function hasCompleteMainQuest(state: WizardState): boolean {
   const quest = editedMainQuest(state);
-  return !quest || (quest.title.trim().length > 0 && quest.description.trim().length > 0);
+  return (
+    !quest ||
+    (quest.title.trim().length > 0 && quest.description.trim().length > 0 && hasStageTexts(quest.stages))
+  );
 }
 
 /** The quest texts that differ from the proposal; `undefined` if none does. */
@@ -349,6 +358,9 @@ function changedMainQuest(state: WizardState): MainQuestEdit | undefined {
   }
   if (quest.description !== proposed.description) {
     changes.description = quest.description;
+  }
+  if (JSON.stringify(quest.stages) !== JSON.stringify(proposed.stages)) {
+    changes.stages = quest.stages;
   }
   return Object.keys(changes).length > 0 ? changes : undefined;
 }

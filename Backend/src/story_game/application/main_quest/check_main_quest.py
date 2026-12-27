@@ -1,4 +1,4 @@
-"""Ask whether the narration ends the open main quest (llm-integration §6d)."""
+"""Ask what the narration does to the open main quest (llm-integration §6d)."""
 
 from __future__ import annotations
 
@@ -17,6 +17,7 @@ from story_game.application.llm import (
     MainQuestCheckPort,
     MainQuestCheckRequest,
     MainQuestPromptResolver,
+    MainQuestStageState,
     MainQuestVerdict,
 )
 from story_game.application.prompt_origin import trace_prompt_origin
@@ -25,7 +26,7 @@ from story_game.application.story_turn_errors import (
     StoryTurnErrorKind,
     story_model_failure,
 )
-from story_game.domain import GameConfiguration
+from story_game.domain import GameConfiguration, GoalStage
 
 
 @dataclass(frozen=True, slots=True)
@@ -36,6 +37,7 @@ class CheckMainQuestRequest:
     """In a turn exactly the new narration."""
     title: str
     description: str
+    stages: tuple[GoalStage, ...]
     owners: tuple[str, ...]
     """Names of the characters the quest belongs to."""
     configuration: GameConfiguration
@@ -84,6 +86,14 @@ class CheckMainQuest:
                     description=request.description,
                     owners=request.owners,
                     language=request.configuration.language,
+                    stages=tuple(
+                        MainQuestStageState(
+                            stage.text,
+                            stage.target,
+                            tuple(entry.name for entry in stage.entries),
+                        )
+                        for stage in request.stages
+                    ),
                 ),
             )
         except (KeyError, ValueError) as error:
@@ -112,15 +122,24 @@ class CheckMainQuest:
             )
             return Failure(story_model_failure(checked.error))
         verdict = checked.data
+
+        def told(quote: str | None) -> bool:
+            return quote is not None and any(
+                quote in item for item in call.request.narrations
+            )
+
         self._diagnostics.trace(
             "check_main_quest.result",
             content=self._diagnostics.content(
-                "check_main_quest.result", quote=verdict.quote
+                "check_main_quest.result",
+                quote=verdict.quote,
+                achieved=verdict.achieved,
             ),
             outcome=verdict.outcome,
             has_quote=verdict.quote is not None,
-            quote_in_narration=verdict.quote is not None
-            and any(verdict.quote in item for item in call.request.narrations),
+            quote_in_narration=told(verdict.quote),
+            achieved_count=len(verdict.achieved),
+            achieved_in_narration=sum(told(item.quote) for item in verdict.achieved),
         )
         return Success(verdict)
 

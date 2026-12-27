@@ -40,6 +40,12 @@ RULE_HELP = {
     "goal_period_invalid": "Beginn und Ende des Ziels passen nicht zu seinem Status.",
     "goal_main_already_open": "Es ist schon eine Hauptquest offen.",
     "goal_end_without_quote": "Ende der Hauptquest ohne Belegstelle: das Modell nennt keinen Satz, der es zeigt; die Quest bleibt offen.",
+    "goal_stages_invalid": "Die Etappen sind so nicht möglich (ein bis drei, mit Text und Anzahl von 1 bis 5), oder ein Eintrag hat keinen Namen.",
+    "goal_completion_invalid": "Genau eine erledigte Quest hat alle Etappen voll; eine Antwort, die erfüllt und scheitern lässt, verliert das Scheitern.",
+    "goal_stage_unknown": "Gezähltes für eine Etappe, die die Quest nicht hat.",
+    "goal_stage_full": "Die Etappe ist schon voll; mehr zählt nicht.",
+    "goal_entry_duplicate": "Schon gezählt: derselbe Name in dieser Etappe, oder im selben Zug ein zweiter Eintrag für sie.",
+    "goal_entry_without_quote": "Gezähltes ohne Belegstelle: das Modell nennt keinen Satz, der es zeigt.",
     "goal_reference_duplicate": "Das Ziel wird mehrfach auf dieselbe Entität bezogen.",
     "goal_unknown": "Der Verweis zeigt auf ein Ziel, das es nicht gibt.",
     "link_unknown": "Der Verweis zeigt auf eine Beziehung, die es nicht gibt (z. B. beim Entfernen).",
@@ -64,9 +70,12 @@ CAUSE_HELP = {
     "same_as": "Vom Modell als vorhanden markiert: die neue Entität gibt es schon; sie wird nicht angelegt, Verweise zeigen auf die vorhandene.",
     "not_a_thing": "Kein eigenständiger Gegenstand: das Modell ordnet ihn selbst als Teil von etwas, Wirkung, Geste oder Kulisse ein; er wird nicht angelegt.",
     "body_part": "Körperteil: der neue Gegenstand ist nur ein Körperteil oder eine Geste einer Figur und wird nicht angelegt.",
-    "still_in_use": "Noch benutzt: der Vorschlag legt den Gegenstand still und ändert oder verknüpft ihn zugleich; er bleibt aktiv.",
-    "location_without_successor": "Ort ohne Nachfolger: eine Figur oder Kreatur verliert ihren Ort nur zusammen mit einem neuen.",
+    "still_in_use": "Noch benutzt: der Vorschlag legt den Gegenstand still und speichert zugleich etwas über ihn (Änderung oder Beziehung); er bleibt aktiv.",
+    "location_without_successor": "Verbleib ohne Nachfolger: eine Figur, eine Kreatur oder ein Gegenstand verliert Ort, Besitzer oder Behälter nur zusammen mit einem neuen.",
     "duplicate": "Gleiches: diesen Fakt oder diese Beziehung gibt es schon; er wird nicht noch einmal gespeichert.",
+    "superseded": "Überstimmt: ein Gegenstand hat nur einen Verbleib; ein anderer Besitzer oder Ort desselben Vorschlags geht vor.",
+    "only_mentioned": "Nur erwähnt: der neue Gegenstand hat keinen Verbleib und kommt nur in wörtlicher Rede vor; er wird nicht angelegt.",
+    "returned": "Zurückgekehrt: ein gleichnamiger Gegenstand lag noch am Schauplatz; er wird wieder aktiv, Verweise zeigen auf ihn.",
 }
 CAUSE_LABELS = {
     "invariant": "Regelverstoß", "unknown_reference": "Unbekannter Verweis",
@@ -78,6 +87,9 @@ CAUSE_LABELS = {
     "still_in_use": "Noch benutzt",
     "location_without_successor": "Ort ohne Nachfolger",
     "duplicate": "Gilt schon",
+    "superseded": "Überstimmter Verbleib",
+    "only_mentioned": "Nur in Rede genannt",
+    "returned": "Zurückgekehrt (umgeleitet)",
 }
 AREA_LABELS = {
     "added_links": "Beziehungen", "new_entities": "Neue Dinge", "added_facts": "Fakten",
@@ -85,6 +97,7 @@ AREA_LABELS = {
     "entity_updates": "Änderungen an Dingen", "removed_facts": "Entfernte Fakten",
     "deactivated_entities": "Stillgelegte Dinge",
     "main_quest_end": "Ende der Hauptquest", "main_quest_next": "Neue Hauptquest",
+    "main_quest_progress": "Gezähltes der Hauptquest",
 }
 STATUS_HELP = {
     "done": "Der Zug wurde fertig erzählt und gespeichert.",

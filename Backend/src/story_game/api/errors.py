@@ -99,6 +99,9 @@ _GOAL_STATUS: dict[GoalErrorKind, tuple[int, str]] = {
     GoalErrorKind.MAIN_QUEST_ALREADY_OPEN: (409, "main_quest_already_open"),
     GoalErrorKind.WORLD_TRACKING_DISABLED: (409, "world_tracking_disabled"),
     GoalErrorKind.NOTHING_TO_CHECK: (409, "goal_nothing_to_check"),
+    GoalErrorKind.GOAL_STAGES_INVALID: (422, "goal_stages_invalid"),
+    GoalErrorKind.GOAL_STAGES_COMPLETE: (409, "goal_stages_complete"),
+    GoalErrorKind.GOAL_ENTRY_NOT_FOUND: (404, "goal_entry_not_found"),
 }
 
 _REWIND_STATUS: dict[RewindErrorKind, tuple[int, str]] = {

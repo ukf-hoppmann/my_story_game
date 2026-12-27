@@ -119,8 +119,8 @@ Ausnahme für schwache lokale Modelle, Scope `llm-integration` §6c), entfallen
 in Zügen Extraktion und Freigabe: Ein Zug speichert eine leere Änderungsmenge,
 die Welt bleibt auf ihrem letzten Stand. Eine Policy liest die Einstellung bei
 jedem Zug neu. Der Spielstart erfasst die Welt immer, unabhängig vom Schalter. Die Freigabe (`ApproveWorldChanges`, gemeinsam für Züge und den Spielstart) prüft jeden Eintrag
-des Vorschlags einzeln, in fünf festen Schritten: Zuordnen, Bauen, Gruppieren,
-Anwenden, Berichten ([Katalog](../development/interfaces/catalog-application.md)). Eine neue Entität, die es schon gibt, wird nicht
+des Vorschlags einzeln, in festen Schritten: Zuordnen, Bauen, Verbleib von
+Gegenständen klären, Gruppieren, Anwenden, Berichten ([Katalog](../development/interfaces/catalog-application.md)). Eine neue Entität, die es schon gibt, wird nicht
 angelegt: erkannt an Name oder Alias (gleiche Art), sonst daran, dass das Modell
 selbst das Handle der vorhandenen nennt (`same_as`). Alles, was auf sie zeigt,
 zeigt auf die vorhandene, ihre übrigen Namen werden Aliase. Updates löschen
@@ -132,23 +132,41 @@ nicht. Namen und Aliase aus den Updates gelten schon im selben Zug beim
 Wiedererkennen, sodass eine zugleich vorgeschlagene neue Figur dieses Namens
 umgeleitet wird. Ein Eintrag mit unbekannter Referenz oder verletzter
 Domänenregel fällt mit allem weg, was an ihm hängt (Beziehungen, Fakten und
-Szene einer verworfenen neuen Entität); ein Ortswechsel gilt als Paar, ebenso das Weitergeben oder Ablegen eines Gegenstands (alter Besitz endet, neuer Besitz oder Ort entsteht),
-Widersprüche im selben Vorschlag verwerfen beide Einträge, alles Übrige wird
-übernommen (TASK-091). Feste Regeln ohne Modell fangen offensichtlich Falsches
+Szene einer verworfenen neuen Entität); ein Ortswechsel gilt als Paar,
+Widersprüche im selben Vorschlag verwerfen beide Einträge (außer beim Verbleib
+eines Gegenstands, siehe unten), alles Übrige wird übernommen (TASK-091). Feste Regeln ohne Modell fangen offensichtlich Falsches
 ab (TASK-102): Handles des Aufrufs und Kürzel neuer Einträge in zu speichernden
 Texten werden durch den Namen ersetzt, Handles von Beziehungen und Fakten entfernt;
 gleiche Fakten (auch wenn nur einer die Figur angibt) und Beziehungen, neue
 Gegenstände, die nur ein Körperteil oder eine Geste einer Figur sind (feste
-Wortliste, auch ohne Figurennamen wie „linke Hand“ oder „Hand-Berührung“), das Stilllegen eines im selben
-Zug noch benutzten Gegenstands und das Entfernen des Orts einer Figur ohne neuen
-werden verworfen. Hat im selben Zug der Schauplatz gewechselt, folgt die Figur ihm,
-statt am alten Ort zu bleiben (`FollowScene`). Jeden neuen Gegenstand eines Zugs ordnet
-das Modell außerdem ein (`item_type`): eigenständiges Ding, Teil von etwas, Wirkung,
-Geste oder Kulisse. Gespeichert wird nur ein Ding; was es schon gibt, wird vorher
-umgeleitet. Nennt ein Zug einen Szenen-Fakt als dauerhaft, entsteht ein
-dauerhafter Fakt; der alte endet mit der Szene. Der Spielstart nutzt dieselbe Freigabe als eigenen
+Wortliste, auch ohne Figurennamen wie „linke Hand“ oder „Hand-Berührung“), das
+Stilllegen eines Gegenstands, über den derselbe Vorschlag etwas Speicherbares
+ändert, und das Entfernen eines Verbleibs ohne neuen werden verworfen. Hat im selben Zug der Schauplatz gewechselt, folgt die Figur ihm,
+statt am alten Ort zu bleiben (`FollowScene`). Jeden neuen Gegenstand ordnet
+das Modell außerdem ein, im Zug und beim Spielstart (`item_type`): eigenständiges Ding, Teil von etwas, Wirkung,
+Geste oder Kulisse. Als Ding zählt laut Prompt auch fest Eingebautes, das für die
+Handlung wichtig ist. Gespeichert wird nur ein Ding; was es schon gibt, wird vorher
+umgeleitet. Ein Schiff oder Haus, in dem die Handlung spielt, ist laut Prompt ein Ort;
+ein Raum darin liegt über `located_in` in ihm. Nennt ein Zug einen Szenen-Fakt als dauerhaft, entsteht ein
+dauerhafter Fakt; der alte endet mit der Szene.
+
+Jeder aktive Gegenstand hat genau einen Verbleib: einen Besitzer (`possesses`),
+einen Ort (`located_in`) oder einen Behälter (`contains`) (STORY-024). Der alte
+geht nur zusammen mit einem brauchbaren neuen. Nennt ein Vorschlag mehrere,
+zählt der letzte Besitzer, sonst der letzte Ort oder Behälter; ein neuer
+Besitzer ersetzt den alten Verbleib auch ohne Entfernen, ein neuer Ort beendet
+einen Besitz nur, wenn der Vorschlag diesen Besitz entfernt. „Der Becher auf der
+Truhe“ übernimmt den Verbleib der Truhe. Ein neuer Gegenstand ohne Verbleib
+liegt am Haupt-Schauplatz; kommt er dabei nur in wörtlicher Rede vor, wird er
+nicht angelegt. Wechselt der Schauplatz, wird ohne Modell stillgelegt, was ohne
+Besitzer am verlassenen Ort liegt, samt Inhalt; nennt ein späterer Zug
+denselben Namen am selben Ort, wird der alte Gegenstand wieder aktiv statt neu
+angelegt. Beim Spielstart passt ein Schauplatz auch über Name oder Alias; nennt
+die Eröffnung ihn nur dort, wird er als Ort angelegt.
+
+Der Spielstart nutzt dieselbe Freigabe als eigenen
 Schritt (`ApproveInitialWorld`) nach der Extraktion: Auch dort fallen nur die
-unbrauchbaren Einträge weg, zum Beispiel zwei Besitzer desselben Gegenstands;
+unbrauchbaren Einträge weg, zum Beispiel ein überstimmter Besitzer;
 eine Mindestmenge gibt es nicht. Im Player Mode darf die eigene Figur im Wizard
 leer bleiben: Dann nimmt das Modell die Hauptfigur aus der Prämisse, und der
 Spieler wählt sie im Vorschlag aus (ein bloßes „Ich“/„Du“ ist vorausgewählt).
@@ -169,26 +187,35 @@ Spielstände werden nicht migriert: Figuren aus früheren Zügen behalten ihre
 fehlende Rolle (Entscheidung des Owners, TASK-090).
 
 Bei eingeschalteten Quests (Schalter `quests_enabled` je Spiel) liefert die
-Eröffnung zusätzlich eine Hauptquest, ohne weiteren Modellaufruf. Der Wizard
-zeigt sie im letzten Schritt; Titel und Beschreibung sind dort änderbar, leere
-Texte werden abgelehnt. Beim Bestätigen wird daraus ein offenes Hauptziel, das
-allen als Spieler bestätigten Figuren gehört; ist in der Regie keine markiert,
-gehört es niemandem. Fehlt die Quest in der Antwort, gilt die Eröffnung
-trotzdem.
+Eröffnung zusätzlich eine Hauptquest, ohne weiteren Modellaufruf. Eine Quest
+hat ein bis drei **Etappen** mit Text und Anzahl (1 bis 5); meistens ist es
+genau eine mit Anzahl 1. Unbrauchbares in den Etappen kostet nie die Quest: Es
+gilt dann eine Etappe aus dem Titel. Der Wizard zeigt die Quest im letzten
+Schritt; Titel, Beschreibung und Etappen sind dort änderbar, leere Texte werden
+abgelehnt. Beim Bestätigen wird daraus ein offenes Hauptziel, das allen als
+Spieler bestätigten Figuren gehört; ist in der Regie keine markiert, gehört es
+niemandem. Fehlt die Quest in der Antwort, gilt die Eröffnung trotzdem.
 
-Im Zug fragt ein eigener Aufruf mit dem Modell der Extraktion, ob die neue
-Erzählung die offene Hauptquest erledigt oder scheitern lässt. Er bekommt nur
-die Erzählung und die Quest, nicht die Eingabe und nicht die Welt. Ein Ende
-braucht einen Belegsatz; ohne ihn bleibt die Quest offen
-(`goal_end_without_quote`). Ist danach keine Hauptquest offen, leitet ein
-zweiter Aufruf mit dem Story-Modell die nächste ab. Beide Antworten gehen
-durch die gemeinsame Freigabe und werden mit dem Zug gespeichert. Jeder Aufruf
-wird einmal wiederholt; scheitert er auch dann, gilt der Zug, und die Ziele
-bleiben. Ohne Quests oder ohne Welt-Tracking läuft keiner der beiden.
+Im Zug fragt ein eigener Aufruf mit dem Modell der Extraktion, was die neue
+Erzählung für die Etappen der offenen Hauptquest abschließt, oder ob sie die
+Quest scheitern lässt. Er bekommt nur die Erzählung und die Quest mit dem schon
+Gezählten, nicht die Eingabe und nicht die Welt. Das Modell meldet nur; gezählt
+und beendet wird vom Spiel: höchstens ein Eintrag je Etappe und Zug, nichts
+ohne Belegsatz, nichts doppelt. Erst wenn alle Etappen voll sind, ist die Quest
+erledigt; ein Scheitern braucht einen Belegsatz (`goal_end_without_quote`). Ist
+danach keine Hauptquest offen, leitet ein zweiter Aufruf mit dem Story-Modell
+die nächste ab. Beide Antworten gehen durch die gemeinsame Freigabe und werden
+mit dem Zug gespeichert. Jeder Aufruf wird einmal wiederholt; scheitert er auch
+dann, gilt der Zug, und die Ziele bleiben. Ohne Quests oder ohne Welt-Tracking
+läuft keiner der beiden.
 
 Außerhalb eines Zugs kann der Spieler ein offenes Ziel aufgeben, ein beendetes
-wieder öffnen und die offene Hauptquest noch einmal prüfen lassen (Züge seit
-Beginn, höchstens die letzten 20). Eine Änderung ist ein neuer Stand ohne Zug.
+wieder öffnen (eine erledigte Quest verliert dabei den zuletzt gezählten
+Eintrag), die Etappen eines offenen Ziels ändern, einen falsch gezählten Eintrag
+entfernen und die offene Hauptquest noch einmal prüfen lassen (Züge seit Beginn,
+höchstens die letzten 20; dabei dürfen je Etappe mehrere Einträge dazukommen).
+Als erledigt markieren kann der Spieler ein Ziel nicht. Eine Änderung ist ein
+neuer Stand ohne Zug.
 
 Alle Modellaufrufe laufen über Ports; Modell, Temperatur und
 Ausgabelänge je Task löst ein Resolver bei jedem Aufruf aus der Datenbank

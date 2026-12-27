@@ -251,7 +251,7 @@ describe("openMainQuest", () => {
     status,
     owner_entity_ids: [],
     started_at: null,
-    ended_at: null,
+    ended_at: null, stages: [],
   });
 
   it("is the open goal of kind main", () => {

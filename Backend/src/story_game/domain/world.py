@@ -233,6 +233,60 @@ class WorldRule:
         )
 
 
+MAX_GOAL_STAGES = 3
+MAX_GOAL_STAGE_TARGET = 5
+
+
+@dataclass(frozen=True, slots=True)
+class GoalStageEntry:
+    """One counted thing: what was achieved and in which turn."""
+
+    name: str
+    counted_at: StorySequence
+
+    def __post_init__(self) -> None:
+        name = self.name.strip()
+        if not name:
+            raise ValidationError(
+                "Ein gezählter Eintrag braucht einen Namen",
+                code=InvariantCode.GOAL_STAGES_INVALID,
+            )
+        object.__setattr__(self, "name", name)
+
+
+@dataclass(frozen=True, slots=True)
+class GoalStage:
+    """What has to be achieved, how often, and what is counted already."""
+
+    text: str
+    target: int = 1
+    entries: tuple[GoalStageEntry, ...] = ()
+
+    def __post_init__(self) -> None:
+        text = self.text.strip()
+        if not text or not 1 <= self.target <= MAX_GOAL_STAGE_TARGET:
+            raise ValidationError(
+                "Eine Etappe braucht einen Text und eine Anzahl von 1 bis "
+                f"{MAX_GOAL_STAGE_TARGET}",
+                code=InvariantCode.GOAL_STAGES_INVALID,
+            )
+        object.__setattr__(self, "text", text)
+        if len(self.entries) > self.target:
+            raise ValidationError(
+                "Eine Etappe hat nie mehr Einträge als ihre Anzahl",
+                code=InvariantCode.GOAL_STAGE_FULL,
+            )
+
+    @property
+    def full(self) -> bool:
+        return len(self.entries) == self.target
+
+
+def all_stages_full(stages: tuple[GoalStage, ...]) -> bool:
+    """Exactly then a goal is completed."""
+    return all(stage.full for stage in stages)
+
+
 @dataclass(frozen=True, slots=True)
 class Goal:
     """A main or side objective in the structured canonical game state."""
@@ -248,6 +302,12 @@ class Goal:
     """Story sequence the goal began with; ``None``: with the opening."""
     ended_at: StorySequence | None = None
     """Set exactly while the goal is not open."""
+    stages: tuple[GoalStage, ...] = ()
+    """One to three; left out, the goal is one stage named like its title."""
+
+    @property
+    def stages_complete(self) -> bool:
+        return all_stages_full(self.stages)
 
     def __post_init__(self) -> None:
         object.__setattr__(self, "title", _require_text(self.title, "Der Zieltitel"))
@@ -274,6 +334,27 @@ class Goal:
             raise ValidationError(
                 "Ein Ziel darf nicht vor seinem Beginn enden",
                 code=InvariantCode.GOAL_PERIOD_INVALID,
+                subject_id=self.id,
+            )
+        self._check_stages()
+
+    def _check_stages(self) -> None:
+        completed = self.status is GoalStatus.COMPLETED
+        if not self.stages:
+            counted: tuple[GoalStageEntry, ...] = ()
+            if completed and self.ended_at is not None:
+                counted = (GoalStageEntry(self.title, self.ended_at),)
+            object.__setattr__(self, "stages", (GoalStage(self.title, 1, counted),))
+        if len(self.stages) > MAX_GOAL_STAGES:
+            raise ValidationError(
+                f"Ein Ziel hat höchstens {MAX_GOAL_STAGES} Etappen",
+                code=InvariantCode.GOAL_STAGES_INVALID,
+                subject_id=self.id,
+            )
+        if completed != all_stages_full(self.stages):
+            raise ValidationError(
+                "Genau ein erledigtes Ziel hat alle Etappen voll",
+                code=InvariantCode.GOAL_COMPLETION_INVALID,
                 subject_id=self.id,
             )
 

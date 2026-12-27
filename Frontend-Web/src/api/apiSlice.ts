@@ -45,6 +45,8 @@ import {
   abandonGoal,
   reopenGoal,
   recheckMainQuest,
+  changeGoalStages,
+  removeGoalEntry,
   fetchTurnSchedule,
   fetchWorldTracking,
   fetchWorldTrackingStatus,
@@ -76,6 +78,7 @@ import type {
   GameDocument,
   GameState,
   GoalCheckResult,
+  GoalStageEdit,
   PlayTurnRequest,
   ProposeRunRequest,
   PromptProfileCatalog,
@@ -474,6 +477,28 @@ export const apiSlice = createApi({
       },
       invalidatesTags: (_result, _error, { runId }) => [{ type: "Run", id: runId }],
     }),
+    changeGoalStages: builder.mutation<GameState, GoalArgs & { stages: GoalStageEdit[] }>({
+      queryFn: async ({ runId, goalId, baseRevision, stages }) => {
+        try {
+          return { data: await changeGoalStages(runId, goalId, { base_revision: baseRevision, stages }) };
+        } catch (error) {
+          return { error: toQueryError(error, "apiSlice.changeGoalStages") };
+        }
+      },
+      invalidatesTags: (_result, _error, { runId }) => [{ type: "Run", id: runId }],
+    }),
+    removeGoalEntry: builder.mutation<GameState, GoalArgs & { stage: number; entry: number }>({
+      queryFn: async ({ runId, goalId, baseRevision, stage, entry }) => {
+        try {
+          return {
+            data: await removeGoalEntry(runId, goalId, stage, entry, { base_revision: baseRevision }),
+          };
+        } catch (error) {
+          return { error: toQueryError(error, "apiSlice.removeGoalEntry") };
+        }
+      },
+      invalidatesTags: (_result, _error, { runId }) => [{ type: "Run", id: runId }],
+    }),
     recheckMainQuest: builder.mutation<GoalCheckResult, GoalArgs>({
       queryFn: async ({ runId, goalId, baseRevision }) => {
         try {
@@ -709,6 +734,8 @@ export const {
   useAbandonGoalMutation,
   useReopenGoalMutation,
   useRecheckMainQuestMutation,
+  useChangeGoalStagesMutation,
+  useRemoveGoalEntryMutation,
   useUpdateConfigurationMutation,
   useReplayInputMutation,
   usePlayerInputQuery,

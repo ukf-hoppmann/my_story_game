@@ -2,8 +2,8 @@
 
 ## State
 
-- Goal/Status: `TASK-130` bis `TASK-133` sind in `main` und bestätigt. Das erste Testspiel zeigte, dass eine Quest mit mehreren Aufträgen zu früh endet; dafür ist `TASK-135` in `main` und wartet auf Bestätigung. `NEW-hauptquest-neu-starten` ist umgesetzt und wird geprüft. (2026-12-27)
-- Next step: `NEW-hauptquest-neu-starten` prüfen und nach `main` bringen; Testspiel `TASK-134`, es muss darauf nicht warten. (2026-12-27)
+- Goal/Status: `TASK-130` bis `TASK-133` sind in `main` und bestätigt. Das erste Testspiel zeigte, dass eine Quest mit mehreren Aufträgen zu früh endet; dafür ist `TASK-135` in `main` und wartet auf Bestätigung. `NEW-hauptquest-neu-starten` ist umgesetzt, geprüft und wartet auf Bestätigung. (2026-12-27)
+- Next step: `NEW-hauptquest-neu-starten` nach `main` bringen, sobald der Owner zustimmt; Testspiel `TASK-134`, es muss darauf nicht warten. (2026-12-27)
 - Open: Nichts. (2026-12-27)
 - Decided:
   - Nach dem Ende einer Hauptquest fragt das Spiel, eine neue startet der Spieler; ersetzt „die KI leitet automatisch die nächste ab“ (Owner, 2026-12-27)

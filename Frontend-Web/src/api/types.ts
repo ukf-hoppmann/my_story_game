@@ -282,12 +282,22 @@ export interface MainQuestStage {
   target: number;
 }
 
-/** The main quest the opening proposes. */
+/** A main quest that is proposed, not started: of the opening or in the game. */
 export interface MainQuest {
   title: string;
   description: string;
   stages: MainQuestStage[];
 }
+
+/** Body of `POST /runs/{id}/main-quest/proposals`. */
+export interface ProposeMainQuestRequest {
+  base_revision: number;
+  /** Titles of the proposals the player turned down. */
+  rejected_titles: string[];
+}
+
+/** Body of `POST /runs/{id}/main-quest`. */
+export type StartMainQuestRequest = MainQuest & { base_revision: number };
 
 /** Changes to the proposed main quest; a missing text stays as proposed. */
 export type MainQuestEdit = Partial<MainQuest>;

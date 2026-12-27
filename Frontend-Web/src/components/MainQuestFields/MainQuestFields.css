@@ -1,0 +1,38 @@
+.quest-fields {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.quest-fields > div > label {
+  display: block;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--text-muted);
+  margin-bottom: 8px;
+  letter-spacing: 0.01em;
+}
+
+.quest-fields > div > input,
+.quest-fields > div > textarea {
+  width: 100%;
+  background: var(--surface-raised);
+  border: 1px solid var(--surface-line);
+  border-radius: var(--radius-md);
+  padding: 12px 14px;
+  color: var(--text);
+  font-family: var(--font-ui);
+  font-size: 0.9rem;
+}
+
+.quest-fields > div > input:focus,
+.quest-fields > div > textarea:focus {
+  outline: none;
+  border-color: var(--gold);
+}
+
+.quest-fields > div > textarea {
+  resize: vertical;
+  min-height: 78px;
+  line-height: 1.5;
+}

@@ -30,6 +30,10 @@ from story_game.application.world_approval.find_body_part_items import (
     FindBodyPartItems,
     FindBodyPartItemsRequest,
 )
+from story_game.application.world_approval.find_only_mentioned_items import (
+    FindOnlyMentionedItems,
+    FindOnlyMentionedItemsRequest,
+)
 from story_game.application.world_approval.find_no_things import (
     FindNoThings,
     FindNoThingsRequest,
@@ -98,6 +102,7 @@ class AssignReferences:
         no_things: FindNoThings | None,
         follow_scene: FollowScene | None,
         name_characters: NameCharacters | None,
+        only_mentioned: FindOnlyMentionedItems | None,
     ) -> None:
         self._new_id = new_id
         self._text_handles = text_handles
@@ -107,6 +112,7 @@ class AssignReferences:
         self._no_things = no_things
         self._follow_scene = follow_scene
         self._name_characters = name_characters
+        self._only_mentioned = only_mentioned
 
     def apply(
         self, request: ApproveWorldChangesRequest
@@ -120,6 +126,7 @@ class AssignReferences:
         used_up = self._used_up_items(request, references, drops)
         redirected = self._redirect(request, references, drops, used_up, named.labels)
         self._drop_no_things(request, references, drops)
+        self._drop_only_mentioned(request, references, drops)
         request, followed = self._follow(request, references)
         return Success(
             AssignedReferences(
@@ -270,6 +277,36 @@ class AssignReferences:
             drops[key] = Drop(DropCause.NOT_A_THING)
             references.poisoned.setdefault(local_ref, key)
             references.entities.pop(local_ref, None)
+
+    def _drop_only_mentioned(
+        self,
+        request: ApproveWorldChangesRequest,
+        references: References,
+        drops: dict[ItemKey, Drop],
+    ) -> None:
+        if self._only_mentioned is None:
+            return
+        found = self._only_mentioned.apply(
+            FindOnlyMentionedItemsRequest(
+                request.narration,
+                request.world,
+                request.candidate,
+                references.entities,
+                frozenset(index for area, index in drops if area == "new_entities"),
+            )
+        ).data
+        for index in sorted(found):
+            key = ("new_entities", index)
+            drops[key] = Drop(DropCause.ONLY_MENTIONED)
+            # Duplicates pointing at it fall with it.
+            gone = references.entities[
+                request.candidate.new_entities[index].local_ref
+            ]
+            for local_ref in [
+                name for name, entity_id in references.entities.items() if entity_id == gone
+            ]:
+                references.poisoned.setdefault(local_ref, key)
+                references.entities.pop(local_ref)
 
     def _follow(
         self, request: ApproveWorldChangesRequest, references: References

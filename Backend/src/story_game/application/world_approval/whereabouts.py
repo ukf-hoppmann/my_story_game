@@ -5,6 +5,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import Mapping
 
+from story_game.application.llm import TurnChangeCandidate
 from story_game.application.world_approval.approval_data import Item
 from story_game.domain import (
     CreateEntity,
@@ -62,6 +63,31 @@ def link_ends(
     return {entity.id: LinkEnd(entity.kind, entity.is_actor) for entity in entities}
 
 
+def candidate_ends(
+    world: WorldState,
+    candidate: TurnChangeCandidate,
+    entity_ids: Mapping[str, StableId],
+    unusable: frozenset[str] = frozenset(),
+) -> dict[str, LinkEnd]:
+    """The end every reference of a proposal stands for, before anything is built.
+
+    A new entity counts even when it is not stored, unless it is ``unusable``.
+    """
+    known = {entity.id: entity for entity in world.active_entities}
+    ends = {
+        reference: LinkEnd(known[entity_id].kind, known[entity_id].is_actor)
+        for reference, entity_id in entity_ids.items()
+        if entity_id in known
+    }
+    for item in candidate.new_entities:
+        if item.local_ref not in unusable:
+            ends.setdefault(
+                item.local_ref,
+                LinkEnd(item.kind, item.kind is EntityKind.CHARACTER),
+            )
+    return ends
+
+
 def main_scene(
     ends: Mapping[StableId, LinkEnd], scene: tuple[StableId, ...]
 ) -> StableId | None:
@@ -76,9 +102,7 @@ def main_scene(
     )
 
 
-def placed_thing(
-    kind: RelationKind, source: StableId, target: StableId
-) -> StableId | None:
+def placed_thing[End](kind: RelationKind, source: End, target: End) -> End | None:
     """What the link places, ``None`` for a link that places nothing.
 
     ``possesses`` and ``contains`` are about their target, ``located_in`` about
@@ -91,4 +115,12 @@ def placed_thing(
     return None
 
 
-__all__ = ["LinkEnd", "fits", "lies_on", "link_ends", "main_scene", "placed_thing"]
+__all__ = [
+    "LinkEnd",
+    "candidate_ends",
+    "fits",
+    "lies_on",
+    "link_ends",
+    "main_scene",
+    "placed_thing",
+]

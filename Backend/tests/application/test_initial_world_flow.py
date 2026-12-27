@@ -192,3 +192,40 @@ def test_first_person_seed_replaces_the_model_narrator_in_the_proposal() -> None
     assert characters[0].actor.role is ActorRole.NEUTRAL
     assert proposal.suggested_player_entity_ids == (characters[0].id,)
     assert [link.kind for link in proposal.world_state.links] == [RelationKind.LOCATED_IN]
+
+
+def test_the_game_start_passes_the_opening_to_the_approval() -> None:
+    narrations = []
+
+    class Recording(ApproveInitialWorld):
+        def apply(self, request):
+            narrations.append(request.narration)
+            return super().apply(request)
+
+    numbers = count(1)
+    initializer = build_initialize_story(
+        FixedOpening(),
+        ExtractInitialWorldState(
+            InitialExtractionPromptSelectionResolver(
+                FilePromptPackageCatalog(support.PROMPT_ROOT)
+            ),
+            support.FixedConfigurationResolver(),
+            support.RecordingExtractor(Success(stoffgewebe_candidate())),
+        ),
+        approve_world=Recording(
+            approve_world_changes=build_approve_world_changes(
+                lambda: sid(f"seen-{next(numbers)}")
+            )
+        ),
+    )
+
+    propose = ProposeGameRun(initializer, RecordingProposalStore())
+    propose.apply(
+        ProposeGameRunRequest(
+            support.configuration("third_person_omniscient", "director"),
+            "Eva und Lora im Wohnzimmer.",
+            RunInitiator("https://identity.example/story", "user-1"),
+        )
+    )
+
+    assert narrations == ["Eva und Lora sitzen im Wohnzimmer."]

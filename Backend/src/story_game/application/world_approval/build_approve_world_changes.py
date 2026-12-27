@@ -29,6 +29,9 @@ from story_game.application.world_approval.find_body_part_items import (
 )
 from story_game.application.world_approval.find_equal_entry import FindEqualEntry
 from story_game.application.world_approval.find_no_things import FindNoThings
+from story_game.application.world_approval.find_only_mentioned_items import (
+    FindOnlyMentionedItems,
+)
 from story_game.application.world_approval.follow_scene import FollowScene
 from story_game.application.world_approval.group_changes import GroupChanges
 from story_game.application.world_approval.keep_last_location import KeepLastLocation
@@ -75,6 +78,7 @@ def build_approve_world_changes(
     fill_profile: FillCharacterProfile = FillCharacterProfile(),
     name_characters: NameCharacters | None = NameCharacters(),
     one_whereabouts: KeepOneWhereabouts | None = KeepOneWhereabouts(),
+    only_mentioned: FindOnlyMentionedItems | None = FindOnlyMentionedItems(),
     item_places: type[TranslateItemPlaces] | None = TranslateItemPlaces,
     place_new_items: type[PlaceNewItems] | None = PlaceNewItems,
 ) -> ApproveWorldChanges:
@@ -93,6 +97,7 @@ def build_approve_world_changes(
             no_things,
             follow_scene,
             name_characters,
+            only_mentioned,
         ),
         BuildChanges(new_id, BuildEntityChanges(condition_changes, fill_profile)),
         None if item_places is None else item_places(new_id),

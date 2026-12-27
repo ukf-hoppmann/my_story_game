@@ -16,7 +16,11 @@ from story_game.application.world_approval.apply_condition_changes import (
     ApplyConditionChanges,
     ApplyConditionChangesRequest,
 )
-from story_game.application.world_approval.whereabouts import LinkEnd, fits, lies_on
+from story_game.application.world_approval.whereabouts import (
+    candidate_ends,
+    fits,
+    lies_on,
+)
 from story_game.domain import (
     EntityKind,
     StableId,
@@ -110,18 +114,9 @@ class CheckItemDeactivations:
 
 def _linked(request: CheckItemDeactivationsRequest) -> frozenset[str]:
     """The references that a storable added link names."""
-    ends = {
-        handle: LinkEnd(entity.kind, entity.is_actor)
-        for handle, entity_id in request.handles.items()
-        for entity in request.world.active_entities
-        if entity.id == entity_id
-    }
-    for item in request.candidate.new_entities:
-        if item.local_ref in request.unusable:
-            continue
-        ends.setdefault(
-            item.local_ref, LinkEnd(item.kind, item.kind is EntityKind.CHARACTER)
-        )
+    ends = candidate_ends(
+        request.world, request.candidate, request.handles, request.unusable
+    )
     things = {
         item.local_ref
         for item in request.candidate.new_entities

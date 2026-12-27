@@ -274,7 +274,9 @@ class PlayStoryTurn:
                         main_quest = followed.data
 
                 approved = self._approve_changes.apply(
-                    ApproveStoryTurnChangesRequest(state, extracted.data, main_quest)
+                    ApproveStoryTurnChangesRequest(
+                        state, extracted.data, main_quest, narrated.data.text
+                    )
                 )
                 if isinstance(approved, Failure):
                     return approved

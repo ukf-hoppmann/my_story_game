@@ -45,6 +45,8 @@ from story_game.domain import (
 @dataclass(frozen=True, slots=True)
 class ApproveInitialWorldRequest:
     candidate: WorldInitializationCandidate
+    narration: str = ""
+    """The opening the candidate was extracted from."""
 
 
 def build_approve_initial_world(
@@ -96,6 +98,7 @@ class ApproveInitialWorld:
                 world=WorldState(),
                 candidate=candidate,
                 origin=ProposalOrigin.INITIAL_WORLD,
+                narration=request.narration,
             )
         )
         world = WorldState()

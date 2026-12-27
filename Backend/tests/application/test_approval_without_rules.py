@@ -71,6 +71,7 @@ CASES = {
     "one_whereabouts": TurnChangeCandidate(
         added_links=(CandidateLink("e7", "e5", RelationKind.LOCATED_IN),),
     ),
+    "only_mentioned": TurnChangeCandidate(new_entities=(_item("n1", "Brot"),)),
     "item_places": TurnChangeCandidate(
         added_links=(CandidateLink("e6", "e7", RelationKind.LOCATED_IN),),
     ),
@@ -94,6 +95,7 @@ def _approve(candidate: TurnChangeCandidate, **rules):
             link_handles=LINK_HANDLES,
             fact_handles=FACT_HANDLES,
             sequence=StorySequence(3),
+            narration="„Ich bringe dir Brot.“",
         )
     ).data
     state: WorldState = world()

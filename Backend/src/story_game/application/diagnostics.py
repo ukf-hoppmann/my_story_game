@@ -310,6 +310,8 @@ class DropCause(StrEnum):
     """A new fact or link that equals one still active after the turn."""
     SUPERSEDED = "superseded"
     """A whereabouts of an item that another one of the same proposal outweighs."""
+    ONLY_MENTIONED = "only_mentioned"
+    """A new item without whereabouts that only direct speech speaks of."""
 
 
 class ProposalOrigin(StrEnum):

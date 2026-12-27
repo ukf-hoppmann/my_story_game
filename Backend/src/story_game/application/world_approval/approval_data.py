@@ -37,6 +37,9 @@ class ApproveWorldChangesRequest:
     one (game start) a deactivation is dropped and no scene fact expires."""
     main_quest: MainQuestCandidate | None = None
     """What the main-quest calls propose; needs ``sequence``."""
+    narration: str = ""
+    """The text the candidate was extracted from; story text, never logged.
+    Without it nothing is checked against it."""
 
 
 @dataclass(frozen=True, slots=True)

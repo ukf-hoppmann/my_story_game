@@ -327,6 +327,19 @@ export interface EditCharacterRequest {
   profile: CharacterProfile;
 }
 
+/** Body of the three actions on one goal (abandon, reopen, check). */
+export interface GoalActionRequest {
+  base_revision: number;
+}
+
+/** Answer of `POST /runs/{id}/goals/{goal_id}/check`; `game_state` has a new
+ *  revision only when the quest ended. `quote` is the passage that proves it. */
+export interface GoalCheckResult {
+  outcome: "open" | "completed" | "failed";
+  quote: string | null;
+  game_state: GameState;
+}
+
 /** Body of `POST /runs/{id}/turns`; `null` lets the story continue. */
 export interface PlayTurnRequest {
   player_input: string | null;

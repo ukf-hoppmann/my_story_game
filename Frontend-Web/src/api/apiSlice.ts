@@ -42,6 +42,9 @@ import {
   replayInput,
   submitTurn,
   updateConfiguration,
+  abandonGoal,
+  reopenGoal,
+  recheckMainQuest,
   fetchTurnSchedule,
   fetchWorldTracking,
   fetchWorldTrackingStatus,
@@ -72,6 +75,7 @@ import type {
   ConfirmRunProposalRequest,
   GameDocument,
   GameState,
+  GoalCheckResult,
   PlayTurnRequest,
   ProposeRunRequest,
   PromptProfileCatalog,
@@ -99,6 +103,13 @@ import type {
   WorldTrackingSetting,
   WorldTrackingStatus,
 } from "./types";
+
+/** Names one goal of a run and the revision the action is based on. */
+export interface GoalArgs {
+  runId: string;
+  goalId: string;
+  baseRevision: number;
+}
 
 /**
  * Central RTK Query API slice. `client.ts` stays the actual transport (fetch
@@ -442,6 +453,37 @@ export const apiSlice = createApi({
       },
       invalidatesTags: (_result, _error, { runId }) => [{ type: "Run", id: runId }],
     }),
+    // The three actions on a goal change the run like editing a character.
+    abandonGoal: builder.mutation<GameState, GoalArgs>({
+      queryFn: async ({ runId, goalId, baseRevision }) => {
+        try {
+          return { data: await abandonGoal(runId, goalId, { base_revision: baseRevision }) };
+        } catch (error) {
+          return { error: toQueryError(error, "apiSlice.abandonGoal") };
+        }
+      },
+      invalidatesTags: (_result, _error, { runId }) => [{ type: "Run", id: runId }],
+    }),
+    reopenGoal: builder.mutation<GameState, GoalArgs>({
+      queryFn: async ({ runId, goalId, baseRevision }) => {
+        try {
+          return { data: await reopenGoal(runId, goalId, { base_revision: baseRevision }) };
+        } catch (error) {
+          return { error: toQueryError(error, "apiSlice.reopenGoal") };
+        }
+      },
+      invalidatesTags: (_result, _error, { runId }) => [{ type: "Run", id: runId }],
+    }),
+    recheckMainQuest: builder.mutation<GoalCheckResult, GoalArgs>({
+      queryFn: async ({ runId, goalId, baseRevision }) => {
+        try {
+          return { data: await recheckMainQuest(runId, goalId, { base_revision: baseRevision }) };
+        } catch (error) {
+          return { error: toQueryError(error, "apiSlice.recheckMainQuest") };
+        }
+      },
+      invalidatesTags: (_result, _error, { runId }) => [{ type: "Run", id: runId }],
+    }),
     submitTurn: builder.mutation<SubmittedTurn, { runId: string; payload: PlayTurnRequest }>({
       queryFn: async ({ runId, payload }) => {
         try {
@@ -664,6 +706,9 @@ export const {
   useStartPlaythroughMutation,
   useSubmitTurnMutation,
   useEditCharacterMutation,
+  useAbandonGoalMutation,
+  useReopenGoalMutation,
+  useRecheckMainQuestMutation,
   useUpdateConfigurationMutation,
   useReplayInputMutation,
   usePlayerInputQuery,

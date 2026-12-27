@@ -47,6 +47,7 @@ from story_game.application.load_player_input import (
     LoadOpenPlayerInputRequest,
     LoadPlayerInputRequest,
 )
+from story_game.application.initialization_models import ProposedStage
 from story_game.application.main_quest.goal_access import GoalRequest
 from story_game.application.player_input import PlayerInputStatus
 from story_game.application.replay_story_input import ReplayStoryInputRequest
@@ -230,7 +231,14 @@ def confirm_run(
                     None
                     if payload.main_quest is None
                     else MainQuestEdit(
-                        payload.main_quest.title, payload.main_quest.description
+                        payload.main_quest.title,
+                        payload.main_quest.description,
+                        None
+                        if payload.main_quest.stages is None
+                        else tuple(
+                            ProposedStage(stage.text, stage.target)
+                            for stage in payload.main_quest.stages
+                        ),
                     )
                 ),
             )

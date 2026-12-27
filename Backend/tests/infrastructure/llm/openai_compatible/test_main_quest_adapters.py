@@ -3,7 +3,7 @@ from __future__ import annotations
 import pytest
 
 from story_game.application import Failure, LLMGenerationCall, ModelSelection, Success
-from story_game.application.initialization_models import ProposedMainQuest
+from story_game.application.initialization_models import ProposedMainQuest, ProposedStage
 from story_game.application.llm import (
     GenerationOptions,
     LLMErrorKind,
@@ -113,3 +113,18 @@ def test_an_empty_quest_is_an_invalid_response(provider: Provider, answer: str) 
 
     assert isinstance(result, Failure)
     assert result.error.kind is LLMErrorKind.INVALID_RESPONSE
+
+
+def test_the_derivation_reads_the_stages(provider: Provider) -> None:
+    answer = (
+        '{"title": "Vertrauen", "description": "x",'
+        ' "stages": [{"text": "Auftraege", "target": 9}, {"text": " ", "target": 1}]}'
+    )
+
+    result = main_quest_derivation_adapter(provider, RecordingClient(answer)).derive(
+        _call(provider, DERIVATION)
+    )
+
+    assert result == Success(
+        ProposedMainQuest("Vertrauen", "x", (ProposedStage("Auftraege", 5),))
+    )

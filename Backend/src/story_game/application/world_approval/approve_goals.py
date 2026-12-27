@@ -164,6 +164,9 @@ class ApproveGoals:
                     GoalStatus.OPEN,
                     players,
                     started_at=request.sequence,
+                    stages=tuple(
+                        GoalStage(stage.text, stage.target) for stage in proposed.stages
+                    ),
                 )
             )
             world.apply_operation(operation)

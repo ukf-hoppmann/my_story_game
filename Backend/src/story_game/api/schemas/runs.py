@@ -87,11 +87,29 @@ MAIN_QUEST_TITLE_MAX_LENGTH = 120
 MAIN_QUEST_DESCRIPTION_MAX_LENGTH = 1000
 
 
+MAIN_QUEST_STAGE_TEXT_MAX_LENGTH = 200
+
+
+class MainQuestStageModel(APIModel):
+    """One stage of a quest: what has to be achieved, and how often."""
+
+    text: str = Field(min_length=1)
+    target: int = Field(ge=1)
+
+
 class MainQuestModel(APIModel):
     """The main quest the opening proposes."""
 
     title: str = Field(min_length=1)
     description: str = Field(min_length=1)
+    stages: list[MainQuestStageModel] = Field(min_length=1)
+
+
+class MainQuestStageEditModel(APIModel):
+    """Checked by the confirmation, which names what is wrong."""
+
+    text: str = Field(max_length=MAIN_QUEST_STAGE_TEXT_MAX_LENGTH)
+    target: int
 
 
 class MainQuestEditModel(APIModel):
@@ -102,6 +120,8 @@ class MainQuestEditModel(APIModel):
     description: str | None = Field(
         default=None, max_length=MAIN_QUEST_DESCRIPTION_MAX_LENGTH
     )
+    stages: list[MainQuestStageEditModel] | None = None
+    """A complete list; missing or ``null`` keeps the proposed stages."""
 
 
 class RunProposalModel(APIModel):

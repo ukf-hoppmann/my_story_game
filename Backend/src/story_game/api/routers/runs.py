@@ -27,6 +27,7 @@ from story_game.api.schemas.runs import (
     ConfirmRunProposalRequestModel,
     ContinuationModel,
     EditCharacterRequestModel,
+    GoalActionRequestModel,
     ItemDecisionModel,
     PlayerInputModel,
     PlayTurnRequestModel,
@@ -45,6 +46,7 @@ from story_game.application.load_player_input import (
     LoadOpenPlayerInputRequest,
     LoadPlayerInputRequest,
 )
+from story_game.application.main_quest.goal_access import GoalRequest
 from story_game.application.player_input import PlayerInputStatus
 from story_game.application.replay_story_input import ReplayStoryInputRequest
 from story_game.application.submit_story_turn import SubmitStoryTurnRequest
@@ -357,6 +359,60 @@ def edit_character(
         )
     )
     return game_state_to_api(updated)
+
+
+@runs_router.post(
+    "/{run_id}/goals/{goal_id}/abandon",
+    response_model=GameStateModel,
+    summary="Give up an open goal as a new revision",
+)
+def abandon_goal(
+    run_id: Annotated[UUID, Path()],
+    goal_id: Annotated[UUID, Path()],
+    payload: GoalActionRequestModel,
+    dependencies: Annotated[ApiDependencies, Depends(get_api_dependencies)],
+    initiator: Annotated[RunInitiator, Depends(get_current_initiator)],
+) -> GameStateModel:
+    updated = unwrap(
+        dependencies.goals.abandon.apply(
+            _goal_request(run_id, goal_id, payload, initiator)
+        )
+    )
+    return game_state_to_api(updated)
+
+
+@runs_router.post(
+    "/{run_id}/goals/{goal_id}/reopen",
+    response_model=GameStateModel,
+    summary="Make an ended goal open again as a new revision",
+)
+def reopen_goal(
+    run_id: Annotated[UUID, Path()],
+    goal_id: Annotated[UUID, Path()],
+    payload: GoalActionRequestModel,
+    dependencies: Annotated[ApiDependencies, Depends(get_api_dependencies)],
+    initiator: Annotated[RunInitiator, Depends(get_current_initiator)],
+) -> GameStateModel:
+    updated = unwrap(
+        dependencies.goals.reopen.apply(
+            _goal_request(run_id, goal_id, payload, initiator)
+        )
+    )
+    return game_state_to_api(updated)
+
+
+def _goal_request(
+    run_id: UUID,
+    goal_id: UUID,
+    payload: GoalActionRequestModel,
+    initiator: RunInitiator,
+) -> GoalRequest:
+    return GoalRequest(
+        StableId(run_id),
+        initiator,
+        StableId(goal_id),
+        StateRevision(payload.base_revision),
+    )
 
 
 @runs_router.post(

@@ -110,7 +110,10 @@ from tests.api.llm_doubles import (
 from story_game.application.extract_story_turn_changes import build_extract_story_turn_changes
 from story_game.application.initialize_story import build_initialize_story
 from story_game.application.llm import MainQuestPromptResolver
+from story_game.application.main_quest.abandon_goal import AbandonGoal
 from story_game.application.main_quest.follow_main_quest import build_follow_main_quest
+from story_game.application.main_quest.operations import GoalOperations
+from story_game.application.main_quest.reopen_goal import ReopenGoal
 from story_game.application.world_approval.approve_initial_world import build_approve_initial_world
 from story_game.application.world_approval.approve_story_turn_changes import build_approve_story_turn_changes
 
@@ -342,6 +345,10 @@ def build_dependencies(
         prompt_catalog=catalog,
         prompt_profile_validator=validator,
         report_frontend_error=ReportFrontendError(NullDiagnosticsLog()),
+        goals=GoalOperations(
+            abandon=AbandonGoal(store, store, store),
+            reopen=ReopenGoal(store, store, store),
+        ),
     )
 
 

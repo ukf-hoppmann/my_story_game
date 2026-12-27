@@ -37,7 +37,10 @@ from story_game.application.extract_story_turn_changes import (
     build_extract_story_turn_changes,
 )
 from story_game.application.initialize_story import build_initialize_story
+from story_game.application.main_quest.abandon_goal import AbandonGoal
 from story_game.application.main_quest.follow_main_quest import build_follow_main_quest
+from story_game.application.main_quest.operations import GoalOperations
+from story_game.application.main_quest.reopen_goal import ReopenGoal
 from story_game.application.execute_story_turn import ExecuteStoryTurn
 from story_game.application.interrupt_pending_turns import (
     InterruptPendingTurns,
@@ -364,6 +367,7 @@ def create_app(
                 operations=_compose_game_state_operations(
                     store, prompt_catalog, diagnostics
                 ),
+                goals=_compose_goal_operations(store),
                 propose_run=_compose_propose_game_run(
                     proposal_store,
                     resolved_settings,
@@ -625,6 +629,13 @@ def _compose_game_state_operations(
         edit_character=EditRunCharacter(store, store),
         commit_turn=CommitCompletedTurn(store, store, diagnostics),
         list_playable_runs=ListPlayableRuns(store),
+    )
+
+
+def _compose_goal_operations(store: PostgresGameStore) -> GoalOperations:
+    return GoalOperations(
+        abandon=AbandonGoal(store, store, store),
+        reopen=ReopenGoal(store, store, store),
     )
 
 

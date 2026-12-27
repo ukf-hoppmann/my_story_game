@@ -1,17 +1,11 @@
 import { useTranslation } from "react-i18next";
 import { Panel } from "../../components/Panel/Panel";
 import { ImageSlot } from "../../components/ImageSlot/ImageSlot";
+import { GoalStatusPill } from "../../components/GoalStatusPill/GoalStatusPill";
 import { BookIcon, PersonIcon, TargetIcon, UsersIcon } from "../../icons";
-import type { Fact, Goal, GoalStatus, ActorRole, WorldEntity } from "../../api/types";
+import type { Fact, Goal, ActorRole, WorldEntity } from "../../api/types";
 import { openMainQuest } from "./World/worldModel";
 import "./SidebarPanels.css";
-
-const GOAL_STATUS_LABEL_KEYS: Record<GoalStatus, string> = {
-  open: "play.goalStatus.open",
-  completed: "play.goalStatus.completed",
-  failed: "play.goalStatus.failed",
-  abandoned: "play.goalStatus.abandoned",
-};
 
 const ROLE_LABEL_KEYS: Record<ActorRole, string> = {
   player: "play.role.player",
@@ -31,9 +25,7 @@ export function GoalsPanel({ goals }: { goals: Goal[] }) {
         <div className="goal-block">
           <div className="goal-title">{quest.title}</div>
           <p className="goal-desc">{quest.description}</p>
-          <span className={`status-pill status-pill--${quest.status}`}>
-            {t(GOAL_STATUS_LABEL_KEYS[quest.status])}
-          </span>
+          <GoalStatusPill status={quest.status} />
         </div>
       ) : (
         <p className="sidebar-empty">{t("play.panels.noGoals")}</p>

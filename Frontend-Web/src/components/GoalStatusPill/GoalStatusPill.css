@@ -1,0 +1,39 @@
+.status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border: 1px solid var(--surface-line);
+  color: var(--text-muted);
+  font-size: 0.66rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  padding: 4px 10px;
+  border-radius: 999px;
+}
+
+.status-pill::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--text-faint);
+}
+
+.status-pill--open {
+  border-color: var(--gold);
+  color: var(--gold-bright);
+}
+
+.status-pill--open::before {
+  background: var(--gold-bright);
+}
+
+.status-pill--failed {
+  border-color: var(--wine);
+  color: var(--wine-bright);
+}
+
+.status-pill--failed::before {
+  background: var(--wine-bright);
+}

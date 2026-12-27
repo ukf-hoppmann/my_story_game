@@ -182,6 +182,17 @@
     "submitTurn": "Handlung ausführen",
     "continue": "Weitererzählen",
     "sidebarNote": "Ziele, Weltwissen und Figuren erscheinen, sobald die Geschichte geladen ist.",
+    "goals": {
+      "ended": "Beendet",
+      "next": "Mit dem nächsten Zug bekommst du eine neue Hauptquest.",
+      "nextTrackingOff": "Solange das Welt-Tracking aus ist, entsteht keine neue Hauptquest.",
+      "period": {
+        "sinceOpening": "seit der Eröffnung",
+        "since": "$t(play.world.knownSince)",
+        "span": "Zug {{from}} bis {{to}}",
+        "openingTo": "Eröffnung bis Zug {{to}}"
+      }
+    },
     "goalStatus": {
       "open": "Offen",
       "completed": "Erledigt",

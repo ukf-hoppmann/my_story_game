@@ -20,11 +20,16 @@ describe("PlayNav", () => {
     expect(onSelect.mock.calls).toEqual([["story"], ["chronicle"], ["settings"]]);
   });
 
-  it("leaves out the settings and keeps „Ziele“ without function", () => {
-    render(<PlayNav activeTab="story" onSelect={vi.fn()} showSettings={false} showGoals />);
+  it("opens „Ziele“ as a tab of its own", async () => {
+    const onSelect = vi.fn();
+    render(<PlayNav activeTab="goals" onSelect={onSelect} showSettings={false} showGoals />);
     expect(screen.queryByRole("button", { name: "Story-Einstellungen" })).not.toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: "Ziele" })).not.toBeInTheDocument();
-    expect(screen.getByText("Ziele")).toBeInTheDocument();
+
+    const goals = screen.getByRole("button", { name: "Ziele" });
+    expect(goals).toHaveClass("play-nav-item--active");
+    await userEvent.click(goals);
+
+    expect(onSelect.mock.calls).toEqual([["goals"]]);
   });
 
   it("leaves out „Ziele“ for a game without quests", () => {

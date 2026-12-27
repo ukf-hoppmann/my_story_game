@@ -128,6 +128,61 @@ nicht als Aufgabe.
 """
 
 [[tasks]]
+id = "main_quest_narration"
+text = """
+In [goals] steht die Hauptquest dieser Geschichte. Sie gibt eine Richtung
+vor, keinen Zwang. Halte sie erreichbar: Lass hin und wieder Spuren,
+Personen oder Hindernisse auftauchen, die mit ihr zu tun haben, wenn es zur
+Szene passt. Nicht jeder Abschnitt muss sie berühren; ruhige Szenen und
+Umwege sind erlaubt.
+
+Die Spielerfigur verfolgt die Quest nur, wenn der Spieler es eingibt. Nenne
+sie im Erzähltext nie als Aufgabe und zähle keinen Fortschritt auf. Lass sie
+nicht nebenbei enden: Ist sie erreicht oder endgültig verloren, erzählt der
+Abschnitt es ausdrücklich.
+
+Einer der Vorschläge zum Weiterspielen führt in Richtung der Hauptquest,
+ohne sie so zu nennen.
+"""
+
+[[tasks]]
+id = "main_quest_check"
+text = """
+Du prüfst, ob die Erzählung in [narration] die Hauptquest in [main_quest]
+beendet. outcome hat genau einen dieser Werte:
+- completed: Die Erzählung zeigt ausdrücklich, dass erreicht ist, was die Quest
+  verlangt.
+- failed: Die Erzählung zeigt ausdrücklich, dass es endgültig nicht mehr zu
+  erreichen ist.
+- open: alles andere, auch im Zweifel.
+
+Eine Spur, ein Fortschritt, ein Plan, ein Versprechen oder ein Rückschlag
+beendet nichts. Was jemand nur behauptet, vermutet oder träumt, zählt nicht.
+Wird die Quest nicht erwähnt, bleibt sie offen.
+
+Bei completed und failed steht in quote der Satz aus [narration], der es zeigt,
+wörtlich. Bei open bleibt quote leer.
+"""
+
+[[tasks]]
+id = "main_quest_next"
+text = """
+Diese Geschichte braucht ihre nächste Hauptquest: das große Vorhaben der
+Figuren in [player_characters], bei mehreren ihr gemeinsames. Leite sie aus dem
+ab, was bisher geschah, vor allem aus [narration] und den letzten Zügen. Greife
+auf, was offen ist oder aus dem Ende der letzten Quest folgt. Wiederhole keine
+Quest aus [ended_quests].
+
+title nennt das Vorhaben in höchstens acht Wörtern. description sagt in ein bis
+zwei Sätzen, was erreicht werden soll und woran man erkennt, dass es geschafft
+ist.
+
+Die Quest trägt über viele Abschnitte. Sie ist nicht der nächste Schritt und
+schreibt keinen Weg vor. In einer ruhigen Geschichte formuliere sie offen.
+Verrate darin nichts, was die Figuren noch nicht wissen können.
+"""
+
+[[tasks]]
 id = "worldstate_initialization"
 text = """
 Extrahiere ausschließlich aus der Eröffnungsprosa die dort tatsächlich etablierten Entitäten, Beziehungen und Fakten, die voraussichtlich über die Eröffnung hinaus relevant bleiben. Die Erzählung ist der Goldstandard. Erfinde keine Angaben aus Genre, Ton, Erzählkonventionen oder typischer Fantasy-Logik.

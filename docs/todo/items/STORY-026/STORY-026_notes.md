@@ -2,11 +2,12 @@
 
 ## State
 
-- Goal/Status: `TASK-130` ist in `main` und wartet auf Bestätigung, die übrigen vier Tasks sind offen. (2026-12-27)
-- Next step: Nach der Freigabe die drei Tasks in neuen Sessions mit Sonnet umsetzen. (2026-12-27)
-- Open:
-  - Pläne für die drei folgenden Tasks freigeben (2026-12-27)
+- Goal/Status: `TASK-130` bis `TASK-133` sind umgesetzt, geprüft und in `main`; sie warten auf Bestätigung. (2026-12-27)
+- Next step: Testspiel `TASK-134` mit echtem Modell durch den Owner. (2026-12-27)
+- Open: Nichts. (2026-12-27)
 - Decided:
+  - Nach `main` mergen, sobald alles getestet ist, ohne weitere Rückfrage (Owner, 2026-12-27)
+  - Pläne für `TASK-131`, `TASK-132` und `TASK-133` freigegeben (Owner, 2026-12-27)
   - Quests sind ein optionales Feature: je Spiel ein- und ausschaltbar (Owner, 2026-12-27)
   - Regeltexte, fünf Tasks und das Streichen der Abhängigkeit von `STORY-024` freigegeben; laufende Spiele bekommen eine Hauptquest (Owner, 2026-12-27)
   - Umsetzung in neuen Sessions mit Sonnet (Owner, 2026-12-27)
@@ -26,7 +27,7 @@
   - Beim Spielstart entsteht nur die Hauptquest, sinnvoll abgeleitet (Owner, 2026-12-27)
 - References: Spec STORY-026_spec.md; TASK-130, TASK-131, TASK-132, TASK-133, TASK-134; TASK-127, STORY-024, TASK-049, TASK-080
 
-State confirmed after entry 2026-12-27 — Erster Task in main (4aa15b512fd4)
+State confirmed after entry 2026-12-27 — Alle Teile gebaut und geprüft (978ac8b3d34f)
 
 ## 2026-12-26 — Anlage
 
@@ -255,3 +256,34 @@ Backlog-Stand: Auf `main` heißt die Story `STORY-026`. `TODO.md` und `archive.m
 ### Open
 
 - Freigabe der drei Pläne (Owner).
+
+## 2026-12-27 — Freigabe der drei Pläne
+
+### Discussed
+
+- Eine Session baut das Backend von `TASK-131`, `TASK-132` und `TASK-133` nacheinander, eine zweite gleichzeitig die Seite „Ziele“. Die Schnittstelle dafür steht in der Spec von `TASK-133`.
+- Der Standard für gleichzeitige Modellaufrufe steigt auf 4 (Notizen von `TASK-055`). Mit der Prüfung der Hauptquest sind bis zu fünf Aufrufe möglich, der fünfte wartet.
+
+### Decided
+
+- Die drei Pläne sind freigegeben, umgesetzt wird in neuen Sessions mit Sonnet (Owner).
+- Sobald alles getestet ist, geht es nach `main` (Owner).
+
+### Open
+
+- Nichts.
+
+## 2026-12-27 — Alle Teile gebaut und geprüft
+
+### Discussed
+
+- `TASK-131`, `TASK-132` und `TASK-133` sind fertig; Einzelheiten stehen dort in den Notizen.
+- Mit einem echten Modell ist nichts davon geprüft. Ob die Quest zur Geschichte passt und richtig endet, zeigt erst `TASK-134`.
+
+### Decided
+
+- Merge nach `main` nach bestandenem Test (Owner).
+
+### Open
+
+- Nichts.

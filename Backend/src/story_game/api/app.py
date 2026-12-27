@@ -37,6 +37,13 @@ from story_game.application.extract_story_turn_changes import (
     build_extract_story_turn_changes,
 )
 from story_game.application.initialize_story import build_initialize_story
+from story_game.application.main_quest.abandon_goal import AbandonGoal
+from story_game.application.main_quest.check_main_quest import CheckMainQuest
+from story_game.application.main_quest.recheck_main_quest import RecheckMainQuest
+from story_game.application.world_approval.approve_goals import ApproveGoals
+from story_game.application.main_quest.follow_main_quest import build_follow_main_quest
+from story_game.application.main_quest.operations import GoalOperations
+from story_game.application.main_quest.reopen_goal import ReopenGoal
 from story_game.application.execute_story_turn import ExecuteStoryTurn
 from story_game.application.interrupt_pending_turns import (
     InterruptPendingTurns,
@@ -65,6 +72,8 @@ from story_game.application.llm import (
     SceneImageGenreStyleResolver,
     SceneImagePromptResolver,
     InitialExtractionPromptSelectionResolver,
+    MainQuestCheckPort,
+    MainQuestPromptResolver,
     StoryInitializationPromptResolver,
     StoryPromptSelectionResolver,
     SummaryPromptSelectionResolver,
@@ -197,6 +206,10 @@ from story_game.infrastructure.llm.openai_compatible.providers import (
     ChatProvider,
     adapters_by_provider,
 )
+from story_game.infrastructure.llm.openai_compatible.main_quest_adapters import (
+    OpenAiCompatibleMainQuestCheckAdapter,
+    OpenAiCompatibleMainQuestDerivationAdapter,
+)
 from story_game.infrastructure.llm.openai_compatible.scene_image_adapters import (
     OpenAiCompatibleCompactImagePromptAdapter,
     OpenAiCompatibleSceneImagePromptAdapter,
@@ -216,6 +229,8 @@ from story_game.infrastructure.llm.openai_compatible.turn_extraction_adapter imp
 from story_game.infrastructure.llm.provider_router import (
     RoutingCompactImagePromptAdapter,
     RoutingInitialWorldExtractionAdapter,
+    RoutingMainQuestCheckAdapter,
+    RoutingMainQuestDerivationAdapter,
     RoutingSceneImagePromptAdapter,
     RoutingStoryGenerationAdapter,
     RoutingStoryInitializationAdapter,
@@ -355,6 +370,15 @@ def create_app(
             resolved = ApiDependencies(
                 operations=_compose_game_state_operations(
                     store, prompt_catalog, diagnostics
+                ),
+                goals=_compose_goal_operations(
+                    store,
+                    input_store,
+                    prompt_catalog,
+                    generation_config,
+                    llm_clients,
+                    world_tracking_policy,
+                    diagnostics,
                 ),
                 propose_run=_compose_propose_game_run(
                     proposal_store,
@@ -620,6 +644,43 @@ def _compose_game_state_operations(
     )
 
 
+def _compose_goal_operations(
+    store: PostgresGameStore,
+    inputs: PostgresPlayerInputStore,
+    catalog: PromptPackageCatalog,
+    generation_config: GenerationConfigurationResolver,
+    clients: _LlmClients,
+    world_tracking: WorldTrackingPolicy,
+    diagnostics: DiagnosticsLog,
+) -> GoalOperations:
+    return GoalOperations(
+        abandon=AbandonGoal(store, store, store),
+        reopen=ReopenGoal(store, store, store),
+        recheck=RecheckMainQuest(
+            store,
+            store,
+            store,
+            inputs,
+            world_tracking,
+            CheckMainQuest(
+                MainQuestPromptResolver(catalog),
+                generation_config,
+                _main_quest_check_port(clients),
+                diagnostics,
+            ),
+            ApproveGoals(diagnostics=diagnostics),
+        ),
+    )
+
+
+def _main_quest_check_port(clients: _LlmClients) -> MainQuestCheckPort:
+    return RoutingMainQuestCheckAdapter(
+        adapters_by_provider(
+            OpenAiCompatibleMainQuestCheckAdapter, clients.providers, clients.router
+        )
+    )
+
+
 def _compose_report_frontend_error(
     diagnostics: DiagnosticsLog,
 ) -> ReportFrontendError:
@@ -796,6 +857,19 @@ def _compose_turn_operations(
             diagnostics,
         ),
         CommitCompletedTurn(store, store, diagnostics),
+        follow_main_quest=build_follow_main_quest(
+            MainQuestPromptResolver(catalog),
+            generation_config,
+            _main_quest_check_port(clients),
+            RoutingMainQuestDerivationAdapter(
+                adapters_by_provider(
+                    OpenAiCompatibleMainQuestDerivationAdapter,
+                    clients.providers,
+                    clients.router,
+                )
+            ),
+            diagnostics,
+        ),
         inputs=inputs,
         summary_policy=summary_policy,
         world_tracking=world_tracking,

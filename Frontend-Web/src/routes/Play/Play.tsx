@@ -16,6 +16,8 @@ import { ActionArea } from "./ActionArea";
 import { allowedActions } from "./actionRules";
 import { ChatBackgroundControls, ChatBackgroundLayer, DEFAULT_CHAT_OPACITY } from "./ChatBackground";
 import { ChatFeed } from "./ChatFeed";
+import { GoalsView } from "./Goals/GoalsView";
+import { useGoalActions } from "./Goals/useGoalActions";
 import { Chronicle } from "./Chronicle";
 import { placeOpenPrompt, storyPassages, type Passage, type PassageSection } from "./passages";
 import { PlayNav, type PlayTab } from "./PlayNav";
@@ -71,6 +73,8 @@ export function Play() {
     onFinished: createSceneImageIfDue,
   });
   const { openPrompt, turnRunning } = running;
+  // Held here, so a running check and its result survive a change of the tab.
+  const goalActions = useGoalActions({ runId, revision: doc?.game_state.revision ?? 0 });
   const replay = useReplay({
     runId,
     refetch,
@@ -168,13 +172,19 @@ export function Play() {
   }
 
   const questsOff = doc?.game_state.configuration.quests_enabled === false;
-  // The Welt tab takes the whole stage; the sidebar would only repeat it.
+  // A game without quests has no page „Ziele“; the story takes its place.
+  if (questsOff && activeTab === "goals") {
+    setActiveTab("story");
+  }
+  // „Welt“ and „Ziele“ take the whole stage; the sidebar would only repeat them.
   const showWorld = activeTab === "world";
+  const showGoals = activeTab === "goals";
+  const fullPage = showWorld || showGoals;
   // Only a running game has settings to change; they take the whole stage too.
   const showSettings = activeTab === "settings" && doc?.game_run.status === "active";
 
   return (
-    <div className={`play-shell${showWorld || showSettings ? " play-shell--world" : ""}`}>
+    <div className={`play-shell${fullPage || showSettings ? " play-shell--world" : ""}`}>
       <aside className="play-rail">
         <div className="play-brand">
           <CompassIcon />
@@ -214,7 +224,16 @@ export function Play() {
           />
         )}
 
-        {doc && !showWorld && doc.game_run.status !== "active" && (
+        {doc && showGoals && (
+          <GoalsView
+            goals={doc.game_state.world.goals}
+            trackingOff={worldTracking?.enabled === false}
+            turnRunning={turnRunning}
+            actions={goalActions}
+          />
+        )}
+
+        {doc && !fullPage && doc.game_run.status !== "active" && (
           <div className="play-draft-banner">
             <p>{t("play.draftBanner")}</p>
             <ErrorBanner error={startState.error} fallbackKey="play.startError" className="play-status" />
@@ -237,7 +256,7 @@ export function Play() {
           />
         )}
 
-        {doc && !showWorld && !showSettings && doc.game_run.status === "active" && (
+        {doc && !fullPage && !showSettings && doc.game_run.status === "active" && (
           <>
             <div className="play-scene-header">
               <h1>{doc.game_run.name}</h1>
@@ -341,7 +360,7 @@ export function Play() {
         )}
       </main>
 
-      {!showWorld && !showSettings && (
+      {!fullPage && !showSettings && (
         <aside className="play-sidebar">
           {doc ? (
             <>

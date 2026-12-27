@@ -39,6 +39,9 @@ class ReportChangesRequest:
     drops: Mapping[ItemKey, Drop]
     cleaned: tuple[CleanedItem, ...] = ()
     """A dropped item is not also reported as cleaned."""
+    goal_items: int = 0
+    """Items of the main quest; only counted here, ``ApproveGoals`` reports them."""
+    goal_drops: int = 0
 
 
 class ReportChanges:
@@ -65,12 +68,21 @@ class ReportChanges:
                 tuple(item for item in request.cleaned if item.key not in drops),
             )
         )
-        total = _total(request.candidate)
+        total = _total(request.candidate) + request.goal_items
+        dropped = len(drops) + request.goal_drops
+        if dropped:
+            self._diagnostics.record(
+                ProposalPartiallyApproved(
+                    proposal=request.origin,
+                    approved=total - dropped,
+                    dropped=dropped,
+                )
+            )
         self._diagnostics.record(
             ProposalApproved(
                 proposal=request.origin,
-                approved=total - len(drops),
-                dropped=len(drops),
+                approved=total - dropped,
+                dropped=dropped,
             )
         )
         return Success(
@@ -95,7 +107,6 @@ class ReportChanges:
             if known is not None and known not in kinds:
                 kinds[known] = new.kind
                 new_ids.add(known)
-        total = _total(candidate)
         for key in _in_order(drops):
             area, index = key
             drop = drops[key]
@@ -133,13 +144,6 @@ class ReportChanges:
                     **details,
                 )
             )
-        self._diagnostics.record(
-            ProposalPartiallyApproved(
-                proposal=request.origin,
-                approved=total - len(drops),
-                dropped=len(drops),
-            )
-        )
 
 
 def _total(candidate: TurnChangeCandidate) -> int:

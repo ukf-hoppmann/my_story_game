@@ -20,6 +20,8 @@ from story_game.application.llm import (
     GenerationConfiguration,
     GenerationOptions,
     GenerationTask,
+    MainQuestOutcome,
+    MainQuestVerdict,
     ModelSelection,
     StorySummaryText,
     TurnChangeCandidate,
@@ -83,6 +85,18 @@ class FakeStoryGenerationPort:
 class FakeTurnExtractionPort:
     def extract(self, call):
         return Success(TurnChangeCandidate())
+
+
+class FakeMainQuestCheckPort:
+    def check(self, call):
+        return Success(MainQuestVerdict(MainQuestOutcome.OPEN))
+
+
+class FakeMainQuestDerivationPort:
+    def derive(self, call):
+        return Success(
+            ProposedMainQuest("[Test] Nächste Quest", "[Test] Ziel der Quest.")
+        )
 
 
 class FakeStorySummaryPort:

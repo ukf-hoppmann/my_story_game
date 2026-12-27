@@ -210,6 +210,7 @@ die Form der Referenz.
 | Ereignis | Stufe | Felder |
 |---|---|---|
 | `proposal_item_dropped` | WARNING | ein Eintrag eines Vorschlags (Zug oder Spielstart, Feld `proposal` = `turn` bzw. `initial_world`) wurde einzeln verworfen, der Rest ging weiter (Architektur `story-turn` Regel 4). Felder siehe „Felder eines verworfenen Eintrags“; kein Modelltext, der Text des Eintrags steht nur in der Inhaltsdatei unter `content_id` |
+| `main_quest_failed` | WARNING | ein Aufruf zur Hauptquest ist auch beim zweiten Versuch gescheitert; der Zug gilt, die Ziele bleiben: `call` (`main_quest_check` oder `main_quest_next`), `error_kind` |
 | `proposal_item_cleaned` | INFO | ein Eintrag wurde geändert, ohne ihn zu verwerfen: `proposal`, `area`, `index`, `cause` (`momentary_condition` = momentaner Zustand, wird nicht gespeichert; `unknown_condition` = beendeter Zustand, den es nicht gibt; `handle_in_text` = ein Handle des Aufrufs (`e3`) oder das Kürzel eines neuen Eintrags (`n1`) stand in einem zu speichernden Text und wurde durch den Namen ersetzt; Handles von Beziehungen und Fakten (`l1`, `f2`) wurden entfernt; `followed_scene` = Aufenthaltsort einer Figur oder Kreatur ohne auflösbaren neuen entfernt, sie folgt dem neuen Schauplatz; `character_description` = vom Modell vorgeschlagene Beschreibung einer Figur, wird nicht gespeichert; `unusable_profile_text` = Steckbrief-Angabe, die nichts sagt („unbekannt“), als Hintergrund nur die Spielrolle nennt („player“), zu lang ist oder keiner Figur gehört; `profile_already_filled` = Angabe für ein Steckbrief-Feld, in dem schon etwas anderes steht; `unusable_name` = vorgeschlagener Name, der kein Eigenname ist (Fürwort, Umschreibung, „unbekannt“), zu lang ist, einer anderen Figur gehört oder zugleich für zwei Figuren genannt wird), `count` (Anzahl), `content_id`; der entfernte Text bzw. der Name des neuen Orts steht nur in der Inhaltsdatei (`kind=approve_world_changes.cleaned`) |
 | `proposal_approved` | INFO | eine Zeile je freigegebenem Vorschlag, immer: `proposal`, `approved` und `dropped` (Anzahl Einträge) |
 | `proposal_partially_approved` | WARNING | eine Zeile je Vorschlag, nur wenn mindestens ein Eintrag verworfen wurde: `proposal`, `approved` und `dropped` (Anzahl Einträge) |
@@ -241,7 +242,7 @@ verknüpft über `content_id`.
 
 | Feld | Bedeutung |
 |---|---|
-| `area` | Bereich des Eintrags: `new_entities`, `entity_updates`, `added_links`, `removed_links`, `added_facts`, `removed_facts`, `deactivated_entities`, `scene` |
+| `area` | Bereich des Eintrags: `new_entities`, `entity_updates`, `added_links`, `removed_links`, `added_facts`, `removed_facts`, `deactivated_entities`, `scene`; dazu für die Hauptquest `main_quest_end` und `main_quest_next` |
 | `proposal` | `turn` (Zug) oder `initial_world` (Spielstart) |
 | `index` | Position des Eintrags im Bereich (ab 0) |
 | `code` | Code der verletzten Invariante (`InvariantCode`, Liste unten); bei unbekannter Referenz `entity_unknown`, `link_unknown` oder `fact_unknown`; fehlt bei Folgeverwürfen |
@@ -276,6 +277,8 @@ Codes (`story_game.domain.InvariantCode`): `unclassified`, `duplicate_id`,
 `knowledge_unknown_fact`, `knowledge_duplicate`, `knowledge_time_order`,
 `goal_unknown_entity`, `goal_reference_duplicate`, `goal_unknown`,
 `goal_owner_not_player`, `goal_period_invalid`, `goal_main_already_open`,
+`goal_end_without_quote` (Ende der Hauptquest ohne Belegstelle, die Quest
+bleibt offen),
 `link_unknown`, `scene_duplicate`, `scene_unknown_entity`, `scene_not_location`,
 `momentary_fact` (kein Fehler des Modells: es hat den Fakt als momentan
 eingeordnet, deshalb wird er nicht gespeichert; automatisch abgelaufene

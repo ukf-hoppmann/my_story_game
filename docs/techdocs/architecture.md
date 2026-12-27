@@ -79,7 +79,8 @@ Der Browser meldet sich per Keycloak an (`keycloak-js`, stiller
 `check-sso` beim Start; die Landing-Page ist ohne Login erreichbar) und ruft
 die API mit dem Bearer-Token auf. Ein Zug läuft in der Application als sichtbar
 zusammengesetzte Kette: Kontext auswählen → Erzählung erzeugen → Änderungen
-extrahieren → fachlich prüfen und freigeben → speichern. Ein fälliges
+extrahieren → fachlich prüfen und freigeben → speichern. Bei eingeschalteten
+Quests läuft neben der Extraktion ein Aufruf zur Hauptquest (siehe unten). Ein fälliges
 Zusammenfassungssegment entsteht vor dem Speichern, je nach Einstellung neben der
 Extraktion oder danach; wie viele Modellaufrufe zugleich laufen, ist ebenfalls
 [einstellbar](configuration.md). Ob ein Segment fällig ist und welche Züge es
@@ -90,7 +91,7 @@ Erzählen gehen alle noch nicht zusammengefassten Züge im Wortlaut mit
 Eingabe wird vorher gespeichert
 (`SubmitStoryTurn`); der Zug selbst läuft danach in einem Hintergrund-Thread
 (`BackgroundTurnRunner`, ein Thread-Pool je Backend-Prozess), nicht im
-HTTP-Request. Das Frontend fragt den Status der Eingabe ab. Im Reiter „Story-Einstellungen“ eines laufenden Spiels lässt sich das Story-Profil dieses Laufs ändern (Voreinstellungen, Einzelwerte, Genre, Ton, Inhaltsprofil, Perspektive, Spielerfreiheit; die Steuerung bleibt fest). „Übernehmen“ schreibt über `PATCH …/configuration` eine neue Revision und gilt ab dem nächsten Zug; während eines laufenden Zugs ist es gesperrt, ein Zurückspulen behält die Einstellungen. Im Reiter „Welt“ lassen sich Name, weitere Namen (Aliase), Beschreibung und Steckbrief einer Figur (Alter, Geschlecht als Auswahl, Aussehen, Hintergrund, Charakterzüge, Fähigkeiten; alles freiwillig) ändern; das schreibt ebenso eine neue Revision ohne Zug, ist während eines Zugs gesperrt und bleibt beim Zurückspulen erhalten. Züge füllen nur leere Felder des Steckbriefs, ein ausgefülltes ändert kein Zug. Einen Namen vom Nutzer ersetzt ebenfalls kein Zug. Neben dem Eingabefeld steht ein Knopf, dessen Text mit dem Feld wechselt: Mit Text heißt er „Handlung ausführen“, bei leerem Feld „Weitererzählen“ und lässt die Geschichte ohne eigene Eingabe weiterlaufen (nur per Klick, nicht mit Enter): ein normaler Zug mit `player_input: null`, der statt der Eingabe die Anweisung `story_continuation` an das Modell schickt; der Verlauf zeigt dafür keine Aussage des Spielers. An jedem Prompt eines Laufs mit genau einem Mitglied (außer solange eine Eingabe läuft) bietet es „Ab hier neu erzählen“ an: ein Icon-Button, der den Prompt in das normale Eingabefeld schreibt (bearbeitbar, mit Hinweis, wie viele spätere Züge archiviert werden, und Abbrechen); beim Absenden ruft das Frontend den Replay-Endpunkt statt eines neuen Zugs auf, danach lädt es den Lauf neu und fragt die zurückgegebene Eingabe wie bei einem neuen Zug ab. Der Kontext enthält Fakten, Wissen und Ziele
+HTTP-Request. Das Frontend fragt den Status der Eingabe ab. Im Reiter „Story-Einstellungen“ eines laufenden Spiels lässt sich das Story-Profil dieses Laufs ändern (Voreinstellungen, Einzelwerte, Genre, Ton, Inhaltsprofil, Perspektive, Spielerfreiheit; die Steuerung bleibt fest). „Übernehmen“ schreibt über `PATCH …/configuration` eine neue Revision und gilt ab dem nächsten Zug; während eines laufenden Zugs ist es gesperrt, ein Zurückspulen behält die Einstellungen. Im Reiter „Welt“ lassen sich Name, weitere Namen (Aliase), Beschreibung und Steckbrief einer Figur (Alter, Geschlecht als Auswahl, Aussehen, Hintergrund, Charakterzüge, Fähigkeiten; alles freiwillig) ändern; das schreibt ebenso eine neue Revision ohne Zug, ist während eines Zugs gesperrt und bleibt beim Zurückspulen erhalten. Züge füllen nur leere Felder des Steckbriefs, ein ausgefülltes ändert kein Zug. Einen Namen vom Nutzer ersetzt ebenfalls kein Zug. Neben dem Eingabefeld steht ein Knopf, dessen Text mit dem Feld wechselt: Mit Text heißt er „Handlung ausführen“, bei leerem Feld „Weitererzählen“ und lässt die Geschichte ohne eigene Eingabe weiterlaufen (nur per Klick, nicht mit Enter): ein normaler Zug mit `player_input: null`, der statt der Eingabe die Anweisung `story_continuation` an das Modell schickt; der Verlauf zeigt dafür keine Aussage des Spielers. An jedem Prompt eines Laufs mit genau einem Mitglied (außer solange eine Eingabe läuft) bietet es „Ab hier neu erzählen“ an: ein Icon-Button, der den Prompt in das normale Eingabefeld schreibt (bearbeitbar, mit Hinweis, wie viele spätere Züge archiviert werden, und Abbrechen); beim Absenden ruft das Frontend den Replay-Endpunkt statt eines neuen Zugs auf, danach lädt es den Lauf neu und fragt die zurückgegebene Eingabe wie bei einem neuen Zug ab. Offene Ziele stehen immer im Kontext, zusammen mit den Figuren, denen sie gehören; beendete nie, und bei ausgeschalteten Quests keines. Der Kontext enthält Fakten und Wissen
 ohne Filter nach Sichtbarkeit; verdeckte Fakten gehen derzeit unmarkiert in den
 Prompt (Kennzeichnung offen, TASK-080). Die vorgeschlagenen
 Fakten und Entitäten können als nicht mehr aktiv markiert werden
@@ -173,7 +174,21 @@ zeigt sie im letzten Schritt; Titel und Beschreibung sind dort änderbar, leere
 Texte werden abgelehnt. Beim Bestätigen wird daraus ein offenes Hauptziel, das
 allen als Spieler bestätigten Figuren gehört; ist in der Regie keine markiert,
 gehört es niemandem. Fehlt die Quest in der Antwort, gilt die Eröffnung
-trotzdem. Ein Zug prüft oder leitet bisher keine Quest ab.
+trotzdem.
+
+Im Zug fragt ein eigener Aufruf mit dem Modell der Extraktion, ob die neue
+Erzählung die offene Hauptquest erledigt oder scheitern lässt. Er bekommt nur
+die Erzählung und die Quest, nicht die Eingabe und nicht die Welt. Ein Ende
+braucht einen Belegsatz; ohne ihn bleibt die Quest offen
+(`goal_end_without_quote`). Ist danach keine Hauptquest offen, leitet ein
+zweiter Aufruf mit dem Story-Modell die nächste ab. Beide Antworten gehen
+durch die gemeinsame Freigabe und werden mit dem Zug gespeichert. Jeder Aufruf
+wird einmal wiederholt; scheitert er auch dann, gilt der Zug, und die Ziele
+bleiben. Ohne Quests oder ohne Welt-Tracking läuft keiner der beiden.
+
+Außerhalb eines Zugs kann der Spieler ein offenes Ziel aufgeben, ein beendetes
+wieder öffnen und die offene Hauptquest noch einmal prüfen lassen (Züge seit
+Beginn, höchstens die letzten 20). Eine Änderung ist ein neuer Stand ohne Zug.
 
 Alle Modellaufrufe laufen über Ports; Modell, Temperatur und
 Ausgabelänge je Task löst ein Resolver bei jedem Aufruf aus der Datenbank
@@ -224,7 +239,7 @@ PostgreSQL ist der einzige persistente Speicher
 - Intervall der Zusammenfassung (`story_summary_setting`, höchstens eine Zeile;
   ohne Zeile gilt `app.toml`).
 - Ablauf eines Zuges (`turn_schedule_setting`, höchstens eine Zeile; ohne Zeile
-  drei gleichzeitige Modellaufrufe, Zusammenfassung parallel).
+  vier gleichzeitige Modellaufrufe, Zusammenfassung parallel).
 - Regel für automatische Szenenbilder (`scene_image_automation_setting`,
   höchstens eine Zeile; ohne Zeile ist die Automatik aus).
 - Gewähltes Modal-Konto (`image_account_selection`, höchstens eine Zeile; ohne

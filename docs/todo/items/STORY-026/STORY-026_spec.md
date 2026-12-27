@@ -104,69 +104,7 @@ verworfene Wege stehen in den Notizen.
 
 ## Regeltexte
 
-Freigegeben. Jede Regel wird zusammen mit dem Task eingetragen, der sie umsetzt.
-Eingetragen sind die von `TASK-130`: `llm-integration` §5a, §6b
-und der erste Punkt von §6d. Es fehlen noch:
-
-`llm-integration` §6d, weitere Punkte:
-
-> - Whether the narration ends the open main quest MUST be asked in a call of
->   its own, with its own port and prompt task and the model of turn Extraction.
->   It receives the narration and the open main quest, never the player's input
->   or the WorldState.
-> - It MAY answer completed or failed with a quote from the narration. A missing
->   mention never ends a quest.
-> - When no main quest is open after that check, a second call with the story
->   model derives the next one from the initial prompt, the summaries, the
->   recent turns, and the new narration.
-> - Both answers are candidates (§6) and enter canonical state only through the
->   shared approval (scope `story-turn`, rule 4).
-> - While world tracking is disabled (§6c), neither call runs.
-
-`llm-integration` §8, Ergänzung der Tests zur Hauptquest:
-
-> … an end without a quote, the derivation of the next quest, and that a failed
-> call keeps the turn and the goals.
-
-`story-turn` Regel 1: „fact or goal“ wird zu „fact“ (Ziele haben keine
-Sichtbarkeit).
-
-`story-turn` Regel 2: „referenced facts, knowledge and goals“ wird zu „referenced
-facts and knowledge“, dazu:
-
-> Every open goal belongs to the always-included frame; an ended goal is never
-> selected, and no goal at all while quests are disabled for the run.
-
-`story-turn` Regel 4, neuer Punkt:
-
-> - **Goals:** A turn MAY end the open main quest as completed or failed; an end
->   without a quote is dropped. It MAY add one main quest when none is open
->   after the turn; that quest belongs to the player characters. It never
->   changes the title or description of a goal and never adds a side goal. Only
->   the user abandons or reopens a goal.
-
-`story-turn` Regel 5, Ergänzung:
-
-> The same holds for a failed main-quest call: it is tried a second time, then
-> the goals stay as they are and the failure is logged.
-
-`story-turn` Regel 6: „(story, extraction, summary)“ wird zu „(story, extraction,
-main quest, summary)“.
-
-`story-turn`, neue Regel 9:
-
-> 9. Outside a turn the user MAY abandon an open goal, reopen an ended one, and
->    have the model check the open main quest again. A change writes a new
->    revision without a turn, guarded by the base-revision check, and is
->    rejected while an input is `pending`. The repeated check reads the turns
->    since the quest began, at most the latest 20, and its answer passes the
->    approval of rule 4. Reopening a main quest is rejected while another one is
->    open. All three are rejected while quests are disabled for the run.
-
-`persistence` Regel 3, Ergänzung:
-
-> A user change of a goal (scope `story-turn`, rule 9) writes a revision in the
-> same way. Rewinding takes all goals from the target revision.
-
-`architecture.md`, Tabelle `## Scopes`: `story-turn` bekommt zusätzlich
-`Backend/src/story_game/application/main_quest/**`.
+Freigegeben und eingetragen: `llm-integration` §5a, §6b, §6d und §8, `story-turn`
+Regeln 1, 2, 4, 5, 6 und 9, `persistence` Regel 3. In der Tabelle `## Scopes` von
+`architecture.md` gehört `Backend/src/story_game/application/main_quest/**` zu
+`story-turn`.

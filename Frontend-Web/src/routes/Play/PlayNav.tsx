@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { BookIcon, GlobeIcon, ScrollIcon, SlidersIcon, TargetIcon } from "../../icons";
 
-export type PlayTab = "story" | "world" | "chronicle" | "settings";
+export type PlayTab = "story" | "world" | "goals" | "chronicle" | "settings";
 
 /** One entry of the rail, operable by click, Enter, and Space. */
 function NavItem({
@@ -34,7 +34,7 @@ function NavItem({
   );
 }
 
-/** The navigation of the play screen; „Ziele“ has no function yet. */
+/** The navigation of the play screen. */
 export function PlayNav({
   activeTab,
   onSelect,
@@ -59,12 +59,7 @@ export function PlayNav({
     <nav className="play-nav">
       {item("story", <BookIcon />, t("play.nav.story"))}
       {item("world", <GlobeIcon />, t("play.nav.world"))}
-      {showGoals && (
-        <div className="play-nav-item">
-          <TargetIcon />
-          {t("play.nav.goals")}
-        </div>
-      )}
+      {showGoals && item("goals", <TargetIcon />, t("play.nav.goals"))}
       {item("chronicle", <ScrollIcon />, t("play.nav.chronicle"))}
       {showSettings && item("settings", <SlidersIcon />, t("play.nav.settings"))}
     </nav>

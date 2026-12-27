@@ -24,9 +24,12 @@ from story_game.domain import (
     EntityLink,
     Fact,
     Goal,
+    GoalKind,
     KnowledgeEntry,
     RelationKind,
     StableId,
+    StorySummarySegment,
+    StoryTurn,
     WorldEntity,
     WorldRule,
 )
@@ -43,6 +46,7 @@ _NO_STORY_YET = "Es gibt noch keine erzählte Vorgeschichte."
 
 _REGISTER_CUT = "(weitere Einträge fehlen)"
 _ALIAS_SEPARATOR = " | "
+_GOAL_KIND_NAMES = {GoalKind.MAIN: "Hauptquest", GoalKind.SIDE: "Nebenquest"}
 
 def configuration_text(selection: StoryPromptSelection) -> str:
     """Render resolved prompt meaning without exposing option IDs to the adapter."""
@@ -70,7 +74,7 @@ def world_state_text(context: SelectedStoryTurnContext) -> str:
         ("facts", tuple(_fact_line(item, labels) for item in context.facts)),
         ("knowledge", tuple(_knowledge_line(item, labels) for item in context.knowledge)),
         ("rules", tuple(_rule_line(item) for item in context.rules)),
-        ("goals", tuple(_goal_line(item) for item in context.goals)),
+        ("goals", tuple(_goal_line(item, labels) for item in context.goals)),
     )
     rendered = tuple(
         _section(name, lines) for name, lines in sections if lines
@@ -80,14 +84,21 @@ def world_state_text(context: SelectedStoryTurnContext) -> str:
 
 def story_state_text(context: SelectedStoryTurnContext) -> str:
     """Render the summary segment chain and the most recent turns, in order."""
+    return story_history_text(context.summaries, context.recent_turns)
+
+
+def story_history_text(
+    summaries: tuple[StorySummarySegment, ...], recent_turns: tuple[StoryTurn, ...]
+) -> str:
+    """The told story so far, for every call that reads it."""
     parts: list[str] = []
-    if context.summaries:
+    if summaries:
         parts.append(
-            _section("summary", tuple(segment.text for segment in context.summaries))
+            _section("summary", tuple(segment.text for segment in summaries))
         )
     turns = tuple(
         f"Zug {turn.sequence.value}\n{exchange_text(turn.player_input, turn.narration)}"
-        for turn in context.recent_turns
+        for turn in recent_turns
     )
     if turns:
         parts.append(_section("recent_turns", turns))
@@ -283,8 +294,14 @@ def _rule_line(rule: WorldRule) -> str:
     return rule.statement
 
 
-def _goal_line(goal: Goal) -> str:
-    return f"{goal.title} ({goal.kind.value}, {goal.status.value}) — {goal.description}"
+def _goal_line(goal: Goal, labels: dict[StableId, str]) -> str:
+    """``Jonas finden (Hauptquest von Mira) — …``; only open goals get here."""
+    # An owner that is no longer active is not part of the slice and not named.
+    owners = ", ".join(
+        labels[entity_id] for entity_id in goal.owner_entity_ids if entity_id in labels
+    )
+    of_whom = f"von {owners}" if owners else "der Geschichte"
+    return f"{goal.title} ({_GOAL_KIND_NAMES[goal.kind]} {of_whom}) — {goal.description}"
 
 
 def _label(entity_id: StableId, labels: dict[StableId, str]) -> str:
@@ -298,6 +315,7 @@ __all__ = [
     "configuration_text",
     "extraction_projection",
     "register_line",
+    "story_history_text",
     "story_state_text",
     "world_state_text",
 ]

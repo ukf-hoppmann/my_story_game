@@ -13,6 +13,8 @@ import type {
   ConfirmRunProposalRequest,
   GameDocument,
   GameState,
+  GoalActionRequest,
+  GoalCheckResult,
   ImageAccounts,
   ImageCatalog,
   ImageCatalogImportResult,
@@ -166,6 +168,38 @@ export async function editCharacter(
     method: "PATCH",
     body: JSON.stringify(payload),
   });
+}
+
+function goalAction<T>(
+  runId: string,
+  goalId: string,
+  action: "abandon" | "reopen" | "check",
+  payload: GoalActionRequest,
+): Promise<T> {
+  return request(`/api/v1/runs/${runId}/goals/${goalId}/${action}`, {
+    method: "POST",
+    body: JSON.stringify(payload),
+  });
+}
+
+/** Gives up an open goal. */
+export async function abandonGoal(runId: string, goalId: string, payload: GoalActionRequest): Promise<GameState> {
+  return goalAction(runId, goalId, "abandon", payload);
+}
+
+/** Opens an ended goal again. */
+export async function reopenGoal(runId: string, goalId: string, payload: GoalActionRequest): Promise<GameState> {
+  return goalAction(runId, goalId, "reopen", payload);
+}
+
+/** Has the model check an open quest against the turns since it began; answers
+ *  only once the model did. */
+export async function recheckMainQuest(
+  runId: string,
+  goalId: string,
+  payload: GoalActionRequest,
+): Promise<GoalCheckResult> {
+  return goalAction(runId, goalId, "check", payload);
 }
 
 /** Stores the player's input; the backend narrates in the background and

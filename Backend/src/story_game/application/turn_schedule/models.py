@@ -7,7 +7,8 @@ from datetime import datetime
 
 MIN_PARALLEL_CALLS = 1
 MAX_PARALLEL_CALLS = 4
-"""Three extraction parts and the summary; a turn never has more calls."""
+"""Three extraction parts and the summary at once. A turn can have a fifth call,
+the main quest; it waits for a free slot."""
 
 
 @dataclass(frozen=True, slots=True)
@@ -29,9 +30,9 @@ class TurnScheduleSetting:
 
 
 DEFAULT_TURN_SCHEDULE = TurnScheduleSetting(
-    max_parallel_calls=3, summary_alongside_extraction=True
+    max_parallel_calls=MAX_PARALLEL_CALLS, summary_alongside_extraction=True
 )
-"""Three, because four calls at once were slower on the local model (TASK-055)."""
+"""As many calls at once as allowed; a weaker machine lowers it in the settings."""
 
 
 __all__ = [

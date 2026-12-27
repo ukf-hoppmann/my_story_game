@@ -193,6 +193,20 @@ class UpdateConfigurationRequestModel(APIModel):
     """Missing or ``null`` keeps the run's value."""
 
 
+class GoalActionRequestModel(APIModel):
+    """An action on one goal, guarded by the revision the user saw."""
+
+    base_revision: int = Field(ge=1)
+
+
+class GoalCheckResultModel(APIModel):
+    """What „Noch mal prüfen“ found; ``game_state`` is new only after an end."""
+
+    outcome: Literal["open", "completed", "failed"]
+    quote: str | None
+    game_state: GameStateModel
+
+
 class EditCharacterRequestModel(APIModel):
     """The complete new description and profile of a character, not a patch.
 

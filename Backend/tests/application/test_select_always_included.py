@@ -86,16 +86,63 @@ def test_only_the_last_k_summary_segments_reach_the_frame() -> None:
     ]
 
 
-def test_only_open_main_goals_belong_to_the_frame() -> None:
+def test_every_open_goal_belongs_to_the_frame() -> None:
     state = w.game_state()
 
     data = apply(SelectAlwaysIncludedRequest(state, (w.MAREN,), SelectionBudget()))
 
-    assert [goal.id for goal in data.main_goals] == [sid("g-main")]
+    assert [goal.id for goal in data.open_goals] == [sid("g-main"), sid("g-side")]
+
+
+def test_the_owners_of_open_goals_belong_to_the_frame() -> None:
+    data = apply(
+        SelectAlwaysIncludedRequest(w.game_state(), (w.MAREN,), SelectionBudget())
+    )
+
+    assert [(item.entity_id, item.priority) for item in data.candidates] == [
+        (w.MAREN, SelectionPriority.ALWAYS),
+        (w.ALMA, SelectionPriority.ALWAYS),
+        (w.BRUDER, SelectionPriority.ALWAYS),
+    ]
+
+
+def test_an_owner_that_is_no_longer_active_is_not_selected() -> None:
+    state = w.game_state()
+    entities = tuple(
+        replace(entity, inactive_at=StorySequence(1))
+        if entity.id == w.BRUDER
+        else entity
+        for entity in state.world.entities
+    )
+    state = replace(
+        state,
+        world=replace(state.world, entities=entities, links=()),
+    )
+
+    data = apply(SelectAlwaysIncludedRequest(state, (w.MAREN,), SelectionBudget()))
+
+    assert w.BRUDER not in {item.entity_id for item in data.candidates}
+    assert [goal.id for goal in data.open_goals] == [sid("g-main"), sid("g-side")]
+
+
+def test_without_quests_no_goal_belongs_to_the_frame() -> None:
+    state = w.game_state()
+    state = replace(
+        state, configuration=replace(state.configuration, quests_enabled=False)
+    )
+
+    data = apply(SelectAlwaysIncludedRequest(state, (w.MAREN,), SelectionBudget()))
+
+    assert data.open_goals == ()
+    assert [item.entity_id for item in data.candidates] == [w.MAREN]
+
+
+def _without_goals(state: GameState) -> GameState:
+    return replace(state, world=replace(state.world, goals=()))
 
 
 def test_the_controlled_entity_is_always_present_even_when_never_named() -> None:
-    state = w.game_state((w.TAVERN,), "Du betrittst den Raum.")
+    state = _without_goals(w.game_state((w.TAVERN,), "Du betrittst den Raum."))
 
     data = apply(SelectAlwaysIncludedRequest(state, (w.MAREN,), SelectionBudget()))
 
@@ -106,7 +153,7 @@ def test_the_controlled_entity_is_always_present_even_when_never_named() -> None
 
 
 def test_multiple_controlled_entities_are_all_present() -> None:
-    state = w.game_state((w.TAVERN,), "Ihr betretet den Raum.")
+    state = _without_goals(w.game_state((w.TAVERN,), "Ihr betretet den Raum."))
 
     data = apply(
         SelectAlwaysIncludedRequest(state, (w.MAREN, w.ALMA), SelectionBudget())
@@ -117,7 +164,7 @@ def test_multiple_controlled_entities_are_all_present() -> None:
 
 
 def test_without_a_controlled_entity_the_frame_stays_valid() -> None:
-    state = w.game_state()
+    state = _without_goals(w.game_state())
 
     data = apply(SelectAlwaysIncludedRequest(state, (), SelectionBudget()))
 

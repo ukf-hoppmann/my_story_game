@@ -1,8 +1,7 @@
 # TASK-133 — Spezifikation: Seite „Ziele“
 
-Vorschlag vom 2026-12-27, noch nicht freigegeben. Verhalten und Regeltexte sind
-freigegeben (`STORY-026_spec.md`). Mit diesem Task kommen `story-turn` Regel 9 und
-die Ergänzung zu `persistence` Regel 3 in die Architektur.
+Vom Owner am 2026-12-27 freigegeben. Verhalten und Regeln stehen in
+`STORY-026_spec.md` und in der Architektur; hier stehen Bausteine und Formen.
 
 ## Backend
 
@@ -16,17 +15,34 @@ Mitgliedschaft; gespeichert wird über `StateChangeWriter.commit_changes` wie be
 | `ReopenGoal` | beendet → offen, `ended_at` leer; nicht, wenn eine andere Hauptquest offen ist |
 | `RecheckMainQuest` | `CheckMainQuest` über die Züge seit Beginn, höchstens die letzten 20; ein Ende geht durch `ApproveGoals` |
 
-| Anfrage (je mit `base_revision`) | Antwort |
-|---|---|
-| `POST /runs/{id}/goals/{goal_id}/abandon` | neuer Spielstand |
-| `POST /runs/{id}/goals/{goal_id}/reopen` | neuer Spielstand |
-| `POST /runs/{id}/goals/{goal_id}/check` | `outcome`, `quote`, Spielstand (neu nur bei einem Ende) |
+Verbindliche Schnittstelle, je mit `{"base_revision": n}`:
 
-- 404 bei unbekanntem Ziel; 409, wenn ein Zug läuft, der Stand veraltet ist,
-  Quests aus sind oder der Status des Ziels nicht passt.
-- Prüfen läuft in der Anfrage selbst, wie der Vorschlag im Wizard. Es ist
-  gesperrt, solange die Weltverfolgung aus ist (§6d) oder noch kein Zug seit
-  Beginn der Quest erzählt ist.
+| Anfrage | Antwort 200 |
+|---|---|
+| `POST /api/v1/runs/{run_id}/goals/{goal_id}/abandon` | `GameStateModel`, wie beim Ändern einer Figur |
+| `POST /api/v1/runs/{run_id}/goals/{goal_id}/reopen` | `GameStateModel` |
+| `POST /api/v1/runs/{run_id}/goals/{goal_id}/check` | `{outcome, quote, game_state}` |
+
+`outcome` ist `open`, `completed` oder `failed`; `quote` ist die Textstelle oder
+`null`; `game_state` hat nur bei einem Ende eine neue Revision. Ein Ende ohne
+Belegstelle meldet `open`.
+
+| Fall | Status und Code |
+|---|---|
+| Ziel unbekannt | 404 `goal_not_found` |
+| Zug läuft, Stand veraltet | 409 `turn_in_progress`, `revision_conflict` (vorhanden) |
+| Quests für das Spiel aus | 409 `quests_disabled` |
+| Prüfen oder Aufgeben, aber nicht offen | 409 `goal_not_open` |
+| Wieder öffnen, aber offen | 409 `goal_not_ended` |
+| Wieder öffnen, andere Hauptquest offen | 409 `main_quest_already_open` |
+| Prüfen ohne Weltverfolgung | 409 `world_tracking_disabled` |
+| Prüfen, noch kein Zug seit Beginn | 409 `goal_nothing_to_check` |
+| Modell antwortet auch beim zweiten Mal nicht | 502 `story_model_unavailable` (vorhanden) |
+
+- Prüfen läuft in der Anfrage selbst, wie der Vorschlag im Wizard. Alle
+  Sperrgründe werden vor dem Modellaufruf geprüft. Hat sich der Stand während
+  des Aufrufs geändert, kommt `revision_conflict`, und nichts wird gespeichert.
+- „Seit Beginn“ sind die Züge nach `started_at`; ohne `started_at` alle.
 
 ## Oberfläche
 
@@ -37,15 +53,19 @@ Mitgliedschaft; gespeichert wird über `StateChangeWriter.commit_changes` wie be
   „Zug 3 bis 12“) und „Wieder öffnen“.
 - Ergebnis des Prüfens unter der Quest: erledigt oder gescheitert mit der
   Textstelle, sonst „Die Quest ist noch offen.“
-- Ist keine offen: „Mit dem nächsten Zug bekommst du eine neue Hauptquest.“
+- Ist keine offen: „Mit dem nächsten Zug bekommst du eine neue Hauptquest.“ Ist
+  die Weltverfolgung aus, stattdessen, dass so lange keine neue entsteht.
 - Während ein Zug läuft, sind die Knöpfe gesperrt, mit Hinweis.
+- „Noch mal prüfen“ ist gesperrt, solange die Weltverfolgung aus ist, mit Hinweis.
 - Ablauf der Aktionen in einem Hook, Sortierung und Zeitangaben als Funktionen
   ohne React.
 
-Zwei Nacharbeiten im Frontend:
+Drei Nacharbeiten im Frontend:
 
 - `TurnScheduleSettings` und `ImageAutomationSettings` nutzen `ToggleField`
   (`frontend` Regel 5).
+- Der Hinweis zu den gleichzeitigen Modellaufrufen (`callsHint`) nennt bis zu
+  fünf Aufrufe, der fünfte prüft die Hauptquest.
 - Der letzte Schritt des Wizards ist bei 390 px rechts abgeschnitten, auch die
   neuen Felder der Hauptquest: Knopfreihe und Figurenzeilen umbrechen.
 

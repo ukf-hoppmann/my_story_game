@@ -216,6 +216,24 @@ class SummaryGenerationFailed:
 
 
 @dataclass(frozen=True, slots=True)
+class MainQuestCallFailed:
+    """A main-quest call failed twice; the turn commits and the goals stay."""
+
+    call: str
+    """The prompt task of the call: ``main_quest_check`` or ``main_quest_next``."""
+    error_kind: str
+
+    def log_name(self) -> str:
+        return "main_quest_failed"
+
+    def log_level(self) -> EventLevel:
+        return EventLevel.WARNING
+
+    def log_fields(self) -> Mapping[str, object]:
+        return present(call=self.call, error_kind=self.error_kind)
+
+
+@dataclass(frozen=True, slots=True)
 class ProposalRejected:
     """A turn or initialization proposal was discarded as a whole.
 
@@ -563,6 +581,7 @@ class FrontendToolingError:
 DiagnosticEvent = (
     ModelCallFailed
     | SummaryGenerationFailed
+    | MainQuestCallFailed
     | ProposalRejected
     | ProposalItemDropped
     | ProposalItemCleaned
@@ -617,6 +636,7 @@ __all__ = [
     "FrontendToolingError",
     "Ident",
     "LogEvent",
+    "MainQuestCallFailed",
     "ModelCallFailed",
     "NullDiagnosticsLog",
     "ProposalItemDropped",

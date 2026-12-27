@@ -27,6 +27,9 @@ REST/JSON API of the backend (FastAPI, prefix `/api/v1`). It covers the full run
 | POST | `/api/v1/runs/{run_id}/playthroughs` | member | 201 `GameDocument` | Fork a `draft` run into a new independent `active` run (new `run_id`, revision 1). |
 | PATCH | `/api/v1/runs/{run_id}/configuration` | member | 200 `GameStateModel` | Replace language and the editable prompt profile as a new configuration revision. |
 | PATCH | `/api/v1/runs/{run_id}/characters/{entity_id}` | member | 200 `GameStateModel` | Change a character's name, aliases, description and profile as a new revision without a turn. |
+| POST | `/api/v1/runs/{run_id}/goals/{goal_id}/abandon` | member | 200 `GameStateModel` | Give up an open goal as a new revision without a turn. |
+| POST | `/api/v1/runs/{run_id}/goals/{goal_id}/reopen` | member | 200 `GameStateModel` | Make an ended goal open again. |
+| POST | `/api/v1/runs/{run_id}/goals/{goal_id}/check` | member | 200 `{outcome, quote, game_state}` | Ask the model again whether the open quest has ended. |
 | POST | `/api/v1/runs/{run_id}/turns` | member | 202 `{input_id, status}` | Store the player input (or none) as `pending` and play its turn in the background. |
 | POST | `/api/v1/runs/{run_id}/inputs/{input_id}/replay` | member | 202 `{input_id, status}` | Rewind to before the input and re-narrate it (unchanged or edited) in the background. |
 | GET | `/api/v1/runs/{run_id}/inputs/{input_id}` | member | 200 `PlayerInputModel` | Status of a stored input; the turn result once it is `done`. |
@@ -129,6 +132,14 @@ Response `PlayerInputModel`: `input_id`, `text` (`string | null`, `null` for a t
 #### `PATCH /api/v1/runs/{run_id}/characters/{entity_id}`
 
 Body `{base_revision, description, profile, name?, aliases?}`: `description` and `profile` are the complete new texts, not a patch; a missing text empties it. A missing `name` or `aliases` keeps what the character has; `aliases` replaces all of them, and the former name stays only when it is listed. Blanks, repeated names and the name itself drop out of `aliases`. `description` has at most 2000 characters, each of the six profile fields at most 300, a name or alias at most 100, `aliases` at most 30 entries. A new name is settled: no turn changes it again (`name_settled`). The character is marked `edited_by_user`; its name, aliases, description and profile then survive a replay. Errors: 409 `revision_conflict` (other revision), 409 `turn_in_progress` (an input is `pending`), 422 `domain_validation_failed` (unknown or inactive entity, not a character, a blank name).
+
+#### `POST /api/v1/runs/{run_id}/goals/{goal_id}/abandon` and `…/reopen`
+
+Body `{base_revision (≥1)}`; the answer is the new `GameStateModel`. `abandon` sets an open goal to `abandoned` with `ended_at` = the latest turn, at least 1. `reopen` sets an ended goal back to `open` without `ended_at`; a main quest is not reopened while another one is open. Both are refused with `goal_not_found`, `revision_conflict`, `turn_in_progress`, `quests_disabled`, and with `goal_not_open` (abandon), `goal_not_ended` or `main_quest_already_open` (reopen).
+
+#### `POST /api/v1/runs/{run_id}/goals/{goal_id}/check`
+
+Body `{base_revision (≥1)}`. Answers `{outcome, quote, game_state}`: `outcome` is `open`, `completed` or `failed`, `quote` the sentence that ends the quest or `null`; `game_state` has a new revision only after an end. An end without a quote answers `open`. The model is asked inside the request, about the turns after `started_at` (without it all turns), at most the latest 20, and once again after a failure. Every refusal comes before the model call: `goal_not_found`, `revision_conflict`, `quests_disabled`, `goal_not_open`, `world_tracking_disabled`, `turn_in_progress`, `goal_nothing_to_check`. A state that changed during the call gives `revision_conflict` and nothing is stored; a model that fails twice gives 502 `story_model_unavailable`. No next quest is derived; the next turn does that.
 
 #### `PATCH /api/v1/runs/{run_id}/configuration`
 
@@ -264,6 +275,8 @@ Every handled error has the form `{"error": <code>, "detail": <text>, ...}` (`ap
 | 409 | `turn_in_progress` | The run already has a `pending` input |
 | 409 | `rewind_multiplayer` | Replay in a run with more than one member |
 | 404 | `input_not_found` | Replay of an unknown, foreign or archived input |
+| 404 | `goal_not_found` | The run has no goal with this id |
+| 409 | `quests_disabled`, `goal_not_open`, `goal_not_ended`, `main_quest_already_open`, `world_tracking_disabled`, `goal_nothing_to_check` | A goal action the state of the run does not allow |
 | 409 | `playthrough_source_not_draft` | Fork from a run that is not `draft` |
 | 409 | `scene_image_disabled` | Scene images switched off |
 | 409 | `scene_image_in_progress` | Archiving a scene image that is still being generated (a pending image older than the active window counts as abandoned and may be archived) |

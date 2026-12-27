@@ -69,6 +69,13 @@ class StoryPromptSelectionResolver:
             configuration.prompt_package_version,
         ).task("story_continuation")
 
+    def main_quest(self, configuration: GameConfiguration) -> PromptTask:
+        """The extra instruction of a turn whose context holds an open main quest."""
+        return self.catalog.load(
+            configuration.prompt_package_id,
+            configuration.prompt_package_version,
+        ).task("main_quest_narration")
+
 
 class StoryInitializationPromptResolver:
     """Resolve the same narrative profile for an opening without state context."""
@@ -137,6 +144,34 @@ class SummaryPromptSelectionResolver:
 
     def resolve(self, package_id: str, package_version: str) -> PromptTask:
         return self.catalog.load(package_id, package_version).task("story_summary")
+
+
+class MainQuestPromptResolver:
+    """Resolve the instructions of the two main-quest calls."""
+
+    def __init__(self, catalog: PromptPackageCatalog) -> None:
+        self.catalog = catalog
+
+    def check(self, configuration: GameConfiguration) -> PromptTask:
+        return self.catalog.load(
+            configuration.prompt_package_id,
+            configuration.prompt_package_version,
+        ).task("main_quest_check")
+
+    def derivation(self, configuration: GameConfiguration) -> StoryPromptSelection:
+        """The task plus the narrative configuration the story is told with."""
+        package = self.catalog.load(
+            configuration.prompt_package_id,
+            configuration.prompt_package_version,
+        )
+        task = package.task("main_quest_next")
+        return StoryPromptSelection(
+            task=task,
+            options=_resolved_story_options(configuration, package),
+            language=configuration.language,
+            narrative_boundaries=configuration.narrative_boundaries,
+            directives=package.directives_for(task.id),
+        )
 
 
 STYLE_TASK_IDS = {
@@ -263,6 +298,7 @@ __all__ = [
     "ExtractionPromptSelection",
     "ExtractionPromptSelectionResolver",
     "InitialExtractionPromptSelectionResolver",
+    "MainQuestPromptResolver",
     "ResolvedPromptOption",
     "StoryPromptSelection",
     "StoryInitializationPromptResolver",

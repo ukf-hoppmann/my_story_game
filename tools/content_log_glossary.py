@@ -39,6 +39,7 @@ RULE_HELP = {
     "goal_owner_not_player": "Ein Ziel kann nur Spielerfiguren gehören.",
     "goal_period_invalid": "Beginn und Ende des Ziels passen nicht zu seinem Status.",
     "goal_main_already_open": "Es ist schon eine Hauptquest offen.",
+    "goal_end_without_quote": "Ende der Hauptquest ohne Belegstelle: das Modell nennt keinen Satz, der es zeigt; die Quest bleibt offen.",
     "goal_reference_duplicate": "Das Ziel wird mehrfach auf dieselbe Entität bezogen.",
     "goal_unknown": "Der Verweis zeigt auf ein Ziel, das es nicht gibt.",
     "link_unknown": "Der Verweis zeigt auf eine Beziehung, die es nicht gibt (z. B. beim Entfernen).",
@@ -83,6 +84,7 @@ AREA_LABELS = {
     "scene": "Szene", "removed_links": "Entfernte Beziehungen",
     "entity_updates": "Änderungen an Dingen", "removed_facts": "Entfernte Fakten",
     "deactivated_entities": "Stillgelegte Dinge",
+    "main_quest_end": "Ende der Hauptquest", "main_quest_next": "Neue Hauptquest",
 }
 STATUS_HELP = {
     "done": "Der Zug wurde fertig erzählt und gespeichert.",

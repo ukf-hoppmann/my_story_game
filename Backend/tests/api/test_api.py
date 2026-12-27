@@ -99,6 +99,8 @@ from tests.ids import sid, uuid_text
 from tests.api.llm_doubles import (
     FakeGenerationConfigurationResolver,
     FakeInitialWorldExtractionPort,
+    FakeMainQuestCheckPort,
+    FakeMainQuestDerivationPort,
     FakeStoryGenerationPort,
     FakeStoryInitializationPort,
     FakeStorySummaryPort,
@@ -107,6 +109,14 @@ from tests.api.llm_doubles import (
 )
 from story_game.application.extract_story_turn_changes import build_extract_story_turn_changes
 from story_game.application.initialize_story import build_initialize_story
+from story_game.application.llm import MainQuestPromptResolver
+from story_game.application.main_quest.abandon_goal import AbandonGoal
+from story_game.application.main_quest.check_main_quest import CheckMainQuest
+from story_game.application.main_quest.recheck_main_quest import RecheckMainQuest
+from story_game.application.world_approval.approve_goals import ApproveGoals
+from story_game.application.main_quest.follow_main_quest import build_follow_main_quest
+from story_game.application.main_quest.operations import GoalOperations
+from story_game.application.main_quest.reopen_goal import ReopenGoal
 from story_game.application.world_approval.approve_initial_world import build_approve_initial_world
 from story_game.application.world_approval.approve_story_turn_changes import build_approve_story_turn_changes
 
@@ -250,6 +260,8 @@ def build_dependencies(
     story_init_port=None,
     story_port=None,
     turn_extraction_port=None,
+    main_quest_check_port=None,
+    main_quest_derivation_port=None,
 ) -> ApiDependencies:
     catalog = FilePromptPackageCatalog(PROMPT_ROOT)
     validator = PromptProfileValidator(catalog)
@@ -302,6 +314,12 @@ def build_dependencies(
             FakeStorySummaryPort(),
         ),
         CommitCompletedTurn(store, store),
+        follow_main_quest=build_follow_main_quest(
+            MainQuestPromptResolver(catalog),
+            generation_config,
+            main_quest_check_port or FakeMainQuestCheckPort(),
+            main_quest_derivation_port or FakeMainQuestDerivationPort(),
+        ),
         inputs=store.inputs,
         summary_policy=fixed_interval_policy(4),
         world_tracking=FixedWorldTrackingPolicy(True),
@@ -330,6 +348,23 @@ def build_dependencies(
         prompt_catalog=catalog,
         prompt_profile_validator=validator,
         report_frontend_error=ReportFrontendError(NullDiagnosticsLog()),
+        goals=GoalOperations(
+            abandon=AbandonGoal(store, store, store),
+            reopen=ReopenGoal(store, store, store),
+            recheck=RecheckMainQuest(
+                store,
+                store,
+                store,
+                store.inputs,
+                FixedWorldTrackingPolicy(True),
+                CheckMainQuest(
+                    MainQuestPromptResolver(catalog),
+                    generation_config,
+                    main_quest_check_port or FakeMainQuestCheckPort(),
+                ),
+                ApproveGoals(),
+            ),
+        ),
     )
 
 

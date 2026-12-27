@@ -8,6 +8,9 @@ import {
   submitTurn,
   reportFrontendError,
   setAuthHeaderProvider,
+  abandonGoal,
+  reopenGoal,
+  recheckMainQuest,
 } from "../../../../src/api/client";
 
 function jsonResponse(status: number, body: unknown): Response {
@@ -176,5 +179,26 @@ describe("replayInput", () => {
     const error = await replayInput("run-1", "in-1", {}).catch((caught: unknown) => caught);
 
     expect(error).toMatchObject({ status: 409, code: "rewind_multiplayer" });
+  });
+});
+
+describe("client goal actions", () => {
+  beforeEach(() => {
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(jsonResponse(200, {})));
+  });
+
+  afterEach(() => vi.unstubAllGlobals());
+
+  it.each([
+    ["abandon", abandonGoal],
+    ["reopen", reopenGoal],
+    ["check", recheckMainQuest],
+  ] as const)("posts „%s“ of a goal with the base revision", async (action, call) => {
+    await call("run-1", "goal-1", { base_revision: 7 });
+
+    const [url, init] = vi.mocked(fetch).mock.calls[0];
+    expect(String(url)).toMatch(new RegExp(`/api/v1/runs/run-1/goals/goal-1/${action}$`));
+    expect(init?.method).toBe("POST");
+    expect(JSON.parse(String(init?.body))).toEqual({ base_revision: 7 });
   });
 });

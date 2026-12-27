@@ -14,6 +14,7 @@ from story_game.application.game_state import (
     RunNotFound,
 )
 from story_game.application.generate_story import GenerateStory
+from story_game.application.main_quest.follow_main_quest import FollowMainQuest
 from story_game.application.summarize_story import SummarizeStory
 from story_game.application.player_input import NewPlayerInput, PlayerInputFailure
 from story_game.application.run_initiator import RunInitiator
@@ -54,6 +55,7 @@ from story_game.domain import (
 )
 from story_game.infrastructure.llm import FilePromptPackageCatalog
 from tests.application import turn_context_world as w
+from tests.application.main_quest_double import check_operation, derive_operation
 from tests.application.player_input_double import InMemoryPlayerInputStore
 from tests.application.story_summary_double import fixed_interval_policy
 from tests.application.turn_schedule_double import FixedTurnSchedulePolicy
@@ -171,8 +173,10 @@ def workflow(
     input_id=INPUT_ID,
     new_ids=None,
     run_id=RUN_ID,
+    follow_main_quest=None,
+    state=None,
 ) -> tuple[PlayStoryTurn, FakeStore]:
-    state = w.game_state((w.TAVERN,), "Maren sitzt am Feuer.")
+    state = state or w.game_state((w.TAVERN,), "Maren sitzt am Feuer.")
     resolved_store = store or FakeStore(state, run or run_with())
     resolved_store.inputs.create_pending(
         NewPlayerInput(
@@ -203,6 +207,8 @@ def workflow(
             summary_port or FakeSummaryPort(),
         ),
         CommitCompletedTurn(resolved_store, resolved_store),
+        follow_main_quest=follow_main_quest
+        or FollowMainQuest(check_operation(), derive_operation()),
         inputs=resolved_store.inputs,
         summary_policy=fixed_interval_policy(summary_interval),
         world_tracking=world_tracking or FixedWorldTrackingPolicy(True),

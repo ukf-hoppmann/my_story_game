@@ -279,3 +279,35 @@ describe("apiSlice.loadRun / submitTurn / playerInput", () => {
     expect(client.fetchPlayerInput).toHaveBeenCalledWith(sampleDocument.game_run.id, "in-1");
   });
 });
+
+describe("apiSlice goal actions", () => {
+  afterEach(() => vi.restoreAllMocks());
+
+  const RUN = sampleRun.id;
+  const args = { runId: RUN, goalId: "goal-1", baseRevision: 3 };
+
+  // Each endpoint is named like the client function it calls.
+  it.each(["abandonGoal", "reopenGoal", "recheckMainQuest"] as const)("reloads the run after %s", async (name) => {
+    const load = vi.spyOn(client, "loadRun").mockResolvedValue({} as GameDocument);
+    const action = vi.spyOn(client, name).mockResolvedValue({} as never);
+    const store = buildStore();
+    const subscription = store.dispatch(apiSlice.endpoints.loadRun.initiate(RUN));
+    await subscription;
+
+    await store.dispatch((apiSlice.endpoints[name] as typeof apiSlice.endpoints.abandonGoal).initiate(args));
+
+    expect(action).toHaveBeenCalledWith(RUN, "goal-1", { base_revision: 3 });
+    await vi.waitFor(() => expect(load).toHaveBeenCalledTimes(2));
+    subscription.unsubscribe();
+  });
+
+  it("returns a refusal with its code", async () => {
+    vi.spyOn(client, "reopenGoal").mockRejectedValue(
+      new ApiError(409, { error: "main_quest_already_open", detail: "offen" }),
+    );
+
+    const result = await buildStore().dispatch(apiSlice.endpoints.reopenGoal.initiate(args));
+
+    expect(result).toMatchObject({ error: { code: "main_quest_already_open" } });
+  });
+});

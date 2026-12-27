@@ -36,6 +36,8 @@ STEP_NAMES = {
     "generate_story": "Story erzeugen",
     "extract_story_turn_changes": "Extraktion",
     "approve_story_turn_changes": "Freigabe",
+    "check_main_quest": "Hauptquest prüfen",
+    "derive_main_quest": "Nächste Hauptquest",
     "summarize_story": "Zusammenfassung",
     "generate_initial_story_state": "Spielstart: Story",
     "extract_initial_world_state": "Spielstart: Welt",
@@ -50,6 +52,8 @@ SCHEMA_NAMES = {
     "turn_changes_entities_relations": "Extraktion: Entitäten und Beziehungen",
     "story_initialization": "Spielstart: Story",
     "world_initialization": "Spielstart: Welt",
+    "main_quest_check": "Hauptquest prüfen",
+    "main_quest_next": "Nächste Hauptquest",
 }
 TASK_NAMES = {
     "story": "Story erzeugen",
@@ -59,6 +63,8 @@ TASK_NAMES = {
     "extraction_relations": "Extraktion: Beziehungen",
     "extraction_facts": "Extraktion: Fakten",
     "extraction_entities_relations": "Extraktion: Entitäten und Beziehungen",
+    "main_quest_check": "Hauptquest prüfen",
+    "main_quest_next": "Nächste Hauptquest",
     **STEP_NAMES,
 }
 

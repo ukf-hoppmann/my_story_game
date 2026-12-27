@@ -45,6 +45,16 @@ describe("TurnScheduleSettings", () => {
     expect(await alongside()).toBeChecked();
   });
 
+  it("names up to five model calls, one of them for the main quest", async () => {
+    renderSettings();
+
+    const hint = await screen.findByText(/bis zu fünf Modellaufrufe/);
+    expect(hint).toHaveTextContent("drei für die Welt");
+    expect(hint).toHaveTextContent("einen für die Hauptquest");
+    expect(hint).toHaveTextContent("noch einer für die nächste");
+    expect(hint).toHaveTextContent("LM Studio");
+  });
+
   it("saves a new number of calls and shows who changed it", async () => {
     const saved = { ...DEFAULT, ...CHANGED, max_parallel_calls: 2 };
     vi.mocked(client.fetchTurnSchedule).mockResolvedValueOnce(DEFAULT).mockResolvedValue(saved);

@@ -148,9 +148,6 @@ def test_a_cut_entity_takes_its_dangling_references_with_it() -> None:
     assert all(fact.subject_id in selected or fact.subject_id is None for fact in data.facts)
     assert all(entry.actor_id in selected for entry in data.knowledge)
     assert all(
-        set(goal.owner_entity_ids) <= selected for goal in data.goals
-    )
-    assert all(
         {link.source_id, link.target_id} <= selected for link in data.links
     )
 
@@ -165,14 +162,11 @@ def test_the_fact_budget_is_enforced_and_reported() -> None:
     assert data.truncated is True
 
 
-def test_the_goal_budget_is_enforced_and_reported() -> None:
-    data = cap(
-        [candidate(item.id, SelectionPriority.ALWAYS) for item in w.entities()],
-        SelectionBudget(max_goals=1),
-    )
+def test_goals_are_never_cut_nor_dropped() -> None:
+    """The open goals belong to the frame, even when an owner is gone."""
+    data = cap([candidate(w.MAREN, SelectionPriority.ALWAYS)], SelectionBudget(max_entities=1))
 
-    assert len(data.goals) == 1
-    assert data.truncated is True
+    assert data.goals == w.goals()
 
 
 def test_the_same_input_always_produces_the_same_result() -> None:

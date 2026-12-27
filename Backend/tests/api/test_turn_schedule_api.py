@@ -57,14 +57,14 @@ def admin(store: InMemoryTurnScheduleStore) -> Iterator[TestClient]:
         yield client
 
 
-def test_three_calls_with_the_summary_alongside_until_an_admin_changes_it(
+def test_four_calls_with_the_summary_alongside_until_an_admin_changes_it(
     admin: TestClient,
 ) -> None:
     response = admin.get(URL)
 
     assert response.status_code == 200
     assert response.json() == {
-        "max_parallel_calls": 3,
+        "max_parallel_calls": 4,
         "summary_alongside_extraction": True,
         "updated_at": None,
         "updated_by": None,

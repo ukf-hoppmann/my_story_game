@@ -62,7 +62,6 @@ class SelectionBudget:
 
     max_entities: int = 15
     max_facts: int = 20
-    max_goals: int = 10
     recent_turn_count: int = 2
     """The latest turns that go verbatim at least. Turns after the last summary
     segment go verbatim too; with 0 only those do."""
@@ -82,7 +81,6 @@ class SelectionBudget:
         for name in (
             "max_entities",
             "max_facts",
-            "max_goals",
             "max_recent_turn_count",
         ):
             if getattr(self, name) < 1:
@@ -100,7 +98,7 @@ class AlwaysIncludedContext:
     summaries: tuple[StorySummarySegment, ...]
     recent_turns: tuple[StoryTurn, ...]
     rules: tuple[WorldRule, ...]
-    main_goals: tuple[Goal, ...]
+    open_goals: tuple[Goal, ...]
     controlled_entities: tuple[WorldEntity, ...]
     language: str
     perspective: str
@@ -111,12 +109,10 @@ class AlwaysIncludedContext:
 
 @dataclass(frozen=True, slots=True)
 class ReferencedData:
-    """Facts, knowledge and goals that belong to the selected entities."""
+    """Facts and knowledge that belong to the selected entities."""
 
     facts: tuple[Fact, ...]
     knowledge: tuple[KnowledgeEntry, ...]
-    goals: tuple[Goal, ...]
-    closure_candidates: tuple[EntityCandidate, ...]
 
 
 @dataclass(frozen=True, slots=True)

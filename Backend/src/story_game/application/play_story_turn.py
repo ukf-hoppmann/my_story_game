@@ -19,6 +19,10 @@ from story_game.application.extract_story_turn_changes import (
     ExtractStoryTurnChangesRequest,
 )
 from story_game.application.llm import SummarizedTurn
+from story_game.application.main_quest.follow_main_quest import (
+    FollowMainQuest,
+    FollowMainQuestRequest,
+)
 from story_game.application.game_state import (
     CommitCompletedTurn,
     CommitCompletedTurnRequest,
@@ -107,7 +111,8 @@ class PlayStoryTurn:
 
     The order is deliberately visible here rather than hidden in wiring. The
     summary needs only the narration, so the schedule may let it run next to
-    the extraction. All model calls happen outside the database transaction, so
+    the extraction. So does the main quest (with quests and world tracking on),
+    whose answer the approval needs. All model calls happen outside the database transaction, so
     any failure before the commit simply leaves the previous revision standing.
     """
 
@@ -121,6 +126,7 @@ class PlayStoryTurn:
         summarize_story: SummarizeStory,
         commit_turn: CommitCompletedTurn,
         *,
+        follow_main_quest: FollowMainQuest,
         inputs: PlayerInputStore,
         summary_policy: SummaryPolicy,
         world_tracking: WorldTrackingPolicy,
@@ -136,6 +142,7 @@ class PlayStoryTurn:
         self._approve_changes = approve_changes
         self._summarize_story = summarize_story
         self._commit_turn = commit_turn
+        self._follow_main_quest = follow_main_quest
         self._inputs = inputs
         self._summary_policy = summary_policy
         self._world_tracking = world_tracking
@@ -230,6 +237,22 @@ class PlayStoryTurn:
                     if summary_request is not None and schedule.summary_runs_alongside
                     else None
                 )
+                # Queued after the summary: of five calls this one waits.
+                quest_call = (
+                    pool.queue_behind(
+                        partial(
+                            self._follow_main_quest.apply,
+                            FollowMainQuestRequest(
+                                state,
+                                context.data.summaries,
+                                context.data.recent_turns,
+                                narrated.data.text,
+                            ),
+                        )
+                    )
+                    if state.configuration.quests_enabled
+                    else None
+                )
                 extracted = self._extract_changes.apply(
                     ExtractStoryTurnChangesRequest(
                         state.world,
@@ -243,8 +266,15 @@ class PlayStoryTurn:
                 if isinstance(extracted, Failure):
                     return extracted
 
+                main_quest = None
+                if quest_call is not None:
+                    followed = pool.result_of(quest_call)
+                    # A failed main-quest call never fails the turn.
+                    if isinstance(followed, Success):
+                        main_quest = followed.data
+
                 approved = self._approve_changes.apply(
-                    ApproveStoryTurnChangesRequest(state, extracted.data)
+                    ApproveStoryTurnChangesRequest(state, extracted.data, main_quest)
                 )
                 if isinstance(approved, Failure):
                     return approved

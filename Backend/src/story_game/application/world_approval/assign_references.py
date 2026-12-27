@@ -130,7 +130,7 @@ class AssignReferences:
         request = replace(request, candidate=named.candidate)
         drops: dict[ItemKey, Drop] = {}
         references = self._entity_references(request, drops)
-        used_up = self._used_up_items(request, references, drops)
+        used_up = self._used_up_items(request, references)
         redirected = self._redirect(request, references, drops, used_up, named.labels)
         self._drop_no_things(request, references, drops)
         self._drop_only_mentioned(request, references, drops)
@@ -210,15 +210,12 @@ class AssignReferences:
         return References(entities, poisoned, new_entities)
 
     def _used_up_items(
-        self,
-        request: ApproveWorldChangesRequest,
-        references: References,
-        drops: dict[ItemKey, Drop],
+        self, request: ApproveWorldChangesRequest, references: References
     ) -> frozenset[StableId]:
-        """The items whose deactivation holds; one still in use is dropped."""
+        """The items that are used up whatever else the proposal says."""
         if self._deactivations is None:
             return frozenset()
-        checked = self._deactivations.apply(
+        return self._deactivations.apply(
             CheckItemDeactivationsRequest(
                 request.world,
                 request.candidate,
@@ -226,10 +223,7 @@ class AssignReferences:
                 request.sequence,
                 frozenset(references.poisoned),
             )
-        ).data
-        for index in checked.still_in_use:
-            drops["deactivated_entities", index] = Drop(DropCause.STILL_IN_USE)
-        return checked.used_up
+        ).data.used_up
 
     def _redirect(
         self,

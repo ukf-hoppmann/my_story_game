@@ -54,7 +54,7 @@ def _place(index, location):
 
 def _apply(units, scene=(), rules=None, sequence=None):
     equal, expiry = rules or (FindEqualEntry(), SceneFactExpiryPolicy())
-    return ApplyChanges(equal, expiry, None, None).apply(
+    return ApplyChanges(equal, expiry, None, None, None).apply(
         ApplyChangesRequest(
             WORLD, WORLD, (), tuple(units), tuple(scene), {}, sequence=sequence
         )

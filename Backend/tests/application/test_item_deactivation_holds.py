@@ -71,8 +71,9 @@ def test_what_is_not_stored_does_not_keep_an_item(more) -> None:
     [
         {"entity_updates": (update(new_conditions=(CandidateCondition("verbeult"),)),)},
         {"entity_updates": (update(aliases=("Pokal",)),)},
-        {"added": (located("e6", "e4"),)},
-        {"added": (located("e6", "e8"),)},
+        {"removed": ("l2",), "added": (located("e6", "e4"),)},
+        {"removed": ("l2",), "added": (located("e6", "e8"),)},
+        {"added": (possesses("e2", "e6"),)},
         {"added": (CandidateLink("e1", "e6", RelationKind.RELATED_TO, description="Erbe"),)},
     ],
 )
@@ -93,3 +94,29 @@ def test_an_ended_condition_the_item_has_keeps_it() -> None:
     )
 
     assert STILL in run.dropped
+
+
+@pytest.mark.parametrize(
+    ("added", "cause"),
+    [
+        (located("e6", "e4"), DropCause.SUPERSEDED),
+        (possesses("e1", "e6"), DropCause.DUPLICATE),
+        # On the chest in the tavern, and on the dagger Jorin carries.
+        (located("e6", "e8"), DropCause.SUPERSEDED),
+        (located("e6", "e7"), DropCause.DUPLICATE),
+    ],
+)
+def test_a_link_that_is_not_stored_itself_does_not_keep_an_item(added, cause) -> None:
+    run = Run(proposal(deactivated_entities=GONE, added=(added,)))
+
+    assert run.dropped == [("added_links", 0, cause)]
+    assert "Becher" not in run.active()
+
+
+def test_a_place_that_replaces_the_ownership_keeps_the_item() -> None:
+    run = Run(
+        proposal(removed=("l2",), added=(located("e6", "e4"),), deactivated_entities=GONE)
+    )
+
+    assert run.dropped == [STILL]
+    assert run.whereabouts("Becher") == [("located_in", "Die Schenke")]

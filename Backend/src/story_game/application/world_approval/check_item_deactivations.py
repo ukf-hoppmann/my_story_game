@@ -1,7 +1,9 @@
-"""Decide which proposed deactivations of items hold (no model).
+"""Find the deactivations of items that hold for sure (no model).
 
 This is settled before duplicates are redirected: what a proposal validly uses
-up no longer counts as existing.
+up no longer counts as existing. A deactivation of an item the proposal names
+in something that may be stored counts as open: it falls when applying shows
+that something of it is stored (``KeepItemInUse``).
 """
 
 from __future__ import annotations
@@ -43,19 +45,17 @@ class CheckItemDeactivationsRequest:
 
 @dataclass(frozen=True, slots=True)
 class CheckedDeactivations:
-    still_in_use: frozenset[int] = frozenset()
-    """Positions in ``deactivated_entities`` of items that stay active."""
     used_up: frozenset[StableId] = frozenset()
-    """Items whose deactivation holds."""
+    """Items whose deactivation holds whatever else happens."""
 
 
 class CheckItemDeactivations:
-    """An item the same proposal stores something about stays active.
+    """An item of which the proposal may store something is not used up yet.
 
-    Stored is an update of which something remains (a lasting new condition, an
-    ended existing one, a new alias) and a link between references that resolve
+    That is an update of which something remains (a lasting new condition, an
+    ended existing one, a new alias) or a link between references that resolve
     and fit; ``located_in`` of an item on an item counts for the upper one. A
-    deactivation holds for a known handle of an active item without either.
+    deactivation of a known handle of an active item without either holds.
     Other invalid deactivations are left to the approval, which names their own
     reason.
     """
@@ -75,17 +75,17 @@ class CheckItemDeactivations:
         }
         linked = _linked(request)
         updated = self._updated(request, items)
-        still_in_use: set[int] = set()
         used_up: set[StableId] = set()
-        for index, removal in enumerate(request.candidate.deactivated_entities):
+        for removal in request.candidate.deactivated_entities:
             entity_id = request.handles.get(removal.handle)
-            if entity_id not in items:
-                continue
-            if removal.handle in linked or entity_id in updated:
-                still_in_use.add(index)
-            else:
+            if (
+                entity_id is not None
+                and entity_id in items
+                and removal.handle not in linked
+                and entity_id not in updated
+            ):
                 used_up.add(entity_id)
-        return Success(CheckedDeactivations(frozenset(still_in_use), frozenset(used_up)))
+        return Success(CheckedDeactivations(frozenset(used_up)))
 
     def _updated(
         self,

@@ -24,6 +24,10 @@ from story_game.application.world_approval.find_equal_entry import (
     FindEqualEntry,
     FindEqualEntryRequest,
 )
+from story_game.application.world_approval.keep_item_in_use import (
+    KeepItemInUse,
+    KeepItemInUseRequest,
+)
 from story_game.application.world_approval.place_new_items import (
     PlaceNewItems,
     PlaceNewItemsRequest,
@@ -114,11 +118,13 @@ class ApplyChanges:
         scene_fact_expiry: SceneFactExpiryPolicy | None,
         place_new_items: PlaceNewItems | None,
         scene_item_expiry: SceneItemExpiryPolicy | None,
+        item_in_use: KeepItemInUse | None,
     ) -> None:
         self._equal_entry = equal_entry
         self._scene_fact_expiry = scene_fact_expiry
         self._place_new_items = place_new_items
         self._scene_item_expiry = scene_item_expiry
+        self._item_in_use = item_in_use
 
     def apply(self, request: ApplyChangesRequest) -> Success[AppliedChanges]:
         folded = self._fold(request)
@@ -268,6 +274,9 @@ class ApplyChanges:
                     Drop(DropCause.DEPENDENCY, dependency=blocked[1]),
                 )
                 continue
+            if self._in_use(unit, applied):
+                _drop_unit(drops, unit, unit.items[0], Drop(DropCause.STILL_IN_USE))
+                continue
             before = working
             added: list[Item] = []
             try:
@@ -312,6 +321,19 @@ class ApplyChanges:
         kept = _apply_scene(working, request, hard, gone, drops)
         return _Folded(
             tuple(applied), kept, drops, None, working, frozenset(restated)
+        )
+
+    def _in_use(self, unit: Unit, applied: list[Unit]) -> bool:
+        """Whether ``unit`` deactivates an item the applied ones store something about."""
+        if self._item_in_use is None:
+            return False
+        stored = tuple(item.operation for other in applied for item in other.items)
+        return any(
+            self._item_in_use.apply(
+                KeepItemInUseRequest(item.operation.entity_id, stored)
+            ).data
+            for item in unit.items
+            if isinstance(item.operation, DeactivateEntity)
         )
 
     def _equal(self, world: WorldState, operation: StateOperation) -> StableId | None:

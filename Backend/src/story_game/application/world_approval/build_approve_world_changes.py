@@ -37,6 +37,7 @@ from story_game.application.world_approval.find_only_mentioned_items import (
 )
 from story_game.application.world_approval.follow_scene import FollowScene
 from story_game.application.world_approval.group_changes import GroupChanges
+from story_game.application.world_approval.keep_item_in_use import KeepItemInUse
 from story_game.application.world_approval.keep_last_location import KeepLastLocation
 from story_game.application.world_approval.place_new_items import PlaceNewItems
 from story_game.application.world_approval.translate_item_places import (
@@ -117,6 +118,7 @@ def build_approve_world_changes(
             scene_fact_expiry,
             None if place_new_items is None else place_new_items(new_id),
             scene_item_expiry,
+            None if deactivations is None else KeepItemInUse(),
         ),
         ReportChanges(diagnostics, ReportCleanedItems(diagnostics)),
         ApproveGoals(new_id, diagnostics),

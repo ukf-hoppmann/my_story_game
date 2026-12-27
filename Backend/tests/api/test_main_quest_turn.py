@@ -113,3 +113,93 @@ def test_retelling_from_before_the_end_of_a_quest_restores_it(postgres_store) ->
         assert wait_for_input(client, run_id, ending["input_id"])["status"] == "done"
 
         assert summary(client, run_id) == [("[Test] Quest", "open", None, None)]
+
+
+def _act(client: TestClient, run_id: str, goal_id: str, action: str):
+    revision = client.get(f"/api/v1/runs/{run_id}").json()["game_state"]["revision"]
+    return client.post(
+        f"/api/v1/runs/{run_id}/goals/{goal_id}/{action}",
+        json={"base_revision": revision},
+    )
+
+
+def test_a_game_with_quests_from_start_to_the_goals_page(postgres_store) -> None:  # noqa: F811
+    with playing(postgres_store) as (client, run_id, model):
+        model.verdict = MainQuestVerdict(MainQuestOutcome.COMPLETED, "[Test] Zugprosa.")
+        play_turn_and_wait(client, run_id)
+        model.verdict = MainQuestVerdict(MainQuestOutcome.OPEN)
+        first, second = goals(client, run_id)
+        assert (first["status"], second["status"]) == ("completed", "open")
+        assert model.derivations[0].ended_quests == ("[Test] Quest (erledigt)",)
+
+        refused = _act(client, run_id, first["id"], "reopen")
+        assert refused.json()["error"] == "main_quest_already_open"
+        refused = _act(client, run_id, second["id"], "check")
+        assert refused.json()["error"] == "goal_nothing_to_check"
+
+        abandoned = _act(client, run_id, second["id"], "abandon")
+        assert abandoned.status_code == 200, abandoned.text
+        reopened = _act(client, run_id, first["id"], "reopen")
+        assert reopened.status_code == 200, reopened.text
+        assert summary(client, run_id) == [
+            ("[Test] Quest", "open", None, None),
+            ("Die nächste Quest", "abandoned", 1, 1),
+        ]
+
+        still_open = _act(client, run_id, first["id"], "check")
+        assert still_open.status_code == 200, still_open.text
+        body = still_open.json()
+        assert (body["outcome"], body["quote"]) == ("open", None)
+        assert body["game_state"]["revision"] == reopened.json()["revision"]
+
+        model.verdict = MainQuestVerdict(MainQuestOutcome.FAILED, "[Test] Zugprosa.")
+        ended = _act(client, run_id, first["id"], "check")
+        body = ended.json()
+        assert (body["outcome"], body["quote"]) == ("failed", "[Test] Zugprosa.")
+        assert body["game_state"]["revision"] == reopened.json()["revision"] + 1
+        assert summary(client, run_id)[0] == ("[Test] Quest", "failed", None, 1)
+        # The next turn derives the next quest, not the check.
+        assert len(model.derivations) == 1
+        model.verdict = MainQuestVerdict(MainQuestOutcome.OPEN)
+        play_turn_and_wait(client, run_id)
+        assert [item["status"] for item in goals(client, run_id)] == [
+            "failed",
+            "abandoned",
+            "open",
+        ]
+
+
+def test_a_game_without_quests_asks_for_none(postgres_store) -> None:  # noqa: F811
+    store, connections = postgres_store
+    store.inputs = PostgresPlayerInputStore(connections)
+    model = Model()
+    dependencies = build_dependencies(
+        store, main_quest_check_port=model, main_quest_derivation_port=model
+    )
+    run_ids: list[str] = []
+    try:
+        with TestClient(dev_identity_app(dependencies)) as client:
+            proposal = client.post(
+                "/api/v1/runs/proposals",
+                json={
+                    "initial_prompt": "Ein Licht brennt.",
+                    "control_mode": "director",
+                    "quests_enabled": False,
+                },
+            ).json()
+            draft = client.post(
+                "/api/v1/runs", json={"proposal_id": proposal["proposal_id"]}
+            )
+            assert draft.status_code == 201, draft.text
+            run_ids.append(draft.json()["game_run"]["id"])
+            started = client.post(f"/api/v1/runs/{run_ids[0]}/playthroughs").json()
+            run_id = started["game_run"]["id"]
+            run_ids.insert(0, run_id)
+
+            assert play_turn_and_wait(client, run_id)["status"] == "done"
+
+            assert goals(client, run_id) == []
+            assert (model.checks, model.derivations) == ([], [])
+    finally:
+        for run_id in run_ids:
+            _delete_run(connections, StableId(UUID(run_id)))

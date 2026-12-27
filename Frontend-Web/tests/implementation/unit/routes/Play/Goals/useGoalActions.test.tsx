@@ -83,4 +83,19 @@ describe("useGoalActions", () => {
     expect(confirm).not.toHaveBeenCalled();
     expect(result.current.feedback).toMatchObject({ goalId: "g1", error: { code: "main_quest_already_open" } });
   });
+
+  it.each([
+    ["story_model_unavailable", 502, false],
+    // The reload after a conflict moves the revision by itself; the reason must stay readable.
+    ["revision_conflict", 409, true],
+  ])("refusal %s (HTTP %i) is still shown at the next revision: %s", async (code, status, kept) => {
+    vi.spyOn(client, "recheckMainQuest").mockRejectedValue(new ApiError(status, { error: code, detail: "nein" }));
+    const { result, rerender } = render();
+    await act(() => result.current.run("check", GOAL));
+    expect(result.current.feedback).toMatchObject({ error: { code } });
+
+    rerender({ revision: 4 });
+
+    expect(result.current.feedback !== null).toBe(kept);
+  });
 });

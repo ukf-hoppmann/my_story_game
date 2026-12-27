@@ -18,8 +18,8 @@ export interface GoalActionsState {
   run: (action: GoalAction, goal: Goal) => Promise<void>;
 }
 
-/** Check, give up and reopen a goal of the run at `revision`. A check's result
- *  goes once the game moves past the state it was found in. */
+/** Check, give up and reopen a goal of the run at `revision`. What the last
+ *  action left goes once the game moves past the state it belongs to. */
 export function useGoalActions({ runId, revision }: { runId: string; revision: number }): GoalActionsState {
   const { t } = useTranslation();
   const [abandon] = useAbandonGoalMutation();
@@ -27,6 +27,13 @@ export function useGoalActions({ runId, revision }: { runId: string; revision: n
   const [check] = useRecheckMainQuestMutation();
   const [pending, setPending] = useState<GoalActionsState["pending"]>(null);
   const [last, setLast] = useState<(GoalFeedback & { revision?: number }) | null>(null);
+
+  // A conflict reloads the game, which moves the revision; its reason stays.
+  const refusal = (goalId: string, error?: { code?: string }) => ({
+    goalId,
+    error,
+    ...(error?.code !== "revision_conflict" && { revision }),
+  });
 
   async function run(action: GoalAction, goal: Goal) {
     if (action === "abandon" && !window.confirm(t("play.goals.confirmAbandon", { title: goal.title }))) {
@@ -42,12 +49,12 @@ export function useGoalActions({ runId, revision }: { runId: string; revision: n
         const { outcome, quote, game_state } = response.data;
         setLast({ goalId, result: { outcome, quote }, revision: game_state.revision });
       } else {
-        setLast({ goalId, error: response.error });
+        setLast(refusal(goalId, response.error));
       }
     } else {
       const response = await (action === "abandon" ? abandon : reopen)(args);
       if (response.error) {
-        setLast({ goalId, error: response.error });
+        setLast(refusal(goalId, response.error));
       }
     }
     setPending(null);

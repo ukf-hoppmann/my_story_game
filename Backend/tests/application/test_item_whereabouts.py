@@ -58,3 +58,10 @@ def test_an_unusable_new_container_keeps_the_owner() -> None:
     run = Run(proposal(removed=("l2",), added=(contains("nirgends", "e6"),)))
 
     assert run.whereabouts("Becher") == WITH_JORIN
+
+
+def test_a_container_is_no_new_place_for_a_being() -> None:
+    run = Run(proposal(removed=("l1",), added=(contains("e8", "e1"),)))
+
+    assert ("removed_links", 0, KEPT) in run.dropped
+    assert run.after.location_of(run.named("Jorin").id) == run.named("Die Schenke").id

@@ -24,6 +24,7 @@ from story_game.application.world_approval.keep_last_location import (
 )
 from story_game.application.world_approval.whereabouts import placed_thing
 from story_game.domain import (
+    EntityKind,
     RelationKind,
     RemoveLink,
     StableId,
@@ -136,6 +137,11 @@ def _pairs(
     alone.
     """
     world_links = {link.id: link for link in request.world.links}
+    items = {
+        entity.id
+        for entity in request.world.entities
+        if entity.kind is EntityKind.ITEM
+    }
     attempts = sorted(
         request.attempts,
         key=lambda key: (key not in request.replaced, key not in additions),
@@ -144,7 +150,8 @@ def _pairs(
     for key in attempts:
         source, kind, target = request.attempts[key]
         thing = placed_thing(kind, source, target)
-        if thing is not None:
+        # A container is no new place for a being.
+        if thing is not None and (kind is not RelationKind.CONTAINS or thing in items):
             successors.setdefault(thing, key)
     pairs: dict[ItemKey, ItemKey] = {}
     for removal, link_id in removals:

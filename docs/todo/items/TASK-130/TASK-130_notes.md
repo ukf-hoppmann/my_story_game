@@ -2,16 +2,17 @@
 
 ## State
 
-- Goal/Status: Umgesetzt und in `main` (Backend 0.10.0, Frontend 0.8.0), wartet auf die Bestätigung des Owners. (2026-12-27)
-- Next step: Owner bestätigt. (2026-12-27)
+- Goal/Status: Abgeschlossen, vom Owner bestätigt. (2026-12-27)
+- Next step: Keiner. (2026-12-27)
 - Open: Nichts. (2026-12-27)
 - Decided:
+  - Abschluss bestätigt (Owner, 2026-12-27)
   - Schon jetzt nach `main`, vor den übrigen Tasks (Owner, 2026-12-27)
   - Quests sind je Spiel ein- und ausschaltbar (Owner, 2026-12-27)
   - Umsetzung freigegeben, in neuen Sessions mit Sonnet (Owner, 2026-12-27)
 - References: Spec TASK-130_spec.md; STORY-026
 
-State confirmed after entry 2026-12-27 — In main (fa19495715bd)
+State confirmed after entry 2026-12-27 — Bestätigt (68af9dea24df)
 
 ## 2026-12-27 — Anlage und Aufteilung
 
@@ -60,3 +61,9 @@ State confirmed after entry 2026-12-27 — In main (fa19495715bd)
 ### Open
 
 - Nichts.
+
+## 2026-12-27 — Bestätigt
+
+### Decided
+
+- Der Task ist abgeschlossen (Owner). Funde aus dem Spiel mit echtem Modell gehören zu `TASK-134`.

@@ -3,10 +3,12 @@
 ## State
 
 - Goal/Status: Schritt 1 und 2, die Verbesserungen aus dem ersten Testspiel und der Steckbrief sind in `main` und bestätigt (Backend und Frontend 0.7.0). Die Korrektur am Steckbrief (`TASK-125`) ist in `main` und bestätigt (Backend 0.9.0, Frontend 0.7.3). Eine Figur, die ihren Namen nennt, wird nicht mehr doppelt angelegt (`TASK-126`, in `main` und bestätigt, Backend 0.9.2, Frontend 0.7.6). Es fehlen die Auswertung des zweiten Testspiels (`TASK-104`), die Bewertung von `TASK-108` und die Entwicklung der Charakterzüge (`TASK-107`). (2026-12-26)
-- Next step: Das zweite Testspiel fertig auswerten (`TASK-104`). (2026-12-26)
+- Next step: „Gegenstände mit festem Verbleib“ nach STORY-024_spec_gegenstaende.md umsetzen, danach neues Testspiel mit leerer Datenbank (`TASK-104`). (2026-12-27)
 - Open:
+  - Falscher Schauplatzwechsel und fehlende dauerhafte Fakten aus dem dritten Testspiel: eigene Aufgaben daraus machen? (2026-12-27)
   - Soll das Vergleichs-Tool Züge aus einem Export-ZIP lesen? Ohne das ist die Messung nach dem Leeren der Datenbank nicht wiederholbar (2026-12-24)
 - Decided:
+  - Gegenstände mit festem Verbleib: Plan mit sechs Punkten samt Änderung von `story-turn` Regel 4 und `llm-integration` §6a freigegeben; Umsetzung in einer neuen Session mit Sonnet (Owner, 2026-12-27)
   - `TASK-097` (Zählung im Vergleichs-Tool) abgelehnt (Owner, 2026-12-26)
   - `TASK-126` abgeschlossen (Owner, 2026-12-26)
   - Doppelte Figur aus dem zweiten Testspiel: Eigenname einmal als Bezeichnung, Namen aus Updates zählen beim Wiedererkennen, Name und Aliase von Hand änderbar (`TASK-126`) (Owner, 2026-12-26)
@@ -26,9 +28,9 @@
   - Kein Zusammenführen vorhandener Dubletten: Das Spiel ist im Aufbau, die Datenbank kann geleert werden (Owner, 2026-12-24)
   - `same_as` gehört zu Schritt 1 (Owner, 2026-12-25)
   - Der Stand von `TASK-055` kommt nach `main` und ist die Basis (Owner, 2026-12-25)
-- References: Spec STORY-024_spec.md; TASK-083 (Befunde und Vorschläge M1 bis M4), STORY-020, STORY-022, TASK-055, TASK-079
+- References: Spec STORY-024_spec.md, STORY-024_spec_gegenstaende.md; TASK-083 (Befunde und Vorschläge M1 bis M4), STORY-020, STORY-022, TASK-055, TASK-079
 
-State confirmed after entry 2026-12-26 — Zählung im Vergleichs-Tool abgelehnt (c615a5283341)
+State confirmed after entry 2026-12-27 — Gegenstände mit festem Verbleib (7765fdcdd9df)
 
 ## 2026-12-24 — Anlage aus TASK-083
 
@@ -321,6 +323,25 @@ State confirmed after entry 2026-12-26 — Zählung im Vergleichs-Tool abgelehnt
 ### Decided
 
 - `TASK-097` ablehnen (Owner, 2026-12-26).
+
+### Open
+
+- Siehe Kopf.
+
+## 2026-12-27 — Gegenstände mit festem Verbleib
+
+### Discussed
+
+- Anlass: Im dritten Testspiel wurde kein Gegenstand gelöscht, 7 von 8 hatten am Ende keinen Verbleib. Befund in `TASK-104`.
+- Kernfrage 1: Was geschieht mit Liegengelassenem? Sofort beim Ortswechsel stilllegen und bei erneuter Nennung zurückholen (empfohlen), erst nach einigen Zügen (braucht einen neuen Zähler) oder nur Alltägliches (hängt an der Einordnung des Modells). Der Owner erwartet, dass ein abgelegter Becher beim Verlassen verschwindet.
+- Kernfrage 2: Zwei Besitzer im selben Vorschlag: beide verwerfen (bisher) oder der letzte gilt (empfohlen). Das Modell nennt sie in der Reihenfolge der Erzählung.
+- Kernfrage 3: Besitz endet ohne neues Ziel: an den Schauplatz legen oder behalten (empfohlen). Das kleine Modell entfernt auch Beziehungen, die laut seiner eigenen Begründung bleiben sollen.
+- Einordnung als Regeländerung: Punkt 1 war schon Regel und nur nicht erfüllt, Punkte 2 bis 6 ändern `story-turn` Regel 4 oder `llm-integration` §6a. Der genaue Wortlaut steht in der Spec.
+- Verworfen: „nur Besitz und Löschen reparieren“. Dann bliebe alles Unnötige und Liegengelassene stehen.
+
+### Decided
+
+- Alle sechs Punkte samt Regeländerungen umsetzen, in einer neuen Session mit Sonnet (Owner, 2026-12-27).
 
 ### Open
 

@@ -2,9 +2,10 @@
 
 ## State
 
-- Goal/Status: Erstes Testspiel (8 Züge) ausgewertet, daraus sind vier Tasks geworden (2026-12-25). Zweites Testspiel (11 Züge) liegt als Export vor; ausgewertet ist bisher nur die eine doppelte Figur, daraus ist `TASK-126` geworden. (2026-12-26)
+- Goal/Status: Erstes Testspiel (8 Züge) ausgewertet, daraus sind vier Tasks geworden (2026-12-25). Zweites Testspiel (11 Züge) liegt als Export vor; ausgewertet ist bisher nur die eine doppelte Figur, daraus ist `TASK-126` geworden. Drittes Testspiel (7 Züge) auf Gegenstände ausgewertet, daraus ist die Spec „Gegenstände mit festem Verbleib“ in `STORY-024` geworden. (2026-12-27)
 - Next step: Den Rest des zweiten Testspiels (11 Züge) auswerten. (2026-12-26)
 - Open:
+  - Drittes Testspiel: falscher Schauplatzwechsel in Zug 5, kein dauerhafter Fakt zu Auftrag und Lohn, falsch entfernte `knows`-Beziehungen in Zug 2 (2026-12-27)
   - Befund aus dem zweiten Testspiel: Frage an eine Figur ohne Antwort im selben Abschnitt, siehe `TASK-108` (2026-12-26)
   - Im zweiten Testspiel ansehen: Handlung ausgeführt (`TASK-108`, Kriterium 4), neuer Schauplatz genannt und Figuren ohne Ortsangabe (`TASK-109`), Einordnung neuer Gegenstände (`TASK-110`), Griffe und Haltungen als anhaltend (`TASK-111`), Füllung des Steckbriefs (`TASK-106`), Geschlecht richtig gewählt und keine Stimmungen in den Charakterzügen (`TASK-125`), doppelte Einträge (`TASK-099`, `TASK-100`) (2026-12-26)
   - Im nächsten Spiel ansehen, ob das Modell den Eigennamen einer schon bekannten Figur in `new_name` nennt, und nur echte Eigennamen (`TASK-126`) (2026-12-26)
@@ -17,7 +18,7 @@
   - Für V1 bis V4 Tasks anlegen und planen (Owner, 2026-12-25)
 - References: STORY-024, TASK-105, TASK-106, TASK-098, TASK-099, TASK-100, TASK-101, TASK-102, TASK-095, TASK-055, TASK-083, TASK-108, TASK-109, TASK-110, TASK-111, TASK-125, TASK-126
 
-State confirmed after entry 2026-12-26 — Doppelte Figur im zweiten Testspiel (f8c33c992231)
+State confirmed after entry 2026-12-27 — Drittes Testspiel: Gegenstände (129c690df280)
 
 ## 2026-12-25 — Auswertung des ersten Testspiels
 
@@ -135,6 +136,35 @@ Empfehlung: N1 und N2 zusammen, danach N3. N4 nicht.
 ### Decided
 
 - N1, N2 und N3 umsetzen, als eigener Task `TASK-126` unter `STORY-024` (Owner, 2026-12-26). N4 bleibt verworfen; langsame Veränderung ist `TASK-107`.
+
+### Open
+
+- Siehe Kopf.
+
+## 2026-12-27 — Drittes Testspiel: Gegenstände
+
+### Discussed
+
+Grundlage: Export mit Datenbank und Logs vom 2026-12-27, 7 Züge, Logmodus `debug`, Modell Gemma 4 E4B. Ausgewertet sind die Gegenstände.
+
+- 8 Gegenstände, 7 davon am Ende ohne Verbleib, 0 gelöscht. Das Modell schlug genau eine Löschung vor, die Freigabe verwarf sie.
+
+| Ursache | Gegenstände |
+|---|---|
+| Besitz entfernt, obwohl der neue Ort ein unbekannter Verweis war: Das Paar greift nur, wenn beide Enden auflösbar sind | 2 |
+| Löschung als `still_in_use` verworfen, obwohl Update (nur momentan) und Beziehung (Ziel kein Ort) selbst wegfielen | 1 (auch in Zeile 1) |
+| Zwei Besitzer im selben Vorschlag, beide verworfen | 2 |
+| Möbelstück: beim Spielstart gibt es keine Einordnung | 1 |
+| Nur in wörtlicher Rede versprochen; der Prompt nennt „versprochen“ als Grund zum Anlegen | 3 |
+
+- Die ersten beiden Zeilen sind mit der echten Freigabe nachgestellt.
+- Beim Spielstart nannte das Modell den Schauplatz nur in `scene_refs`, nicht als Ort. Bis Zug 2 gab es deshalb keinen Ort, an dem etwas liegen konnte.
+- Folge für die Erzählung: Der verlorene Besitz fehlt im Prompt des nächsten Zugs.
+- Nebenbefunde: In Zug 5 sprang der Schauplatz ohne Anlass zurück. Alle Fakten zu Auftrag, Lohn und Termin ordnete das Modell als momentan ein. In Zug 2 entfernte es zwei `knows`-Beziehungen, die laut eigener Begründung bleiben sollten.
+
+### Decided
+
+- Lösung in `STORY-024`, Spec STORY-024_spec_gegenstaende.md (Owner, 2026-12-27).
 
 ### Open
 

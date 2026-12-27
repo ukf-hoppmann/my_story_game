@@ -74,6 +74,13 @@ zeigt dem Modell, was es sonst nicht sähe. `same_as` fängt abweichende Namen a
 - Regeltext (`story-turn` Regel 4, `llm-integration` §6a) freigegeben am
   2026-12-25. `TASK-102` baut auf `TASK-101` auf.
 
+### Gegenstände mit festem Verbleib
+
+- Besitz und Ort gehen nicht mehr verloren, Liegengelassenes verschwindet,
+  Unnötiges wird nicht gespeichert:
+  [STORY-024_spec_gegenstaende.md](STORY-024_spec_gegenstaende.md).
+  Freigegeben am 2026-12-27, Anlass ist das dritte Testspiel (`TASK-104`).
+
 ### Steckbrief und Entwicklung (Schritte 4 und 5)
 
 - Drei Ebenen: fest, langsam veränderlich, momentan. Eigenschaften in Worten.

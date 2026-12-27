@@ -64,9 +64,12 @@ CAUSE_HELP = {
     "same_as": "Vom Modell als vorhanden markiert: die neue Entität gibt es schon; sie wird nicht angelegt, Verweise zeigen auf die vorhandene.",
     "not_a_thing": "Kein eigenständiger Gegenstand: das Modell ordnet ihn selbst als Teil von etwas, Wirkung, Geste oder Kulisse ein; er wird nicht angelegt.",
     "body_part": "Körperteil: der neue Gegenstand ist nur ein Körperteil oder eine Geste einer Figur und wird nicht angelegt.",
-    "still_in_use": "Noch benutzt: der Vorschlag legt den Gegenstand still und ändert oder verknüpft ihn zugleich; er bleibt aktiv.",
-    "location_without_successor": "Ort ohne Nachfolger: eine Figur oder Kreatur verliert ihren Ort nur zusammen mit einem neuen.",
+    "still_in_use": "Noch benutzt: der Vorschlag legt den Gegenstand still und speichert zugleich etwas über ihn (Änderung oder Beziehung); er bleibt aktiv.",
+    "location_without_successor": "Verbleib ohne Nachfolger: eine Figur, eine Kreatur oder ein Gegenstand verliert Ort, Besitzer oder Behälter nur zusammen mit einem neuen.",
     "duplicate": "Gleiches: diesen Fakt oder diese Beziehung gibt es schon; er wird nicht noch einmal gespeichert.",
+    "superseded": "Überstimmt: ein Gegenstand hat nur einen Verbleib; ein anderer Besitzer oder Ort desselben Vorschlags geht vor.",
+    "only_mentioned": "Nur erwähnt: der neue Gegenstand hat keinen Verbleib und kommt nur in wörtlicher Rede vor; er wird nicht angelegt.",
+    "returned": "Zurückgekehrt: ein gleichnamiger Gegenstand lag noch am Schauplatz; er wird wieder aktiv, Verweise zeigen auf ihn.",
 }
 CAUSE_LABELS = {
     "invariant": "Regelverstoß", "unknown_reference": "Unbekannter Verweis",
@@ -78,6 +81,9 @@ CAUSE_LABELS = {
     "still_in_use": "Noch benutzt",
     "location_without_successor": "Ort ohne Nachfolger",
     "duplicate": "Gilt schon",
+    "superseded": "Überstimmter Verbleib",
+    "only_mentioned": "Nur in Rede genannt",
+    "returned": "Zurückgekehrt (umgeleitet)",
 }
 AREA_LABELS = {
     "added_links": "Beziehungen", "new_entities": "Neue Dinge", "added_facts": "Fakten",

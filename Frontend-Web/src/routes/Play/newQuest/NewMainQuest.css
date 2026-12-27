@@ -13,6 +13,12 @@
   gap: 10px;
 }
 
+/* Below the story a phone leaves little width: a long label breaks. */
+.new-quest-actions > button {
+  max-width: 100%;
+  white-space: normal;
+}
+
 .new-quest-hint {
   color: var(--text-muted);
   font-family: var(--font-body);

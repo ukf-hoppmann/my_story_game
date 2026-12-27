@@ -17,6 +17,7 @@ import { allowedActions } from "./actionRules";
 import { ChatBackgroundControls, ChatBackgroundLayer, DEFAULT_CHAT_OPACITY } from "./ChatBackground";
 import { ChatFeed } from "./ChatFeed";
 import { GoalsView } from "./Goals/GoalsView";
+import { useGoalActions } from "./Goals/useGoalActions";
 import { Chronicle } from "./Chronicle";
 import { placeOpenPrompt, storyPassages, type Passage, type PassageSection } from "./passages";
 import { PlayNav, type PlayTab } from "./PlayNav";
@@ -72,6 +73,8 @@ export function Play() {
     onFinished: createSceneImageIfDue,
   });
   const { openPrompt, turnRunning } = running;
+  // Held here, so a running check and its result survive a change of the tab.
+  const goalActions = useGoalActions({ runId, revision: doc?.game_state.revision ?? 0 });
   const replay = useReplay({
     runId,
     refetch,
@@ -222,7 +225,12 @@ export function Play() {
         )}
 
         {doc && showGoals && (
-          <GoalsView goals={doc.game_state.world.goals} trackingOff={worldTracking?.enabled === false} />
+          <GoalsView
+            goals={doc.game_state.world.goals}
+            trackingOff={worldTracking?.enabled === false}
+            turnRunning={turnRunning}
+            actions={goalActions}
+          />
         )}
 
         {doc && !fullPage && doc.game_run.status !== "active" && (

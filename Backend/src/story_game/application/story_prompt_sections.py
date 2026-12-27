@@ -301,7 +301,14 @@ def _goal_line(goal: Goal, labels: dict[StableId, str]) -> str:
         labels[entity_id] for entity_id in goal.owner_entity_ids if entity_id in labels
     )
     of_whom = f"von {owners}" if owners else "der Geschichte"
-    return f"{goal.title} ({_GOAL_KIND_NAMES[goal.kind]} {of_whom}) — {goal.description}"
+    line = f"{goal.title} ({_GOAL_KIND_NAMES[goal.kind]} {of_whom}) — {goal.description}"
+    if len(goal.stages) == 1 and goal.stages[0].target == 1:
+        return line
+    stages = "; ".join(
+        f"{stage.text} ({stage_status(stage.target, tuple(e.name for e in stage.entries))})"
+        for stage in goal.stages
+    )
+    return f"{line} — Etappen: {stages}"
 
 
 def stage_status(target: int, names: tuple[str, ...]) -> str:

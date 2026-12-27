@@ -12,7 +12,7 @@ from story_game.application.story_turn_context import (
     SelectStoryTurnContextRequest,
     build_story_turn_context_selection,
 )
-from story_game.domain import StorySequence
+from story_game.domain import GoalStage, GoalStageEntry, StorySequence
 from story_game.infrastructure.llm import FilePromptPackageCatalog
 from tests.application import turn_context_world as w
 from tests.application.diagnostics_double import FakeDiagnosticsLog
@@ -207,3 +207,35 @@ def test_the_prompt_origin_names_the_quest_instruction(player_input, expected) -
 
     fields = next(f for step, f in diagnostics.traced if step == "prompt_origin")
     assert [item.value for item in fields["prompt_ids"]] == expected
+
+
+def _stage_part(*stages: GoalStage) -> str:
+    quest = replace(w.goals()[0], stages=stages)
+    (line,) = _goal_lines(prepared_request(state_with(quest)))
+    return line.partition(" — Etappen: ")[2]
+
+
+def test_a_goal_line_names_the_stages_with_what_is_counted() -> None:
+    stages = (
+        GoalStage(
+            "Einen kleinen Auftrag erledigen",
+            3,
+            (GoalStageEntry("Zaun repariert", StorySequence(1)),),
+        ),
+        GoalStage("Einen großen Auftrag bekommen", 1),
+    )
+
+    assert _stage_part(*stages) == (
+        "Einen kleinen Auftrag erledigen (1 von 3: Zaun repariert); "
+        "Einen großen Auftrag bekommen (0 von 1)"
+    )
+
+
+def test_a_single_stage_with_a_larger_target_is_named_too() -> None:
+    assert _stage_part(GoalStage("Ein Siegel finden", 3)) == (
+        "Ein Siegel finden (0 von 3)"
+    )
+
+
+def test_a_simple_quest_keeps_its_line() -> None:
+    assert _stage_part(GoalStage("Den Schatz finden")) == ""

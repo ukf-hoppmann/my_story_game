@@ -102,7 +102,14 @@ def test_a_profile_is_named_in_the_words_of_the_prompt() -> None:
 
 
 def test_only_the_player_character_is_marked_and_no_technical_role_is_shown() -> None:
-    selected = context()
+    # Without goals: their owners are players too and would be listed.
+    state = w.game_state((w.TAVERN,))
+    state = replace(state, world=replace(state.world, goals=()))
+    result = build_story_turn_context_selection().apply(
+        SelectStoryTurnContextRequest(state, (w.MAREN,), "Ich frage den Wirt.")
+    )
+    assert isinstance(result, Success), result
+    selected = result.data
 
     text = world_state_text(selected)
 

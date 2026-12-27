@@ -17,7 +17,6 @@ from story_game.application.story_turn_context_models import (
 )
 from story_game.domain import (
     GameState,
-    GoalKind,
     GoalStatus,
     InvalidReferenceError,
     StableId,
@@ -60,6 +59,31 @@ class SelectAlwaysIncluded:
                 )
             )
 
+        open_goals = (
+            tuple(
+                goal
+                for goal in state.world.goals
+                if goal.status is GoalStatus.OPEN
+            )
+            if state.configuration.quests_enabled
+            else ()
+        )
+        # An open goal is always told with the characters it belongs to. An
+        # owner that is gone stays out; the goal itself stays.
+        active_ids = {entity.id for entity in state.world.active_entities}
+        selected_ids = {candidate.entity_id for candidate in candidates}
+        for goal in open_goals:
+            for owner_id in goal.owner_entity_ids:
+                if owner_id in active_ids and owner_id not in selected_ids:
+                    selected_ids.add(owner_id)
+                    candidates.append(
+                        EntityCandidate(
+                            owner_id,
+                            SelectionPriority.ALWAYS,
+                            f"Ziel {goal.title!r}",
+                        )
+                    )
+
         turns = state.story.turns
         # Every turn after the last summary segment goes verbatim, because no
         # segment holds it yet; between the two bounds of the budget.
@@ -81,11 +105,7 @@ class SelectAlwaysIncluded:
                 summaries=summaries,
                 recent_turns=tuple(recent),
                 rules=state.world.rules,
-                main_goals=tuple(
-                    goal
-                    for goal in state.world.goals
-                    if goal.kind is GoalKind.MAIN and goal.status is GoalStatus.OPEN
-                ),
+                open_goals=open_goals,
                 controlled_entities=tuple(controlled),
                 language=state.configuration.language,
                 perspective=profile.perspective,

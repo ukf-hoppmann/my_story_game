@@ -765,7 +765,9 @@ describe("Play", () => {
     });
 
     it("hides the button while an input is running", async () => {
-      vi.mocked(client.loadRun).mockResolvedValue({ ...soloDocument(), open_input: { ...openInput("pending", null, "Neu."), input_id: "in-5" } });
+      const running = { ...openInput("pending", null, "Neu."), input_id: "in-5" };
+      vi.mocked(client.loadRun).mockResolvedValue({ ...soloDocument(), open_input: running });
+      vi.mocked(client.fetchPlayerInput).mockResolvedValue({ ...running, result: null });
       renderPlay();
       await screen.findByText("wird erzählt…");
       expect(screen.queryByRole("button", { name: REPLAY })).not.toBeInTheDocument();

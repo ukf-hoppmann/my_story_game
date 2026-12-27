@@ -181,6 +181,7 @@ def test_every_text_to_store_is_cleaned_and_reference_fields_stay() -> None:
         ("entity_updates", 0, CleanCause.HANDLE_IN_TEXT, 3),
         ("added_links", 0, CleanCause.HANDLE_IN_TEXT, 1),
         ("added_facts", 0, CleanCause.HANDLE_IN_TEXT, 2),
+        ("new_entities", 0, CleanCause.PLACED_IN_SCENE, 1),
     ]
     approval.assert_no_text_logged("Brin", "Hans", "Truhe")
 

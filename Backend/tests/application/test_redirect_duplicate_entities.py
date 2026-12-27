@@ -658,7 +658,9 @@ def test_an_item_given_to_someone_else_is_redirected_by_same_as_only() -> None:
 
     assert created(changes) == []
     assert marked(changes) == [("new_entities", 0)]
-    assert [d.area for d in changes.dropped] == ["new_entities", "added_links"]
+    # The new owner replaces the old one (STORY-024).
+    assert [d.area for d in changes.dropped] == ["new_entities"]
+    assert [o.link.source_id for o in operations_of(changes, AddLink)] != [BRIN]
 
 
 def test_a_later_new_entity_is_matched_by_the_name_same_as_added() -> None:

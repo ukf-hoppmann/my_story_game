@@ -28,6 +28,8 @@ def _assign(*entities: CandidateEntity):
         None,
         None,
         None,
+        None,
+        None,
     ).apply(
         ApproveWorldChangesRequest(
             WorldState(entities=(HALL,)),

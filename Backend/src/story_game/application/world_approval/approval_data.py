@@ -9,6 +9,7 @@ from story_game.application.diagnostics import DropCause, ProposalOrigin, RefSha
 from story_game.application.llm import TurnChangeCandidate
 from story_game.application.main_quest.models import MainQuestCandidate
 from story_game.domain import (
+    DeactivateEntity,
     DeactivateFact,
     InvariantCode,
     StableId,
@@ -37,6 +38,9 @@ class ApproveWorldChangesRequest:
     one (game start) a deactivation is dropped and no scene fact expires."""
     main_quest: MainQuestCandidate | None = None
     """What the main-quest calls propose; needs ``sequence``."""
+    narration: str = ""
+    """The text the candidate was extracted from; story text, never logged.
+    Without it nothing is checked against it."""
 
 
 @dataclass(frozen=True, slots=True)
@@ -63,8 +67,9 @@ class ApprovedWorldChanges:
 
     operations: tuple[ApprovedOperation, ...]
     dropped: tuple[DroppedItem, ...] = ()
-    expired: tuple[DeactivateFact, ...] = ()
-    """Scene facts the change of scene ends, to be applied after ``operations``.
+    expired: tuple[DeactivateFact | DeactivateEntity, ...] = ()
+    """Scene facts and left items the change of scene ends, to be applied after
+    ``operations``.
     They are no items of the proposal and are not counted as such."""
 
 
@@ -111,6 +116,9 @@ class Unit:
     """Items that are approved or dropped together, in application order."""
 
     items: tuple[Item, ...]
+    replaced: tuple[StateOperation, ...] = ()
+    """Removals of old links the items replace; no items of the proposal, they
+    hold and fall with the unit and are applied before it."""
 
 
 @dataclass(frozen=True, slots=True)

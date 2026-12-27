@@ -95,7 +95,7 @@ class CandidateEntity:
     item_type: CandidateItemType | None = None
     """The model's own classification of an item; ``None`` without an answer.
 
-    Only turn extraction asks for it. It means nothing for other kinds.
+    It means nothing for other kinds.
     """
     profile: CandidateProfile | None = None
     """Only a character has one."""

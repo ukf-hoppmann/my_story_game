@@ -200,6 +200,8 @@ contract remains binding together with this scope.
   The model MUST return the scene as ordered local references to extracted
   locations, most relevant first. The Application MUST map them to stable IDs;
   a reference that is unknown, duplicated, or not a location is dropped (§6).
+  When no scene reference leads to a location, the first unknown reference that
+  has the form of a name becomes a new location with that name.
 - A model MAY return zero or more characters in every supported perspective,
   including one that narratively matches a caller-provided seed. Every
   extracted character MUST be assigned the neutral actor role by the

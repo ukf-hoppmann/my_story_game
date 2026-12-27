@@ -2,10 +2,11 @@
 
 ## State
 
-- Goal/Status: `TASK-130` bis `TASK-133` sind umgesetzt, geprüft und in `main`; sie warten auf Bestätigung. (2026-12-27)
+- Goal/Status: `TASK-130` bis `TASK-133` sind in `main` und bestätigt; offen ist nur noch das Testspiel. (2026-12-27)
 - Next step: Testspiel `TASK-134` mit echtem Modell durch den Owner. (2026-12-27)
 - Open: Nichts. (2026-12-27)
 - Decided:
+  - `TASK-130` bis `TASK-133` bestätigt (Owner, 2026-12-27)
   - Nach `main` mergen, sobald alles getestet ist, ohne weitere Rückfrage (Owner, 2026-12-27)
   - Pläne für `TASK-131`, `TASK-132` und `TASK-133` freigegeben (Owner, 2026-12-27)
   - Quests sind ein optionales Feature: je Spiel ein- und ausschaltbar (Owner, 2026-12-27)
@@ -27,7 +28,7 @@
   - Beim Spielstart entsteht nur die Hauptquest, sinnvoll abgeleitet (Owner, 2026-12-27)
 - References: Spec STORY-026_spec.md; TASK-130, TASK-131, TASK-132, TASK-133, TASK-134; TASK-127, STORY-024, TASK-049, TASK-080
 
-State confirmed after entry 2026-12-27 — Alle Teile gebaut und geprüft (978ac8b3d34f)
+State confirmed after entry 2026-12-27 — Tasks bestätigt (1c9db0d2d4e6)
 
 ## 2026-12-26 — Anlage
 
@@ -287,3 +288,9 @@ Backlog-Stand: Auf `main` heißt die Story `STORY-026`. `TODO.md` und `archive.m
 ### Open
 
 - Nichts.
+
+## 2026-12-27 — Tasks bestätigt
+
+### Decided
+
+- `TASK-130` bis `TASK-133` sind abgeschlossen (Owner). Die Story bleibt offen, bis das Testspiel `TASK-134` gespielt und bewertet ist (Kriterium 6).

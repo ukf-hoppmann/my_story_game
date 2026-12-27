@@ -2,14 +2,15 @@
 
 ## State
 
-- Goal/Status: Umgesetzt und geprüft, wartet auf die Bestätigung des Owners. (2026-12-27)
-- Next step: Owner bestätigt; mit echtem Modell zeigt es das Testspiel `TASK-134`. (2026-12-27)
+- Goal/Status: Abgeschlossen, vom Owner bestätigt. (2026-12-27)
+- Next step: Keiner. (2026-12-27)
 - Open: Nichts. (2026-12-27)
 - Decided:
+  - Abschluss bestätigt (Owner, 2026-12-27)
   - Umsetzung freigegeben, in neuen Sessions mit Sonnet; nach `main`, sobald alles getestet ist (Owner, 2026-12-27)
 - References: Spec TASK-131_spec.md; STORY-026, TASK-134
 
-State confirmed after entry 2026-12-27 — Umsetzung und Prüfung (4753898c7796)
+State confirmed after entry 2026-12-27 — Bestätigt (50c9bc05225c)
 
 ## 2026-12-27 — Umsetzung und Prüfung
 
@@ -26,3 +27,9 @@ State confirmed after entry 2026-12-27 — Umsetzung und Prüfung (4753898c7796)
 ### Open
 
 - Nichts.
+
+## 2026-12-27 — Bestätigt
+
+### Decided
+
+- Der Task ist abgeschlossen (Owner). Funde aus dem Spiel mit echtem Modell gehören zu `TASK-134`.

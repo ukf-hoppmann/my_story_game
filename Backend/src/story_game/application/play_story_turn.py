@@ -111,8 +111,9 @@ class PlayStoryTurn:
 
     The order is deliberately visible here rather than hidden in wiring. The
     summary needs only the narration, so the schedule may let it run next to
-    the extraction. So does the main quest (with quests and world tracking on),
-    whose answer the approval needs. All model calls happen outside the database transaction, so
+    the extraction. So does the check of the main quest (with quests and world
+    tracking on), whose answer the approval needs; a turn never asks for a new
+    quest. All model calls happen outside the database transaction, so
     any failure before the commit simply leaves the previous revision standing.
     """
 
@@ -242,12 +243,7 @@ class PlayStoryTurn:
                     pool.queue_behind(
                         partial(
                             self._follow_main_quest.apply,
-                            FollowMainQuestRequest(
-                                state,
-                                context.data.summaries,
-                                context.data.recent_turns,
-                                narrated.data.text,
-                            ),
+                            FollowMainQuestRequest(state, narrated.data.text),
                         )
                     )
                     if state.configuration.quests_enabled

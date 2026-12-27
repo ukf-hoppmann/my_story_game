@@ -24,11 +24,9 @@ from story_game.application.story_turn_errors import (
 from story_game.domain import GoalKind, GoalStatus, StorySequence
 from tests.application import turn_context_world as w
 from tests.application.main_quest_double import (
-    NEXT_QUEST,
     OPEN,
     ScriptedPort,
     check_operation,
-    derive_operation,
 )
 from tests.application.test_play_story_turn import NARRATION, request, workflow
 from tests.application.turn_schedule_double import FixedTurnSchedulePolicy
@@ -38,12 +36,9 @@ UNAVAILABLE = Failure(LLMError(LLMErrorKind.UNAVAILABLE, "weg"))
 ENDED = Success(MainQuestVerdict(MainQuestOutcome.COMPLETED, NARRATION))
 
 
-def play(check, derive, **options):
+def play(check, **options):
     operation, store = workflow(
-        follow_main_quest=FollowMainQuest(
-            check_operation(check), derive_operation(derive)
-        ),
-        **options,
+        follow_main_quest=FollowMainQuest(check_operation(check)), **options
     )
     return operation.apply(request()), store
 
@@ -52,62 +47,56 @@ def main_quests(result):
     return [g for g in result.data.state.world.goals if g.kind is GoalKind.MAIN]
 
 
-def test_the_quest_ends_and_the_next_one_is_stored_with_the_turn() -> None:
-    result, store = play(ScriptedPort(ENDED), ScriptedPort(Success(NEXT_QUEST)))
+def test_the_end_of_the_quest_is_stored_with_the_turn_and_no_next_one() -> None:
+    result, store = play(ScriptedPort(ENDED))
 
     assert isinstance(result, Success), result
-    old, done, new = main_quests(result)
+    old, done = main_quests(result)
     assert (old.status, old.ended_at) == (GoalStatus.COMPLETED, StorySequence(2))
     assert done.id == w.goals()[1].id
-    assert (new.title, new.status, new.started_at) == (
-        NEXT_QUEST.title,
-        GoalStatus.OPEN,
-        StorySequence(2),
-    )
-    assert new.owner_entity_ids == (w.MAREN, w.ALMA, w.BRUDER)
     assert store.committed is not None
 
 
-def test_the_calls_see_neither_the_new_input_nor_the_world() -> None:
-    check, derive = ScriptedPort(ENDED), ScriptedPort(Success(NEXT_QUEST))
+def test_a_turn_without_an_open_quest_asks_for_none() -> None:
+    check = ScriptedPort(ENDED)
+    state = w.game_state((w.TAVERN,), "Maren sitzt am Feuer.")
+    goals = w.goals()[1:]
 
-    play(check, derive, player_input="Ich nehme die ZEBRAKARTE.")
+    result, _ = play(
+        check, state=replace(state, world=replace(state.world, goals=goals))
+    )
 
-    for port in (check, derive):
-        rendered = repr(port.calls[0].request)
-        assert "ZEBRAKARTE" not in rendered
-        assert "Wirtshaus (location)" not in rendered
-        assert "Geheimgang." not in rendered.replace(w.goals()[0].description, "")
-    assert derive.calls[0].request.narration == NARRATION
-    assert "Maren sitzt am Feuer." in derive.calls[0].request.story_state
+    assert isinstance(result, Success), result
+    assert result.data.state.world.goals == goals
+    assert check.calls == []
 
 
-def test_calls_that_fail_twice_keep_the_turn_and_the_goals() -> None:
+def test_the_call_sees_neither_the_new_input_nor_the_world() -> None:
+    check = ScriptedPort(ENDED)
+
+    play(check, player_input="Ich nehme die ZEBRAKARTE.")
+
+    rendered = repr(check.calls[0].request)
+    assert "ZEBRAKARTE" not in rendered
+    assert "Wirtshaus (location)" not in rendered
+    assert "Geheimgang." not in rendered.replace(w.goals()[0].description, "")
+    assert check.calls[0].request.narrations == (NARRATION,)
+
+
+def test_a_call_that_fails_twice_keeps_the_turn_and_the_goals() -> None:
     check = ScriptedPort(UNAVAILABLE)
-    derive = ScriptedPort(UNAVAILABLE)
 
-    result, store = play(check, derive)
+    result, store = play(check)
 
     assert isinstance(result, Success), result
     assert result.data.state.world.goals == w.goals()
     assert store.committed is not None
-    assert (len(check.calls), len(derive.calls)) == (2, 0)
-
-
-def test_a_derivation_that_fails_twice_keeps_the_end() -> None:
-    derive = ScriptedPort(UNAVAILABLE)
-
-    result, _ = play(ScriptedPort(ENDED), derive)
-
-    assert isinstance(result, Success), result
-    assert result.data.state.world.goal(w.goals()[0].id).status is GoalStatus.COMPLETED
-    assert not [g for g in main_quests(result) if g.status is GoalStatus.OPEN]
-    assert len(derive.calls) == 2
+    assert len(check.calls) == 2
 
 
 @pytest.mark.parametrize("switched_off", ["quests", "world_tracking"])
 def test_without_quests_or_world_tracking_nothing_is_asked(switched_off: str) -> None:
-    check, derive = ScriptedPort(ENDED), ScriptedPort(Success(NEXT_QUEST))
+    check = ScriptedPort(ENDED)
     options = {}
     if switched_off == "quests":
         state = w.game_state((w.TAVERN,), "Maren sitzt am Feuer.")
@@ -117,11 +106,11 @@ def test_without_quests_or_world_tracking_nothing_is_asked(switched_off: str) ->
     else:
         options["world_tracking"] = FixedWorldTrackingPolicy(False)
 
-    result, _ = play(check, derive, **options)
+    result, _ = play(check, **options)
 
     assert isinstance(result, Success), result
     assert result.data.state.world.goals == w.goals()
-    assert (check.calls, derive.calls) == ([], [])
+    assert check.calls == []
 
 
 class Calls:
@@ -143,9 +132,6 @@ class Calls:
     def check(self, call):
         return self._run("quest", Success(OPEN))
 
-    def derive(self, call):
-        return self._run("next", Success(NEXT_QUEST))
-
     def _run(self, name: str, result):
         with self._lock:
             self.events.append(f"{name} start")
@@ -160,7 +146,6 @@ class Calls:
 
 def play_calls(calls: Calls, *, limit: int, alongside: bool):
     return play(
-        calls,
         calls,
         extraction_port=calls,
         summary_port=calls,
@@ -211,11 +196,9 @@ def test_a_quest_call_that_still_waits_is_dropped_when_the_extraction_fails() ->
                 StoryTurnError(StoryTurnErrorKind.MODEL_FAILURE, "Extraktion weg.")
             )
 
-    check, derive = ScriptedPort(ENDED), ScriptedPort(Success(NEXT_QUEST))
+    check = ScriptedPort(ENDED)
     operation, store = workflow(
-        follow_main_quest=FollowMainQuest(
-            check_operation(check), derive_operation(derive)
-        )
+        follow_main_quest=FollowMainQuest(check_operation(check))
     )
     operation._extract_changes = BrokenExtraction()
 
@@ -223,4 +206,4 @@ def test_a_quest_call_that_still_waits_is_dropped_when_the_extraction_fails() ->
 
     assert isinstance(result, Failure)
     assert store.committed is None
-    assert (check.calls, derive.calls) == ([], [])
+    assert check.calls == []

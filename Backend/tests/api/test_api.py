@@ -322,7 +322,6 @@ def build_dependencies(
             MainQuestPromptResolver(catalog),
             generation_config,
             main_quest_check_port or FakeMainQuestCheckPort(),
-            main_quest_derivation_port or FakeMainQuestDerivationPort(),
         ),
         inputs=store.inputs,
         summary_policy=fixed_interval_policy(4),

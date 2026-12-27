@@ -86,7 +86,7 @@ def build_approve_world_changes(
         GroupChanges(last_location),
         ApplyChanges(equal_entry, scene_fact_expiry),
         ReportChanges(diagnostics, ReportCleanedItems(diagnostics)),
-        ApproveGoals(new_id, diagnostics),
+        ApproveGoals(diagnostics),
     )
 
 

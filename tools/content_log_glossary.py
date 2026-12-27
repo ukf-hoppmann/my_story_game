@@ -84,7 +84,7 @@ AREA_LABELS = {
     "scene": "Szene", "removed_links": "Entfernte Beziehungen",
     "entity_updates": "Änderungen an Dingen", "removed_facts": "Entfernte Fakten",
     "deactivated_entities": "Stillgelegte Dinge",
-    "main_quest_end": "Ende der Hauptquest", "main_quest_next": "Neue Hauptquest",
+    "main_quest_end": "Ende der Hauptquest",
 }
 STATUS_HELP = {
     "done": "Der Zug wurde fertig erzählt und gespeichert.",

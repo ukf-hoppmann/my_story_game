@@ -898,7 +898,6 @@ def _compose_turn_operations(
             MainQuestPromptResolver(catalog),
             generation_config,
             _main_quest_check_port(clients),
-            _main_quest_derivation_port(clients),
             diagnostics,
         ),
         inputs=inputs,

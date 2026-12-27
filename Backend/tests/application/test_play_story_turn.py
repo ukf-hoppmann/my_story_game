@@ -55,7 +55,7 @@ from story_game.domain import (
 )
 from story_game.infrastructure.llm import FilePromptPackageCatalog
 from tests.application import turn_context_world as w
-from tests.application.main_quest_double import check_operation, derive_operation
+from tests.application.main_quest_double import check_operation
 from tests.application.player_input_double import InMemoryPlayerInputStore
 from tests.application.story_summary_double import fixed_interval_policy
 from tests.application.turn_schedule_double import FixedTurnSchedulePolicy
@@ -208,7 +208,7 @@ def workflow(
         ),
         CommitCompletedTurn(resolved_store, resolved_store),
         follow_main_quest=follow_main_quest
-        or FollowMainQuest(check_operation(), derive_operation()),
+        or FollowMainQuest(check_operation()),
         inputs=resolved_store.inputs,
         summary_policy=fixed_interval_policy(summary_interval),
         world_tracking=world_tracking or FixedWorldTrackingPolicy(True),

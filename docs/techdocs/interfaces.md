@@ -57,6 +57,14 @@ Fehlercodes stehen in [http-api.md](../development/interfaces/http-api.md):
   Fehler: 404 `goal_not_found`; 409 `revision_conflict`, `turn_in_progress`,
   `quests_disabled`, `goal_not_open`, `goal_not_ended`,
   `main_quest_already_open`.
+- `POST …/main-quest/proposals`, Body `{"base_revision": n, "rejected_titles":
+  [...]}`, lässt die KI eine neue Hauptquest vorschlagen (`{title,
+  description}`) und speichert nichts. `POST …/main-quest`, Body
+  `{"base_revision": n, "title": …, "description": …}`, startet sie und
+  antwortet mit dem neuen Spielstand. Fehler beider: 409 `revision_conflict`,
+  `turn_in_progress`, `quests_disabled`, `main_quest_already_open`; der
+  Vorschlag zusätzlich 409 `world_tracking_disabled` und 502
+  `story_model_unavailable`, das Starten 422 bei leerem oder zu langem Text.
 - `POST …/goals/{goal_id}/check` („Noch mal prüfen“), Body wie oben, fragt das
   Modell in der Anfrage selbst und antwortet mit `{outcome, quote,
   game_state}`. Fehler zusätzlich: 409 `world_tracking_disabled`,

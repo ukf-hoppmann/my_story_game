@@ -16,9 +16,8 @@ lesen, bleibt Tracking an.
 
 **Ablauf eines Zuges** (Tab „Spiel“ in `/settings`): welche Modellaufrufe nach der
 Erzählung gleichzeitig laufen, also die Teile der Extraktion (`[extraction] parts`),
-die Zusammenfassung und bei eingeschalteten Quests die Hauptquest (prüfen, danach
-bei Bedarf die nächste ableiten; beides nacheinander im selben Platz). Ein Zug hat
-so bis zu fünf Aufrufe nach der Erzählung. Die Änderung gilt für alle Spiele ab dem nächsten Zug.
+die Zusammenfassung und bei eingeschalteten Quests die Prüfung der offenen
+Hauptquest. Ein Zug hat so bis zu fünf Aufrufe nach der Erzählung. Die Änderung gilt für alle Spiele ab dem nächsten Zug.
 Lässt sich der Wert nicht lesen, gilt der Standard.
 
 | Einstellung | Typ | Standard | Wirkung |
@@ -130,10 +129,10 @@ den Direktiven in den Systemanweisungen eines Zuges, mit und ohne Eingabe,
 solange eine offene Hauptquest im Kontext steht. Auch sie wird beim Start in
 einer vorhandenen Datenbank nachgetragen.
 
-Zwei weitere Aufgaben gehören zum Ende einer Quest: `main_quest_check` fragt
+Zwei weitere Aufgaben gehören zum Lauf einer Quest: `main_quest_check` fragt
 mit dem Modell der Extraktion, ob die Erzählung die offene Hauptquest beendet.
-`main_quest_next` leitet mit dem Story-Modell die nächste Hauptquest ab. Auch
-sie werden beim Start in einer vorhandenen Datenbank nachgetragen.
+`main_quest_next` leitet mit dem Story-Modell eine neue Hauptquest ab, wenn der
+Spieler danach fragt. Auch sie werden beim Start in einer vorhandenen Datenbank nachgetragen.
 
 Wie viel wörtliche Rede ein Abschnitt enthält, bestimmt die Kategorie
 `prose_style`; Eröffnung und Zug weisen das Modell in `<Version>.toml` und in

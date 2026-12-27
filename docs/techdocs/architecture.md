@@ -180,11 +180,16 @@ Im Zug fragt ein eigener Aufruf mit dem Modell der Extraktion, ob die neue
 Erzählung die offene Hauptquest erledigt oder scheitern lässt. Er bekommt nur
 die Erzählung und die Quest, nicht die Eingabe und nicht die Welt. Ein Ende
 braucht einen Belegsatz; ohne ihn bleibt die Quest offen
-(`goal_end_without_quote`). Ist danach keine Hauptquest offen, leitet ein
-zweiter Aufruf mit dem Story-Modell die nächste ab. Beide Antworten gehen
-durch die gemeinsame Freigabe und werden mit dem Zug gespeichert. Jeder Aufruf
-wird einmal wiederholt; scheitert er auch dann, gilt der Zug, und die Ziele
-bleiben. Ohne Quests oder ohne Welt-Tracking läuft keiner der beiden.
+(`goal_end_without_quote`). Das Ende geht durch die gemeinsame Freigabe und
+wird mit dem Zug gespeichert. Der Aufruf wird einmal wiederholt; scheitert er
+auch dann, gilt der Zug, und die Ziele bleiben. Ist keine Hauptquest offen,
+läuft er nicht. Ohne Quests oder ohne Welt-Tracking läuft er auch nicht.
+
+Von allein entsteht keine neue Hauptquest. Der Spieler lässt sich eine
+vorschlagen: Ein Aufruf mit dem Story-Modell leitet sie aus Prämisse,
+Zusammenfassungen und letzten Zügen ab und speichert nichts. Erst „Starten“
+legt sie als neuen Stand ohne Zug an, mit den geänderten Texten des Spielers.
+Sie gehört allen Spielerfiguren.
 
 Außerhalb eines Zugs kann der Spieler ein offenes Ziel aufgeben, ein beendetes
 wieder öffnen und die offene Hauptquest noch einmal prüfen lassen (Züge seit

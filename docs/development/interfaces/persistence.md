@@ -27,7 +27,7 @@ Store failures use the application errors `GameStateStoreError`, `GameStateNotFo
 
 `GameStateTurnInProgressError` (subclass of `GameStateConflictError`, `PersistenceTurnInProgressError`) reports a rewind or a change outside a turn (`commit_changes`) blocked by a `pending` input.
 
-Application operations that write: `CreateGameRun`, `UpdateGameConfiguration`, `EditRunCharacter`, `CommitCompletedTurn`, `RewindStoryToInput`; `ProposeGameRun` writes nothing; `ConfirmGameRunProposal` and `StartPlaythrough` create runs through `CreateGameRun`. Details of those operations: [application-composition.md](./application-composition.md).
+Application operations that write: `CreateGameRun`, `UpdateGameConfiguration`, `EditRunCharacter`, `AbandonGoal`, `ReopenGoal`, `RecheckMainQuest` (all four through `commit_changes`), `CommitCompletedTurn`, `RewindStoryToInput`; `ProposeGameRun` writes nothing; `ConfirmGameRunProposal` and `StartPlaythrough` create runs through `CreateGameRun`. Details of those operations: [application-composition.md](./application-composition.md).
 
 ### Schema
 

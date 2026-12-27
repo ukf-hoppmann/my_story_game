@@ -83,3 +83,47 @@
     overflow-y: visible;
   }
 }
+
+.goals-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 14px;
+}
+
+.goals-hint {
+  color: var(--text-muted);
+  font-size: 0.82rem;
+  font-style: italic;
+  font-family: var(--font-body);
+  margin-top: 8px;
+}
+
+.goals-view h2 + .goals-hint {
+  margin: -4px 0 10px;
+}
+
+.goals-result {
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid var(--surface-line);
+  color: var(--gold-bright);
+  font-size: 0.9rem;
+}
+
+.goals-result blockquote {
+  margin: 8px 0 0;
+  padding-left: 12px;
+  border-left: 2px solid var(--gold);
+  color: var(--text-muted);
+  font-family: var(--font-body);
+  font-style: italic;
+  font-size: 1rem;
+  line-height: 1.55;
+}
+
+.goals-error {
+  margin-top: 12px;
+  color: var(--wine-bright);
+  font-size: 0.9rem;
+}

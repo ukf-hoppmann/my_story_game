@@ -191,6 +191,37 @@
         "since": "$t(play.world.knownSince)",
         "span": "Zug {{from}} bis {{to}}",
         "openingTo": "Eröffnung bis Zug {{to}}"
+      },
+      "actions": {
+        "check": "Noch mal prüfen",
+        "checking": "Wird geprüft …",
+        "abandon": "Aufgeben",
+        "reopen": "Wieder öffnen"
+      },
+      "confirmAbandon": "Die Quest „{{title}}“ wirklich aufgeben? Du kannst sie später wieder öffnen.",
+      "locked": {
+        "turnRunning": "Während erzählt wird, ist hier alles gesperrt.",
+        "trackingOff": "$t(play.goals.errors.trackingOff)",
+        "mainQuestOpen": "Wieder öffnen geht erst, wenn keine Hauptquest offen ist."
+      },
+      "result": {
+        "open": "Die Quest ist noch offen.",
+        "completed": "Die Quest ist erledigt.",
+        "failed": "Die Quest ist gescheitert.",
+        "quote": "„{{quote}}“"
+      },
+      "errors": {
+        "notFound": "Dieses Ziel gibt es nicht mehr.",
+        "turnInProgress": "Es wird gerade erzählt. Versuch es, sobald der Abschnitt fertig ist.",
+        "revisionConflict": "Das Spiel wurde inzwischen geändert. Versuch es noch mal.",
+        "questsDisabled": "Quests sind für dieses Spiel ausgeschaltet.",
+        "notOpen": "Dieses Ziel ist nicht mehr offen.",
+        "notEnded": "Dieses Ziel ist schon offen.",
+        "mainQuestOpen": "Es gibt schon eine offene Hauptquest.",
+        "trackingOff": "Ohne Welt-Tracking lässt sich nichts prüfen.",
+        "nothingToCheck": "Seit Beginn der Quest gab es noch keinen Zug.",
+        "modelUnavailable": "Das Modell hat nicht geantwortet. Versuch es später noch mal.",
+        "generic": "Das hat nicht geklappt. Versuch es noch mal."
       }
     },
     "goalStatus": {

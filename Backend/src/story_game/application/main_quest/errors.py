@@ -1,0 +1,43 @@
+"""Why an action of the goals page is refused."""
+
+from __future__ import annotations
+
+from dataclasses import dataclass
+from enum import StrEnum
+
+
+class GoalErrorKind(StrEnum):
+    GOAL_NOT_FOUND = "goal_not_found"
+    QUESTS_DISABLED = "quests_disabled"
+    GOAL_NOT_OPEN = "goal_not_open"
+    GOAL_NOT_ENDED = "goal_not_ended"
+    MAIN_QUEST_ALREADY_OPEN = "main_quest_already_open"
+    WORLD_TRACKING_DISABLED = "world_tracking_disabled"
+    NOTHING_TO_CHECK = "goal_nothing_to_check"
+
+
+_MESSAGES = {
+    GoalErrorKind.GOAL_NOT_FOUND: "Dieses Ziel gibt es in diesem Spiel nicht.",
+    GoalErrorKind.QUESTS_DISABLED: "Quests sind für dieses Spiel ausgeschaltet.",
+    GoalErrorKind.GOAL_NOT_OPEN: "Das Ziel ist nicht offen.",
+    GoalErrorKind.GOAL_NOT_ENDED: "Das Ziel ist noch offen.",
+    GoalErrorKind.MAIN_QUEST_ALREADY_OPEN: "Es ist schon eine andere Hauptquest offen.",
+    GoalErrorKind.WORLD_TRACKING_DISABLED: (
+        "Ohne Weltverfolgung lässt sich keine Quest prüfen."
+    ),
+    GoalErrorKind.NOTHING_TO_CHECK: (
+        "Seit dem Beginn der Quest gibt es noch keinen Zug."
+    ),
+}
+
+
+@dataclass(frozen=True, slots=True)
+class GoalError:
+    kind: GoalErrorKind
+
+    @property
+    def message(self) -> str:
+        return _MESSAGES[self.kind]
+
+
+__all__ = ["GoalError", "GoalErrorKind"]

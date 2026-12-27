@@ -25,7 +25,7 @@ wiederverwendbaren Bausteine: [Index](../development/interfaces.md).
 |---|---|---|
 | Erreichbarkeit und Backend-Version | `GET /health` (`status`, `version`) | öffentlich |
 | Promptprofil-Katalog | `GET /api/v1/prompt-profile` | öffentlich |
-| Spielläufe | `GET /api/v1/runs`, `GET /api/v1/runs/{run_id}`, `POST /api/v1/runs/proposals`, `POST /api/v1/runs`, `POST /api/v1/runs/{run_id}/playthroughs`, `PATCH /api/v1/runs/{run_id}/configuration`, `PATCH /api/v1/runs/{run_id}/characters/{entity_id}`, `POST /api/v1/runs/{run_id}/turns`, `POST /api/v1/runs/{run_id}/inputs/{input_id}/replay`, `GET /api/v1/runs/{run_id}/inputs/{input_id}` | angemeldet, Mitglied des Laufs |
+| Spielläufe | `GET /api/v1/runs`, `GET /api/v1/runs/{run_id}`, `POST /api/v1/runs/proposals`, `POST /api/v1/runs`, `POST /api/v1/runs/{run_id}/playthroughs`, `PATCH /api/v1/runs/{run_id}/configuration`, `PATCH /api/v1/runs/{run_id}/characters/{entity_id}`, `POST /api/v1/runs/{run_id}/goals/{goal_id}/abandon`, `POST /api/v1/runs/{run_id}/goals/{goal_id}/reopen`, `POST /api/v1/runs/{run_id}/turns`, `POST /api/v1/runs/{run_id}/inputs/{input_id}/replay`, `GET /api/v1/runs/{run_id}/inputs/{input_id}` | angemeldet, Mitglied des Laufs |
 | Szenenbilder | `GET /api/v1/scene-images/capabilities`, `POST` (optional `turn_sequence` für einen früheren Abschnitt) und `GET /api/v1/runs/{run_id}/scene-images`, `GET …/{image_id}`, `GET …/{image_id}/content`, `DELETE …/{image_id}` (in den Papierkorb legen) | angemeldet, Mitglied des Laufs; bei abgeschaltetem Feature 409 `scene_image_disabled`, beim Löschen eines noch laufenden Bildes 409 `scene_image_in_progress` |
 | Prompts verwalten | `GET/PUT /api/v1/admin/prompts`, `GET …/history`, `POST …/reset`, `POST/DELETE …/options` | Rolle `admin` |
 | Modellwahl verwalten | `GET/PUT /api/v1/admin/models`, `GET …/history`, `POST …/reset` | Rolle `admin` |
@@ -52,6 +52,11 @@ Fehlercodes stehen in [http-api.md](../development/interfaces/http-api.md):
   wird mit 409 `turn_in_progress` abgelehnt. Das Spieldokument enthält die
   offene Eingabe (`open_input`) und die zuletzt vorgeschlagenen
   Fortsetzungen (`continuation_options`), damit sie ein Neuladen übersteht.
+- `POST …/goals/{goal_id}/abandon` („Aufgeben“) und `…/reopen` („Wieder
+  öffnen“), Body `{"base_revision": n}`, antworten mit dem neuen Spielstand.
+  Fehler: 404 `goal_not_found`; 409 `revision_conflict`, `turn_in_progress`,
+  `quests_disabled`, `goal_not_open`, `goal_not_ended`,
+  `main_quest_already_open`.
 - `POST …/inputs/{input_id}/replay` („Ab hier neu erzählen“, Body
   `{"player_input": Text | null}`) antwortet mit 202 und `input_id`: dieselbe
   Kennung bei unverändertem Text, eine neue bei geändertem Text. Fehler

@@ -19,6 +19,7 @@ from story_game.application.game_state import (
     StateStoreUnavailable,
     StoredStateInvalid,
 )
+from story_game.application.main_quest.errors import GoalError, GoalErrorKind
 from story_game.application.initialization_errors import (
     StoryInitializationError,
     StoryInitializationErrorKind,
@@ -88,6 +89,16 @@ _STORY_TURN_STATUS: dict[StoryTurnErrorKind, tuple[int, str]] = {
     StoryTurnErrorKind.UNKNOWN_MEMBER: (403, "not_a_run_member"),
     StoryTurnErrorKind.RUN_NOT_ACTIVE: (409, "run_not_active"),
     StoryTurnErrorKind.TURN_IN_PROGRESS: (409, "turn_in_progress"),
+}
+
+_GOAL_STATUS: dict[GoalErrorKind, tuple[int, str]] = {
+    GoalErrorKind.GOAL_NOT_FOUND: (404, "goal_not_found"),
+    GoalErrorKind.QUESTS_DISABLED: (409, "quests_disabled"),
+    GoalErrorKind.GOAL_NOT_OPEN: (409, "goal_not_open"),
+    GoalErrorKind.GOAL_NOT_ENDED: (409, "goal_not_ended"),
+    GoalErrorKind.MAIN_QUEST_ALREADY_OPEN: (409, "main_quest_already_open"),
+    GoalErrorKind.WORLD_TRACKING_DISABLED: (409, "world_tracking_disabled"),
+    GoalErrorKind.NOTHING_TO_CHECK: (409, "goal_nothing_to_check"),
 }
 
 _REWIND_STATUS: dict[RewindErrorKind, tuple[int, str]] = {
@@ -217,6 +228,9 @@ async def _operation_failed(request: Request, exc: Exception) -> JSONResponse:
         return _error_response(status_code, code, error.message)
     if isinstance(error, StoryTurnError):
         status_code, code = _STORY_TURN_STATUS[error.kind]
+        return _error_response(status_code, code, error.message)
+    if isinstance(error, GoalError):
+        status_code, code = _GOAL_STATUS[error.kind]
         return _error_response(status_code, code, error.message)
     if isinstance(error, RewindError):
         status_code, code = _REWIND_STATUS[error.kind]

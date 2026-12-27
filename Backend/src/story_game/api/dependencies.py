@@ -17,6 +17,7 @@ from story_game.application.game_state import GameStateOperations, PromptProfile
 from story_game.application.interrupt_pending_turns import InterruptPendingTurns
 from story_game.application.load_continuation_options import LoadContinuationOptions
 from story_game.application.load_player_input import LoadOpenPlayerInput, LoadPlayerInput
+from story_game.application.main_quest.operations import GoalOperations
 from story_game.application.llm import PromptPackageCatalog
 from story_game.application.model_settings import ModelSettingsOperations
 from story_game.application.prompt_management import PromptManagementOperations
@@ -64,6 +65,7 @@ class ApiDependencies:
     prompt_catalog: PromptPackageCatalog
     prompt_profile_validator: PromptProfileValidator
     report_frontend_error: ReportFrontendError
+    goals: GoalOperations
     scene_images: SceneImageOperations | None = None
     """``None`` when the scene-image feature is disabled by configuration."""
     model_settings: ModelSettingsOperations | None = None

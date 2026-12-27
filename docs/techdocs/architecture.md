@@ -214,6 +214,11 @@ Zusammenfassungen und letzten Zügen ab und speichert nichts. Erst „Starten“
 legt sie als neuen Stand ohne Zug an, mit den Texten und Etappen, die der
 Spieler geändert hat. Sie gehört allen Spielerfiguren.
 
+Den Knopf „Neue Hauptquest starten“ gibt es auf der Seite „Ziele“, solange keine
+Hauptquest offen ist. Endet eine Quest in einem Zug, steht er auch in einer Karte
+unter dem letzten Abschnitt. Ein Vorschlag bleibt beim Wechsel zwischen
+Geschichte und „Ziele“ stehen und verfällt mit dem nächsten Spielstand.
+
 Außerhalb eines Zugs kann der Spieler ein offenes Ziel aufgeben, ein beendetes
 wieder öffnen (eine erledigte Quest verliert dabei den zuletzt gezählten
 Eintrag), die Etappen eines offenen Ziels ändern, einen falsch gezählten Eintrag

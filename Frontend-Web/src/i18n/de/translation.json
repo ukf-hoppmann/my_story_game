@@ -182,10 +182,23 @@
     "submitTurn": "Handlung ausführen",
     "continue": "Weitererzählen",
     "sidebarNote": "Ziele, Weltwissen und Figuren erscheinen, sobald die Geschichte geladen ist.",
+    "newQuest": {
+      "none": "Gerade hast du keine Hauptquest.",
+      "start": "Neue Hauptquest starten",
+      "thinking": "Die KI überlegt sich eine Quest …",
+      "confirm": "Starten",
+      "another": "Anderer Vorschlag",
+      "completed": "Hauptquest erledigt: {{title}}",
+      "failed": "Hauptquest gescheitert: {{title}}",
+      "next": "Spiel einfach weiter oder starte eine neue.",
+      "locked": {
+        "turnRunning": "$t(play.goals.locked.turnRunning)",
+        "trackingOff": "Solange das Welt-Tracking aus ist, kannst du keine neue Hauptquest starten."
+      },
+      "error": "Das hat nicht geklappt. Versuch's noch mal."
+    },
     "goals": {
       "ended": "Beendet",
-      "next": "Mit dem nächsten Zug bekommst du eine neue Hauptquest.",
-      "nextTrackingOff": "Solange das Welt-Tracking aus ist, entsteht keine neue Hauptquest.",
       "period": {
         "sinceOpening": "seit der Eröffnung",
         "since": "$t(play.world.knownSince)",
@@ -252,7 +265,7 @@
     },
     "panels": {
       "goalsTitle": "Ziele",
-      "noGoals": "Noch keine Ziele bekannt.",
+      "noGoals": "Gerade keine Hauptquest. Unter „Ziele“ kannst du eine starten.",
       "factsTitle": "Weltwissen",
       "noFacts": "Noch nichts über die Welt bekannt.",
       "charactersTitle": "Figuren",
@@ -496,7 +509,7 @@
       "title": "Titel",
       "description": "Worum es geht",
       "textMissing": "Gib der Hauptquest einen Titel, beschreibe, worum es geht, und gib jeder Etappe einen Text.",
-      "none": "Für diese Geschichte gibt es noch keine Hauptquest."
+      "none": "Für diese Geschichte gibt es noch keine Hauptquest. Im Spiel kannst du unter „Ziele“ eine starten."
     },
     "noPlayerSelected": "Wähle eine Figur als Spieler, bevor du beginnst.",
     "startError": "Die Geschichte konnte nicht gestartet werden. Bitte versuche es erneut.",
@@ -653,7 +666,7 @@
       "title": "Ablauf eines Zuges",
       "maxParallelCalls": "Gleichzeitige Modellaufrufe",
       "oneByOne": "1 (alles nacheinander)",
-      "callsHint": "Nach der Erzählung braucht ein Zug bis zu fünf Modellaufrufe: drei für die Welt (Figuren und Orte, Beziehungen, Fakten), einen für die Zusammenfassung und einen für die Hauptquest; ist sie zu Ende, folgt noch einer für die nächste. Was nicht gleichzeitig laufen darf, wartet auf einen freien Platz. In LM Studio muss „Max Concurrent Predictions“ mindestens so hoch sein.",
+      "callsHint": "Nach der Erzählung braucht ein Zug bis zu fünf Modellaufrufe: drei für die Welt (Figuren und Orte, Beziehungen, Fakten), einen für die Zusammenfassung und einen für die Hauptquest. Was nicht gleichzeitig laufen darf, wartet auf einen freien Platz. In LM Studio muss „Max Concurrent Predictions“ mindestens so hoch sein.",
       "summaryAlongside": "Zusammenfassung parallel zur Welt-Erfassung",
       "summaryHint": "Ausgeschaltet startet die Zusammenfassung erst, wenn die Welt erfasst ist. Beide Einstellungen gelten ab dem nächsten Zug, auch in laufenden Spielen.",
       "changed": "Zuletzt geändert am {{at}} von {{by}}",

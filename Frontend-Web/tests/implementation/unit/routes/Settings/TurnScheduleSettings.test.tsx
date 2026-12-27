@@ -51,7 +51,7 @@ describe("TurnScheduleSettings", () => {
     const hint = await screen.findByText(/bis zu fünf Modellaufrufe/);
     expect(hint).toHaveTextContent("drei für die Welt");
     expect(hint).toHaveTextContent("einen für die Hauptquest");
-    expect(hint).toHaveTextContent("noch einer für die nächste");
+    expect(hint).not.toHaveTextContent("für die nächste");
     expect(hint).toHaveTextContent("LM Studio");
   });
 

@@ -177,7 +177,7 @@ describe("Page „Ziele“ of a running game", () => {
     expect(within(ended).getByRole("status")).toHaveTextContent("Die Quest ist erledigt.");
     expect(ended).toHaveTextContent("„Da steht der Kurier.“");
     expect(ended).toHaveTextContent("Eröffnung bis Zug 2");
-    expect(openQuest()).toHaveTextContent("Mit dem nächsten Zug bekommst du eine neue Hauptquest.");
+    expect(openQuest()).toHaveTextContent("Gerade hast du keine Hauptquest.");
   });
 
   it("gives up a quest and reopens it", async () => {

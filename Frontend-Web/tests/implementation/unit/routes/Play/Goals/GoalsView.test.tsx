@@ -27,8 +27,27 @@ const IDLE: GoalsViewProps["actions"] = {
   removeEntry: vi.fn(),
 };
 
+const NEW_QUEST: GoalsViewProps["newQuest"] = {
+  quest: null,
+  pending: null,
+  error: null,
+  propose: vi.fn(),
+  change: vi.fn(),
+  cancel: vi.fn(),
+  start: vi.fn(),
+};
+
 function render(patch: Partial<GoalsViewProps> = {}) {
-  renderView(<GoalsView goals={[goal()]} trackingOff={false} turnRunning={false} actions={IDLE} {...patch} />);
+  renderView(
+    <GoalsView
+      goals={[goal()]}
+      trackingOff={false}
+      turnRunning={false}
+      actions={IDLE}
+      newQuest={NEW_QUEST}
+      {...patch}
+    />,
+  );
 }
 
 const button = (name: string) => screen.getByRole("button", { name });
@@ -68,17 +87,27 @@ describe("GoalsView", () => {
     expect(openQuest()).toHaveTextContent("seit Zug 13");
   });
 
-  it("announces the next main quest when none is open", () => {
+  it("offers a new main quest when none is open", () => {
     render({ goals: [] });
 
-    expect(openQuest()).toHaveTextContent("Mit dem nächsten Zug bekommst du eine neue Hauptquest.");
+    expect(openQuest()).toHaveTextContent("Gerade hast du keine Hauptquest.");
+    expect(button("Neue Hauptquest starten")).toBeEnabled();
   });
 
-  it("says that none is derived while the world is not tracked", () => {
-    render({ goals: [], trackingOff: true });
+  it.each([
+    [{ trackingOff: true }, "Solange das Welt-Tracking aus ist, kannst du keine neue Hauptquest starten."],
+    [{ turnRunning: true }, "Während erzählt wird, ist hier alles gesperrt."],
+  ])("locks the new quest with a hint: %o", (patch, hint) => {
+    render({ goals: [], ...patch });
 
-    expect(openQuest()).toHaveTextContent("Solange das Welt-Tracking aus ist, entsteht keine neue Hauptquest.");
-    expect(openQuest()).not.toHaveTextContent("Mit dem nächsten Zug");
+    expect(button("Neue Hauptquest starten")).toBeDisabled();
+    expect(button("Neue Hauptquest starten")).toHaveAccessibleDescription(hint);
+  });
+
+  it("offers none while a main quest is open", () => {
+    render();
+
+    expect(screen.queryByRole("button", { name: "Neue Hauptquest starten" })).not.toBeInTheDocument();
   });
 
   it("says since the opening for a quest without a first turn", () => {

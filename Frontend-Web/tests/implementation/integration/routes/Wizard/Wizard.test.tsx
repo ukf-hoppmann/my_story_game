@@ -483,7 +483,7 @@ describe("Wizard", () => {
     description: "Lio ist verschwunden.",
     stages: [{ text: "Den Bruder finden", target: 1 }],
   };
-  const noQuestHint = "Für diese Geschichte gibt es noch keine Hauptquest.";
+  const noQuestHint = "Für diese Geschichte gibt es noch keine Hauptquest. Im Spiel kannst du unter „Ziele“ eine starten.";
 
   async function openReview(mainQuestOfProposal: RunProposal["main_quest"], quests = true) {
     vi.spyOn(client, "fetchPromptProfileCatalog").mockResolvedValue(catalog);

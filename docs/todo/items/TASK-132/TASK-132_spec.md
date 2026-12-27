@@ -1,4 +1,4 @@
-# NEW-hauptquest-ende — Spezifikation: Ende erkennen, nächste Quest ableiten
+# TASK-132 — Spezifikation: Ende erkennen, nächste Quest ableiten
 
 Vorschlag vom 2026-12-27, noch nicht freigegeben. Verhalten und Regeltexte sind
 freigegeben (`STORY-026_spec.md`). Mit diesem Task kommen in die Architektur:

@@ -1,4 +1,4 @@
-# NEW-hauptquest-spielstart — Spezifikation
+# TASK-130 — Spezifikation
 
 Verhalten und Regeln stehen in der Spec von `STORY-026`. Hier steht, was dieser
 Task davon liefert, und die Schnittstellen, an die sich Backend und Frontend

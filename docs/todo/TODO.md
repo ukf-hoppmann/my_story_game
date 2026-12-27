@@ -602,7 +602,8 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
     geht und was schon erledigt ist, und die Erzählung richtet sich danach.
     Wer lieber frei spielt, schaltet Quests aus.
 
-- `NEW-hauptquest-spielstart` **Hauptquest beim Spielstart, Quests je Spiel abschaltbar**
+- `TASK-130` **Hauptquest beim Spielstart, Quests je Spiel abschaltbar**
+  - Uid: 21cca886-bf69-4da3-b30c-f5f4f853bf8e.
   - Type: Task.
   - Parent: `STORY-026`.
   - Required for parent: Yes.
@@ -625,14 +626,15 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
   - Summary: Deine Geschichte startet mit einer Hauptquest, die du vor dem Start
     anpassen kannst. Wer ohne Quests spielen will, schaltet sie aus.
 
-- `NEW-hauptquest-erzaehlung` **Erzählung verfolgt die Hauptquest**
+- `TASK-131` **Erzählung verfolgt die Hauptquest**
+  - Uid: 7d433b5c-2085-43ff-aca1-6981c70caa3b.
   - Type: Task.
   - Parent: `STORY-026`.
   - Required for parent: Yes.
   - Status: Open.
   - Created: 2026-12-27.
   - Priority: Important.
-  - Dependencies: `NEW-hauptquest-spielstart`.
+  - Dependencies: `TASK-130`.
   - Goal: Die Erzählung gibt der offenen Hauptquest Raum, ohne den Spieler zu
     drängen.
   - Completion criteria: 1. Offene Ziele stehen mit ihren Figuren immer im Erzähl-Prompt,
@@ -643,14 +645,15 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
   - Summary: Die Geschichte behält deine Hauptquest im Blick, die Entscheidungen
     triffst weiter du.
 
-- `NEW-hauptquest-ende` **Ende der Hauptquest erkennen und die nächste ableiten**
+- `TASK-132` **Ende der Hauptquest erkennen und die nächste ableiten**
+  - Uid: 5c2f3f6b-c357-42c0-9524-06aef7db8c38.
   - Type: Task.
   - Parent: `STORY-026`.
   - Required for parent: Yes.
   - Status: Open.
   - Created: 2026-12-27.
   - Priority: Important.
-  - Dependencies: `NEW-hauptquest-spielstart`.
+  - Dependencies: `TASK-130`.
   - Goal: Ein Zug erkennt, wenn die Hauptquest erledigt oder gescheitert ist, und
     leitet danach die nächste ab.
   - Completion criteria: 1. Ein eigener Modellaufruf beendet die Hauptquest nur mit Beleg
@@ -664,14 +667,15 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
   - Summary: Das Spiel merkt, wenn du deine Hauptquest geschafft hast oder sie
     scheitert, und gibt dir die nächste.
 
-- `NEW-ziele-seite` **Seite „Ziele“ mit Prüfen, Aufgeben und Wieder öffnen**
+- `TASK-133` **Seite „Ziele“ mit Prüfen, Aufgeben und Wieder öffnen**
+  - Uid: 8c293b4d-9cbb-4e0f-9b63-f24f89efda2e.
   - Type: Task.
   - Parent: `STORY-026`.
   - Required for parent: Yes.
   - Status: Open.
   - Created: 2026-12-27.
   - Priority: Important.
-  - Dependencies: `NEW-hauptquest-ende`.
+  - Dependencies: `TASK-132`.
   - Goal: Der Spieler sieht alle Ziele seines Spiels und kann eines erneut prüfen
     lassen, aufgeben oder wieder öffnen.
   - Completion criteria: 1. „Ziele“ in der Navigation zeigt offene und beendete Ziele mit
@@ -685,14 +689,15 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
   - Summary: Unter „Ziele“ siehst du, was offen und was vorbei ist. Übersieht das
     Spiel ein Ende, lässt du es noch einmal prüfen.
 
-- `NEW-hauptquest-testspiel` **Testspiel mit Hauptquest**
+- `TASK-134` **Testspiel mit Hauptquest**
+  - Uid: 12fcfb75-8fad-4994-88bf-9afec0c3a62b.
   - Type: Task.
   - Parent: `STORY-026`.
   - Required for parent: Yes.
   - Status: Open.
   - Created: 2026-12-27.
   - Priority: Important.
-  - Dependencies: `NEW-hauptquest-erzaehlung`, `NEW-ziele-seite`.
+  - Dependencies: `TASK-131`, `TASK-133`.
   - Goal: Der Owner weiß, ob die Hauptquest mit einem echten Modell taugt.
   - Completion criteria: 1. Der Owner hat mindestens ein Spiel mit Quests gespielt und
     bewertet, ob die Hauptquest zur Geschichte passt und richtig endet.

@@ -1,4 +1,4 @@
-# NEW-ziele-seite — Spezifikation: Seite „Ziele“
+# TASK-133 — Spezifikation: Seite „Ziele“
 
 Vorschlag vom 2026-12-27, noch nicht freigegeben. Verhalten und Regeltexte sind
 freigegeben (`STORY-026_spec.md`). Mit diesem Task kommen `story-turn` Regel 9 und

@@ -1,4 +1,4 @@
-# NEW-hauptquest-spielstart — Hauptquest beim Spielstart, Quests je Spiel abschaltbar
+# TASK-130 — Hauptquest beim Spielstart, Quests je Spiel abschaltbar
 
 ## State
 
@@ -9,7 +9,7 @@
   - Schon jetzt nach `main`, vor den übrigen Tasks (Owner, 2026-12-27)
   - Quests sind je Spiel ein- und ausschaltbar (Owner, 2026-12-27)
   - Umsetzung freigegeben, in neuen Sessions mit Sonnet (Owner, 2026-12-27)
-- References: Spec NEW-hauptquest-spielstart_spec.md; STORY-026
+- References: Spec TASK-130_spec.md; STORY-026
 
 State confirmed after entry 2026-12-27 — In main (fa19495715bd)
 
@@ -35,9 +35,9 @@ State confirmed after entry 2026-12-27 — In main (fa19495715bd)
 
 - Geprüfter Stand: 766ae07. Backend mit PostgreSQL 2928 bestanden, 10 übersprungen (brauchen LM Studio), mypy sauber, Tools 187, Vitest 505, `tsc` und oxlint ohne Fehler, GitHub-Lauf „Prüfung“ grün.
 - Im Browser gegen das echte Backend mit Datenbank durchgespielt; Sprachmodell und Anmeldung waren nachgebildet: Quest ändern und starten, Zug spielen, Quests im Spiel aus- und wieder einschalten, Start ohne Quests, Antwort ohne Quest, Regie mit zwei Spielerfiguren.
-- Fund: Mit ausgeschalteten Quests steht eine gespeicherte Quest noch im Erzähl-Prompt. Die Auswahl der Ziele war hier ausgenommen und gehört zu `NEW-hauptquest-erzaehlung`. Bis dahin verletzt der Branch `llm-integration` §6d.
-- Fund: Bei 390 px sind auch die Felder der Hauptquest rechts abgeschnitten. Ursache ist die schon bekannte zu breite Knopfreihe; Behebung vorgeschlagen in `NEW-ziele-seite`.
-- Nicht geprüft: die Quest eines echten Modells. Das ist `NEW-hauptquest-testspiel`.
+- Fund: Mit ausgeschalteten Quests steht eine gespeicherte Quest noch im Erzähl-Prompt. Die Auswahl der Ziele war hier ausgenommen und gehört zu `TASK-131`. Bis dahin verletzt der Branch `llm-integration` §6d.
+- Fund: Bei 390 px sind auch die Felder der Hauptquest rechts abgeschnitten. Ursache ist die schon bekannte zu breite Knopfreihe; Behebung vorgeschlagen in `TASK-133`.
+- Nicht geprüft: die Quest eines echten Modells. Das ist `TASK-134`.
 
 ### Decided
 
@@ -51,7 +51,7 @@ State confirmed after entry 2026-12-27 — In main (fa19495715bd)
 
 ### Discussed
 
-- Empfohlen war, erst zusammen mit `NEW-hauptquest-erzaehlung` nach `main` zu gehen, weil eine gespeicherte Quest auch mit ausgeschalteten Quests im Erzähl-Prompt steht. Betroffen sind nur Spiele, in denen Quests nachträglich ausgeschaltet werden.
+- Empfohlen war, erst zusammen mit `TASK-131` nach `main` zu gehen, weil eine gespeicherte Quest auch mit ausgeschalteten Quests im Erzähl-Prompt steht. Betroffen sind nur Spiele, in denen Quests nachträglich ausgeschaltet werden.
 
 ### Decided
 

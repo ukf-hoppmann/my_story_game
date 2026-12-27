@@ -105,7 +105,7 @@ verworfene Wege stehen in den Notizen.
 ## Regeltexte
 
 Freigegeben. Jede Regel wird zusammen mit dem Task eingetragen, der sie umsetzt.
-Eingetragen sind die von `NEW-hauptquest-spielstart`: `llm-integration` §5a, §6b
+Eingetragen sind die von `TASK-130`: `llm-integration` §5a, §6b
 und der erste Punkt von §6d. Es fehlen noch:
 
 `llm-integration` §6d, weitere Punkte:

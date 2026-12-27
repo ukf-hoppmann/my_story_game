@@ -1,4 +1,4 @@
-# NEW-hauptquest-erzaehlung — Spezifikation: Erzählung verfolgt die Hauptquest
+# TASK-131 — Spezifikation: Erzählung verfolgt die Hauptquest
 
 Vorschlag vom 2026-12-27, noch nicht freigegeben. Verhalten und Regeltexte sind
 freigegeben (`STORY-026_spec.md`). Mit diesem Task kommen die Regeltexte zu

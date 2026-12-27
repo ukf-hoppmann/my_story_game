@@ -2,7 +2,7 @@
 
 ## State
 
-- Goal/Status: `NEW-hauptquest-spielstart` ist in `main` und wartet auf Bestätigung, die übrigen vier Tasks sind offen. (2026-12-27)
+- Goal/Status: `TASK-130` ist in `main` und wartet auf Bestätigung, die übrigen vier Tasks sind offen. (2026-12-27)
 - Next step: Nach der Freigabe die drei Tasks in neuen Sessions mit Sonnet umsetzen. (2026-12-27)
 - Open:
   - Pläne für die drei folgenden Tasks freigeben (2026-12-27)
@@ -24,7 +24,7 @@
   - Erledigt und gescheitert setzt das Spiel, wenn die Erzählung es zeigt; aufgegeben nur der Spieler; er kann ein Ziel wieder öffnen (Owner, 2026-12-27)
   - Das Hauptziel bestimmt die KI; eigener Modellaufruf im Zug (Owner, 2026-12-27)
   - Beim Spielstart entsteht nur die Hauptquest, sinnvoll abgeleitet (Owner, 2026-12-27)
-- References: Spec STORY-026_spec.md; NEW-hauptquest-spielstart, NEW-hauptquest-erzaehlung, NEW-hauptquest-ende, NEW-ziele-seite, NEW-hauptquest-testspiel; TASK-127, STORY-024, TASK-049, TASK-080
+- References: Spec STORY-026_spec.md; TASK-130, TASK-131, TASK-132, TASK-133, TASK-134; TASK-127, STORY-024, TASK-049, TASK-080
 
 State confirmed after entry 2026-12-27 — Erster Task in main (4aa15b512fd4)
 
@@ -229,7 +229,7 @@ Backlog-Stand: Auf `main` heißt die Story `STORY-026`. `TODO.md` und `archive.m
 
 ### Discussed
 
-- Die drei Pläne stehen als Vorschlag in den Specs von `NEW-hauptquest-erzaehlung`, `NEW-hauptquest-ende` und `NEW-ziele-seite`.
+- Die drei Pläne stehen als Vorschlag in den Specs von `TASK-131`, `TASK-132` und `TASK-133`.
 - Aufteilung: Eine Session baut das Backend der drei Tasks nacheinander, weil sie dieselben Dateien berühren. Eine zweite baut gleichzeitig die Seite „Ziele“ gegen die festgelegte Schnittstelle. Danach gemeinsame Prüfung wie beim ersten Task.
 - Kosten: ein kurzer Modellaufruf mehr je Zug, ein zweiter nur, wenn keine Hauptquest offen ist.
 - Empfehlung: erst nach diesen drei Tasks nach `main`, dann das Testspiel.
@@ -246,7 +246,7 @@ Backlog-Stand: Auf `main` heißt die Story `STORY-026`. `TODO.md` und `archive.m
 
 ### Discussed
 
-- Der erste Task geht vor den übrigen nach `main`; Einzelheiten in den Notizen von `NEW-hauptquest-spielstart`.
+- Der erste Task geht vor den übrigen nach `main`; Einzelheiten in den Notizen von `TASK-130`.
 
 ### Decided
 

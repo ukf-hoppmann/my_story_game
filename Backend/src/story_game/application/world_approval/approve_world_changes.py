@@ -15,6 +15,11 @@ from story_game.application.world_approval.apply_changes import (
     ApplyChanges,
     ApplyChangesRequest,
 )
+from story_game.application.world_approval.approve_goals import (
+    ApprovedGoals,
+    ApproveGoals,
+    ApproveGoalsRequest,
+)
 from story_game.application.world_approval.approval_data import (
     ApprovedOperation,
     ApprovedWorldChanges,
@@ -39,10 +44,11 @@ from story_game.application.world_approval.report_changes import (
 class ApproveWorldChanges:
     """Resolve and approve a candidate of world changes item by item.
 
-    The order of the five steps is the approval: assign the references
+    The order of the six steps is the approval: assign the references
     (``AssignReferences``), build an operation per item (``BuildChanges``),
     group what only holds together (``GroupChanges``), apply to a working copy
-    (``ApplyChanges``) and report what fell (``ReportChanges``). There is no
+    (``ApplyChanges``), then the main quest (``ApproveGoals``, only with a
+    candidate and a turn number) and report what fell (``ReportChanges``). There is no
     threshold, so even an almost entirely invalid candidate yields a result.
     Which rules the steps follow is decided by their wiring, see
     ``build_approve_world_changes``.
@@ -55,12 +61,14 @@ class ApproveWorldChanges:
         group_changes: GroupChanges,
         apply_changes: ApplyChanges,
         report_changes: ReportChanges,
+        approve_goals: ApproveGoals,
     ) -> None:
         self._assign_references = assign_references
         self._build_changes = build_changes
         self._group_changes = group_changes
         self._apply_changes = apply_changes
         self._report_changes = report_changes
+        self._approve_goals = approve_goals
 
     def apply(
         self, request: ApproveWorldChangesRequest
@@ -91,6 +99,18 @@ class ApproveWorldChanges:
                 request.sequence,
             )
         ).data
+        goals = ApprovedGoals((), (), 0)
+        if request.main_quest is not None and request.sequence is not None:
+            # World changes never touch goals or who is a player character,
+            # so the world before the proposal is the right one here.
+            goals = self._approve_goals.apply(
+                ApproveGoalsRequest(
+                    request.world,
+                    request.main_quest,
+                    proposal.origin,
+                    request.sequence,
+                )
+            ).data
         dropped = self._report_changes.apply(
             ReportChangesRequest(
                 proposal.origin,
@@ -99,10 +119,16 @@ class ApproveWorldChanges:
                 assigned.references.entities,
                 applied.drops,
                 (*assigned.cleaned, *built.cleaned),
+                goals.proposed,
+                len(goals.dropped),
             )
         ).data
         return Success(
-            ApprovedWorldChanges(applied.operations, dropped, applied.expired)
+            ApprovedWorldChanges(
+                (*applied.operations, *goals.operations),
+                (*dropped, *goals.dropped),
+                applied.expired,
+            )
         )
 
 

@@ -7,6 +7,7 @@ from typing import Mapping
 
 from story_game.application.diagnostics import DropCause, ProposalOrigin, RefShape
 from story_game.application.llm import TurnChangeCandidate
+from story_game.application.main_quest.models import MainQuestCandidate
 from story_game.domain import (
     DeactivateFact,
     InvariantCode,
@@ -34,6 +35,8 @@ class ApproveWorldChangesRequest:
     sequence: StorySequence | None = None
     """Number of the turn the changes belong to; stamps a deactivation. Without
     one (game start) a deactivation is dropped and no scene fact expires."""
+    main_quest: MainQuestCandidate | None = None
+    """What the main-quest calls propose; needs ``sequence``."""
 
 
 @dataclass(frozen=True, slots=True)

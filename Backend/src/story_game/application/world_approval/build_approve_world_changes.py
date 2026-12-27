@@ -6,6 +6,7 @@ from typing import Callable
 
 from story_game.application.diagnostics import DiagnosticsLog, NullDiagnosticsLog
 from story_game.application.world_approval.apply_changes import ApplyChanges
+from story_game.application.world_approval.approve_goals import ApproveGoals
 from story_game.application.world_approval.apply_condition_changes import (
     ApplyConditionChanges,
 )
@@ -65,7 +66,7 @@ def build_approve_world_changes(
     fill_profile: FillCharacterProfile = FillCharacterProfile(),
     name_characters: NameCharacters | None = NameCharacters(),
 ) -> ApproveWorldChanges:
-    """Wire the five steps with their rules.
+    """Wire the six steps with their rules.
 
     The game uses all rules (``story-turn`` rule 4). Passing ``None`` leaves a
     rule out of this wiring, another object replaces it.
@@ -85,6 +86,7 @@ def build_approve_world_changes(
         GroupChanges(last_location),
         ApplyChanges(equal_entry, scene_fact_expiry),
         ReportChanges(diagnostics, ReportCleanedItems(diagnostics)),
+        ApproveGoals(new_id, diagnostics),
     )
 
 

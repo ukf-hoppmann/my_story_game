@@ -20,6 +20,7 @@ from story_game.application.diagnostics import (
     ProposalRejected,
 )
 from story_game.application.extract_story_turn_changes import ExtractedTurnChanges
+from story_game.application.main_quest.models import MainQuestCandidate
 from story_game.application.proposal_trace import trace_proposal
 from story_game.application.proposals import (
     ProposalEvidence,
@@ -55,6 +56,7 @@ class ApprovedTurnChanges:
 class ApproveStoryTurnChangesRequest:
     game_state: GameState
     extracted: ExtractedTurnChanges
+    main_quest: MainQuestCandidate | None = None
 
 
 def build_approve_story_turn_changes(
@@ -113,6 +115,7 @@ class ApproveStoryTurnChanges:
                 link_handles=projection.link_handles,
                 fact_handles=projection.fact_handles,
                 sequence=StorySequence(state.story.current_turn_sequence + 1),
+                main_quest=request.main_quest,
             )
         )
         proposed = ProposedChangeSet(

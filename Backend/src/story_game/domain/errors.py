@@ -49,6 +49,7 @@ class InvariantCode(StrEnum):
     GOAL_OWNER_NOT_PLAYER = "goal_owner_not_player"
     GOAL_PERIOD_INVALID = "goal_period_invalid"
     GOAL_MAIN_ALREADY_OPEN = "goal_main_already_open"
+    GOAL_END_WITHOUT_QUOTE = "goal_end_without_quote"
     LINK_UNKNOWN = "link_unknown"
     SCENE_DUPLICATE = "scene_duplicate"
     SCENE_UNKNOWN_ENTITY = "scene_unknown_entity"

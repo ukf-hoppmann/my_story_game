@@ -242,7 +242,7 @@ verknüpft über `content_id`.
 
 | Feld | Bedeutung |
 |---|---|
-| `area` | Bereich des Eintrags: `new_entities`, `entity_updates`, `added_links`, `removed_links`, `added_facts`, `removed_facts`, `deactivated_entities`, `scene` |
+| `area` | Bereich des Eintrags: `new_entities`, `entity_updates`, `added_links`, `removed_links`, `added_facts`, `removed_facts`, `deactivated_entities`, `scene`; dazu für die Hauptquest `main_quest_end` und `main_quest_next` |
 | `proposal` | `turn` (Zug) oder `initial_world` (Spielstart) |
 | `index` | Position des Eintrags im Bereich (ab 0) |
 | `code` | Code der verletzten Invariante (`InvariantCode`, Liste unten); bei unbekannter Referenz `entity_unknown`, `link_unknown` oder `fact_unknown`; fehlt bei Folgeverwürfen |
@@ -277,6 +277,8 @@ Codes (`story_game.domain.InvariantCode`): `unclassified`, `duplicate_id`,
 `knowledge_unknown_fact`, `knowledge_duplicate`, `knowledge_time_order`,
 `goal_unknown_entity`, `goal_reference_duplicate`, `goal_unknown`,
 `goal_owner_not_player`, `goal_period_invalid`, `goal_main_already_open`,
+`goal_end_without_quote` (Ende der Hauptquest ohne Belegstelle, die Quest
+bleibt offen),
 `link_unknown`, `scene_duplicate`, `scene_unknown_entity`, `scene_not_location`,
 `momentary_fact` (kein Fehler des Modells: es hat den Fakt als momentan
 eingeordnet, deshalb wird er nicht gespeichert; automatisch abgelaufene

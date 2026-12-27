@@ -3,10 +3,10 @@
 ## State
 
 - Goal/Status: Erstes Spiel mit Hauptquest (7 Züge) liegt als Export vor. Fund: Eine Quest, die mehrere kleine Aufträge verlangt, galt nach dem ersten angenommenen als erledigt. (2026-12-27)
-- Next step: Neues Spiel mit leerer Datenbank spielen und bewerten; `NEW-quest-etappen` ist in `main` (Backend 0.12.0, Frontend 0.10.0). (2026-12-27)
+- Next step: Neues Spiel mit leerer Datenbank spielen und bewerten; `TASK-135` ist in `main` (Backend 0.12.0, Frontend 0.10.0). (2026-12-27)
 - Open: Nichts. (2026-12-27)
 - Decided:
-  - Etappen mit Anzahl umsetzen, Aufgabe `NEW-quest-etappen` (Owner, 2026-12-27)
+  - Etappen mit Anzahl umsetzen, Aufgabe `TASK-135` (Owner, 2026-12-27)
 - References: STORY-026, STORY-026_spec.md; TASK-104 (Gegenstände aus demselben Spiel)
 
 State confirmed after entry 2026-12-27 — Etappen freigegeben (2438325b8537)
@@ -71,7 +71,7 @@ Vorschlag zu C:
 
 ### Discussed
 
-- Der Owner gibt Weg C samt den Ergänzungen frei. Alles Weitere steht in `NEW-quest-etappen`.
+- Der Owner gibt Weg C samt den Ergänzungen frei. Alles Weitere steht in `TASK-135`.
 
 ### Decided
 

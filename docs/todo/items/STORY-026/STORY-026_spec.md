@@ -10,7 +10,7 @@ verworfene Wege stehen in den Notizen.
   sie an. Sie kommen erst, wenn die Hauptquest stabil läuft.
 - Nur Ziele der Spielerfiguren, nie die von NPCs. Der Spieler legt keine an.
 - Freigegeben am 2026-12-27, noch nicht umgesetzt: Etappen mit Anzahl
-  ([NEW-quest-etappen_spec.md](../NEW-quest-etappen/NEW-quest-etappen_spec.md)).
+  ([TASK-135_spec.md](../TASK-135/TASK-135_spec.md)).
   Wo sie von den Abschnitten unten abweicht (Prüfen, Enden, Oberfläche), gilt
   sie, sobald sie umgesetzt ist.
 

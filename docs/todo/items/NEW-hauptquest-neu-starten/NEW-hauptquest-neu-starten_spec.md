@@ -1,7 +1,7 @@
 # NEW-hauptquest-neu-starten — Spezifikation: neue Hauptquest auf Knopfdruck
 
 Vom Owner am 2026-12-27 freigegeben. Zusammenhang und Regeln stehen in
-`STORY-026_spec.md`, `NEW-quest-etappen_spec.md` und in der Architektur; hier
+`STORY-026_spec.md`, `TASK-135_spec.md` und in der Architektur; hier
 stehen Bausteine und Formen.
 
 ## Im Zug

@@ -6,14 +6,14 @@
 - Next step: Der Owner spielt ein Testspiel mit dem echten Modell und bestätigt die Aufgabe. (2026-12-27)
 - Open:
   - Ob das kleine Modell passende Etappen anlegt und richtig meldet, ist ungeprüft (kein LM Studio in der Cloud). (2026-12-27)
-  - Den wackeligen Frontend-Test „hides the button while an input is running“ berichtigen? Wartet auf den Owner. (2026-12-27)
 - Decided:
+  - Wackeligen Frontend-Test berichtigen (Owner, 2026-12-27)
   - Zusammen mit den Gegenständen nach `main` (Owner, 2026-12-27)
   - Etappen mit Anzahl für alle Quests samt Regeländerungen; 0 von 1 ist der Normalfall (Owner, 2026-12-27)
   - Etappen sind im Wizard und unter „Ziele“ änderbar (Owner, 2026-12-27)
 - References: Spec NEW-quest-etappen_spec.md; TASK-134 (Befund und Abwägung), STORY-026, STORY-024
 
-State confirmed after entry 2026-12-27 — In `main`, wackeliger Frontend-Test (93561d2cbcac)
+State confirmed after entry 2026-12-27 — Frontend-Test berichtigt (c8dd9a4d2fe1)
 
 ## 2026-12-27 — Freigabe und Einzelheiten
 
@@ -64,6 +64,20 @@ State confirmed after entry 2026-12-27 — In `main`, wackeliger Frontend-Test (
 ### Decided
 
 - Übernahme nach `main` (Owner, 2026-12-27).
+
+### Open
+
+- Siehe Kopf.
+
+## 2026-12-27 — Frontend-Test berichtigt
+
+### Discussed
+
+- „hides the button while an input is running“ (`Play.test.tsx`) antwortet jetzt mit derselben Eingabe-Nummer, die das Spiel als offen meldet. Sechs gleichzeitige Läufe und der ganze Frontend-Lauf (592) sind grün.
+
+### Decided
+
+- Berichtigung freigegeben und nach `main` (Owner, 2026-12-27).
 
 ### Open
 

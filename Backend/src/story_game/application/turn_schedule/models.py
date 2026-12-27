@@ -29,9 +29,9 @@ class TurnScheduleSetting:
 
 
 DEFAULT_TURN_SCHEDULE = TurnScheduleSetting(
-    max_parallel_calls=3, summary_alongside_extraction=True
+    max_parallel_calls=MAX_PARALLEL_CALLS, summary_alongside_extraction=True
 )
-"""Three, because four calls at once were slower on the local model (TASK-055)."""
+"""As many calls at once as allowed; a weaker machine lowers it in the settings."""
 
 
 __all__ = [

@@ -21,13 +21,14 @@ Lässt sich der Wert nicht lesen, gilt der Standard.
 
 | Einstellung | Typ | Standard | Wirkung |
 |---|---|---|---|
-| Gleichzeitige Modellaufrufe | Zahl 1–4 | 3 | Obergrenze je Zug; was nicht hineinpasst, wartet, die Zusammenfassung zuletzt. 1: alles nacheinander. LM Studio braucht „Max Concurrent Predictions“ mindestens in dieser Höhe und genug Kontext für alle Aufrufe zugleich |
+| Gleichzeitige Modellaufrufe | Zahl 1–4 | 4 | Obergrenze je Zug; was nicht hineinpasst, wartet, die Zusammenfassung zuletzt. 1: alles nacheinander. LM Studio braucht „Max Concurrent Predictions“ mindestens in dieser Höhe und genug Kontext für alle Aufrufe zugleich |
 | Zusammenfassung parallel zur Welt-Erfassung | bool | an | Aus: Die Zusammenfassung startet erst nach Extraktion und Freigabe. Ohne Wirkung bei 1 oder ausgeschaltetem Welt-Tracking |
 
 Beispiele: höchstens zwei zugleich = 2; alles nacheinander = 1; erst die Extraktion
-parallel, dann die Zusammenfassung = 3 und ausgeschaltet. Der Standard ist 3, weil
-mit `gemma-4-e4b` vier gleichzeitige Aufrufe langsamer waren als drei
-([TASK-055](../todo/items/TASK-055/TASK-055_notes.md)).
+parallel, dann die Zusammenfassung = 3 und ausgeschaltet. In einer Messung mit
+`gemma-4-e4b` waren drei gleichzeitige Aufrufe schneller als vier
+([TASK-055](../todo/items/TASK-055/TASK-055_notes.md)); ist ein lokales Modell mit
+4 langsam, lohnt sich ein Versuch mit 3.
 
 **Automatische Szenenbilder** (Tab „Bilder“ in `/settings`): Schalter (Typ bool,
 Standard aus) und Abstand in Zügen (Zahl 1–50, Standard 5). Die Änderung gilt für

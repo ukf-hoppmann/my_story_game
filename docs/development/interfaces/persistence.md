@@ -49,7 +49,7 @@ Migrations are `001_initial.sql` … `025_image_account.sql`. Identity and refer
 | `system_prompts` | See [System prompts](#system-prompts) |
 | `llm_task_settings` | See [Model choice per task](#model-choice-per-task) |
 | `world_tracking_setting` | Single row (`id BOOLEAN PRIMARY KEY CHECK (id)`), `enabled`, `updated_at`, `updated_by`; no row means enabled |
-| `turn_schedule_setting` | Single row (`id BOOLEAN PRIMARY KEY CHECK (id)`), `max_parallel_calls` (1 to 4), `summary_alongside_extraction`, `updated_at`, `updated_by`; no row means 3 calls with the summary alongside |
+| `turn_schedule_setting` | Single row (`id BOOLEAN PRIMARY KEY CHECK (id)`), `max_parallel_calls` (1 to 4), `summary_alongside_extraction`, `updated_at`, `updated_by`; no row means 4 calls with the summary alongside |
 | `story_summary_setting` | Single row (`id BOOLEAN PRIMARY KEY CHECK (id)`), `turn_interval` (1 to 20), `updated_at`, `updated_by`; no row means the interval of `app.toml`; migration 024 |
 | `scene_image_automation_setting` | Single row (`id BOOLEAN PRIMARY KEY CHECK (id)`), `enabled`, `every_turns` (1 to 50), `updated_at`, `updated_by`; no row means off, every 5 turns |
 | `image_account_selection` | Single row (`id BOOLEAN PRIMARY KEY CHECK (id)`), `account_id`, `updated_at`, `updated_by`; no row means the first configured account; migration 025. Only the id is stored: address and token stay in `scene_image.secrets.toml`, so the id can name an account that no longer exists |

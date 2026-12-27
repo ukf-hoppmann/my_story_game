@@ -21,7 +21,7 @@ from tests.application.diagnostics_double import FakeDiagnosticsLog
 from tests.application.turn_schedule_double import InMemoryTurnScheduleStore
 
 NOW = datetime(2026, 12, 26, 12, tzinfo=UTC)
-DEFAULT = TurnScheduleSetting(max_parallel_calls=3, summary_alongside_extraction=True)
+DEFAULT = TurnScheduleSetting(max_parallel_calls=4, summary_alongside_extraction=True)
 
 
 def _set(store: InMemoryTurnScheduleStore, calls: int, alongside: bool):  # type: ignore[no-untyped-def]
@@ -30,7 +30,7 @@ def _set(store: InMemoryTurnScheduleStore, calls: int, alongside: bool):  # type
     )
 
 
-def test_without_a_stored_setting_three_calls_run_with_the_summary_alongside() -> None:
+def test_without_a_stored_setting_four_calls_run_with_the_summary_alongside() -> None:
     result = GetTurnSchedule(InMemoryTurnScheduleStore()).apply(GetTurnScheduleRequest())
 
     assert result == Success(DEFAULT)

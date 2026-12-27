@@ -224,7 +224,7 @@ PostgreSQL ist der einzige persistente Speicher
 - Intervall der Zusammenfassung (`story_summary_setting`, höchstens eine Zeile;
   ohne Zeile gilt `app.toml`).
 - Ablauf eines Zuges (`turn_schedule_setting`, höchstens eine Zeile; ohne Zeile
-  drei gleichzeitige Modellaufrufe, Zusammenfassung parallel).
+  vier gleichzeitige Modellaufrufe, Zusammenfassung parallel).
 - Regel für automatische Szenenbilder (`scene_image_automation_setting`,
   höchstens eine Zeile; ohne Zeile ist die Automatik aus).
 - Gewähltes Modal-Konto (`image_account_selection`, höchstens eine Zeile; ohne

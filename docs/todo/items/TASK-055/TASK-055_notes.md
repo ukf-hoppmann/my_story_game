@@ -13,9 +13,10 @@
   - Regeländerungen `prompt-profile` 4 und `llm-integration` §6 freigegeben. (2026-12-21)
   - Je gescheitertem Teil genau eine Wiederholung. (2026-12-21)
   - Zusammenfassung parallel zur Extraktion; was gleichzeitig läuft, stellt der Admin im Tab „Spiel“ ein. (2026-12-26)
+  - Gleichzeitige Modellaufrufe: Standard 4 statt 3 (Owner, 2026-12-27)
 - References: Spec TASK-055_spec.md; TASK-083, STORY-020, STORY-024
 
-State confirmed after entry 2026-12-26 — Backlog bereinigt (d42c03acaf37)
+State confirmed after entry 2026-12-27 — Standard für gleichzeitige Aufrufe (052ff427d36f)
 
 ## 2026-12-21 — Aufteilung und Messung
 
@@ -104,3 +105,18 @@ State confirmed after entry 2026-12-26 — Backlog bereinigt (d42c03acaf37)
 ### Open
 
 - Siehe Kopf.
+
+## 2026-12-27 — Standard für gleichzeitige Aufrufe
+
+### Discussed
+
+- Der Owner stellt nach jedem Zurücksetzen von Hand auf 4 um. Die Messung vom 2026-12-21 sprach für 3; wer es braucht, stellt es im Tab „Spiel“ um.
+- Die Aufteilung der Extraktion in drei Teile (`[extraction] parts`) ändert sich nicht.
+
+### Decided
+
+- Der Standard ist 4 (Owner).
+
+### Open
+
+- Nichts.

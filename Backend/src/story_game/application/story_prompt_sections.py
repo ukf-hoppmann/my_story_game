@@ -24,6 +24,7 @@ from story_game.domain import (
     EntityLink,
     Fact,
     Goal,
+    GoalKind,
     KnowledgeEntry,
     RelationKind,
     StableId,
@@ -43,6 +44,7 @@ _NO_STORY_YET = "Es gibt noch keine erzählte Vorgeschichte."
 
 _REGISTER_CUT = "(weitere Einträge fehlen)"
 _ALIAS_SEPARATOR = " | "
+_GOAL_KIND_NAMES = {GoalKind.MAIN: "Hauptquest", GoalKind.SIDE: "Nebenquest"}
 
 def configuration_text(selection: StoryPromptSelection) -> str:
     """Render resolved prompt meaning without exposing option IDs to the adapter."""
@@ -70,7 +72,7 @@ def world_state_text(context: SelectedStoryTurnContext) -> str:
         ("facts", tuple(_fact_line(item, labels) for item in context.facts)),
         ("knowledge", tuple(_knowledge_line(item, labels) for item in context.knowledge)),
         ("rules", tuple(_rule_line(item) for item in context.rules)),
-        ("goals", tuple(_goal_line(item) for item in context.goals)),
+        ("goals", tuple(_goal_line(item, labels) for item in context.goals)),
     )
     rendered = tuple(
         _section(name, lines) for name, lines in sections if lines
@@ -283,8 +285,14 @@ def _rule_line(rule: WorldRule) -> str:
     return rule.statement
 
 
-def _goal_line(goal: Goal) -> str:
-    return f"{goal.title} ({goal.kind.value}, {goal.status.value}) — {goal.description}"
+def _goal_line(goal: Goal, labels: dict[StableId, str]) -> str:
+    """``Jonas finden (Hauptquest von Mira) — …``; only open goals get here."""
+    # An owner that is no longer active is not part of the slice and not named.
+    owners = ", ".join(
+        labels[entity_id] for entity_id in goal.owner_entity_ids if entity_id in labels
+    )
+    of_whom = f"von {owners}" if owners else "der Geschichte"
+    return f"{goal.title} ({_GOAL_KIND_NAMES[goal.kind]} {of_whom}) — {goal.description}"
 
 
 def _label(entity_id: StableId, labels: dict[StableId, str]) -> str:

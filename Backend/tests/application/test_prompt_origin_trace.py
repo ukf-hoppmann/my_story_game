@@ -64,7 +64,10 @@ def test_generate_story_traces_package_directives_and_section_lengths() -> None:
     assert origin["task"] == Ident("generate_story")
     assert origin["package_id"] == Ident("story.base")
     assert origin["package_version"] == Ident("1")
-    assert origin["prompt_ids"] == (Ident(selection.task.id),)
+    assert origin["prompt_ids"] == (
+        Ident(selection.task.id),
+        Ident("main_quest_narration"),
+    )
     assert origin["directive_ids"] == tuple(Ident(d.id) for d in selection.directives)
     assert set(origin) >= {"system_chars", "configuration_chars", "world_chars", "story_chars", "input_chars"}
     assert origin["input_chars"] == len(request.player_input)

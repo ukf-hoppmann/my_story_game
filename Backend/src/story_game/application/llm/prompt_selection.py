@@ -69,6 +69,13 @@ class StoryPromptSelectionResolver:
             configuration.prompt_package_version,
         ).task("story_continuation")
 
+    def main_quest(self, configuration: GameConfiguration) -> PromptTask:
+        """The extra instruction of a turn whose context holds an open main quest."""
+        return self.catalog.load(
+            configuration.prompt_package_id,
+            configuration.prompt_package_version,
+        ).task("main_quest_narration")
+
 
 class StoryInitializationPromptResolver:
     """Resolve the same narrative profile for an opening without state context."""

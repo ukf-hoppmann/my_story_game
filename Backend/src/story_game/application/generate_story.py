@@ -31,7 +31,8 @@ from story_game.application.story_turn_errors import (
     StoryTurnErrorKind,
     story_model_failure,
 )
-from story_game.domain import GameConfiguration
+from story_game.domain import GameConfiguration, GoalKind, GoalStatus
+
 
 @dataclass(frozen=True, slots=True)
 class GenerateStoryRequest:
@@ -90,6 +91,11 @@ class GenerateStory:
                 if request.player_input is None
                 else None
             )
+            quest_task = (
+                self._prompt_resolver.main_quest(request.configuration)
+                if _has_open_main_quest(request.context)
+                else None
+            )
             generation = self._generation_configuration_resolver.resolve(
                 GenerationTask.STORY
             )
@@ -102,6 +108,7 @@ class GenerateStory:
                     system_prompts=(
                         selection.task.text,
                         *(directive.text for directive in selection.directives),
+                        *(() if quest_task is None else (quest_task.text,)),
                     ),
                     configuration=configuration_text(selection),
                     world_state=world_state_text(request.context),
@@ -130,7 +137,8 @@ class GenerateStory:
             task="generate_story",
             configuration=request.configuration,
             prompt_ids=(selection.task.id,)
-            + (() if continuation is None else (continuation.id,)),
+            + (() if continuation is None else (continuation.id,))
+            + (() if quest_task is None else (quest_task.id,)),
             directive_ids=tuple(directive.id for directive in selection.directives),
             sections={
                 "system": "\n".join(call.request.system_prompts),
@@ -165,3 +173,10 @@ class GenerateStory:
             text_chars=len(generated.data.text),
         )
         return Success(generated.data)
+
+
+def _has_open_main_quest(context: SelectedStoryTurnContext) -> bool:
+    return any(
+        goal.kind is GoalKind.MAIN and goal.status is GoalStatus.OPEN
+        for goal in context.goals
+    )

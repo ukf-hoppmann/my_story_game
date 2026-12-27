@@ -54,8 +54,9 @@ def test_without_input_the_request_carries_the_continuation_instruction() -> Non
     prepared = generator.call.request
     assert prepared.user_prompt is None
     assert prepared.continuation_instruction == _instruction()
-    # Task text, directives and configuration of story generation stay in force.
-    assert len(prepared.system_prompts) == 5
+    # Task text, directives and configuration of story generation stay in force;
+    # the world has an open main quest, so its instruction follows them.
+    assert len(prepared.system_prompts) == 6
     assert _instruction() not in prepared.system_prompts
     assert "Eine raue, ressourcenarme" in prepared.configuration
 
@@ -78,6 +79,7 @@ def test_the_prompt_origin_names_the_continuation_prompt() -> None:
     assert [item.value for item in fields["prompt_ids"]] == [
         "story_generation",
         "story_continuation",
+        "main_quest_narration",
     ]
     assert fields["continue_chars"] == len(_instruction())
     assert "input_chars" not in fields

@@ -305,7 +305,7 @@ class DropCause(StrEnum):
     STILL_IN_USE = "still_in_use"
     """A deactivation of an item the same proposal updates or links."""
     LOCATION_WITHOUT_SUCCESSOR = "location_without_successor"
-    """The removed place of a figure or creature that gets no new one."""
+    """A removed whereabouts of a being or an item that gets no new one."""
     DUPLICATE = "duplicate"
     """A new fact or link that equals one still active after the turn."""
 

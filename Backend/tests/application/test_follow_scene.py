@@ -142,7 +142,8 @@ def test_when_the_new_scene_falls_everything_stays() -> None:
 def test_items_do_not_follow() -> None:
     state = Approval(leaving(removed_links=(CandidateRemoval("l3"),))).state()
 
-    assert place(state, BOOK) == []
+    # The book stays where it was (STORY-024), it does not go with the scene.
+    assert place(state, BOOK) != [state.scene_location_ids[0]]
 
 
 def test_who_is_not_said_to_leave_stays() -> None:

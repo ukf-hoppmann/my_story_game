@@ -19,6 +19,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 
 from story_game.application import Failure, LLMGenerationCall, OperationResult
+from story_game.application.initialization_models import ProposedMainQuest
 from story_game.application.llm import (
     CompactImagePromptPort,
     CompactImagePromptRequest,
@@ -30,6 +31,11 @@ from story_game.application.llm import (
     InitialWorldExtractionRequest,
     LLMError,
     LLMErrorKind,
+    MainQuestCheckPort,
+    MainQuestCheckRequest,
+    MainQuestDerivationPort,
+    MainQuestDerivationRequest,
+    MainQuestVerdict,
     StoryGenerationData,
     StoryGenerationPort,
     StoryGenerationRequest,
@@ -120,6 +126,32 @@ class RoutingStorySummaryAdapter(StorySummaryPort):
 
 
 @dataclass(frozen=True, slots=True)
+class RoutingMainQuestCheckAdapter(MainQuestCheckPort):
+    adapters: dict[str, MainQuestCheckPort]
+
+    def check(
+        self, call: LLMGenerationCall[MainQuestCheckRequest]
+    ) -> OperationResult[MainQuestVerdict, LLMError]:
+        adapter = self.adapters.get(call.model_selection.provider_id)
+        if adapter is None:
+            return _unknown_provider(call.model_selection.provider_id)
+        return adapter.check(call)
+
+
+@dataclass(frozen=True, slots=True)
+class RoutingMainQuestDerivationAdapter(MainQuestDerivationPort):
+    adapters: dict[str, MainQuestDerivationPort]
+
+    def derive(
+        self, call: LLMGenerationCall[MainQuestDerivationRequest]
+    ) -> OperationResult[ProposedMainQuest, LLMError]:
+        adapter = self.adapters.get(call.model_selection.provider_id)
+        if adapter is None:
+            return _unknown_provider(call.model_selection.provider_id)
+        return adapter.derive(call)
+
+
+@dataclass(frozen=True, slots=True)
 class RoutingSceneImagePromptAdapter(SceneImagePromptPort):
     adapters: dict[str, SceneImagePromptPort]
 
@@ -147,6 +179,8 @@ class RoutingCompactImagePromptAdapter(CompactImagePromptPort):
 
 __all__ = [
     "RoutingCompactImagePromptAdapter",
+    "RoutingMainQuestCheckAdapter",
+    "RoutingMainQuestDerivationAdapter",
     "RoutingSceneImagePromptAdapter",
     "RoutingInitialWorldExtractionAdapter",
     "RoutingStoryGenerationAdapter",

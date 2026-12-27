@@ -128,6 +128,11 @@ den Direktiven in den Systemanweisungen eines Zuges, mit und ohne Eingabe,
 solange eine offene Hauptquest im Kontext steht. Auch sie wird beim Start in
 einer vorhandenen Datenbank nachgetragen.
 
+Zwei weitere Aufgaben gehören zum Ende einer Quest: `main_quest_check` fragt
+mit dem Modell der Extraktion, ob die Erzählung die offene Hauptquest beendet.
+`main_quest_next` leitet mit dem Story-Modell die nächste Hauptquest ab. Auch
+sie werden beim Start in einer vorhandenen Datenbank nachgetragen.
+
 Wie viel wörtliche Rede ein Abschnitt enthält, bestimmt die Kategorie
 `prose_style`; Eröffnung und Zug weisen das Modell in `<Version>.toml` und in
 allen Sätzen wortgleich an, sie den allgemeinen Stilregeln vorzuziehen. Die

@@ -5,6 +5,7 @@ from __future__ import annotations
 from typing import Protocol
 
 from ..contracts import OperationResult
+from ..initialization_models import ProposedMainQuest
 from .contracts import (
     LLMError,
     LLMGenerationCall,
@@ -18,6 +19,11 @@ from .contracts import (
 )
 from .prompts import PromptPackage
 from .initial_extraction import InitialWorldExtractionRequest, WorldInitializationCandidate
+from .main_quest import (
+    MainQuestCheckRequest,
+    MainQuestDerivationRequest,
+    MainQuestVerdict,
+)
 from .scene_image_prompt import (
     CompactImagePromptRequest,
     SceneImagePromptRequest,
@@ -90,6 +96,24 @@ class StorySummaryPort(Protocol):
         self,
         call: LLMGenerationCall[StorySummaryRequest],
     ) -> OperationResult[StorySummaryText, LLMError]: ...
+
+
+class MainQuestCheckPort(Protocol):
+    """Say whether the narration ends the open main quest."""
+
+    def check(
+        self,
+        call: LLMGenerationCall[MainQuestCheckRequest],
+    ) -> OperationResult[MainQuestVerdict, LLMError]: ...
+
+
+class MainQuestDerivationPort(Protocol):
+    """Propose the next main quest of a story."""
+
+    def derive(
+        self,
+        call: LLMGenerationCall[MainQuestDerivationRequest],
+    ) -> OperationResult[ProposedMainQuest, LLMError]: ...
 
 
 class SceneImagePromptPort(Protocol):

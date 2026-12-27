@@ -363,6 +363,24 @@ def test_seeding_adds_the_main_quest_narration_to_a_database_that_lacks_it() -> 
     )
 
 
+@pytest.mark.parametrize("task_id", ["main_quest_check", "main_quest_next"])
+def test_seeding_adds_a_new_main_quest_task_to_a_database_that_lacks_it(
+    task_id: str,
+) -> None:
+    ops = _Operations()
+    SeedPromptPackages(
+        _WithoutTask(ops.source, task_id),
+        ops.store,
+        ops.store,
+        StableId.new,
+        _Clock(),
+    ).apply(SeedPromptPackagesRequest())
+
+    ops.seeded()
+
+    assert ops.assembled().task(task_id) == _original().task(task_id)
+
+
 class _Updated:
     """The shipped packages after an update changed or dropped single entries."""
 

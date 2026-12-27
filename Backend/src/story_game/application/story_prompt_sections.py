@@ -28,6 +28,8 @@ from story_game.domain import (
     KnowledgeEntry,
     RelationKind,
     StableId,
+    StorySummarySegment,
+    StoryTurn,
     WorldEntity,
     WorldRule,
 )
@@ -82,14 +84,21 @@ def world_state_text(context: SelectedStoryTurnContext) -> str:
 
 def story_state_text(context: SelectedStoryTurnContext) -> str:
     """Render the summary segment chain and the most recent turns, in order."""
+    return story_history_text(context.summaries, context.recent_turns)
+
+
+def story_history_text(
+    summaries: tuple[StorySummarySegment, ...], recent_turns: tuple[StoryTurn, ...]
+) -> str:
+    """The told story so far, for every call that reads it."""
     parts: list[str] = []
-    if context.summaries:
+    if summaries:
         parts.append(
-            _section("summary", tuple(segment.text for segment in context.summaries))
+            _section("summary", tuple(segment.text for segment in summaries))
         )
     turns = tuple(
         f"Zug {turn.sequence.value}\n{exchange_text(turn.player_input, turn.narration)}"
-        for turn in context.recent_turns
+        for turn in recent_turns
     )
     if turns:
         parts.append(_section("recent_turns", turns))
@@ -306,6 +315,7 @@ __all__ = [
     "configuration_text",
     "extraction_projection",
     "register_line",
+    "story_history_text",
     "story_state_text",
     "world_state_text",
 ]

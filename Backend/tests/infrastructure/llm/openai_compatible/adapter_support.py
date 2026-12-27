@@ -4,6 +4,10 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
+from story_game.infrastructure.llm.openai_compatible.main_quest_adapters import (
+    OpenAiCompatibleMainQuestCheckAdapter,
+    OpenAiCompatibleMainQuestDerivationAdapter,
+)
 from story_game.infrastructure.llm.openai_compatible.initial_extraction_adapter import (
     OpenAiCompatibleInitialWorldExtractionAdapter,
 )
@@ -55,6 +59,14 @@ def turn_extraction_adapter(provider: Provider, client, router=None):
 
 def summary_adapter(provider: Provider, client, router=None):
     return OpenAiCompatibleStorySummaryAdapter(client, provider.provider_id, provider.label, router)
+
+
+def main_quest_check_adapter(provider: Provider, client, router=None):
+    return OpenAiCompatibleMainQuestCheckAdapter(client, provider.provider_id, provider.label, router)
+
+
+def main_quest_derivation_adapter(provider: Provider, client, router=None):
+    return OpenAiCompatibleMainQuestDerivationAdapter(client, provider.provider_id, provider.label, router)
 
 
 class RecordingClient:

@@ -638,7 +638,7 @@
       "title": "Ablauf eines Zuges",
       "maxParallelCalls": "Gleichzeitige Modellaufrufe",
       "oneByOne": "1 (alles nacheinander)",
-      "callsHint": "Nach der Erzählung braucht ein Zug bis zu fünf Modellaufrufe: drei für die Welt (Figuren und Orte, Beziehungen, Fakten), einen für die Zusammenfassung und einen für die Hauptquest; ist sie zu Ende, folgt noch einer für die nächste. Was nicht gleichzeitig laufen darf, wartet auf einen freien Platz, die Zusammenfassung zuletzt. In LM Studio muss „Max Concurrent Predictions“ mindestens so hoch sein.",
+      "callsHint": "Nach der Erzählung braucht ein Zug bis zu fünf Modellaufrufe: drei für die Welt (Figuren und Orte, Beziehungen, Fakten), einen für die Zusammenfassung und einen für die Hauptquest; ist sie zu Ende, folgt noch einer für die nächste. Was nicht gleichzeitig laufen darf, wartet auf einen freien Platz. In LM Studio muss „Max Concurrent Predictions“ mindestens so hoch sein.",
       "summaryAlongside": "Zusammenfassung parallel zur Welt-Erfassung",
       "summaryHint": "Ausgeschaltet startet die Zusammenfassung erst, wenn die Welt erfasst ist. Beide Einstellungen gelten ab dem nächsten Zug, auch in laufenden Spielen.",
       "changed": "Zuletzt geändert am {{at}} von {{by}}",

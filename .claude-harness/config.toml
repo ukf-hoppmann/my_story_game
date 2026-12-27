@@ -75,7 +75,7 @@ sync = ["Backend/pyproject.toml"]
 
 [semver.components.frontend]
 paths = ["Frontend-Web"]
-sync = ["Frontend-Web/package.json"]
+sync = ["Frontend-Web/package.json", "Frontend-Web/package-lock.json"]
 
 # Cloud sessions (claude.ai/code) load the repository but not the plugin. With
 # export = true the project holds a copy of the plugin (skills, scripts, hooks)

@@ -6,7 +6,8 @@ Abhängigkeiten außer der Python-Standardbibliothek und liest nur.
 
 Dateien: `tools/content_log_web.py` (Server) und `tools/content_log_web.html`
 (Seite). Zerlegung und Formatierung der Einträge kommen aus
-`tools/content_log_view.py`.
+`tools/content_log_view.py`, die Titel der Prompt-Bausteine aus
+`tools/content_log_prompts.py`.
 
 ## Start
 
@@ -96,6 +97,13 @@ ohne diese Einträge zeigen weiter die bisherigen ID-Bezeichnungen.
 
 ![Verworfen](content-log-web-verworfen.png)
 
+- **Bausteine der Prompts:** System- und User-Prompt zeigen über jedem Teil
+  eine Titelzeile (in „Texte“, Zug-Detail und „Chronologisch“). Beim
+  System-Prompt nennt sie Aufgabe, Direktive oder Option; erkannt wird nur
+  wortgleicher Text aus den Dateien unter `Backend/prompts`, alles andere (etwa
+  im Admin geänderte Prompts) heißt „nicht zugeordnet“. Beim User-Prompt kommen
+  die Titel aus seinen Abschnittsmarken (`[world_state]` usw.). „Kopieren“
+  liefert den Text ohne Titel.
 - **Chronologisch:** die bisherige Ansicht (Eingaben, Versuche, ein
   Modellaufruf = eine Zeile mit Schritt-Abzeichen) in Karten, mit den Filtern
   Art, Lauf, Eingabe und „nur Fehlschläge“; rechts Anfrage und Antwort mit

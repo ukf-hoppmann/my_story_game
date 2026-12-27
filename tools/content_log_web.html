@@ -107,6 +107,10 @@
     font: 13px/1.5 var(--mono); max-height: 60vh; overflow: auto; }
   .toolbar { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-bottom: 10px; }
 
+  .blk { display: block; margin: 0 0 4px; padding-bottom: 2px; border-bottom: 1px solid var(--line); color: var(--accent);
+    font: 600 12px/1.6 Inter, system-ui, sans-serif; user-select: none; }
+  .blk:not(:first-child) { margin-top: 12px; }
+
   /* chronological tab */
   #chronoWrap { display: flex; flex-direction: column; flex: 1; min-height: 0; min-width: 0; }
   #chronoBody { display: flex; gap: 14px; flex: 1; min-height: 0; }
@@ -285,6 +289,12 @@ function renderTabs() {
     b.onclick = () => { tab = id; if (detailTurn) { closeTurn(); return; } show(); load(); };
     return b;
   }));
+}
+/* A prompt with a title above each of its blocks; other texts as they are. Titles are no part of the text. */
+function fillBlocks(node, text, segments, format = (t) => t) {
+  if (!segments) { node.append(format(text)); return node; }
+  for (const s of segments) node.append(el("span", { className: "blk", textContent: s.title }), format(s.text.replace(/\n+$/, "") + "\n"));
+  return node;
 }
 /* A redraw replaces the elements; scrollable texts marked with data-keep keep their position. */
 function keepScroll(render) {
@@ -509,7 +519,7 @@ function reader(g, sel, rerender) {
     if (sec) li.onclick = () => { sel.part = p; rerender(); };
     return li;
   }));
-  const pre = el("pre", { className: "text", textContent: part.text });
+  const pre = fillBlocks(el("pre", { className: "text" }), part.text, part.segments);
   pre.dataset.keep = [sel === textSel ? "texts" : "turn", g.turn, step.id, sel.part].join("|");
   const ids = step.content_ids.length ? el("span", { className: "mono kb", textContent: "content_id " + step.content_ids.join(", ") }) : "";
   return el("div", { className: "card" },
@@ -670,7 +680,7 @@ function highlight(text) {
 }
 function section(s, open) {
   const body = s.body || "";
-  const pre = el("pre"); pre.append(highlight(body));
+  const pre = fillBlocks(el("pre"), body, s.segments, highlight);
   const d = el("details", { className: "sec" }, el("summary", { className: s.title.split(" ")[0].toLowerCase() }, s.title,
     el("span", { className: "n", textContent: body.length + " Zeichen, " + (body ? body.split("\n").length : 0) + " Zeilen" })));
   d.open = open && !s.title.startsWith("Schema: ");

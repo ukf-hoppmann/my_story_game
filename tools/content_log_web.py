@@ -33,6 +33,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, urlparse
 
+from tools.content_log_prompts import DEFAULT_PROMPTS, PromptBlocks, mark_grid, segments_for
 from tools.content_log_glossary import (
     AREA_LABELS,
     CAUSE_HELP,
@@ -145,11 +146,12 @@ def summary(index: int, entry: dict[str, object]) -> dict[str, object]:
     return result
 
 
-def detail(index: int, entry: dict[str, object]) -> dict[str, object]:
+def detail(index: int, entry: dict[str, object], blocks: list[tuple[str, str]]) -> dict[str, object]:
     return {
         **summary(index, entry),
         "sections": [
-            {"title": t, "body": b, "json": j} for t, b, j in sections_for(entry, True)
+            {"title": t, "body": b, "json": j, "segments": segments_for(t, b, blocks)}
+            for t, b, j in sections_for(entry, True)
         ],
         "raw": entry,
     }
@@ -179,6 +181,7 @@ INSIGHTS: dict[str, Callable[..., dict[str, object]]] = {
 
 class Handler(BaseHTTPRequestHandler):
     store: LogStore
+    prompts = PromptBlocks()
 
     def log_message(self, format: str, *args: object) -> None:  # noqa: A002
         return
@@ -232,6 +235,9 @@ class Handler(BaseHTTPRequestHandler):
         if result.get("missing"):
             self._json({"error": "not found"}, HTTPStatus.NOT_FOUND)
             return
+        grid = result if path == "/api/texts" else result.get("grid")
+        if grid:
+            mark_grid(grid, self.prompts.load())
         self._json(result)
 
     def _entries(self, query: str) -> None:
@@ -251,7 +257,7 @@ class Handler(BaseHTTPRequestHandler):
             self._json({"error": "not found"}, HTTPStatus.NOT_FOUND)
             return
         index = int(raw_index)
-        self._json(detail(index, entries[index]))
+        self._json(detail(index, entries[index], self.prompts.load()))
 
 
 def build_parser() -> argparse.ArgumentParser:

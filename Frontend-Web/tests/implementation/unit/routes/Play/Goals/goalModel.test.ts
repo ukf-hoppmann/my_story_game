@@ -38,6 +38,7 @@ describe("goalPeriod", () => {
     [goal(), { key: "play.goals.period.sinceOpening" }],
     [goal({ started_at: 3 }), { key: "play.goals.period.since", params: { turn: 3 } }],
     [ended("a", 12, 3), { key: "play.goals.period.span", params: { from: 3, to: 12 } }],
+    [ended("a", 3, 3), { key: "play.goals.period.single", params: { turn: 3 } }],
     [ended("a", 12), { key: "play.goals.period.openingTo", params: { to: 12 } }],
   ])("names the turns of begin and end (%#)", (entry, expected) => {
     expect(goalPeriod(entry)).toEqual(expected);

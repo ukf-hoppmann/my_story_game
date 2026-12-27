@@ -189,6 +189,7 @@
       "period": {
         "sinceOpening": "seit der Eröffnung",
         "since": "$t(play.world.knownSince)",
+        "single": "Zug {{turn}}",
         "span": "Zug {{from}} bis {{to}}",
         "openingTo": "Eröffnung bis Zug {{to}}"
       },

@@ -22,6 +22,9 @@ export function goalPeriod({ started_at, ended_at }: Goal): TextRef {
       ? { key: "play.goals.period.sinceOpening" }
       : { key: "play.goals.period.since", params: { turn: started_at } };
   }
+  if (started_at === ended_at) {
+    return { key: "play.goals.period.single", params: { turn: ended_at } };
+  }
   return started_at === null
     ? { key: "play.goals.period.openingTo", params: { to: ended_at } }
     : { key: "play.goals.period.span", params: { from: started_at, to: ended_at } };

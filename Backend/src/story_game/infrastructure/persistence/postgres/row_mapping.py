@@ -23,6 +23,8 @@ from story_game.domain import (
     Gender,
     Goal,
     GoalKind,
+    GoalStage,
+    GoalStageEntry,
     GoalStatus,
     KnowledgeEntry,
     PromptProfile,
@@ -306,8 +308,22 @@ def goal_values(
     }
 
 
+def goal_stage_entry_from_row(row: Mapping[str, Any]) -> GoalStageEntry:
+    return GoalStageEntry(
+        _text(row, "name"), StorySequence(int(row["counted_at"]))
+    )
+
+
+def goal_stage_from_row(
+    row: Mapping[str, Any], entries: tuple[GoalStageEntry, ...]
+) -> GoalStage:
+    return GoalStage(_text(row, "text"), int(row["target"]), entries)
+
+
 def goal_from_row(
-    row: Mapping[str, Any], owner_entity_ids: tuple[StableId, ...]
+    row: Mapping[str, Any],
+    owner_entity_ids: tuple[StableId, ...],
+    stages: tuple[GoalStage, ...],
 ) -> Goal:
     return Goal(
         stable_id_from_row(row, "goal_id"),
@@ -318,6 +334,7 @@ def goal_from_row(
         owner_entity_ids,
         _optional_sequence(row, "started_at"),
         _optional_sequence(row, "ended_at"),
+        stages,
     )
 
 

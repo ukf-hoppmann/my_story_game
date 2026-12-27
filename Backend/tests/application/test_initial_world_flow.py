@@ -129,17 +129,18 @@ def test_a_start_with_two_owners_of_one_item_still_yields_a_proposal() -> None:
     characters = [e for e in world.entities if e.kind is EntityKind.CHARACTER]
     assert all(e.actor.role is ActorRole.NEUTRAL for e in characters)
     assert len(world.facts) == 2
-    assert [link.kind for link in world.links] == [RelationKind.LOCATED_IN] * 3
-    stoffgewebe = world.entities[5]
-    assert not [
-        link for link in world.links
-        if link.target_id == stoffgewebe.id or link.source_id == stoffgewebe.id
+    assert [link.kind for link in world.links] == [
+        *[RelationKind.LOCATED_IN] * 3, RelationKind.POSSESSES,
     ]
+    stoffgewebe = world.entities[5]
+    assert [
+        link.source_id for link in world.links if link.target_id == stoffgewebe.id
+    ] == [world.entities[1].id]
     assert world.primary_scene_location() == world.entities[3].id
     assert proposal.suggested_title == "Greifbare Wärme"
     assert len(store.saved) == 1
     events = [e for e in diagnostics.recorded if isinstance(e, ProposalItemDropped)]
-    assert len(events) == 2
+    assert [(e.cause.value) for e in events] == ["superseded"]
     assert {e.proposal for e in events} == {ProposalOrigin.INITIAL_WORLD}
 
 
@@ -191,3 +192,40 @@ def test_first_person_seed_replaces_the_model_narrator_in_the_proposal() -> None
     assert characters[0].actor.role is ActorRole.NEUTRAL
     assert proposal.suggested_player_entity_ids == (characters[0].id,)
     assert [link.kind for link in proposal.world_state.links] == [RelationKind.LOCATED_IN]
+
+
+def test_the_game_start_passes_the_opening_to_the_approval() -> None:
+    narrations = []
+
+    class Recording(ApproveInitialWorld):
+        def apply(self, request):
+            narrations.append(request.narration)
+            return super().apply(request)
+
+    numbers = count(1)
+    initializer = build_initialize_story(
+        FixedOpening(),
+        ExtractInitialWorldState(
+            InitialExtractionPromptSelectionResolver(
+                FilePromptPackageCatalog(support.PROMPT_ROOT)
+            ),
+            support.FixedConfigurationResolver(),
+            support.RecordingExtractor(Success(stoffgewebe_candidate())),
+        ),
+        approve_world=Recording(
+            approve_world_changes=build_approve_world_changes(
+                lambda: sid(f"seen-{next(numbers)}")
+            )
+        ),
+    )
+
+    propose = ProposeGameRun(initializer, RecordingProposalStore())
+    propose.apply(
+        ProposeGameRunRequest(
+            support.configuration("third_person_omniscient", "director"),
+            "Eva und Lora im Wohnzimmer.",
+            RunInitiator("https://identity.example/story", "user-1"),
+        )
+    )
+
+    assert narrations == ["Eva und Lora sitzen im Wohnzimmer."]

@@ -170,6 +170,32 @@ def test_extraction_task_text_names_only_fields_of_its_response_schema(
     assert mentioned - _schema_names(schema_of()) == set()
 
 
+def _quest_task(task_id: str) -> str:
+    text = FilePromptPackageCatalog(PROMPT_ROOT).load("story.base", "1").task(task_id).text
+    return " ".join(text.split())
+
+
+def test_opening_and_next_quest_ask_for_stages_in_the_same_words() -> None:
+    def paragraph(task_id: str) -> str:
+        text = _quest_task(task_id)
+        start = text.index("stages sagt")
+        return text[start : text.index("widersprechen sich nicht.", start)]
+
+    assert paragraph("main_quest_opening") == paragraph("main_quest_next")
+    assert "Meistens ist es genau eine mit target 1" in paragraph("main_quest_next")
+
+
+def test_the_check_prompt_leaves_the_counting_to_the_game() -> None:
+    text = _quest_task("main_quest_check")
+
+    assert "das Spiel zählt" in text
+    assert "completed" not in text
+
+
+def test_the_narration_prompt_reads_the_stages() -> None:
+    assert "Stehen Etappen dabei" in _quest_task("main_quest_narration")
+
+
 def test_summary_task_is_not_present() -> None:
     package = FilePromptPackageCatalog(PROMPT_ROOT).load("story.base", "1")
 
@@ -661,8 +687,16 @@ def test_turn_extraction_prompts_name_the_item_types_of_the_schema(
 
 
 @pytest.mark.parametrize("source", PROMPT_SOURCES, ids=lambda path: path.name)
-def test_the_initial_extraction_asks_for_no_item_type(source: Path) -> None:
-    assert "item_type" not in _task_texts(source)["worldstate_initialization"]
+def test_the_initial_extraction_names_the_item_types_of_the_schema(
+    source: Path,
+) -> None:
+    text = " ".join(_task_texts(source)["worldstate_initialization"].split())
+    field = _initial_extraction_schema()["$defs"]["_WireEntity"]["properties"]["item_type"]
+
+    scale = re.search(r"in item_type ein:(.*?)Eine herausgerissene Seite", text)
+    assert scale is not None
+    assert re.findall(r"„(\w+)“", scale.group(1)) == field["anyOf"][0]["enum"]
+    assert "Für alles, was kein item ist, ist item_type null." in text
 
 
 @pytest.mark.parametrize("source", PROMPT_SOURCES, ids=lambda path: path.name)

@@ -5,6 +5,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 
 from story_game.application.contracts import Failure, OperationResult, Success
+from story_game.application.game_models import StateChangePersistenceRequest
 from story_game.application.game_state.error_mapping import map_game_state_error
 from story_game.application.game_state.errors import (
     GameStateOperationError,
@@ -16,15 +17,18 @@ from story_game.application.ports import (
     GameRunReader,
     GameStateReader,
     GameStateStoreError,
+    StateChangeWriter,
 )
 from story_game.application.run_initiator import RunInitiator
 from story_game.domain import (
+    ApprovedChangeSet,
     DomainError,
     GameState,
     Goal,
     InvalidReferenceError,
     StableId,
     StateRevision,
+    UpdateGoal,
 )
 
 
@@ -73,4 +77,24 @@ def load_member_goal(
     return Success(LoadedGoal(state, goal))
 
 
-__all__ = ["GoalRequest", "LoadedGoal", "load_member_goal"]
+def commit_goal(
+    writer: StateChangeWriter,
+    change_id: StableId,
+    request: GoalRequest,
+    goal: Goal,
+) -> OperationResult[GameState, GameStateOperationError]:
+    """The changed goal as a revision without a turn."""
+    try:
+        changes = ApprovedChangeSet(
+            change_id, request.base_revision, (UpdateGoal(goal),)
+        )
+        return Success(
+            writer.commit_changes(
+                StateChangePersistenceRequest(request.run_id, changes)
+            )
+        )
+    except (GameStateStoreError, DomainError) as error:
+        return Failure(map_game_state_error(error))
+
+
+__all__ = ["GoalRequest", "LoadedGoal", "commit_goal", "load_member_goal"]

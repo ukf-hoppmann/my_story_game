@@ -19,6 +19,13 @@ class SceneFactExpiryRequest:
     new_scene_location_ids: tuple[StableId, ...]
 
 
+def scene_moved_on(world: WorldState, new: tuple[StableId, ...]) -> bool:
+    """Whether the main location of ``world`` is no longer among the ``new``
+    scene locations; none at all means the previous scene stays."""
+    previous = world.primary_scene_location()
+    return previous is not None and bool(new) and previous not in new
+
+
 class SceneFactExpiryPolicy:
     """Name the scene facts that expire with this turn.
 
@@ -28,9 +35,7 @@ class SceneFactExpiryPolicy:
     """
 
     def apply(self, request: SceneFactExpiryRequest) -> Success[tuple[StableId, ...]]:
-        previous = request.world.primary_scene_location()
-        locations = request.new_scene_location_ids
-        if previous is None or not locations or previous in locations:
+        if not scene_moved_on(request.world, request.new_scene_location_ids):
             return Success(())
         return Success(
             tuple(
@@ -41,4 +46,4 @@ class SceneFactExpiryPolicy:
         )
 
 
-__all__ = ["SceneFactExpiryPolicy", "SceneFactExpiryRequest"]
+__all__ = ["SceneFactExpiryPolicy", "SceneFactExpiryRequest", "scene_moved_on"]

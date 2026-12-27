@@ -1,8 +1,8 @@
 """Apply the units of a proposal to a working copy (step 4 of the approval).
 
 What violates an invariant is left out with everything that depends on it, two
-contradicting items of the proposal both fall, and the scene facts a change of
-scene ends are named. Nothing here writes state.
+contradicting items of the proposal both fall, and the scene facts and items a
+change of scene ends are named. Nothing here writes state.
 """
 
 from __future__ import annotations
@@ -11,7 +11,7 @@ from dataclasses import dataclass
 from typing import Mapping
 
 from story_game.application.contracts import Success
-from story_game.application.diagnostics import DropCause
+from story_game.application.diagnostics import CleanCause, DropCause
 from story_game.application.world_approval.approval_data import (
     ApprovedOperation,
     Drop,
@@ -24,6 +24,19 @@ from story_game.application.world_approval.find_equal_entry import (
     FindEqualEntry,
     FindEqualEntryRequest,
 )
+from story_game.application.world_approval.keep_item_in_use import (
+    KeepItemInUse,
+    KeepItemInUseRequest,
+)
+from story_game.application.world_approval.place_new_items import (
+    PlaceNewItems,
+    PlaceNewItemsRequest,
+)
+from story_game.application.world_approval.report_cleaned_items import CleanedItem
+from story_game.application.world_approval.scene_item_expiry import (
+    SceneItemExpiryPolicy,
+    SceneItemExpiryRequest,
+)
 from story_game.application.world_approval.scene_fact_expiry import (
     SceneFactExpiryPolicy,
     SceneFactExpiryRequest,
@@ -31,8 +44,10 @@ from story_game.application.world_approval.scene_fact_expiry import (
 from story_game.domain import (
     AddLink,
     CreateEntity,
+    DeactivateEntity,
     DeactivateFact,
     DomainError,
+    EntityKind,
     EntityLink,
     InvariantCode,
     RelationKind,
@@ -65,9 +80,11 @@ class ApplyChangesRequest:
 class AppliedChanges:
     operations: tuple[ApprovedOperation, ...]
     """In application order: ``kept``, the units, the scene."""
-    expired: tuple[DeactivateFact, ...]
+    expired: tuple[DeactivateFact | DeactivateEntity, ...]
     drops: Mapping[ItemKey, Drop]
     """The request's drops plus what did not apply."""
+    cleaned: tuple[CleanedItem, ...] = ()
+    """The new items that were given a place."""
 
 
 @dataclass(frozen=True, slots=True)
@@ -76,6 +93,8 @@ class _Folded:
     scene: tuple[SceneEntry, ...]
     drops: dict[ItemKey, Drop]
     conflict: dict[ItemKey, Drop] | None
+    world: WorldState | None = None
+    """With every unit applied."""
     restated: frozenset[StableId] = frozenset()
     """Active facts and links the proposal names once more."""
 
@@ -97,18 +116,29 @@ class ApplyChanges:
         self,
         equal_entry: FindEqualEntry | None,
         scene_fact_expiry: SceneFactExpiryPolicy | None,
+        place_new_items: PlaceNewItems | None,
+        scene_item_expiry: SceneItemExpiryPolicy | None,
+        item_in_use: KeepItemInUse | None,
     ) -> None:
         self._equal_entry = equal_entry
         self._scene_fact_expiry = scene_fact_expiry
+        self._place_new_items = place_new_items
+        self._scene_item_expiry = scene_item_expiry
+        self._item_in_use = item_in_use
 
     def apply(self, request: ApplyChangesRequest) -> Success[AppliedChanges]:
         folded = self._fold(request)
         operations = [ApprovedOperation(operation, None) for operation in request.kept]
-        operations += [
-            ApprovedOperation(item.operation, item.evidence)
-            for unit in folded.units
-            for item in unit.items
-        ]
+        for unit in folded.units:
+            operations += [
+                ApprovedOperation(operation, _evidence(unit))
+                for operation in unit.replaced
+            ]
+            operations += [
+                ApprovedOperation(item.operation, item.evidence) for item in unit.items
+            ]
+        placed, cleaned = self._place(request, folded)
+        operations += placed
         if folded.scene:
             operations.append(
                 ApprovedOperation(
@@ -116,8 +146,71 @@ class ApplyChanges:
                     folded.scene[0].item.evidence,
                 )
             )
-        expired = self._expired_facts(request, operations, folded)
-        return Success(AppliedChanges(tuple(operations), expired, folded.drops))
+        expired: tuple[DeactivateFact | DeactivateEntity, ...] = self._expired_facts(
+            request, operations, folded
+        )
+        expired += self._left_items(request, placed, folded)
+        return Success(
+            AppliedChanges(tuple(operations), expired, folded.drops, cleaned)
+        )
+
+    def _left_items(
+        self,
+        request: ApplyChangesRequest,
+        placed: list[ApprovedOperation],
+        folded: _Folded,
+    ) -> tuple[DeactivateEntity, ...]:
+        """Deactivations for the items the policy names."""
+        world = folded.world
+        if self._scene_item_expiry is None or request.sequence is None or world is None:
+            return ()
+        for approved in placed:
+            world = world.apply_operation(approved.operation)
+        named = self._scene_item_expiry.apply(
+            SceneItemExpiryRequest(
+                request.previous_world,
+                world,
+                tuple(entry.location_id for entry in folded.scene),
+            )
+        ).data
+        return tuple(DeactivateEntity(item, request.sequence) for item in named)
+
+    def _place(
+        self, request: ApplyChangesRequest, folded: _Folded
+    ) -> tuple[list[ApprovedOperation], tuple[CleanedItem, ...]]:
+        """A place for every new item that has no whereabouts."""
+        world = folded.world
+        if self._place_new_items is None or world is None:
+            return [], ()
+        created = {
+            item.operation.entity.id: item
+            for unit in folded.units
+            for item in unit.items
+            if isinstance(item.operation, CreateEntity)
+            and item.operation.entity.kind is EntityKind.ITEM
+        }
+        place = (
+            folded.scene[0].location_id
+            if folded.scene
+            else request.previous_world.primary_scene_location()
+        )
+        links = self._place_new_items.apply(
+            PlaceNewItemsRequest(world, tuple(created), place)
+        ).data
+        return (
+            [
+                ApprovedOperation(link, created[link.link.source_id].evidence)
+                for link in links
+            ],
+            tuple(
+                CleanedItem(
+                    created[link.link.source_id].key,
+                    CleanCause.PLACED_IN_SCENE,
+                    (world.entity(link.link.target_id).label,),
+                )
+                for link in links
+            ),
+        )
 
     def _expired_facts(
         self,
@@ -181,9 +274,14 @@ class ApplyChanges:
                     Drop(DropCause.DEPENDENCY, dependency=blocked[1]),
                 )
                 continue
+            if self._in_use(unit, applied):
+                _drop_unit(drops, unit, unit.items[0], Drop(DropCause.STILL_IN_USE))
+                continue
             before = working
             added: list[Item] = []
             try:
+                for operation in unit.replaced:
+                    working = working.apply_operation(operation)
                 for item in unit.items:
                     equal = self._equal(working, item.operation)
                     if equal is not None:
@@ -194,6 +292,7 @@ class ApplyChanges:
                     added.append(item)
             except DomainError as error:
                 working = before
+                # A replaced link is stored, so only an item can fail.
                 failing = item
                 code = getattr(error, "code", InvariantCode.UNCLASSIFIED)
                 partner = _conflicting(failing, error, applied)
@@ -216,16 +315,36 @@ class ApplyChanges:
                     if isinstance(item.operation, CreateEntity):
                         gone[item.operation.entity.id] = item.key
                 continue
-            if added:
-                applied.append(Unit(tuple(added)))
+            if added or unit.replaced:
+                applied.append(Unit(tuple(added), unit.replaced))
 
         kept = _apply_scene(working, request, hard, gone, drops)
-        return _Folded(tuple(applied), kept, drops, None, frozenset(restated))
+        return _Folded(
+            tuple(applied), kept, drops, None, working, frozenset(restated)
+        )
+
+    def _in_use(self, unit: Unit, applied: list[Unit]) -> bool:
+        """Whether ``unit`` deactivates an item the applied ones store something about."""
+        if self._item_in_use is None:
+            return False
+        stored = tuple(item.operation for other in applied for item in other.items)
+        return any(
+            self._item_in_use.apply(
+                KeepItemInUseRequest(item.operation.entity_id, stored)
+            ).data
+            for item in unit.items
+            if isinstance(item.operation, DeactivateEntity)
+        )
 
     def _equal(self, world: WorldState, operation: StateOperation) -> StableId | None:
         if self._equal_entry is None:
             return None
         return self._equal_entry.apply(FindEqualEntryRequest(world, operation)).data
+
+
+def _evidence(unit: Unit) -> str | None:
+    """The quote for what a unit replaces: that of its new link."""
+    return unit.items[-1].evidence if unit.items else None
 
 
 def _apply_scene(

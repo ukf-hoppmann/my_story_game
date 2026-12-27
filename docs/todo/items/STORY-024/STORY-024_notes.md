@@ -3,10 +3,13 @@
 ## State
 
 - Goal/Status: Schritt 1 und 2, die Verbesserungen aus dem ersten Testspiel und der Steckbrief sind in `main` und bestätigt (Backend und Frontend 0.7.0). Die Korrektur am Steckbrief (`TASK-125`) ist in `main` und bestätigt (Backend 0.9.0, Frontend 0.7.3). Eine Figur, die ihren Namen nennt, wird nicht mehr doppelt angelegt (`TASK-126`, in `main` und bestätigt, Backend 0.9.2, Frontend 0.7.6). Es fehlen die Auswertung des zweiten Testspiels (`TASK-104`), die Bewertung von `TASK-108` und die Entwicklung der Charakterzüge (`TASK-107`). (2026-12-26)
-- Next step: Das zweite Testspiel fertig auswerten (`TASK-104`). (2026-12-26)
+- Next step: Gegenstände (`claude/gegenstaende-verbleib`) zusammen mit den Quest-Etappen (`claude/quest-etappen`) nach `main`, sobald der Owner zustimmt; danach neues Testspiel mit leerer Datenbank (`TASK-104`). (2026-12-27)
 - Open:
+  - Falscher Schauplatzwechsel und fehlende dauerhafte Fakten aus dem dritten Testspiel: eigene Aufgaben daraus machen? (2026-12-27)
   - Soll das Vergleichs-Tool Züge aus einem Export-ZIP lesen? Ohne das ist die Messung nach dem Leeren der Datenbank nicht wiederholbar (2026-12-24)
 - Decided:
+  - Auslegungen der Umsetzung „Gegenstände mit festem Verbleib“ bestätigt, samt Randfall beim Löschen (Owner, 2026-12-27)
+  - Gegenstände mit festem Verbleib: Plan mit sechs Punkten samt Änderung von `story-turn` Regel 4 und `llm-integration` §6a freigegeben; Umsetzung in einer neuen Session mit Sonnet (Owner, 2026-12-27)
   - `TASK-097` (Zählung im Vergleichs-Tool) abgelehnt (Owner, 2026-12-26)
   - `TASK-126` abgeschlossen (Owner, 2026-12-26)
   - Doppelte Figur aus dem zweiten Testspiel: Eigenname einmal als Bezeichnung, Namen aus Updates zählen beim Wiedererkennen, Name und Aliase von Hand änderbar (`TASK-126`) (Owner, 2026-12-26)
@@ -26,9 +29,9 @@
   - Kein Zusammenführen vorhandener Dubletten: Das Spiel ist im Aufbau, die Datenbank kann geleert werden (Owner, 2026-12-24)
   - `same_as` gehört zu Schritt 1 (Owner, 2026-12-25)
   - Der Stand von `TASK-055` kommt nach `main` und ist die Basis (Owner, 2026-12-25)
-- References: Spec STORY-024_spec.md; TASK-083 (Befunde und Vorschläge M1 bis M4), STORY-020, STORY-022, TASK-055, TASK-079
+- References: Spec STORY-024_spec.md, STORY-024_spec_gegenstaende.md; TASK-083 (Befunde und Vorschläge M1 bis M4), STORY-020, STORY-022, TASK-055, TASK-079
 
-State confirmed after entry 2026-12-26 — Zählung im Vergleichs-Tool abgelehnt (c615a5283341)
+State confirmed after entry 2026-12-27 — Gegenprüfung und Auslegungen (0724067c7dce)
 
 ## 2026-12-24 — Anlage aus TASK-083
 
@@ -321,6 +324,84 @@ State confirmed after entry 2026-12-26 — Zählung im Vergleichs-Tool abgelehnt
 ### Decided
 
 - `TASK-097` ablehnen (Owner, 2026-12-26).
+
+### Open
+
+- Siehe Kopf.
+
+## 2026-12-27 — Gegenstände mit festem Verbleib
+
+### Discussed
+
+- Anlass: Im dritten Testspiel wurde kein Gegenstand gelöscht, 7 von 8 hatten am Ende keinen Verbleib. Befund in `TASK-104`.
+- Kernfrage 1: Was geschieht mit Liegengelassenem? Sofort beim Ortswechsel stilllegen und bei erneuter Nennung zurückholen (empfohlen), erst nach einigen Zügen (braucht einen neuen Zähler) oder nur Alltägliches (hängt an der Einordnung des Modells). Der Owner erwartet, dass ein abgelegter Becher beim Verlassen verschwindet.
+- Kernfrage 2: Zwei Besitzer im selben Vorschlag: beide verwerfen (bisher) oder der letzte gilt (empfohlen). Das Modell nennt sie in der Reihenfolge der Erzählung.
+- Kernfrage 3: Besitz endet ohne neues Ziel: an den Schauplatz legen oder behalten (empfohlen). Das kleine Modell entfernt auch Beziehungen, die laut seiner eigenen Begründung bleiben sollen.
+- Einordnung als Regeländerung: Punkt 1 war schon Regel und nur nicht erfüllt, Punkte 2 bis 6 ändern `story-turn` Regel 4 oder `llm-integration` §6a. Der genaue Wortlaut steht in der Spec.
+- Verworfen: „nur Besitz und Löschen reparieren“. Dann bliebe alles Unnötige und Liegengelassene stehen.
+
+### Decided
+
+- Alle sechs Punkte samt Regeländerungen umsetzen, in einer neuen Session mit Sonnet (Owner, 2026-12-27).
+
+### Open
+
+- Siehe Kopf.
+
+## 2026-12-27 — Umsetzung „Gegenstände mit festem Verbleib“
+
+### Discussed
+
+**Stand**
+
+- Alle sechs Punkte der Spec sind samt Regeltext umgesetzt, auf dem Branch `claude/gegenstaende-verbleib`. Nichts davon ist in `main`, keine Version geändert.
+- Geprüft: Backend-Tests (3055 grün, 153 ohne PostgreSQL übersprungen), Architekturtests, mypy, Tests unter `tools/tests`. Der Durchlauf aus der Spec läuft als Test durch die echte Freigabe.
+- Nicht geprüft: PostgreSQL-Tests und ein Lauf mit LM Studio. Ob das Modell die geänderten Prompts befolgt, zeigt erst das Testspiel.
+- Die Grenze „nur Zug“ von `TASK-110` ist entfallen: `item_type` gibt es auch beim Spielstart.
+- Ältere Tests wurden bewusst angepasst, wo sie das alte Verhalten erwarteten (Gegenstand verliert seinen Ort, zwei Besitzer fallen beide, neuer Besitzer ohne Entfernen scheitert, neuer Gegenstand bleibt ohne Ort).
+
+**Auslegungen, wo die Spec nichts sagt**
+
+1. Behälter (`contains`): Sein Entfernen braucht wie Besitz und Ort einen neuen Verbleib (so der Regeltext, die Spec nennt an einer Stelle nur `possesses` und `located_in`). Unter mehreren Verbleiben eines Vorschlags zählt er wie ein Ort.
+2. Ein Behälter ist für eine Figur kein neuer Ort; sie behält ihren alten.
+3. Rückkehr: Weitere Namen des neuen Gegenstands werden Aliase des alten, wie bei einer Umleitung.
+4. Wörtliche Rede „je Absatz“: Jeder Zeilenumbruch beginnt einen Absatz.
+
+### Decided
+
+- Noch nichts.
+
+### Open
+
+- Siehe Kopf.
+
+## 2026-12-27 — Korrektur „Löschen gilt“ und verbleibender Randfall
+
+### Discussed
+
+- Die Gegenprüfung fand, dass eine Beziehung, die selbst wegfällt (überstimmt, doppelt), eine Stilllegung trotzdem verhinderte. Behoben in `b5a7cc3`: Entschieden wird jetzt beim Anwenden, nur wirklich Übernommenes hält den Gegenstand.
+- Randfall: Derselbe Vorschlag legt einen Gegenstand still, nennt ihn in einer wegfallenden Beziehung und schlägt einen neuen gleichnamigen vor. Der neue wird auf den alten umgeleitet, der alte dann stillgelegt, es bleibt keiner. Das weicht von `story-turn` Regel 4 ab („does not count as existing“).
+- Möglichkeiten: ein zweiter Durchlauf der Freigabe (schließt die Lücke, mehr Aufwand in der Freigabe) oder so lassen (sehr unwahrscheinliche Kombination).
+
+### Decided
+
+- Randfall so lassen (Owner, 2026-12-27).
+
+### Open
+
+- Siehe Kopf.
+
+## 2026-12-27 — Gegenprüfung und Auslegungen
+
+### Discussed
+
+- Gegenprüfung in der Planungs-Session: 3063 Backend-Tests, 153 PostgreSQL-Tests und 189 Tools-Tests grün. Die geloggten Modellantworten des dritten Testspiels liefen durch die neue Freigabe: Am Ende sind vier Gegenstände aktiv, jeder mit Verbleib; der abgelegte ist stillgelegt.
+- Dabei gefunden und behoben (b5a7cc3): Eine Stilllegung fiel auch dann weg, wenn die Beziehung, die den Gegenstand nennt, selbst nicht gespeichert wurde (`superseded`, `duplicate`).
+- Randfall, der bleibt: Ein Vorschlag legt einen Gegenstand still, nennt ihn in einer Beziehung, die wegfällt, und schlägt zugleich einen neuen mit gleichem Namen vor. Der neue wird auf den alten umgeleitet, dann wird der alte stillgelegt; es bleibt keiner. Beheben hieße, die Freigabe zweimal zu durchlaufen. Die nächste Erwähnung bringt den Gegenstand wieder. Empfehlung: so lassen.
+
+### Decided
+
+- Die vier Auslegungen aus dem Eintrag „Umsetzung“ gelten, der Randfall bleibt (Owner, 2026-12-27).
 
 ### Open
 

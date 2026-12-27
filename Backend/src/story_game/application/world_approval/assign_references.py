@@ -5,7 +5,8 @@ certainly no new entity is sorted out, duplicates point at the existing entity a
 follows the scene. The order matters: texts are cleaned before anything
 compares them, the name comes before the redirect because a new entity may be
 the character just named, a valid deactivation no longer counts for the redirect, the
-redirect comes before the model's own "no thing" (which saves what exists), and
+redirect (also onto an item that comes back) comes before the model's own "no
+thing" (which saves what exists), and
 the scene is followed last, because a "new" scene may be the place that was
 left.
 """
@@ -29,6 +30,14 @@ from story_game.application.world_approval.check_item_deactivations import (
 from story_game.application.world_approval.find_body_part_items import (
     FindBodyPartItems,
     FindBodyPartItemsRequest,
+)
+from story_game.application.world_approval.find_only_mentioned_items import (
+    FindOnlyMentionedItems,
+    FindOnlyMentionedItemsRequest,
+)
+from story_game.application.world_approval.find_returning_items import (
+    FindReturningItems,
+    FindReturningItemsRequest,
 )
 from story_game.application.world_approval.find_no_things import (
     FindNoThings,
@@ -55,7 +64,7 @@ from story_game.application.world_approval.replace_text_handles import (
     ReplaceTextHandlesRequest,
 )
 from story_game.application.world_approval.report_cleaned_items import CleanedItem
-from story_game.domain import InvariantCode, StableId, WorldState
+from story_game.domain import InvariantCode, StableId, WorldEntity, WorldState
 
 
 @dataclass(frozen=True, slots=True)
@@ -98,6 +107,8 @@ class AssignReferences:
         no_things: FindNoThings | None,
         follow_scene: FollowScene | None,
         name_characters: NameCharacters | None,
+        only_mentioned: FindOnlyMentionedItems | None,
+        returning_items: FindReturningItems | None,
     ) -> None:
         self._new_id = new_id
         self._text_handles = text_handles
@@ -107,6 +118,8 @@ class AssignReferences:
         self._no_things = no_things
         self._follow_scene = follow_scene
         self._name_characters = name_characters
+        self._only_mentioned = only_mentioned
+        self._returning_items = returning_items
 
     def apply(
         self, request: ApproveWorldChangesRequest
@@ -117,9 +130,10 @@ class AssignReferences:
         request = replace(request, candidate=named.candidate)
         drops: dict[ItemKey, Drop] = {}
         references = self._entity_references(request, drops)
-        used_up = self._used_up_items(request, drops)
+        used_up = self._used_up_items(request, references)
         redirected = self._redirect(request, references, drops, used_up, named.labels)
         self._drop_no_things(request, references, drops)
+        self._drop_only_mentioned(request, references, drops)
         request, followed = self._follow(request, references)
         return Success(
             AssignedReferences(
@@ -196,22 +210,20 @@ class AssignReferences:
         return References(entities, poisoned, new_entities)
 
     def _used_up_items(
-        self, request: ApproveWorldChangesRequest, drops: dict[ItemKey, Drop]
+        self, request: ApproveWorldChangesRequest, references: References
     ) -> frozenset[StableId]:
-        """The items whose deactivation holds; one still in use is dropped."""
+        """The items that are used up whatever else the proposal says."""
         if self._deactivations is None:
             return frozenset()
-        checked = self._deactivations.apply(
+        return self._deactivations.apply(
             CheckItemDeactivationsRequest(
                 request.world,
                 request.candidate,
                 request.entity_handles,
                 request.sequence,
+                frozenset(references.poisoned),
             )
-        ).data
-        for index in checked.still_in_use:
-            drops["deactivated_entities", index] = Drop(DropCause.STILL_IN_USE)
-        return checked.used_up
+        ).data.used_up
 
     def _redirect(
         self,
@@ -235,6 +247,7 @@ class AssignReferences:
                 request.entity_handles,
                 used_up,
                 labels,
+                self._returnable(request, references),
             )
         ).data
         references.entities = dict(found.entity_ids)
@@ -245,6 +258,17 @@ class AssignReferences:
                 dependency=None if target is None else ("new_entities", target),
             )
         return found
+
+    def _returnable(
+        self, request: ApproveWorldChangesRequest, references: References
+    ) -> tuple[WorldEntity, ...]:
+        if self._returning_items is None:
+            return ()
+        return self._returning_items.apply(
+            FindReturningItemsRequest(
+                request.world, request.candidate, references.entities
+            )
+        ).data
 
     def _drop_no_things(
         self,
@@ -266,6 +290,36 @@ class AssignReferences:
             drops[key] = Drop(DropCause.NOT_A_THING)
             references.poisoned.setdefault(local_ref, key)
             references.entities.pop(local_ref, None)
+
+    def _drop_only_mentioned(
+        self,
+        request: ApproveWorldChangesRequest,
+        references: References,
+        drops: dict[ItemKey, Drop],
+    ) -> None:
+        if self._only_mentioned is None:
+            return
+        found = self._only_mentioned.apply(
+            FindOnlyMentionedItemsRequest(
+                request.narration,
+                request.world,
+                request.candidate,
+                references.entities,
+                frozenset(index for area, index in drops if area == "new_entities"),
+            )
+        ).data
+        for index in sorted(found):
+            key = ("new_entities", index)
+            drops[key] = Drop(DropCause.ONLY_MENTIONED)
+            # Duplicates pointing at it fall with it.
+            gone = references.entities[
+                request.candidate.new_entities[index].local_ref
+            ]
+            for local_ref in [
+                name for name, entity_id in references.entities.items() if entity_id == gone
+            ]:
+                references.poisoned.setdefault(local_ref, key)
+                references.entities.pop(local_ref)
 
     def _follow(
         self, request: ApproveWorldChangesRequest, references: References

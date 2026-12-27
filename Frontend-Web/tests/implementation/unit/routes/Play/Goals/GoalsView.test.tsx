@@ -14,11 +14,18 @@ function goal(patch: Partial<Goal> = {}): Goal {
     owner_entity_ids: [],
     started_at: null,
     ended_at: null,
+    stages: [{ text: "Den Kurier finden", target: 1, entries: [] }],
     ...patch,
   };
 }
 
-const IDLE: GoalsViewProps["actions"] = { pending: null, feedback: null, run: vi.fn() };
+const IDLE: GoalsViewProps["actions"] = {
+  pending: null,
+  feedback: null,
+  run: vi.fn(),
+  saveStages: vi.fn().mockResolvedValue(true),
+  removeEntry: vi.fn(),
+};
 
 function render(patch: Partial<GoalsViewProps> = {}) {
   renderView(<GoalsView goals={[goal()]} trackingOff={false} turnRunning={false} actions={IDLE} {...patch} />);
@@ -136,16 +143,16 @@ describe("GoalsView", () => {
   });
 
   it("shows below the quest that it is still open", () => {
-    render({ actions: { ...IDLE, feedback: { goalId: "g1", result: { outcome: "open", quote: null } } } });
+    render({ actions: { ...IDLE, feedback: { goalId: "g1", result: { outcome: "open", quote: null, counted: [] } } } });
 
-    expect(within(openQuest()).getByRole("status")).toHaveTextContent("Die Quest ist noch offen.");
+    expect(within(openQuest()).getByRole("status")).toHaveTextContent("Nichts Neues. Die Quest ist noch offen.");
   });
 
   it.each([
     ["completed", "Die Quest ist erledigt."],
     ["failed", "Die Quest ist gescheitert."],
   ] as const)("keeps the result „%s“ and its passage with the ended quest", (outcome, sentence) => {
-    const feedback = { goalId: "done", result: { outcome, quote: "Er hält das Siegel hoch." } };
+    const feedback = { goalId: "done", result: { outcome, quote: "Er hält das Siegel hoch.", counted: [] } };
     render({ goals: [ENDED], actions: { ...IDLE, feedback } });
 
     const entry = within(screen.getByRole("region", { name: "Beendet" })).getByRole("listitem");
@@ -176,5 +183,124 @@ describe("GoalsView", () => {
     render({ goals: [], actions: { ...IDLE, feedback: { goalId: "g1", error } } });
 
     expect(screen.getByRole("alert")).toHaveTextContent("Dieses Ziel gibt es nicht mehr.");
+  });
+});
+
+const COUNTING = goal({
+  stages: [
+    { text: "Aufträge erledigen", target: 3, entries: [{ name: "Zaun repariert", counted_at: 2 }] },
+    { text: "Geleit bekommen", target: 1, entries: [] },
+  ],
+});
+
+describe("GoalsView with stages", () => {
+  it("shows nothing about stages for a simple quest", () => {
+    render();
+
+    expect(openQuest()).not.toHaveTextContent("von 1");
+    expect(screen.queryByRole("button", { name: /zählt nicht/ })).not.toBeInTheDocument();
+    expect(button("Etappen ändern")).toBeEnabled();
+  });
+
+  it("shows each stage with what is counted and in which turn", () => {
+    render({ goals: [COUNTING] });
+
+    expect(openQuest()).toHaveTextContent("Aufträge erledigen");
+    expect(openQuest()).toHaveTextContent("1 von 3");
+    expect(openQuest()).toHaveTextContent("0 von 1");
+    expect(openQuest()).toHaveTextContent("Zaun repariert (Zug 2)");
+  });
+
+  it("removes an entry by its positions", async () => {
+    const removeEntry = vi.fn();
+    render({ goals: [COUNTING], actions: { ...IDLE, removeEntry } });
+
+    await userEvent.click(button("„Zaun repariert“ zählt nicht"));
+
+    expect(removeEntry).toHaveBeenCalledWith(COUNTING, 0, 0);
+  });
+
+  it("offers no removal for an ended quest", () => {
+    const ended = goal({
+      id: "done",
+      status: "abandoned",
+      ended_at: 4,
+      stages: COUNTING.stages,
+    });
+    render({ goals: [ended] });
+
+    expect(screen.queryByRole("button", { name: /zählt nicht/ })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Etappen ändern" })).not.toBeInTheDocument();
+    expect(screen.getByText("Zaun repariert (Zug 2)")).toBeInTheDocument();
+  });
+
+  it("locks changing and removing while a turn runs", () => {
+    render({ goals: [COUNTING], turnRunning: true });
+
+    expect(button("Etappen ändern")).toBeDisabled();
+    expect(button("„Zaun repariert“ zählt nicht")).toBeDisabled();
+  });
+
+  it("saves the edited stages, keeping the positions, and closes the form", async () => {
+    const saveStages = vi.fn().mockResolvedValue(true);
+    render({ goals: [COUNTING], actions: { ...IDLE, saveStages } });
+
+    await userEvent.click(button("Etappen ändern"));
+    await userEvent.selectOptions(screen.getByLabelText("Anzahl für Etappe 1"), "2");
+    await userEvent.click(button("Etappe 2 entfernen"));
+    await userEvent.click(button("Etappe ergänzen"));
+    await userEvent.type(screen.getByLabelText("Etappe 2"), "Danke sagen");
+    await userEvent.click(button("Speichern"));
+
+    expect(saveStages).toHaveBeenCalledWith(COUNTING, [
+      { text: "Aufträge erledigen", target: 2, keeps: 0 },
+      { text: "Danke sagen", target: 1, keeps: null },
+    ]);
+    expect(screen.queryByRole("button", { name: "Speichern" })).not.toBeInTheDocument();
+  });
+
+  it("keeps the form open when saving is refused", async () => {
+    const saveStages = vi.fn().mockResolvedValue(false);
+    render({ actions: { ...IDLE, saveStages } });
+
+    await userEvent.click(button("Etappen ändern"));
+    await userEvent.click(button("Speichern"));
+
+    expect(button("Speichern")).toBeInTheDocument();
+  });
+
+  it("cannot save a stage without a text and can be cancelled", async () => {
+    render();
+
+    await userEvent.click(button("Etappen ändern"));
+    await userEvent.clear(screen.getByLabelText("Etappe 1"));
+    expect(button("Speichern")).toBeDisabled();
+
+    await userEvent.click(button("Abbrechen"));
+    expect(screen.queryByLabelText("Etappe 1")).not.toBeInTheDocument();
+  });
+
+  it("lists what a check counted with the passage", () => {
+    const counted = [{ stage: 0, name: "Dach gedeckt", turn: 3, quote: "Es ist dicht." }];
+    const feedback = { goalId: "g1", result: { outcome: "open" as const, quote: null, counted } };
+    render({ goals: [COUNTING], actions: { ...IDLE, feedback } });
+
+    const status = within(openQuest()).getByRole("status");
+    expect(status).toHaveTextContent("Neu gezählt:");
+    expect(status).toHaveTextContent("Dach gedeckt (Zug 3)");
+    expect(status).toHaveTextContent("„Es ist dicht.“");
+    expect(status).toHaveTextContent("Die Quest ist noch offen.");
+    expect(status).not.toHaveTextContent("Nichts Neues");
+  });
+
+  it.each([
+    ["goal_stages_invalid", "So sind die Etappen nicht möglich."],
+    ["goal_stages_complete", "Damit wäre die Quest erledigt."],
+    ["goal_entry_not_found", "Diesen Eintrag gibt es nicht mehr."],
+  ])("explains the refusal %s", (code, text) => {
+    const error = { status: 409, code, message: "backend detail" };
+    render({ actions: { ...IDLE, feedback: { goalId: "g1", error } } });
+
+    expect(within(openQuest()).getByRole("alert")).toHaveTextContent(text);
   });
 });

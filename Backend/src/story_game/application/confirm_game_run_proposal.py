@@ -12,7 +12,7 @@ from story_game.application.diagnostics import DiagnosticsLog, NullDiagnosticsLo
 from story_game.application.game_models import CachedGameRunProposal, LoadedGame
 from story_game.application.game_state import CreateGameRun, CreateGameRunRequest
 from story_game.application.game_state.errors import GameStateOperationError, RunNotFound
-from story_game.application.initialization_models import ProposedMainQuest
+from story_game.application.initialization_models import ProposedMainQuest, ProposedStage
 from story_game.application.ports import InitialProposalStore
 from story_game.application.run_initiator import RunInitiator
 from story_game.domain import (
@@ -27,6 +27,8 @@ from story_game.domain import (
     GameRunStatus,
     GameState,
     Goal,
+    GoalStage,
+    MAX_GOAL_STAGES,
     GoalKind,
     InvariantCode,
     StableId,
@@ -71,6 +73,8 @@ class MainQuestEdit:
 
     title: str | None = None
     description: str | None = None
+    stages: tuple[ProposedStage, ...] | None = None
+    """A complete list; unlike a proposal it is rejected when unusable."""
 
 
 @dataclass(frozen=True, slots=True)
@@ -162,6 +166,9 @@ class ConfirmGameRunProposal:
                     title=quest.title,
                     description=quest.description,
                     owner_entity_ids=controlled_entity_ids,
+                    stages=tuple(
+                        GoalStage(stage.text, stage.target) for stage in quest.stages
+                    ),
                 )
                 world = replace(world, goals=(*world.goals, goal))
             state = GameState(
@@ -203,10 +210,20 @@ def _confirmed_main_quest(
         return proposed
     if proposed is None:
         raise ValueError("Der Vorschlag enthält keine Hauptquest, die geändert werden kann")
-    return ProposedMainQuest(
+    stages = proposed.stages
+    if edit.stages is not None:
+        if not 1 <= len(edit.stages) <= MAX_GOAL_STAGES:
+            raise ValueError(f"Die Quest braucht 1 bis {MAX_GOAL_STAGES} Etappen")
+        # The domain checks text and target of each.
+        stages = edit.stages
+        for stage in stages:
+            GoalStage(stage.text, stage.target)
+    quest = ProposedMainQuest(
         proposed.title if edit.title is None else edit.title,
         proposed.description if edit.description is None else edit.description,
+        stages,
     )
+    return quest
 
 
 def _apply_decisions(

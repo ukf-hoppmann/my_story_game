@@ -111,6 +111,8 @@ from story_game.application.extract_story_turn_changes import build_extract_stor
 from story_game.application.initialize_story import build_initialize_story
 from story_game.application.llm import MainQuestPromptResolver
 from story_game.application.main_quest.abandon_goal import AbandonGoal
+from story_game.application.main_quest.change_goal_stages import ChangeGoalStages
+from story_game.application.main_quest.remove_goal_entry import RemoveGoalEntry
 from story_game.application.main_quest.check_main_quest import CheckMainQuest
 from story_game.application.main_quest.recheck_main_quest import RecheckMainQuest
 from story_game.application.world_approval.approve_goals import ApproveGoals
@@ -351,6 +353,8 @@ def build_dependencies(
         goals=GoalOperations(
             abandon=AbandonGoal(store, store, store),
             reopen=ReopenGoal(store, store, store),
+            change_stages=ChangeGoalStages(store, store, store),
+            remove_entry=RemoveGoalEntry(store, store, store),
             recheck=RecheckMainQuest(
                 store,
                 store,
@@ -536,6 +540,13 @@ def complete_state_document() -> dict[str, object]:
                         "owner_entity_ids": [uuid_text("almas")],
                         "started_at": None,
                         "ended_at": None,
+                        "stages": [
+                            {
+                                "text": "Spuren finden",
+                                "target": 2,
+                                "entries": [{"name": "Alte Karte", "counted_at": 1}],
+                            }
+                        ],
                     },
                     {
                         "id": uuid_text("old-errand"),
@@ -546,6 +557,9 @@ def complete_state_document() -> dict[str, object]:
                         "owner_entity_ids": [],
                         "started_at": 1,
                         "ended_at": 2,
+                        "stages": [
+                            {"text": "Den Brief überbringen", "target": 1, "entries": []}
+                        ],
                     },
                 ],
                 "scene_location_ids": [uuid_text("dungeon")],
@@ -1304,6 +1318,7 @@ def test_api_shows_the_main_quest_and_stores_the_changed_title(
     assert proposal["main_quest"] == {
         "title": "[Test] Quest",
         "description": "[Test] Ziel der Quest.",
+        "stages": [{"text": "[Test] Quest", "target": 1}],
     }
 
     confirmed = client.post(
@@ -1322,6 +1337,45 @@ def test_api_shows_the_main_quest_and_stores_the_changed_title(
     )
     assert goal["owner_entity_ids"] == []
     assert (goal["started_at"], goal["ended_at"]) == (None, None)
+
+
+def test_api_stores_the_changed_stages_of_the_main_quest(client: TestClient) -> None:
+    proposal = _propose(client)
+
+    confirmed = client.post(
+        "/api/v1/runs",
+        json={
+            "proposal_id": proposal["proposal_id"],
+            "main_quest": {"stages": [{"text": "Siegel finden", "target": 3}]},
+        },
+    )
+
+    assert confirmed.status_code == 201, confirmed.text
+    (goal,) = confirmed.json()["game_state"]["world"]["goals"]
+    assert goal["stages"] == [{"text": "Siegel finden", "target": 3, "entries": []}]
+
+
+@pytest.mark.parametrize(
+    "stages",
+    [
+        [],
+        [{"text": " ", "target": 1}],
+        [{"text": "x", "target": 6}],
+        [{"text": "x" * 201, "target": 1}],
+    ],
+)
+def test_api_rejects_invalid_stages(client: TestClient, stages: list) -> None:
+    proposal = _propose(client)
+
+    response = client.post(
+        "/api/v1/runs",
+        json={
+            "proposal_id": proposal["proposal_id"],
+            "main_quest": {"stages": stages},
+        },
+    )
+
+    assert response.status_code == 422, response.text
 
 
 def test_api_proposes_no_main_quest_while_quests_are_disabled(

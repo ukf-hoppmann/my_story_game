@@ -11,6 +11,7 @@ from dataclasses import dataclass, field
 from typing import Callable, Mapping
 
 from story_game.application.contracts import Success
+from story_game.application.diagnostics import DropCause
 from story_game.application.llm import (
     CandidateFact,
     CandidateLifetime,
@@ -44,6 +45,7 @@ from story_game.domain import (
     Fact,
     FactLifetime,
     InvariantCode,
+    ReactivateEntity,
     RemoveFact,
     RemoveLink,
     StableId,
@@ -70,7 +72,8 @@ class BuiltChanges:
     world: WorldState
     """The world before the proposal, already holding ``kept``."""
     kept: tuple[StateOperation, ...]
-    """What redirects add to existing entities; approved whatever else falls."""
+    """What redirects bring back and add to existing entities; approved whatever
+    else falls."""
     items: tuple[Item, ...]
     scene: tuple[SceneEntry, ...]
     attempts: Mapping[ItemKey, LinkEnds]
@@ -95,11 +98,15 @@ class BuildChanges:
         redirected = request.redirected
         profiles = _redirected_profiles(request)
         world = proposal.world
-        kept = self._entity_changes.redirect_updates(
+        returned = _returned(request)
+        for operation in returned:
+            world = world.apply_operation(operation)
+        updates = self._entity_changes.redirect_updates(
             world, redirected, profiles, request.labels
         )
-        for operation in kept:
+        for operation in updates:
             world = world.apply_operation(operation)
+        kept = (*returned, *updates)
 
         built = BuiltItems(request.references, request.drops)
         self._entity_changes.new_entities(built, candidate, redirected.aliases, profiles)
@@ -240,6 +247,20 @@ class BuildChanges:
     def _scene(self, built: BuiltItems, proposal: ApproveWorldChangesRequest) -> None:
         for index, item in enumerate(proposal.candidate.scene):
             built.scene_item(("scene", index), item.reference, item.evidence)
+
+
+def _returned(request: BuildChangesRequest) -> tuple[StateOperation, ...]:
+    """The reactivations of the items that come back, each once."""
+    redirected = request.redirected
+    new_entities = request.proposal.candidate.new_entities
+    return tuple(
+        ReactivateEntity(entity_id)
+        for entity_id in dict.fromkeys(
+            redirected.entity_ids[new_entities[redirect.index].local_ref]
+            for redirect in redirected.redirects
+            if redirect.cause is DropCause.RETURNED
+        )
+    )
 
 
 def _redirected_profiles(

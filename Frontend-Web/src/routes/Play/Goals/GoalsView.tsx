@@ -1,11 +1,13 @@
-import { useId } from "react";
+import { useId, useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { Goal } from "../../../api/types";
 import { Button } from "../../../components/Button/Button";
 import { ErrorBanner } from "../../../components/ErrorBanner/ErrorBanner";
 import { GoalStatusPill } from "../../../components/GoalStatusPill/GoalStatusPill";
+import { showsCounting } from "../../../components/GoalStages/stages";
 import { openMainQuest } from "../World/worldModel";
 import { endedGoals, goalActions, goalPeriod, type GoalAction, type GoalSituation } from "./goalModel";
+import { StageEditor } from "./StageEditor";
 import type { GoalActionsState, GoalFeedback } from "./useGoalActions";
 import "./GoalsView.css";
 
@@ -31,6 +33,9 @@ const ERROR_KEYS: Record<string, string> = {
   main_quest_already_open: "play.goals.errors.mainQuestOpen",
   world_tracking_disabled: "play.goals.errors.trackingOff",
   goal_nothing_to_check: "play.goals.errors.nothingToCheck",
+  goal_stages_invalid: "play.goals.errors.stagesInvalid",
+  goal_stages_complete: "play.goals.errors.stagesComplete",
+  goal_entry_not_found: "play.goals.errors.entryNotFound",
   story_model_unavailable: "play.goals.errors.modelUnavailable",
 };
 
@@ -57,7 +62,12 @@ export function GoalsView({ goals, trackingOff, turnRunning, actions }: GoalsVie
   const endedHint = hintOf(ended);
 
   const entry = (goal: Goal, hintId: string) => (
-    <GoalEntry goal={goal} situation={situation} hintId={turnHint ?? hintId} actions={actions} />
+    <GoalEntry
+      goal={goal}
+      situation={situation}
+      hintId={turnHint ?? hintId}
+      actions={actions}
+    />
   );
   const orphaned = actions.feedback && !goals.some((goal) => goal.id === actions.feedback?.goalId);
 
@@ -124,6 +134,10 @@ function GoalEntry({
   const period = goalPeriod(goal);
   const { pending, run } = actions;
   const feedback = actions.feedback?.goalId === goal.id ? actions.feedback : null;
+  const [editing, setEditing] = useState(false);
+  const open = goal.status === "open";
+  const locked = situation.turnRunning || pending !== null;
+  const lockedBy = situation.turnRunning ? hintId : undefined;
 
   return (
     <>
@@ -133,6 +147,7 @@ function GoalEntry({
         <GoalStatusPill status={goal.status} />
         <span>{t(period.key, period.params)}</span>
       </div>
+      <StageList goal={goal} locked={locked} lockedBy={lockedBy} onRemove={actions.removeEntry} />
       <div className="goals-actions">
         {goalActions(goal, situation).actions.map(({ action, allowed }) => {
           const running = pending?.goalId === goal.id && pending.action === action;
@@ -148,19 +163,105 @@ function GoalEntry({
             </Button>
           );
         })}
+        {open && !editing && (
+          <Button variant="ghost" disabled={locked} aria-describedby={lockedBy} onClick={() => setEditing(true)}>
+            {t("play.goals.stages.change")}
+          </Button>
+        )}
       </div>
+      {open && editing && (
+        <StageEditor
+          // Stages changed elsewhere start a fresh draft; a counted entry does not.
+          key={JSON.stringify(goal.stages.map(({ text, target }) => [text, target]))}
+          goal={goal}
+          disabled={locked}
+          onSave={(stages) => actions.saveStages(goal, stages)}
+          onClose={() => setEditing(false)}
+        />
+      )}
       {feedback?.result && <CheckResult result={feedback.result} />}
       {Boolean(feedback?.error) && <Refusal error={feedback?.error} />}
     </>
   );
 }
 
+/** The stages with what is counted; an open quest can take an entry back. */
+function StageList({
+  goal,
+  locked,
+  lockedBy,
+  onRemove,
+}: {
+  goal: Goal;
+  locked: boolean;
+  lockedBy: string | undefined;
+  onRemove: GoalActionsState["removeEntry"];
+}) {
+  const { t } = useTranslation();
+  if (!showsCounting(goal.stages)) {
+    return null;
+  }
+  return (
+    <ul className="goals-stages">
+      {goal.stages.map((stage, stageIndex) => (
+        <li key={stageIndex}>
+          <div className="goals-stage-head">
+            <span>{stage.text}</span>
+            <span className="goals-stage-count">
+              {t("play.goals.stages.progress", { count: stage.entries.length, target: stage.target })}
+            </span>
+          </div>
+          {stage.entries.length > 0 && (
+            <ul className="goals-entries">
+              {stage.entries.map((entry, entryIndex) => (
+                <li key={entryIndex}>
+                  <span>{t("play.goals.stages.entry", { name: entry.name, turn: entry.counted_at })}</span>
+                  {goal.status === "open" && (
+                    <button
+                      type="button"
+                      className="goals-entry-remove"
+                      disabled={locked}
+                      aria-describedby={lockedBy}
+                      aria-label={t("play.goals.stages.notCountedLabel", { name: entry.name })}
+                      onClick={() => void onRemove(goal, stageIndex, entryIndex)}
+                    >
+                      {t("play.goals.stages.notCounted")}
+                    </button>
+                  )}
+                </li>
+              ))}
+            </ul>
+          )}
+        </li>
+      ))}
+    </ul>
+  );
+}
+
 function CheckResult({ result }: { result: NonNullable<GoalFeedback["result"]> }) {
   const { t } = useTranslation();
+  const { outcome, quote, counted } = result;
+  const sentence =
+    outcome === "open" && counted.length === 0 ? "play.goals.result.nothingNew" : RESULT_KEYS[outcome];
   return (
     <div className="goals-result" role="status">
-      <p>{t(RESULT_KEYS[result.outcome])}</p>
-      {result.quote && <blockquote>{t("play.goals.result.quote", { quote: result.quote })}</blockquote>}
+      {counted.length > 0 && (
+        <>
+          <p>{t("play.goals.result.counted")}</p>
+          <ul>
+            {counted.map((item, index) => (
+              <li key={index}>
+                {t("play.goals.stages.entry", { name: item.name, turn: item.turn })}
+                <blockquote>{t("play.goals.result.quote", { quote: item.quote })}</blockquote>
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
+      <p>{t(sentence)}</p>
+      {quote && !counted.some((item) => item.quote === quote) && (
+        <blockquote>{t("play.goals.result.quote", { quote })}</blockquote>
+      )}
     </div>
   );
 }

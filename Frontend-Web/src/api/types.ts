@@ -128,6 +128,19 @@ export interface WorldRule {
   visibility: Visibility;
 }
 
+/** Something counted for a stage, with the turn it happened in. */
+export interface GoalStageEntry {
+  name: string;
+  counted_at: number;
+}
+
+/** What has to be achieved, how often, and what is counted already. */
+export interface GoalStage {
+  text: string;
+  target: number;
+  entries: GoalStageEntry[];
+}
+
 export interface Goal {
   id: string;
   kind: GoalKind;
@@ -140,6 +153,8 @@ export interface Goal {
   started_at: number | null;
   /** Story-turn sequence it ended at; `null` while it is open. */
   ended_at: number | null;
+  /** One to three; a simple quest has one with target 1. */
+  stages: GoalStage[];
 }
 
 export interface WorldState {
@@ -261,10 +276,17 @@ export interface ProposeRunRequest {
   quests_enabled?: boolean;
 }
 
+/** A stage of a proposed quest. */
+export interface MainQuestStage {
+  text: string;
+  target: number;
+}
+
 /** The main quest the opening proposes. */
 export interface MainQuest {
   title: string;
   description: string;
+  stages: MainQuestStage[];
 }
 
 /** Changes to the proposed main quest; a missing text stays as proposed. */
@@ -332,11 +354,34 @@ export interface GoalActionRequest {
   base_revision: number;
 }
 
+/** One stage as the user wants it; `keeps` is the position of the former stage
+ *  whose entries stay. */
+export interface GoalStageEdit {
+  text: string;
+  target: number;
+  keeps: number | null;
+}
+
+/** Body of `POST /runs/{id}/goals/{goal_id}/stages`. */
+export interface GoalStagesRequest extends GoalActionRequest {
+  stages: GoalStageEdit[];
+}
+
+/** Something „Noch mal prüfen“ counted; `stage` is the position from 0. */
+export interface CountedEntry {
+  stage: number;
+  name: string;
+  turn: number;
+  quote: string;
+}
+
 /** Answer of `POST /runs/{id}/goals/{goal_id}/check`; `game_state` has a new
- *  revision only when the quest ended. `quote` is the passage that proves it. */
+ *  revision when something was counted or the quest ended. `quote` is the
+ *  passage that shows a failure or the last new entry of a completed quest. */
 export interface GoalCheckResult {
   outcome: "open" | "completed" | "failed";
   quote: string | null;
+  counted: CountedEntry[];
   game_state: GameState;
 }
 

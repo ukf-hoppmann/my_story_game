@@ -22,6 +22,7 @@ function goal(patch: Partial<Goal> = {}): Goal {
     owner_entity_ids: [],
     started_at: null,
     ended_at: null,
+    stages: [{ text: "Den Kurier finden", target: 1, entries: [] }],
     ...patch,
   };
 }
@@ -144,13 +145,13 @@ describe("Page „Ziele“ of a running game", () => {
     vi.spyOn(client, "loadRun").mockResolvedValue(document());
     const check = vi
       .spyOn(client, "recheckMainQuest")
-      .mockResolvedValue({ outcome: "open", quote: null, game_state: document().game_state });
+      .mockResolvedValue({ outcome: "open", quote: null, counted: [], game_state: document().game_state });
     await openGoals();
 
     await userEvent.click(button("Noch mal prüfen"));
 
     expect(check).toHaveBeenCalledWith(RUN_ID, "g1", { base_revision: 3 });
-    expect(await within(openQuest()).findByRole("status")).toHaveTextContent("Die Quest ist noch offen.");
+    expect(await within(openQuest()).findByRole("status")).toHaveTextContent("Nichts Neues. Die Quest ist noch offen.");
   });
 
   it("keeps a running check over a change of the tab and moves the ended quest with its passage", async () => {
@@ -159,7 +160,7 @@ describe("Page „Ziele“ of a running game", () => {
     let answer!: () => void;
     vi.spyOn(client, "recheckMainQuest").mockReturnValue(
       new Promise((resolve) => {
-        answer = () => resolve({ outcome: "completed", quote: "Da steht der Kurier.", game_state: done.game_state });
+        answer = () => resolve({ outcome: "completed", quote: "Da steht der Kurier.", counted: [], game_state: done.game_state });
       }),
     );
     await openGoals();
@@ -235,5 +236,42 @@ describe("Page „Ziele“ of a running game", () => {
 
     await screen.findByPlaceholderText("Was tust du?");
     expect(screen.queryByRole("button", { name: "Ziele" })).not.toBeInTheDocument();
+  });
+});
+
+describe("Stages on the page „Ziele“", () => {
+  const counting = goal({
+    stages: [{ text: "Aufträge", target: 3, entries: [{ name: "Zaun", counted_at: 1 }] }],
+  });
+
+  it("removes a counted entry and saves changed stages against the shown revision", async () => {
+    vi.spyOn(client, "loadRun").mockResolvedValue(document({ goals: [counting] }));
+    const remove = vi.spyOn(client, "removeGoalEntry").mockResolvedValue(document().game_state);
+    const change = vi.spyOn(client, "changeGoalStages").mockResolvedValue(document().game_state);
+    await openGoals();
+
+    await userEvent.click(button("„Zaun“ zählt nicht"));
+    expect(remove).toHaveBeenCalledWith(RUN_ID, "g1", 0, 0, { base_revision: 3 });
+
+    await userEvent.click(button("Etappen ändern"));
+    await userEvent.click(button("Speichern"));
+    expect(change).toHaveBeenCalledWith(RUN_ID, "g1", {
+      base_revision: 3,
+      stages: [{ text: "Aufträge", target: 3, keeps: 0 }],
+    });
+  });
+
+  it("says why a change was refused and keeps the form", async () => {
+    vi.spyOn(client, "loadRun").mockResolvedValue(document({ goals: [counting] }));
+    vi.spyOn(client, "changeGoalStages").mockRejectedValue(
+      new ApiError(409, { error: "goal_stages_complete", detail: "backend detail" }),
+    );
+    await openGoals();
+
+    await userEvent.click(button("Etappen ändern"));
+    await userEvent.click(button("Speichern"));
+
+    expect(await within(openQuest()).findByRole("alert")).toHaveTextContent("Damit wäre die Quest erledigt.");
+    expect(button("Speichern")).toBeInTheDocument();
   });
 });

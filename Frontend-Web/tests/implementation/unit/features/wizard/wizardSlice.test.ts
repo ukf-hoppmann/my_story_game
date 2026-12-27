@@ -17,6 +17,7 @@ import wizardReducer, {
   hasCompleteMainQuest,
   hasPlayableCharacter,
   mainQuestEdited,
+  mainQuestStagesEdited,
   isPlayerNameMissing,
   itemRemovalToggled,
   proposalReceived,
@@ -320,7 +321,11 @@ describe("hasPlayableCharacter", () => {
 });
 
 describe("the proposed main quest", () => {
-  const quest = { title: "Den Bruder finden", description: "Lio ist verschwunden." };
+  const quest = {
+    title: "Den Bruder finden",
+    description: "Lio ist verschwunden.",
+    stages: [{ text: "Den Bruder finden", target: 1 }],
+  };
   const received = wizardReducer(initial, proposalReceived({ ...proposal, main_quest: quest }));
   const edited = (field: "title" | "description", value: string, state = received) =>
     wizardReducer(state, mainQuestEdited({ field, value }));
@@ -355,6 +360,22 @@ describe("the proposed main quest", () => {
     expect(hasCompleteMainQuest(received)).toBe(true);
     expect(hasCompleteMainQuest(edited("title", "  "))).toBe(false);
     expect(hasCompleteMainQuest(edited("description", ""))).toBe(false);
+  });
+
+  it("sends the complete list of stages once one changed", () => {
+    const stages = [{ text: "Spuren finden", target: 3 }];
+    const state = wizardReducer(received, mainQuestStagesEdited(stages));
+
+    expect(buildConfirmRequest(state).main_quest).toEqual({ stages });
+    expect(
+      buildConfirmRequest(wizardReducer(state, mainQuestStagesEdited(quest.stages))),
+    ).not.toHaveProperty("main_quest");
+  });
+
+  it("is incomplete while a stage has no text", () => {
+    const state = wizardReducer(received, mainQuestStagesEdited([{ text: " ", target: 1 }]));
+
+    expect(hasCompleteMainQuest(state)).toBe(false);
   });
 
   it("does not hold up a story without one", () => {

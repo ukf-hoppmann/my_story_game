@@ -2,19 +2,19 @@
 
 ## State
 
-- Goal/Status: `TASK-130` bis `TASK-133` sind in `main` und bestätigt; offen ist nur noch das Testspiel. (2026-12-27)
-- Next step: Owner entscheidet über die Frage nach dem Ende einer Quest; Testspiel `TASK-134` mit echtem Modell. (2026-12-27)
-- Open: Nach dem Ende einer Hauptquest fragen statt automatisch die nächste ableiten? Vorschlag liegt beim Owner. (2026-12-27)
+- Goal/Status: `TASK-130` bis `TASK-133` sind in `main` und bestätigt; `NEW-hauptquest-neu-starten` ist in Arbeit, das Testspiel offen. (2026-12-27)
+- Next step: `NEW-hauptquest-neu-starten` prüfen; Testspiel `TASK-134` mit echtem Modell, es muss darauf nicht warten. (2026-12-27)
+- Open: Nichts. (2026-12-27)
 - Decided:
+  - Nach dem Ende einer Hauptquest fragt das Spiel, eine neue startet der Spieler; ersetzt „die KI leitet automatisch die nächste ab“ (Owner, 2026-12-27)
   - `TASK-130` bis `TASK-133` bestätigt (Owner, 2026-12-27)
   - Nach `main` mergen, sobald alles getestet ist, ohne weitere Rückfrage (Owner, 2026-12-27)
   - Pläne für `TASK-131`, `TASK-132` und `TASK-133` freigegeben (Owner, 2026-12-27)
   - Quests sind ein optionales Feature: je Spiel ein- und ausschaltbar (Owner, 2026-12-27)
-  - Regeltexte, fünf Tasks und das Streichen der Abhängigkeit von `STORY-024` freigegeben; laufende Spiele bekommen eine Hauptquest (Owner, 2026-12-27)
+  - Regeltexte, fünf Tasks und das Streichen der Abhängigkeit von `STORY-024` freigegeben (Owner, 2026-12-27); laufende Spiele ohne Hauptquest bekommen inzwischen den Knopf statt einer automatischen
   - Umsetzung in neuen Sessions mit Sonnet (Owner, 2026-12-27)
   - Mehrere Spielerfiguren teilen sich eine Hauptquest (Owner, 2026-12-27)
   - Der Wizard zeigt die Hauptquest vor dem Start; Titel und Beschreibung sind dort änderbar (Owner, 2026-12-27)
-  - Nach dem Ende einer Hauptquest leitet die KI die nächste ab (Owner, 2026-12-27)
   - Jetzt beginnen, nicht auf den Abschluss von `STORY-024` warten; ersetzt die Entscheidung vom 2026-12-26 (Owner, 2026-12-27)
   - Neuer Wortlaut für Ziel und Kriterien der Story (Owner, 2026-12-27)
   - Zuerst nur die Hauptquest; Nebenquests nur vorbereiten und erst beginnen, wenn die Hauptquest stabil läuft (Owner, 2026-12-27)
@@ -26,9 +26,9 @@
   - Erledigt und gescheitert setzt das Spiel, wenn die Erzählung es zeigt; aufgegeben nur der Spieler; er kann ein Ziel wieder öffnen (Owner, 2026-12-27)
   - Das Hauptziel bestimmt die KI; eigener Modellaufruf im Zug (Owner, 2026-12-27)
   - Beim Spielstart entsteht nur die Hauptquest, sinnvoll abgeleitet (Owner, 2026-12-27)
-- References: Spec STORY-026_spec.md; TASK-130, TASK-131, TASK-132, TASK-133, TASK-134; TASK-127, STORY-024, TASK-049, TASK-080
+- References: Spec STORY-026_spec.md; NEW-hauptquest-neu-starten, TASK-130, TASK-131, TASK-132, TASK-133, TASK-134; TASK-127, STORY-024, TASK-049, TASK-080
 
-State confirmed after entry 2026-12-27 — Vorschlag: nach dem Ende einer Hauptquest fragen (78e4c781ab7d)
+State confirmed after entry 2026-12-27 — Neue Hauptquest auf Knopfdruck (d3a45200d336)
 
 ## 2026-12-26 — Anlage
 
@@ -311,3 +311,11 @@ Backlog-Stand: Auf `main` heißt die Story `STORY-026`. `TODO.md` und `archive.m
 ### Open
 
 - Entscheidung des Owners über B, einen neuen Task und die Regeländerung. B ersetzt zwei Entscheidungen vom 2026-12-27: die nächste Quest leitet die KI automatisch ab, und laufende Spiele bekommen automatisch eine.
+
+## 2026-12-27 — Neue Hauptquest auf Knopfdruck
+
+### Decided
+
+- Möglichkeit B aus dem Vorschlag: fragen statt automatisch ableiten, umgesetzt in einer neuen Session mit Sonnet (Owner). Task `NEW-hauptquest-neu-starten` unter dieser Story, dort stehen die Einzelheiten.
+- Damit entfallen zwei Entscheidungen vom 2026-12-27: Die nächste Quest entsteht nicht mehr automatisch, und laufende Spiele ohne Quest bekommen den Knopf.
+- `story-turn` Regeln 4 und 9 und `llm-integration` §6d und §8 sind angepasst.

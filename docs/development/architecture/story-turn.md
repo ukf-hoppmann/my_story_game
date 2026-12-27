@@ -85,10 +85,9 @@ addition to architecture.md and architecture/llm-integration.md. -->
      added in the same turn stay. If the scene is dropped, the previous scene
      stays.
    - **Goals:** A turn MAY end the open main quest as completed or failed; an
-     end without a quote is dropped. It MAY add one main quest when none is
-     open after the turn; that quest belongs to the player characters. It never
-     changes the title or description of a goal and never adds a side goal.
-     Only the user abandons or reopens a goal.
+     end without a quote is dropped. It never adds a goal and never changes the
+     title or description of one. Only the user abandons or reopens a goal or
+     starts a new main quest (rule 9).
    - **Reporting:** Every dropped item is reported with area, position and
      invariant code, free of model text; its text goes only to the content
      log. Every item cleaned without being dropped is reported the same way.
@@ -120,5 +119,9 @@ addition to architecture.md and architecture/llm-integration.md. -->
    revision without a turn, guarded by the base-revision check, and is rejected
    while an input is `pending`. The repeated check reads the turns since the
    quest began, at most the latest 20, and its answer passes the approval of
-   rule 4. Reopening a main quest is rejected while another one is open. All
-   three are rejected while quests are disabled for the run.
+   rule 4. While no main quest is open, the user MAY have the model propose the
+   next one (scope `llm-integration`, §6d) and start it, with its title and
+   description edited or not. The proposal is not stored. The started quest
+   belongs to the player characters and begins with the latest turn. Reopening
+   and starting a main quest are rejected while another one is open. All of
+   this is rejected while quests are disabled for the run.

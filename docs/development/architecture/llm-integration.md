@@ -312,11 +312,13 @@ scope remains binding unchanged.
   the WorldState.
 - It MAY answer completed or failed with a quote from the narration. A missing
   mention never ends a quest.
-- When no main quest is open after that check, a second call with the story
-  model derives the next one from the initial prompt, the summaries, the recent
-  turns, and the new narration.
-- Both answers are candidates (§6) and enter canonical state only through the
-  shared approval (scope `story-turn`, rule 4).
+- A turn MUST NOT ask for a next main quest. Only when the user asks for one, a
+  call of its own with the story model derives it from the initial prompt, the
+  summaries, the recent turns, and the latest narration.
+- The end of a quest is a candidate (§6) and enters canonical state only through
+  the shared approval (scope `story-turn`, rule 4). A proposed next quest is
+  transient and becomes a canonical `Goal` only when the user starts it (scope
+  `story-turn`, rule 9).
 - While world tracking is disabled (§6c), neither call runs.
 
 ## 7. Extensibility without a universal model service
@@ -371,8 +373,9 @@ scope remains binding unchanged.
   proposal.
 - Main-quest tests MUST cover an opening without a main quest, the owners after
   confirmation in player and director control, that a run with disabled quests
-  asks for none, an end without a quote, the derivation of the next quest, and
-  that a failed call keeps the turn and the goals.
+  asks for none, an end without a quote, that a turn asks for no next quest, the
+  proposal of the next quest, and that a failed call keeps the turn and the
+  goals.
 - Disabled-world-tracking tests MUST cover that turn Extraction is not invoked
   and that a turn still commits a new revision.
 - Architecture tests MUST enforce inward dependency direction for model ports,

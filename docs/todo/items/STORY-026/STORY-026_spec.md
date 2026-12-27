@@ -16,10 +16,10 @@ verworfene Wege stehen in den Notizen.
   Spielkonfiguration), im Wizard im Schritt „Stil“ und im laufenden Spiel unter
   „Einstellungen“ änderbar. Vorgabe: an, auch für schon laufende Spiele.
 - Aus heißt: Die Eröffnung fragt nach keiner Hauptquest, kein Zug prüft oder
-  leitet eine ab, und kein Ziel steht im Erzähl-Prompt. Das Feld neben der
+  beendet eine, und kein Ziel steht im Erzähl-Prompt. Das Feld neben der
   Geschichte und „Ziele“ in der Navigation sind ausgeblendet.
 - Gespeicherte Ziele bleiben unverändert. Nach dem Einschalten geht es mit der
-  offenen Hauptquest weiter; ist keine offen, leitet der nächste Zug eine ab.
+  offenen Hauptquest weiter; ist keine offen, kann der Spieler eine starten.
   Was in der Zwischenzeit geschah, prüft nur „Noch mal prüfen“.
 - „Ab hier neu erzählen“ ändert den Schalter nicht, wie die übrige
   Konfiguration.
@@ -44,7 +44,7 @@ verworfene Wege stehen in den Notizen.
   abgeleitet aus Prämisse, Genre und Eröffnung. Kein weiterer Modellaufruf.
 - Es gibt immer eine, auch bei ruhigen Geschichten; dann ist sie offen
   formuliert, etwa „Gewinne ihr Vertrauen“. Fehlt sie in der Antwort trotzdem,
-  gilt die Eröffnung, und der erste Zug leitet die Quest ab.
+  gilt die Eröffnung, und der Spieler kann im Spiel eine starten.
 - Der letzte Schritt des Wizards zeigt sie; Titel und Beschreibung sind dort
   änderbar, leere Texte werden abgelehnt.
 - Beim Bestätigen gehört sie allen Figuren, die dort als Spieler markiert sind,
@@ -61,15 +61,20 @@ verworfene Wege stehen in den Notizen.
 - Ein Ende braucht eine Belegstelle; ohne Beleg bleibt die Quest offen. Ob die
   Stelle wörtlich in der Erzählung steht, wird nur protokolliert. Fehlende
   Erwähnung beendet nichts. Titel und Beschreibung ändert der Aufruf nie.
-- Ist danach keine Hauptquest offen, leitet ein weiterer Aufruf mit dem
-  Story-Modell die nächste ab, aus Prämisse, Zusammenfassungen, letzten Zügen
-  und neuer Erzählung. Das gilt auch, wenn der Spieler die alte aufgegeben hat.
-- Auch ein Spiel, das vor dieser Story begann, bekommt so mit seinem nächsten
-  Zug eine Hauptquest, wenn Quests an sind.
-- Beides geht durch die gemeinsame Freigabe und wird mit dem Zug gespeichert.
-- Scheitert ein Aufruf auch beim zweiten Versuch, bleibt der Zug gültig, und die
+- Das Ende geht durch die gemeinsame Freigabe und wird mit dem Zug gespeichert.
+- Scheitert der Aufruf auch beim zweiten Versuch, bleibt der Zug gültig, und die
   Ziele bleiben, wie sie sind.
-- Bei ausgeschalteter Weltverfolgung entfällt beides.
+- Bei ausgeschalteter Weltverfolgung entfällt der Aufruf.
+
+## Nächste Hauptquest
+
+- Von allein entsteht keine. Ist keine offen, startet der Spieler eine neue: Die
+  KI schlägt sie aus Prämisse, Zusammenfassungen und letzten Zügen vor, Titel
+  und Beschreibung sind änderbar, gespeichert wird erst beim Starten.
+- Das gilt nach jedem Ende, nach dem Aufgeben und für Spiele, die ohne Hauptquest
+  laufen. Bis dahin geht das Spiel ohne Quest weiter.
+- Endet eine Quest in einem Zug, steht das unter dem Abschnitt, zusammen mit dem
+  Knopf für die nächste.
 
 ## Erzählung
 
@@ -107,4 +112,5 @@ verworfene Wege stehen in den Notizen.
 Freigegeben und eingetragen: `llm-integration` §5a, §6b, §6d und §8, `story-turn`
 Regeln 1, 2, 4, 5, 6 und 9, `persistence` Regel 3. In der Tabelle `## Scopes` von
 `architecture.md` gehört `Backend/src/story_game/application/main_quest/**` zu
-`story-turn`.
+`story-turn`. Für die neue Hauptquest auf Knopfdruck sind `story-turn` Regeln 4 und
+9 und `llm-integration` §6d und §8 am 2026-12-27 geändert.

@@ -602,6 +602,28 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
     geht und was schon erledigt ist, und die Erzählung richtet sich danach.
     Wer lieber frei spielt, schaltet Quests aus.
 
+- `NEW-hauptquest-neu-starten` **Nach dem Ende einer Hauptquest eine neue starten**
+  - Type: Task.
+  - Parent: `STORY-026`.
+  - Required for parent: Yes.
+  - Status: In progress.
+  - Created: 2026-12-27.
+  - Priority: Important.
+  - Dependencies: `TASK-133`.
+  - Goal: Endet eine Hauptquest, sieht der Spieler das in der Geschichte und
+    entscheidet selbst, wann eine neue beginnt.
+  - Completion criteria: 1. Endet eine Hauptquest in einem Zug, steht unter dem
+    Abschnitt, ob sie erledigt oder gescheitert ist, mit dem Knopf „Neue
+    Hauptquest starten“. Mit dem nächsten Zug verschwindet die Karte.
+    2. Auf der Seite „Ziele“ steht der Knopf, solange keine Hauptquest offen ist,
+    auch nach dem Aufgeben und in Spielen, die ohne Hauptquest laufen.
+    3. Der Knopf bringt einen Vorschlag der KI; Titel und Beschreibung sind
+    änderbar, „Anderer Vorschlag“ bringt einen neuen, erst „Starten“ speichert.
+    4. Kein Zug legt mehr von allein eine Hauptquest an.
+    5. Tests und Doku sind aktualisiert.
+  - Summary: Ist deine Hauptquest vorbei, sagt dir das Spiel Bescheid. Du
+    spielst weiter, solange du magst, und holst dir auf Knopfdruck eine neue.
+
 - `TASK-134` **Testspiel mit Hauptquest**
   - Uid: 12fcfb75-8fad-4994-88bf-9afec0c3a62b.
   - Type: Task.

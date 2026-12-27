@@ -56,7 +56,7 @@ def test_the_call_carries_the_task_the_quest_and_every_narration() -> None:
     )
     assert call.request.language == "de"
     assert call.request.system_prompts[0].startswith(
-        "Du prüfst, ob die Erzählung in [narration]"
+        "Du prüfst, was die Erzählung in [narration]"
     )
 
 

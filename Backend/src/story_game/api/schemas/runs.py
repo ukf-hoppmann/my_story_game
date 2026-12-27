@@ -219,11 +219,22 @@ class GoalActionRequestModel(APIModel):
     base_revision: int = Field(ge=1)
 
 
+class CountedEntryModel(APIModel):
+    """Something „Noch mal prüfen“ counted; ``stage`` is a position from 0."""
+
+    stage: int = Field(ge=0)
+    name: str
+    turn: int = Field(ge=1)
+    quote: str
+
+
 class GoalCheckResultModel(APIModel):
-    """What „Noch mal prüfen“ found; ``game_state`` is new only after an end."""
+    """What „Noch mal prüfen“ found; ``game_state`` is new only when something
+    was counted or the quest ended."""
 
     outcome: Literal["open", "completed", "failed"]
     quote: str | None
+    counted: list[CountedEntryModel]
     game_state: GameStateModel
 
 

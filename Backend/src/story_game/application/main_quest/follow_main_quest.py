@@ -27,14 +27,18 @@ from story_game.application.main_quest.derive_main_quest import (
     DeriveMainQuest,
     DeriveMainQuestRequest,
 )
-from story_game.application.main_quest.models import MainQuestCandidate, MainQuestEnd
+from story_game.application.main_quest.count_achieved import judge_check
+from story_game.application.main_quest.models import (
+    Achieved,
+    MainQuestCandidate,
+    MainQuestCheck,
+)
 from story_game.application.story_turn_errors import StoryTurnError
 from story_game.domain import (
     ActorRole,
     GameState,
     Goal,
     GoalKind,
-    GoalStageEntry,
     GoalStatus,
     StorySequence,
     StorySummarySegment,
@@ -42,22 +46,6 @@ from story_game.domain import (
 )
 
 DataT = TypeVar("DataT")
-
-_ENDED_STATUS = {
-    MainQuestOutcome.COMPLETED: GoalStatus.COMPLETED,
-    MainQuestOutcome.FAILED: GoalStatus.FAILED,
-}
-
-
-def _ended(goal: Goal, outcome: MainQuestOutcome, turn: StorySequence) -> Goal:
-    stages = goal.stages
-    if outcome is MainQuestOutcome.COMPLETED:
-        stages = tuple(
-            replace(stage, entries=(GoalStageEntry(stage.text, turn),))
-            for stage in stages
-        )
-    return replace(goal, status=_ENDED_STATUS[outcome], ended_at=turn, stages=stages)
-
 
 @dataclass(frozen=True, slots=True)
 class FollowMainQuestRequest:
@@ -73,9 +61,9 @@ class FollowMainQuest:
     """Composite of one turn: check the open quest, then derive if none is left.
 
     Each call is tried a second time. A call that fails twice costs its part of
-    the candidate only, so this operation never fails a turn. An end without a
-    quote leaves the quest open here; it travels along so that the approval
-    reports it.
+    the candidate only, so this operation never fails a turn. The check travels
+    along whether or not it ends the quest; the approval counts it and reports
+    what it drops.
     """
 
     def __init__(
@@ -98,23 +86,40 @@ class FollowMainQuest:
         open_quest = next(
             (goal for goal in quests if goal.status is GoalStatus.OPEN), None
         )
-        end: MainQuestEnd | None = None
+        check: MainQuestCheck | None = None
+        ending: Goal | None = None
+        """The open quest as it is stored if this turn ends it."""
         if open_quest is not None:
             verdict = self._twice(
                 "main_quest_check",
                 lambda: self._check.apply(self._check_request(request, open_quest)),
             )
-            if verdict is None or verdict.outcome is MainQuestOutcome.OPEN:
+            if verdict is None or (
+                verdict.outcome is MainQuestOutcome.OPEN and not verdict.achieved
+            ):
                 return Success(MainQuestCandidate())
-            end = MainQuestEnd(open_quest.id, verdict.outcome, verdict.quote)
-            if verdict.quote is None:
-                return Success(MainQuestCandidate(end))
+            check = MainQuestCheck(
+                open_quest.id,
+                tuple(
+                    Achieved(item.quote, item.stage, item.name)
+                    for item in verdict.achieved
+                ),
+                verdict.outcome is MainQuestOutcome.FAILED,
+                verdict.quote,
+            )
+            turn = StorySequence(state.story.current_turn_sequence + 1)
+            judged = judge_check(open_quest.stages, check, turn, one_per_stage=True)
+            if judged.status is None:
+                return Success(MainQuestCandidate(check))
+            ending = replace(
+                open_quest, status=judged.status, ended_at=turn, stages=judged.stages
+            )
 
         proposed = self._twice(
             "main_quest_next",
-            lambda: self._derive.apply(self._derive_request(request, quests, end)),
+            lambda: self._derive.apply(self._derive_request(request, quests, ending)),
         )
-        return Success(MainQuestCandidate(end, proposed))
+        return Success(MainQuestCandidate(check, proposed))
 
     def _twice(
         self, call: str, run: Callable[[], OperationResult[DataT, StoryTurnError]]
@@ -140,6 +145,7 @@ class FollowMainQuest:
             (request.narration,),
             quest.title,
             quest.description,
+            quest.stages,
             tuple(labels[item] for item in quest.owner_entity_ids if item in labels),
             request.game_state.configuration,
         )
@@ -148,16 +154,12 @@ class FollowMainQuest:
         self,
         request: FollowMainQuestRequest,
         quests: tuple[Goal, ...],
-        end: MainQuestEnd | None,
+        ending: Goal | None,
     ) -> DeriveMainQuestRequest:
         state = request.game_state
-        if end is not None:
+        if ending is not None:
             # The quest that ends with this turn belongs to the ended ones.
-            turn = StorySequence(state.story.current_turn_sequence + 1)
-            quests = tuple(
-                _ended(goal, end.outcome, turn) if goal.id == end.goal_id else goal
-                for goal in quests
-            )
+            quests = tuple(ending if goal.id == ending.id else goal for goal in quests)
         initialization = state.story.initialization
         return DeriveMainQuestRequest(
             configuration=state.configuration,

@@ -29,6 +29,28 @@ class MainQuestOutcome(StrEnum):
 
 
 @dataclass(frozen=True, slots=True)
+class MainQuestStageState:
+    """One stage as the check sees it: what is wanted and what is counted."""
+
+    text: str
+    target: int
+    counted: tuple[str, ...] = ()
+    """The names of what is counted already."""
+
+
+@dataclass(frozen=True, slots=True)
+class MainQuestAchievement:
+    """Something the model says the narration newly completes; a candidate."""
+
+    quote: str | None
+    stage: str
+    name: str
+
+    def __post_init__(self) -> None:
+        object.__setattr__(self, "quote", (self.quote or "").strip() or None)
+
+
+@dataclass(frozen=True, slots=True)
 class MainQuestCheckRequest:
     """The narration and the one quest; no player input and no world data."""
 
@@ -39,6 +61,7 @@ class MainQuestCheckRequest:
     description: str
     owners: tuple[str, ...]
     language: str
+    stages: tuple[MainQuestStageState, ...]
 
     def __post_init__(self) -> None:
         object.__setattr__(self, "system_prompts", _prompts(self.system_prompts))
@@ -49,6 +72,8 @@ class MainQuestCheckRequest:
             "narrations",
             tuple(_required(item, "Die Erzählung") for item in self.narrations),
         )
+        if not self.stages:
+            raise ValueError("Eine Quest hat mindestens eine Etappe")
         for name in ("title", "description", "language"):
             object.__setattr__(self, name, _required(getattr(self, name), name))
 
@@ -58,10 +83,14 @@ class MainQuestVerdict:
     """The model's answer; a candidate until the shared approval accepts it."""
 
     outcome: MainQuestOutcome
+    """``open`` or ``failed``; whether a quest is completed the game counts."""
     quote: str | None = None
-    """The sentence of the narration that ends the quest; never set for ``open``."""
+    """The sentence of the narration that shows the failure; never set for ``open``."""
+    achieved: tuple[MainQuestAchievement, ...] = ()
 
     def __post_init__(self) -> None:
+        if self.outcome is MainQuestOutcome.COMPLETED:
+            raise ValueError("Ob eine Quest erledigt ist, entscheidet nicht das Modell")
         quote = (self.quote or "").strip() or None
         if self.outcome is MainQuestOutcome.OPEN:
             quote = None
@@ -89,8 +118,10 @@ class MainQuestDerivationRequest:
 
 
 __all__ = [
+    "MainQuestAchievement",
     "MainQuestCheckRequest",
     "MainQuestDerivationRequest",
     "MainQuestOutcome",
+    "MainQuestStageState",
     "MainQuestVerdict",
 ]

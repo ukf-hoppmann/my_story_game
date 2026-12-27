@@ -1,4 +1,4 @@
-"""Approve the main-quest part of a turn: the end of the quest, the next one.
+"""Approve the main-quest part of a turn: what is counted, the end, the next one.
 
 The last step of the world-change approval (``story-turn`` rule 4, "Goals") and
 the whole approval of a repeated check. Nothing here writes state.
@@ -18,8 +18,15 @@ from story_game.application.diagnostics import (
     ProposalOrigin,
 )
 from story_game.application.initialization_models import ProposedMainQuest
-from story_game.application.llm import MainQuestOutcome
-from story_game.application.main_quest.models import MainQuestCandidate, MainQuestEnd
+from story_game.application.main_quest.count_achieved import (
+    Counted,
+    judge_check,
+)
+from story_game.application.main_quest.models import (
+    Achieved,
+    MainQuestCandidate,
+    MainQuestCheck,
+)
 from story_game.application.world_approval.approval_data import (
     ApprovedOperation,
     DroppedItem,
@@ -31,7 +38,6 @@ from story_game.domain import (
     Goal,
     GoalKind,
     GoalStage,
-    GoalStageEntry,
     GoalStatus,
     InvariantCode,
     StableId,
@@ -41,24 +47,8 @@ from story_game.domain import (
 )
 
 END_AREA = "main_quest_end"
+PROGRESS_AREA = "main_quest_progress"
 NEXT_AREA = "main_quest_next"
-
-_ENDED_STATUS = {
-    MainQuestOutcome.COMPLETED: GoalStatus.COMPLETED,
-    MainQuestOutcome.FAILED: GoalStatus.FAILED,
-}
-
-
-def _filled(
-    quest: Goal, outcome: MainQuestOutcome, sequence: StorySequence
-) -> tuple[GoalStage, ...]:
-    if outcome is not MainQuestOutcome.COMPLETED:
-        return quest.stages
-    return tuple(
-        replace(stage, entries=(GoalStageEntry(stage.text, sequence),))
-        for stage in quest.stages
-    )
-
 
 @dataclass(frozen=True, slots=True)
 class ApproveGoalsRequest:
@@ -68,6 +58,8 @@ class ApproveGoalsRequest:
     origin: ProposalOrigin
     sequence: StorySequence
     """The turn that ends the quest and begins the next one."""
+    one_per_stage: bool = True
+    """Holds in a turn; a repeated check may count several per stage."""
 
 
 @dataclass(frozen=True, slots=True)
@@ -76,13 +68,16 @@ class ApprovedGoals:
     dropped: tuple[DroppedItem, ...]
     proposed: int
     """How many parts the candidate had; each counts as one proposal item."""
+    counted: tuple[Counted, ...] = ()
+    """What was newly counted."""
 
 
 class ApproveGoals:
-    """An end needs a quote; a new quest only when none stays open.
+    """Count what is achieved; a new quest only when none stays open.
 
-    The new main quest belongs to every player character. Title and description
-    of an existing goal are never changed, and no side goal is added.
+    The new main quest belongs to every player character. Title, description and
+    the texts and targets of the stages of an existing goal are never changed,
+    and no side goal is added.
     """
 
     def __init__(
@@ -98,48 +93,74 @@ class ApproveGoals:
         world = request.world
         operations: list[ApprovedOperation] = []
         dropped: list[DroppedItem] = []
-        if candidate.end is not None:
-            world = self._end(request, world, candidate.end, operations, dropped)
+        counted: tuple[Counted, ...] = ()
+        proposed = 0
+        if candidate.check is not None:
+            check = candidate.check
+            proposed = len(check.achieved) + check.failed
+            world, counted = self._check(request, world, check, operations, dropped)
         if candidate.next is not None:
+            proposed += 1
             self._add(request, world, candidate.next, operations, dropped)
-        proposed = sum(part is not None for part in (candidate.end, candidate.next))
-        return Success(ApprovedGoals(tuple(operations), tuple(dropped), proposed))
+        return Success(
+            ApprovedGoals(tuple(operations), tuple(dropped), proposed, counted)
+        )
 
-    def _end(
+    def _check(
         self,
         request: ApproveGoalsRequest,
         world: WorldState,
-        end: MainQuestEnd,
+        check: MainQuestCheck,
         operations: list[ApprovedOperation],
         dropped: list[DroppedItem],
-    ) -> WorldState:
-        if end.quote is None:
-            self._drop(
-                request, END_AREA, end, InvariantCode.GOAL_END_WITHOUT_QUOTE, dropped
-            )
-            return world
+    ) -> tuple[WorldState, tuple[Counted, ...]]:
         try:
-            quest = world.goal(end.goal_id)
+            quest = world.goal(check.goal_id)
             if quest.status is not GoalStatus.OPEN:
                 self._drop(
-                    request, END_AREA, end, InvariantCode.GOAL_PERIOD_INVALID, dropped
+                    request,
+                    END_AREA,
+                    check,
+                    InvariantCode.GOAL_PERIOD_INVALID,
+                    dropped,
                 )
-                return world
+                return world, ()
+            judged = judge_check(
+                quest.stages, check, request.sequence, request.one_per_stage
+            )
+            for index, code in judged.rejected:
+                self._drop(
+                    request,
+                    PROGRESS_AREA,
+                    check.achieved[index],
+                    code,
+                    dropped,
+                    index=index,
+                )
+            if judged.end_code is not None:
+                self._drop(request, END_AREA, check, judged.end_code, dropped)
+            if not judged.counted and judged.status is None:
+                return world, ()
+            status = judged.status or GoalStatus.OPEN
             operation = UpdateGoal(
                 replace(
                     quest,
-                    status=_ENDED_STATUS[end.outcome],
-                    ended_at=request.sequence,
-                    stages=_filled(quest, end.outcome, request.sequence),
+                    status=status,
+                    ended_at=None if judged.status is None else request.sequence,
+                    stages=judged.stages,
                 )
             )
             world = world.apply_operation(operation)
         except DomainError as error:
             code = getattr(error, "code", InvariantCode.UNCLASSIFIED)
-            self._drop(request, END_AREA, end, code, dropped, str(error))
-            return world
-        operations.append(ApprovedOperation(operation, end.quote))
-        return world
+            self._drop(request, END_AREA, check, code, dropped, str(error))
+            return world, ()
+        if judged.status is GoalStatus.FAILED:
+            evidence = check.quote
+        else:
+            evidence = judged.counted[-1].quote if judged.counted else None
+        operations.append(ApprovedOperation(operation, evidence))
+        return world, judged.counted
 
     def _add(
         self,
@@ -180,15 +201,17 @@ class ApproveGoals:
         self,
         request: ApproveGoalsRequest,
         area: str,
-        item: MainQuestEnd | ProposedMainQuest,
+        item: MainQuestCheck | Achieved | ProposedMainQuest,
         code: InvariantCode,
         dropped: list[DroppedItem],
         reason: str | None = None,
+        *,
+        index: int = 0,
     ) -> None:
         content = self._diagnostics.content(
             "approve_world_changes.dropped",
             area=area,
-            index=0,
+            index=index,
             item=item,
             reason=reason,
         )
@@ -196,13 +219,13 @@ class ApproveGoals:
             ProposalItemDropped(
                 proposal=request.origin,
                 area=area,
-                index=0,
+                index=index,
                 code=code,
                 cause=DropCause.INVARIANT,
                 content_id=content.content_id,
             )
         )
-        dropped.append(DroppedItem(area, 0, DropCause.INVARIANT, code))
+        dropped.append(DroppedItem(area, index, DropCause.INVARIANT, code))
 
 
 __all__ = [
@@ -211,4 +234,5 @@ __all__ = [
     "ApprovedGoals",
     "END_AREA",
     "NEXT_AREA",
+    "PROGRESS_AREA",
 ]

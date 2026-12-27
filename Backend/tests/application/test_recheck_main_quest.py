@@ -13,6 +13,7 @@ from story_game.application.game_state import (
 from story_game.application.llm import (
     LLMError,
     LLMErrorKind,
+    MainQuestAchievement,
     MainQuestOutcome,
     MainQuestVerdict,
 )
@@ -22,7 +23,7 @@ from story_game.application.main_quest.recheck_main_quest import RecheckMainQues
 from story_game.application.player_input import NewPlayerInput
 from story_game.application.story_turn_errors import StoryTurnError
 from story_game.application.world_approval.approve_goals import ApproveGoals
-from story_game.domain import GoalStatus, StateRevision, StorySequence
+from story_game.domain import GoalStage, GoalStatus, StateRevision, StorySequence
 from tests.application.diagnostics_double import FakeDiagnosticsLog
 from tests.application.goal_store_double import STRANGER, GoalStore, quest
 from tests.application.main_quest_double import (
@@ -75,6 +76,56 @@ def test_an_end_with_a_quote_is_stored_with_the_latest_turn() -> None:
     assert (goal.status, goal.ended_at) == (GoalStatus.COMPLETED, StorySequence(3))
     assert result.data.state.revision == StateRevision(2)
     assert store.commits == 1
+
+
+def _named(name: str, quote: str) -> MainQuestAchievement:
+    return MainQuestAchievement(quote, "s1", name)
+
+
+def _counting(turns: int = 3, target: int = 3):
+    stages = (GoalStage("Aufträge", target), GoalStage("Geleit", 1))
+    return GoalStore(quest(stages=stages), turns=turns)
+
+
+def test_it_counts_what_is_missing_and_stores_the_turn_of_each_quote() -> None:
+    store = _counting()
+    verdict = MainQuestVerdict(
+        MainQuestOutcome.OPEN,
+        achieved=(_named("Zaun", "  ZUG   2. "), _named("Dach", "Nirgends.")),
+    )
+
+    result = recheck(store, ScriptedPort(Success(verdict)))
+
+    assert isinstance(result, Success), result
+    assert (result.data.outcome, result.data.quote) == (MainQuestOutcome.OPEN, None)
+    assert [(c.stage, c.name, c.turn) for c in result.data.counted] == [
+        (0, "Zaun", 2),
+        (0, "Dach", 3),
+    ]
+    assert result.data.counted[0].quote == "ZUG   2."
+    assert result.data.state.revision == StateRevision(2)
+    assert store.commits == 1
+
+
+def test_it_ends_the_quest_when_everything_is_full() -> None:
+    store = _counting(target=1)
+    verdict = MainQuestVerdict(
+        MainQuestOutcome.OPEN,
+        achieved=(
+            _named("Zaun", "Zug 1."),
+            MainQuestAchievement("Zug 2.", "s2", "Zusage"),
+        ),
+    )
+
+    result = recheck(store, ScriptedPort(Success(verdict)))
+
+    assert isinstance(result, Success), result
+    assert (result.data.outcome, result.data.quote) == (
+        MainQuestOutcome.COMPLETED,
+        "Zug 2.",
+    )
+    (goal,) = result.data.state.world.goals
+    assert (goal.status, goal.ended_at) == (GoalStatus.COMPLETED, StorySequence(3))
 
 
 @pytest.mark.parametrize(

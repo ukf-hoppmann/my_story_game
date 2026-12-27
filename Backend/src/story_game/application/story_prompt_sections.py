@@ -304,6 +304,12 @@ def _goal_line(goal: Goal, labels: dict[StableId, str]) -> str:
     return f"{goal.title} ({_GOAL_KIND_NAMES[goal.kind]} {of_whom}) — {goal.description}"
 
 
+def stage_status(target: int, names: tuple[str, ...]) -> str:
+    """``1 von 3: Zaun repariert``; how far one stage of a quest is."""
+    status = f"{len(names)} von {target}"
+    return f"{status}: {', '.join(names)}" if names else status
+
+
 def _label(entity_id: StableId, labels: dict[StableId, str]) -> str:
     return labels.get(entity_id, str(entity_id))
 
@@ -315,6 +321,7 @@ __all__ = [
     "configuration_text",
     "extraction_projection",
     "register_line",
+    "stage_status",
     "story_history_text",
     "story_state_text",
     "world_state_text",

@@ -16,8 +16,17 @@ from story_game.application.main_quest.follow_main_quest import (
     FollowMainQuest,
     FollowMainQuestRequest,
 )
-from story_game.application.main_quest.models import MainQuestCandidate, MainQuestEnd
-from story_game.domain import GoalStatus, StoryInitialization, StorySequence
+from story_game.application.main_quest.models import (
+    Achieved,
+    MainQuestCandidate,
+    MainQuestCheck,
+)
+from story_game.domain import (
+    GoalStage,
+    GoalStatus,
+    StoryInitialization,
+    StorySequence,
+)
 from tests.application import turn_context_world as w
 from tests.application.diagnostics_double import FakeDiagnosticsLog
 from tests.application.main_quest_double import (
@@ -75,20 +84,34 @@ def test_an_open_quest_that_stays_open_gives_an_empty_candidate() -> None:
     assert (request.title, request.owners) == ("Finde den Geheimgang", ("Maren",))
 
 
-@pytest.mark.parametrize(
-    "outcome", [MainQuestOutcome.COMPLETED, MainQuestOutcome.FAILED]
+FAILED_VERDICT = MainQuestVerdict(MainQuestOutcome.FAILED, "Der Gang stürzt ein.")
+FILLING = MainQuestCheck(
+    sid("g-main"),
+    (Achieved("Du stehst im Geheimgang.", "s1", "Geheimgang betreten"),),
+    False,
+    None,
 )
-def test_an_end_with_a_quote_leads_to_the_next_quest(outcome) -> None:
-    verdict = MainQuestVerdict(outcome, "Der Gang stürzt ein.")
+
+
+@pytest.mark.parametrize(
+    ("verdict", "check_result", "ended"),
+    [
+        (COMPLETED, FILLING, "erledigt"),
+        (
+            FAILED_VERDICT,
+            MainQuestCheck(sid("g-main"), (), True, "Der Gang stürzt ein."),
+            "gescheitert",
+        ),
+    ],
+    ids=["completed", "failed"],
+)
+def test_an_end_with_a_quote_leads_to_the_next_quest(verdict, check_result, ended) -> None:
     check, derive = ScriptedPort(Success(verdict)), ScriptedPort(Success(NEXT_QUEST))
 
     candidate = apply(follow(check, derive), state(w.goals()[0]))
 
-    assert candidate == MainQuestCandidate(
-        MainQuestEnd(sid("g-main"), outcome, "Der Gang stürzt ein."), NEXT_QUEST
-    )
+    assert candidate == MainQuestCandidate(check_result, NEXT_QUEST)
     prepared = derive.calls[0].request
-    ended = "erledigt" if outcome is MainQuestOutcome.COMPLETED else "gescheitert"
     assert prepared.ended_quests == (f"Finde den Geheimgang ({ended})",)
     assert prepared.initial_prompt == "Maren kommt in ein Wirtshaus."
     assert prepared.narration == "Der Gang stürzt ein."
@@ -96,12 +119,12 @@ def test_an_end_with_a_quote_leads_to_the_next_quest(outcome) -> None:
 
 
 def test_an_end_without_a_quote_counts_as_open_but_is_carried_along() -> None:
-    check = ScriptedPort(Success(MainQuestVerdict(MainQuestOutcome.COMPLETED)))
+    check = ScriptedPort(Success(MainQuestVerdict(MainQuestOutcome.FAILED)))
     derive = ScriptedPort(Success(NEXT_QUEST))
 
     candidate = apply(follow(check, derive), state(w.goals()[0]))
 
-    assert candidate.end == MainQuestEnd(sid("g-main"), MainQuestOutcome.COMPLETED, None)
+    assert candidate.check == MainQuestCheck(sid("g-main"), (), True, None)
     assert candidate.next is None
     assert derive.calls == []
 
@@ -141,7 +164,7 @@ def test_each_call_is_repeated_once() -> None:
 
     candidate = apply(follow(check, derive), state(w.goals()[0]))
 
-    assert candidate.end is not None and candidate.next == NEXT_QUEST
+    assert candidate.check is not None and candidate.next == NEXT_QUEST
     assert (len(check.calls), len(derive.calls)) == (2, 2)
 
 
@@ -165,8 +188,18 @@ def test_a_derivation_that_fails_twice_keeps_the_end() -> None:
         state(w.goals()[0]),
     )
 
-    assert candidate.end is not None and candidate.next is None
+    assert candidate.check is not None and candidate.next is None
     assert len(derive.calls) == 2
     failed = diagnostics.recorded[-1]
     assert failed.log_name() == "main_quest_failed"
     assert failed.log_fields()["call"] == "main_quest_next"
+
+
+def test_a_quest_that_is_not_yet_full_derives_nothing() -> None:
+    quest = replace(w.goals()[0], stages=(GoalStage("Aufträge", 2),))
+    derive = ScriptedPort(Success(NEXT_QUEST))
+
+    candidate = apply(follow(ScriptedPort(Success(COMPLETED)), derive), state(quest))
+
+    assert candidate.check is not None and candidate.next is None
+    assert derive.calls == []

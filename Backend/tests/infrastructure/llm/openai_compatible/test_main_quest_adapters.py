@@ -7,9 +7,11 @@ from story_game.application.initialization_models import ProposedMainQuest, Prop
 from story_game.application.llm import (
     GenerationOptions,
     LLMErrorKind,
+    MainQuestAchievement,
     MainQuestCheckRequest,
     MainQuestDerivationRequest,
     MainQuestOutcome,
+    MainQuestStageState,
     MainQuestVerdict,
 )
 
@@ -30,7 +32,16 @@ def _call(provider: Provider, request):
 
 
 CHECK = MainQuestCheckRequest(
-    ("Prüfe.",), ("Eins.", "Zwei."), "Jonas finden", "Er ist gefunden.", ("Mira", "Tom"), "de"
+    ("Prüfe.",),
+    ("Eins.", "Zwei."),
+    "Jonas finden",
+    "Er ist gefunden.",
+    ("Mira", "Tom"),
+    "de",
+    (
+        MainQuestStageState("Spuren finden", 3, ("Alte Karte",)),
+        MainQuestStageState("Jonas treffen", 1),
+    ),
 )
 DERIVATION = MainQuestDerivationRequest(
     ("Leite ab.",),
@@ -46,24 +57,37 @@ DERIVATION = MainQuestDerivationRequest(
 def test_the_check_sends_quest_and_narration_and_reads_the_verdict(
     provider: Provider,
 ) -> None:
-    client = RecordingClient('{"outcome": "completed", "quote": "Zwei."}')
+    client = RecordingClient(
+        '{"achieved": [{"quote": "Zwei.", "stage": "s1", "name": "Spur"}],'
+        ' "outcome": "failed", "quote": "Eins."}'
+    )
 
     result = main_quest_check_adapter(provider, client).check(_call(provider, CHECK))
 
-    assert result == Success(MainQuestVerdict(MainQuestOutcome.COMPLETED, "Zwei."))
+    assert result == Success(
+        MainQuestVerdict(
+            MainQuestOutcome.FAILED,
+            "Eins.",
+            (MainQuestAchievement("Zwei.", "s1", "Spur"),),
+        )
+    )
     request = client.request
     assert (request.temperature, request.max_tokens) == (0.2, 300)
     assert request.response_format.name == "main_quest_check"
-    assert request.response_format.schema["properties"]["outcome"]["enum"] == [
-        "open",
-        "completed",
-        "failed",
-    ]
+    schema = request.response_format.schema
+    assert set(schema["required"]) == {"achieved", "outcome", "quote"}
+    assert schema["properties"]["outcome"]["enum"] == ["open", "failed"]
+    (item,) = schema["$defs"].values()
+    assert set(item["required"]) == {"quote", "stage", "name"}
+    assert item["additionalProperties"] is False
     assert request.messages[0].content == "Prüfe."
     assert request.messages[1].content == (
         "[language]\nde\n\n"
         "[main_quest]\ntitle: Jonas finden\ndescription: Er ist gefunden.\n"
-        "owners: Mira, Tom\n\n"
+        "owners: Mira, Tom\n"
+        "stages:\n"
+        "- s1: Spuren finden (1 von 3: Alte Karte)\n"
+        "- s2: Jonas treffen (0 von 1)\n\n"
         "[narration]\nEins.\n\nZwei."
     )
 
@@ -81,6 +105,31 @@ def test_an_unusable_verdict_is_an_invalid_response(
 
     assert isinstance(result, Failure)
     assert result.error.kind is LLMErrorKind.INVALID_RESPONSE
+
+
+@pytest.mark.parametrize(
+    ("answer", "achieved"),
+    [
+        ('{"achieved": "nichts", "outcome": "open", "quote": ""}', ()),
+        ('{"outcome": "open", "quote": ""}', ()),
+        ('{"achieved": [null, "s1"], "outcome": "open", "quote": ""}', ()),
+        (
+            '{"achieved": [{"stage": 1, "extra": "x"}], "outcome": "open", "quote": ""}',
+            (MainQuestAchievement(None, "", ""),),
+        ),
+        ('{"achieved": [], "outcome": "completed", "quote": "x"}', ()),
+    ],
+)
+def test_unusable_parts_of_a_verdict_do_not_cost_the_answer(
+    provider: Provider, answer: str, achieved: tuple
+) -> None:
+    result = main_quest_check_adapter(provider, RecordingClient(answer)).check(
+        _call(provider, CHECK)
+    )
+
+    assert result == Success(
+        MainQuestVerdict(MainQuestOutcome.OPEN, achieved=achieved)
+    )
 
 
 def test_the_derivation_sends_the_story_and_reads_the_quest(provider: Provider) -> None:

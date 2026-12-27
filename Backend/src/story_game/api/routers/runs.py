@@ -26,6 +26,7 @@ from story_game.api.schemas.runs import (
     CharacterDecisionModel,
     ConfirmRunProposalRequestModel,
     ContinuationModel,
+    CountedEntryModel,
     EditCharacterRequestModel,
     GoalActionRequestModel,
     GoalCheckResultModel,
@@ -430,6 +431,12 @@ def check_goal(
     return GoalCheckResultModel(
         outcome=checked.outcome.value,
         quote=checked.quote,
+        counted=[
+            CountedEntryModel(
+                stage=item.stage, name=item.name, turn=item.turn, quote=item.quote
+            )
+            for item in checked.counted
+        ],
         game_state=game_state_to_api(checked.state),
     )
 

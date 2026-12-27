@@ -185,8 +185,11 @@ def test_new_entities_of_other_kinds_get_no_actor() -> None:
         )
     )
 
-    assert len(changes) == 4
-    assert all(isinstance(c, CreateEntity) and c.entity.actor is None for c in changes)
+    created = [c for c in changes if isinstance(c, CreateEntity)]
+    assert len(created) == 4
+    assert all(c.entity.actor is None for c in created)
+    # The new item lies at the scene (STORY-024).
+    assert [type(c) for c in changes if not isinstance(c, CreateEntity)] == [AddLink]
 
 
 def test_a_handle_resolves_to_the_entity_it_stood_for() -> None:
@@ -545,7 +548,10 @@ def test_a_domain_drop_names_code_item_and_kinds_of_the_link() -> None:
     )
 
     assert isinstance(result, Success)
-    assert [type(c) for c in result.data.approved.changes] == [CreateEntity, AddLink, AddFact]
+    # The second link places the new item at the scene (STORY-024).
+    assert [type(c) for c in result.data.approved.changes] == [
+        CreateEntity, AddLink, AddFact, AddLink,
+    ]
     (event,) = _dropped(diagnostics)
     assert event.code is InvariantCode.POSSESSES_SOURCE_NOT_ACTOR
     assert (event.area, event.index) == ("added_links", 1)

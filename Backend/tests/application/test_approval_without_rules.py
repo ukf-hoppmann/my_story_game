@@ -71,6 +71,10 @@ CASES = {
     "one_whereabouts": TurnChangeCandidate(
         added_links=(CandidateLink("e7", "e5", RelationKind.LOCATED_IN),),
     ),
+    "item_places": TurnChangeCandidate(
+        added_links=(CandidateLink("e6", "e7", RelationKind.LOCATED_IN),),
+    ),
+    "place_new_items": TurnChangeCandidate(new_entities=(_item("n1", "Beutel"),)),
     "name_characters": TurnChangeCandidate(
         entity_updates=(_named("e1", "Mira"),)
     ),

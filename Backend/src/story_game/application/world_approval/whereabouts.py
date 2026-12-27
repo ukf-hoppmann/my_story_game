@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
+from typing import Mapping
 
 from story_game.application.world_approval.approval_data import Item
 from story_game.domain import (
@@ -61,6 +62,20 @@ def link_ends(
     return {entity.id: LinkEnd(entity.kind, entity.is_actor) for entity in entities}
 
 
+def main_scene(
+    ends: Mapping[StableId, LinkEnd], scene: tuple[StableId, ...]
+) -> StableId | None:
+    """The first of the proposed scene entries that is a location."""
+    return next(
+        (
+            entry
+            for entry in scene
+            if entry in ends and ends[entry].kind is EntityKind.LOCATION
+        ),
+        None,
+    )
+
+
 def placed_thing(
     kind: RelationKind, source: StableId, target: StableId
 ) -> StableId | None:
@@ -76,4 +91,4 @@ def placed_thing(
     return None
 
 
-__all__ = ["LinkEnd", "fits", "lies_on", "link_ends", "placed_thing"]
+__all__ = ["LinkEnd", "fits", "lies_on", "link_ends", "main_scene", "placed_thing"]

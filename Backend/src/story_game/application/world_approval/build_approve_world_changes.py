@@ -32,6 +32,10 @@ from story_game.application.world_approval.find_no_things import FindNoThings
 from story_game.application.world_approval.follow_scene import FollowScene
 from story_game.application.world_approval.group_changes import GroupChanges
 from story_game.application.world_approval.keep_last_location import KeepLastLocation
+from story_game.application.world_approval.place_new_items import PlaceNewItems
+from story_game.application.world_approval.translate_item_places import (
+    TranslateItemPlaces,
+)
 from story_game.application.world_approval.keep_one_whereabouts import (
     KeepOneWhereabouts,
 )
@@ -71,6 +75,8 @@ def build_approve_world_changes(
     fill_profile: FillCharacterProfile = FillCharacterProfile(),
     name_characters: NameCharacters | None = NameCharacters(),
     one_whereabouts: KeepOneWhereabouts | None = KeepOneWhereabouts(),
+    item_places: type[TranslateItemPlaces] | None = TranslateItemPlaces,
+    place_new_items: type[PlaceNewItems] | None = PlaceNewItems,
 ) -> ApproveWorldChanges:
     """Wire the steps with their rules.
 
@@ -89,9 +95,14 @@ def build_approve_world_changes(
             name_characters,
         ),
         BuildChanges(new_id, BuildEntityChanges(condition_changes, fill_profile)),
+        None if item_places is None else item_places(new_id),
         one_whereabouts,
         GroupChanges(last_location),
-        ApplyChanges(equal_entry, scene_fact_expiry),
+        ApplyChanges(
+            equal_entry,
+            scene_fact_expiry,
+            None if place_new_items is None else place_new_items(new_id),
+        ),
         ReportChanges(diagnostics, ReportCleanedItems(diagnostics)),
         ApproveGoals(new_id, diagnostics),
     )

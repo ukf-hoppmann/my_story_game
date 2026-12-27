@@ -10,6 +10,8 @@ state.
 
 from __future__ import annotations
 
+from dataclasses import replace
+
 from story_game.application.contracts import Success
 from story_game.application.world_approval.apply_changes import (
     ApplyChanges,
@@ -26,7 +28,15 @@ from story_game.application.world_approval.approval_data import (
     ApproveWorldChangesRequest,
     DroppedItem,
 )
-from story_game.application.world_approval.assign_references import AssignReferences
+from story_game.application.world_approval.assign_references import (
+    AssignedReferences,
+    AssignReferences,
+)
+from story_game.application.world_approval.report_cleaned_items import CleanedItem
+from story_game.application.world_approval.translate_item_places import (
+    TranslateItemPlaces,
+    TranslateItemPlacesRequest,
+)
 from story_game.application.world_approval.build_changes import (
     BuildChanges,
     BuildChangesRequest,
@@ -52,7 +62,8 @@ class ApproveWorldChanges:
 
     The order of the steps is the approval: assign the references
     (``AssignReferences``), build an operation per item (``BuildChanges``),
-    keep one whereabouts per item (``KeepOneWhereabouts``), group what only holds together (``GroupChanges``), apply to a working copy
+    say where what lies on an item is (``TranslateItemPlaces``), keep one
+    whereabouts per item (``KeepOneWhereabouts``), group what only holds together (``GroupChanges``), apply to a working copy
     (``ApplyChanges``), then the main quest (``ApproveGoals``, only with a
     candidate and a turn number) and report what fell (``ReportChanges``). There is no
     threshold, so even an almost entirely invalid candidate yields a result.
@@ -64,6 +75,7 @@ class ApproveWorldChanges:
         self,
         assign_references: AssignReferences,
         build_changes: BuildChanges,
+        translate_item_places: TranslateItemPlaces | None,
         keep_one_whereabouts: KeepOneWhereabouts | None,
         group_changes: GroupChanges,
         apply_changes: ApplyChanges,
@@ -72,6 +84,7 @@ class ApproveWorldChanges:
     ) -> None:
         self._assign_references = assign_references
         self._build_changes = build_changes
+        self._translate_item_places = translate_item_places
         self._keep_one_whereabouts = keep_one_whereabouts
         self._group_changes = group_changes
         self._apply_changes = apply_changes
@@ -92,6 +105,7 @@ class ApproveWorldChanges:
                 assigned.labels,
             )
         ).data
+        built, placed = self._translate(proposal, assigned, built)
         settled = self._settle(built)
         grouped = self._group_changes.apply(
             GroupChangesRequest(
@@ -137,7 +151,7 @@ class ApproveWorldChanges:
                 proposal.candidate,
                 assigned.references.entities,
                 applied.drops,
-                (*assigned.cleaned, *built.cleaned),
+                (*assigned.cleaned, *built.cleaned, *placed, *applied.cleaned),
                 goals.proposed,
                 len(goals.dropped),
             )
@@ -148,6 +162,35 @@ class ApproveWorldChanges:
                 (*dropped, *goals.dropped),
                 applied.expired,
             )
+        )
+
+    def _translate(
+        self,
+        proposal: ApproveWorldChangesRequest,
+        assigned: AssignedReferences,
+        built: BuiltChanges,
+    ) -> tuple[BuiltChanges, tuple[CleanedItem, ...]]:
+        """What lies on an item, with the whereabouts of that item instead."""
+        if self._translate_item_places is None:
+            return built, ()
+        found = self._translate_item_places.apply(
+            TranslateItemPlacesRequest(
+                built.world,
+                proposal.candidate,
+                assigned.references.entities,
+                built.items,
+                tuple(entry.location_id for entry in built.scene),
+                built.drops,
+            )
+        ).data
+        return (
+            replace(
+                built,
+                items=found.items,
+                drops=found.drops,
+                attempts={**built.attempts, **found.attempts},
+            ),
+            found.cleaned,
         )
 
     def _settle(self, built: BuiltChanges) -> OneWhereabouts:

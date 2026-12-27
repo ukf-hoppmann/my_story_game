@@ -395,6 +395,8 @@ class CleanCause(StrEnum):
     """A text for a profile field that already says something else."""
     UNUSABLE_NAME = "unusable_name"
     """No proper name, or the name of someone else."""
+    PLACED_IN_SCENE = "placed_in_scene"
+    """An item put on an item, or new without whereabouts, got one."""
 
 
 @dataclass(frozen=True, slots=True)
@@ -402,7 +404,7 @@ class ProposalItemCleaned:
     """Something in a proposal item was changed, the item itself went on.
 
     ``area`` and ``index`` name the item, ``count`` how many parts ``cause``
-    removed, replaced or (``followed_scene``) added. ``content_id`` points to
+    removed, replaced or (``followed_scene``, ``placed_in_scene``) added. ``content_id`` points to
     their text in the content file.
     """
 

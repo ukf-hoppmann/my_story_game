@@ -174,6 +174,7 @@ dessen Hilfe. Der Befehl braucht kein Docker-Compose, aber die Umgebung
 ./story-starter bench list
 ./story-starter bench run --last 1 --variants V0,V1 --repeat 1
 ./story-starter bench report --format markdown -o bench-report.md
+./story-starter bench compare --variants V4,V5
 ```
 
 - Gestartet wird `.venv/bin/python -m tools.extraction_bench` (Windows:

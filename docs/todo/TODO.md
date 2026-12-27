@@ -666,3 +666,53 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
   - Summary: Du kannst mehrere Modal-Konten in einer Datei auf dem Server
     hinterlegen und in den Bild-Einstellungen auswählen, über welches die
     nächsten Bilder laufen.
+
+- `STORY-020` **Extraktionsvarianten mit einem Vergleichs-Tool messen**
+  - Uid: 6cb8cca1-c548-422d-a14a-13d2b98b6227.
+  - Type: Story.
+  - Parent: `EPIC-002`.
+  - Required for parent: No.
+  - Status: In progress.
+  - Created: 2026-12-18.
+  - Priority: Important.
+  - Dependencies: None.
+  - Goal: Ein eigenständiges Tool spielt gespeicherte Zug-Extraktionen mit
+    mehreren Varianten gegen das lokale Modell nach (V0 heute, V1
+    umgedrehte Aufgabe, V2 V1 mit zugeschnittenem Weltausschnitt, V3
+    zweistufig mit Register) und schreibt textfreie Benchmarks, damit der
+    Owner auf gleicher Eingabe entscheiden kann, welche Variante ins Spiel
+    kommt. Befunde aus `TASK-083`.
+  - Completion criteria: 1. Das Tool lädt gespeicherte Züge (Erzählung und
+    Welt der Basisrevision) und spielt jede Variante mehrfach nach, ohne das
+    Spiel oder die Datenbank zu verändern.
+    2. Je Lauf entstehen textfreie Benchmarks (Token, Denken, Dauer,
+    Ergebnis, Änderungen je Bereich, Übereinstimmung, Domänenprüfung) und
+    getrennt davon eine Inhaltsdatei mit Prompts und Antworten.
+    3. Ein Report vergleicht die Varianten je Zug und insgesamt.
+    4. Der Owner hat auf Basis der Zahlen entschieden; die Entscheidung
+    steht in den Notes, und für die Übernahme ins Spiel ist eine eigene
+    Task angelegt.
+  - Summary: Vergleichs-Tool für Extraktionsvarianten auf gleicher Eingabe,
+    damit die Entscheidung für eine schnellere Extraktion auf Zahlen beruht.
+
+- `NEW-bench-v5-englisch` **Englische Extraktions-Prompts im Vergleichs-Tool messen (V5)**
+  - Type: Task.
+  - Parent: `STORY-020`.
+  - Required for parent: Yes.
+  - Status: In progress.
+  - Created: 2026-12-27.
+  - Priority: Important.
+  - Dependencies: None.
+  - Goal: Das Vergleichs-Tool bekommt die Variante V5 (wie V4, nur mit
+    englischen Anweisungen), damit der Owner messen kann, ob Englisch die
+    Zug-Extraktion mit dem lokalen Modell verbessert. Das Spiel bleibt
+    unverändert.
+  - Completion criteria: 1. V5 sendet dieselbe Welt, Erzählung und dasselbe
+    Schema wie V4 mit englischen Anweisungen; `run` nennt geänderte deutsche
+    Quelltexte.
+    2. Der Report zählt englisch aussehende Texte je Variante.
+    3. `compare` stellt die Vorschläge zweier Varianten zum Lesen gegenüber.
+    4. Der Owner hat V4 gegen V5 gemessen und nach der vorab festgelegten
+    Regel entschieden; die Entscheidung steht in den Notes.
+  - Summary: V5 misst, ob englische Anweisungen die Extraktion verbessern;
+    das Werkzeug ist gebaut, deine Messung steht aus.

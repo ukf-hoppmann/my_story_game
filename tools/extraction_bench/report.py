@@ -71,6 +71,15 @@ def _agreement(lines: list[dict[str, Any]], key: str) -> str:
     return f"{same} gleich / {only_variant} nur Variante / {only_reference} nur Referenz"
 
 
+def _english(lines: list[dict[str, Any]]) -> str:
+    """Englisch aussehende Texte; Zeilen ohne die Zählung (ältere) zählen nicht mit."""
+
+    counts = [value for line in lines if (value := line["result"].get("language"))]
+    if not counts:
+        return "–"
+    return f"{sum(c['english'] for c in counts)} von {sum(c['texts'] for c in counts)}"
+
+
 def step_detail(group: list[dict[str, Any]]) -> list[str]:
     """Teilaufrufe (Mittel je Lauf) und Kennzahlen des ersten Schritts, falls die Variante mehrstufig ist."""
 
@@ -160,6 +169,7 @@ def by_variant(lines: list[dict[str, Any]], fmt: str) -> tuple[list[str], list[s
             f"  Änderungen je Bereich (Mittel): {per_area or '–'}",
             f"  Übereinstimmung mit V0:   {_agreement(group, 'with_v0')}",
             f"  Übereinstimmung mit Spiel: {_agreement(group, 'with_game')}",
+            f"  Englische Texte: {_english(group)}",
             "  Ablehnungen: "
             + (", ".join(f"{code} ×{n}" for code, n in rejections.most_common()) or "keine"),
             f"  Teilweise freigegeben: {partial} von {len(approved)} Zügen; verworfene Einträge: "

@@ -21,5 +21,6 @@ Items:
 - my_story_game:TASK-089
 - my_story_game:TASK-090
 - my_story_game:TASK-091
+- my_story_game:NEW-bench-v5-englisch
 
 Debug-Log mit Analyse- und Inhaltsdatei, um Fehler der Welt-Extraktion gezielt zu finden.

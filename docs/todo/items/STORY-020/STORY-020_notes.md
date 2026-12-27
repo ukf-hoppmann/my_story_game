@@ -2,18 +2,20 @@
 
 ## State
 
-- Goal/Status: Abgeschlossen, vom Owner bestätigt. (2026-12-26)
-- Next step: Keiner. (2026-12-26)
-- Open: Nichts; ein Vergleich V0 gegen V4 wurde nicht gemessen. (2026-12-26)
+- Goal/Status: Wieder geöffnet für die Messung Englisch gegen Deutsch (V5). (2026-12-27)
+- Next step: Owner misst V4 gegen V5 (`NEW-bench-v5-englisch`). (2026-12-27)
+- Open:
+  - Ob englische Anweisungen die Extraktion verbessern. (2026-12-27)
+  - Ein Vergleich V0 gegen V4 wurde nicht gemessen. (2026-12-26)
 - Decided:
-  - Abschluss bestätigt; geteilte Extraktion und Register sind die Varianten im Spiel (Owner, 2026-12-26)
+  - Wieder geöffnet; nur das Vergleichs-Tool ändert sich, nicht das Spiel. (2026-12-27)
+  - Englisch gewinnt nur nach der vorab festgelegten Regel, bei Gleichstand bleibt Deutsch. (2026-12-27)
   - Vergleich in einem eigenständigen Tool auf gespeicherten Zügen, nicht im Spiel. (2026-12-18)
   - Welt aus der Datenbank (Basisrevision), Namenserkennung als Backend-Klasse im Tool. (2026-12-18)
   - Textfreie Benchmarks und getrennte Inhaltsdatei. (2026-12-18)
-  - Kein Umschalter im Spiel und keine Architekturänderung vor der Entscheidung. (2026-12-18)
-- References: TASK-083, TASK-084, TASK-055, STORY-019, TASK-087, TASK-088, TASK-089, TASK-099
+- References: NEW-bench-v5-englisch, TASK-083, TASK-055, TASK-087, TASK-088, TASK-089, TASK-099
 
-State confirmed after entry 2026-12-26 — Backlog bereinigt (dd3741b7fc84)
+State confirmed after entry 2026-12-27 — Wieder geöffnet: Englisch gegen Deutsch (27efc23992d5)
 
 ## 2026-12-18 — Anlage
 
@@ -73,3 +75,19 @@ Beobachtungen:
 ### Open
 
 - Nichts. Die Zählung von Dubletten im Tool (`TASK-097`) ist abgelehnt.
+
+## 2026-12-27 — Wieder geöffnet: Englisch gegen Deutsch
+
+### Discussed
+
+- Der Owner will messen, ob englische statt deutscher Anweisungen die Zug-Extraktion mit dem lokalen Modell verbessern. Ein neuer Task unter dieser Story passt besser als eine neue Story, weil dasselbe Werkzeug erweitert wird.
+
+### Decided
+
+- Story wieder öffnen und `NEW-bench-v5-englisch` darunter anlegen (Owner, Freigabe „Dann umsetzen“).
+- Nur das Vergleichs-Tool; Backend, Frontend, Schema und Datenbank bleiben unverändert.
+- Entscheidungsregel vorab: Englisch gewinnt nur, wenn V5 nicht mehr ungültige Ergebnisse oder verworfene Einträge hat als V4, praktisch keine englischen Texte liefert und in der Gegenüberstellung erkennbar besser ist. Sonst bleibt Deutsch; eine Übernahme ins Spiel wäre ein eigener Schritt.
+
+### Open
+
+- Messung des Owners.

@@ -3369,38 +3369,6 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
     `STORY-024` und `STORY-022` überführt. Die offenen Fragen zum langen
     Denken entfallen, weil das heutige Extraktionsmodell ohne Denken läuft.
 
-- `STORY-020` **Extraktionsvarianten mit einem Vergleichs-Tool messen**
-  - Uid: 6cb8cca1-c548-422d-a14a-13d2b98b6227.
-  - Type: Story.
-  - Parent: `EPIC-002`.
-  - Required for parent: No.
-  - Status: Completed.
-  - Created: 2026-12-18.
-  - Priority: Important.
-  - Dependencies: None.
-  - Goal: Ein eigenständiges Tool spielt gespeicherte Zug-Extraktionen mit
-    mehreren Varianten gegen das lokale Modell nach (V0 heute, V1
-    umgedrehte Aufgabe, V2 V1 mit zugeschnittenem Weltausschnitt, V3
-    zweistufig mit Register) und schreibt textfreie Benchmarks, damit der
-    Owner auf gleicher Eingabe entscheiden kann, welche Variante ins Spiel
-    kommt. Befunde aus `TASK-083`.
-  - Completion criteria: 1. Das Tool lädt gespeicherte Züge (Erzählung und
-    Welt der Basisrevision) und spielt jede Variante mehrfach nach, ohne das
-    Spiel oder die Datenbank zu verändern.
-    2. Je Lauf entstehen textfreie Benchmarks (Token, Denken, Dauer,
-    Ergebnis, Änderungen je Bereich, Übereinstimmung, Domänenprüfung) und
-    getrennt davon eine Inhaltsdatei mit Prompts und Antworten.
-    3. Ein Report vergleicht die Varianten je Zug und insgesamt.
-    4. Der Owner hat auf Basis der Zahlen entschieden; die Entscheidung
-    steht in den Notes, und für die Übernahme ins Spiel ist eine eigene
-    Task angelegt.
-  - Summary: Vergleichs-Tool für Extraktionsvarianten auf gleicher Eingabe,
-    damit die Entscheidung für eine schnellere Extraktion auf Zahlen beruht.
-  - Resolution: Vom Owner am 2026-12-26 als erledigt bestätigt. Das Tool ist fertig
-    (`TASK-087` bis `TASK-089`). Ins Spiel kommen die geteilte Extraktion
-    (`TASK-055`) und das Register aller Einträge (`TASK-099`). Ein Vergleich
-    V0 gegen V4 wurde nicht gemessen.
-
 - `TASK-055` **Spezialisierte WorldState-Extraktion (mehrere fokussierte Aufrufe) prüfen**
   - Uid: 8f7aebfc-daed-4ffb-b93e-a2da998601b1.
   - Type: Task.

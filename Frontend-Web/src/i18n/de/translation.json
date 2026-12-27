@@ -19,6 +19,10 @@
     "toolingGeneric": "Ein technischer Fehler ist aufgetreten und wurde protokolliert. Bitte versuche es erneut.",
     "backendError": "Fehler: {{message}}"
   },
+  "quests": {
+    "label": "Quests",
+    "hint": "Deine Geschichte bekommt eine Hauptquest. Schalte sie aus, wenn du lieber ohne Ziel spielst."
+  },
   "characterProfile": {
     "title": "Steckbrief",
     "empty": "Noch nichts festgelegt.",
@@ -181,7 +185,8 @@
     "goalStatus": {
       "open": "Offen",
       "completed": "Erledigt",
-      "failed": "Gescheitert"
+      "failed": "Gescheitert",
+      "abandoned": "Aufgegeben"
     },
     "role": {
       "player": "Spieler",
@@ -408,6 +413,7 @@
     "loadingOptions": "Lade Optionen …",
     "catalogError": "Optionen konnten nicht geladen werden. Bitte versuche es erneut.",
     "laterHint": "Du kannst alles später anpassen.",
+    "questsHint": "$t(quests.hint) Du kannst das im Spiel jederzeit ändern.",
     "premisePlaceholder": "Worum geht es in deiner Geschichte?",
     "controlModePlayer": "Ich-Charakter",
     "controlModeDirector": "Regie",
@@ -428,6 +434,13 @@
     "regenerate": "Neu generieren",
     "rolePlayer": "Spieler",
     "roleNpc": "NPC",
+    "mainQuest": {
+      "heading": "Hauptquest",
+      "title": "Titel",
+      "description": "Worum es geht",
+      "textMissing": "Gib der Hauptquest einen Titel und beschreibe, worum es geht.",
+      "none": "Für diese Geschichte gibt es noch keine Hauptquest."
+    },
     "noPlayerSelected": "Wähle eine Figur als Spieler, bevor du beginnst.",
     "startError": "Die Geschichte konnte nicht gestartet werden. Bitte versuche es erneut.",
     "creatingStory": "Geschichte wird erstellt …",

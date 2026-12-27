@@ -55,6 +55,7 @@ function configuration(profile: Partial<GameConfiguration["prompt_profile"]> = {
     narrative_boundaries: [],
     prompt_package_id: "story.base",
     prompt_package_version: "1",
+    quests_enabled: true,
   };
 }
 
@@ -142,6 +143,7 @@ describe("Story settings of a running game", () => {
         challenge: "demanding",
         content_profile: "teen",
       },
+      quests_enabled: true,
     });
     expect(await screen.findByText("Übernommen, gilt ab dem nächsten Abschnitt.")).toBeInTheDocument();
     expect(apply()).toBeDisabled();
@@ -158,6 +160,39 @@ describe("Story settings of a running game", () => {
     await userEvent.click(chip("Verwerfen"));
 
     expect(chip("Standard")).toHaveAttribute("aria-pressed", "true");
+    expect(apply()).toBeDisabled();
+  });
+
+  it("switches quests off with „Übernehmen“", async () => {
+    const off = { ...configuration(), quests_enabled: false };
+    vi.spyOn(client, "loadRun").mockResolvedValueOnce(document()).mockResolvedValue(document(off));
+    const update = vi.spyOn(client, "updateConfiguration").mockResolvedValue(document(off).game_state);
+    await openSettings();
+    const quests = screen.getByRole("checkbox", { name: "Quests" });
+    expect(quests).toBeChecked();
+    expect(quests).toHaveAccessibleDescription(
+      "Deine Geschichte bekommt eine Hauptquest. Schalte sie aus, wenn du lieber ohne Ziel spielst.",
+    );
+
+    await userEvent.click(quests);
+    expect(screen.getByText("Nicht übernommene Änderungen.")).toBeInTheDocument();
+    expect(update).not.toHaveBeenCalled();
+    await userEvent.click(apply());
+
+    expect(update).toHaveBeenCalledWith(RUN_ID, expect.objectContaining({ quests_enabled: false }));
+    expect(await screen.findByText("Übernommen, gilt ab dem nächsten Abschnitt.")).toBeInTheDocument();
+    expect(screen.getByRole("checkbox", { name: "Quests" })).not.toBeChecked();
+    expect(apply()).toBeDisabled();
+  });
+
+  it("discards a changed quests switch", async () => {
+    vi.spyOn(client, "loadRun").mockResolvedValue(document());
+    await openSettings();
+
+    await userEvent.click(screen.getByRole("checkbox", { name: "Quests" }));
+    await userEvent.click(chip("Verwerfen"));
+
+    expect(screen.getByRole("checkbox", { name: "Quests" })).toBeChecked();
     expect(apply()).toBeDisabled();
   });
 

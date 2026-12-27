@@ -53,6 +53,7 @@ from story_game.application import (
     ConfirmGameRunProposalRequest,
     ControllableCharacterSeed,
     ItemDecision,
+    MainQuestEdit,
     PlayStoryTurnRequest,
     ProposeGameRunRequest,
     RunInitiator,
@@ -162,6 +163,7 @@ def propose_run(
     configuration = replace(
         DEFAULT_GAME_CONFIGURATION,
         language=payload.language,
+        quests_enabled=payload.quests_enabled,
         prompt_profile=PromptProfile(
             genre=payload.prompt_profile.genre,
             tone=payload.prompt_profile.tone,
@@ -220,6 +222,13 @@ def confirm_run(
                 ),
                 item_decisions=tuple(
                     _item_decision(item) for item in payload.item_decisions
+                ),
+                main_quest=(
+                    None
+                    if payload.main_quest is None
+                    else MainQuestEdit(
+                        payload.main_quest.title, payload.main_quest.description
+                    )
                 ),
             )
         )
@@ -295,6 +304,11 @@ def update_configuration(
         narrative_boundaries=current.narrative_boundaries,
         prompt_package_id=current.prompt_package_id,
         prompt_package_version=current.prompt_package_version,
+        quests_enabled=(
+            current.quests_enabled
+            if payload.quests_enabled is None
+            else payload.quests_enabled
+        ),
     )
     # The load above only supplies the current values; the operation checks the
     # membership itself.

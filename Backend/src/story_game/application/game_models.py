@@ -6,6 +6,7 @@ from dataclasses import dataclass
 from datetime import datetime
 
 from story_game.application.player_input import NewPlayerInput
+from story_game.application.initialization_models import ProposedMainQuest
 from story_game.domain import (
     ApprovedChangeSet,
     GameConfiguration,
@@ -46,6 +47,7 @@ class CachedGameRunProposal:
     suggested_title: str = ""
     continuation_options: tuple[str, ...] = ()
     """The opening's suggested next moves, stored with the run on confirmation."""
+    main_quest: ProposedMainQuest | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -63,6 +65,7 @@ class GameRunProposal:
     Transient UI presentation data, never part of ``story_state`` or a
     persisted ``GameState``.
     """
+    main_quest: ProposedMainQuest | None = None
 
 
 @dataclass(frozen=True, slots=True)

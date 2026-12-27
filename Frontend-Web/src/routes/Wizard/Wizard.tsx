@@ -28,11 +28,13 @@ import {
   characterRoleChanged,
   controlModeChanged,
   fieldChanged,
+  hasCompleteMainQuest,
   hasPlayableCharacter,
   isPlayerNameMissing,
   itemRemovalToggled,
   stepChanged,
   proposalReceived,
+  questsToggled,
   type WizardStep,
   type WizardTextField,
   wizardReset,
@@ -40,9 +42,11 @@ import {
 import { matchingPresetId, type StylePresetValues } from "../../components/PromptProfile/stylePresets";
 import { CategoryField } from "../../components/PromptProfile/CategoryField";
 import { PresetGrid } from "../../components/PromptProfile/PresetGrid";
+import { ToggleField } from "../../components/ToggleField/ToggleField";
 import { ProfileFields } from "../../components/CharacterProfile/ProfileFields";
 import { Disclosure } from "./Disclosure";
 import { ProposedCharacterTexts } from "./ProposedCharacterTexts";
+import { ProposedMainQuest } from "./ProposedMainQuest";
 import { useCatalogDefaults } from "./useCatalogDefaults";
 import "./Wizard.css";
 
@@ -127,7 +131,8 @@ export function Wizard() {
   }
 
   const selectedPresetId = matchingPresetId(wizard);
-  const canStart = hasPlayableCharacter(wizard);
+  const hasPlayer = hasPlayableCharacter(wizard);
+  const questComplete = hasCompleteMainQuest(wizard);
   const playerNameMissing = isPlayerNameMissing(wizard);
   const canProceedFromFigur = wizard.premise.trim().length > 0 && !playerNameMissing;
 
@@ -393,6 +398,15 @@ export function Wizard() {
                 </div>
               )}
 
+              <div className="wizard-quests">
+                <ToggleField
+                  label={t("quests.label")}
+                  hint={t("wizard.questsHint")}
+                  checked={wizard.questsEnabled}
+                  onChange={(checked) => dispatch(questsToggled(checked))}
+                />
+              </div>
+
               <ErrorBanner error={proposeState.error} fallbackKey="wizard.proposeError" className="wizard-error" />
 
               <div className="wizard-form-foot">
@@ -425,6 +439,8 @@ export function Wizard() {
                   onChange={(event) => setField("runName")(event.target.value)}
                 />
               </div>
+
+              <ProposedMainQuest />
 
               <div className="wizard-field">
                 <label>{t("wizard.labels.characters")}</label>
@@ -497,7 +513,8 @@ export function Wizard() {
                   })}
               </div>
 
-              {!canStart && <p className="wizard-error">{t("wizard.noPlayerSelected")}</p>}
+              {!hasPlayer && <p className="wizard-error">{t("wizard.noPlayerSelected")}</p>}
+              {!questComplete && <p className="wizard-error">{t("wizard.mainQuest.textMissing")}</p>}
               <ErrorBanner
                 error={confirmState.error ?? startState.error}
                 fallbackKey="wizard.startError"
@@ -527,7 +544,7 @@ export function Wizard() {
                 <Button
                   icon={<ArrowRightIcon />}
                   disabled={
-                    !canStart || proposeState.isLoading || confirmState.isLoading || startState.isLoading
+                    !hasPlayer || !questComplete || proposeState.isLoading || confirmState.isLoading || startState.isLoading
                   }
                   onClick={handleConfirmAndStart}
                 >

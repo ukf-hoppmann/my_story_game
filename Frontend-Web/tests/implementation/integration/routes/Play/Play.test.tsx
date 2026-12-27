@@ -276,7 +276,9 @@ describe("Play", () => {
               title: "Finde den verschwundenen Kurier",
               description: "Die Spur beginnt am Marktplatz.",
               status: "open",
-              related_entity_ids: [],
+              owner_entity_ids: [],
+              started_at: null,
+              ended_at: null,
             },
           ],
           facts: [
@@ -306,6 +308,18 @@ describe("Play", () => {
     expect(await screen.findByText("Finde den verschwundenen Kurier")).toBeInTheDocument();
     expect(screen.getByText("Das Nordtor wird bei Einbruch der Nacht verriegelt.")).toBeInTheDocument();
     expect(screen.getByText("Bran")).toBeInTheDocument();
+  });
+
+  it("hides the goals panel and „Ziele“ in the navigation for a game without quests", async () => {
+    const document = buildDocument();
+    document.game_state.configuration = { quests_enabled: false } as GameConfiguration;
+    vi.spyOn(client, "loadRun").mockResolvedValue(document);
+    renderPlay();
+
+    expect(await screen.findByRole("heading", { name: "Die Schatten von Auenfall" })).toBeInTheDocument();
+    expect(screen.queryByText("Ziele")).not.toBeInTheDocument();
+    expect(screen.queryByText("Noch keine Ziele bekannt.")).not.toBeInTheDocument();
+    expect(screen.getByText("Weltwissen")).toBeInTheDocument();
   });
 
   it("shows a draft banner with a start-playthrough CTA for a non-active run, navigating on success", async () => {

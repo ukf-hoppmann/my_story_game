@@ -116,6 +116,11 @@ Spielereingabe („Weitererzählen“). Sie steht in `<Version>.toml` und in all
 wortgleich und ist wie jede Aufgabe in den Einstellungen bearbeitbar; fehlt sie
 in einer vorhandenen Datenbank, wird sie beim Start nachgetragen.
 
+Die Aufgabe `main_quest_opening` leitet bei eingeschalteten Quests mit der
+Eröffnung eine Hauptquest ab: Ihr Text steht dann zusätzlich in den
+Systemanweisungen der Eröffnung. Auch sie wird beim Start in einer
+vorhandenen Datenbank nachgetragen.
+
 Wie viel wörtliche Rede ein Abschnitt enthält, bestimmt die Kategorie
 `prose_style`; Eröffnung und Zug weisen das Modell in `<Version>.toml` und in
 allen Sätzen wortgleich an, sie den allgemeinen Stilregeln vorzuziehen. Die

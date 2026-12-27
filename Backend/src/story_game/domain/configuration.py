@@ -80,6 +80,8 @@ class GameConfiguration:
     narrative_boundaries: tuple[str, ...]
     prompt_package_id: str
     prompt_package_version: str
+    quests_enabled: bool = True
+    """Whether this run has a main quest; stored goals stay when disabled."""
 
     def __post_init__(self) -> None:
         for field_name, label in (

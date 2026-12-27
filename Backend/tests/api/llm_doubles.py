@@ -15,6 +15,7 @@ success path without hand-authoring narrative entities.
 from __future__ import annotations
 
 from story_game.application import InitialStoryText, StoryGenerationData, Success
+from story_game.application.initialization_models import ProposedMainQuest
 from story_game.application.llm import (
     GenerationConfiguration,
     GenerationOptions,
@@ -40,7 +41,11 @@ class FakeStoryInitializationPort:
     def generate(self, call):
         return Success(
             InitialStoryText(
-                "[Test] Eröffnungsprosa.", ("[Test] Option A", "[Test] Option B")
+                "[Test] Eröffnungsprosa.",
+                ("[Test] Option A", "[Test] Option B"),
+                ProposedMainQuest("[Test] Quest", "[Test] Ziel der Quest.")
+                if call.request.main_quest_wanted
+                else None,
             )
         )
 

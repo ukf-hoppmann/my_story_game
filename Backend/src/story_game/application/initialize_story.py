@@ -135,5 +135,6 @@ class InitializeStory:
                 reconciled.data,
                 extracted.data.suggested_title,
                 generated.data.continuation_options,
+                generated.data.main_quest,
             )
         )

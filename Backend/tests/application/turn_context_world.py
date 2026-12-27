@@ -58,7 +58,7 @@ def entities() -> tuple[WorldEntity, ...]:
             EntityKind.CHARACTER,
             "Alma",
             aliases=("die Kartografin",),
-            actor=ActorProfile(ActorRole.NEUTRAL),
+            actor=ActorProfile(ActorRole.PLAYER),
         ),
         WorldEntity(
             WIRT,
@@ -71,7 +71,7 @@ def entities() -> tuple[WorldEntity, ...]:
             BRUDER,
             EntityKind.CHARACTER,
             "Jonas",
-            actor=ActorProfile(ActorRole.NEUTRAL),
+            actor=ActorProfile(ActorRole.PLAYER),
         ),
         WorldEntity(TAVERN, EntityKind.LOCATION, "Wirtshaus"),
         WorldEntity(CAPITAL, EntityKind.LOCATION, "Hauptstadt"),
@@ -136,6 +136,7 @@ def goals() -> tuple[Goal, ...]:
             "Bereits geschafft.",
             GoalStatus.COMPLETED,
             (MAREN,),
+            ended_at=StorySequence(1),
         ),
         Goal(
             sid("g-side"),
@@ -143,7 +144,7 @@ def goals() -> tuple[Goal, ...]:
             "Tritt der Gilde bei",
             "Alma kann Maren empfehlen.",
             GoalStatus.OPEN,
-            (ALMA, GUILD),
+            (ALMA, BRUDER),
         ),
     )
 

@@ -165,7 +165,17 @@ bleibt neutral, bis sie bei der Bestätigung zur Spielerfigur wird. Neue Figuren
 Spielstart die neutrale Akteursrolle (damit sie Gegenstände besitzen können);
 Orte, Gegenstände, Kreaturen und Fraktionen bleiben ohne Rolle. Bestehende
 Spielstände werden nicht migriert: Figuren aus früheren Zügen behalten ihre
-fehlende Rolle (Entscheidung des Owners, TASK-090). Alle Modellaufrufe laufen über Ports; Modell, Temperatur und
+fehlende Rolle (Entscheidung des Owners, TASK-090).
+
+Bei eingeschalteten Quests (Schalter `quests_enabled` je Spiel) liefert die
+Eröffnung zusätzlich eine Hauptquest, ohne weiteren Modellaufruf. Der Wizard
+zeigt sie im letzten Schritt; Titel und Beschreibung sind dort änderbar, leere
+Texte werden abgelehnt. Beim Bestätigen wird daraus ein offenes Hauptziel, das
+allen als Spieler bestätigten Figuren gehört; ist in der Regie keine markiert,
+gehört es niemandem. Fehlt die Quest in der Antwort, gilt die Eröffnung
+trotzdem. Ein Zug prüft oder leitet bisher keine Quest ab.
+
+Alle Modellaufrufe laufen über Ports; Modell, Temperatur und
 Ausgabelänge je Task löst ein Resolver bei jedem Aufruf aus der Datenbank
 und dem Katalog in `llm.toml` auf. Szenenbilder laufen asynchron: die API
 antwortet mit 202, ein Hintergrundschritt erzeugt über das Modell den Bildprompt,

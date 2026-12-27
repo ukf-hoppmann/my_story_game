@@ -35,10 +35,15 @@ def test_openapi_describes_the_run_lifecycle(
         for field in fields:
             assert _contains_uuid_schema(properties[field])
 
-    goal_references = schema["components"]["schemas"]["GoalModel"]["properties"][
-        "related_entity_ids"
-    ]
-    assert goal_references["items"]["format"] == "uuid"
+    schemas = schema["components"]["schemas"]
+    goal = schemas["GoalModel"]["properties"]
+    assert goal["owner_entity_ids"]["items"]["format"] == "uuid"
+    assert {"started_at", "ended_at"} <= set(goal)
+    assert "related_entity_ids" not in goal
+    assert "abandoned" in schemas["GoalStatus"]["enum"]
+    assert "quests_enabled" in schemas["GameConfigurationModel"]["required"]
+    assert schemas["ProposeRunRequestModel"]["properties"]["quests_enabled"]["default"] is True
+    assert "quests_enabled" not in schemas["UpdateConfigurationRequestModel"]["required"]
 
     controlled_entity_ids = schema["components"]["schemas"]["GameRunMemberModel"][
         "properties"

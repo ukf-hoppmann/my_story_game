@@ -2,7 +2,10 @@
 
 from __future__ import annotations
 
-from story_game.application.initialization_models import ControllableCharacterSeed
+from story_game.application.initialization_models import (
+    ControllableCharacterSeed,
+    ProposedMainQuest,
+)
 from story_game.application.llm import (
     InitialStoryText,
     LLMGenerationCall,
@@ -12,9 +15,14 @@ from story_game.application.profile_text import profile_text
 
 from ..json_schema import strict_json_schema
 from .models import ChatMessage, ChatRequest, ChatResponse, JsonSchema
-from .narration_wire import WireNarrationWithOptions
+from .narration_wire import (
+    WireMainQuest,
+    WireNarrationWithOptions,
+    WireOpeningWithMainQuest,
+)
 
 _SCHEMA = strict_json_schema(WireNarrationWithOptions)
+_QUEST_SCHEMA = strict_json_schema(WireOpeningWithMainQuest)
 
 
 def build_request(call: LLMGenerationCall[StoryInitializationRequest]) -> ChatRequest:
@@ -26,14 +34,29 @@ def build_request(call: LLMGenerationCall[StoryInitializationRequest]) -> ChatRe
         response_format=JsonSchema(
             name="story_initialization",
             strict=True,
-            schema=_SCHEMA,
+            schema=_QUEST_SCHEMA if call.request.main_quest_wanted else _SCHEMA,
         ),
     )
 
 
-def parse_response(response: ChatResponse) -> InitialStoryText:
-    wire = WireNarrationWithOptions.model_validate_json(response.text)
-    return InitialStoryText(wire.narration, tuple(wire.continuation_options))
+def parse_response(
+    response: ChatResponse, *, main_quest_wanted: bool = False
+) -> InitialStoryText:
+    if not main_quest_wanted:
+        wire = WireNarrationWithOptions.model_validate_json(response.text)
+        return InitialStoryText(wire.narration, tuple(wire.continuation_options))
+    with_quest = WireOpeningWithMainQuest.model_validate_json(response.text)
+    return InitialStoryText(
+        with_quest.narration,
+        tuple(with_quest.continuation_options),
+        _main_quest(with_quest.main_quest),
+    )
+
+
+def _main_quest(wire: WireMainQuest | None) -> ProposedMainQuest | None:
+    if wire is None or not wire.title or not wire.description:
+        return None
+    return ProposedMainQuest(wire.title, wire.description)
 
 
 def _messages_for(request: StoryInitializationRequest) -> tuple[ChatMessage, ...]:

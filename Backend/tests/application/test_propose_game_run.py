@@ -6,7 +6,7 @@ import pytest
 
 from story_game.application import Failure, Success
 from story_game.application.game_models import CachedGameRunProposal
-from story_game.application.initialization_models import InitializedStory
+from story_game.application.initialization_models import InitializedStory, ProposedMainQuest
 from story_game.application.initialization_errors import (
     StoryInitializationError,
     StoryInitializationErrorKind,
@@ -247,3 +247,19 @@ def test_suggests_the_pronoun_narrator_when_player_control_has_no_seed(
 
     assert isinstance(result, Success)
     assert result.data.suggested_player_entity_ids == expected
+
+
+def test_carries_the_main_quest_from_the_initializer_into_the_proposal() -> None:
+    quest = ProposedMainQuest("Titel", "Beschreibung")
+    initializer = RecordingStoryInitializer(
+        Success(InitializedStory(StoryState(), WorldState(), main_quest=quest))
+    )
+    store = RecordingProposalStore()
+
+    result = ProposeGameRun(initializer, store, new_id=lambda: sid("proposal")).apply(
+        request()
+    )
+
+    assert isinstance(result, Success)
+    assert result.data.main_quest == quest
+    assert store.load(sid("proposal")).main_quest == quest

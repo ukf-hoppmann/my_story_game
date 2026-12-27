@@ -14,10 +14,13 @@ import wizardReducer, {
   characterRoleChanged,
   controlModeChanged,
   fieldChanged,
+  hasCompleteMainQuest,
   hasPlayableCharacter,
+  mainQuestEdited,
   isPlayerNameMissing,
   itemRemovalToggled,
   proposalReceived,
+  questsToggled,
   stepChanged,
   wizardReset,
   type WizardState,
@@ -29,6 +32,7 @@ const proposal: RunProposal = {
   proposal_id: "33333333-3333-3333-3333-333333333333",
   continuation: { narration: "Der Regen hatte die Spuren fast fortgespült.", options: [] },
   suggested_title: "Die Schatten von Auenfall",
+  main_quest: null,
   suggested_player_entity_ids: ["char-1"],
   world: {
     entities: [
@@ -189,6 +193,7 @@ describe("buildProposeRequest", () => {
       control_mode: "player",
       controllable_characters: [{ name: "Elian", description: "Reisender" }],
       language: "de",
+      quests_enabled: true,
       prompt_profile: {
         genre: "dark_fantasy",
         tone: "dark",
@@ -212,6 +217,12 @@ describe("buildProposeRequest", () => {
     expect(buildProposeRequest({ ...profiled, controlMode: "director" }).controllable_characters).toEqual([
       { name: "Elian" },
     ]);
+  });
+
+  it("asks for no quest once the switch is off", () => {
+    const state = wizardReducer(filled, questsToggled(false));
+
+    expect(buildProposeRequest(state).quests_enabled).toBe(false);
   });
 
   it("omits tone from the payload when it was never set", () => {
@@ -305,5 +316,48 @@ describe("hasPlayableCharacter", () => {
     state = wizardReducer(state, characterRoleChanged({ entityId: "char-1", role: "npc" }));
 
     expect(hasPlayableCharacter(state)).toBe(false);
+  });
+});
+
+describe("the proposed main quest", () => {
+  const quest = { title: "Den Bruder finden", description: "Lio ist verschwunden." };
+  const received = wizardReducer(initial, proposalReceived({ ...proposal, main_quest: quest }));
+  const edited = (field: "title" | "description", value: string, state = received) =>
+    wizardReducer(state, mainQuestEdited({ field, value }));
+
+  it("is not sent while nothing was changed", () => {
+    expect(buildConfirmRequest(received)).not.toHaveProperty("main_quest");
+  });
+
+  it("is sent with the changed texts only", () => {
+    expect(buildConfirmRequest(edited("title", "Lio finden")).main_quest).toEqual({ title: "Lio finden" });
+    expect(buildConfirmRequest(edited("description", "Er lebt.")).main_quest).toEqual({
+      description: "Er lebt.",
+    });
+  });
+
+  it("is not sent once a change is taken back", () => {
+    const state = edited("title", quest.title, edited("title", "Lio finden"));
+
+    expect(buildConfirmRequest(state)).not.toHaveProperty("main_quest");
+  });
+
+  it("forgets the changes when a new proposal arrives", () => {
+    const state = wizardReducer(
+      edited("title", "Lio finden"),
+      proposalReceived({ ...proposal, main_quest: quest }),
+    );
+
+    expect(buildConfirmRequest(state)).not.toHaveProperty("main_quest");
+  });
+
+  it("is complete while both texts say something", () => {
+    expect(hasCompleteMainQuest(received)).toBe(true);
+    expect(hasCompleteMainQuest(edited("title", "  "))).toBe(false);
+    expect(hasCompleteMainQuest(edited("description", ""))).toBe(false);
+  });
+
+  it("does not hold up a story without one", () => {
+    expect(hasCompleteMainQuest(wizardReducer(initial, proposalReceived(proposal)))).toBe(true);
   });
 });

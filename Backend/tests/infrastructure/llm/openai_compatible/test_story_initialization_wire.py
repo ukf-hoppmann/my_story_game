@@ -7,7 +7,10 @@ import pytest
 from pydantic import ValidationError
 
 from story_game.application import LLMGenerationCall, ModelSelection
-from story_game.application.initialization_models import ControllableCharacterSeed
+from story_game.application.initialization_models import (
+    ControllableCharacterSeed,
+    ProposedMainQuest,
+)
 from story_game.application.llm import (
     GenerationOptions,
     InitialStoryText,
@@ -111,3 +114,53 @@ def test_the_opening_gets_only_the_filled_profile_fields() -> None:
     text = request.messages[1].content
     assert "Steckbrief: Alter: Mitte 30; Charakterzüge: stur" in text
     assert text.count("Steckbrief:") == 1
+
+
+def _quest_call() -> LLMGenerationCall[StoryInitializationRequest]:
+    call = _call()
+    return replace(call, request=replace(call.request, main_quest_wanted=True))
+
+
+def _answer(**extra: object) -> ChatResponse:
+    return ChatResponse(
+        json.dumps({"narration": "Prosa.", "continuation_options": [], **extra}), "stop"
+    )
+
+
+def test_a_wanted_main_quest_is_part_of_the_strict_schema() -> None:
+    schema = build_request(_quest_call()).response_format.schema
+
+    assert set(schema["required"]) == {"narration", "continuation_options", "main_quest"}
+    assert schema["additionalProperties"] is False
+    (quest,) = schema["$defs"].values()
+    assert set(quest["required"]) == {"title", "description"}
+    assert {"type": "null"} in schema["properties"]["main_quest"]["anyOf"]
+
+
+def test_the_main_quest_is_read_from_the_answer() -> None:
+    answer = _answer(main_quest={"title": " Titel ", "description": "Beschreibung"})
+
+    data = parse_response(answer, main_quest_wanted=True)
+
+    assert data.main_quest == ProposedMainQuest("Titel", "Beschreibung")
+
+
+@pytest.mark.parametrize(
+    "extra",
+    [
+        {},
+        {"main_quest": None},
+        {"main_quest": {}},
+        {"main_quest": {"title": "", "description": "Beschreibung"}},
+        {"main_quest": {"title": "Titel", "description": "  "}},
+    ],
+)
+def test_a_missing_or_empty_main_quest_keeps_the_opening(extra: dict) -> None:
+    data = parse_response(_answer(**extra), main_quest_wanted=True)
+
+    assert data == InitialStoryText("Prosa.", ())
+
+
+def test_an_unwanted_main_quest_is_an_unknown_field() -> None:
+    with pytest.raises(ValidationError):
+        parse_response(_answer(main_quest=None))

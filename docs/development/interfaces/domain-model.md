@@ -26,7 +26,7 @@ A `GameState` is immutable and revisioned. One fully stored revision is sufficie
 | `GameRun` | `game_run.py` | `id`, `name` (non-empty, **not unique**), `status`, `current_revision`, `members`, `created_at`, `updated_at` (both timezone-aware, `updated_at >= created_at`). Member identities `(issuer, subject)` are unique. |
 | `GameRunMember` | `game_run.py` | `issuer`, `subject` (Keycloak identity, plain text), `game_role`, `controlled_entity_ids` (0..n unique `StableId`). No credentials are stored. |
 | `GameState` | `game_state.py` | `run_id`, `revision`, `configuration`, `world`, `story`. |
-| `GameConfiguration` | `configuration.py` | `language`, `prompt_profile`, `narrative_boundaries` (stripped, unique), `prompt_package_id`, `prompt_package_version`. |
+| `GameConfiguration` | `configuration.py` | `language`, `prompt_profile`, `narrative_boundaries` (stripped, unique), `prompt_package_id`, `prompt_package_version`, `quests_enabled` (default `true`; whether the run has a main quest, stored goals stay when disabled). |
 | `PromptProfile` | `configuration.py` | See [Prompt profile](#prompt-profile). |
 | `WorldState` | `world.py` | See [WorldState](#worldstate). |
 | `StoryState` | `story.py` | See [StoryState](#storystate). |
@@ -43,7 +43,7 @@ Enumerations:
 | `RelationKind` | `located_in`, `possesses`, `contains`, `member_of`, `knows`, `allied_with`, `hostile_to`, `related_to` |
 | `VisibilityScope` | `public`, `player_known`, `actor_known`, `director_only` |
 | `GoalKind` | `main`, `side` |
-| `GoalStatus` | `open`, `completed`, `failed` |
+| `GoalStatus` | `open`, `completed`, `failed`, `abandoned` |
 
 ### Identity rules
 
@@ -98,7 +98,7 @@ Not part of the stored configuration: provider URLs, credentials, raw prompts, r
 | `Fact` | `id`, `statement`, `visibility`, optional `subject_id`, optional `inactive_at` (`StorySequence`), `lifetime` (`FactLifetime`: `permanent` (default), `scene`) | `subject_id` must be an existing entity. `visibility.scope = actor_known` requires `actor_id`; every other scope forbids it. |
 | `KnowledgeEntry` | `actor_id`, `fact_id`, `learned_at`, optional `forgotten_at` (both `StorySequence` turn numbers) | Actor must be an actor entity, fact must exist, one entry per (actor, fact), `forgotten_at >= learned_at`. |
 | `WorldRule` | `id`, `statement`, `visibility` | Unique id. |
-| `Goal` | `id`, `kind`, `title`, `description`, `status`, related entity ids | Related entities exist and are unique. No percentages, milestones or sub-goals. |
+| `Goal` | `id`, `kind`, `title`, `description`, `status`, `owner_entity_ids`, optional `started_at` and `ended_at` (`StorySequence`; no `started_at`: from the opening) | Owners exist, are unique and are player characters (`goal_owner_not_player`); none: the goal belongs to the story. `ended_at` is set exactly while the status is not `open` and is not before `started_at` (`goal_period_invalid`). At most one open `main` goal per `WorldState` (`goal_main_already_open`). No percentages, milestones or sub-goals. |
 | `scene_location_ids` | ordered list of location ids | Unique, existing, kind `location`. The first entry is the primary scene location. |
 
 **Purpose of facts.** A `Fact` is a truth about the world that can influence later action (age, kinship, debts, promises, secrets, lasting consequences); it lasts either permanently or only for the current scene (a barred door). Actions, spoken lines, moods and postures are `momentary` and never become a `Fact`: the last turns and the summary already carry them. Links, conditions and entity descriptions already carry the state and are not repeated as facts. An item (`EntityKind.ITEM`) is a self-contained, tangible thing someone can own or hand over; body parts and body features, bodily fluids, light, shadows, sounds and smells are not items. The extraction prompts state the item rule (`worldstate_initialization`, `worldstate_extraction`, `worldstate_extraction_entities`). For facts, `worldstate_initialization` still asks to leave momentary content out, while the turn prompts (`worldstate_extraction`, `worldstate_extraction_facts`) ask the model to classify every fact and the approval drops the `momentary` ones; the domain enforces neither. **Conditions** say what lasts (a broken arm, being tied up). The extraction classifies every condition as `momentan` or `anhaltend` and the approval does not store momentary ones, also at game start. A turn adds or ends single conditions of an existing entity and never changes its `description`, which says who or what it is (`story-turn` rule 4, see [llm-integration.md](./llm-integration.md)).

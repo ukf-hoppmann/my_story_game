@@ -12,6 +12,7 @@ from story_game.application.diagnostics import DiagnosticsLog, NullDiagnosticsLo
 from story_game.application.game_models import CachedGameRunProposal, LoadedGame
 from story_game.application.game_state import CreateGameRun, CreateGameRunRequest
 from story_game.application.game_state.errors import GameStateOperationError, RunNotFound
+from story_game.application.initialization_models import ProposedMainQuest
 from story_game.application.ports import InitialProposalStore
 from story_game.application.run_initiator import RunInitiator
 from story_game.domain import (
@@ -25,6 +26,8 @@ from story_game.domain import (
     GameRunMember,
     GameRunStatus,
     GameState,
+    Goal,
+    GoalKind,
     InvariantCode,
     StableId,
     StateRevision,
@@ -63,6 +66,14 @@ class ItemDecision:
 
 
 @dataclass(frozen=True, slots=True)
+class MainQuestEdit:
+    """The caller's new texts for the proposed main quest; ``None`` keeps one."""
+
+    title: str | None = None
+    description: str | None = None
+
+
+@dataclass(frozen=True, slots=True)
 class ConfirmGameRunProposalRequest:
     """Caller input needed to persist a previously generated proposal.
 
@@ -76,6 +87,7 @@ class ConfirmGameRunProposalRequest:
     initiator: RunInitiator
     character_decisions: tuple[CharacterDecision, ...] = ()
     item_decisions: tuple[ItemDecision, ...] = ()
+    main_quest: MainQuestEdit | None = None
 
     def __post_init__(self) -> None:
         object.__setattr__(
@@ -122,6 +134,7 @@ class ConfirmGameRunProposal:
             )
             control_mode = cached.configuration.prompt_profile.control_mode
             controlled_entity_ids = _controlled_entity_ids(world, control_mode)
+            quest = _confirmed_main_quest(cached.main_quest, request.main_quest)
             run_id = self._new_id()
             timestamp = self._now()
             run_name = (request.run_name or "").strip() or cached.suggested_title
@@ -141,6 +154,16 @@ class ConfirmGameRunProposal:
                 created_at=timestamp,
                 updated_at=timestamp,
             )
+            if quest is not None:
+                # Only now are the roles settled that own the quest.
+                goal = Goal(
+                    id=self._new_id(),
+                    kind=GoalKind.MAIN,
+                    title=quest.title,
+                    description=quest.description,
+                    owner_entity_ids=controlled_entity_ids,
+                )
+                world = replace(world, goals=(*world.goals, goal))
             state = GameState(
                 run_id=run_id,
                 revision=StateRevision(1),
@@ -170,6 +193,20 @@ class ConfirmGameRunProposal:
 
 def _owned_by(cached: CachedGameRunProposal, initiator: RunInitiator) -> bool:
     return cached.issuer == initiator.issuer and cached.subject == initiator.subject
+
+
+def _confirmed_main_quest(
+    proposed: ProposedMainQuest | None, edit: MainQuestEdit | None
+) -> ProposedMainQuest | None:
+    """The proposed quest with the caller's texts; the caller cannot add one."""
+    if edit is None:
+        return proposed
+    if proposed is None:
+        raise ValueError("Der Vorschlag enthält keine Hauptquest, die geändert werden kann")
+    return ProposedMainQuest(
+        proposed.title if edit.title is None else edit.title,
+        proposed.description if edit.description is None else edit.description,
+    )
 
 
 def _apply_decisions(
@@ -209,6 +246,7 @@ def _apply_decisions(
         entities=entities,
         links=links,
         facts=facts,
+        goals=world.goals,
         scene_location_ids=world.scene_location_ids,
     )
 

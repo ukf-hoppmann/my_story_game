@@ -148,7 +148,7 @@ def test_a_cut_entity_takes_its_dangling_references_with_it() -> None:
     assert all(fact.subject_id in selected or fact.subject_id is None for fact in data.facts)
     assert all(entry.actor_id in selected for entry in data.knowledge)
     assert all(
-        set(goal.related_entity_ids) <= selected for goal in data.goals
+        set(goal.owner_entity_ids) <= selected for goal in data.goals
     )
     assert all(
         {link.source_id, link.target_id} <= selected for link in data.links

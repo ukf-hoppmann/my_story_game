@@ -5,6 +5,8 @@ import type {
   ConfirmRunProposalRequest,
   ControlMode,
   ItemDecision,
+  MainQuest,
+  MainQuestEdit,
   ProposeRunRequest,
   RunProposal,
   WorldState,
@@ -43,6 +45,7 @@ interface WizardProposalState {
   openingNarration: string;
   world: WorldState;
   suggestedPlayerEntityIds: string[];
+  mainQuest: MainQuest | null;
 }
 
 /** Text fields set via the generic `fieldChanged` action — one entry per
@@ -78,11 +81,15 @@ export interface WizardState {
   challenge: string;
   contentProfile: string;
   controlMode: ControlMode;
+  /** Whether the story gets a main quest. */
+  questsEnabled: boolean;
   characters: WizardCharacterDraft[];
   runName: string;
   proposal: WizardProposalState | null;
   characterDecisions: Record<string, CharacterDecisionState>;
   itemDecisions: Record<string, ItemDecisionState>;
+  /** The quest texts the user touched; until then the proposal's stand. */
+  mainQuestEdit: MainQuestEdit;
 }
 
 const initialState: WizardState = {
@@ -100,11 +107,13 @@ const initialState: WizardState = {
   challenge: "",
   contentProfile: "",
   controlMode: "player",
+  questsEnabled: true,
   characters: [EMPTY_CHARACTER],
   runName: "",
   proposal: null,
   characterDecisions: {},
   itemDecisions: {},
+  mainQuestEdit: {},
 };
 
 const wizardSlice = createSlice({
@@ -125,6 +134,9 @@ const wizardSlice = createSlice({
       if (action.payload === "player" && state.characters.length > 1) {
         state.characters = [state.characters[0]];
       }
+    },
+    questsToggled(state, action: PayloadAction<boolean>) {
+      state.questsEnabled = action.payload;
     },
     characterAdded(state) {
       state.characters.push(EMPTY_CHARACTER);
@@ -162,7 +174,9 @@ const wizardSlice = createSlice({
         openingNarration: proposal.continuation.narration,
         world: proposal.world,
         suggestedPlayerEntityIds: proposal.suggested_player_entity_ids,
+        mainQuest: proposal.main_quest,
       };
+      state.mainQuestEdit = {};
       state.runName = state.title.trim() || proposal.suggested_title;
       state.step = "review";
 
@@ -225,6 +239,9 @@ const wizardSlice = createSlice({
         decision.removed = !decision.removed;
       }
     },
+    mainQuestEdited(state, action: PayloadAction<{ field: keyof MainQuest; value: string }>) {
+      state.mainQuestEdit[action.payload.field] = action.payload.value;
+    },
     wizardReset() {
       return initialState;
     },
@@ -235,6 +252,7 @@ export const {
   fieldChanged,
   stepChanged,
   controlModeChanged,
+  questsToggled,
   characterAdded,
   characterRemoved,
   characterFieldChanged,
@@ -245,6 +263,7 @@ export const {
   characterRoleChanged,
   characterRemovalToggled,
   itemRemovalToggled,
+  mainQuestEdited,
   wizardReset,
 } = wizardSlice.actions;
 
@@ -267,6 +286,7 @@ export function buildProposeRequest(state: WizardState): ProposeRunRequest {
           state.controlMode === "player" && hasProfileText(character.profile) ? character.profile : undefined,
       })),
     language: "de",
+    quests_enabled: state.questsEnabled,
     prompt_profile: {
       genre: state.genre,
       tone: state.tone.trim() || undefined,
@@ -304,6 +324,35 @@ export function hasPlayableCharacter(state: WizardState): boolean {
   );
 }
 
+/** The proposed main quest with the user's changes; `null` without one. */
+export function editedMainQuest(state: WizardState): MainQuest | null {
+  const proposed = state.proposal?.mainQuest;
+  return proposed ? { ...proposed, ...state.mainQuestEdit } : null;
+}
+
+/** A proposed main quest needs both texts before the story can start. */
+export function hasCompleteMainQuest(state: WizardState): boolean {
+  const quest = editedMainQuest(state);
+  return !quest || (quest.title.trim().length > 0 && quest.description.trim().length > 0);
+}
+
+/** The quest texts that differ from the proposal; `undefined` if none does. */
+function changedMainQuest(state: WizardState): MainQuestEdit | undefined {
+  const proposed = state.proposal?.mainQuest;
+  const quest = editedMainQuest(state);
+  if (!proposed || !quest) {
+    return undefined;
+  }
+  const changes: MainQuestEdit = {};
+  if (quest.title !== proposed.title) {
+    changes.title = quest.title;
+  }
+  if (quest.description !== proposed.description) {
+    changes.description = quest.description;
+  }
+  return Object.keys(changes).length > 0 ? changes : undefined;
+}
+
 export function buildConfirmRequest(state: WizardState): ConfirmRunProposalRequest {
   if (!state.proposal) {
     throw new Error("buildConfirmRequest called without a proposal");
@@ -316,10 +365,13 @@ export function buildConfirmRequest(state: WizardState): ConfirmRunProposalReque
     ([entity_id, decision]) => ({ entity_id, removed: decision.removed }),
   );
 
+  const mainQuest = changedMainQuest(state);
+
   return {
     proposal_id: state.proposal.proposalId,
     run_name: state.runName.trim() || undefined,
     character_decisions: characterDecisions,
     item_decisions: itemDecisions,
+    ...(mainQuest && { main_quest: mainQuest }),
   };
 }

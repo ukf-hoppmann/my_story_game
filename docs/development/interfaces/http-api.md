@@ -73,6 +73,7 @@ Request (`ProposeRunRequestModel`):
 | `controllable_characters` | `[{name, description="", profile={}}]`; `profile` has the six optional fields of a character (`gender` is `male`, `female`, `diverse` or `""`; the others are texts of at most 300 characters), and what it fills wins over the extraction (`player` mode) | `player` mode: 0 or 1 entry (without one the player is chosen at confirmation); `director` mode: 0..n. Names unique (case-insensitive). |
 | `language` | string, optional | default `de` |
 | `prompt_profile` | object, optional | see below; omitted means the server default profile |
+| `quests_enabled` | boolean, optional | default `true`; whether the run has a main quest |
 
 `prompt_profile` (`EditablePromptProfileModel`) contains ten required keys plus the optional `tone`; there is no `control_mode` key (it is the top-level field):
 
@@ -93,14 +94,15 @@ Request (`ProposeRunRequestModel`):
 
 Omitting `tone` (or sending no profile at all) selects no tone: no tone text is rendered into the prompt. Option ids are validated against the prompt package before any model call (422 `invalid_prompt_selection`). `narrative_boundaries`, prompt package id and version are server-determined (`api/default_configuration.py`). Combination rules (`first_person`/`second_person` are invalid with `director`; `player` needs exactly one seed) are in [domain-model.md](./domain-model.md#prompt-profile).
 
-Response (`RunProposalModel`): `proposal_id`, `continuation {narration, options[]}`, `world` (`WorldStateModel`), `suggested_player_entity_ids` (display hint only), `suggested_title`. Every proposed character is a neutral entity; nobody is player-controlled yet. `continuation.options` are non-binding suggestions; they are stored with the run when the proposal is confirmed (and copied to a playthrough forked from it).
+Response (`RunProposalModel`): `proposal_id`, `continuation {narration, options[]}`, `world` (`WorldStateModel`), `suggested_player_entity_ids` (display hint only), `suggested_title`, `main_quest` (`{title, description}` or `null`: quests disabled or the model gave none). Every proposed character is a neutral entity; nobody is player-controlled yet. `continuation.options` are non-binding suggestions; they are stored with the run when the proposal is confirmed (and copied to a playthrough forked from it).
 
 #### `POST /api/v1/runs`
 
-Request (`ConfirmRunProposalRequestModel`): `proposal_id`, optional `run_name` (blank/omitted falls back to `suggested_title`), `character_decisions: [{entity_id, role: "player"|"npc", removed=false, description=null, profile=null}]`, `item_decisions: [{entity_id, removed=false}]`.
+Request (`ConfirmRunProposalRequestModel`): `proposal_id`, optional `run_name` (blank/omitted falls back to `suggested_title`), `character_decisions: [{entity_id, role: "player"|"npc", removed=false, description=null, profile=null}]`, `item_decisions: [{entity_id, removed=false}]`, `main_quest: {title?, description?} | null` (`title` at most 120, `description` at most 1000 characters; a missing or `null` text keeps the proposed one).
 
 - Creates a `draft` `GameRun` at revision 1; the caller becomes `owner`. Characters decided as `player` become the member's controlled entities (`player` mode requires exactly one).
 - Removing an entity also drops its links and facts.
+- A proposed main quest becomes one open `main` goal without `started_at`, owned by every character decided as `player` (in `director` mode possibly none). Without a proposed quest there is no goal. A change without a proposed quest, or a blank text, is 422 like other invalid input.
 - `description` (at most 2000 characters) and `profile` of a decision replace the proposed texts as a whole, only for a `character` (422 otherwise); `null` or missing keeps them. This is no user edit during the game (`edited_by_user` stays false).
 - A proposal can be confirmed only by the identity that created it, once. Unknown, expired and foreign proposals all give the same 404 `not_found`.
 
@@ -130,14 +132,14 @@ Body `{base_revision, description, profile, name?, aliases?}`: `description` and
 
 #### `PATCH /api/v1/runs/{run_id}/configuration`
 
-Request: `{base_revision (≥1), language, prompt_profile}`; the profile is complete, not a partial patch. The server keeps the run's current `control_mode`, `narrative_boundaries`, prompt package id and version; they cannot be changed here. Validates membership, base revision and option ids; returns the new `GameStateModel`.
+Request: `{base_revision (≥1), language, prompt_profile, quests_enabled?}`; the profile is complete, not a partial patch. A missing or `null` `quests_enabled` keeps the run's value; stored goals stay either way. The server keeps the run's current `control_mode`, `narrative_boundaries`, prompt package id and version; they cannot be changed here. Validates membership, base revision and option ids; returns the new `GameStateModel`.
 
 ### Transport documents
 
 `GameDocument = {schema_version: 1, game_run, game_state, open_input, continuation_options}`. `continuation_options` (`list[str]`, empty when none) are the run's latest suggested next moves, stored beside the game state and replaced by every committed turn; a rewind ("Ab hier neu erzählen") empties them. Only `GET /runs/{run_id}` fills them; confirm and playthrough responses carry `[]`. `open_input` (`PlayerInputModel` without `result`, or `null`) is the run's latest `pending` or `failed` input; a client shows it after a reload and keeps polling when it is `pending`.
 
 - `game_run` (`GameRunModel`): `id`, `name`, `status`, `current_revision`, `members[{issuer, subject, game_role, controlled_entity_ids[]}]`, `created_at`, `updated_at`.
-- `game_state` (`GameStateModel`): `run_id`, `revision`, `configuration` (language, full prompt profile, `narrative_boundaries`, `prompt_package_id`, `prompt_package_version`), `world` (`entities`, `links`, `facts`, `knowledge`, `rules`, `goals`, `scene_location_ids`), `story` (`turns`, `summaries`, `current_turn_sequence`, optional `initialization`). Each turn in `story.turns` has `id`, `sequence`, `player_input` (`string | null`), `narration`, `based_on_revision`, `resulting_revision`, `completed_at` and `input_id` (the stored input it answers). Each fact in `world.facts` has `subject_id` and `inactive_at` (both nullable) and `lifetime` (`permanent`, default, or `scene`; see [domain-model.md](./domain-model.md)). Each entity in `world.entities` has `profile` (`age`, `appearance`, `background`, `traits`, `abilities`, each a string of at most 300 characters, `gender` with `male`, `female` or `diverse`, all with `""` = unknown, `edited_by_user` and `name_settled`); it is `null` for every kind but `character`.
+- `game_state` (`GameStateModel`): `run_id`, `revision`, `configuration` (language, full prompt profile, `narrative_boundaries`, `prompt_package_id`, `prompt_package_version`, `quests_enabled`), `world` (`entities`, `links`, `facts`, `knowledge`, `rules`, `goals`, `scene_location_ids`), `story` (`turns`, `summaries`, `current_turn_sequence`, optional `initialization`). Each turn in `story.turns` has `id`, `sequence`, `player_input` (`string | null`), `narration`, `based_on_revision`, `resulting_revision`, `completed_at` and `input_id` (the stored input it answers). Each fact in `world.facts` has `subject_id` and `inactive_at` (both nullable) and `lifetime` (`permanent`, default, or `scene`; see [domain-model.md](./domain-model.md)). Each entity in `world.entities` has `profile` (`age`, `appearance`, `background`, `traits`, `abilities`, each a string of at most 300 characters, `gender` with `male`, `female` or `diverse`, all with `""` = unknown, `edited_by_user` and `name_settled`); it is `null` for every kind but `character`. Each goal in `world.goals` has `id`, `kind` (`main`|`side`), `title`, `description`, `status` (`open`|`completed`|`failed`|`abandoned`), `owner_entity_ids` (player characters, empty: the story), `started_at` (`int` or `null`: from the opening) and `ended_at` (`int`, set exactly while not `open`).
 - `schema_version` increases only on breaking changes (removed or renamed field, changed type or meaning). Adding a field with a default is additive.
 - Semantics of the contained fields: [domain-model.md](./domain-model.md).
 

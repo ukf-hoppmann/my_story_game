@@ -578,22 +578,126 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
   - Type: Story.
   - Parent: `EPIC-002`.
   - Required for parent: No.
-  - Status: Open.
+  - Status: In progress.
   - Created: 2026-12-26.
   - Priority: Important.
-  - Dependencies: `STORY-024`.
-  - Goal: Das Spiel erkennt aus der Geschichte, was die Figuren vorhaben,
-    zeigt offene und erledigte Ziele und berücksichtigt sie beim Erzählen.
+  - Dependencies: None.
+  - Goal: Das Spiel leitet aus der Geschichte eine Hauptquest für die
+    Spielerfiguren ab, zeigt sie, berücksichtigt sie beim Erzählen und
+    erkennt, wann sie endet. Nebenquests sind vorbereitet.
   - Completion criteria: 1. Mit dem Owner ist entschieden, wie Ziele
     entstehen, sich ändern und enden.
-    2. Spielstart und Züge legen Ziele an und schließen sie ab, geprüft und
-    freigegeben wie jede andere Änderung der Welt.
-    3. „Ziele“ in der Navigation und das Feld neben der Geschichte zeigen
-    offene und erledigte Ziele.
-    4. Die Erzählung berücksichtigt offene Ziele.
-    5. Tests und Techdocs sind aktualisiert.
-  - Summary: Du siehst, was deine Figuren vorhaben und was davon erledigt ist.
-    Kommt dran, sobald die Welt stabil ist.
+    2. Der Spielstart legt eine Hauptquest an, und Züge schließen sie ab,
+    geprüft und freigegeben wie jede andere Änderung der Welt.
+    3. Jedes Ziel speichert, welchen Figuren es gehört.
+    4. „Ziele“ in der Navigation und das Feld neben der Geschichte zeigen
+    offene und beendete Ziele; der Spieler kann eines erneut prüfen lassen,
+    aufgeben und wieder öffnen.
+    5. Die Erzählung berücksichtigt die offene Hauptquest.
+    6. In einem Testspiel hat der Owner bewertet, ob die Hauptquest passt und
+    richtig endet.
+    7. Der Spieler kann Quests je Spiel ein- und ausschalten.
+    8. Tests und Techdocs sind aktualisiert.
+  - Summary: Deine Geschichte bekommt eine Hauptquest. Du siehst, worum es
+    geht und was schon erledigt ist, und die Erzählung richtet sich danach.
+    Wer lieber frei spielt, schaltet Quests aus.
+
+- `NEW-hauptquest-spielstart` **Hauptquest beim Spielstart, Quests je Spiel abschaltbar**
+  - Type: Task.
+  - Parent: `STORY-026`.
+  - Required for parent: Yes.
+  - Status: Awaiting confirmation.
+  - Created: 2026-12-27.
+  - Priority: Important.
+  - Dependencies: None.
+  - Goal: Ein neues Spiel beginnt mit einer Hauptquest aus der Eröffnung, wenn der
+    Spieler Quests eingeschaltet hat.
+  - Completion criteria: 1. Die Eröffnung liefert eine Hauptquest; fehlt sie, gilt die
+    Eröffnung trotzdem.
+    2. Der letzte Schritt des Wizards zeigt sie, Titel und Beschreibung sind
+    änderbar.
+    3. Beim Bestätigen wird sie gespeichert und gehört allen Spielerfiguren.
+    4. Quests lassen sich im Wizard und im laufenden Spiel je Spiel ein- und
+    ausschalten; ausgeschaltet fragt die Eröffnung nach keiner.
+    5. Das Feld neben der Geschichte zeigt die offene Hauptquest und ist ohne
+    Quests ausgeblendet.
+    6. Tests und Doku sind aktualisiert.
+  - Summary: Deine Geschichte startet mit einer Hauptquest, die du vor dem Start
+    anpassen kannst. Wer ohne Quests spielen will, schaltet sie aus.
+
+- `NEW-hauptquest-erzaehlung` **Erzählung verfolgt die Hauptquest**
+  - Type: Task.
+  - Parent: `STORY-026`.
+  - Required for parent: Yes.
+  - Status: Open.
+  - Created: 2026-12-27.
+  - Priority: Important.
+  - Dependencies: `NEW-hauptquest-spielstart`.
+  - Goal: Die Erzählung gibt der offenen Hauptquest Raum, ohne den Spieler zu
+    drängen.
+  - Completion criteria: 1. Offene Ziele stehen mit ihren Figuren immer im Erzähl-Prompt,
+    beendete nie, ohne Quests keine.
+    2. Die Anweisung gibt eine Richtung vor, keinen Zwang; einer der Vorschläge
+    zum Weiterspielen führt zur Hauptquest.
+    3. Tests und Doku sind aktualisiert.
+  - Summary: Die Geschichte behält deine Hauptquest im Blick, die Entscheidungen
+    triffst weiter du.
+
+- `NEW-hauptquest-ende` **Ende der Hauptquest erkennen und die nächste ableiten**
+  - Type: Task.
+  - Parent: `STORY-026`.
+  - Required for parent: Yes.
+  - Status: Open.
+  - Created: 2026-12-27.
+  - Priority: Important.
+  - Dependencies: `NEW-hauptquest-spielstart`.
+  - Goal: Ein Zug erkennt, wenn die Hauptquest erledigt oder gescheitert ist, und
+    leitet danach die nächste ab.
+  - Completion criteria: 1. Ein eigener Modellaufruf beendet die Hauptquest nur mit Beleg
+    aus der Erzählung, freigegeben wie jede andere Änderung der Welt.
+    2. Ist danach keine offen, leitet ein weiterer Aufruf die nächste ab, auch in
+    Spielen, die ohne Hauptquest begonnen wurden.
+    3. Scheitert ein Aufruf zweimal, bleibt der Zug gültig und die Ziele, wie sie
+    sind.
+    4. Ohne Quests oder ohne Weltverfolgung läuft keiner der beiden Aufrufe.
+    5. Tests und Doku sind aktualisiert.
+  - Summary: Das Spiel merkt, wenn du deine Hauptquest geschafft hast oder sie
+    scheitert, und gibt dir die nächste.
+
+- `NEW-ziele-seite` **Seite „Ziele“ mit Prüfen, Aufgeben und Wieder öffnen**
+  - Type: Task.
+  - Parent: `STORY-026`.
+  - Required for parent: Yes.
+  - Status: Open.
+  - Created: 2026-12-27.
+  - Priority: Important.
+  - Dependencies: `NEW-hauptquest-ende`.
+  - Goal: Der Spieler sieht alle Ziele seines Spiels und kann eines erneut prüfen
+    lassen, aufgeben oder wieder öffnen.
+  - Completion criteria: 1. „Ziele“ in der Navigation zeigt offene und beendete Ziele mit
+    Beginn und Ende; ohne Quests ist der Eintrag ausgeblendet.
+    2. „Noch mal prüfen“ prüft die Züge seit Beginn der Quest, höchstens die
+    letzten 20, und zeigt das Ergebnis.
+    3. „Aufgeben“ und „Wieder öffnen“ ändern das Ziel ohne Zug und sind während
+    eines Zuges gesperrt; wieder öffnen geht nur, solange keine andere
+    Hauptquest offen ist.
+    4. Tests und Doku sind aktualisiert.
+  - Summary: Unter „Ziele“ siehst du, was offen und was vorbei ist. Übersieht das
+    Spiel ein Ende, lässt du es noch einmal prüfen.
+
+- `NEW-hauptquest-testspiel` **Testspiel mit Hauptquest**
+  - Type: Task.
+  - Parent: `STORY-026`.
+  - Required for parent: Yes.
+  - Status: Open.
+  - Created: 2026-12-27.
+  - Priority: Important.
+  - Dependencies: `NEW-hauptquest-erzaehlung`, `NEW-ziele-seite`.
+  - Goal: Der Owner weiß, ob die Hauptquest mit einem echten Modell taugt.
+  - Completion criteria: 1. Der Owner hat mindestens ein Spiel mit Quests gespielt und
+    bewertet, ob die Hauptquest zur Geschichte passt und richtig endet.
+    2. Die Funde stehen in den Notizen, nötige Nacharbeit ist vorgeschlagen.
+  - Summary: Du spielst eine Geschichte mit Hauptquest und sagst, ob sie passt.
 
 - `TASK-129` **Mehrere Modal-Konten für Szenenbilder, Auswahl in der Oberfläche**
   - Uid: 7e2b4ba6-55c7-4136-a8ae-a1e2cc88747f.

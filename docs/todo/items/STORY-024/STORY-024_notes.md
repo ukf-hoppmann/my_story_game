@@ -412,7 +412,7 @@ State confirmed after entry 2026-12-27 — Gegenstände in `main` (4d4e20be7625)
 
 ### Discussed
 
-- Zusammengeführt mit `NEW-quest-etappen`, Merge 81fe6ab, Backend 0.12.0 und Frontend 0.10.0. Auf diesem Stand: 3187 Backend-Tests, 156 PostgreSQL-Tests, 193 Tools-Tests, mypy, Typen, Lint und Build grün.
+- Zusammengeführt mit `TASK-135`, Merge 81fe6ab, Backend 0.12.0 und Frontend 0.10.0. Auf diesem Stand: 3187 Backend-Tests, 156 PostgreSQL-Tests, 193 Tools-Tests, mypy, Typen, Lint und Build grün.
 - Ein echtes Modell ist mit den neuen Prompts nicht gelaufen.
 
 ### Decided

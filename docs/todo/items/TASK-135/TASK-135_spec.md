@@ -1,4 +1,4 @@
-# NEW-quest-etappen — Spezifikation: Etappen mit Anzahl
+# TASK-135 — Spezifikation: Etappen mit Anzahl
 
 Freigegeben durch den Owner am 2026-12-27. Befund und Gründe: `TASK-134`,
 Einträge vom 2026-12-27. Grundlage: `STORY-026_spec.md`.

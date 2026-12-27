@@ -2,8 +2,8 @@
 
 ## State
 
-- Goal/Status: `TASK-130` bis `TASK-133` sind in `main` und bestätigt. Das erste Testspiel zeigte, dass eine Quest mit mehreren Aufträgen zu früh endet; dafür gibt es `NEW-quest-etappen`. (2026-12-27)
-- Next step: Testspiel `TASK-134`; `NEW-quest-etappen` ist in `main` und wartet auf Bestätigung. (2026-12-27)
+- Goal/Status: `TASK-130` bis `TASK-133` sind in `main` und bestätigt. Das erste Testspiel zeigte, dass eine Quest mit mehreren Aufträgen zu früh endet; dafür gibt es `TASK-135`. (2026-12-27)
+- Next step: Testspiel `TASK-134`; `TASK-135` ist in `main` und wartet auf Bestätigung. (2026-12-27)
 - Open: Nichts. (2026-12-27)
 - Decided:
   - Quests bekommen ein bis drei Etappen mit fester Anzahl; das Spiel zählt (Owner, 2026-12-27)
@@ -27,7 +27,7 @@
   - Erledigt und gescheitert setzt das Spiel, wenn die Erzählung es zeigt; aufgegeben nur der Spieler; er kann ein Ziel wieder öffnen (Owner, 2026-12-27)
   - Das Hauptziel bestimmt die KI; eigener Modellaufruf im Zug (Owner, 2026-12-27)
   - Beim Spielstart entsteht nur die Hauptquest, sinnvoll abgeleitet (Owner, 2026-12-27)
-- References: Spec STORY-026_spec.md; TASK-130, TASK-131, TASK-132, TASK-133, TASK-134, NEW-quest-etappen; TASK-127, STORY-024, TASK-049, TASK-080
+- References: Spec STORY-026_spec.md; TASK-130, TASK-131, TASK-132, TASK-133, TASK-134, TASK-135; TASK-127, STORY-024, TASK-049, TASK-080
 
 State confirmed after entry 2026-12-27 — Etappen mit Anzahl (93e328a3e251)
 
@@ -305,7 +305,7 @@ Backlog-Stand: Auf `main` heißt die Story `STORY-026`. `TODO.md` und `archive.m
 
 ### Decided
 
-- Etappen mit Anzahl für alle Quests, Aufgabe `NEW-quest-etappen` (Owner, 2026-12-27).
+- Etappen mit Anzahl für alle Quests, Aufgabe `TASK-135` (Owner, 2026-12-27).
 
 ### Open
 

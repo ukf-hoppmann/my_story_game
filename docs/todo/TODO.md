@@ -617,7 +617,8 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
     2. Die Funde stehen in den Notizen, nötige Nacharbeit ist vorgeschlagen.
   - Summary: Du spielst eine Geschichte mit Hauptquest und sagst, ob sie passt.
 
-- `NEW-quest-etappen` **Quests zählen, was schon geschafft ist**
+- `TASK-135` **Quests zählen, was schon geschafft ist**
+  - Uid: 4af5d62b-7599-4390-bea1-9cb4c6136eaa.
   - Type: Task.
   - Parent: `STORY-026`.
   - Required for parent: Yes.

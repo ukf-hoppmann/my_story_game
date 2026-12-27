@@ -1,4 +1,4 @@
-# NEW-quest-etappen — Quests zählen, was schon geschafft ist
+# TASK-135 — Quests zählen, was schon geschafft ist
 
 ## State
 
@@ -11,7 +11,7 @@
   - Zusammen mit den Gegenständen nach `main` (Owner, 2026-12-27)
   - Etappen mit Anzahl für alle Quests samt Regeländerungen; 0 von 1 ist der Normalfall (Owner, 2026-12-27)
   - Etappen sind im Wizard und unter „Ziele“ änderbar (Owner, 2026-12-27)
-- References: Spec NEW-quest-etappen_spec.md; TASK-134 (Befund und Abwägung), STORY-026, STORY-024
+- References: Spec TASK-135_spec.md; TASK-134 (Befund und Abwägung), STORY-026, STORY-024
 
 State confirmed after entry 2026-12-27 — Frontend-Test berichtigt (c8dd9a4d2fe1)
 

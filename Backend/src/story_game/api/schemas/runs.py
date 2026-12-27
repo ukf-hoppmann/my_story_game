@@ -219,6 +219,19 @@ class GoalActionRequestModel(APIModel):
     base_revision: int = Field(ge=1)
 
 
+class GoalStageEditModel(APIModel):
+    """One stage as the user wants it; checked by the operation."""
+
+    text: str = Field(max_length=MAIN_QUEST_STAGE_TEXT_MAX_LENGTH)
+    target: int
+    keeps: int | None = None
+    """Position of the former stage whose entries stay."""
+
+
+class GoalStagesRequestModel(GoalActionRequestModel):
+    stages: list[GoalStageEditModel]
+
+
 class CountedEntryModel(APIModel):
     """Something „Noch mal prüfen“ counted; ``stage`` is a position from 0."""
 

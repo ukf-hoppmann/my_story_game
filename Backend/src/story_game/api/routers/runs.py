@@ -30,6 +30,7 @@ from story_game.api.schemas.runs import (
     EditCharacterRequestModel,
     GoalActionRequestModel,
     GoalCheckResultModel,
+    GoalStagesRequestModel,
     ItemDecisionModel,
     PlayerInputModel,
     PlayTurnRequestModel,
@@ -49,7 +50,12 @@ from story_game.application.load_player_input import (
     LoadPlayerInputRequest,
 )
 from story_game.application.initialization_models import ProposedStage
+from story_game.application.main_quest.change_goal_stages import (
+    ChangeGoalStagesRequest,
+    StageEdit,
+)
 from story_game.application.main_quest.goal_access import GoalRequest
+from story_game.application.main_quest.remove_goal_entry import RemoveGoalEntryRequest
 from story_game.application.player_input import PlayerInputStatus
 from story_game.application.replay_story_input import ReplayStoryInputRequest
 from story_game.application.submit_story_turn import SubmitStoryTurnRequest
@@ -439,6 +445,64 @@ def check_goal(
         ],
         game_state=game_state_to_api(checked.state),
     )
+
+
+@runs_router.post(
+    "/{run_id}/goals/{goal_id}/stages",
+    response_model=GameStateModel,
+    summary="Replace the stages of an open goal as a new revision",
+)
+def change_goal_stages(
+    run_id: Annotated[UUID, Path()],
+    goal_id: Annotated[UUID, Path()],
+    payload: GoalStagesRequestModel,
+    dependencies: Annotated[ApiDependencies, Depends(get_api_dependencies)],
+    initiator: Annotated[RunInitiator, Depends(get_current_initiator)],
+) -> GameStateModel:
+    updated = unwrap(
+        dependencies.goals.change_stages.apply(
+            ChangeGoalStagesRequest(
+                StableId(run_id),
+                initiator,
+                StableId(goal_id),
+                StateRevision(payload.base_revision),
+                tuple(
+                    StageEdit(stage.text, stage.target, stage.keeps)
+                    for stage in payload.stages
+                ),
+            )
+        )
+    )
+    return game_state_to_api(updated)
+
+
+@runs_router.post(
+    "/{run_id}/goals/{goal_id}/stages/{stage}/entries/{entry}/remove",
+    response_model=GameStateModel,
+    summary="Remove one counted entry of an open goal as a new revision",
+)
+def remove_goal_entry(
+    run_id: Annotated[UUID, Path()],
+    goal_id: Annotated[UUID, Path()],
+    stage: Annotated[int, Path(ge=0)],
+    entry: Annotated[int, Path(ge=0)],
+    payload: GoalActionRequestModel,
+    dependencies: Annotated[ApiDependencies, Depends(get_api_dependencies)],
+    initiator: Annotated[RunInitiator, Depends(get_current_initiator)],
+) -> GameStateModel:
+    updated = unwrap(
+        dependencies.goals.remove_entry.apply(
+            RemoveGoalEntryRequest(
+                StableId(run_id),
+                initiator,
+                StableId(goal_id),
+                StateRevision(payload.base_revision),
+                stage,
+                entry,
+            )
+        )
+    )
+    return game_state_to_api(updated)
 
 
 def _goal_request(

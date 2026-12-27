@@ -111,6 +111,8 @@ from story_game.application.extract_story_turn_changes import build_extract_stor
 from story_game.application.initialize_story import build_initialize_story
 from story_game.application.llm import MainQuestPromptResolver
 from story_game.application.main_quest.abandon_goal import AbandonGoal
+from story_game.application.main_quest.change_goal_stages import ChangeGoalStages
+from story_game.application.main_quest.remove_goal_entry import RemoveGoalEntry
 from story_game.application.main_quest.check_main_quest import CheckMainQuest
 from story_game.application.main_quest.recheck_main_quest import RecheckMainQuest
 from story_game.application.world_approval.approve_goals import ApproveGoals
@@ -351,6 +353,8 @@ def build_dependencies(
         goals=GoalOperations(
             abandon=AbandonGoal(store, store, store),
             reopen=ReopenGoal(store, store, store),
+            change_stages=ChangeGoalStages(store, store, store),
+            remove_entry=RemoveGoalEntry(store, store, store),
             recheck=RecheckMainQuest(
                 store,
                 store,

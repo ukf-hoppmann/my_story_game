@@ -5,7 +5,8 @@ certainly no new entity is sorted out, duplicates point at the existing entity a
 follows the scene. The order matters: texts are cleaned before anything
 compares them, the name comes before the redirect because a new entity may be
 the character just named, a valid deactivation no longer counts for the redirect, the
-redirect comes before the model's own "no thing" (which saves what exists), and
+redirect (also onto an item that comes back) comes before the model's own "no
+thing" (which saves what exists), and
 the scene is followed last, because a "new" scene may be the place that was
 left.
 """
@@ -34,6 +35,10 @@ from story_game.application.world_approval.find_only_mentioned_items import (
     FindOnlyMentionedItems,
     FindOnlyMentionedItemsRequest,
 )
+from story_game.application.world_approval.find_returning_items import (
+    FindReturningItems,
+    FindReturningItemsRequest,
+)
 from story_game.application.world_approval.find_no_things import (
     FindNoThings,
     FindNoThingsRequest,
@@ -59,7 +64,7 @@ from story_game.application.world_approval.replace_text_handles import (
     ReplaceTextHandlesRequest,
 )
 from story_game.application.world_approval.report_cleaned_items import CleanedItem
-from story_game.domain import InvariantCode, StableId, WorldState
+from story_game.domain import InvariantCode, StableId, WorldEntity, WorldState
 
 
 @dataclass(frozen=True, slots=True)
@@ -103,6 +108,7 @@ class AssignReferences:
         follow_scene: FollowScene | None,
         name_characters: NameCharacters | None,
         only_mentioned: FindOnlyMentionedItems | None,
+        returning_items: FindReturningItems | None,
     ) -> None:
         self._new_id = new_id
         self._text_handles = text_handles
@@ -113,6 +119,7 @@ class AssignReferences:
         self._follow_scene = follow_scene
         self._name_characters = name_characters
         self._only_mentioned = only_mentioned
+        self._returning_items = returning_items
 
     def apply(
         self, request: ApproveWorldChangesRequest
@@ -246,6 +253,7 @@ class AssignReferences:
                 request.entity_handles,
                 used_up,
                 labels,
+                self._returnable(request, references),
             )
         ).data
         references.entities = dict(found.entity_ids)
@@ -256,6 +264,17 @@ class AssignReferences:
                 dependency=None if target is None else ("new_entities", target),
             )
         return found
+
+    def _returnable(
+        self, request: ApproveWorldChangesRequest, references: References
+    ) -> tuple[WorldEntity, ...]:
+        if self._returning_items is None:
+            return ()
+        return self._returning_items.apply(
+            FindReturningItemsRequest(
+                request.world, request.candidate, references.entities
+            )
+        ).data
 
     def _drop_no_things(
         self,

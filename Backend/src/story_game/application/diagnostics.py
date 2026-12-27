@@ -312,6 +312,8 @@ class DropCause(StrEnum):
     """A whereabouts of an item that another one of the same proposal outweighs."""
     ONLY_MENTIONED = "only_mentioned"
     """A new item without whereabouts that only direct speech speaks of."""
+    RETURNED = "returned"
+    """A new item that was left behind earlier and is active again; redirected."""
 
 
 class ProposalOrigin(StrEnum):

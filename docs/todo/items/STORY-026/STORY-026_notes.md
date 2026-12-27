@@ -2,8 +2,8 @@
 
 ## State
 
-- Goal/Status: `TASK-130` ist in `main` und wartet auf Bestätigung, `TASK-131` bis `TASK-133` sind in Arbeit. (2026-12-27)
-- Next step: Beide Sessions prüfen, alles zusammen testen, nach `main` mergen; danach Testspiel `TASK-134`. (2026-12-27)
+- Goal/Status: `TASK-130` bis `TASK-133` sind umgesetzt, geprüft und in `main`; sie warten auf Bestätigung. (2026-12-27)
+- Next step: Testspiel `TASK-134` mit echtem Modell durch den Owner. (2026-12-27)
 - Open: Nichts. (2026-12-27)
 - Decided:
   - Nach `main` mergen, sobald alles getestet ist, ohne weitere Rückfrage (Owner, 2026-12-27)
@@ -27,7 +27,7 @@
   - Beim Spielstart entsteht nur die Hauptquest, sinnvoll abgeleitet (Owner, 2026-12-27)
 - References: Spec STORY-026_spec.md; TASK-130, TASK-131, TASK-132, TASK-133, TASK-134; TASK-127, STORY-024, TASK-049, TASK-080
 
-State confirmed after entry 2026-12-27 — Freigabe der drei Pläne (34e9c1b659f4)
+State confirmed after entry 2026-12-27 — Alle Teile gebaut und geprüft (978ac8b3d34f)
 
 ## 2026-12-26 — Anlage
 
@@ -268,6 +268,21 @@ Backlog-Stand: Auf `main` heißt die Story `STORY-026`. `TODO.md` und `archive.m
 
 - Die drei Pläne sind freigegeben, umgesetzt wird in neuen Sessions mit Sonnet (Owner).
 - Sobald alles getestet ist, geht es nach `main` (Owner).
+
+### Open
+
+- Nichts.
+
+## 2026-12-27 — Alle Teile gebaut und geprüft
+
+### Discussed
+
+- `TASK-131`, `TASK-132` und `TASK-133` sind fertig; Einzelheiten stehen dort in den Notizen.
+- Mit einem echten Modell ist nichts davon geprüft. Ob die Quest zur Geschichte passt und richtig endet, zeigt erst `TASK-134`.
+
+### Decided
+
+- Merge nach `main` nach bestandenem Test (Owner).
 
 ### Open
 

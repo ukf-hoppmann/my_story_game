@@ -106,6 +106,5 @@ verworfene Wege stehen in den Notizen.
 
 Freigegeben und eingetragen: `llm-integration` §5a, §6b, §6d und §8, `story-turn`
 Regeln 1, 2, 4, 5, 6 und 9, `persistence` Regel 3. In der Tabelle `## Scopes` von
-`architecture.md` bekommt `story-turn` zusätzlich
-`Backend/src/story_game/application/main_quest/**`, sobald `TASK-132` die ersten
-Dateien dort anlegt; vorher schlägt der Architekturtest an.
+`architecture.md` gehört `Backend/src/story_game/application/main_quest/**` zu
+`story-turn`.

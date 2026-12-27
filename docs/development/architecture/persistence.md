@@ -38,7 +38,9 @@ to architecture.md (rules 3, 5, 10). -->
    the user has edited stay as they are now, for every such character that
    exists in the target revision. A user edit of a character writes a new
    revision without a turn, guarded by the base-revision check; it is rejected
-   while an input is `pending`.
+   while an input is `pending`. A user change of a goal (scope `story-turn`,
+   rule 9) writes a revision in the same way. Rewinding takes all goals from
+   the target revision.
 4. The run's latest continuation options MUST be written in the same
    transaction as the turn or the new run that produced them, replaced by
    every committed turn and emptied by a rewind. A failed turn leaves them

@@ -16,13 +16,15 @@ addition to architecture.md and architecture/llm-integration.md. -->
 
 ## Rules
 
-1. Context selection MUST NOT filter by `Visibility`. A `director_only` fact or
-   goal enters the story prompt like any other, because the model has to be
-   able to steer towards what the player does not know yet. Visibility is a
+1. Context selection MUST NOT filter by `Visibility`. A `director_only` fact
+   enters the story prompt like any other, because the model has to be able to
+   steer towards what the player does not know yet. Visibility is a
    concern of the prose and of UI read paths, not of context selection.
 2. Context selection MUST be a deterministic pipeline without a model call:
    always-included frame, mentioned entities, scene locations, one-hop
-   expansion, referenced facts, knowledge and goals, then a budget by counts.
+   expansion, referenced facts and knowledge, then a budget by counts. Every
+   open goal belongs to the always-included frame; an ended goal is never
+   selected, and no goal at all while quests are disabled for the run.
    When the budget trims anything it MUST set the `truncated` flag and MUST
    drop what points at a trimmed entity. A token budget is a concern of the
    later request projection, not of selection.
@@ -82,15 +84,22 @@ addition to architecture.md and architecture/llm-integration.md. -->
      turn is marked inactive by a fixed policy without a model call; facts
      added in the same turn stay. If the scene is dropped, the previous scene
      stays.
+   - **Goals:** A turn MAY end the open main quest as completed or failed; an
+     end without a quote is dropped. It MAY add one main quest when none is
+     open after the turn; that quest belongs to the player characters. It never
+     changes the title or description of a goal and never adds a side goal.
+     Only the user abandons or reopens a goal.
    - **Reporting:** Every dropped item is reported with area, position and
      invariant code, free of model text; its text goes only to the content
      log. Every item cleaned without being dropped is reported the same way.
    - Everything else is approved; there is no threshold.
 5. A failed summary MUST NOT abort or discard the turn. It is reported as a
-   transient `summary_failure` next to the committed turn.
-6. All model calls of a turn (story, extraction, summary) MUST complete before
-   the commit. The commit is one call to the persistence port (see scope
-   `persistence`).
+   transient `summary_failure` next to the committed turn. The same holds for a
+   failed main-quest call: it is tried a second time, then the goals stay as
+   they are and the failure is logged.
+6. All model calls of a turn (story, extraction, main quest, summary) MUST
+   complete before the commit. The commit is one call to the persistence port
+   (see scope `persistence`).
 7. A turn is submitted by storing its player input and runs in the
    background. The caller gets the input id at once and reads the input's
    status (`pending`, `done`, `failed`) by that id; a model timeout is
@@ -106,3 +115,10 @@ addition to architecture.md and architecture/llm-integration.md. -->
    Before the re-run the run is rewound to the revision before that input
    (scope `persistence`, rule 3). Rewinding is allowed only in runs with
    exactly one member and while no input of the run is `pending`.
+9. Outside a turn the user MAY abandon an open goal, reopen an ended one, and
+   have the model check the open main quest again. A change writes a new
+   revision without a turn, guarded by the base-revision check, and is rejected
+   while an input is `pending`. The repeated check reads the turns since the
+   quest began, at most the latest 20, and its answer passes the approval of
+   rule 4. Reopening a main quest is rejected while another one is open. All
+   three are rejected while quests are disabled for the run.

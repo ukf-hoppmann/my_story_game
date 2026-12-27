@@ -306,6 +306,18 @@ scope remains binding unchanged.
   by the player and changeable during the game. While they are disabled, no
   model call MAY be asked for a main quest or for the end of one, and no goal
   MAY enter a story request. Stored goals stay unchanged.
+- Whether the narration ends the open main quest MUST be asked in a call of its
+  own, with its own port and prompt task and the model of turn Extraction. It
+  receives the narration and the open main quest, never the player's input or
+  the WorldState.
+- It MAY answer completed or failed with a quote from the narration. A missing
+  mention never ends a quest.
+- When no main quest is open after that check, a second call with the story
+  model derives the next one from the initial prompt, the summaries, the recent
+  turns, and the new narration.
+- Both answers are candidates (§6) and enter canonical state only through the
+  shared approval (scope `story-turn`, rule 4).
+- While world tracking is disabled (§6c), neither call runs.
 
 ## 7. Extensibility without a universal model service
 
@@ -358,8 +370,9 @@ scope remains binding unchanged.
   that only a successful confirmation persists a GameRun and discards the
   proposal.
 - Main-quest tests MUST cover an opening without a main quest, the owners after
-  confirmation in player and director control, and that a run with disabled
-  quests asks for none.
+  confirmation in player and director control, that a run with disabled quests
+  asks for none, an end without a quote, the derivation of the next quest, and
+  that a failed call keeps the turn and the goals.
 - Disabled-world-tracking tests MUST cover that turn Extraction is not invoked
   and that a turn still commits a new revision.
 - Architecture tests MUST enforce inward dependency direction for model ports,

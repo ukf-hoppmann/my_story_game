@@ -1,9 +1,7 @@
 # TASK-132 — Spezifikation: Ende erkennen, nächste Quest ableiten
 
-Vorschlag vom 2026-12-27, noch nicht freigegeben. Verhalten und Regeltexte sind
-freigegeben (`STORY-026_spec.md`). Mit diesem Task kommen in die Architektur:
-`llm-integration` §6d (weitere Punkte) und §8, `story-turn` Regel 4, 5 und 6 und
-der Eintrag in der Scope-Tabelle.
+Vom Owner am 2026-12-27 freigegeben. Verhalten und Regeln stehen in
+`STORY-026_spec.md` und in der Architektur; hier stehen Bausteine und Formen.
 
 ## Bausteine (`application/main_quest/`)
 
@@ -33,6 +31,10 @@ der Eintrag in der Scope-Tabelle.
   - Nächste Quest: `AddGoal` mit `started_at` = dieser Zug und allen
     Spielerfiguren als Besitzern, nur wenn danach keine Hauptquest offen ist.
 - Ob die Belegstelle wörtlich in der Erzählung steht, wird nur protokolliert.
+- Ein Zug hat jetzt bis zu fünf Aufrufe nach der Erzählung (drei Teile der
+  Extraktion, Zusammenfassung, Hauptquest). Das höchste Limit bleibt 4: Der
+  fünfte wartet auf einen freien Platz. Doku und Kommentar bei
+  `MAX_PARALLEL_CALLS` anpassen.
 - Keine Migration, keine Änderung an der HTTP-Schnittstelle.
 
 ## Prompt-Aufgaben

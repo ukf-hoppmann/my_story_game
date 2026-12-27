@@ -1,8 +1,7 @@
 # TASK-131 — Spezifikation: Erzählung verfolgt die Hauptquest
 
-Vorschlag vom 2026-12-27, noch nicht freigegeben. Verhalten und Regeltexte sind
-freigegeben (`STORY-026_spec.md`). Mit diesem Task kommen die Regeltexte zu
-`story-turn` Regel 1 und 2 in die Architektur.
+Vom Owner am 2026-12-27 freigegeben. Verhalten und Regeln stehen in
+`STORY-026_spec.md` und in der Architektur; hier stehen Bausteine und Formen.
 
 ## Auswahl der Ziele
 

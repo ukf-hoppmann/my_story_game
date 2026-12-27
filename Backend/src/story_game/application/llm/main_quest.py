@@ -75,6 +75,7 @@ class MainQuestDerivationRequest:
     system_prompts: tuple[str, ...]
     configuration: str
     initial_prompt: str
+    """Empty for a run that started without an opening."""
     story_state: str
     narration: str
     player_characters: tuple[str, ...] = ()
@@ -82,8 +83,9 @@ class MainQuestDerivationRequest:
 
     def __post_init__(self) -> None:
         object.__setattr__(self, "system_prompts", _prompts(self.system_prompts))
-        for name in ("configuration", "initial_prompt", "story_state", "narration"):
+        for name in ("configuration", "story_state", "narration"):
             object.__setattr__(self, name, _required(getattr(self, name), name))
+        object.__setattr__(self, "initial_prompt", self.initial_prompt.strip())
 
 
 __all__ = [

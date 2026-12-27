@@ -63,9 +63,10 @@ def build_derivation_request(
     call: LLMGenerationCall[MainQuestDerivationRequest],
 ) -> ChatRequest:
     request = call.request
-    sections = [
-        "[configuration]\n" + request.configuration,
-        "[initial_prompt]\n" + request.initial_prompt,
+    sections = ["[configuration]\n" + request.configuration]
+    if request.initial_prompt:
+        sections.append("[initial_prompt]\n" + request.initial_prompt)
+    sections += [
         # Already carries its own [summary] and [recent_turns] headings.
         request.story_state,
         "[narration]\n" + request.narration,

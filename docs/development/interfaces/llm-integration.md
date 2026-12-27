@@ -139,6 +139,8 @@ Two operations in `Backend/src/story_game/application/main_quest/`, each one cal
 - `CheckMainQuest` (`CheckMainQuestRequest(narrations, title, description, owners, configuration)`) uses the model and options of the task `extraction`. The wire format is `main_quest_check` (strict, `outcome` as an enum of `open`, `completed`, `failed`, plus `quote`). Whether the quote stands verbatim in the narration is only traced (`quote_in_narration` of `check_main_quest.result`).
 - `DeriveMainQuest` (`DeriveMainQuestRequest(configuration, initial_prompt, summaries, recent_turns, narration, player_characters, ended_quests)`) uses the model and options of the task `story`. `configuration` and `story_state` are rendered as in the story request (`configuration_text`, `story_history_text`); ended main quests read `<title> (erledigt|gescheitert|aufgegeben)`. The wire format is `main_quest_next` (strict, `title` and `description`); an empty one is an invalid model response.
 
+`FollowMainQuest` composes them: it checks an open main quest, and derives the next one when none is open or the check ends it with a quote. An end without a quote counts as open here but stays in the candidate. Each call is tried a second time; a part that fails twice is missing and recorded as `main_quest_failed`. A run without an opening sends no `[initial_prompt]`.
+
 An unknown outcome or an empty title is `INVALID_RESPONSE`. Failed calls are recorded as `model_call_failed` with the task `main_quest_check` or `main_quest_next`.
 
 ### Story-turn pipeline

@@ -32,6 +32,9 @@ from story_game.application.world_approval.find_no_things import FindNoThings
 from story_game.application.world_approval.follow_scene import FollowScene
 from story_game.application.world_approval.group_changes import GroupChanges
 from story_game.application.world_approval.keep_last_location import KeepLastLocation
+from story_game.application.world_approval.keep_one_whereabouts import (
+    KeepOneWhereabouts,
+)
 from story_game.application.world_approval.name_characters import NameCharacters
 from story_game.application.world_approval.redirect_duplicate_entities import (
     RedirectDuplicateEntities,
@@ -67,8 +70,9 @@ def build_approve_world_changes(
     condition_changes: ApplyConditionChanges = ApplyConditionChanges(),
     fill_profile: FillCharacterProfile = FillCharacterProfile(),
     name_characters: NameCharacters | None = NameCharacters(),
+    one_whereabouts: KeepOneWhereabouts | None = KeepOneWhereabouts(),
 ) -> ApproveWorldChanges:
-    """Wire the six steps with their rules.
+    """Wire the steps with their rules.
 
     The game uses all rules (``story-turn`` rule 4). Passing ``None`` leaves a
     rule out of this wiring, another object replaces it.
@@ -85,6 +89,7 @@ def build_approve_world_changes(
             name_characters,
         ),
         BuildChanges(new_id, BuildEntityChanges(condition_changes, fill_profile)),
+        one_whereabouts,
         GroupChanges(last_location),
         ApplyChanges(equal_entry, scene_fact_expiry),
         ReportChanges(diagnostics, ReportCleanedItems(diagnostics)),

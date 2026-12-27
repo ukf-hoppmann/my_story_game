@@ -104,11 +104,14 @@ class ApplyChanges:
     def apply(self, request: ApplyChangesRequest) -> Success[AppliedChanges]:
         folded = self._fold(request)
         operations = [ApprovedOperation(operation, None) for operation in request.kept]
-        operations += [
-            ApprovedOperation(item.operation, item.evidence)
-            for unit in folded.units
-            for item in unit.items
-        ]
+        for unit in folded.units:
+            operations += [
+                ApprovedOperation(operation, _evidence(unit))
+                for operation in unit.replaced
+            ]
+            operations += [
+                ApprovedOperation(item.operation, item.evidence) for item in unit.items
+            ]
         if folded.scene:
             operations.append(
                 ApprovedOperation(
@@ -184,6 +187,8 @@ class ApplyChanges:
             before = working
             added: list[Item] = []
             try:
+                for operation in unit.replaced:
+                    working = working.apply_operation(operation)
                 for item in unit.items:
                     equal = self._equal(working, item.operation)
                     if equal is not None:
@@ -194,6 +199,7 @@ class ApplyChanges:
                     added.append(item)
             except DomainError as error:
                 working = before
+                # A replaced link is stored, so only an item can fail.
                 failing = item
                 code = getattr(error, "code", InvariantCode.UNCLASSIFIED)
                 partner = _conflicting(failing, error, applied)
@@ -216,8 +222,8 @@ class ApplyChanges:
                     if isinstance(item.operation, CreateEntity):
                         gone[item.operation.entity.id] = item.key
                 continue
-            if added:
-                applied.append(Unit(tuple(added)))
+            if added or unit.replaced:
+                applied.append(Unit(tuple(added), unit.replaced))
 
         kept = _apply_scene(working, request, hard, gone, drops)
         return _Folded(tuple(applied), kept, drops, None, frozenset(restated))
@@ -226,6 +232,11 @@ class ApplyChanges:
         if self._equal_entry is None:
             return None
         return self._equal_entry.apply(FindEqualEntryRequest(world, operation)).data
+
+
+def _evidence(unit: Unit) -> str | None:
+    """The quote for what a unit replaces: that of its new link."""
+    return unit.items[-1].evidence if unit.items else None
 
 
 def _apply_scene(

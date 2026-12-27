@@ -68,6 +68,9 @@ CASES = {
         )
     ),
     "scene_fact_expiry": TurnChangeCandidate(scene=(CandidateSceneReference("e5"),)),
+    "one_whereabouts": TurnChangeCandidate(
+        added_links=(CandidateLink("e7", "e5", RelationKind.LOCATED_IN),),
+    ),
     "name_characters": TurnChangeCandidate(
         entity_updates=(_named("e1", "Mira"),)
     ),

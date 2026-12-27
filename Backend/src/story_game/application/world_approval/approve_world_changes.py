@@ -30,6 +30,12 @@ from story_game.application.world_approval.assign_references import AssignRefere
 from story_game.application.world_approval.build_changes import (
     BuildChanges,
     BuildChangesRequest,
+    BuiltChanges,
+)
+from story_game.application.world_approval.keep_one_whereabouts import (
+    KeepOneWhereabouts,
+    KeepOneWhereaboutsRequest,
+    OneWhereabouts,
 )
 from story_game.application.world_approval.group_changes import (
     GroupChanges,
@@ -44,9 +50,9 @@ from story_game.application.world_approval.report_changes import (
 class ApproveWorldChanges:
     """Resolve and approve a candidate of world changes item by item.
 
-    The order of the six steps is the approval: assign the references
+    The order of the steps is the approval: assign the references
     (``AssignReferences``), build an operation per item (``BuildChanges``),
-    group what only holds together (``GroupChanges``), apply to a working copy
+    keep one whereabouts per item (``KeepOneWhereabouts``), group what only holds together (``GroupChanges``), apply to a working copy
     (``ApplyChanges``), then the main quest (``ApproveGoals``, only with a
     candidate and a turn number) and report what fell (``ReportChanges``). There is no
     threshold, so even an almost entirely invalid candidate yields a result.
@@ -58,6 +64,7 @@ class ApproveWorldChanges:
         self,
         assign_references: AssignReferences,
         build_changes: BuildChanges,
+        keep_one_whereabouts: KeepOneWhereabouts | None,
         group_changes: GroupChanges,
         apply_changes: ApplyChanges,
         report_changes: ReportChanges,
@@ -65,6 +72,7 @@ class ApproveWorldChanges:
     ) -> None:
         self._assign_references = assign_references
         self._build_changes = build_changes
+        self._keep_one_whereabouts = keep_one_whereabouts
         self._group_changes = group_changes
         self._apply_changes = apply_changes
         self._report_changes = report_changes
@@ -84,8 +92,19 @@ class ApproveWorldChanges:
                 assigned.labels,
             )
         ).data
+        settled = self._settle(built)
         grouped = self._group_changes.apply(
-            GroupChangesRequest(built.world, built.items, built.attempts, built.drops)
+            GroupChangesRequest(
+                built.world,
+                tuple(item for item in built.items if item.key not in settled.drops),
+                {
+                    key: ends
+                    for key, ends in built.attempts.items()
+                    if key not in settled.drops
+                },
+                {**built.drops, **settled.drops},
+                settled.replaced,
+            )
         ).data
         applied = self._apply_changes.apply(
             ApplyChangesRequest(
@@ -130,6 +149,13 @@ class ApproveWorldChanges:
                 applied.expired,
             )
         )
+
+    def _settle(self, built: BuiltChanges) -> OneWhereabouts:
+        if self._keep_one_whereabouts is None:
+            return OneWhereabouts({}, {})
+        return self._keep_one_whereabouts.apply(
+            KeepOneWhereaboutsRequest(built.world, built.items)
+        ).data
 
 
 __all__ = [

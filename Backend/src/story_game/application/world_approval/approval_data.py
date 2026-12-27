@@ -111,6 +111,9 @@ class Unit:
     """Items that are approved or dropped together, in application order."""
 
     items: tuple[Item, ...]
+    replaced: tuple[StateOperation, ...] = ()
+    """Removals of old links the items replace; no items of the proposal, they
+    hold and fall with the unit and are applied before it."""
 
 
 @dataclass(frozen=True, slots=True)

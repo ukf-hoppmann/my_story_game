@@ -308,6 +308,8 @@ class DropCause(StrEnum):
     """A removed whereabouts of a being or an item that gets no new one."""
     DUPLICATE = "duplicate"
     """A new fact or link that equals one still active after the turn."""
+    SUPERSEDED = "superseded"
+    """A whereabouts of an item that another one of the same proposal outweighs."""
 
 
 class ProposalOrigin(StrEnum):

@@ -4,7 +4,14 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
-from story_game.domain import EntityKind, RelationKind, StableId
+from story_game.application.world_approval.approval_data import Item
+from story_game.domain import (
+    CreateEntity,
+    EntityKind,
+    RelationKind,
+    StableId,
+    WorldState,
+)
 
 
 @dataclass(frozen=True, slots=True)
@@ -39,6 +46,21 @@ def lies_on(kind: RelationKind, source: LinkEnd, target: LinkEnd) -> bool:
     )
 
 
+def link_ends(
+    world: WorldState, items: tuple[Item, ...]
+) -> dict[StableId, LinkEnd]:
+    """Every entity a link can end at: the active ones and the ones ``items`` create."""
+    entities = (
+        *world.active_entities,
+        *(
+            item.operation.entity
+            for item in items
+            if isinstance(item.operation, CreateEntity)
+        ),
+    )
+    return {entity.id: LinkEnd(entity.kind, entity.is_actor) for entity in entities}
+
+
 def placed_thing(
     kind: RelationKind, source: StableId, target: StableId
 ) -> StableId | None:
@@ -54,4 +76,4 @@ def placed_thing(
     return None
 
 
-__all__ = ["LinkEnd", "fits", "lies_on", "placed_thing"]
+__all__ = ["LinkEnd", "fits", "lies_on", "link_ends", "placed_thing"]

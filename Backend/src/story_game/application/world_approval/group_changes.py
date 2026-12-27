@@ -7,7 +7,7 @@ item that is an owner, a place or a container.
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import Mapping
 
 from story_game.application.contracts import Success
@@ -23,7 +23,13 @@ from story_game.application.world_approval.keep_last_location import (
     KeepLastLocationRequest,
 )
 from story_game.application.world_approval.whereabouts import placed_thing
-from story_game.domain import RelationKind, RemoveLink, StableId, WorldState
+from story_game.domain import (
+    RelationKind,
+    RemoveLink,
+    StableId,
+    StateOperation,
+    WorldState,
+)
 
 LinkEnds = tuple[StableId, RelationKind, StableId]
 """Source, kind and target of a link."""
@@ -37,6 +43,8 @@ class GroupChangesRequest:
     attempts: Mapping[ItemKey, LinkEnds]
     """Every added link whose ends resolve, also one that could not be built."""
     drops: Mapping[ItemKey, Drop]
+    replaced: Mapping[ItemKey, tuple[StateOperation, ...]] = field(default_factory=dict)
+    """Per added link that counts (``KeepOneWhereabouts``), what it replaces."""
 
 
 @dataclass(frozen=True, slots=True)
@@ -89,9 +97,12 @@ class GroupChanges:
             else:
                 # The new place could not even be built: the old one stays.
                 drops[removal.key] = Drop(DropCause.PAIR, dependency=target)
-        units += [Unit((*found, additions[key])) for key, found in moves.items()]
         units += [
-            Unit((item,))
+            Unit((*found, additions[key]), request.replaced.get(key, ()))
+            for key, found in moves.items()
+        ]
+        units += [
+            Unit((item,), request.replaced.get(item.key, ()))
             for item in by_area.get("added_links", [])
             if item.key not in moves
         ]
@@ -119,12 +130,16 @@ def _pairs(
 ) -> dict[ItemKey, ItemKey]:
     """Removal key to the key of the added link that moves the same thing.
 
-    A link that could be built comes before one that only resolved. All old
+    A link that counts comes first, then one that could be built, then one that
+    only resolved. All old
     links of one thing go with the same new one; a second new link stands
     alone.
     """
     world_links = {link.id: link for link in request.world.links}
-    attempts = sorted(request.attempts, key=lambda key: key not in additions)
+    attempts = sorted(
+        request.attempts,
+        key=lambda key: (key not in request.replaced, key not in additions),
+    )
     successors: dict[StableId, ItemKey] = {}
     for key in attempts:
         source, kind, target = request.attempts[key]

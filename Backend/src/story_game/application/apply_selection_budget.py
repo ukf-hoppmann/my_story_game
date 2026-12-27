@@ -39,6 +39,9 @@ class ApplySelectionBudget:
     Whatever survives is then closed over: anything pointing at a dropped entity
     is dropped too, so the model never sees a reference it cannot resolve.
 
+    Goals are neither cut nor dropped: only the open ones reach this step, and
+    they belong to the frame of every turn.
+
     Two things are kept even past the limit: the frame of every turn, and the
     locations the world itself names as the scene — without them a turn would no
     longer know where it takes place. Everyone standing in those locations stays
@@ -100,15 +103,6 @@ class ApplySelectionBudget:
             if entry.actor_id in selected and entry.fact_id in fact_ids
         )
 
-        goals = tuple(
-            goal
-            for goal in request.goals
-            if set(goal.owner_entity_ids) <= selected
-        )
-        if len(goals) > request.budget.max_goals:
-            goals = goals[: request.budget.max_goals]
-            truncated = True
-
         reasons = tuple(
             sorted(kept, key=lambda candidate: order[candidate.entity_id])
         )
@@ -118,7 +112,7 @@ class ApplySelectionBudget:
                 links=links,
                 facts=facts,
                 knowledge=knowledge,
-                goals=goals,
+                goals=request.goals,
                 reasons=reasons,
                 truncated=truncated,
             )

@@ -23,9 +23,9 @@ from story_game.application.select_always_included import (
     SelectAlwaysIncluded,
     SelectAlwaysIncludedRequest,
 )
-from story_game.application.select_referenced_facts_knowledge_goals import (
-    SelectReferencedFactsKnowledgeGoals,
-    SelectReferencedFactsKnowledgeGoalsRequest,
+from story_game.application.select_referenced_facts_knowledge import (
+    SelectReferencedFactsKnowledge,
+    SelectReferencedFactsKnowledgeRequest,
 )
 from story_game.application.story_turn_context_errors import ContextSelectionError
 from story_game.application.story_turn_context_models import (
@@ -60,7 +60,7 @@ class SelectStoryTurnContext:
         mentioned_entities: ResolveMentionedEntities,
         scene_locations: PopulateSceneLocations,
         one_hop: ExpandOneHop,
-        referenced_data: SelectReferencedFactsKnowledgeGoals,
+        referenced_data: SelectReferencedFactsKnowledge,
         selection_budget: ApplySelectionBudget,
         budget: SelectionBudget = SelectionBudget(),
         diagnostics: DiagnosticsLog = NullDiagnosticsLog(),
@@ -120,13 +120,10 @@ class SelectStoryTurnContext:
         selected = merge_candidates(selected, hop.data)
 
         referenced = self._referenced_data.apply(
-            SelectReferencedFactsKnowledgeGoalsRequest(
-                world, selected, frame.data.main_goals
-            )
+            SelectReferencedFactsKnowledgeRequest(world, selected)
         )
         if isinstance(referenced, Failure):
             return referenced
-        selected = merge_candidates(selected, referenced.data.closure_candidates)
 
         budgeted = self._selection_budget.apply(
             ApplySelectionBudgetRequest(
@@ -134,7 +131,7 @@ class SelectStoryTurnContext:
                 selected,
                 referenced.data.facts,
                 referenced.data.knowledge,
-                referenced.data.goals,
+                frame.data.open_goals,
                 self._budget,
             )
         )
@@ -184,7 +181,7 @@ def build_story_turn_context_selection(
         ResolveMentionedEntities(),
         PopulateSceneLocations(),
         ExpandOneHop(),
-        SelectReferencedFactsKnowledgeGoals(),
+        SelectReferencedFactsKnowledge(),
         ApplySelectionBudget(),
         budget,
         diagnostics,

@@ -164,8 +164,8 @@ def test_every_step_is_delegated_in_a_visible_order() -> None:
         ResolveMentionedEntities,
     )
     from story_game.application.select_always_included import SelectAlwaysIncluded
-    from story_game.application.select_referenced_facts_knowledge_goals import (
-        SelectReferencedFactsKnowledgeGoals,
+    from story_game.application.select_referenced_facts_knowledge import (
+        SelectReferencedFactsKnowledge,
     )
 
     operation = SelectStoryTurnContext(
@@ -173,7 +173,7 @@ def test_every_step_is_delegated_in_a_visible_order() -> None:
         Spy("mentions", ResolveMentionedEntities()),
         Spy("scene", PopulateSceneLocations()),
         Spy("hop", ExpandOneHop()),
-        Spy("referenced", SelectReferencedFactsKnowledgeGoals()),
+        Spy("referenced", SelectReferencedFactsKnowledge()),
         Spy("budget", ApplySelectionBudget()),
     )
 

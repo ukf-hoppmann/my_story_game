@@ -3,12 +3,12 @@
 ## State
 
 - Goal/Status: Schritt 1 und 2, die Verbesserungen aus dem ersten Testspiel und der Steckbrief sind in `main` und bestätigt (Backend und Frontend 0.7.0). Die Korrektur am Steckbrief (`TASK-125`) ist in `main` und bestätigt (Backend 0.9.0, Frontend 0.7.3). Eine Figur, die ihren Namen nennt, wird nicht mehr doppelt angelegt (`TASK-126`, in `main` und bestätigt, Backend 0.9.2, Frontend 0.7.6). Es fehlen die Auswertung des zweiten Testspiels (`TASK-104`), die Bewertung von `TASK-108` und die Entwicklung der Charakterzüge (`TASK-107`). (2026-12-26)
-- Next step: Owner entscheidet über den Branch `claude/gegenstaende-verbleib` (Merge nach `main`), danach neues Testspiel mit leerer Datenbank (`TASK-104`). (2026-12-27)
+- Next step: Gegenstände (`claude/gegenstaende-verbleib`) zusammen mit den Quest-Etappen (`claude/quest-etappen`) nach `main`, sobald der Owner zustimmt; danach neues Testspiel mit leerer Datenbank (`TASK-104`). (2026-12-27)
 - Open:
-  - „Gegenstände mit festem Verbleib“: vier Auslegungen der Umsetzung bestätigen (siehe Eintrag „Umsetzung“) (2026-12-27)
   - Falscher Schauplatzwechsel und fehlende dauerhafte Fakten aus dem dritten Testspiel: eigene Aufgaben daraus machen? (2026-12-27)
   - Soll das Vergleichs-Tool Züge aus einem Export-ZIP lesen? Ohne das ist die Messung nach dem Leeren der Datenbank nicht wiederholbar (2026-12-24)
 - Decided:
+  - Auslegungen der Umsetzung „Gegenstände mit festem Verbleib“ bestätigt, samt Randfall beim Löschen (Owner, 2026-12-27)
   - Gegenstände mit festem Verbleib: Plan mit sechs Punkten samt Änderung von `story-turn` Regel 4 und `llm-integration` §6a freigegeben; Umsetzung in einer neuen Session mit Sonnet (Owner, 2026-12-27)
   - `TASK-097` (Zählung im Vergleichs-Tool) abgelehnt (Owner, 2026-12-26)
   - `TASK-126` abgeschlossen (Owner, 2026-12-26)
@@ -31,7 +31,7 @@
   - Der Stand von `TASK-055` kommt nach `main` und ist die Basis (Owner, 2026-12-25)
 - References: Spec STORY-024_spec.md, STORY-024_spec_gegenstaende.md; TASK-083 (Befunde und Vorschläge M1 bis M4), STORY-020, STORY-022, TASK-055, TASK-079
 
-State confirmed after entry 2026-12-27 — Umsetzung „Gegenstände mit festem Verbleib“ (eef7a80e188b)
+State confirmed after entry 2026-12-27 — Gegenprüfung und Auslegungen (3300dda34733)
 
 ## 2026-12-24 — Anlage aus TASK-083
 
@@ -370,6 +370,22 @@ State confirmed after entry 2026-12-27 — Umsetzung „Gegenstände mit festem 
 ### Decided
 
 - Noch nichts.
+
+### Open
+
+- Siehe Kopf.
+
+## 2026-12-27 — Gegenprüfung und Auslegungen
+
+### Discussed
+
+- Gegenprüfung in der Planungs-Session: 3063 Backend-Tests, 153 PostgreSQL-Tests und 189 Tools-Tests grün. Die geloggten Modellantworten des dritten Testspiels liefen durch die neue Freigabe: Am Ende sind vier Gegenstände aktiv, jeder mit Verbleib; der abgelegte ist stillgelegt.
+- Dabei gefunden und behoben (b5a7cc3): Eine Stilllegung fiel auch dann weg, wenn die Beziehung, die den Gegenstand nennt, selbst nicht gespeichert wurde (`superseded`, `duplicate`).
+- Randfall, der bleibt: Ein Vorschlag legt einen Gegenstand still, nennt ihn in einer Beziehung, die wegfällt, und schlägt zugleich einen neuen mit gleichem Namen vor. Der neue wird auf den alten umgeleitet, dann wird der alte stillgelegt; es bleibt keiner. Beheben hieße, die Freigabe zweimal zu durchlaufen. Die nächste Erwähnung bringt den Gegenstand wieder. Empfehlung: so lassen.
+
+### Decided
+
+- Die vier Auslegungen aus dem Eintrag „Umsetzung“ gelten, der Randfall bleibt (Owner, 2026-12-27).
 
 ### Open
 

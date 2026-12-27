@@ -144,8 +144,10 @@ Zug noch benutzten Gegenstands und das Entfernen des Orts einer Figur ohne neuen
 werden verworfen. Hat im selben Zug der Schauplatz gewechselt, folgt die Figur ihm,
 statt am alten Ort zu bleiben (`FollowScene`). Jeden neuen Gegenstand eines Zugs ordnet
 das Modell außerdem ein (`item_type`): eigenständiges Ding, Teil von etwas, Wirkung,
-Geste oder Kulisse. Gespeichert wird nur ein Ding; was es schon gibt, wird vorher
-umgeleitet. Nennt ein Zug einen Szenen-Fakt als dauerhaft, entsteht ein
+Geste oder Kulisse. Als Ding zählt laut Prompt auch fest Eingebautes, das für die
+Handlung wichtig ist. Gespeichert wird nur ein Ding; was es schon gibt, wird vorher
+umgeleitet. Ein Schiff oder Haus, in dem die Handlung spielt, ist laut Prompt ein Ort;
+ein Raum darin liegt über `located_in` in ihm. Nennt ein Zug einen Szenen-Fakt als dauerhaft, entsteht ein
 dauerhafter Fakt; der alte endet mit der Szene. Der Spielstart nutzt dieselbe Freigabe als eigenen
 Schritt (`ApproveInitialWorld`) nach der Extraktion: Auch dort fallen nur die
 unbrauchbaren Einträge weg, zum Beispiel zwei Besitzer desselben Gegenstands;

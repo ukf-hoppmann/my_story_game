@@ -748,6 +748,61 @@ def test_opening_and_turn_treat_the_profile_alike(source: Path) -> None:
     assert texts["story_initialization"].count(paragraph.strip()) == 1
 
 
+@pytest.mark.parametrize("source", PROMPT_SOURCES, ids=lambda path: path.name)
+@pytest.mark.parametrize("task_id", CONDITION_TASKS)
+def test_opening_and_turn_define_places_and_items_alike(source: Path, task_id: str) -> None:
+    """A ship the story plays in is a place; built-in things count when they matter."""
+    text = " ".join(_task_texts(source)[task_id].split())
+
+    assert (
+        "Auch ein Schiff, ein Raumschiff, eine Kutsche oder ein Haus ist eine "
+        "location, wenn die Handlung darin spielt, nie ein item." in text
+    )
+    assert "oder es ist fest eingebaut und für die Handlung wichtig" in text
+    assert "Eingebautes ohne eigene Rolle ist Kulisse und kein Eintrag." in text
+    assert "Nebel, Wolken, Wetter und Landschaft sind nie ein item." in text
+    assert "das jemand besitzen oder weitergeben kann" not in text
+
+
+@pytest.mark.parametrize("source", PROMPT_SOURCES, ids=lambda path: path.name)
+@pytest.mark.parametrize("task_id", CONDITION_TASKS)
+def test_an_important_built_in_thing_is_a_thing_of_its_own(source: Path, task_id: str) -> None:
+    """Otherwise the approval drops as part or scenery what the item rule allows."""
+    text = " ".join(_task_texts(source)[task_id].split())
+
+    thing = re.search(r"„ding“ ist (.*?);", text)
+    assert thing is not None
+    assert "mitnehmen" in thing.group(1)
+    assert "fest eingebaut und für die Handlung wichtig" in thing.group(1)
+
+
+@pytest.mark.parametrize("source", PROMPT_SOURCES, ids=lambda path: path.name)
+@pytest.mark.parametrize(
+    "task_id",
+    ["worldstate_initialization", "worldstate_extraction", "worldstate_extraction_relations"],
+)
+def test_the_calls_for_links_place_a_room_in_its_ship(source: Path, task_id: str) -> None:
+    text = " ".join(_task_texts(source)[task_id].split())
+
+    assert "bekommt der Raum ein located_in dorthin und die Figur eines zum Raum" in text
+    assert "verwende related_to, nicht possesses" in text
+
+
+@pytest.mark.parametrize("source", PROMPT_SOURCES, ids=lambda path: path.name)
+def test_the_initial_extraction_starts_with_the_places(source: Path) -> None:
+    text = " ".join(_task_texts(source)["worldstate_initialization"].split())
+
+    steps = [text.index(step) for step in ("1. Wo spielt", "2. Wer ist dort", "3. Welche Gegenstände")]
+    assert steps == sorted(steps)
+    assert steps[-1] < text.index("Relevanz-Filter")
+    assert "als erste Einträge in entities" in text
+    assert "Gib jedem genau eine Zuordnung" in text
+    assert "nur Namen, die als local_ref in entities stehen" in text
+    # Counting before the answer needs thinking, which this call does without.
+    assert "Zähle vor der Antwort" not in text
+    assert "je source_ref höchstens einmal" in text
+
+
 CONTINUATION_INSTRUCTION = (
     "Der Spieler gibt diesmal nichts vor. Erzähle direkt vom letzten Satz aus weiter. "
     "Ist eine Frage offen, wird sie zuerst beantwortet. Die anderen Figuren handeln "

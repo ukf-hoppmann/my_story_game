@@ -193,6 +193,7 @@ let detailTurn = null, detail = null;  // open attempt (detail page); mirrored i
 const detailSel = { step: null, part: null };
 let groups = [], selected = null, term = "", notes = {};
 const openState = new Map();
+let lastData = "";  // data of the last load; the live update redraws only when it changes
 
 async function api(path) {
   const r = await fetch(path);
@@ -237,13 +238,16 @@ const th = (text, key, cls) => el("th", { textContent: text, className: cls || "
 const table = (head, rows) => el("table", {}, el("thead", {}, el("tr", {}, ...head)), el("tbody", {}, ...rows));
 
 /* ---------------------------------------------------------------- loading */
-async function load() {
+async function load(live = false) {
   const [t, d, c, o] = await Promise.all([
     api("/api/turns"), api("/api/dropped?" + dropQuery()), api("/api/calls"),
     api("/api/overview?q=" + encodeURIComponent($("q").value) + ($("failed").checked ? "&failed=1" : ""))]);
   turns = t; dropped = d; calls = c; groups = o.groups; notes = o.files;
   if (tab === "texts") await loadGrid();
   if (detailTurn) { try { detail = await api("/api/turn?turn=" + encodeURIComponent(detailTurn)); } catch { detail = null; } }
+  const data = JSON.stringify([turns, dropped, calls, groups, notes, grid, detail]);
+  if (live && data === lastData) return;
+  lastData = data;
   renderAll();
 }
 function dropQuery() {
@@ -282,13 +286,20 @@ function renderTabs() {
     return b;
   }));
 }
+/* A redraw replaces the elements; scrollable texts marked with data-keep keep their position. */
+function keepScroll(render) {
+  const marked = () => [...document.querySelectorAll("[data-keep]")];
+  const tops = new Map(marked().filter((e) => e.scrollTop).map((e) => [e.dataset.keep, e.scrollTop]));
+  render();
+  for (const e of marked()) if (tops.has(e.dataset.keep)) e.scrollTop = tops.get(e.dataset.keep);
+}
 function renderAll() {
   const nIn = turns.rows.filter((r) => r.kind === "input").length;
   $("info").textContent = [
     turns.files.log === false ? "ohne story-game.log" : null, turns.files.analysis === false ? "ohne Analysedatei" : null,
     `${turns.entries ?? 0} Einträge · ${nIn} Versuche`].filter(Boolean).join(" · ");
   renderTabs();
-  renderTurns(); renderDropped(); renderCalls(); renderTexts(); renderChrono(); renderDetail();
+  keepScroll(() => { renderTurns(); renderDropped(); renderCalls(); renderTexts(); renderChrono(); renderDetail(); });
 }
 
 /* ------------------------------------------------------------------- Züge */
@@ -392,7 +403,9 @@ function dropDetail(r) {
   const kinds = Object.entries(r.kinds || {});
   if (kinds.length) add("Arten", kinds.map(([k, x]) => `${k}: ${x}`).join(" · "));
   add("Zug", turnLink(r, el("span", { textContent: turnLabel(r) })));
-  add("Text des Eintrags", el("div", { className: "quote", textContent: r.text || "(nicht in der Inhaltsdatei)" }));
+  const quote = el("div", { className: "quote", textContent: r.text || "(nicht in der Inhaltsdatei)" });
+  quote.dataset.keep = ["drop", r.turn, r.area, r.index].join("|");
+  add("Text des Eintrags", quote);
   if (r.content_id) add("content_id", el("span", { className: "mono", textContent: r.content_id }));
   const links = el("div", {},
     el("span", { className: "lnk", textContent: "Zum Zug springen", onclick: () => openTurn(r.turn) }),
@@ -496,11 +509,13 @@ function reader(g, sel, rerender) {
     if (sec) li.onclick = () => { sel.part = p; rerender(); };
     return li;
   }));
+  const pre = el("pre", { className: "text", textContent: part.text });
+  pre.dataset.keep = [sel === textSel ? "texts" : "turn", g.turn, step.id, sel.part].join("|");
   const ids = step.content_ids.length ? el("span", { className: "mono kb", textContent: "content_id " + step.content_ids.join(", ") }) : "";
   return el("div", { className: "card" },
     el("div", { className: "crumb" }, el("b", { className: g.title ? "" : "mono", textContent: g.title || short(input) + " · " + number }), "›", el("b", { textContent: step.label }), "›", el("b", { textContent: partName }),
       ids, el("span", { className: "sp" }, prev, next, copy)),
-    el("div", { className: "reader" }, list, el("pre", { className: "text", textContent: part.text })));
+    el("div", { className: "reader" }, list, pre));
 }
 
 /* ------------------------------------------------------------ Zug-Detail */
@@ -722,7 +737,7 @@ document.addEventListener("keydown", (ev) => {
   else if (ev.key === "k" || ev.key === "ArrowUp") { ev.preventDefault(); step(-1); }
   else if (ev.key === "/") { ev.preventDefault(); $("q").focus(); }
 });
-setInterval(() => { if ($("auto").checked) load().catch(() => {}); }, 3000);
+setInterval(() => { if ($("auto").checked) load(true).catch(() => {}); }, 3000);
 api("/api/glossary").then((g) => { gloss = g; }).catch(() => {}).finally(() => { applyHash(); show(); load(); });
 </script>
 </body>

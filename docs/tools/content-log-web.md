@@ -42,7 +42,8 @@ zusammengeführt gespeichert, nur angezeigt. Alle drei Dateien werden bei
 Kopfzeile (dunkel): Titel, Zahl der Einträge und Versuche (dazu „ohne
 story-game.log“ bzw. „ohne Analysedatei“, wenn eine Datei fehlt), Suchfeld,
 Neu-laden-Knopf und „live“ (lädt alle 3 s neu, solange das Spiel läuft;
-abschaltbar). Darunter fünf Reiter. Fast jede Überschrift, jeder Code, jedes
+abschaltbar; die Seite wird nur bei geänderten Daten neu gezeichnet, und die
+Leseposition in langen Texten bleibt dabei erhalten). Darunter fünf Reiter. Fast jede Überschrift, jeder Code, jedes
 Abzeichen und jede Kennzahl hat einen **Hovertext** (Erklärungen stehen
 gesammelt in `tools/content_log_glossary.py`).
 

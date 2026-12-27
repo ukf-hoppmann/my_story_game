@@ -2,15 +2,16 @@
 
 ## State
 
-- Goal/Status: Umgesetzt und geprüft, wartet auf die Bestätigung des Owners. (2026-12-27)
-- Next step: Owner bestätigt; nach `main` erst zusammen mit `NEW-hauptquest-erzaehlung`. (2026-12-27)
+- Goal/Status: Umgesetzt und in `main` (Backend 0.10.0, Frontend 0.8.0), wartet auf die Bestätigung des Owners. (2026-12-27)
+- Next step: Owner bestätigt. (2026-12-27)
 - Open: Nichts. (2026-12-27)
 - Decided:
+  - Schon jetzt nach `main`, vor den übrigen Tasks (Owner, 2026-12-27)
   - Quests sind je Spiel ein- und ausschaltbar (Owner, 2026-12-27)
   - Umsetzung freigegeben, in neuen Sessions mit Sonnet (Owner, 2026-12-27)
 - References: Spec NEW-hauptquest-spielstart_spec.md; STORY-026
 
-State confirmed after entry 2026-12-27 — Umgesetzt und geprüft (84f948d8721f)
+State confirmed after entry 2026-12-27 — In main (fa19495715bd)
 
 ## 2026-12-27 — Anlage und Aufteilung
 
@@ -41,6 +42,20 @@ State confirmed after entry 2026-12-27 — Umgesetzt und geprüft (84f948d8721f)
 ### Decided
 
 - Nichts.
+
+### Open
+
+- Nichts.
+
+## 2026-12-27 — In main
+
+### Discussed
+
+- Empfohlen war, erst zusammen mit `NEW-hauptquest-erzaehlung` nach `main` zu gehen, weil eine gespeicherte Quest auch mit ausgeschalteten Quests im Erzähl-Prompt steht. Betroffen sind nur Spiele, in denen Quests nachträglich ausgeschaltet werden.
+
+### Decided
+
+- Der Owner möchte schon jetzt mergen, um seinen Stand zu synchronisieren (Owner).
 
 ### Open
 

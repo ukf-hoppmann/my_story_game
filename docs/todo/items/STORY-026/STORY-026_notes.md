@@ -2,7 +2,7 @@
 
 ## State
 
-- Goal/Status: `NEW-hauptquest-spielstart` ist umgesetzt und wartet auf Bestätigung, die übrigen vier Tasks sind offen. (2026-12-27)
+- Goal/Status: `NEW-hauptquest-spielstart` ist in `main` und wartet auf Bestätigung, die übrigen vier Tasks sind offen. (2026-12-27)
 - Next step: Nach der Freigabe die drei Tasks in neuen Sessions mit Sonnet umsetzen. (2026-12-27)
 - Open:
   - Pläne für die drei folgenden Tasks freigeben (2026-12-27)
@@ -26,7 +26,7 @@
   - Beim Spielstart entsteht nur die Hauptquest, sinnvoll abgeleitet (Owner, 2026-12-27)
 - References: Spec STORY-026_spec.md; NEW-hauptquest-spielstart, NEW-hauptquest-erzaehlung, NEW-hauptquest-ende, NEW-ziele-seite, NEW-hauptquest-testspiel; TASK-127, STORY-024, TASK-049, TASK-080
 
-State confirmed after entry 2026-12-27 — Plan für Erzählung, Ende und Seite „Ziele“ (53dba594c2f4)
+State confirmed after entry 2026-12-27 — Erster Task in main (4aa15b512fd4)
 
 ## 2026-12-26 — Anlage
 
@@ -237,6 +237,20 @@ Backlog-Stand: Auf `main` heißt die Story `STORY-026`. `TODO.md` und `archive.m
 ### Decided
 
 - Nichts.
+
+### Open
+
+- Freigabe der drei Pläne (Owner).
+
+## 2026-12-27 — Erster Task in main
+
+### Discussed
+
+- Der erste Task geht vor den übrigen nach `main`; Einzelheiten in den Notizen von `NEW-hauptquest-spielstart`.
+
+### Decided
+
+- Erst mergen, danach fragt Claude noch einmal nach der Freigabe der drei Pläne (Owner).
 
 ### Open
 

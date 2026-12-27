@@ -3,8 +3,9 @@
 ## State
 
 - Goal/Status: Schritt 1 und 2, die Verbesserungen aus dem ersten Testspiel und der Steckbrief sind in `main` und bestätigt (Backend und Frontend 0.7.0). Die Korrektur am Steckbrief (`TASK-125`) ist in `main` und bestätigt (Backend 0.9.0, Frontend 0.7.3). Eine Figur, die ihren Namen nennt, wird nicht mehr doppelt angelegt (`TASK-126`, in `main` und bestätigt, Backend 0.9.2, Frontend 0.7.6). Es fehlen die Auswertung des zweiten Testspiels (`TASK-104`), die Bewertung von `TASK-108` und die Entwicklung der Charakterzüge (`TASK-107`). (2026-12-26)
-- Next step: „Gegenstände mit festem Verbleib“ nach STORY-024_spec_gegenstaende.md umsetzen, danach neues Testspiel mit leerer Datenbank (`TASK-104`). (2026-12-27)
+- Next step: Owner entscheidet über den Branch `claude/gegenstaende-verbleib` (Merge nach `main`), danach neues Testspiel mit leerer Datenbank (`TASK-104`). (2026-12-27)
 - Open:
+  - „Gegenstände mit festem Verbleib“: vier Auslegungen der Umsetzung bestätigen (siehe Eintrag „Umsetzung“) (2026-12-27)
   - Falscher Schauplatzwechsel und fehlende dauerhafte Fakten aus dem dritten Testspiel: eigene Aufgaben daraus machen? (2026-12-27)
   - Soll das Vergleichs-Tool Züge aus einem Export-ZIP lesen? Ohne das ist die Messung nach dem Leeren der Datenbank nicht wiederholbar (2026-12-24)
 - Decided:
@@ -30,7 +31,7 @@
   - Der Stand von `TASK-055` kommt nach `main` und ist die Basis (Owner, 2026-12-25)
 - References: Spec STORY-024_spec.md, STORY-024_spec_gegenstaende.md; TASK-083 (Befunde und Vorschläge M1 bis M4), STORY-020, STORY-022, TASK-055, TASK-079
 
-State confirmed after entry 2026-12-27 — Gegenstände mit festem Verbleib (7765fdcdd9df)
+State confirmed after entry 2026-12-27 — Umsetzung „Gegenstände mit festem Verbleib“ (eef7a80e188b)
 
 ## 2026-12-24 — Anlage aus TASK-083
 
@@ -342,6 +343,33 @@ State confirmed after entry 2026-12-27 — Gegenstände mit festem Verbleib (776
 ### Decided
 
 - Alle sechs Punkte samt Regeländerungen umsetzen, in einer neuen Session mit Sonnet (Owner, 2026-12-27).
+
+### Open
+
+- Siehe Kopf.
+
+## 2026-12-27 — Umsetzung „Gegenstände mit festem Verbleib“
+
+### Discussed
+
+**Stand**
+
+- Alle sechs Punkte der Spec sind samt Regeltext umgesetzt, auf dem Branch `claude/gegenstaende-verbleib`. Nichts davon ist in `main`, keine Version geändert.
+- Geprüft: Backend-Tests (3055 grün, 153 ohne PostgreSQL übersprungen), Architekturtests, mypy, Tests unter `tools/tests`. Der Durchlauf aus der Spec läuft als Test durch die echte Freigabe.
+- Nicht geprüft: PostgreSQL-Tests und ein Lauf mit LM Studio. Ob das Modell die geänderten Prompts befolgt, zeigt erst das Testspiel.
+- Die Grenze „nur Zug“ von `TASK-110` ist entfallen: `item_type` gibt es auch beim Spielstart.
+- Ältere Tests wurden bewusst angepasst, wo sie das alte Verhalten erwarteten (Gegenstand verliert seinen Ort, zwei Besitzer fallen beide, neuer Besitzer ohne Entfernen scheitert, neuer Gegenstand bleibt ohne Ort).
+
+**Auslegungen, wo die Spec nichts sagt**
+
+1. Behälter (`contains`): Sein Entfernen braucht wie Besitz und Ort einen neuen Verbleib (so der Regeltext, die Spec nennt an einer Stelle nur `possesses` und `located_in`). Unter mehreren Verbleiben eines Vorschlags zählt er wie ein Ort.
+2. Ein Behälter ist für eine Figur kein neuer Ort; sie behält ihren alten.
+3. Rückkehr: Weitere Namen des neuen Gegenstands werden Aliase des alten, wie bei einer Umleitung.
+4. Wörtliche Rede „je Absatz“: Jeder Zeilenumbruch beginnt einen Absatz.
+
+### Decided
+
+- Noch nichts.
 
 ### Open
 

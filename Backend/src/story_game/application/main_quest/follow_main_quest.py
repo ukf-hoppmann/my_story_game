@@ -34,6 +34,7 @@ from story_game.domain import (
     GameState,
     Goal,
     GoalKind,
+    GoalStageEntry,
     GoalStatus,
     StorySequence,
     StorySummarySegment,
@@ -46,6 +47,16 @@ _ENDED_STATUS = {
     MainQuestOutcome.COMPLETED: GoalStatus.COMPLETED,
     MainQuestOutcome.FAILED: GoalStatus.FAILED,
 }
+
+
+def _ended(goal: Goal, outcome: MainQuestOutcome, turn: StorySequence) -> Goal:
+    stages = goal.stages
+    if outcome is MainQuestOutcome.COMPLETED:
+        stages = tuple(
+            replace(stage, entries=(GoalStageEntry(stage.text, turn),))
+            for stage in stages
+        )
+    return replace(goal, status=_ENDED_STATUS[outcome], ended_at=turn, stages=stages)
 
 
 @dataclass(frozen=True, slots=True)
@@ -144,9 +155,7 @@ class FollowMainQuest:
             # The quest that ends with this turn belongs to the ended ones.
             turn = StorySequence(state.story.current_turn_sequence + 1)
             quests = tuple(
-                replace(goal, status=_ENDED_STATUS[end.outcome], ended_at=turn)
-                if goal.id == end.goal_id
-                else goal
+                _ended(goal, end.outcome, turn) if goal.id == end.goal_id else goal
                 for goal in quests
             )
         initialization = state.story.initialization

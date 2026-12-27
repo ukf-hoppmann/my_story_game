@@ -30,6 +30,8 @@ from story_game.domain import (
     DomainError,
     Goal,
     GoalKind,
+    GoalStage,
+    GoalStageEntry,
     GoalStatus,
     InvariantCode,
     StableId,
@@ -45,6 +47,17 @@ _ENDED_STATUS = {
     MainQuestOutcome.COMPLETED: GoalStatus.COMPLETED,
     MainQuestOutcome.FAILED: GoalStatus.FAILED,
 }
+
+
+def _filled(
+    quest: Goal, outcome: MainQuestOutcome, sequence: StorySequence
+) -> tuple[GoalStage, ...]:
+    if outcome is not MainQuestOutcome.COMPLETED:
+        return quest.stages
+    return tuple(
+        replace(stage, entries=(GoalStageEntry(stage.text, sequence),))
+        for stage in quest.stages
+    )
 
 
 @dataclass(frozen=True, slots=True)
@@ -117,6 +130,7 @@ class ApproveGoals:
                     quest,
                     status=_ENDED_STATUS[end.outcome],
                     ended_at=request.sequence,
+                    stages=_filled(quest, end.outcome, request.sequence),
                 )
             )
             world = world.apply_operation(operation)

@@ -40,6 +40,12 @@ RULE_HELP = {
     "goal_period_invalid": "Beginn und Ende des Ziels passen nicht zu seinem Status.",
     "goal_main_already_open": "Es ist schon eine Hauptquest offen.",
     "goal_end_without_quote": "Ende der Hauptquest ohne Belegstelle: das Modell nennt keinen Satz, der es zeigt; die Quest bleibt offen.",
+    "goal_stages_invalid": "Die Etappen sind so nicht möglich (ein bis drei, mit Text und Anzahl von 1 bis 5), oder ein Eintrag hat keinen Namen.",
+    "goal_completion_invalid": "Genau eine erledigte Quest hat alle Etappen voll; eine Antwort, die erfüllt und scheitern lässt, verliert das Scheitern.",
+    "goal_stage_unknown": "Gezähltes für eine Etappe, die die Quest nicht hat.",
+    "goal_stage_full": "Die Etappe ist schon voll; mehr zählt nicht.",
+    "goal_entry_duplicate": "Schon gezählt: derselbe Name in dieser Etappe, oder im selben Zug ein zweiter Eintrag für sie.",
+    "goal_entry_without_quote": "Gezähltes ohne Belegstelle: das Modell nennt keinen Satz, der es zeigt.",
     "goal_reference_duplicate": "Das Ziel wird mehrfach auf dieselbe Entität bezogen.",
     "goal_unknown": "Der Verweis zeigt auf ein Ziel, das es nicht gibt.",
     "link_unknown": "Der Verweis zeigt auf eine Beziehung, die es nicht gibt (z. B. beim Entfernen).",
@@ -91,6 +97,7 @@ AREA_LABELS = {
     "entity_updates": "Änderungen an Dingen", "removed_facts": "Entfernte Fakten",
     "deactivated_entities": "Stillgelegte Dinge",
     "main_quest_end": "Ende der Hauptquest", "main_quest_next": "Neue Hauptquest",
+    "main_quest_progress": "Gezähltes der Hauptquest",
 }
 STATUS_HELP = {
     "done": "Der Zug wurde fertig erzählt und gespeichert.",

@@ -185,26 +185,35 @@ Spielstände werden nicht migriert: Figuren aus früheren Zügen behalten ihre
 fehlende Rolle (Entscheidung des Owners, TASK-090).
 
 Bei eingeschalteten Quests (Schalter `quests_enabled` je Spiel) liefert die
-Eröffnung zusätzlich eine Hauptquest, ohne weiteren Modellaufruf. Der Wizard
-zeigt sie im letzten Schritt; Titel und Beschreibung sind dort änderbar, leere
-Texte werden abgelehnt. Beim Bestätigen wird daraus ein offenes Hauptziel, das
-allen als Spieler bestätigten Figuren gehört; ist in der Regie keine markiert,
-gehört es niemandem. Fehlt die Quest in der Antwort, gilt die Eröffnung
-trotzdem.
+Eröffnung zusätzlich eine Hauptquest, ohne weiteren Modellaufruf. Eine Quest
+hat ein bis drei **Etappen** mit Text und Anzahl (1 bis 5); meistens ist es
+genau eine mit Anzahl 1. Unbrauchbares in den Etappen kostet nie die Quest: Es
+gilt dann eine Etappe aus dem Titel. Der Wizard zeigt die Quest im letzten
+Schritt; Titel, Beschreibung und Etappen sind dort änderbar, leere Texte werden
+abgelehnt. Beim Bestätigen wird daraus ein offenes Hauptziel, das allen als
+Spieler bestätigten Figuren gehört; ist in der Regie keine markiert, gehört es
+niemandem. Fehlt die Quest in der Antwort, gilt die Eröffnung trotzdem.
 
-Im Zug fragt ein eigener Aufruf mit dem Modell der Extraktion, ob die neue
-Erzählung die offene Hauptquest erledigt oder scheitern lässt. Er bekommt nur
-die Erzählung und die Quest, nicht die Eingabe und nicht die Welt. Ein Ende
-braucht einen Belegsatz; ohne ihn bleibt die Quest offen
-(`goal_end_without_quote`). Ist danach keine Hauptquest offen, leitet ein
-zweiter Aufruf mit dem Story-Modell die nächste ab. Beide Antworten gehen
-durch die gemeinsame Freigabe und werden mit dem Zug gespeichert. Jeder Aufruf
-wird einmal wiederholt; scheitert er auch dann, gilt der Zug, und die Ziele
-bleiben. Ohne Quests oder ohne Welt-Tracking läuft keiner der beiden.
+Im Zug fragt ein eigener Aufruf mit dem Modell der Extraktion, was die neue
+Erzählung für die Etappen der offenen Hauptquest abschließt, oder ob sie die
+Quest scheitern lässt. Er bekommt nur die Erzählung und die Quest mit dem schon
+Gezählten, nicht die Eingabe und nicht die Welt. Das Modell meldet nur; gezählt
+und beendet wird vom Spiel: höchstens ein Eintrag je Etappe und Zug, nichts
+ohne Belegsatz, nichts doppelt. Erst wenn alle Etappen voll sind, ist die Quest
+erledigt; ein Scheitern braucht einen Belegsatz (`goal_end_without_quote`). Ist
+danach keine Hauptquest offen, leitet ein zweiter Aufruf mit dem Story-Modell
+die nächste ab. Beide Antworten gehen durch die gemeinsame Freigabe und werden
+mit dem Zug gespeichert. Jeder Aufruf wird einmal wiederholt; scheitert er auch
+dann, gilt der Zug, und die Ziele bleiben. Ohne Quests oder ohne Welt-Tracking
+läuft keiner der beiden.
 
 Außerhalb eines Zugs kann der Spieler ein offenes Ziel aufgeben, ein beendetes
-wieder öffnen und die offene Hauptquest noch einmal prüfen lassen (Züge seit
-Beginn, höchstens die letzten 20). Eine Änderung ist ein neuer Stand ohne Zug.
+wieder öffnen (eine erledigte Quest verliert dabei den zuletzt gezählten
+Eintrag), die Etappen eines offenen Ziels ändern, einen falsch gezählten Eintrag
+entfernen und die offene Hauptquest noch einmal prüfen lassen (Züge seit Beginn,
+höchstens die letzten 20; dabei dürfen je Etappe mehrere Einträge dazukommen).
+Als erledigt markieren kann der Spieler ein Ziel nicht. Eine Änderung ist ein
+neuer Stand ohne Zug.
 
 Alle Modellaufrufe laufen über Ports; Modell, Temperatur und
 Ausgabelänge je Task löst ein Resolver bei jedem Aufruf aus der Datenbank

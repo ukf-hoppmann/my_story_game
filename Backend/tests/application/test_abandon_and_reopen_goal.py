@@ -12,7 +12,13 @@ from story_game.application.main_quest.abandon_goal import AbandonGoal
 from story_game.application.main_quest.errors import GoalError, GoalErrorKind
 from story_game.application.main_quest.goal_access import GoalRequest
 from story_game.application.main_quest.reopen_goal import ReopenGoal
-from story_game.domain import GoalStatus, StateRevision, StorySequence
+from story_game.domain import (
+    GoalStage,
+    GoalStageEntry,
+    GoalStatus,
+    StateRevision,
+    StorySequence,
+)
 from tests.application.goal_store_double import STRANGER, GoalStore, quest
 from tests.application.test_play_story_turn import INITIATOR, RUN_ID
 from tests.ids import sid
@@ -109,3 +115,44 @@ def test_no_main_quest_is_reopened_while_another_one_is_open() -> None:
     store = GoalStore(quest(GoalStatus.COMPLETED), quest(name="g-new"))
 
     _rejected(reopen(store), store, GoalErrorKind.MAIN_QUEST_ALREADY_OPEN)
+
+
+def test_reopening_takes_back_what_was_counted_last() -> None:
+    stages = (
+        GoalStage("Aufträge", 2, (_counted("Zaun", 1), _counted("Dach", 3))),
+        GoalStage("Geleit", 1, (_counted("Zusage", 2),)),
+    )
+    store = GoalStore(quest(GoalStatus.COMPLETED, stages=stages), turns=3)
+
+    result = reopen(store)
+
+    assert isinstance(result, Success), result
+    first, second = result.data.world.goals[0].stages
+    assert [entry.name for entry in first.entries] == ["Zaun"]
+    assert [entry.name for entry in second.entries] == ["Zusage"]
+
+
+def test_of_two_entries_of_the_same_turn_the_last_stage_loses_its_own() -> None:
+    stages = (
+        GoalStage("Aufträge", 1, (_counted("Zaun", 1),)),
+        GoalStage("Geleit", 1, (_counted("Zusage", 1),)),
+    )
+    store = GoalStore(quest(GoalStatus.COMPLETED, stages=stages))
+
+    (goal,) = reopen(store).data.world.goals
+
+    assert [len(stage.entries) for stage in goal.stages] == [1, 0]
+
+
+@pytest.mark.parametrize("status", [GoalStatus.FAILED, GoalStatus.ABANDONED])
+def test_reopening_a_quest_that_was_not_completed_keeps_everything(status) -> None:
+    stages = (GoalStage("Aufträge", 2, (_counted("Zaun", 1),)),)
+    store = GoalStore(quest(status, stages=stages))
+
+    (goal,) = reopen(store).data.world.goals
+
+    assert goal.stages == stages
+
+
+def _counted(name: str, turn: int) -> GoalStageEntry:
+    return GoalStageEntry(name, StorySequence(turn))

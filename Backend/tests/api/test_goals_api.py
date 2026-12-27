@@ -3,13 +3,21 @@
 from __future__ import annotations
 
 from collections.abc import Iterator
-from uuid import uuid4
+from dataclasses import replace
+from uuid import UUID, uuid4
 
 import pytest
 from fastapi.testclient import TestClient
 
 from story_game.api.dependencies import get_current_initiator
 from story_game.application import RunInitiator
+from story_game.domain import (
+    GoalStage,
+    GoalStageEntry,
+    StableId,
+    StateRevision,
+    StorySequence,
+)
 from tests.api.test_api import (
     MemoryGameStore,
     active_run_id,
@@ -110,3 +118,80 @@ def test_quests_switched_off_refuse_the_actions(client: TestClient) -> None:
         409,
         "quests_disabled",
     )
+
+
+def _stages(client, run_id, goal_id, revision, stages):
+    return client.post(
+        f"/api/v1/runs/{run_id}/goals/{goal_id}/stages",
+        json={"base_revision": revision, "stages": stages},
+    )
+
+
+def test_stages_are_changed_and_refused_with_their_codes(client: TestClient) -> None:
+    run_id, goal_id, revision = quest_of(client)
+
+    _refused(
+        _stages(client, run_id, goal_id, revision, []), 422, "goal_stages_invalid"
+    )
+    _refused(
+        _stages(
+            client, run_id, goal_id, revision,
+            [{"text": "A", "target": 1, "keeps": 4}],
+        ),
+        422,
+        "goal_stages_invalid",
+    )
+    changed = _stages(
+        client, run_id, goal_id, revision,
+        [
+            {"text": "Aufträge", "target": 3, "keeps": None},
+            {"text": "Geleit", "target": 1, "keeps": None},
+        ],
+    )
+
+    assert changed.status_code == 200, changed.text
+    (goal,) = changed.json()["world"]["goals"]
+    assert [(s["text"], s["target"]) for s in goal["stages"]] == [
+        ("Aufträge", 3),
+        ("Geleit", 1),
+    ]
+    revision = changed.json()["revision"]
+    _refused(
+        client.post(
+            f"/api/v1/runs/{run_id}/goals/{goal_id}/stages/0/entries/0/remove",
+            json={"base_revision": revision},
+        ),
+        404,
+        "goal_entry_not_found",
+    )
+
+
+def test_a_change_that_would_complete_the_quest_is_refused(
+    client: TestClient, app_and_store
+) -> None:
+    run_id, goal_id, revision = quest_of(client)
+    store = app_and_store[1]
+    history = store.states[StableId(UUID(run_id))]
+    state = history[StateRevision(revision)]
+    (goal,) = state.world.goals
+    counted = replace(
+        goal,
+        stages=(
+            GoalStage("A", 2, (GoalStageEntry("x", StorySequence(1)),)),
+        ),
+    )
+    history[StateRevision(revision)] = replace(
+        state, world=replace(state.world, goals=(counted,))
+    )
+
+    _refused(
+        _stages(client, run_id, goal_id, revision, [{"text": "A", "target": 1, "keeps": 0}]),
+        409,
+        "goal_stages_complete",
+    )
+    removed = client.post(
+        f"/api/v1/runs/{run_id}/goals/{goal_id}/stages/0/entries/0/remove",
+        json={"base_revision": revision},
+    )
+    assert removed.status_code == 200, removed.text
+    assert removed.json()["world"]["goals"][0]["stages"][0]["entries"] == []

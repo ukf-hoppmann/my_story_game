@@ -2,10 +2,13 @@ from __future__ import annotations
 
 import json
 
+import pytest
+
 from tests.infrastructure.log_capture import CapturedLogs
 from story_game.utils.logging.router import LogRouter
 from story_game.application import LLMGenerationCall, ModelSelection
 from story_game.application.llm import (
+    CandidateItemType,
     CandidateLifetime,
     CandidateProfile,
     GenerationOptions,
@@ -44,6 +47,7 @@ def _candidate_json(*, link_kind: str, quantity: int | None) -> str:
                     "local_ref": "maren",
                     "kind": "character",
                     "label": "Maren",
+                    "item_type": None,
                     "description": "",
                     "conditions": [],
                     "aliases": [],
@@ -52,6 +56,7 @@ def _candidate_json(*, link_kind: str, quantity: int | None) -> str:
                     "local_ref": "kerker",
                     "kind": "location",
                     "label": "Kerker",
+                    "item_type": None,
                     "description": "",
                     "conditions": [],
                     "aliases": [],
@@ -144,3 +149,25 @@ def test_the_schema_names_every_profile_field_and_requires_an_answer() -> None:
     assert list(schema["$defs"]["WireProfile"]["properties"]) == list(PROFILE_FIELDS)
     assert schema["$defs"]["WireProfile"]["required"] == list(PROFILE_FIELDS)
     assert "profile" in schema["$defs"]["_WireEntity"]["required"]
+
+
+def test_the_schema_asks_what_an_item_is_at_game_start_too() -> None:
+    entity = build_request(_call()).response_format.schema["$defs"]["_WireEntity"]
+
+    assert "item_type" in entity["required"]
+    assert entity["properties"]["item_type"]["anyOf"][0]["enum"] == [
+        "ding", "teil", "wirkung", "geste", "kulisse",
+    ]
+
+
+@pytest.mark.parametrize(
+    ("answered", "expected"),
+    [(None, None), ("ding", CandidateItemType.THING), ("kulisse", CandidateItemType.SCENERY)],
+)
+def test_the_item_type_of_the_opening_reaches_the_candidate(answered, expected) -> None:
+    answer = json.loads(_candidate_json(link_kind="located_in", quantity=None))
+    answer["entities"][0]["item_type"] = answered
+
+    candidate = parse_response(json.dumps(answer), call_id=None, router=LogRouter.silent())
+
+    assert candidate.entities[0].item_type is expected

@@ -13,7 +13,7 @@ from story_game.application.confirm_game_run_proposal import (
     ItemDecision,
     MainQuestEdit,
 )
-from story_game.application.initialization_models import ProposedMainQuest
+from story_game.application.initialization_models import ProposedMainQuest, ProposedStage
 from story_game.application.game_models import CachedGameRunProposal, LoadedGame
 from story_game.application.game_state.errors import RunConflict, RunNotFound, StateRejected
 from story_game.application.run_initiator import RunInitiator
@@ -29,6 +29,7 @@ from story_game.domain import (
     GameRunStatus,
     Gender,
     Goal,
+    GoalStage,
     GoalKind,
     PromptProfile,
     RelationKind,
@@ -551,3 +552,54 @@ def test_a_proposal_without_main_quest_gives_no_goal() -> None:
 
     assert isinstance(result, Success)
     assert creator.requests[0].state.world.goals == ()
+
+
+STAGED = ProposedMainQuest(
+    "Vertrauen gewinnen",
+    "Der Müller vertraut Maren.",
+    (ProposedStage("Kleine Aufträge", 3), ProposedStage("Großer Auftrag", 1)),
+)
+
+
+def _confirmed_stages(edit: MainQuestEdit | None):
+    result, creator = _confirm(
+        cached_proposal(control_mode="director", main_quest=STAGED),
+        request(main_quest=edit),
+    )
+    assert isinstance(result, Success), result
+    (goal,) = creator.requests[0].state.world.goals
+    return goal.stages
+
+
+def test_the_goal_gets_the_proposed_stages_uncounted() -> None:
+    assert _confirmed_stages(None) == (
+        GoalStage("Kleine Aufträge", 3),
+        GoalStage("Großer Auftrag", 1),
+    )
+
+
+def test_a_complete_list_replaces_the_proposed_stages() -> None:
+    edit = MainQuestEdit(stages=(ProposedStage(" Siegel ", 2),))
+
+    assert _confirmed_stages(edit) == (GoalStage("Siegel", 2),)
+
+
+@pytest.mark.parametrize(
+    "stages",
+    [
+        (),
+        tuple(ProposedStage(f"E{n}", 1) for n in range(4)),
+        (ProposedStage("  ", 1),),
+        (ProposedStage("Siegel", 0),),
+        (ProposedStage("Siegel", 6),),
+    ],
+)
+def test_an_invalid_list_of_stages_is_rejected(stages) -> None:
+    result, creator = _confirm(
+        cached_proposal(control_mode="director", main_quest=STAGED),
+        request(main_quest=MainQuestEdit(stages=stages)),
+    )
+
+    assert isinstance(result, Failure)
+    assert isinstance(result.error, StateRejected)
+    assert creator.requests == []

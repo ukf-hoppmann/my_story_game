@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from story_game.application import Success
 from story_game.application.llm import (
+    MainQuestAchievement,
     MainQuestOutcome,
     MainQuestPromptResolver,
     MainQuestVerdict,
@@ -20,7 +21,9 @@ from tests.application.test_generate_story import (
 
 NEXT_QUEST = ProposedMainQuest("Den Verräter finden", "Wer Bertram bezahlt, ist bekannt.")
 OPEN = MainQuestVerdict(MainQuestOutcome.OPEN)
-COMPLETED = MainQuestVerdict(MainQuestOutcome.COMPLETED, "Du stehst im Geheimgang.")
+COUNTED = MainQuestAchievement("Du stehst im Geheimgang.", "s1", "Geheimgang betreten")
+COMPLETED = MainQuestVerdict(MainQuestOutcome.OPEN, achieved=(COUNTED,))
+"""Fills the only stage of a simple quest, which completes it."""
 
 
 class ScriptedPort:

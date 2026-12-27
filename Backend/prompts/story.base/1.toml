@@ -120,6 +120,17 @@ title nennt das Vorhaben in höchstens acht Wörtern, etwa „Den verschwundenen
 Bruder finden“. description sagt in ein bis zwei Sätzen, was erreicht werden
 soll und woran man erkennt, dass es geschafft ist.
 
+stages sagt, was erreicht sein muss, damit die Quest erledigt ist: ein bis drei
+Etappen mit text und target. Meistens ist es genau eine mit target 1, etwa „Den
+Schatz finden“. target ist nur größer als 1, wenn die Quest selbst mehrere
+gleichartige Dinge verlangt, etwa „Ein Siegel finden“ mit target 3. Lege dann
+eine Zahl von 2 bis 5 fest und schreibe nie „mehrere“ oder „einige“. Eine
+weitere Etappe gibt es nur, wenn die Quest selbst noch etwas anderes verlangt,
+etwa erst drei kleine Aufträge, dann einen großen. Schritte auf dem Weg sind
+keine Etappen, etwa „Die Karte finden“ bei einer Schatzsuche. text nennt ein
+Ergebnis, das erkennbar abgeschlossen ist: „Einen kleinen Auftrag erledigen“,
+nicht „annehmen“. title, description und stages widersprechen sich nicht.
+
 Die Quest trägt über viele Abschnitte. Sie ist nicht der nächste Schritt und
 schreibt keinen Weg vor. Auch eine ruhige Geschichte hat eine; formuliere
 sie dann offen, etwa „Ihr Vertrauen gewinnen“. Verrate darin nichts, was die
@@ -137,9 +148,11 @@ Szene passt. Nicht jeder Abschnitt muss sie berühren; ruhige Szenen und
 Umwege sind erlaubt.
 
 Die Spielerfigur verfolgt die Quest nur, wenn der Spieler es eingibt. Nenne
-sie im Erzähltext nie als Aufgabe und zähle keinen Fortschritt auf. Lass sie
-nicht nebenbei enden: Ist sie erreicht oder endgültig verloren, erzählt der
-Abschnitt es ausdrücklich.
+sie im Erzähltext nie als Aufgabe und zähle keinen Fortschritt auf. Stehen
+Etappen dabei, siehst du daran, was geschafft ist und was fehlt. Führt eine
+zur nächsten, lass die nächste erst kommen, wenn die davor geschafft ist.
+Lass sie nicht nebenbei enden: Ist sie erreicht oder endgültig verloren,
+erzählt der Abschnitt es ausdrücklich.
 
 Einer der Vorschläge zum Weiterspielen führt in Richtung der Hauptquest,
 ohne sie so zu nennen.
@@ -148,20 +161,26 @@ ohne sie so zu nennen.
 [[tasks]]
 id = "main_quest_check"
 text = """
-Du prüfst, ob die Erzählung in [narration] die Hauptquest in [main_quest]
-beendet. outcome hat genau einen dieser Werte:
-- completed: Die Erzählung zeigt ausdrücklich, dass erreicht ist, was die Quest
-  verlangt.
-- failed: Die Erzählung zeigt ausdrücklich, dass es endgültig nicht mehr zu
-  erreichen ist.
-- open: alles andere, auch im Zweifel.
+Du prüfst, was die Erzählung in [narration] für die Hauptquest in [main_quest]
+erreicht. Unter stages stehen ihre Etappen mit Kürzel, Stand und dem, was schon
+gezählt ist. Ob die Quest erledigt ist, entscheidest nicht du; das Spiel zählt.
 
-Eine Spur, ein Fortschritt, ein Plan, ein Versprechen oder ein Rückschlag
-beendet nichts. Was jemand nur behauptet, vermutet oder träumt, zählt nicht.
-Wird die Quest nicht erwähnt, bleibt sie offen.
+achieved nennt, was die Erzählung neu abschließt, je mit:
+- quote: der Satz aus [narration], der es zeigt, wörtlich.
+- stage: das Kürzel der Etappe, etwa s1.
+- name: in zwei bis fünf Wörtern, was erreicht ist, etwa „Zaun des Müllers
+  repariert“.
 
-Bei completed und failed steht in quote der Satz aus [narration], der es zeigt,
-wörtlich. Bei open bleibt quote leer.
+Maßstab ist der Wortlaut der Etappe. Ein Auftrag ist erledigt, wenn er
+ausgeführt ist, nicht wenn er angeboten, angenommen oder begonnen wird. Was
+schon gezählt ist, zählt nicht noch einmal, auch nicht, wenn danach Lohn oder
+Dank folgt. Eine Spur, ein Fortschritt, ein Plan, ein Versprechen oder ein
+Rückschlag zählt nicht. Was jemand nur behauptet, vermutet oder träumt, zählt
+nicht. Im Zweifel bleibt achieved leer.
+
+outcome ist failed, wenn die Erzählung ausdrücklich zeigt, dass die Quest
+endgültig nicht mehr zu erreichen ist, sonst open. Bei failed steht in quote der
+Satz aus [narration], der es zeigt, wörtlich. Bei open bleibt quote leer.
 """
 
 [[tasks]]
@@ -176,6 +195,17 @@ Quest aus [ended_quests].
 title nennt das Vorhaben in höchstens acht Wörtern. description sagt in ein bis
 zwei Sätzen, was erreicht werden soll und woran man erkennt, dass es geschafft
 ist.
+
+stages sagt, was erreicht sein muss, damit die Quest erledigt ist: ein bis drei
+Etappen mit text und target. Meistens ist es genau eine mit target 1, etwa „Den
+Schatz finden“. target ist nur größer als 1, wenn die Quest selbst mehrere
+gleichartige Dinge verlangt, etwa „Ein Siegel finden“ mit target 3. Lege dann
+eine Zahl von 2 bis 5 fest und schreibe nie „mehrere“ oder „einige“. Eine
+weitere Etappe gibt es nur, wenn die Quest selbst noch etwas anderes verlangt,
+etwa erst drei kleine Aufträge, dann einen großen. Schritte auf dem Weg sind
+keine Etappen, etwa „Die Karte finden“ bei einer Schatzsuche. text nennt ein
+Ergebnis, das erkennbar abgeschlossen ist: „Einen kleinen Auftrag erledigen“,
+nicht „annehmen“. title, description und stages widersprechen sich nicht.
 
 Die Quest trägt über viele Abschnitte. Sie ist nicht der nächste Schritt und
 schreibt keinen Weg vor. In einer ruhigen Geschichte formuliere sie offen.
@@ -197,7 +227,7 @@ Relevanz-Filter: Nicht alles, was die Eröffnung erwähnt, gehört in den WorldS
 - Figuren und Orte: Nimm jede benannte oder handelnde Figur und jeden Ort auf, an dem die Eröffnung spielt, auch wenn sie unscheinbar wirken. Namenlose Statisten und austauschbare Kulisse nicht.
 - Orte: Ein Ort (location) ist ein Schauplatz, den man betritt und wieder verlässt, etwa ein Zimmer, ein Balkon, eine Straße oder eine Waldlichtung. Auch ein Schiff, ein Raumschiff, eine Kutsche oder ein Haus ist eine location, wenn die Handlung darin spielt, nie ein item. Spielt sie in einem bestimmten Raum davon, lege beides an, den Raum und das Schiff. Keine Orte sind Stellen in einem Raum (Ecke, Fensterplatz, Türrahmen) und Möbel oder deren Teile (Bett, Tresen, Armlehne). Was nur gesehen oder nebenbei erwähnt wird, ist kein Eintrag, etwa ein Dorf vor dem Fenster. Ausnahme: ein Ziel, zu dem jemand aufbrechen will. Nennt die Erzählung denselben Raum verschieden, lege ihn einmal an und schreibe die anderen Namen in aliases.
 - Aufenthalt: Das Ziel von located_in ist immer der ganze Raum oder Schauplatz, nie eine Stelle darin. „Jorin lehnt am Tresen der Schenke“ heißt: Jorin located_in Schenke. Wer sich nur innerhalb des Raums bewegt, wechselt den Ort nicht. Liegt der Raum in einem Schiff oder Haus, bekommt der Raum ein located_in dorthin und die Figur eines zum Raum. Gehört ein Schiff oder Haus einer Figur oder führt sie es, verwende related_to, nicht possesses. Auch scene_refs nennt nie eine Stelle im Raum. Jede anwesende Figur bekommt ein located_in, auch der Erzähler („Ich“, „Du“).
-- Gegenstände, Kreaturen, Fraktionen: Ein Gegenstand (item) ist ein eigenständiges, greifbares Ding. Entweder kann es jemand mitnehmen, oder es ist fest eingebaut und für die Handlung wichtig, etwa eine defekte Maschine. Eingebautes ohne eigene Rolle ist Kulisse und kein Eintrag. Nebel, Wolken, Wetter und Landschaft sind nie ein item. Körperteile und körperliche Merkmale (Haut, Haar, Schlüsselbein), Körperflüssigkeiten (Schweiß), Licht, Schatten, Geräusche und Gerüche sind keine Gegenstände; körperliche Merkmale einer Figur gehören in ihr profile. Nur mit erkennbarer Bedeutung, Gegenstände etwa wenn sie mitgeführt, erworben, versprochen oder gesucht werden. Benutzen, Berühren oder Nähe begründet kein possesses.
+- Gegenstände, Kreaturen, Fraktionen: Ein Gegenstand (item) ist ein eigenständiges, greifbares Ding. Entweder kann es jemand mitnehmen, oder es ist fest eingebaut und für die Handlung wichtig, etwa eine defekte Maschine. Eingebautes ohne eigene Rolle ist Kulisse und kein Eintrag. Nebel, Wolken, Wetter und Landschaft sind nie ein item. Körperteile und körperliche Merkmale (Haut, Haar, Schlüsselbein), Körperflüssigkeiten (Schweiß), Licht, Schatten, Geräusche und Gerüche sind keine Gegenstände; körperliche Merkmale einer Figur gehören in ihr profile. Nur mit erkennbarer Bedeutung, Gegenstände etwa wenn sie mitgeführt oder erworben werden. Wovon nur gesprochen wird, was jemand verspricht oder plant, ist noch kein Gegenstand. Benutzen, Berühren oder Nähe begründet kein possesses.
 - Beziehungen: Nur etablierte und bleibende, auch knows, allied_with, hostile_to und related_to.
 - Fakten: Ein Fakt ist eine Wahrheit über die Welt, die über die aktuelle Szene hinaus gilt und spätere Handlung beeinflussen kann, etwa Verwandtschaft, Schulden, Versprechen oder Geheimnisse. Keine Fakten sind einzelne Handlungen, Gesprochenes, Stimmungen oder die momentane Lage. Dauerhafter Inhalt zählt auch, wenn er im Gespräch fällt. Was Entitäten, Beziehungen, Zustände oder ein Steckbrief schon sagen, ist kein eigener Fakt.
 - Steckbrief (profile), nur für Figuren: age (Alter), gender (Geschlecht: „männlich“, „weiblich“ oder „divers“), appearance (Aussehen von Körper und Gesicht, nicht die Kleidung), background (Hintergrund: Beruf und Herkunft), traits (bleibende Charakterzüge wie „misstrauisch“ oder „hilfsbereit“, keine Stimmung wie „wütend“ oder „hoffnungsvoll“; im Zweifel null), abilities (Fähigkeiten). Trag je Feld in wenigen Worten ein, was die Erzählung nennt. Beim Geschlecht reicht ein Fürwort: „er“ ist „männlich“, „sie“ ist „weiblich“; „divers“ nur, wenn die Erzählung es sagt. Nennt sie nichts, ist das Feld null: nicht raten, nicht „unbekannt“ schreiben. Bei allem, was keine Figur ist, ist profile null.
@@ -230,11 +260,21 @@ eigene Aussage und nicht dasselbe wie located_in: located_in sagt, wo eine
 Entität ist, scene_refs sagt, wohin die Erzählung blickt. Nenne mehrere
 Schauplätze nur, wenn die Prosa tatsächlich zwischen ihnen wechselt. Gib eine
 leere Liste nur zurück, wenn die Eröffnung überhaupt keinen Ort etabliert.
+Jeder Ort in scene_refs steht auch als location in entities.
+
+Ordne jeden Gegenstand in item_type ein: „ding“ ist ein eigenständiges Ding,
+das jemand mitnehmen kann, oder etwas, das fest eingebaut und für die Handlung
+wichtig ist, etwa eine defekte Maschine; „teil“ gehört zu etwas anderem, etwa die Seiten oder
+der Einband eines Buchs; „wirkung“ ist ein Geruch, ein Geräusch, Licht oder eine
+Kraft; „geste“ ist eine Berührung, ein Blick oder ein Körperteil; „kulisse“
+steht nur da und spielt keine Rolle, etwa Möbel und feste Einrichtung (Tisch,
+Bett, Tresen). Eine herausgerissene Seite ist ein „ding“. Für alles, was kein
+item ist, ist item_type null.
 
 Beispiel, dessen Inhalte nicht kopiert werden dürfen: „Tilda steht im Steuerhaus
 der Fähre Möwe. Unten ist die Dampfmaschine ausgefallen, draußen zieht Regen auf.
 In ihrer Tasche steckt der Frachtbrief.“
-- entities: Steuerhaus (location), Möwe (location), Tilda (character), Dampfmaschine (item), Frachtbrief (item). Der Regen ist kein Eintrag.
+- entities: Steuerhaus (location), Möwe (location), Tilda (character), Dampfmaschine (item, item_type ding), Frachtbrief (item, item_type ding). Der Regen ist kein Eintrag.
 - links: Steuerhaus located_in Möwe, Tilda located_in Steuerhaus, Tilda related_to Möwe, Dampfmaschine located_in Möwe, Tilda possesses Frachtbrief.
 - scene_refs: Steuerhaus.
 
@@ -255,7 +295,7 @@ Relevanz-Filter: Nicht alles Beobachtbare gehört in den WorldState. Prüfe jede
 - Immer anlegen: den Ort, an dem der Zug nun spielt (scene braucht ihn), und jede benannte Figur, die im Zug handelt oder spricht, sofern noch nicht im [register] vorhanden. Statisten und Kulisse nicht.
 - Orte: Ein Ort (location) ist ein Schauplatz, den man betritt und wieder verlässt, etwa ein Zimmer, ein Balkon, eine Straße oder eine Waldlichtung. Auch ein Schiff, ein Raumschiff, eine Kutsche oder ein Haus ist eine location, wenn die Handlung darin spielt, nie ein item. Spielt sie in einem bestimmten Raum davon, lege beides an, den Raum und das Schiff, sofern noch nicht im [register] vorhanden. Keine Orte sind Stellen in einem Raum (Ecke, Fensterplatz, Türrahmen) und Möbel oder deren Teile (Bett, Tresen, Armlehne). Was nur gesehen oder nebenbei erwähnt wird, ist kein Eintrag, etwa ein Dorf vor dem Fenster. Ausnahme: ein Ziel, zu dem jemand aufbrechen will. Nennt die Erzählung denselben Raum verschieden, lege ihn einmal an und schreibe die anderen Namen in aliases.
 - Aufenthalt: Das Ziel von located_in ist immer der ganze Raum oder Schauplatz, nie eine Stelle darin. „Jorin lehnt am Tresen der Schenke“ heißt: Jorin located_in Schenke. Wer sich nur innerhalb des Raums bewegt, wechselt den Ort nicht. Liegt der Raum in einem Schiff oder Haus, bekommt der Raum ein located_in dorthin und die Figur eines zum Raum. Gehört ein Schiff oder Haus einer Figur oder führt sie es, verwende related_to, nicht possesses. Auch scene nennt nie eine Stelle im Raum.
-- Gegenstände: Ein Gegenstand (item) ist ein eigenständiges, greifbares Ding. Entweder kann es jemand mitnehmen, oder es ist fest eingebaut und für die Handlung wichtig, etwa eine defekte Maschine. Eingebautes ohne eigene Rolle ist Kulisse und kein Eintrag. Nebel, Wolken, Wetter und Landschaft sind nie ein item. Körperteile und körperliche Merkmale (Haut, Haar, Schlüsselbein), Körperflüssigkeiten (Schweiß), Licht, Schatten, Geräusche und Gerüche sind keine Gegenstände; körperliche Merkmale einer Figur gehören in ihr profile. Nur wenn sie mitgenommen, erworben, übergeben, versprochen, gesucht oder erkennbar wichtig werden. possesses braucht eine dauerhafte Zuordnung; Benutzen, Berühren, kurzes Halten oder Nähe sind kein Besitz.
+- Gegenstände: Ein Gegenstand (item) ist ein eigenständiges, greifbares Ding. Entweder kann es jemand mitnehmen, oder es ist fest eingebaut und für die Handlung wichtig, etwa eine defekte Maschine. Eingebautes ohne eigene Rolle ist Kulisse und kein Eintrag. Nebel, Wolken, Wetter und Landschaft sind nie ein item. Körperteile und körperliche Merkmale (Haut, Haar, Schlüsselbein), Körperflüssigkeiten (Schweiß), Licht, Schatten, Geräusche und Gerüche sind keine Gegenstände; körperliche Merkmale einer Figur gehören in ihr profile. Nur wenn sie mitgenommen, erworben, übergeben oder erkennbar wichtig werden. Wovon nur gesprochen wird, was jemand verspricht oder plant, ist noch kein Gegenstand. possesses braucht eine dauerhafte Zuordnung; Benutzen, Berühren, kurzes Halten oder Nähe sind kein Besitz.
 - Andere Beziehungen (knows, allied_with, hostile_to, related_to): nur bleibende.
 - Steckbrief (profile), nur für Figuren: age (Alter), gender (Geschlecht: „männlich“, „weiblich“ oder „divers“), appearance (Aussehen von Körper und Gesicht, nicht die Kleidung), background (Hintergrund: Beruf und Herkunft), traits (bleibende Charakterzüge wie „misstrauisch“ oder „hilfsbereit“, keine Stimmung wie „wütend“ oder „hoffnungsvoll“; im Zweifel null), abilities (Fähigkeiten). Trag je Feld in wenigen Worten ein, was die Erzählung nennt. Beim Geschlecht reicht ein Fürwort: „er“ ist „männlich“, „sie“ ist „weiblich“; „divers“ nur, wenn die Erzählung es sagt. Nennt sie nichts, ist das Feld null: nicht raten, nicht „unbekannt“ schreiben. Bei allem, was keine Figur ist, ist profile null.
 - Eigenname (new_name in entity_updates), nur für Figuren: Eine Figur kann im [register] noch unter einer Umschreibung stehen, etwa „hagere Frau“. Nennt die Erzählung jetzt ihren Namen, etwa „Marte“, ist das keine neue Figur: Trag „Marte“ in entity_updates beim Handle der hageren Frau in new_name ein und lege in new_entities nichts an. Steht der Name schon im [register] oder fällt keiner, ist new_name null. Fürwörter und Umschreibungen wie „der Wirt“ sind kein Eigenname.
@@ -282,7 +322,8 @@ Ding, das jemand mitnehmen kann, oder etwas, das fest eingebaut und für die
 Handlung wichtig ist, etwa eine defekte Maschine; „teil“ gehört zu etwas anderem,
 etwa die Seiten oder der Einband eines Buchs; „wirkung“ ist ein Geruch, ein Geräusch, Licht oder
 eine Kraft; „geste“ ist eine Berührung, ein Blick oder ein Körperteil; „kulisse“
-steht nur da und spielt keine Rolle. Eine herausgerissene Seite ist ein „ding“.
+steht nur da und spielt keine Rolle, etwa Möbel und feste Einrichtung (Tisch,
+Bett, Tresen). Eine herausgerissene Seite ist ein „ding“.
 Für alles, was kein item ist, ist item_type null.
 
 Bestehende Objekte sprichst du ausschließlich über die Handles an, die im
@@ -305,7 +346,7 @@ danebenzustellen. entity_updates ändert nur Zustände und Aliase, nennt den
 Eigennamen einer Figur und füllt leere Felder in ihrem profile; Art und
 Beschreibung einer bestehenden Entität bleiben unverändert.
 
-Gegenstände: Wird ein Gegenstand weitergegeben, entferne die alte possesses-Beziehung über removed_links und lege die neue possesses-Beziehung in added_links an. Wird er abgelegt, entferne die possesses-Beziehung und lege eine located_in-Beziehung auf den Ort an, an dem der Zug spielt; ein Zustandstext allein genügt nicht. Ist er verbraucht oder zerstört, nenne ihn in deactivated_entities. Dort stehen nur Gegenstände, die es nach dem Zug nicht mehr gibt, niemals weitergegebene oder abgelegte.
+Gegenstände: Wird ein Gegenstand weitergegeben, entferne die alte possesses-Beziehung über removed_links und lege die neue possesses-Beziehung in added_links an. Wird er abgelegt, entferne die possesses-Beziehung und lege eine located_in-Beziehung auf den Ort an, an dem der Zug spielt; ein Zustandstext allein genügt nicht. Ist er verbraucht oder zerstört, nenne ihn in deactivated_entities. Dort stehen nur Gegenstände, die es nach dem Zug nicht mehr gibt, niemals weitergegebene oder abgelegte. Was jemand besitzt und in der Hand hält oder am Körper trägt, bleibt sein Besitz: nichts entfernen, keinen Ort angeben. Entferne Besitz oder Ort eines Gegenstands nur zusammen mit dem neuen. Steht etwas auf einem Tisch oder in einem Schrank, ist der Ort der Raum, nicht das Möbelstück.
 
 Beziehungsregeln: located_in zeigt immer auf eine location, für verschachtelte
 Orte ebenfalls located_in und niemals contains. possesses beginnt bei einem
@@ -329,7 +370,7 @@ Relevanz-Filter: Würde ich das in drei Zügen noch brauchen? Im Zweifel nicht a
 - Immer anlegen: den Ort, an dem der Zug nun spielt, und jede benannte Figur, die im Zug handelt oder spricht, sofern noch nicht im [register] vorhanden. Statisten und Kulisse nicht.
 - Orte: Ein Ort (location) ist ein Schauplatz, den man betritt und wieder verlässt, etwa ein Zimmer, ein Balkon, eine Straße oder eine Waldlichtung. Auch ein Schiff, ein Raumschiff, eine Kutsche oder ein Haus ist eine location, wenn die Handlung darin spielt, nie ein item. Spielt sie in einem bestimmten Raum davon, lege beides an, den Raum und das Schiff, sofern noch nicht im [register] vorhanden. Keine Orte sind Stellen in einem Raum (Ecke, Fensterplatz, Türrahmen) und Möbel oder deren Teile (Bett, Tresen, Armlehne). Was nur gesehen oder nebenbei erwähnt wird, ist kein Eintrag, etwa ein Dorf vor dem Fenster. Ausnahme: ein Ziel, zu dem jemand aufbrechen will. Nennt die Erzählung denselben Raum verschieden, lege ihn einmal an und schreibe die anderen Namen in aliases.
 - Schauplatz (scene): die Orte, an denen die Handlung am Ende des Abschnitts ist, wichtigster zuerst – nur Orte, niemals Figuren oder Gegenstände und nie eine Stelle im Raum. Verlassen die Figuren den Raum, ist es der neue Ort: sein Handle aus dem [register] oder die local_ref, die du ihm in new_entities gibst. Bleiben sie, nenne den Ort aus [scene] wieder.
-- Gegenstände: Ein Gegenstand (item) ist ein eigenständiges, greifbares Ding. Entweder kann es jemand mitnehmen, oder es ist fest eingebaut und für die Handlung wichtig, etwa eine defekte Maschine. Eingebautes ohne eigene Rolle ist Kulisse und kein Eintrag. Nebel, Wolken, Wetter und Landschaft sind nie ein item. Körperteile und körperliche Merkmale, Körperflüssigkeiten, Licht, Schatten, Geräusche und Gerüche sind keine Gegenstände; körperliche Merkmale einer Figur gehören in ihr profile. Nur wenn sie mitgenommen, erworben, übergeben, versprochen, gesucht oder erkennbar wichtig werden.
+- Gegenstände: Ein Gegenstand (item) ist ein eigenständiges, greifbares Ding. Entweder kann es jemand mitnehmen, oder es ist fest eingebaut und für die Handlung wichtig, etwa eine defekte Maschine. Eingebautes ohne eigene Rolle ist Kulisse und kein Eintrag. Nebel, Wolken, Wetter und Landschaft sind nie ein item. Körperteile und körperliche Merkmale, Körperflüssigkeiten, Licht, Schatten, Geräusche und Gerüche sind keine Gegenstände; körperliche Merkmale einer Figur gehören in ihr profile. Nur wenn sie mitgenommen, erworben, übergeben oder erkennbar wichtig werden. Wovon nur gesprochen wird, was jemand verspricht oder plant, ist noch kein Gegenstand.
 - Steckbrief (profile), nur für Figuren: age (Alter), gender (Geschlecht: „männlich“, „weiblich“ oder „divers“), appearance (Aussehen von Körper und Gesicht, nicht die Kleidung), background (Hintergrund: Beruf und Herkunft), traits (bleibende Charakterzüge wie „misstrauisch“ oder „hilfsbereit“, keine Stimmung wie „wütend“ oder „hoffnungsvoll“; im Zweifel null), abilities (Fähigkeiten). Trag je Feld in wenigen Worten ein, was die Erzählung nennt. Beim Geschlecht reicht ein Fürwort: „er“ ist „männlich“, „sie“ ist „weiblich“; „divers“ nur, wenn die Erzählung es sagt. Nennt sie nichts, ist das Feld null: nicht raten, nicht „unbekannt“ schreiben. Bei allem, was keine Figur ist, ist profile null.
 - Eigenname (new_name in entity_updates), nur für Figuren: Eine Figur kann im [register] noch unter einer Umschreibung stehen, etwa „hagere Frau“. Nennt die Erzählung jetzt ihren Namen, etwa „Marte“, ist das keine neue Figur: Trag „Marte“ in entity_updates beim Handle der hageren Frau in new_name ein und lege in new_entities nichts an. Steht der Name schon im [register] oder fällt keiner, ist new_name null. Fürwörter und Umschreibungen wie „der Wirt“ sind kein Eigenname.
 - Beschreibung (description): was es ist (Aussehen, Zweck, Wesen), nicht was es gerade tut. Sagt die Erzählung dazu nichts, leer lassen. Bei Figuren immer leer, dafür ist profile da.
@@ -353,7 +394,8 @@ Ding, das jemand mitnehmen kann, oder etwas, das fest eingebaut und für die
 Handlung wichtig ist, etwa eine defekte Maschine; „teil“ gehört zu etwas anderem,
 etwa die Seiten oder der Einband eines Buchs; „wirkung“ ist ein Geruch, ein Geräusch, Licht oder
 eine Kraft; „geste“ ist eine Berührung, ein Blick oder ein Körperteil; „kulisse“
-steht nur da und spielt keine Rolle. Eine herausgerissene Seite ist ein „ding“.
+steht nur da und spielt keine Rolle, etwa Möbel und feste Einrichtung (Tisch,
+Bett, Tresen). Eine herausgerissene Seite ist ein „ding“.
 Für alles, was kein item ist, ist item_type null.
 
 Bestehende Entitäten sprichst du ausschließlich über die Handles (e) aus dem
@@ -373,7 +415,7 @@ Deine Frage: Wo und bei wem? Prüfe den erzeugten Storytext gegen den bereitgest
 
 - Bewegt sich jemand, entferne die alte located_in-Beziehung über removed_links und lege die neue in added_links an. Eine Entität hat immer nur einen Aufenthaltsort.
 - Aufenthalt: Das Ziel von located_in ist immer der ganze Raum oder Schauplatz, nie eine Stelle darin. „Jorin lehnt am Tresen der Schenke“ heißt: Jorin located_in Schenke. Wer sich nur innerhalb des Raums bewegt, wechselt den Ort nicht. Liegt der Raum in einem Schiff oder Haus, bekommt der Raum ein located_in dorthin und die Figur eines zum Raum. Gehört ein Schiff oder Haus einer Figur oder führt sie es, verwende related_to, nicht possesses.
-- Gegenstände: Wird ein Gegenstand weitergegeben, entferne die alte possesses-Beziehung und lege die neue an. Wird er abgelegt, entferne die possesses-Beziehung und lege eine located_in-Beziehung auf den Ort an, an dem der Zug spielt. possesses braucht eine dauerhafte Zuordnung; Benutzen, Berühren, kurzes Halten oder Nähe sind kein Besitz.
+- Gegenstände: Wird ein Gegenstand weitergegeben, entferne die alte possesses-Beziehung und lege die neue an. Wird er abgelegt, entferne die possesses-Beziehung und lege eine located_in-Beziehung auf den Ort an, an dem der Zug spielt. possesses braucht eine dauerhafte Zuordnung; Benutzen, Berühren, kurzes Halten oder Nähe sind kein Besitz. Was jemand besitzt und in der Hand hält oder am Körper trägt, bleibt sein Besitz: nichts entfernen, keinen Ort angeben. Entferne Besitz oder Ort eines Gegenstands nur zusammen mit dem neuen. Steht etwas auf einem Tisch oder in einem Schrank, ist der Ort der Raum, nicht das Möbelstück.
 - Andere Beziehungen (knows, allied_with, hostile_to, related_to): nur bleibende.
 - located_in zeigt immer auf eine location, für verschachtelte Orte ebenfalls located_in und niemals contains. possesses beginnt bei einem Charakter und zeigt auf ein item. contains darf nicht auf eine location zeigen. member_of zeigt auf eine faction. knows verbindet zwei Charaktere.
 - Fehlende Erwähnung ist kein Beleg dafür, dass etwas nicht mehr gilt.

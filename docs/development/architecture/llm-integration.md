@@ -117,7 +117,8 @@ contract remains binding together with this scope.
   `GameState` or a `StoryTurn`, pure UI presentation data. They are stored with
   the run only when the caller confirms the proposal.
 - While quests are enabled for the run (§6d), a successful Story-initialization
-  result MAY also contain one proposed main quest (title and description),
+  result MAY also contain one proposed main quest (title, description, and stages,
+  §6d),
   derived from the initial prompt, the narrative configuration, and the opening
   prose. It becomes a canonical `Goal` only through the confirmation (§6b). A
   missing main quest MUST NOT fail the opening.
@@ -200,6 +201,8 @@ contract remains binding together with this scope.
   The model MUST return the scene as ordered local references to extracted
   locations, most relevant first. The Application MUST map them to stable IDs;
   a reference that is unknown, duplicated, or not a location is dropped (§6).
+  When no scene reference leads to a location, the first unknown reference that
+  has the form of a name becomes a new location with that name.
 - A model MAY return zero or more characters in every supported perspective,
   including one that narratively matches a caller-provided seed. Every
   extracted character MUST be assigned the neutral actor role by the
@@ -264,7 +267,7 @@ contract remains binding together with this scope.
   arbitrary caller-supplied WorldState content: it MAY only select and role-
   assign among what the cached proposal already contains, except that the
   caller MAY edit the description and the profile of a character in it and the
-  title and description of its main quest.
+  title, description, and stages of its main quest.
 - Confirmation turns the proposed main quest into one open main `Goal` that
   belongs to every character confirmed as player, or to no character when there
   is none. The caller MUST NOT add a main quest the proposal does not contain.
@@ -308,10 +311,17 @@ scope remains binding unchanged.
   MAY enter a story request. Stored goals stay unchanged.
 - Whether the narration ends the open main quest MUST be asked in a call of its
   own, with its own port and prompt task and the model of turn Extraction. It
-  receives the narration and the open main quest, never the player's input or
-  the WorldState.
-- It MAY answer completed or failed with a quote from the narration. A missing
-  mention never ends a quest.
+  receives the narration and the open main quest with its stages and what is
+  already counted, never the player's input or the WorldState.
+- A goal has one to three stages, each with a text and a target count from one
+  to five. One stage with the target one is the normal case. A larger target or
+  a further stage is proposed only when the quest itself demands several
+  things; steps on the way to it are not stages.
+- The check MAY name what the narration newly completes: the stage, a short
+  name, and a quote. It MAY answer failed with a quote. It never decides that a
+  quest is completed: the Application counts, and a quest is completed exactly
+  when every stage has reached its target. A missing mention never ends a
+  quest.
 - When no main quest is open after that check, a second call with the story
   model derives the next one from the initial prompt, the summaries, the recent
   turns, and the new narration.
@@ -372,7 +382,10 @@ scope remains binding unchanged.
 - Main-quest tests MUST cover an opening without a main quest, the owners after
   confirmation in player and director control, that a run with disabled quests
   asks for none, an end without a quote, the derivation of the next quest, and
-  that a failed call keeps the turn and the goals.
+  that a failed call keeps the turn and the goals, that an entry without a
+  quote, for an unknown or full stage, or with a name already counted is
+  dropped, and that a quest is completed only when every stage has reached its
+  target.
 - Disabled-world-tracking tests MUST cover that turn Extraction is not invoked
   and that a turn still commits a new revision.
 - Architecture tests MUST enforce inward dependency direction for model ports,

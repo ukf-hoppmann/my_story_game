@@ -13,7 +13,13 @@ from story_game.application.llm import (
     CandidateSceneReference,
     TurnChangeCandidate,
 )
-from story_game.domain import AddFact, AddLink, FactLifetime, RelationKind
+from story_game.domain import (
+    AddFact,
+    AddLink,
+    DeactivateFact,
+    FactLifetime,
+    RelationKind,
+)
 from tests.application.fixed_rules_world import HALL, Approval
 from tests.ids import sid
 
@@ -29,6 +35,10 @@ def links(*added, removed=()) -> Approval:
             removed_links=tuple(CandidateRemoval(h) for h in removed),
         )
     )
+
+
+def expired_facts(approval: Approval) -> list:
+    return [op for op in approval.changes.expired if isinstance(op, DeactivateFact)]
 
 
 def added(approval: Approval, kind) -> int:
@@ -109,7 +119,7 @@ def test_a_restated_scene_fact_survives_the_change_of_scene() -> None:
     )
 
     assert approval.dropped == DUPLICATE_FACT
-    assert approval.changes.expired == ()
+    assert expired_facts(approval) == []
     assert any(f.id == sid("f-fire") for f in approval.state().active_facts)
 
 
@@ -119,7 +129,7 @@ def test_a_scene_fact_can_become_permanent() -> None:
     )
 
     assert approval.dropped == []
-    assert [op.fact_id for op in approval.changes.expired] == [sid("f-fire")]
+    assert [op.fact_id for op in expired_facts(approval)] == [sid("f-fire")]
     assert [
         f.lifetime for f in approval.state().active_facts if f.statement == FIRE
     ] == [FactLifetime.PERMANENT]
@@ -133,7 +143,7 @@ def test_the_permanent_one_of_two_equal_facts_is_the_restated_one() -> None:
     )
 
     assert approval.dropped == [("added_facts", 1, DropCause.DUPLICATE)]
-    assert [op.fact_id for op in approval.changes.expired] == [sid("f-fire")]
+    assert [op.fact_id for op in expired_facts(approval)] == [sid("f-fire")]
 
 
 def test_a_permanent_fact_is_not_repeated_for_the_scene() -> None:
@@ -152,7 +162,7 @@ def test_another_scene_fact_does_not_keep_the_old_one() -> None:
         scene=(CandidateSceneReference("e5"),),
     )
 
-    assert [op.fact_id for op in approval.changes.expired] == [sid("f-fire")]
+    assert [op.fact_id for op in expired_facts(approval)] == [sid("f-fire")]
     assert [f.lifetime for f in approval.state().active_facts if f.statement.startswith("Draußen")] == [
         FactLifetime.SCENE
     ]

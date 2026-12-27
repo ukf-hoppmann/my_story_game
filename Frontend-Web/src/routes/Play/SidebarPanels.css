@@ -99,3 +99,27 @@
   margin-top: 3px;
   line-height: 1.42;
 }
+
+.goal-stages {
+  list-style: none;
+  margin: 0 0 10px;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 0.82rem;
+  color: var(--text-muted);
+  overflow-wrap: anywhere;
+}
+
+.goal-stages li {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.goal-stage-count {
+  flex: none;
+  color: var(--gold-bright);
+  font-variant-numeric: tabular-nums;
+}

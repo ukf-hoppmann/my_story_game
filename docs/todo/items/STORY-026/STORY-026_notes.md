@@ -2,10 +2,11 @@
 
 ## State
 
-- Goal/Status: `TASK-130` bis `TASK-133` sind in `main` und bestätigt; offen ist nur noch das Testspiel. (2026-12-27)
-- Next step: Testspiel `TASK-134` mit echtem Modell durch den Owner. (2026-12-27)
+- Goal/Status: `TASK-130` bis `TASK-133` sind in `main` und bestätigt. Das erste Testspiel zeigte, dass eine Quest mit mehreren Aufträgen zu früh endet; dafür gibt es `NEW-quest-etappen`. (2026-12-27)
+- Next step: Testspiel `TASK-134`; `NEW-quest-etappen` ist in `main` und wartet auf Bestätigung. (2026-12-27)
 - Open: Nichts. (2026-12-27)
 - Decided:
+  - Quests bekommen ein bis drei Etappen mit fester Anzahl; das Spiel zählt (Owner, 2026-12-27)
   - `TASK-130` bis `TASK-133` bestätigt (Owner, 2026-12-27)
   - Nach `main` mergen, sobald alles getestet ist, ohne weitere Rückfrage (Owner, 2026-12-27)
   - Pläne für `TASK-131`, `TASK-132` und `TASK-133` freigegeben (Owner, 2026-12-27)
@@ -26,9 +27,9 @@
   - Erledigt und gescheitert setzt das Spiel, wenn die Erzählung es zeigt; aufgegeben nur der Spieler; er kann ein Ziel wieder öffnen (Owner, 2026-12-27)
   - Das Hauptziel bestimmt die KI; eigener Modellaufruf im Zug (Owner, 2026-12-27)
   - Beim Spielstart entsteht nur die Hauptquest, sinnvoll abgeleitet (Owner, 2026-12-27)
-- References: Spec STORY-026_spec.md; TASK-130, TASK-131, TASK-132, TASK-133, TASK-134; TASK-127, STORY-024, TASK-049, TASK-080
+- References: Spec STORY-026_spec.md; TASK-130, TASK-131, TASK-132, TASK-133, TASK-134, NEW-quest-etappen; TASK-127, STORY-024, TASK-049, TASK-080
 
-State confirmed after entry 2026-12-27 — Tasks bestätigt (1c9db0d2d4e6)
+State confirmed after entry 2026-12-27 — Etappen mit Anzahl (93e328a3e251)
 
 ## 2026-12-26 — Anlage
 
@@ -294,3 +295,18 @@ Backlog-Stand: Auf `main` heißt die Story `STORY-026`. `TODO.md` und `archive.m
 ### Decided
 
 - `TASK-130` bis `TASK-133` sind abgeschlossen (Owner). Die Story bleibt offen, bis das Testspiel `TASK-134` gespielt und bewertet ist (Kriterium 6).
+
+## 2026-12-27 — Etappen mit Anzahl
+
+### Discussed
+
+- Anlass ist das erste Testspiel (`TASK-134`): Eine Quest hatte keinen Zwischenstand und endete nach dem ersten Auftrag.
+- Folge für den Umfang der Story: Der bisher ausgeschlossene Fortschritt kommt als Zählung dazu, Balken bleiben draußen. Ob eine Quest erledigt ist, entscheidet nicht mehr das Modell.
+
+### Decided
+
+- Etappen mit Anzahl für alle Quests, Aufgabe `NEW-quest-etappen` (Owner, 2026-12-27).
+
+### Open
+
+- Siehe Kopf.

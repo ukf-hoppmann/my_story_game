@@ -12,6 +12,10 @@ from story_game.application.world_approval.approve_world_changes import (
     ApproveWorldChanges,
     ApproveWorldChangesRequest,
 )
+from story_game.application.world_approval.resolve_start_scene import (
+    ResolveStartScene,
+    ResolveStartSceneRequest,
+)
 from story_game.application.contracts import Failure, OperationResult, Success
 from story_game.application.diagnostics import (
     DiagnosticsLog,
@@ -41,6 +45,8 @@ from story_game.domain import (
 @dataclass(frozen=True, slots=True)
 class ApproveInitialWorldRequest:
     candidate: WorldInitializationCandidate
+    narration: str = ""
+    """The opening the candidate was extracted from."""
 
 
 def build_approve_initial_world(
@@ -51,11 +57,15 @@ def build_approve_initial_world(
     return ApproveInitialWorld(
         diagnostics,
         approve_world_changes=build_approve_world_changes(new_id, diagnostics),
+        start_scene=ResolveStartScene(),
     )
 
 
 class ApproveInitialWorld:
     """Turn the untrusted initial extraction into a canonical WorldState.
+
+    The start scene is found first (``ResolveStartScene``, skipped with
+    ``None``), because a new item without whereabouts lies there.
 
     The candidate runs through the shared ``ApproveWorldChanges`` funnel
     against an empty world, so an unusable item is dropped with what depends on
@@ -70,19 +80,25 @@ class ApproveInitialWorld:
         diagnostics: DiagnosticsLog = NullDiagnosticsLog(),
         *,
         approve_world_changes: ApproveWorldChanges,
+        start_scene: ResolveStartScene | None = None,
     ) -> None:
         self._diagnostics = diagnostics
         self._approve_world_changes = approve_world_changes
+        self._start_scene = start_scene
 
     def apply(
         self, request: ApproveInitialWorldRequest
     ) -> OperationResult[WorldState, StoryInitializationError]:
-        candidate = _as_turn_candidate(request.candidate)
+        found = request.candidate
+        if self._start_scene is not None:
+            found = self._start_scene.apply(ResolveStartSceneRequest(found)).data
+        candidate = _as_turn_candidate(found)
         approved = self._approve_world_changes.apply(
             ApproveWorldChangesRequest(
                 world=WorldState(),
                 candidate=candidate,
                 origin=ProposalOrigin.INITIAL_WORLD,
+                narration=request.narration,
             )
         )
         world = WorldState()

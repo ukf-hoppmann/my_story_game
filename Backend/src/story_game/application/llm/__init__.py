@@ -27,7 +27,9 @@ from .initial_extraction import (
 from .main_quest import (
     MainQuestCheckRequest,
     MainQuestDerivationRequest,
+    MainQuestAchievement,
     MainQuestOutcome,
+    MainQuestStageState,
     MainQuestVerdict,
 )
 from .ports import (
@@ -134,7 +136,9 @@ __all__ = [
     "MainQuestCheckRequest",
     "MainQuestDerivationPort",
     "MainQuestDerivationRequest",
+    "MainQuestAchievement",
     "MainQuestOutcome",
+    "MainQuestStageState",
     "MainQuestPromptResolver",
     "MainQuestVerdict",
     "InitialStoryText",

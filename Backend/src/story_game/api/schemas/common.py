@@ -111,6 +111,19 @@ class WorldRuleModel(APIModel):
     visibility: VisibilityModel
 
 
+class GoalStageEntryModel(APIModel):
+    """One counted thing."""
+
+    name: str = Field(min_length=1)
+    counted_at: int = Field(ge=1)
+
+
+class GoalStageModel(APIModel):
+    text: str = Field(min_length=1)
+    target: int = Field(ge=1)
+    entries: list[GoalStageEntryModel] = Field(default_factory=list)
+
+
 class GoalModel(APIModel):
     id: UUID
     kind: GoalKind
@@ -120,6 +133,8 @@ class GoalModel(APIModel):
     owner_entity_ids: list[UUID] = Field(default_factory=list)
     started_at: int | None = Field(default=None, ge=1)
     ended_at: int | None = Field(default=None, ge=1)
+    stages: list[GoalStageModel] = Field(default_factory=list)
+    """One to three; in an import a missing list is one stage from the title."""
 
 
 class StoryTurnModel(APIModel):

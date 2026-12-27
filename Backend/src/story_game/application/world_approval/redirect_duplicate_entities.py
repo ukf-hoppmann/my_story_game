@@ -18,7 +18,13 @@ from story_game.application.contracts import Success
 from story_game.application.diagnostics import DropCause
 from story_game.application.extraction_trace import normalize_name
 from story_game.application.llm import CandidateEntity, TurnChangeCandidate
-from story_game.domain import EntityKind, RelationKind, StableId, WorldState
+from story_game.domain import (
+    EntityKind,
+    RelationKind,
+    StableId,
+    WorldEntity,
+    WorldState,
+)
 
 
 @dataclass(frozen=True, slots=True)
@@ -39,6 +45,8 @@ class RedirectDuplicateEntitiesRequest:
     """Entities the proposal validly deactivates; they do not count as existing."""
     labels: Mapping[StableId, str] = field(default_factory=dict)
     """The new label of every existing character the proposal gives its name."""
+    returnable: tuple[WorldEntity, ...] = ()
+    """Inactive items that may come back; an active match comes first."""
 
 
 @dataclass(frozen=True, slots=True)
@@ -50,7 +58,8 @@ class Redirect:
     target_index: int | None
     """Position of the earlier new entity it points at; ``None`` if it exists."""
     cause: DropCause = DropCause.DUPLICATE_NAME
-    """Found by name (``DUPLICATE_NAME``) or by the model's ``same_as``."""
+    """Found by name (``DUPLICATE_NAME``), by the model's ``same_as``, or a
+    ``RETURNED`` item, which the approval makes active again."""
 
 
 @dataclass(frozen=True, slots=True)
@@ -122,6 +131,17 @@ class RedirectDuplicateEntities:
         ]
         existing = {other.id: other for other in known}
         _add_given_names(request, existing)
+        back = {entity.id for entity in request.returnable}
+        known += [
+            _Known(
+                entity.id,
+                entity.kind,
+                _keys(entity.kind, entity.label, entity.aliases),
+                entity.label,
+                entity.aliases,
+            )
+            for entity in request.returnable
+        ]
         redirects: list[Redirect] = []
         added: dict[StableId, list[str]] = {}
         proposed = tuple(enumerate(request.candidate.new_entities))
@@ -157,6 +177,8 @@ class RedirectDuplicateEntities:
                 if key not in found.names:
                     found.names.add(key)
                     added.setdefault(found.id, []).append(name)
+            if found.id in back:
+                cause = DropCause.RETURNED
             redirects.append(Redirect(index, found.index, cause))
         redirects.sort(key=lambda redirect: redirect.index)
         updated = _update_aliases(request.candidate, entity_ids)

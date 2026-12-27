@@ -43,6 +43,7 @@ def test_adapter_requests_strict_json_and_returns_a_typed_candidate(provider: Pr
                     {
                         "local_ref": "maren",
                         "kind": "character",
+"item_type": None,
                         "label": "Maren",
                         "description": "",
                         "conditions": [],
@@ -51,6 +52,7 @@ def test_adapter_requests_strict_json_and_returns_a_typed_candidate(provider: Pr
                     {
                         "local_ref": "alma",
                         "kind": "character",
+"item_type": None,
                         "label": "Alma",
                         "description": "Begleitet Maren.",
                         "conditions": [],
@@ -59,6 +61,7 @@ def test_adapter_requests_strict_json_and_returns_a_typed_candidate(provider: Pr
                     {
                         "local_ref": "dungeon",
                         "kind": "location",
+"item_type": None,
                         "label": "Alter Dungeon",
                         "description": "Ein dunkles Gewölbe.",
                         "conditions": [],
@@ -156,7 +159,7 @@ def test_no_seed_context_is_sent_any_more(provider: Provider) -> None:
         "not-json",
         "{}",
         '{"entities": [], "links": [], "facts": [], "scene_refs": [], "suggested_title": "X", "evidence": []}',
-        '{"entities": [{"local_ref": "x", "kind": "unknown", "label": "X", "description": "", "conditions": [], "aliases": []}], "links": [], "facts": [], "scene_refs": [], "suggested_title": "X"}',
+        '{"entities": [{"local_ref": "x", "kind": "unknown", "label": "X", "item_type": null, "description": "", "conditions": [], "aliases": []}], "links": [], "facts": [], "scene_refs": [], "suggested_title": "X"}',
         '{"entities": [], "links": [], "facts": [], "suggested_title": "X"}',
         '{"entities": [], "links": [], "facts": [], "scene_refs": [""], "suggested_title": "X"}',
         '{"entities": [], "links": [], "facts": [], "scene_refs": []}',

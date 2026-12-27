@@ -3,7 +3,7 @@
 ## State
 
 - Goal/Status: Erstes Spiel mit Hauptquest (7 Züge) liegt als Export vor. Fund: Eine Quest, die mehrere kleine Aufträge verlangt, galt nach dem ersten angenommenen als erledigt. (2026-12-27)
-- Next step: Nach `NEW-quest-etappen` ein neues Spiel mit leerer Datenbank spielen und bewerten. (2026-12-27)
+- Next step: Neues Spiel mit leerer Datenbank spielen und bewerten; `NEW-quest-etappen` ist in `main` (Backend 0.12.0, Frontend 0.10.0). (2026-12-27)
 - Open: Nichts. (2026-12-27)
 - Decided:
   - Etappen mit Anzahl umsetzen, Aufgabe `NEW-quest-etappen` (Owner, 2026-12-27)

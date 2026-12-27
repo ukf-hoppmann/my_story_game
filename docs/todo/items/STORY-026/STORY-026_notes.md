@@ -3,7 +3,7 @@
 ## State
 
 - Goal/Status: `TASK-130` bis `TASK-133` sind in `main` und bestätigt. Das erste Testspiel zeigte, dass eine Quest mit mehreren Aufträgen zu früh endet; dafür gibt es `NEW-quest-etappen`. (2026-12-27)
-- Next step: `NEW-quest-etappen` umsetzen, danach Testspiel `TASK-134`. (2026-12-27)
+- Next step: Testspiel `TASK-134`; `NEW-quest-etappen` ist in `main` und wartet auf Bestätigung. (2026-12-27)
 - Open: Nichts. (2026-12-27)
 - Decided:
   - Quests bekommen ein bis drei Etappen mit fester Anzahl; das Spiel zählt (Owner, 2026-12-27)

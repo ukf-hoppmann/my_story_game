@@ -3,11 +3,12 @@
 ## State
 
 - Goal/Status: Schritt 1 und 2, die Verbesserungen aus dem ersten Testspiel und der Steckbrief sind in `main` und bestätigt (Backend und Frontend 0.7.0). Die Korrektur am Steckbrief (`TASK-125`) ist in `main` und bestätigt (Backend 0.9.0, Frontend 0.7.3). Eine Figur, die ihren Namen nennt, wird nicht mehr doppelt angelegt (`TASK-126`, in `main` und bestätigt, Backend 0.9.2, Frontend 0.7.6). Es fehlen die Auswertung des zweiten Testspiels (`TASK-104`), die Bewertung von `TASK-108` und die Entwicklung der Charakterzüge (`TASK-107`). (2026-12-26)
-- Next step: Gegenstände (`claude/gegenstaende-verbleib`) zusammen mit den Quest-Etappen (`claude/quest-etappen`) nach `main`, sobald der Owner zustimmt; danach neues Testspiel mit leerer Datenbank (`TASK-104`). (2026-12-27)
+- Next step: Neues Testspiel mit leerer Datenbank; Gegenstände und Quest-Etappen sind in `main` (Backend 0.12.0, Frontend 0.10.0) (`TASK-104`, `TASK-134`). (2026-12-27)
 - Open:
   - Falscher Schauplatzwechsel und fehlende dauerhafte Fakten aus dem dritten Testspiel: eigene Aufgaben daraus machen? (2026-12-27)
   - Soll das Vergleichs-Tool Züge aus einem Export-ZIP lesen? Ohne das ist die Messung nach dem Leeren der Datenbank nicht wiederholbar (2026-12-24)
 - Decided:
+  - Gegenstände mit festem Verbleib zusammen mit den Quest-Etappen nach `main` (Owner, 2026-12-27)
   - Auslegungen der Umsetzung „Gegenstände mit festem Verbleib“ bestätigt, samt Randfall beim Löschen (Owner, 2026-12-27)
   - Gegenstände mit festem Verbleib: Plan mit sechs Punkten samt Änderung von `story-turn` Regel 4 und `llm-integration` §6a freigegeben; Umsetzung in einer neuen Session mit Sonnet (Owner, 2026-12-27)
   - `TASK-097` (Zählung im Vergleichs-Tool) abgelehnt (Owner, 2026-12-26)
@@ -31,7 +32,7 @@
   - Der Stand von `TASK-055` kommt nach `main` und ist die Basis (Owner, 2026-12-25)
 - References: Spec STORY-024_spec.md, STORY-024_spec_gegenstaende.md; TASK-083 (Befunde und Vorschläge M1 bis M4), STORY-020, STORY-022, TASK-055, TASK-079
 
-State confirmed after entry 2026-12-27 — Gegenprüfung und Auslegungen (0724067c7dce)
+State confirmed after entry 2026-12-27 — Gegenstände in `main` (4d4e20be7625)
 
 ## 2026-12-24 — Anlage aus TASK-083
 
@@ -402,6 +403,21 @@ State confirmed after entry 2026-12-27 — Gegenprüfung und Auslegungen (072406
 ### Decided
 
 - Die vier Auslegungen aus dem Eintrag „Umsetzung“ gelten, der Randfall bleibt (Owner, 2026-12-27).
+
+### Open
+
+- Siehe Kopf.
+
+## 2026-12-27 — Gegenstände in `main`
+
+### Discussed
+
+- Zusammengeführt mit `NEW-quest-etappen`, Merge 81fe6ab, Backend 0.12.0 und Frontend 0.10.0. Auf diesem Stand: 3187 Backend-Tests, 156 PostgreSQL-Tests, 193 Tools-Tests, mypy, Typen, Lint und Build grün.
+- Ein echtes Modell ist mit den neuen Prompts nicht gelaufen.
+
+### Decided
+
+- Übernahme nach `main` (Owner, 2026-12-27).
 
 ### Open
 

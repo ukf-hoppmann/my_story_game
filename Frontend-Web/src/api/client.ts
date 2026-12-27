@@ -15,6 +15,7 @@ import type {
   GameState,
   GoalActionRequest,
   GoalCheckResult,
+  GoalStagesRequest,
   ImageAccounts,
   ImageCatalog,
   ImageCatalogImportResult,
@@ -200,6 +201,32 @@ export async function recheckMainQuest(
   payload: GoalActionRequest,
 ): Promise<GoalCheckResult> {
   return goalAction(runId, goalId, "check", payload);
+}
+
+/** Replaces all stages of an open goal. */
+export async function changeGoalStages(
+  runId: string,
+  goalId: string,
+  payload: GoalStagesRequest,
+): Promise<GameState> {
+  return request(`/api/v1/runs/${runId}/goals/${goalId}/stages`, {
+    method: "POST",
+    body: JSON.stringify(payload),
+  });
+}
+
+/** Removes one counted entry of an open goal; positions from 0. */
+export async function removeGoalEntry(
+  runId: string,
+  goalId: string,
+  stage: number,
+  entry: number,
+  payload: GoalActionRequest,
+): Promise<GameState> {
+  return request(`/api/v1/runs/${runId}/goals/${goalId}/stages/${stage}/entries/${entry}/remove`, {
+    method: "POST",
+    body: JSON.stringify(payload),
+  });
 }
 
 /** Stores the player's input; the backend narrates in the background and

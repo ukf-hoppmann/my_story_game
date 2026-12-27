@@ -2,6 +2,7 @@ import { useTranslation } from "react-i18next";
 import { Panel } from "../../components/Panel/Panel";
 import { ImageSlot } from "../../components/ImageSlot/ImageSlot";
 import { GoalStatusPill } from "../../components/GoalStatusPill/GoalStatusPill";
+import { showsCounting } from "../../components/GoalStages/stages";
 import { BookIcon, PersonIcon, TargetIcon, UsersIcon } from "../../icons";
 import type { Fact, Goal, ActorRole, WorldEntity } from "../../api/types";
 import { openMainQuest } from "./World/worldModel";
@@ -13,9 +14,8 @@ const ROLE_LABEL_KEYS: Record<ActorRole, string> = {
   neutral: "play.role.neutral",
 };
 
-/** The open main quest. Deliberately title/description/status only — the
- *  backend's Goal model has no sub-steps/progress field (see plan discussion),
- *  so there is no progress bar here, unlike the original mockup. */
+/** The open main quest: title, description, status, and how far each stage is
+ *  when there is anything to count. No progress bar. */
 export function GoalsPanel({ goals }: { goals: Goal[] }) {
   const { t } = useTranslation();
   const quest = openMainQuest(goals);
@@ -25,6 +25,18 @@ export function GoalsPanel({ goals }: { goals: Goal[] }) {
         <div className="goal-block">
           <div className="goal-title">{quest.title}</div>
           <p className="goal-desc">{quest.description}</p>
+          {showsCounting(quest.stages) && (
+            <ul className="goal-stages">
+              {quest.stages.map((stage, index) => (
+                <li key={index}>
+                  <span>{stage.text}</span>
+                  <span className="goal-stage-count">
+                    {t("play.goals.stages.progress", { count: stage.entries.length, target: stage.target })}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          )}
           <GoalStatusPill status={quest.status} />
         </div>
       ) : (

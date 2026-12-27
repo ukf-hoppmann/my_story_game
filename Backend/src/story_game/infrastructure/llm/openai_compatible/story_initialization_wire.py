@@ -19,6 +19,7 @@ from .narration_wire import (
     WireMainQuest,
     WireNarrationWithOptions,
     WireOpeningWithMainQuest,
+    proposed_stages,
 )
 
 _SCHEMA = strict_json_schema(WireNarrationWithOptions)
@@ -56,7 +57,9 @@ def parse_response(
 def _main_quest(wire: WireMainQuest | None) -> ProposedMainQuest | None:
     if wire is None or not wire.title or not wire.description:
         return None
-    return ProposedMainQuest(wire.title, wire.description)
+    return ProposedMainQuest(
+        wire.title, wire.description, proposed_stages(wire.stages)
+    )
 
 
 def _messages_for(request: StoryInitializationRequest) -> tuple[ChatMessage, ...]:

@@ -279,6 +279,7 @@ describe("Play", () => {
               owner_entity_ids: [],
               started_at: null,
               ended_at: null,
+              stages: [{ text: "Finde den verschwundenen Kurier", target: 1, entries: [] }],
             },
           ],
           facts: [

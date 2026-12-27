@@ -1,0 +1,57 @@
+.stage-fields {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.stage-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 8px 10px;
+}
+
+.stage-text,
+.stage-target {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.stage-text {
+  flex: 1 1 200px;
+  min-width: 0;
+}
+
+.stage-row label {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.stage-row input,
+.stage-row select {
+  height: 38px;
+  width: 100%;
+  background: var(--surface-raised);
+  border: 1px solid var(--surface-line);
+  border-radius: var(--radius-md);
+  padding: 6px 12px;
+  color: var(--text);
+  font-family: var(--font-ui);
+  font-size: 0.9rem;
+}
+
+.stage-row input:focus-visible,
+.stage-row select:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 1px;
+}
+
+.stage-target select {
+  min-width: 72px;
+}
+
+.stage-add {
+  align-self: flex-start;
+}

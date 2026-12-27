@@ -25,6 +25,10 @@ from story_game.application.scene_image import (
     SceneImageContent,
 )
 from story_game.domain import (
+    UpdateGoal,
+    GoalStatus,
+    GoalStageEntry,
+    GoalStage,
     AddFact,
     AddGoal,
     ApprovedChangeSet,
@@ -239,6 +243,40 @@ def test_rewinding_keeps_the_quest_switch_and_takes_the_goals_of_the_target(
     assert rewound.configuration.quests_enabled is False
     assert rewound.world.goals == ()
     assert store.load_state(played.run_id) == rewound
+
+
+def test_rewinding_takes_the_counted_entries_of_the_target(played: Run) -> None:
+    store = played.store
+    stage = GoalStage("Aufträge", 2, (GoalStageEntry("Zaun", StorySequence(1)),))
+    quest = Goal(
+        sid("quest"), GoalKind.MAIN, "Titel", "Beschreibung", stages=(stage,)
+    )
+    store.commit_changes(
+        StateChangePersistenceRequest(
+            played.run_id,
+            ApprovedChangeSet(sid(f"p-{uuid4()}"), StateRevision(4), (AddGoal(quest),)),
+        )
+    )
+    played.play(4)
+    current = store.load_state(played.run_id)
+    fuller = replace(
+        stage, entries=(*stage.entries, GoalStageEntry("Dach", StorySequence(4)))
+    )
+    store.commit_changes(
+        StateChangePersistenceRequest(
+            played.run_id,
+            ApprovedChangeSet(
+                sid(f"p-{uuid4()}"),
+                current.revision,
+                (UpdateGoal(replace(quest, status=GoalStatus.COMPLETED,
+                                    ended_at=StorySequence(4), stages=(fuller,))),),
+            ),
+        )
+    )
+
+    rewound = store.rewind(played.rewind_request(4))
+
+    assert rewound.world.goals == (quest,)
 
 
 def test_rewinding_archives_later_turns_inputs_segments_and_images(played: Run) -> None:

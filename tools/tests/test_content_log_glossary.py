@@ -45,3 +45,7 @@ def test_causes_and_statuses_are_explained() -> None:
         "placed_in_scene",
     } <= set(CLEAN_CAUSES)
     assert {"done", "failed", "running", "interrupted"} <= set(STATUS_HELP)
+
+
+def test_the_counted_part_of_the_main_quest_has_an_area_label() -> None:
+    assert AREA_LABELS["main_quest_progress"] == "Gezähltes der Hauptquest"

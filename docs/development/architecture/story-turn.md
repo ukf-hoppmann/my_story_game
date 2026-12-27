@@ -98,11 +98,16 @@ addition to architecture.md and architecture/llm-integration.md. -->
      of an inactive item is not created when the place of that item is in the
      scene before or after the turn: the inactive item becomes active again.
      This is reported like a redirect.
-   - **Goals:** A turn MAY end the open main quest as completed or failed; an
-     end without a quote is dropped. It MAY add one main quest when none is
-     open after the turn; that quest belongs to the player characters. It never
-     changes the title or description of a goal and never adds a side goal.
-     Only the user abandons or reopens a goal.
+   - **Goals:** A turn MAY count what the narration completes for a stage of the
+     open main quest, at most one entry per stage. An entry without a quote, for
+     an unknown or full stage, or with a name already counted in that stage is
+     dropped. The quest is completed when every stage has reached its target. A
+     turn MAY end the open main quest as failed; an end without a quote, or of a
+     quest the same turn completes, is dropped. It MAY add one main quest when
+     none is open after the turn; that quest belongs to the player characters.
+     It never changes the title, the description, or the texts and targets of
+     the stages of a goal and never adds a side goal. Only the user abandons or
+     reopens a goal, changes its stages, or removes a counted entry.
    - **Reporting:** Every dropped item is reported with area, position and
      invariant code, free of model text; its text goes only to the content
      log. Every item cleaned without being dropped is reported the same way.
@@ -129,10 +134,13 @@ addition to architecture.md and architecture/llm-integration.md. -->
    Before the re-run the run is rewound to the revision before that input
    (scope `persistence`, rule 3). Rewinding is allowed only in runs with
    exactly one member and while no input of the run is `pending`.
-9. Outside a turn the user MAY abandon an open goal, reopen an ended one, and
-   have the model check the open main quest again. A change writes a new
+9. Outside a turn the user MAY abandon an open goal, reopen an ended one,
+   change the stages of an open one or remove an entry counted for it, and have
+   the model check the open main quest again. A change writes a new
    revision without a turn, guarded by the base-revision check, and is rejected
    while an input is `pending`. The repeated check reads the turns since the
    quest began, at most the latest 20, and its answer passes the approval of
-   rule 4. Reopening a main quest is rejected while another one is open. All
-   three are rejected while quests are disabled for the run.
+   rule 4, where it MAY count several entries per stage. A change of stages
+   that would complete the goal is rejected. Reopening a completed goal removes
+   the entry counted last. Reopening a main quest is rejected while another one
+   is open. All of them are rejected while quests are disabled for the run.

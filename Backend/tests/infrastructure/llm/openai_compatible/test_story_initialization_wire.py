@@ -10,6 +10,7 @@ from story_game.application import LLMGenerationCall, ModelSelection
 from story_game.application.initialization_models import (
     ControllableCharacterSeed,
     ProposedMainQuest,
+    ProposedStage,
 )
 from story_game.application.llm import (
     GenerationOptions,
@@ -132,8 +133,11 @@ def test_a_wanted_main_quest_is_part_of_the_strict_schema() -> None:
 
     assert set(schema["required"]) == {"narration", "continuation_options", "main_quest"}
     assert schema["additionalProperties"] is False
-    (quest,) = schema["$defs"].values()
-    assert set(quest["required"]) == {"title", "description"}
+    quest = schema["$defs"]["WireMainQuest"]
+    assert set(quest["required"]) == {"title", "description", "stages"}
+    stage = schema["$defs"]["WireStage"]
+    assert set(stage["required"]) == {"text", "target"}
+    assert stage["additionalProperties"] is False
     assert {"type": "null"} in schema["properties"]["main_quest"]["anyOf"]
 
 
@@ -164,3 +168,41 @@ def test_a_missing_or_empty_main_quest_keeps_the_opening(extra: dict) -> None:
 def test_an_unwanted_main_quest_is_an_unknown_field() -> None:
     with pytest.raises(ValidationError):
         parse_response(_answer(main_quest=None))
+
+
+def test_the_stages_are_read_with_the_quest() -> None:
+    quest = {
+        "title": "Titel",
+        "description": "Beschreibung",
+        "stages": [{"text": "Siegel finden", "target": 3}],
+    }
+
+    data = parse_response(_answer(main_quest=quest), main_quest_wanted=True)
+
+    assert data.main_quest == ProposedMainQuest(
+        "Titel", "Beschreibung", (ProposedStage("Siegel finden", 3),)
+    )
+
+
+@pytest.mark.parametrize(
+    "stages",
+    [None, "drei Siegel", [], [{"text": ""}], [None], [{"target": 2}]],
+)
+def test_unusable_stages_never_cost_the_quest(stages: object) -> None:
+    quest = {"title": "Titel", "description": "Beschreibung", "stages": stages}
+
+    data = parse_response(_answer(main_quest=quest), main_quest_wanted=True)
+
+    assert data.main_quest == ProposedMainQuest("Titel", "Beschreibung")
+
+
+def test_a_target_that_is_no_number_counts_as_one() -> None:
+    quest = {
+        "title": "Titel",
+        "description": "Beschreibung",
+        "stages": [{"text": "Siegel", "target": "mehrere"}],
+    }
+
+    data = parse_response(_answer(main_quest=quest), main_quest_wanted=True)
+
+    assert data.main_quest.stages == (ProposedStage("Siegel", 1),)

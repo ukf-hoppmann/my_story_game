@@ -6,7 +6,7 @@ from typing import Any
 
 import psycopg
 
-from story_game.domain import StateRevision, StableId, WorldState
+from story_game.domain import Goal, StateRevision, StableId, WorldState
 
 from .row_mapping import (
     entity_values,
@@ -131,6 +131,7 @@ class WorldSnapshotWriter:
                         entity_id.value,
                     ),
                 )
+            self._write_stages(connection, run_id, revision, goal)
         for position, location_id in enumerate(world.scene_location_ids):
             connection.execute(
                 """
@@ -140,3 +141,31 @@ class WorldSnapshotWriter:
                 """,
                 (run_id.value, revision.value, position, location_id.value),
             )
+
+    def _write_stages(
+        self,
+        connection: psycopg.Connection[Any],
+        run_id: StableId,
+        revision: StateRevision,
+        goal: Goal,
+    ) -> None:
+        key = (run_id.value, revision.value, goal.id.value)
+        for position, stage in enumerate(goal.stages):
+            connection.execute(
+                """
+                INSERT INTO world_goal_stages (
+                    run_id, revision, goal_id, position, text, target
+                ) VALUES (%s, %s, %s, %s, %s, %s)
+                """,
+                (*key, position, stage.text, stage.target),
+            )
+            for entry_position, entry in enumerate(stage.entries):
+                connection.execute(
+                    """
+                    INSERT INTO world_goal_stage_entries (
+                        run_id, revision, goal_id, stage_position, position,
+                        name, counted_at
+                    ) VALUES (%s, %s, %s, %s, %s, %s, %s)
+                    """,
+                    (*key, position, entry_position, entry.name, entry.counted_at.value),
+                )

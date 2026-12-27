@@ -127,3 +127,65 @@
   color: var(--wine-bright);
   font-size: 0.9rem;
 }
+
+/* Stages of a goal. */
+.goals-view .goals-stages {
+  margin: 12px 0 0;
+  gap: 8px;
+}
+
+.goals-stage-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 0.9rem;
+  color: var(--text);
+}
+
+.goals-stage-count {
+  flex: none;
+  color: var(--gold-bright);
+  font-variant-numeric: tabular-nums;
+}
+
+.goals-view .goals-entries {
+  gap: 4px;
+  margin-top: 4px;
+  padding-left: 14px;
+}
+
+.goals-entries li {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 4px 12px;
+  color: var(--text-muted);
+  font-size: 0.82rem;
+}
+
+.goals-entry-remove {
+  background: none;
+  border: 1px solid var(--surface-line);
+  border-radius: var(--radius-md);
+  color: var(--text-muted);
+  font: inherit;
+  padding: 3px 10px;
+  cursor: pointer;
+}
+
+.goals-entry-remove:hover:not(:disabled) {
+  color: var(--text);
+  border-color: var(--gold);
+}
+
+.goals-entry-remove:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.goals-editor {
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid var(--surface-line);
+}

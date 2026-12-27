@@ -17,7 +17,7 @@ from story_game.domain import PROFILE_TEXT_FIELDS
 
 ENGLISH_WORDS = frozenset(
     """the and of with is are were from into that this these those they them their
-    his she has have had not for to by on which who whose been being its about
+    his she has have had for to by on which who whose been being its about
     there without between because while but be you your my our we""".split()
 )
 

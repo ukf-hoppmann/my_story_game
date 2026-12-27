@@ -63,6 +63,12 @@ def test_german_words_that_look_english_are_not_counted() -> None:
     assert count_english(candidate(added_facts=(fact,))) == {"texts": 1, "english": 0}
 
 
+def test_the_german_noun_not_does_not_count_as_english() -> None:
+    fact = CandidateFact("Das Dorf ist in Not.", None, None, CandidateLifetime.PERMANENT)
+
+    assert count_english(candidate(added_facts=(fact,))) == {"texts": 1, "english": 0}
+
+
 def test_bench_lines_hold_only_the_numbers_and_the_report_shows_them(tmp_path: Path) -> None:
     reply = s.answer(added_facts=[
         {"statement": "Maren owes the innkeeper some money.", "subject_ref": None,

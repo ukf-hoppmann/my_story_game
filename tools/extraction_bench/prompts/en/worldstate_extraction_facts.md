@@ -2,7 +2,7 @@ Your question: what holds now? Check the generated story text against the provid
 
 - A fact is a truth about the world that can influence later action, for example debts, promises, secrets or lasting consequences of an event. Usually at most zero to three permanent ones per turn.
 - Classify every fact in lifetime: “momentan” (momentary) for actions, spoken words, moods and postures; “szene” (scene) for what only holds as long as the action stays at this location, for example a bolted door; “dauerhaft” (permanent) for what still counts afterwards. When in doubt, the shorter level.
-- Permanent content also counts when it comes up in conversation. Residence, possession, relations, conditions and what belongs in a character's profile (age, gender, appearance, occupation, origin, character traits, abilities) are not a fact of their own.
+- Permanent content also counts when it comes up in conversation. Whereabouts, possession, relations, conditions and what belongs in a character's profile (age, gender, appearance, occupation, origin, character traits, abilities) are not a fact of their own.
 - If a fact no longer holds after the turn, remove it via removed_facts instead of putting a contradicting one next to it.
 - A missing mention is no evidence that something no longer holds.
 - World rules, goals and knowledge do not belong in this extraction.

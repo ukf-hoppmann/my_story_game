@@ -29,6 +29,7 @@ REST/JSON API of the backend (FastAPI, prefix `/api/v1`). It covers the full run
 | PATCH | `/api/v1/runs/{run_id}/characters/{entity_id}` | member | 200 `GameStateModel` | Change a character's name, aliases, description and profile as a new revision without a turn. |
 | POST | `/api/v1/runs/{run_id}/goals/{goal_id}/abandon` | member | 200 `GameStateModel` | Give up an open goal as a new revision without a turn. |
 | POST | `/api/v1/runs/{run_id}/goals/{goal_id}/reopen` | member | 200 `GameStateModel` | Make an ended goal open again. |
+| POST | `/api/v1/runs/{run_id}/goals/{goal_id}/check` | member | 200 `{outcome, quote, game_state}` | Ask the model again whether the open quest has ended. |
 | POST | `/api/v1/runs/{run_id}/turns` | member | 202 `{input_id, status}` | Store the player input (or none) as `pending` and play its turn in the background. |
 | POST | `/api/v1/runs/{run_id}/inputs/{input_id}/replay` | member | 202 `{input_id, status}` | Rewind to before the input and re-narrate it (unchanged or edited) in the background. |
 | GET | `/api/v1/runs/{run_id}/inputs/{input_id}` | member | 200 `PlayerInputModel` | Status of a stored input; the turn result once it is `done`. |
@@ -135,6 +136,10 @@ Body `{base_revision, description, profile, name?, aliases?}`: `description` and
 #### `POST /api/v1/runs/{run_id}/goals/{goal_id}/abandon` and `…/reopen`
 
 Body `{base_revision (≥1)}`; the answer is the new `GameStateModel`. `abandon` sets an open goal to `abandoned` with `ended_at` = the latest turn, at least 1. `reopen` sets an ended goal back to `open` without `ended_at`; a main quest is not reopened while another one is open. Both are refused with `goal_not_found`, `revision_conflict`, `turn_in_progress`, `quests_disabled`, and with `goal_not_open` (abandon), `goal_not_ended` or `main_quest_already_open` (reopen).
+
+#### `POST /api/v1/runs/{run_id}/goals/{goal_id}/check`
+
+Body `{base_revision (≥1)}`. Answers `{outcome, quote, game_state}`: `outcome` is `open`, `completed` or `failed`, `quote` the sentence that ends the quest or `null`; `game_state` has a new revision only after an end. An end without a quote answers `open`. The model is asked inside the request, about the turns after `started_at` (without it all turns), at most the latest 20, and once again after a failure. Every refusal comes before the model call: `goal_not_found`, `revision_conflict`, `quests_disabled`, `goal_not_open`, `world_tracking_disabled`, `turn_in_progress`, `goal_nothing_to_check`. A state that changed during the call gives `revision_conflict` and nothing is stored; a model that fails twice gives 502 `story_model_unavailable`. No next quest is derived; the next turn does that.
 
 #### `PATCH /api/v1/runs/{run_id}/configuration`
 

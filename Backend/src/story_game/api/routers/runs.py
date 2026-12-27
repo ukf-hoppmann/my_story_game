@@ -28,6 +28,7 @@ from story_game.api.schemas.runs import (
     ContinuationModel,
     EditCharacterRequestModel,
     GoalActionRequestModel,
+    GoalCheckResultModel,
     ItemDecisionModel,
     PlayerInputModel,
     PlayTurnRequestModel,
@@ -399,6 +400,30 @@ def reopen_goal(
         )
     )
     return game_state_to_api(updated)
+
+
+@runs_router.post(
+    "/{run_id}/goals/{goal_id}/check",
+    response_model=GoalCheckResultModel,
+    summary="Ask the model again whether the open quest has ended",
+)
+def check_goal(
+    run_id: Annotated[UUID, Path()],
+    goal_id: Annotated[UUID, Path()],
+    payload: GoalActionRequestModel,
+    dependencies: Annotated[ApiDependencies, Depends(get_api_dependencies)],
+    initiator: Annotated[RunInitiator, Depends(get_current_initiator)],
+) -> GoalCheckResultModel:
+    checked = unwrap(
+        dependencies.goals.recheck.apply(
+            _goal_request(run_id, goal_id, payload, initiator)
+        )
+    )
+    return GoalCheckResultModel(
+        outcome=checked.outcome.value,
+        quote=checked.quote,
+        game_state=game_state_to_api(checked.state),
+    )
 
 
 def _goal_request(

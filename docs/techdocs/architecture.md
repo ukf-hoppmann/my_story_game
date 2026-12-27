@@ -186,6 +186,10 @@ durch die gemeinsame Freigabe und werden mit dem Zug gespeichert. Jeder Aufruf
 wird einmal wiederholt; scheitert er auch dann, gilt der Zug, und die Ziele
 bleiben. Ohne Quests oder ohne Welt-Tracking läuft keiner der beiden.
 
+Außerhalb eines Zugs kann der Spieler ein offenes Ziel aufgeben, ein beendetes
+wieder öffnen und die offene Hauptquest noch einmal prüfen lassen (Züge seit
+Beginn, höchstens die letzten 20). Eine Änderung ist ein neuer Stand ohne Zug.
+
 Alle Modellaufrufe laufen über Ports; Modell, Temperatur und
 Ausgabelänge je Task löst ein Resolver bei jedem Aufruf aus der Datenbank
 und dem Katalog in `llm.toml` auf. Szenenbilder laufen asynchron: die API

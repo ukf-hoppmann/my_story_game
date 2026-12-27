@@ -199,6 +199,14 @@ class GoalActionRequestModel(APIModel):
     base_revision: int = Field(ge=1)
 
 
+class GoalCheckResultModel(APIModel):
+    """What „Noch mal prüfen“ found; ``game_state`` is new only after an end."""
+
+    outcome: Literal["open", "completed", "failed"]
+    quote: str | None
+    game_state: GameStateModel
+
+
 class EditCharacterRequestModel(APIModel):
     """The complete new description and profile of a character, not a patch.
 

@@ -88,13 +88,14 @@ def judge_check(
 
 
 def _stage_index(code: str, count: int) -> int | None:
-    """``s1`` is the first stage."""
+    """``s1`` is the first stage.
+
+    Compared with the codes that exist, never read as a number: whatever the
+    model writes only costs the entry.
+    """
+    codes = [f"s{number}" for number in range(1, count + 1)]
     code = code.strip().casefold()
-    number = code[1:]
-    if not (code.startswith("s") and number.isdigit()):
-        return None
-    index = int(number) - 1
-    return index if 0 <= index < count else None
+    return codes.index(code) if code in codes else None
 
 
 def _refusal(

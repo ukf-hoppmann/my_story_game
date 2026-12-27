@@ -10,7 +10,7 @@
   - Etappen sind im Wizard und unter „Ziele“ änderbar (Owner, 2026-12-27)
 - References: Spec NEW-quest-etappen_spec.md; TASK-134 (Befund und Abwägung), STORY-026, STORY-024
 
-State confirmed after entry 2026-12-27 — Umsetzung (42708eff327c)
+State confirmed after entry 2026-12-27 — Umsetzung (b2c85a51dfd0)
 
 ## 2026-12-27 — Freigabe und Einzelheiten
 
@@ -47,4 +47,5 @@ State confirmed after entry 2026-12-27 — Umsetzung (42708eff327c)
 - Nicht geprüft: LM Studio und jedes echte Modell; Anmeldung über Keycloak (im Browser ersetzt).
 - Beobachtet: Der Frontend-Test „hides the button while an input is running“ fiel einmal im Gesamtlauf und lief danach fünfmal grün.
 - Hinweis für den Betrieb: Prompts, die in den Einstellungen von Hand geändert wurden, behalten ihren alten Text; die neuen Texte kommen dann erst nach „Zurücksetzen“ an.
+- Aus der Gegenprüfung behoben: Ein Kürzel wie „s²“ oder eine sehr lange Ziffernfolge ließ den Zug mit `internal_error` scheitern. Jetzt fällt nur der Eintrag als `goal_stage_unknown` weg.
 

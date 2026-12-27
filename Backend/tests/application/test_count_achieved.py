@@ -55,6 +55,8 @@ def test_its_own_turn_wins_over_the_current_one() -> None:
         (named(stage="s3"), InvariantCode.GOAL_STAGE_UNKNOWN),
         (named(stage="s0"), InvariantCode.GOAL_STAGE_UNKNOWN),
         (named(stage="erste"), InvariantCode.GOAL_STAGE_UNKNOWN),
+        (named(stage="s²"), InvariantCode.GOAL_STAGE_UNKNOWN),
+        (named(stage="s" + "1" * 5000), InvariantCode.GOAL_STAGE_UNKNOWN),
         (named(quote=None), InvariantCode.GOAL_ENTRY_WITHOUT_QUOTE),
         (named(name="  zaun REPARIERT "), InvariantCode.GOAL_ENTRY_DUPLICATE),
         (named(name=" "), InvariantCode.GOAL_STAGES_INVALID),

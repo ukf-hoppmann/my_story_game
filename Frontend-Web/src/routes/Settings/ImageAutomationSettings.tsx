@@ -8,6 +8,7 @@ import {
 import type { SceneImageAutomationSetting } from "../../api/types";
 import { Button } from "../../components/Button/Button";
 import { ErrorBanner } from "../../components/ErrorBanner/ErrorBanner";
+import { ToggleField } from "../../components/ToggleField/ToggleField";
 import { formatDateTime } from "../../utils/formatDateTime";
 
 /** Same limits as the backend. */
@@ -28,10 +29,7 @@ function AutomationForm({ setting }: { setting: SceneImageAutomationSetting }) {
 
   return (
     <>
-      <label className="settings-toggle">
-        <input type="checkbox" checked={enabled} onChange={(event) => setEnabled(event.target.checked)} />
-        <span>{t("settings.images.automation.enabled")}</span>
-      </label>
+      <ToggleField label={t("settings.images.automation.enabled")} checked={enabled} onChange={setEnabled} />
       <label className="settings-field settings-automation-turns">
         <span>{t("settings.images.automation.everyTurns")}</span>
         <input

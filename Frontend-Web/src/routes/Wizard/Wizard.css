@@ -173,6 +173,8 @@
 
 .wizard-form-foot {
   display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
   justify-content: space-between;
   align-items: center;
   margin-top: 30px;
@@ -185,8 +187,14 @@
   font-family: var(--font-body);
 }
 
+/* A button or hint that moves to its own line stays on the right. */
+.wizard-form-foot > :last-child {
+  margin-left: auto;
+}
+
 .wizard-form-foot-secondary {
   display: flex;
+  flex-wrap: wrap;
   gap: 10px;
 }
 
@@ -286,6 +294,7 @@
 
 .wizard-decision-row {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
@@ -303,8 +312,11 @@
   font-weight: 600;
 }
 
+/* Below the name once both do not fit in one line. */
 .wizard-decision-actions {
   display: flex;
+  flex-wrap: wrap;
+  margin-left: auto;
   align-items: center;
   gap: 8px;
 }
@@ -348,7 +360,8 @@
 
 @media (max-width: 760px) {
   .wizard-frame {
-    grid-template-columns: 1fr;
+    /* Not `1fr`: that column would grow as wide as its widest content. */
+    grid-template-columns: minmax(0, 1fr);
   }
   .wizard-art {
     min-height: 220px;

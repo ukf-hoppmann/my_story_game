@@ -243,14 +243,6 @@
   color: var(--text-muted);
 }
 
-.settings-toggle {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  font-weight: 600;
-  cursor: pointer;
-}
-
 .settings-automation-turns {
   max-width: 200px;
   margin: 12px 0 8px;

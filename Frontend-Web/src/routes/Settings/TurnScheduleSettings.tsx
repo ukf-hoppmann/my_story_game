@@ -1,6 +1,7 @@
 import { useTranslation } from "react-i18next";
 import { useSaveTurnScheduleMutation, useTurnScheduleQuery } from "../../api/apiSlice";
 import { ErrorBanner } from "../../components/ErrorBanner/ErrorBanner";
+import { ToggleField } from "../../components/ToggleField/ToggleField";
 import { formatDateTime } from "../../utils/formatDateTime";
 
 /** Same limits as the backend: three extraction parts and the summary. */
@@ -44,21 +45,18 @@ export function TurnScheduleSettings() {
             </select>
           </label>
           <p className="settings-muted">{t("settings.turnSchedule.callsHint")}</p>
-          <label className="settings-toggle">
-            <input
-              type="checkbox"
-              checked={data.summary_alongside_extraction && data.max_parallel_calls > 1}
-              disabled={saveState.isLoading || data.max_parallel_calls === 1}
-              onChange={(event) =>
-                save({
-                  max_parallel_calls: data.max_parallel_calls,
-                  summary_alongside_extraction: event.target.checked,
-                })
-              }
-            />
-            <span>{t("settings.turnSchedule.summaryAlongside")}</span>
-          </label>
-          <p className="settings-muted">{t("settings.turnSchedule.summaryHint")}</p>
+          <ToggleField
+            label={t("settings.turnSchedule.summaryAlongside")}
+            hint={t("settings.turnSchedule.summaryHint")}
+            checked={data.summary_alongside_extraction && data.max_parallel_calls > 1}
+            disabled={saveState.isLoading || data.max_parallel_calls === 1}
+            onChange={(checked) =>
+              save({
+                max_parallel_calls: data.max_parallel_calls,
+                summary_alongside_extraction: checked,
+              })
+            }
+          />
           {data.updated_at && (
             <p className="settings-muted">
               {t("settings.turnSchedule.changed", {

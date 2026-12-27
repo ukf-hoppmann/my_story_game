@@ -2,7 +2,8 @@ import { useId } from "react";
 import "../../styles/settingsText.css";
 import "./ToggleField.css";
 
-/** A switch as a checkbox with its label and, below it, what it does. */
+/** A switch as a checkbox with its label and, below it, what it does. Without
+ *  `hint` it is the switch alone, for a text that also explains other fields. */
 export function ToggleField({
   label,
   hint,
@@ -11,7 +12,7 @@ export function ToggleField({
   onChange,
 }: {
   label: string;
-  hint: string;
+  hint?: string;
   checked: boolean;
   disabled?: boolean;
   onChange: (checked: boolean) => void;
@@ -25,14 +26,16 @@ export function ToggleField({
           type="checkbox"
           checked={checked}
           disabled={disabled}
-          aria-describedby={hintId}
+          aria-describedby={hint ? hintId : undefined}
           onChange={(event) => onChange(event.target.checked)}
         />
         <span>{label}</span>
       </label>
-      <p id={hintId} className="settings-muted">
-        {hint}
-      </p>
+      {hint && (
+        <p id={hintId} className="settings-muted">
+          {hint}
+        </p>
+      )}
     </>
   );
 }

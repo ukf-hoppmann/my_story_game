@@ -617,6 +617,29 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
     2. Die Funde stehen in den Notizen, nötige Nacharbeit ist vorgeschlagen.
   - Summary: Du spielst eine Geschichte mit Hauptquest und sagst, ob sie passt.
 
+- `NEW-quest-etappen` **Quests zählen, was schon geschafft ist**
+  - Type: Task.
+  - Parent: `STORY-026`.
+  - Required for parent: Yes.
+  - Status: Open.
+  - Created: 2026-12-27.
+  - Priority: Important.
+  - Dependencies: None.
+  - Goal: Eine Quest hat ein bis drei Etappen mit fester Anzahl. Das Spiel
+    zählt, was die Erzählung abschließt, und beendet die Quest erst, wenn alle
+    Etappen voll sind.
+  - Completion criteria: 1. Spielstart und nächste Quest legen Etappen an; eine
+    einfache Quest hat eine mit Anzahl 1 und verhält sich wie bisher.
+    2. Ein Zug zählt nur Abgeschlossenes, nichts doppelt, und erledigt die Quest
+    erst mit der letzten Etappe.
+    3. „Noch mal prüfen“ zählt Fehlendes nach und beendet die Quest nur, wenn
+    dann alles voll ist.
+    4. Wizard und „Ziele“ zeigen die Etappen und lassen sie ändern; ein falsch
+    gezählter Eintrag lässt sich entfernen.
+    5. Architekturregeln, Tests und Techdocs sind aktualisiert.
+  - Summary: Verlangt eine Quest mehrere Dinge, siehst du „1 von 3“, und sie ist
+    erst erledigt, wenn wirklich alles geschafft ist.
+
 - `TASK-129` **Mehrere Modal-Konten für Szenenbilder, Auswahl in der Oberfläche**
   - Uid: 7e2b4ba6-55c7-4136-a8ae-a1e2cc88747f.
   - Type: Task.

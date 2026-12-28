@@ -1,4 +1,4 @@
-# NEW-hauptquest-neu-starten — Spezifikation: neue Hauptquest auf Knopfdruck
+# TASK-136 — Spezifikation: neue Hauptquest auf Knopfdruck
 
 Vom Owner am 2026-12-27 freigegeben. Zusammenhang und Regeln stehen in
 `STORY-026_spec.md`, `TASK-135_spec.md` und in der Architektur; hier

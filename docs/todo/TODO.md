@@ -602,7 +602,8 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
     geht und was schon erledigt ist, und die Erzählung richtet sich danach.
     Wer lieber frei spielt, schaltet Quests aus.
 
-- `NEW-hauptquest-neu-starten` **Nach dem Ende einer Hauptquest eine neue starten**
+- `TASK-136` **Nach dem Ende einer Hauptquest eine neue starten**
+  - Uid: 5432d411-fc1d-4858-877a-da15db767e6c.
   - Type: Task.
   - Parent: `STORY-026`.
   - Required for parent: Yes.

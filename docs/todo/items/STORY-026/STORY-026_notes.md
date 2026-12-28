@@ -2,8 +2,8 @@
 
 ## State
 
-- Goal/Status: `TASK-130` bis `TASK-133` sind in `main` und bestätigt. Das erste Testspiel zeigte, dass eine Quest mit mehreren Aufträgen zu früh endet; dafür ist `TASK-135` in `main` und wartet auf Bestätigung. Auch `NEW-hauptquest-neu-starten` ist in `main` und wartet auf Bestätigung. (2026-12-28)
-- Next step: Owner bestätigt `TASK-135` und `NEW-hauptquest-neu-starten`; Testspiel `TASK-134`. (2026-12-28)
+- Goal/Status: `TASK-130` bis `TASK-133` sind in `main` und bestätigt. Das erste Testspiel zeigte, dass eine Quest mit mehreren Aufträgen zu früh endet; dafür ist `TASK-135` in `main` und wartet auf Bestätigung. Auch `TASK-136` ist in `main` und wartet auf Bestätigung. (2026-12-28)
+- Next step: Owner bestätigt `TASK-135` und `TASK-136`; Testspiel `TASK-134`. (2026-12-28)
 - Open: Nichts. (2026-12-27)
 - Decided:
   - Nach dem Ende einer Hauptquest fragt das Spiel, eine neue startet der Spieler; ersetzt „die KI leitet automatisch die nächste ab“ (Owner, 2026-12-27)
@@ -27,7 +27,7 @@
   - Erledigt und gescheitert setzt das Spiel, wenn die Erzählung es zeigt; aufgegeben nur der Spieler; er kann ein Ziel wieder öffnen (Owner, 2026-12-27)
   - Das Hauptziel bestimmt die KI; eigener Modellaufruf im Zug (Owner, 2026-12-27)
   - Beim Spielstart entsteht nur die Hauptquest, sinnvoll abgeleitet (Owner, 2026-12-27)
-- References: Spec STORY-026_spec.md; TASK-130, TASK-131, TASK-132, TASK-133, TASK-134, TASK-135, NEW-hauptquest-neu-starten; TASK-127, STORY-024, TASK-049, TASK-080
+- References: Spec STORY-026_spec.md; TASK-130, TASK-131, TASK-132, TASK-133, TASK-134, TASK-135, TASK-136; TASK-127, STORY-024, TASK-049, TASK-080
 
 State confirmed after entry 2026-12-27 — Etappen und neue Hauptquest zusammengeführt (8d5441ff56f4)
 
@@ -317,7 +317,7 @@ Backlog-Stand: Auf `main` heißt die Story `STORY-026`. `TODO.md` und `archive.m
 
 ### Decided
 
-- Möglichkeit B aus dem Vorschlag: fragen statt automatisch ableiten, umgesetzt in einer neuen Session mit Sonnet (Owner). Task `NEW-hauptquest-neu-starten` unter dieser Story, dort stehen die Einzelheiten.
+- Möglichkeit B aus dem Vorschlag: fragen statt automatisch ableiten, umgesetzt in einer neuen Session mit Sonnet (Owner). Task `TASK-136` unter dieser Story, dort stehen die Einzelheiten.
 - Damit entfallen zwei Entscheidungen vom 2026-12-27: Die nächste Quest entsteht nicht mehr automatisch, und laufende Spiele ohne Quest bekommen den Knopf.
 - `story-turn` Regeln 4 und 9 und `llm-integration` §6d und §8 sind angepasst.
 

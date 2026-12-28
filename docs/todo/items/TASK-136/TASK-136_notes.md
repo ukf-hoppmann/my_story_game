@@ -1,4 +1,4 @@
-# NEW-hauptquest-neu-starten — Nach dem Ende einer Hauptquest eine neue starten
+# TASK-136 — Nach dem Ende einer Hauptquest eine neue starten
 
 ## State
 
@@ -9,7 +9,7 @@
   - Merge nach `main` (Owner, 2026-12-28)
   - Nach dem Ende fragen statt automatisch die nächste Quest ableiten (Owner, 2026-12-27)
   - Umsetzung in einer neuen Session mit Sonnet (Owner, 2026-12-27)
-- References: Spec NEW-hauptquest-neu-starten_spec.md; STORY-026, TASK-132, TASK-133, TASK-135
+- References: Spec TASK-136_spec.md; STORY-026, TASK-132, TASK-133, TASK-135
 
 State confirmed after entry 2026-12-28 — In `main` (7695f30d366a)
 

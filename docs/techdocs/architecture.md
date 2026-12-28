@@ -202,12 +202,22 @@ Quest scheitern lässt. Er bekommt nur die Erzählung und die Quest mit dem scho
 Gezählten, nicht die Eingabe und nicht die Welt. Das Modell meldet nur; gezählt
 und beendet wird vom Spiel: höchstens ein Eintrag je Etappe und Zug, nichts
 ohne Belegsatz, nichts doppelt. Erst wenn alle Etappen voll sind, ist die Quest
-erledigt; ein Scheitern braucht einen Belegsatz (`goal_end_without_quote`). Ist
-danach keine Hauptquest offen, leitet ein zweiter Aufruf mit dem Story-Modell
-die nächste ab. Beide Antworten gehen durch die gemeinsame Freigabe und werden
-mit dem Zug gespeichert. Jeder Aufruf wird einmal wiederholt; scheitert er auch
-dann, gilt der Zug, und die Ziele bleiben. Ohne Quests oder ohne Welt-Tracking
-läuft keiner der beiden.
+erledigt; ein Scheitern braucht einen Belegsatz (`goal_end_without_quote`). Das Ende
+und das Gezählte gehen durch die gemeinsame Freigabe und werden mit dem Zug
+gespeichert. Der Aufruf wird einmal wiederholt; scheitert er auch dann, gilt
+der Zug, und die Ziele bleiben. Ist keine Hauptquest offen, läuft er nicht.
+Ohne Quests oder ohne Welt-Tracking läuft er auch nicht.
+
+Von allein entsteht keine neue Hauptquest. Der Spieler lässt sich eine
+vorschlagen: Ein Aufruf mit dem Story-Modell leitet sie aus Prämisse,
+Zusammenfassungen und letzten Zügen ab und speichert nichts. Erst „Starten“
+legt sie als neuen Stand ohne Zug an, mit den Texten und Etappen, die der
+Spieler geändert hat. Sie gehört allen Spielerfiguren.
+
+Den Knopf „Neue Hauptquest starten“ gibt es auf der Seite „Ziele“, solange keine
+Hauptquest offen ist. Endet eine Quest in einem Zug, steht er auch in einer Karte
+unter dem letzten Abschnitt. Ein Vorschlag bleibt beim Wechsel zwischen
+Geschichte und „Ziele“ stehen und verfällt mit dem nächsten Spielstand.
 
 Außerhalb eines Zugs kann der Spieler ein offenes Ziel aufgeben, ein beendetes
 wieder öffnen (eine erledigte Quest verliert dabei den zuletzt gezählten

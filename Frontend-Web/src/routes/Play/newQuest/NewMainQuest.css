@@ -1,0 +1,54 @@
+/* A new main quest: below the story and on the page „Ziele“. */
+.new-quest {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 12px;
+  font-family: var(--font-ui);
+}
+
+.new-quest-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+/* Below the story a phone leaves little width: a long label breaks. */
+.new-quest-actions > button {
+  max-width: 100%;
+  white-space: normal;
+}
+
+.new-quest-hint {
+  color: var(--text-muted);
+  font-family: var(--font-body);
+  font-size: 0.82rem;
+  font-style: italic;
+}
+
+.new-quest-error {
+  color: var(--wine-bright);
+  font-size: 0.9rem;
+}
+
+.quest-end-card {
+  flex: none;
+  background: var(--surface-raised);
+  border: 1px solid var(--gold);
+  border-radius: var(--radius-md);
+  padding: 17px 18px;
+  overflow-wrap: anywhere;
+}
+
+.quest-end-card h2 {
+  font-family: var(--font-body);
+  font-size: 1.1rem;
+  font-weight: 600;
+  color: var(--text);
+  margin-bottom: 6px;
+}
+
+.quest-end-card > p {
+  color: var(--text-muted);
+  font-size: 0.9rem;
+}

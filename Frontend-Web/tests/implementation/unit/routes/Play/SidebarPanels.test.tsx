@@ -7,7 +7,7 @@ describe("GoalsPanel", () => {
   it("shows an empty state when there are no goals", () => {
     render(<GoalsPanel goals={[]} />);
 
-    expect(screen.getByText("Noch keine Ziele bekannt.")).toBeInTheDocument();
+    expect(screen.getByText("Gerade keine Hauptquest. Unter „Ziele“ kannst du eine starten.")).toBeInTheDocument();
   });
 
   it("renders title, description and status without a progress bar", () => {
@@ -66,7 +66,7 @@ describe("GoalsPanel with several goals", () => {
   it("shows the hint when no main quest is open", () => {
     render(<GoalsPanel goals={[goal({ title: "Aufgegeben", status: "abandoned", ended_at: 2 })]} />);
 
-    expect(screen.getByText("Noch keine Ziele bekannt.")).toBeInTheDocument();
+    expect(screen.getByText("Gerade keine Hauptquest. Unter „Ziele“ kannst du eine starten.")).toBeInTheDocument();
   });
 });
 

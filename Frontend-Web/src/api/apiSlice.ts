@@ -45,6 +45,8 @@ import {
   abandonGoal,
   reopenGoal,
   recheckMainQuest,
+  proposeMainQuest,
+  startMainQuest,
   changeGoalStages,
   removeGoalEntry,
   fetchTurnSchedule,
@@ -105,6 +107,7 @@ import type {
   TurnScheduleSetting,
   WorldTrackingSetting,
   WorldTrackingStatus,
+  MainQuest,
 } from "./types";
 
 /** Names one goal of a run and the revision the action is based on. */
@@ -509,6 +512,29 @@ export const apiSlice = createApi({
       },
       invalidatesTags: (_result, _error, { runId }) => [{ type: "Run", id: runId }],
     }),
+    // A proposal stores nothing; only a conflict shows that the run moved on.
+    proposeMainQuest: builder.mutation<MainQuest, { runId: string; baseRevision: number; rejectedTitles: string[] }>({
+      queryFn: async ({ runId, baseRevision, rejectedTitles }) => {
+        try {
+          const payload = { base_revision: baseRevision, rejected_titles: rejectedTitles };
+          return { data: await proposeMainQuest(runId, payload) };
+        } catch (error) {
+          return { error: toQueryError(error, "apiSlice.proposeMainQuest") };
+        }
+      },
+      invalidatesTags: (_result, error, { runId }) =>
+        error?.code === "revision_conflict" ? [{ type: "Run", id: runId }] : [],
+    }),
+    startMainQuest: builder.mutation<GameState, { runId: string; baseRevision: number; quest: MainQuest }>({
+      queryFn: async ({ runId, baseRevision, quest }) => {
+        try {
+          return { data: await startMainQuest(runId, { base_revision: baseRevision, ...quest }) };
+        } catch (error) {
+          return { error: toQueryError(error, "apiSlice.startMainQuest") };
+        }
+      },
+      invalidatesTags: (_result, _error, { runId }) => [{ type: "Run", id: runId }],
+    }),
     submitTurn: builder.mutation<SubmittedTurn, { runId: string; payload: PlayTurnRequest }>({
       queryFn: async ({ runId, payload }) => {
         try {
@@ -734,6 +760,8 @@ export const {
   useAbandonGoalMutation,
   useReopenGoalMutation,
   useRecheckMainQuestMutation,
+  useProposeMainQuestMutation,
+  useStartMainQuestMutation,
   useChangeGoalStagesMutation,
   useRemoveGoalEntryMutation,
   useUpdateConfigurationMutation,

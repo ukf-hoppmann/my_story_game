@@ -18,6 +18,9 @@ import { ChatBackgroundControls, ChatBackgroundLayer, DEFAULT_CHAT_OPACITY } fro
 import { ChatFeed } from "./ChatFeed";
 import { GoalsView } from "./Goals/GoalsView";
 import { useGoalActions } from "./Goals/useGoalActions";
+import { justEndedQuest } from "./newQuest/questModel";
+import { QuestEndCard } from "./newQuest/QuestEndCard";
+import { useNewMainQuest } from "./newQuest/useNewMainQuest";
 import { Chronicle } from "./Chronicle";
 import { placeOpenPrompt, storyPassages, type Passage, type PassageSection } from "./passages";
 import { PlayNav, type PlayTab } from "./PlayNav";
@@ -75,6 +78,8 @@ export function Play() {
   const { openPrompt, turnRunning } = running;
   // Held here, so a running check and its result survive a change of the tab.
   const goalActions = useGoalActions({ runId, revision: doc?.game_state.revision ?? 0 });
+  // Likewise a proposal, which the story and „Ziele“ share.
+  const newQuest = useNewMainQuest({ runId, revision: doc?.game_state.revision ?? 0 });
   const replay = useReplay({
     runId,
     refetch,
@@ -176,6 +181,13 @@ export function Play() {
   if (questsOff && activeTab === "goals") {
     setActiveTab("story");
   }
+  const endedQuest =
+    doc && !questsOff && !turnRunning
+      ? justEndedQuest(doc.game_state.world.goals, doc.game_state.story.current_turn_sequence)
+      : undefined;
+  const questEndCard = endedQuest && (
+    <QuestEndCard goal={endedQuest} trackingOff={worldTracking?.enabled === false} controller={newQuest} />
+  );
   // „Welt“ and „Ziele“ take the whole stage; the sidebar would only repeat them.
   const showWorld = activeTab === "world";
   const showGoals = activeTab === "goals";
@@ -230,6 +242,7 @@ export function Play() {
             trackingOff={worldTracking?.enabled === false}
             turnRunning={turnRunning}
             actions={goalActions}
+            newQuest={newQuest}
           />
         )}
 
@@ -292,9 +305,12 @@ export function Play() {
                 actions={passageActions}
                 lineAction={lineAction}
                 tail={
-                  separatePrompt && (
-                    <PromptEntry prompt={separatePrompt} variant="text" actions={failedReplayButton} />
-                  )
+                  <>
+                    {questEndCard}
+                    {separatePrompt && (
+                      <PromptEntry prompt={separatePrompt} variant="text" actions={failedReplayButton} />
+                    )}
+                  </>
                 }
               />
             )}
@@ -315,9 +331,12 @@ export function Play() {
                       actions={passageActions}
                       lineAction={lineAction}
                       tail={
-                        separatePrompt && (
-                          <PromptEntry prompt={separatePrompt} variant="chat" actions={failedReplayButton} />
-                        )
+                        <>
+                          {questEndCard}
+                          {separatePrompt && (
+                            <PromptEntry prompt={separatePrompt} variant="chat" actions={failedReplayButton} />
+                          )}
+                        </>
                       }
                     />
                   </div>

@@ -2,20 +2,20 @@
 
 ## State
 
-- Goal/Status: `TASK-130` bis `TASK-133` sind in `main` und bestätigt. Das erste Testspiel zeigte, dass eine Quest mit mehreren Aufträgen zu früh endet; dafür gibt es `TASK-135`. (2026-12-27)
-- Next step: Testspiel `TASK-134`; `TASK-135` ist in `main` und wartet auf Bestätigung. (2026-12-27)
+- Goal/Status: `TASK-130` bis `TASK-133` sind in `main` und bestätigt. Das erste Testspiel zeigte, dass eine Quest mit mehreren Aufträgen zu früh endet; dafür ist `TASK-135` in `main` und wartet auf Bestätigung. `NEW-hauptquest-neu-starten` ist umgesetzt, geprüft und wartet auf Bestätigung. (2026-12-27)
+- Next step: `NEW-hauptquest-neu-starten` nach `main` bringen, sobald der Owner zustimmt; Testspiel `TASK-134`, es muss darauf nicht warten. (2026-12-27)
 - Open: Nichts. (2026-12-27)
 - Decided:
+  - Nach dem Ende einer Hauptquest fragt das Spiel, eine neue startet der Spieler; ersetzt „die KI leitet automatisch die nächste ab“ (Owner, 2026-12-27)
   - Quests bekommen ein bis drei Etappen mit fester Anzahl; das Spiel zählt (Owner, 2026-12-27)
   - `TASK-130` bis `TASK-133` bestätigt (Owner, 2026-12-27)
   - Nach `main` mergen, sobald alles getestet ist, ohne weitere Rückfrage (Owner, 2026-12-27)
   - Pläne für `TASK-131`, `TASK-132` und `TASK-133` freigegeben (Owner, 2026-12-27)
   - Quests sind ein optionales Feature: je Spiel ein- und ausschaltbar (Owner, 2026-12-27)
-  - Regeltexte, fünf Tasks und das Streichen der Abhängigkeit von `STORY-024` freigegeben; laufende Spiele bekommen eine Hauptquest (Owner, 2026-12-27)
+  - Regeltexte, fünf Tasks und das Streichen der Abhängigkeit von `STORY-024` freigegeben (Owner, 2026-12-27); laufende Spiele ohne Hauptquest bekommen inzwischen den Knopf statt einer automatischen
   - Umsetzung in neuen Sessions mit Sonnet (Owner, 2026-12-27)
   - Mehrere Spielerfiguren teilen sich eine Hauptquest (Owner, 2026-12-27)
   - Der Wizard zeigt die Hauptquest vor dem Start; Titel und Beschreibung sind dort änderbar (Owner, 2026-12-27)
-  - Nach dem Ende einer Hauptquest leitet die KI die nächste ab (Owner, 2026-12-27)
   - Jetzt beginnen, nicht auf den Abschluss von `STORY-024` warten; ersetzt die Entscheidung vom 2026-12-26 (Owner, 2026-12-27)
   - Neuer Wortlaut für Ziel und Kriterien der Story (Owner, 2026-12-27)
   - Zuerst nur die Hauptquest; Nebenquests nur vorbereiten und erst beginnen, wenn die Hauptquest stabil läuft (Owner, 2026-12-27)
@@ -27,9 +27,9 @@
   - Erledigt und gescheitert setzt das Spiel, wenn die Erzählung es zeigt; aufgegeben nur der Spieler; er kann ein Ziel wieder öffnen (Owner, 2026-12-27)
   - Das Hauptziel bestimmt die KI; eigener Modellaufruf im Zug (Owner, 2026-12-27)
   - Beim Spielstart entsteht nur die Hauptquest, sinnvoll abgeleitet (Owner, 2026-12-27)
-- References: Spec STORY-026_spec.md; TASK-130, TASK-131, TASK-132, TASK-133, TASK-134, TASK-135; TASK-127, STORY-024, TASK-049, TASK-080
+- References: Spec STORY-026_spec.md; TASK-130, TASK-131, TASK-132, TASK-133, TASK-134, TASK-135, NEW-hauptquest-neu-starten; TASK-127, STORY-024, TASK-049, TASK-080
 
-State confirmed after entry 2026-12-27 — Etappen mit Anzahl (93e328a3e251)
+State confirmed after entry 2026-12-27 — Etappen und neue Hauptquest zusammengeführt (8d5441ff56f4)
 
 ## 2026-12-26 — Anlage
 
@@ -296,6 +296,31 @@ Backlog-Stand: Auf `main` heißt die Story `STORY-026`. `TODO.md` und `archive.m
 
 - `TASK-130` bis `TASK-133` sind abgeschlossen (Owner). Die Story bleibt offen, bis das Testspiel `TASK-134` gespielt und bewertet ist (Kriterium 6).
 
+## 2026-12-27 — Vorschlag: nach dem Ende einer Hauptquest fragen
+
+### Discussed
+
+- Anlass: Der Owner nahm an, dass nach einer fertigen Quest noch keine neue beginnt, und schlägt eine Frage vor, etwa „Hauptquest abgeschlossen, neue starten“.
+- Stand: Die nächste Quest entsteht schon automatisch im selben Zug. In der Geschichte weist nichts auf das Ende oder die neue Quest hin; das Feld neben der Geschichte zeigt einfach die neue.
+- Möglichkeiten:
+  - A: automatisch lassen und nur einen Hinweis zeigen. Kleinster Aufwand, aber keine Wahl, und die neue Quest beginnt mitten in der Schlussszene.
+  - B: fragen. Unter dem Abschnitt, der die Quest beendet, steht das Ergebnis mit „Neue Hauptquest starten“. Wer weiterspielt, spielt ohne Quest; der Knopf bleibt auf der Seite „Ziele“. Die Karte erscheint nur nach dem Zug, der die Quest beendet, deshalb muss kein „Später“ gespeichert werden.
+  - C: je Spiel einstellbar, automatisch oder fragen. Mehr Einstellungen ohne erkennbaren Bedarf.
+- Empfehlung: B. Nach dem Klick zeigt die KI einen Vorschlag wie im letzten Schritt des Startdialogs, Titel und Beschreibung änderbar, mit „Starten“ und „Anderer Vorschlag“. Gespeichert wird erst beim Starten.
+- Folgen von B: Der Modellaufruf für die nächste Quest entfällt im Zug und läuft nur auf Klick. Laufende Spiele ohne Quest und aufgegebene Quests bekommen denselben Knopf statt einer automatischen Quest. `story-turn` Regeln 4 und 9 ändern sich, das braucht die Freigabe des Owners. Keine Migration. Umfang: ein Task mit Backend und Frontend.
+
+### Open
+
+- Entscheidung des Owners über B, einen neuen Task und die Regeländerung. B ersetzt zwei Entscheidungen vom 2026-12-27: die nächste Quest leitet die KI automatisch ab, und laufende Spiele bekommen automatisch eine.
+
+## 2026-12-27 — Neue Hauptquest auf Knopfdruck
+
+### Decided
+
+- Möglichkeit B aus dem Vorschlag: fragen statt automatisch ableiten, umgesetzt in einer neuen Session mit Sonnet (Owner). Task `NEW-hauptquest-neu-starten` unter dieser Story, dort stehen die Einzelheiten.
+- Damit entfallen zwei Entscheidungen vom 2026-12-27: Die nächste Quest entsteht nicht mehr automatisch, und laufende Spiele ohne Quest bekommen den Knopf.
+- `story-turn` Regeln 4 und 9 und `llm-integration` §6d und §8 sind angepasst.
+
 ## 2026-12-27 — Etappen mit Anzahl
 
 ### Discussed
@@ -310,3 +335,10 @@ Backlog-Stand: Auf `main` heißt die Story `STORY-026`. `TODO.md` und `archive.m
 ### Open
 
 - Siehe Kopf.
+
+## 2026-12-27 — Etappen und neue Hauptquest zusammengeführt
+
+### Discussed
+
+- Beide Änderungen entstanden gleichzeitig auf verschiedenen Branches und ändern dieselben Regeln. Sie widersprechen sich nicht: Das Spiel zählt die Etappen und beendet die Quest, eine neue startet der Spieler. Der Vorschlag bringt Etappen mit, die er vor dem Starten ändern kann, wie im Wizard.
+- `story-turn` Regeln 4 und 9 und `llm-integration` §6d und §8 enthalten jetzt beides.

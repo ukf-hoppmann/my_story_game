@@ -1,10 +1,9 @@
-"""What the main-quest calls of one turn propose; nothing of it is canonical yet."""
+"""What the main-quest call of a turn proposes; nothing of it is canonical yet."""
 
 from __future__ import annotations
 
 from dataclasses import dataclass
 
-from story_game.application.initialization_models import ProposedMainQuest
 from story_game.domain import StableId, StorySequence
 
 
@@ -34,10 +33,9 @@ class MainQuestCheck:
 
 @dataclass(frozen=True, slots=True)
 class MainQuestCandidate:
-    """The untrusted main-quest part of one turn; either part may be missing."""
+    """The untrusted main-quest part of one turn; empty while nothing happens."""
 
     check: MainQuestCheck | None = None
-    next: ProposedMainQuest | None = None
 
 
 __all__ = ["Achieved", "MainQuestCandidate", "MainQuestCheck"]

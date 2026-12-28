@@ -1,8 +1,7 @@
 """Count what a check names and decide whether the quest ends.
 
-Pure, and the only place for this: the turn asks before the approval to derive
-the next quest, the approval asks again to write the goal (``story-turn`` rule
-4, "Goals").
+Pure, and the only place for this: the approval asks it before it writes the
+goal (``story-turn`` rule 4, "Goals").
 """
 
 from __future__ import annotations

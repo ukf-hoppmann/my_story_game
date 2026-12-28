@@ -9,7 +9,6 @@ from story_game.application.diagnostics import (
     ProposalItemDropped,
     ProposalOrigin,
 )
-from story_game.application.initialization_models import ProposedMainQuest
 from story_game.application.llm import TurnChangeCandidate
 from story_game.application.main_quest.models import (
     Achieved,
@@ -27,9 +26,6 @@ from story_game.application.world_approval.build_approve_world_changes import (
     build_approve_world_changes,
 )
 from story_game.domain import (
-    AddGoal,
-    Goal,
-    GoalKind,
     GoalStage,
     GoalStageEntry,
     GoalStatus,
@@ -42,7 +38,6 @@ from tests.application.diagnostics_double import FakeDiagnosticsLog
 from tests.ids import sid
 
 QUEST = w.goals()[0]
-NEXT = ProposedMainQuest("Den Verräter finden", "Wer Bertram bezahlt, ist bekannt.")
 
 
 def world(*goals):
@@ -62,9 +57,7 @@ end = reached
 
 
 def approve(candidate, goals=(QUEST,), diagnostics=None):
-    result = ApproveGoals(
-        lambda: sid("new-goal"), diagnostics or FakeDiagnosticsLog()
-    ).apply(
+    result = ApproveGoals(diagnostics or FakeDiagnosticsLog()).apply(
         ApproveGoalsRequest(
             world(*goals), candidate, ProposalOrigin.TURN, StorySequence(3)
         )
@@ -105,39 +98,6 @@ def test_an_end_without_a_quote_is_dropped_and_reported() -> None:
     assert event.code is InvariantCode.GOAL_END_WITHOUT_QUOTE
 
 
-def test_the_next_quest_belongs_to_every_player_character() -> None:
-    data = approve(MainQuestCandidate(end(), NEXT))
-
-    added = operations(data)[1]
-    assert added == AddGoal(
-        Goal(
-            sid("new-goal"),
-            GoalKind.MAIN,
-            NEXT.title,
-            NEXT.description,
-            GoalStatus.OPEN,
-            (w.MAREN, w.ALMA, w.BRUDER),
-            started_at=StorySequence(3),
-        )
-    )
-
-
-def test_the_next_quest_is_added_to_a_run_without_an_open_one() -> None:
-    data = approve(MainQuestCandidate(next=NEXT), goals=(w.goals()[2],))
-
-    assert [type(item) for item in operations(data)] == [AddGoal]
-
-
-def test_no_next_quest_while_one_stays_open() -> None:
-    data = approve(MainQuestCandidate(lost(quote=None), NEXT))
-
-    assert data.operations == ()
-    assert [item.code for item in data.dropped] == [
-        InvariantCode.GOAL_END_WITHOUT_QUOTE,
-        InvariantCode.GOAL_MAIN_ALREADY_OPEN,
-    ]
-
-
 def test_an_end_of_a_quest_that_is_not_open_is_dropped() -> None:
     ended = w.goals()[1]
     stale = reached("Ja.", ended)
@@ -168,17 +128,16 @@ def test_the_goals_follow_every_other_change_and_count_as_items() -> None:
 
     data = _funnel(
         TurnChangeCandidate(added_facts=(CandidateFact("Der Gang ist offen."),)),
-        MainQuestCandidate(end(), NEXT),
+        MainQuestCandidate(end()),
         diagnostics=diagnostics,
     )
 
     assert [type(item.operation).__name__ for item in data.operations] == [
         "AddFact",
         "UpdateGoal",
-        "AddGoal",
     ]
     approved = next(e for e in diagnostics.recorded if isinstance(e, ProposalApproved))
-    assert (approved.approved, approved.dropped) == (3, 0)
+    assert (approved.approved, approved.dropped) == (2, 0)
 
 
 def test_a_dropped_end_shows_in_the_result_and_the_counts() -> None:

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from dataclasses import replace
 
+from story_game.application.initialization_models import ProposedMainQuest
 from story_game.api.schemas.common import (
     ActorProfileModel,
     CharacterProfileModel,
@@ -173,15 +174,19 @@ def proposal_to_api(proposal: GameRunProposal) -> RunProposalModel:
         main_quest=(
             None
             if proposal.main_quest is None
-            else MainQuestModel(
-                title=proposal.main_quest.title,
-                description=proposal.main_quest.description,
-                stages=[
-                    MainQuestStageModel(text=stage.text, target=stage.target)
-                    for stage in proposal.main_quest.stages
-                ],
-            )
+            else main_quest_to_api(proposal.main_quest)
         ),
+    )
+
+
+def main_quest_to_api(quest: ProposedMainQuest) -> MainQuestModel:
+    return MainQuestModel(
+        title=quest.title,
+        description=quest.description,
+        stages=[
+            MainQuestStageModel(text=stage.text, target=stage.target)
+            for stage in quest.stages
+        ],
     )
 
 

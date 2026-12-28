@@ -118,6 +118,10 @@ from story_game.application.main_quest.recheck_main_quest import RecheckMainQues
 from story_game.application.world_approval.approve_goals import ApproveGoals
 from story_game.application.main_quest.follow_main_quest import build_follow_main_quest
 from story_game.application.main_quest.operations import GoalOperations
+from story_game.application.main_quest.derive_main_quest import DeriveMainQuest
+from story_game.application.main_quest.propose_main_quest import ProposeMainQuest
+from story_game.application.main_quest.start_main_quest import StartMainQuest
+from story_game.application.select_always_included import SelectAlwaysIncluded
 from story_game.application.main_quest.reopen_goal import ReopenGoal
 from story_game.application.world_approval.approve_initial_world import build_approve_initial_world
 from story_game.application.world_approval.approve_story_turn_changes import build_approve_story_turn_changes
@@ -320,7 +324,6 @@ def build_dependencies(
             MainQuestPromptResolver(catalog),
             generation_config,
             main_quest_check_port or FakeMainQuestCheckPort(),
-            main_quest_derivation_port or FakeMainQuestDerivationPort(),
         ),
         inputs=store.inputs,
         summary_policy=fixed_interval_policy(4),
@@ -368,6 +371,19 @@ def build_dependencies(
                 ),
                 ApproveGoals(),
             ),
+            propose=ProposeMainQuest(
+                store,
+                store,
+                store.inputs,
+                FixedWorldTrackingPolicy(True),
+                SelectAlwaysIncluded(),
+                DeriveMainQuest(
+                    MainQuestPromptResolver(catalog),
+                    generation_config,
+                    main_quest_derivation_port or FakeMainQuestDerivationPort(),
+                ),
+            ),
+            start=StartMainQuest(store, store, store),
         ),
     )
 

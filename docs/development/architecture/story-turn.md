@@ -103,11 +103,10 @@ addition to architecture.md and architecture/llm-integration.md. -->
      an unknown or full stage, or with a name already counted in that stage is
      dropped. The quest is completed when every stage has reached its target. A
      turn MAY end the open main quest as failed; an end without a quote, or of a
-     quest the same turn completes, is dropped. It MAY add one main quest when
-     none is open after the turn; that quest belongs to the player characters.
-     It never changes the title, the description, or the texts and targets of
-     the stages of a goal and never adds a side goal. Only the user abandons or
-     reopens a goal, changes its stages, or removes a counted entry.
+     quest the same turn completes, is dropped. It never adds a goal and never
+     changes the title, the description, or the texts and targets of the stages
+     of one. Only the user abandons or reopens a goal, changes its stages,
+     removes a counted entry, or starts a new main quest (rule 9).
    - **Reporting:** Every dropped item is reported with area, position and
      invariant code, free of model text; its text goes only to the content
      log. Every item cleaned without being dropped is reported the same way.
@@ -142,5 +141,9 @@ addition to architecture.md and architecture/llm-integration.md. -->
    quest began, at most the latest 20, and its answer passes the approval of
    rule 4, where it MAY count several entries per stage. A change of stages
    that would complete the goal is rejected. Reopening a completed goal removes
-   the entry counted last. Reopening a main quest is rejected while another one
-   is open. All of them are rejected while quests are disabled for the run.
+   the entry counted last. While no main quest is open, the user MAY have the
+   model propose the next one (scope `llm-integration`, §6d) and start it, with
+   its title, description, and stages edited or not. The proposal is not stored.
+   The started quest belongs to the player characters and begins with the latest
+   turn. Reopening and starting a main quest are rejected while another one is
+   open. All of this is rejected while quests are disabled for the run.

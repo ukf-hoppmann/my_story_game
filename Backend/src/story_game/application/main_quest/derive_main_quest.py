@@ -1,4 +1,4 @@
-"""Derive the next main quest from what happened so far (llm-integration §6d)."""
+"""Derive a new main quest from what happened so far (llm-integration §6d)."""
 
 from __future__ import annotations
 
@@ -46,9 +46,9 @@ _ENDED_NAMES = {
 
 @dataclass(frozen=True, slots=True)
 class DeriveMainQuestRequest:
-    """The story as the narration prompt carries it, plus the new narration.
+    """The story as the narration prompt carries it, plus the latest narration.
 
-    Neither the new player input nor the world is part of it.
+    The world is not part of it.
     """
 
     configuration: GameConfiguration
@@ -60,6 +60,8 @@ class DeriveMainQuestRequest:
     """Names of the player characters the quest will belong to."""
     ended_quests: tuple[Goal, ...]
     """The main quests that have ended, so none is repeated."""
+    rejected_titles: tuple[str, ...] = ()
+    """Proposals the user just turned down; listed with the ended quests."""
 
 
 class DeriveMainQuest:
@@ -99,9 +101,12 @@ class DeriveMainQuest:
                     ),
                     narration=request.narration,
                     player_characters=request.player_characters,
-                    ended_quests=tuple(
-                        f"{goal.title} ({_ENDED_NAMES[goal.status]})"
-                        for goal in request.ended_quests
+                    ended_quests=(
+                        *(
+                            f"{goal.title} ({_ENDED_NAMES[goal.status]})"
+                            for goal in request.ended_quests
+                        ),
+                        *(f"{title} (abgelehnt)" for title in request.rejected_titles),
                     ),
                 ),
             )

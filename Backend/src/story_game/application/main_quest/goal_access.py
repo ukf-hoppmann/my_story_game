@@ -1,4 +1,4 @@
-"""Load the goal a user wants to act on, with the checks all actions share."""
+"""The checks the user's actions on goals and main quests share."""
 
 from __future__ import annotations
 
@@ -10,13 +10,16 @@ from story_game.application.game_state.error_mapping import map_game_state_error
 from story_game.application.game_state.errors import (
     GameStateOperationError,
     RunConflict,
+    RunTurnInProgress,
 )
 from story_game.application.game_state.membership import load_member_run
 from story_game.application.main_quest.errors import GoalError, GoalErrorKind
+from story_game.application.player_input import PlayerInputStatus
 from story_game.application.ports import (
     GameRunReader,
     GameStateReader,
     GameStateStoreError,
+    PlayerInputStore,
     StateChangeWriter,
 )
 from story_game.application.run_initiator import RunInitiator
@@ -25,10 +28,13 @@ from story_game.domain import (
     DomainError,
     GameState,
     Goal,
+    GoalKind,
+    GoalStatus,
     InvalidReferenceError,
     StableId,
     StateRevision,
     UpdateGoal,
+    WorldState,
 )
 
 
@@ -46,35 +52,76 @@ class LoadedGoal:
     goal: Goal
 
 
+def load_member_quests(
+    run_reader: GameRunReader,
+    state_reader: GameStateReader,
+    run_id: StableId,
+    initiator: RunInitiator,
+    base_revision: StateRevision,
+) -> OperationResult[GameState, GameStateOperationError | GoalError]:
+    """Membership, current revision and quests switched on."""
+    member = load_member_run(
+        run_reader, run_id, initiator.issuer, initiator.subject
+    )
+    if isinstance(member, Failure):
+        return member
+    try:
+        state = state_reader.load_state(run_id)
+    except (GameStateStoreError, DomainError) as error:
+        return Failure(map_game_state_error(error))
+    if state.revision != base_revision:
+        return Failure(
+            RunConflict("Der Spielstand hat sich inzwischen geändert.")
+        )
+    if not state.configuration.quests_enabled:
+        return Failure(GoalError(GoalErrorKind.QUESTS_DISABLED))
+    return Success(state)
+
+
 def load_member_goal(
     run_reader: GameRunReader,
     state_reader: GameStateReader,
     request: GoalRequest,
 ) -> OperationResult[LoadedGoal, GameStateOperationError | GoalError]:
-    """Membership, current revision, known goal and quests switched on."""
-    member = load_member_run(
+    """The checks of ``load_member_quests`` and a known goal."""
+    state = load_member_quests(
         run_reader,
+        state_reader,
         request.run_id,
-        request.initiator.issuer,
-        request.initiator.subject,
+        request.initiator,
+        request.base_revision,
     )
-    if isinstance(member, Failure):
-        return member
+    if isinstance(state, Failure):
+        return state
     try:
-        state = state_reader.load_state(request.run_id)
-    except (GameStateStoreError, DomainError) as error:
-        return Failure(map_game_state_error(error))
-    if state.revision != request.base_revision:
-        return Failure(
-            RunConflict("Der Spielstand hat sich inzwischen geändert.")
-        )
-    try:
-        goal = state.world.goal(request.goal_id)
+        goal = state.data.world.goal(request.goal_id)
     except InvalidReferenceError:
         return Failure(GoalError(GoalErrorKind.GOAL_NOT_FOUND))
-    if not state.configuration.quests_enabled:
-        return Failure(GoalError(GoalErrorKind.QUESTS_DISABLED))
-    return Success(LoadedGoal(state, goal))
+    return Success(LoadedGoal(state.data, goal))
+
+
+def open_main_quest(world: WorldState) -> Goal | None:
+    return next(
+        (
+            goal
+            for goal in world.goals
+            if goal.kind is GoalKind.MAIN and goal.status is GoalStatus.OPEN
+        ),
+        None,
+    )
+
+
+def check_no_turn_running(
+    inputs: PlayerInputStore, run_id: StableId
+) -> OperationResult[None, GameStateOperationError]:
+    """For an action that asks the model: refuse before the call."""
+    try:
+        open_input = inputs.open_input(run_id)
+    except GameStateStoreError as error:
+        return Failure(map_game_state_error(error))
+    if open_input is not None and open_input.status is PlayerInputStatus.PENDING:
+        return Failure(RunTurnInProgress("Gerade läuft ein Zug."))
+    return Success(None)
 
 
 def commit_goal(
@@ -97,4 +144,12 @@ def commit_goal(
         return Failure(map_game_state_error(error))
 
 
-__all__ = ["GoalRequest", "LoadedGoal", "commit_goal", "load_member_goal"]
+__all__ = [
+    "GoalRequest",
+    "LoadedGoal",
+    "check_no_turn_running",
+    "commit_goal",
+    "load_member_goal",
+    "load_member_quests",
+    "open_main_quest",
+]

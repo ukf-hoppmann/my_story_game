@@ -138,7 +138,6 @@ from story_game.application.main_quest.follow_main_quest import (
 )
 from story_game.infrastructure.llm.openai_compatible.main_quest_adapters import (
     OpenAiCompatibleMainQuestCheckAdapter,
-    OpenAiCompatibleMainQuestDerivationAdapter,
 )
 from story_game.application.world_approval.approve_initial_world import build_approve_initial_world
 from story_game.application.world_approval.approve_story_turn_changes import build_approve_story_turn_changes
@@ -239,12 +238,11 @@ def _resolver() -> TomlGenerationConfigurationResolver:
 
 
 def _follow_main_quest(client, diagnostics: DiagnosticsLog) -> FollowMainQuest:
-    """Both main-quest calls of a turn against the live model."""
+    """The main-quest check of a turn against the live model."""
     return build_follow_main_quest(
         MainQuestPromptResolver(_catalog()),
         _resolver(),
         OpenAiCompatibleMainQuestCheckAdapter(client, "lmstudio", "LM Studio"),
-        OpenAiCompatibleMainQuestDerivationAdapter(client, "lmstudio", "LM Studio"),
         diagnostics,
     )
 

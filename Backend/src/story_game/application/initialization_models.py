@@ -29,6 +29,12 @@ class ControllableCharacterSeed:
         object.__setattr__(self, "description", self.description.strip())
 
 
+MAIN_QUEST_TITLE_MAX_LENGTH = 120
+MAIN_QUEST_DESCRIPTION_MAX_LENGTH = 1000
+MAIN_QUEST_STAGE_TEXT_MAX_LENGTH = 200
+"""The longest texts a user may confirm or start a main quest with."""
+
+
 def _usable_stages(
     stages: tuple[ProposedStage, ...], title: str
 ) -> tuple[ProposedStage, ...]:
@@ -53,7 +59,7 @@ class ProposedStage:
 
 @dataclass(frozen=True, slots=True)
 class ProposedMainQuest:
-    """The main quest the opening proposes; a ``Goal`` only after confirmation."""
+    """A main quest the model proposes; a ``Goal`` only once the user takes it."""
 
     title: str
     description: str

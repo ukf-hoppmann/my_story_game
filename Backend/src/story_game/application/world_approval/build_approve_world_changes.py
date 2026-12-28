@@ -121,7 +121,7 @@ def build_approve_world_changes(
             None if deactivations is None else KeepItemInUse(),
         ),
         ReportChanges(diagnostics, ReportCleanedItems(diagnostics)),
-        ApproveGoals(new_id, diagnostics),
+        ApproveGoals(diagnostics),
     )
 
 

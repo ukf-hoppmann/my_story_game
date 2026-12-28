@@ -6,6 +6,9 @@ import { ErrorBanner } from "../../../components/ErrorBanner/ErrorBanner";
 import { GoalStatusPill } from "../../../components/GoalStatusPill/GoalStatusPill";
 import { showsCounting } from "../../../components/GoalStages/stages";
 import { openMainQuest } from "../World/worldModel";
+import { NewMainQuest } from "../newQuest/NewMainQuest";
+import { startLock } from "../newQuest/questModel";
+import type { NewMainQuestState } from "../newQuest/useNewMainQuest";
 import { endedGoals, goalActions, goalPeriod, type GoalAction, type GoalSituation } from "./goalModel";
 import { StageEditor } from "./StageEditor";
 import type { GoalActionsState, GoalFeedback } from "./useGoalActions";
@@ -44,10 +47,11 @@ export interface GoalsViewProps {
   trackingOff: boolean;
   turnRunning: boolean;
   actions: GoalActionsState;
+  newQuest: NewMainQuestState;
 }
 
 /** The page „Ziele“: the open main quest on top, the ended goals below. */
-export function GoalsView({ goals, trackingOff, turnRunning, actions }: GoalsViewProps) {
+export function GoalsView({ goals, trackingOff, turnRunning, actions, newQuest }: GoalsViewProps) {
   const { t } = useTranslation();
   const id = useId();
   const quest = openMainQuest(goals);
@@ -94,7 +98,14 @@ export function GoalsView({ goals, trackingOff, turnRunning, actions }: GoalsVie
             )}
           </div>
         ) : (
-          <p className="goals-note">{t(trackingOff ? "play.goals.nextTrackingOff" : "play.goals.next")}</p>
+          <>
+            <p className="goals-note">{t("play.newQuest.none")}</p>
+            <NewMainQuest
+              controller={newQuest}
+              lock={startLock({ turnRunning, trackingOff })}
+              lockedBy={turnHint}
+            />
+          </>
         )}
       </section>
 

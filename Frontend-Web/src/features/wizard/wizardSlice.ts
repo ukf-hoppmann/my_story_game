@@ -18,7 +18,7 @@ import {
   profileTexts,
   type ProfileField,
 } from "../../components/CharacterProfile/characterProfile";
-import { hasStageTexts } from "../../components/GoalStages/stages";
+import { hasQuestTexts } from "../../components/MainQuestFields/questTexts";
 
 export type WizardStep = "welt" | "figur" | "stil" | "review";
 
@@ -339,10 +339,7 @@ export function editedMainQuest(state: WizardState): MainQuest | null {
 /** A proposed main quest needs all its texts before the story can start. */
 export function hasCompleteMainQuest(state: WizardState): boolean {
   const quest = editedMainQuest(state);
-  return (
-    !quest ||
-    (quest.title.trim().length > 0 && quest.description.trim().length > 0 && hasStageTexts(quest.stages))
-  );
+  return !quest || hasQuestTexts(quest);
 }
 
 /** The quest texts that differ from the proposal; `undefined` if none does. */

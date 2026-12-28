@@ -11,6 +11,8 @@ import {
   abandonGoal,
   reopenGoal,
   recheckMainQuest,
+  proposeMainQuest,
+  startMainQuest,
 } from "../../../../src/api/client";
 
 function jsonResponse(status: number, body: unknown): Response {
@@ -200,5 +202,21 @@ describe("client goal actions", () => {
     expect(String(url)).toMatch(new RegExp(`/api/v1/runs/run-1/goals/goal-1/${action}$`));
     expect(init?.method).toBe("POST");
     expect(JSON.parse(String(init?.body))).toEqual({ base_revision: 7 });
+  });
+
+  it.each([
+    ["main-quest/proposals", () => proposeMainQuest("run-1", { base_revision: 7, rejected_titles: ["Alt"] }), { base_revision: 7, rejected_titles: ["Alt"] }],
+    [
+      "main-quest",
+      () => startMainQuest("run-1", { base_revision: 7, title: "T", description: "D", stages: [{ text: "E", target: 2 }] }),
+      { base_revision: 7, title: "T", description: "D", stages: [{ text: "E", target: 2 }] },
+    ],
+  ] as const)("posts to „%s“ of a run", async (path, call, body) => {
+    await call();
+
+    const [url, init] = vi.mocked(fetch).mock.calls[0];
+    expect(String(url)).toMatch(new RegExp(`/api/v1/runs/run-1/${path}$`));
+    expect(init?.method).toBe("POST");
+    expect(JSON.parse(String(init?.body))).toEqual(body);
   });
 });

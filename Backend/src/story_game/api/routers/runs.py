@@ -20,7 +20,7 @@ from story_game.api.mappers import (
     player_input_to_api,
     proposal_to_api,
 )
-from story_game.api.mappers.state import profile_from_api
+from story_game.api.mappers.state import main_quest_to_api, profile_from_api
 from story_game.api.results import OperationFailed, unwrap
 from story_game.api.schemas.runs import (
     CharacterDecisionModel,
@@ -32,13 +32,16 @@ from story_game.api.schemas.runs import (
     GoalCheckResultModel,
     GoalStagesRequestModel,
     ItemDecisionModel,
+    MainQuestModel,
     PlayerInputModel,
     PlayTurnRequestModel,
+    ProposeMainQuestRequestModel,
     ProposeRunRequestModel,
     ReplayInputRequestModel,
     RunProposalModel,
     RunSummaryListModel,
     RunSummaryModel,
+    StartMainQuestRequestModel,
     SubmittedTurnModel,
     TurnResultModel,
     UpdateConfigurationRequestModel,
@@ -55,6 +58,10 @@ from story_game.application.main_quest.change_goal_stages import (
     StageEdit,
 )
 from story_game.application.main_quest.goal_access import GoalRequest
+from story_game.application.main_quest.propose_main_quest import (
+    ProposeMainQuestRequest,
+)
+from story_game.application.main_quest.start_main_quest import StartMainQuestRequest
 from story_game.application.main_quest.remove_goal_entry import RemoveGoalEntryRequest
 from story_game.application.player_input import PlayerInputStatus
 from story_game.application.replay_story_input import ReplayStoryInputRequest
@@ -517,6 +524,58 @@ def _goal_request(
         StableId(goal_id),
         StateRevision(payload.base_revision),
     )
+
+
+@runs_router.post(
+    "/{run_id}/main-quest/proposals",
+    response_model=MainQuestModel,
+    summary="Ask the model for a new main quest; nothing is stored",
+)
+def propose_main_quest(
+    run_id: Annotated[UUID, Path()],
+    payload: ProposeMainQuestRequestModel,
+    dependencies: Annotated[ApiDependencies, Depends(get_api_dependencies)],
+    initiator: Annotated[RunInitiator, Depends(get_current_initiator)],
+) -> MainQuestModel:
+    proposed = unwrap(
+        dependencies.goals.propose.apply(
+            ProposeMainQuestRequest(
+                StableId(run_id),
+                initiator,
+                StateRevision(payload.base_revision),
+                tuple(payload.rejected_titles),
+            )
+        )
+    )
+    return main_quest_to_api(proposed)
+
+
+@runs_router.post(
+    "/{run_id}/main-quest",
+    response_model=GameStateModel,
+    summary="Start a new main quest as a new revision",
+)
+def start_main_quest(
+    run_id: Annotated[UUID, Path()],
+    payload: StartMainQuestRequestModel,
+    dependencies: Annotated[ApiDependencies, Depends(get_api_dependencies)],
+    initiator: Annotated[RunInitiator, Depends(get_current_initiator)],
+) -> GameStateModel:
+    updated = unwrap(
+        dependencies.goals.start.apply(
+            StartMainQuestRequest(
+                StableId(run_id),
+                initiator,
+                StateRevision(payload.base_revision),
+                payload.title,
+                payload.description,
+                tuple(
+                    ProposedStage(stage.text, stage.target) for stage in payload.stages
+                ),
+            )
+        )
+    )
+    return game_state_to_api(updated)
 
 
 @runs_router.post(

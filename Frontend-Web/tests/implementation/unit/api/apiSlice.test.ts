@@ -311,3 +311,49 @@ describe("apiSlice goal actions", () => {
     expect(result).toMatchObject({ error: { code: "main_quest_already_open" } });
   });
 });
+
+describe("apiSlice main quest", () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  const RUN = "run-1";
+
+  async function loadedRun() {
+    const load = vi.spyOn(client, "loadRun").mockResolvedValue({} as GameDocument);
+    const store = buildStore();
+    await store.dispatch(apiSlice.endpoints.loadRun.initiate(RUN));
+    return { store, load };
+  }
+
+  it.each([
+    ["a proposal leaves the run alone", null, 1],
+    ["a refused proposal leaves it too", "story_model_unavailable", 1],
+    ["a conflict reloads it", "revision_conflict", 2],
+  ])("%s", async (_case, code, loads) => {
+    const propose = vi.spyOn(client, "proposeMainQuest");
+    if (code) {
+      propose.mockRejectedValue(new ApiError(409, { error: code, detail: "nein" }));
+    } else {
+      propose.mockResolvedValue({ title: "T", description: "D", stages: [] });
+    }
+    const { store, load } = await loadedRun();
+
+    await store.dispatch(apiSlice.endpoints.proposeMainQuest.initiate({ runId: RUN, baseRevision: 3, rejectedTitles: [] }));
+    await Promise.all(store.dispatch(apiSlice.util.getRunningQueriesThunk()));
+
+    expect(load).toHaveBeenCalledTimes(loads);
+  });
+
+  it("reloads the run after starting a quest", async () => {
+    const quest = { title: "T", description: "D", stages: [{ text: "E", target: 1 }] };
+    const start = vi.spyOn(client, "startMainQuest").mockResolvedValue({} as never);
+    const { store, load } = await loadedRun();
+
+    await store.dispatch(apiSlice.endpoints.startMainQuest.initiate({ runId: RUN, baseRevision: 3, quest }));
+    await Promise.all(store.dispatch(apiSlice.util.getRunningQueriesThunk()));
+
+    expect(start).toHaveBeenCalledWith(RUN, { base_revision: 3, ...quest });
+    expect(load).toHaveBeenCalledTimes(2);
+  });
+});

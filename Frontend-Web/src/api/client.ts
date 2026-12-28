@@ -23,6 +23,7 @@ import type {
   ImageSettingHistory,
   ImageSettingResponse,
   ImageSettingVersion,
+  MainQuest,
   PlayerInput,
   ReplayInputRequest,
   PlayTurnRequest,
@@ -50,6 +51,8 @@ import type {
   TurnScheduleSetting,
   WorldTrackingSetting,
   WorldTrackingStatus,
+  ProposeMainQuestRequest,
+  StartMainQuestRequest,
 } from "./types";
 
 const API_BASE_URL: string =
@@ -201,6 +204,23 @@ export async function recheckMainQuest(
   payload: GoalActionRequest,
 ): Promise<GoalCheckResult> {
   return goalAction(runId, goalId, "check", payload);
+}
+
+/** Has the model propose a new main quest; nothing is stored. Answers only
+ *  once the model did. */
+export async function proposeMainQuest(runId: string, payload: ProposeMainQuestRequest): Promise<MainQuest> {
+  return request(`/api/v1/runs/${runId}/main-quest/proposals`, {
+    method: "POST",
+    body: JSON.stringify(payload),
+  });
+}
+
+/** Starts a main quest with the texts the player settled on. */
+export async function startMainQuest(runId: string, payload: StartMainQuestRequest): Promise<GameState> {
+  return request(`/api/v1/runs/${runId}/main-quest`, {
+    method: "POST",
+    body: JSON.stringify(payload),
+  });
 }
 
 /** Replaces all stages of an open goal. */

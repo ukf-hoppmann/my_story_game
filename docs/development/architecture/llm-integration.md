@@ -322,11 +322,13 @@ scope remains binding unchanged.
   quest is completed: the Application counts, and a quest is completed exactly
   when every stage has reached its target. A missing mention never ends a
   quest.
-- When no main quest is open after that check, a second call with the story
-  model derives the next one from the initial prompt, the summaries, the recent
-  turns, and the new narration.
-- Both answers are candidates (§6) and enter canonical state only through the
-  shared approval (scope `story-turn`, rule 4).
+- A turn MUST NOT ask for a next main quest. Only when the user asks for one, a
+  call of its own with the story model derives it from the initial prompt, the
+  summaries, the recent turns, and the latest narration.
+- The answer of the check is a candidate (§6) and enters canonical state only
+  through the shared approval (scope `story-turn`, rule 4). A proposed next quest
+  is transient and becomes a canonical `Goal` only when the user starts it (scope
+  `story-turn`, rule 9).
 - While world tracking is disabled (§6c), neither call runs.
 
 ## 7. Extensibility without a universal model service
@@ -381,11 +383,11 @@ scope remains binding unchanged.
   proposal.
 - Main-quest tests MUST cover an opening without a main quest, the owners after
   confirmation in player and director control, that a run with disabled quests
-  asks for none, an end without a quote, the derivation of the next quest, and
-  that a failed call keeps the turn and the goals, that an entry without a
-  quote, for an unknown or full stage, or with a name already counted is
-  dropped, and that a quest is completed only when every stage has reached its
-  target.
+  asks for none, an end without a quote, that a turn asks for no next quest, the
+  proposal of the next quest, that a failed call keeps the turn and the goals,
+  that an entry without a quote, for an unknown or full stage, or with a name
+  already counted is dropped, and that a quest is completed only when every
+  stage has reached its target.
 - Disabled-world-tracking tests MUST cover that turn Extraction is not invoked
   and that a turn still commits a new revision.
 - Architecture tests MUST enforce inward dependency direction for model ports,

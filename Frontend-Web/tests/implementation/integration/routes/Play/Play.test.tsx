@@ -234,7 +234,7 @@ describe("Play", () => {
 
     expect(screen.getByRole("heading", { level: 2, name: "Bran" })).toBeInTheDocument();
     expect(screen.queryByText("Der Regen hatte die Spuren fast fortgespült.")).not.toBeInTheDocument();
-    expect(screen.queryByText("Noch keine Ziele bekannt.")).not.toBeInTheDocument();
+    expect(screen.queryByText("Gerade keine Hauptquest. Unter „Ziele“ kannst du eine starten.")).not.toBeInTheDocument();
 
     await userEvent.click(screen.getByRole("button", { name: "Geschichte" }));
     expect(screen.getByText("Der Regen hatte die Spuren fast fortgespült.")).toBeInTheDocument();
@@ -319,7 +319,7 @@ describe("Play", () => {
 
     expect(await screen.findByRole("heading", { name: "Die Schatten von Auenfall" })).toBeInTheDocument();
     expect(screen.queryByText("Ziele")).not.toBeInTheDocument();
-    expect(screen.queryByText("Noch keine Ziele bekannt.")).not.toBeInTheDocument();
+    expect(screen.queryByText("Gerade keine Hauptquest. Unter „Ziele“ kannst du eine starten.")).not.toBeInTheDocument();
     expect(screen.getByText("Weltwissen")).toBeInTheDocument();
   });
 

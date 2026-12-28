@@ -6,7 +6,7 @@ nach und schreibt textfreie Benchmarks. Damit lässt sich auf **gleicher
 Eingabe** messen, welche Variante schneller ist und gleich gute Änderungen
 liefert (Anlass: `TASK-083`, Spec: `STORY-020`).
 
-Stand: Varianten **V0** bis **V4** (siehe [Varianten](#varianten)); Messung,
+Stand: Varianten **V0** bis **V5** (siehe [Varianten](#varianten)); Messung,
 Freigabe-Prüfung, Vergleich und Report sind für alle gleich.
 
 Das Tool ändert weder Spielstände noch das Prompt-Paket. Die Datenbank wird nur
@@ -46,6 +46,7 @@ python -m tools.extraction_bench list                        # gespeicherte Züg
 python -m tools.extraction_bench run --last 5 --variants V0,V1,V2,V3 --repeat 2
 python -m tools.extraction_bench run --last 5 --max-tokens 8192
 python -m tools.extraction_bench report [--format markdown] [-o report.md]
+python -m tools.extraction_bench compare --variants V4,V5 [--bench …] [-o datei.md]
 ```
 
 - `list`: Zeit, Lauf, Eingabe, Versuch (Inhalts-ID der Extraktions-Anfrage),
@@ -82,14 +83,17 @@ python -m tools.extraction_bench report [--format markdown] [-o report.md]
   Denk-Token und Dauer, Anteil angenommener Ergebnisse, Belege gefunden,
   Größe des Ausschnitts (voll/Namensliste, Namenstreffer), Änderungen je Bereich, Übereinstimmung mit V0 und mit dem Spiel, Referenz-Änderungen außerhalb des Ausschnitts, Ablehnungen;
   je Zug eine Zeile pro Variante. Läufe mit `--max-tokens` stehen getrennt
-  (`V0 @8192`).
+  (`V0 @8192`). Je Variante steht auch „Englische Texte: m von n“
+  ([Kennzahl](#kennzahl-englische-texte)).
+- `compare`: schreibt die Vorschläge zweier Varianten zum Lesen nebeneinander
+  ([Gegenüberstellung](#gegenüberstellung-compare)).
 
 ## Varianten
 
 Alle Varianten liefern dasselbe Antwortschema `turn_changes`, nutzen dasselbe
 Modell, dieselbe Temperatur und dasselbe Limit; Handles und Belege folgen
-denselben Regeln (V4 teilt das Schema auf). V0 bis V2 sind ein Modellaufruf,
-V3 sind zwei nacheinander, V4 sind drei gleichzeitige. Es
+denselben Regeln (V4 und V5 teilen das Schema auf). V0 bis V2 sind ein
+Modellaufruf, V3 sind zwei nacheinander, V4 und V5 sind drei gleichzeitige. Es
 unterscheiden sich Ausschnitt und Vorgehensweise.
 
 | ID | Weltausschnitt | Prompt |
@@ -99,6 +103,7 @@ unterscheiden sich Ausschnitt und Vorgehensweise.
 | V2 | zugeschnitten (unten) | V1 plus [`prompts/v2_zusatz.md`](../../tools/extraction_bench/prompts/v2_zusatz.md) |
 | V3 | zweistufig: Register, dann Nachschlagen (unten) | Schritt 1 [`prompts/v3_schritt1.md`](../../tools/extraction_bench/prompts/v3_schritt1.md); Schritt 2 V1 plus [`prompts/v3_schritt2.md`](../../tools/extraction_bench/prompts/v3_schritt2.md) |
 | V4 | je Teil nur seine Abschnitte | wie im Spiel mit `[extraction] parts = 3`: die drei Aufgaben `worldstate_extraction_<Teil>`; `duration_s` ist die gemessene Gesamtzeit |
+| V5 | wie V4 | wie V4, Anweisungen auf Englisch ([`prompts/en/`](../../tools/extraction_bench/prompts/en)) |
 
 V1 und V2 ersetzen nur den Aufgabentext. Die Prompt-Option `extraction.combined`
 und die Direktiven des Pakets bleiben wie im Spiel. Die inhaltlichen Regeln
@@ -110,6 +115,25 @@ Zeilen des Ausschnitts nicht einzeln zu prüfen oder zu begründen.
 V1 bis V3 haben das Feld `same_as` im Antwortschema, ihre Prompts erklären es
 aber nicht (nur die Feldbeschreibung im Schema); das kann den Vergleich mit V0
 beeinflussen.
+
+### V5: V4 auf Englisch
+
+V5 misst nur den Einfluss der Anweisungssprache. Gleich wie V4 sind
+Weltausschnitt, Erzählung, Antwortschema, Direktiven und Ablauf. Ersetzt werden
+nur die Aufgaben `worldstate_extraction_entities`, `…_relations`, `…_facts` und
+die Beschreibung der Option `extraction.combined`. Die Übersetzungen folgen den
+deutschen Texten Regel für Regel. Die einzige Ergänzung: alle frei formulierten
+Texte (Namen, Beschreibungen, Aliase, Zustände, Profil, Fakten) stehen in der
+Sprache der Erzählung, Belege bleiben wörtliche Zitate. Deutsch bleiben die
+Beispiele aus der Erzählung und die festen Antwortwörter des Schemas (z. B.
+`dauerhaft`, `kulisse`, `männlich`), jeweils auf Englisch erklärt.
+
+**Hinweis bei Abweichung:** Das Tool lädt die Prompts aus der Datenbank, die in
+der App geändert werden können. `prompts/en/source.json` hält den Fingerabdruck
+der deutschen Texte, aus denen übersetzt wurde (Leerraum zählt nicht). Weichen
+die geladenen ab, nennt `run` die betroffenen Aufgaben (`extraction_combined`
+steht für die Options-Beschreibung) und läuft weiter. Dann misst V5 nicht mehr
+nur die Sprache: erst Übersetzung und Fingerabdruck nachziehen.
 
 ### Zuschnitt von V2 (ohne Modell)
 
@@ -332,7 +356,7 @@ Felder von `bench.jsonl`:
 | `two_step` | nur V3: `events`, `new_events`, `handles` (genannt), `unknown_handles`, `register_entries` |
 | `calls` | je Modellaufruf (V3: `events`, `extraction`): `step`, `duration_s`, `prompt_tokens`, `completion_tokens`, `reasoning_tokens`, `finish_reason`, `error_kind`, `http_status`, `reasoning` (Messung wie `llm.reasoning_shape`), `reasoning_effort` (gesendeter Wert oder `null`) |
 | `duration_s` | Summe der Aufrufe (Denk-Token: Summe über `calls`) |
-| `result` | `valid`, `error`, `changes_by_area`, `evidence` (`items`, `with_evidence`, `found`), `approved`, `rejection` (Code der Freigabe-Prüfung) |
+| `result` | `valid`, `error`, `changes_by_area`, `language` (`texts`, `english`), `evidence` (`items`, `with_evidence`, `found`), `approved`, `rejection` (Code der Freigabe-Prüfung) |
 | `agreement` | `with_v0` (gegen V0 **ohne** Denk-Einstellung, also mit Denken wie im Spiel; gleiches Limit bevorzugt, sonst ein V0 mit anderem Limit; auch V0 mit Denk-Einstellung wird so verglichen), `with_game` (je `same`, `only_variant`, `only_reference`), `reference_outside_excerpt` (Referenz-Änderungen mit Handles, die die Variante nicht voll sah; Einträge, die nur im Register oder in der Namensliste stehen, zählen dazu) |
 | `changes` | die Änderungen als Tupel `[Bereich, Art, [Handles], neu]` |
 
@@ -358,6 +382,61 @@ Zug ist `with_game` leer; `run` nennt dann den Grund (Eingabe im Spiel nicht
 festgeschrieben oder auf einer anderen Revision festgeschrieben). Eine wiederholte, unveränderte Szene zählt nicht als
 Änderung. Grenzen: Texte von Fakten und Beschreibungen werden nicht verglichen,
 und eine Aktualisierung, die nichts ändert, erscheint nur im Vorschlag.
+
+## Kennzahl „englische Texte“
+
+Je Lauf zählt das Tool für alle Varianten die frei formulierten Texte des
+Vorschlags und wie viele davon englisch aussehen (`result.language`). Gezählt
+werden Namen, Beschreibungen, Aliase, Zustände, Profiltexte,
+Beziehungsbeschreibungen und Fakten; Belege und feste Antwortwörter nicht. Es ist
+eine **Näherung**: Ein Text gilt als englisch, wenn er ein eindeutig englisches
+Funktionswort enthält (`language.py`; Wörter wie „in“, „war“, „die“ fehlen
+absichtlich). Einzelne englische Wörter ohne Funktionswort („sleeping“) erkennt
+sie nicht; die Gegenüberstellung bleibt dafür nötig. Ältere Zeilen ohne das Feld
+zeigt der Report als „–“.
+
+## Gegenüberstellung (`compare`)
+
+```bash
+./story-starter bench compare --variants V4,V5
+```
+
+Liest `bench.jsonl` und `bench.content.jsonl` und schreibt Markdown (Standard:
+`compare-V4-V5.md` neben der Benchmark-Datei, also unter `Backend/logs/bench/`,
+von Git ignoriert). Je Zug und Wiederholung stehen die Erzählung und je Bereich
+eine Tabelle mit beiden Varianten: `=` gleich, `≠` beide, aber verschieden, `◀`
+nur links, `▶` nur rechts. Handles stehen mit dem Namen aus dem Weltausschnitt.
+Fehlgeschlagene Läufe stehen mit Fehlerart da, fehlende als „nicht gemessen“.
+Die Zuordnung der Zeilen ist einfach (gleicher Text, sonst gleiches Objekt); ein
+umbenannter neuer Eintrag erscheint als `◀` und `▶`.
+
+**Die Datei enthält Spieltexte.** Nicht weitergeben oder einchecken.
+
+Warum lesen statt nur zählen: Der Report vergleicht keine Texte, und
+„Übereinstimmung mit Spiel“ bevorzugt Deutsch, weil deutsche Prompts diese
+Referenz erzeugt haben.
+
+## Messung Englisch gegen Deutsch (V4 gegen V5)
+
+LM Studio mit dem Extraktionsmodell starten, nicht gleichzeitig spielen:
+
+```bash
+./story-starter bench run --last 10 --variants V4,V5 --repeat 3
+```
+
+```bash
+./story-starter bench report --format markdown -o Backend/logs/bench/report.md
+```
+
+```bash
+./story-starter bench compare --variants V4,V5
+```
+
+**Entscheidungsregel (vorab festgelegt):** Englisch gewinnt nur, wenn V5 nicht
+mehr ungültige Ergebnisse oder verworfene Einträge hat als V4, praktisch keine
+englischen Texte liefert und in der Gegenüberstellung erkennbar besser ist. Bei
+Gleichstand bleibt es bei Deutsch. Eine Übernahme ins Spiel wäre ein eigener
+Schritt.
 
 ## Erster echter Lauf (für den Owner)
 

@@ -1,4 +1,4 @@
-"""Befehle ``list``, ``run`` und ``report`` (siehe docs/tools/extraction-bench.md)."""
+"""Befehle ``list``, ``run``, ``report`` und ``compare`` (siehe docs/tools/extraction-bench.md)."""
 
 from __future__ import annotations
 
@@ -11,6 +11,7 @@ from pathlib import Path
 from typing import Any
 
 from .bench import run_bench
+from .compare import render_comparison
 from .model import REASONING_LEVELS, ReasoningChoice
 from .report import render
 from .turns import load_turns, select_turns
@@ -87,6 +88,16 @@ def build_parser() -> argparse.ArgumentParser:
     report.add_argument("--bench", type=Path, default=DEFAULT_BENCH)
     report.add_argument("--format", choices=("text", "markdown"), default="text")
     report.add_argument("-o", "--output", type=Path, help="Ausgabe in Datei statt auf den Bildschirm")
+
+    compare = commands.add_parser(
+        "compare", help="Vorschläge zweier Varianten zum Lesen nebeneinander (enthält Spieltexte)"
+    )
+    compare.add_argument("--variants", required=True, help="zwei Varianten, z. B. V4,V5")
+    compare.add_argument("--bench", type=Path, default=DEFAULT_BENCH)
+    compare.add_argument(
+        "-o", "--output", type=Path,
+        help="Zieldatei (Standard: compare-<A>-<B>.md neben der Benchmark-Datei)",
+    )
     return parser
 
 
@@ -175,6 +186,27 @@ def command_report(args: argparse.Namespace, out: Any) -> int:
     return 0
 
 
+def command_compare(args: argparse.Namespace, out: Any) -> int:
+    try:
+        variants = variants_from(args.variants)
+    except ValueError as error:
+        print(error, file=sys.stderr)
+        return 2
+    if len(variants) != 2:
+        print("compare braucht genau zwei Varianten, z. B. --variants V4,V5.", file=sys.stderr)
+        return 2
+    left, right = (variant.id for variant in variants)
+    text = render_comparison(args.bench, content_path_for(args.bench), (left, right))
+    if text is None:
+        print(f"Keine Läufe von {left} oder {right} in {args.bench}.", file=sys.stderr)
+        return 1
+    target = args.output or args.bench.with_name(f"compare-{left}-{right}.md")
+    target.parent.mkdir(parents=True, exist_ok=True)
+    target.write_text(text, encoding="utf-8")
+    print(f"Gegenüberstellung nach {target} geschrieben (enthält Spieltexte)", file=out)
+    return 0
+
+
 def real_dependencies() -> Dependencies:
     def world(args: argparse.Namespace) -> WorldSource:
         from .world import PostgresWorldSource
@@ -238,4 +270,6 @@ def main(
         return command_list(args, out)
     if args.command == "report":
         return command_report(args, out)
+    if args.command == "compare":
+        return command_compare(args, out)
     return command_run(args, dependencies or real_dependencies(), out)

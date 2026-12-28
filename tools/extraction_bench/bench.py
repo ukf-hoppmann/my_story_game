@@ -38,6 +38,7 @@ from story_game.application.story_prompt_sections import extraction_projection
 from story_game.domain import StableId
 
 from . import changes
+from .language import count_english
 from .model import ReasoningChoice
 from .turns import StoredTurn, read_lines
 from .variants import (
@@ -318,6 +319,7 @@ def build_line(
             "valid": candidate is not None,
             "error": outcome.error,
             "changes_by_area": by_area,
+            "language": None if candidate is None else count_english(candidate),
             "evidence": {
                 "items": evidence.items,
                 "with_evidence": evidence.with_evidence,
@@ -410,6 +412,7 @@ def run_bench(
     session = uuid.uuid4().hex
     written = 0
     services = services_for()
+    noticed: set[str] = set()
     for turn in turns:
         missing = [
             (number, variant, choice)
@@ -433,6 +436,12 @@ def run_bench(
         print(f"{label}: Revision {prepared.base_revision}{marker}{match}", file=out)
         if prepared.reference_note:
             print(f"  {prepared.reference_note}", file=out)
+        for variant in dict.fromkeys(variant for _, variant, _ in missing):
+            notices = getattr(variant, "notices", None)
+            for notice in notices(prepared.input, services) if notices else ():
+                if notice not in noticed:
+                    noticed.add(notice)
+                    print(notice, file=out)
         for number, variant, choice in missing:
             services.runner.use(choice)
             outcome = variant.run(prepared.input, services)

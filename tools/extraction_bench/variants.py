@@ -15,7 +15,7 @@ nennt, welche davon die Variante gesehen hat.
 from __future__ import annotations
 
 import time
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from pathlib import Path
 from typing import Any, Protocol
 
@@ -48,6 +48,7 @@ from story_game.application.story_prompt_sections import (
 from story_game.domain import GameState, StableId
 from story_game.infrastructure.llm.openai_compatible import to_llm_error
 
+from .english import EnglishCatalog, stale_sources
 from .excerpt import trim_excerpt
 from .model import CallRecord, MeasuringExtractionPort, ModelRunner
 from .register import Event, build_events_request, build_register, events_text, parse_events
@@ -215,6 +216,34 @@ class V4(V0):
     id = "V4"
     description = "geteilt wie im Spiel (Entitäten, Beziehungen, Fakten; 3 Aufrufe parallel)"
     parts = 3
+
+
+class V5(V4):
+    """V4 mit englischen Anweisungen; Welt, Erzählung, Schema und Ablauf bleiben.
+
+    ``notices`` ist freiwillig: ``run`` nennt die Zeilen vor den Modellaufrufen.
+    """
+
+    id = "V5"
+    description = "wie V4, Anweisungen auf Englisch (prompts/en)"
+
+    def notices(self, turn: TurnInput, services: Services) -> list[str]:
+        configuration = turn.state.configuration
+        try:
+            stale = stale_sources(
+                services.catalog, configuration.prompt_package_id, configuration.prompt_package_version
+            )
+        except (KeyError, ValueError):
+            return []  # der Lauf selbst meldet die ungültige Konfiguration
+        if not stale:
+            return []
+        return [
+            "Hinweis: Die deutschen Texte weichen vom Stand der Übersetzung für V5 ab: "
+            + ", ".join(stale)
+        ]
+
+    def run(self, turn: TurnInput, services: Services) -> VariantOutcome:
+        return super().run(turn, replace(services, catalog=EnglishCatalog(services.catalog)))
 
 
 PROMPTS = Path(__file__).parent / "prompts"
@@ -434,7 +463,7 @@ class V3(_Reversed):
         )
 
 
-REGISTRY: dict[str, Variant] = {"V0": V0(), "V1": V1(), "V2": V2(), "V3": V3(), "V4": V4()}
+REGISTRY: dict[str, Variant] = {"V0": V0(), "V1": V1(), "V2": V2(), "V3": V3(), "V4": V4(), "V5": V5()}
 
 
 def variants_from(text: str) -> list[Variant]:
@@ -453,6 +482,6 @@ def variants_from(text: str) -> list[Variant]:
 
 
 __all__: list[Any] = [
-    "REGISTRY", "Services", "TurnInput", "Variant", "VariantOutcome", "V0", "V1", "V2", "V3",
+    "REGISTRY", "Services", "TurnInput", "Variant", "VariantOutcome", "V0", "V1", "V2", "V3", "V4", "V5",
     "variants_from",
 ]

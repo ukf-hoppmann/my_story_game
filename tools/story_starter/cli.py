@@ -170,7 +170,7 @@ def build_parser() -> argparse.ArgumentParser:
     bench = subparsers.add_parser(
         "bench",
         add_help=False,
-        help="Extraktions-Vergleichstool starten: bench list | run | report (alle Optionen werden durchgereicht).",
+        help="Extraktions-Vergleichstool starten: bench list | run | report | compare (alle Optionen werden durchgereicht).",
     )
     bench.add_argument("bench_args", nargs=argparse.REMAINDER, help=argparse.SUPPRESS)
     bench.set_defaults(command="bench")

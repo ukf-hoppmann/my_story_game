@@ -2,15 +2,16 @@
 
 ## State
 
-- Goal/Status: Umgesetzt und geprüft auf `claude/vigilant-albattani-h1pror`; wartet auf Bestätigung. Noch nicht in `main`. (2026-12-27)
-- Next step: Owner entscheidet über den Merge nach `main` und probiert es aus. (2026-12-27)
+- Goal/Status: Umgesetzt, geprüft und in `main` (Backend 0.13.0, Frontend 0.11.0); wartet auf Bestätigung. (2026-12-28)
+- Next step: Owner probiert es aus und bestätigt. (2026-12-28)
 - Open: Mit einem echten Modell nicht getestet; das zeigt das Testspiel `TASK-134`. (2026-12-27)
 - Decided:
+  - Merge nach `main` (Owner, 2026-12-28)
   - Nach dem Ende fragen statt automatisch die nächste Quest ableiten (Owner, 2026-12-27)
   - Umsetzung in einer neuen Session mit Sonnet (Owner, 2026-12-27)
 - References: Spec NEW-hauptquest-neu-starten_spec.md; STORY-026, TASK-132, TASK-133, TASK-135
 
-State confirmed after entry 2026-12-27 — Umgesetzt und geprüft (fe4db6690f9b)
+State confirmed after entry 2026-12-28 — In `main` (7695f30d366a)
 
 ## 2026-12-27 — Freigabe und Spec
 
@@ -50,6 +51,17 @@ State confirmed after entry 2026-12-27 — Umgesetzt und geprüft (fe4db6690f9b)
 - Im Browser mit echtem Backend und nachgebildetem Modell durchgespielt, 1280 und 390 px: Ende erledigt und gescheitert, Vorschlag, anderer Vorschlag, Ändern, Abbrechen, Starten, Weiterspielen ohne Quest, Aufgeben, Spiel ohne Quest, Modellausfall, laufender Zug, Welt-Tracking aus, Quests aus. Kein Zug fragt mehr nach einer nächsten Quest.
 - Bei der Umsetzung entschieden: Ist das Welt-Tracking aus, sperrt die Seite „Ziele“ auch „Starten“, obwohl das Backend es erlaubt. „Abbrechen“ vergisst auch die abgelehnten Titel.
 - Bekannt: Bei langen Vorschlägen liegt „Starten“ unterhalb des sichtbaren Bereichs, man scrollt dorthin; am Handy rückt das Eingabefeld um die Höhe der Karte nach unten.
+
+### Open
+
+- Siehe Kopf.
+
+## 2026-12-28 — In `main`
+
+### Discussed
+
+- Der Owner gibt den Merge frei. Merge be9079d, Backend 0.13.0 (1d694f4) und Frontend 0.11.0 (ae3983a), je ein Minor-Schritt, weil die Funktion neu ist.
+- Auf diesem Stand erneut gelaufen: Backend 3367 bestanden, 10 übersprungen (LM Studio); Tools 193; Frontend 655; mypy, tsc, oxlint und Build ohne Befund.
 
 ### Open
 

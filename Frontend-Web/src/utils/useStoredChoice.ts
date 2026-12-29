@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { readStored, writeStored } from "./storedText";
 
 /** One choice remembered in the browser under `key`. `read` turns the stored
  *  text (`null` without one) into the value; it is stored as `String(value)`.
@@ -7,21 +8,11 @@ export function useStoredChoice<T extends string | boolean>(
   key: string,
   read: (stored: string | null) => T,
 ): [T, (next: T) => void] {
-  const [value, setValue] = useState<T>(() => {
-    try {
-      return read(localStorage.getItem(key));
-    } catch {
-      return read(null);
-    }
-  });
+  const [value, setValue] = useState<T>(() => read(readStored(key)));
 
   function choose(next: T) {
     setValue(next);
-    try {
-      localStorage.setItem(key, String(next));
-    } catch {
-      // Storage may be blocked; the choice then only lasts for this visit.
-    }
+    writeStored(key, String(next));
   }
 
   return [value, choose];

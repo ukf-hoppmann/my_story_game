@@ -112,3 +112,15 @@
   font-size: 0.72rem;
   color: var(--text-muted);
 }
+
+/* Phones: with a large text size the right side needs the room. */
+@media (max-width: 480px) {
+  .app-header {
+    gap: 8px;
+    padding: 0 14px;
+  }
+
+  .app-header-right {
+    gap: 8px;
+  }
+}

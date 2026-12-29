@@ -8,12 +8,13 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { apiSlice } from "../../../../src/api/apiSlice";
 import * as auth from "../../../../src/api/auth";
 import * as client from "../../../../src/api/client";
+import appReducer from "../../../../src/app/appSlice";
 import wizardReducer from "../../../../src/features/wizard/wizardSlice";
 import { routes } from "../../../../src/routes/routes";
 
 function buildStore() {
   return configureStore({
-    reducer: { [apiSlice.reducerPath]: apiSlice.reducer, wizard: wizardReducer },
+    reducer: { [apiSlice.reducerPath]: apiSlice.reducer, wizard: wizardReducer, app: appReducer },
     middleware: (getDefaultMiddleware) => getDefaultMiddleware().concat(apiSlice.middleware),
   });
 }

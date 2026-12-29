@@ -111,7 +111,9 @@ Fehlercodes stehen in [http-api.md](../development/interfaces/http-api.md):
 
 Der Kopfbereich zeigt „Anmelden“ oder, angemeldet, ein Menü mit
 Benutzername, Geschichten, Neue Geschichte, für Admins Einstellungen, und
-„Abmelden“.
+„Abmelden“. Davor steht auf jeder Seite, auch ohne Anmeldung, der Knopf „Aa“:
+Schriftgröße Klein, Normal, Groß oder Sehr groß. Sie gilt für die ganze
+Oberfläche und wird pro Browser gemerkt.
 
 ## Story-Starter (CLI)
 

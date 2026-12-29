@@ -1,20 +1,22 @@
-import { createSlice } from "@reduxjs/toolkit";
+import { createSlice, type PayloadAction } from "@reduxjs/toolkit";
+import { readStored } from "../utils/storedText";
+import { TEXT_SIZE_KEY, readTextSize, type TextSize } from "./textSize";
 
-/**
- * Placeholder slice for the Redux store scaffold (Schritt 0).
- * Real feature slices (auth, runs, wizard, ...) land in `src/features/`
- * as the roadmap steps are implemented.
- */
+/** State of the whole app that belongs to no feature. */
 interface AppState {
-  status: "idle";
+  textSize: TextSize;
 }
-
-const initialState: AppState = { status: "idle" };
 
 const appSlice = createSlice({
   name: "app",
-  initialState,
-  reducers: {},
+  // Lazy, so the stored choice is read when the store is built.
+  initialState: (): AppState => ({ textSize: readTextSize(readStored(TEXT_SIZE_KEY)) }),
+  reducers: {
+    textSizeChosen(state, action: PayloadAction<TextSize>) {
+      state.textSize = action.payload;
+    },
+  },
 });
 
+export const { textSizeChosen } = appSlice.actions;
 export default appSlice.reducer;

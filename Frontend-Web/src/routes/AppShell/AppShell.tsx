@@ -6,6 +6,7 @@ import { AppHeader } from "../../components/AppHeader/AppHeader";
 import { HeaderMenu } from "../../components/AppHeader/HeaderMenu";
 import { Button } from "../../components/Button/Button";
 import { SignInIcon, SignOutIcon } from "../../icons";
+import { TextSizeMenu } from "./TextSizeMenu";
 import "./AppShell.css";
 
 /**
@@ -27,18 +28,21 @@ export function AppShell() {
     <div className="app-shell">
       <AppHeader
         right={
-          session.status === "anonymous" ? (
-            <Button variant="ghost" icon={<SignInIcon />} onClick={() => void ensureAuth()}>
-              {t("landing.signIn")}
-            </Button>
-          ) : session.status === "authenticated" ? (
-            <>
-              <HeaderMenu username={session.username} admin={session.admin} />
-              <Button variant="ghost" icon={<SignOutIcon />} onClick={logout}>
-                {t("appHeader.signOut")}
+          <>
+            <TextSizeMenu />
+            {session.status === "anonymous" ? (
+              <Button variant="ghost" icon={<SignInIcon />} onClick={() => void ensureAuth()}>
+                {t("landing.signIn")}
               </Button>
-            </>
-          ) : null
+            ) : session.status === "authenticated" ? (
+              <>
+                <HeaderMenu username={session.username} admin={session.admin} />
+                <Button variant="ghost" icon={<SignOutIcon />} onClick={logout}>
+                  {t("appHeader.signOut")}
+                </Button>
+              </>
+            ) : null}
+          </>
         }
       />
       <div className="app-content">

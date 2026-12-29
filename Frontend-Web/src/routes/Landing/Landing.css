@@ -171,3 +171,23 @@
     grid-template-columns: 1fr 1fr;
   }
 }
+
+/* Phones: long words of the headings must not widen the page. */
+@media (max-width: 480px) {
+  .landing {
+    padding: 0 20px;
+  }
+  .landing-hero {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .landing-genre-row,
+  .landing-steps {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .landing h1,
+  .landing h2,
+  .landing h3 {
+    hyphens: auto;
+    overflow-wrap: anywhere;
+  }
+}

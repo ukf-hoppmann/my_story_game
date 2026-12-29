@@ -294,7 +294,7 @@ Die zuletzt vorgeschlagenen Fortsetzungen (nicht kanonisch) liegen als
 Spalte am Run und werden mit jedem Zug ersetzt und beim Zurückspulen geleert.
 Provider-URLs, Secrets und der Modellkatalog bleiben in Dateien
 ([Konfiguration](configuration.md)). Im Browser liegen nur Komfortwerte
-(`localStorage`, z. B. Fließtext-/Chat-Ansicht).
+(`localStorage`, z. B. Fließtext-/Chat-Ansicht und Schriftgröße).
 
 ## Wichtige Entscheidungen
 

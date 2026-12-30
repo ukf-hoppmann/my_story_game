@@ -1,4 +1,4 @@
-# NEW-spielstart-hauptquest — Spec
+# TASK-139 — Spec
 
 ## Was und warum
 
@@ -76,4 +76,4 @@ Texte. Anfrage ist `DeriveMainQuestRequest`, Ergebnis `ProposedMainQuest`.
 `story_initialization.py`, `llm/contracts.py`, `llm/prompt_selection.py`,
 `story_initialization_wire.py`, `narration_wire.py`, `prompts.py`,
 `Backend/prompts/story.base/1.toml`, `api/app.py`; Docs wie in
-`NEW-spielstart-extraktion`.
+`TASK-138`.

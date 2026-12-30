@@ -1,4 +1,4 @@
-# NEW-spielstart-extraktion — Spielstart nutzt dieselbe Extraktion wie ein Zug
+# TASK-138 — Spielstart nutzt dieselbe Extraktion wie ein Zug
 
 ## State
 
@@ -9,7 +9,7 @@
 - Decided:
   - Der Start läuft wie ein Zug: erst Story, dann die geteilte Extraktion (Owner, 2026-12-30)
   - Bestehendes wiederverwenden, Aufbau nach dem Composite-Muster (Owner, 2026-12-30)
-- References: Spec NEW-spielstart-extraktion_spec.md; NEW-spielstart-hauptquest, TASK-049, TASK-055, TASK-096
+- References: Spec TASK-138_spec.md; TASK-139, TASK-049, TASK-055, TASK-096
 
 State confirmed after entry 2026-12-30 — Anlage und Planung (3a49342bc5fd)
 

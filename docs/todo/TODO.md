@@ -17,7 +17,7 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
   - Status: Open.
   - Created: 2026-10-14.
   - Priority: Normal.
-  - Dependencies: `NEW-spielstart-extraktion`.
+  - Dependencies: `TASK-138`.
   - Goal: Wissenseinträge (wer erfährt welchen Fakt in welchem Zug) und die
     Sichtbarkeit von Fakten werden bei Initialisierung und Storyzug
     tatsächlich befüllt, statt nur im Modell zu existieren. Das Vergessen von
@@ -32,7 +32,8 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
     öffentlich. Welt-Ansicht und Story-Prompt können Wissen und Sichtbarkeit
     erst sinnvoll nutzen, wenn das Backend sie befüllt.
 
-- `NEW-spielstart-extraktion` **Spielstart nutzt dieselbe Extraktion wie ein Zug**
+- `TASK-138` **Spielstart nutzt dieselbe Extraktion wie ein Zug**
+  - Uid: 9fece285-1f72-4425-a330-37606507d4f7.
   - Type: Task.
   - Parent: `EPIC-002`.
   - Required for parent: No.
@@ -59,14 +60,15 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
   - Summary: Der Start läuft wie jeder Zug: erst die Geschichte, dann
     dieselben drei Aufrufe für die Welt.
 
-- `NEW-spielstart-hauptquest` **Spielstart nutzt denselben Quest-Ersteller wie das laufende Spiel**
+- `TASK-139` **Spielstart nutzt denselben Quest-Ersteller wie das laufende Spiel**
+  - Uid: 35078405-ae8f-4fe4-a4aa-43ff890b3d67.
   - Type: Task.
   - Parent: `EPIC-002`.
   - Required for parent: No.
   - Status: Open.
   - Created: 2026-12-30.
   - Priority: Normal.
-  - Dependencies: `NEW-spielstart-extraktion`.
+  - Dependencies: `TASK-138`.
   - Goal: Es gibt nur noch einen Quest-Ersteller. Er leitet die erste
     Hauptquest aus Startidee und Eröffnung ab und jede weitere aus dem
     bisherigen Verlauf.

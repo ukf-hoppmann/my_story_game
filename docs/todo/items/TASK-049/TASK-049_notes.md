@@ -3,17 +3,17 @@
 ## State
 
 - Goal/Status: Wissen und Sichtbarkeit im Backend befüllen; noch nicht begonnen. (2026-12-26)
-- Next step: `NEW-spielstart-extraktion` abwarten, dann Spec schreiben. (2026-12-30)
+- Next step: `TASK-138` abwarten, dann Spec schreiben. (2026-12-30)
 - Open:
   - Wie die Extraktion Wissen und Sichtbarkeit zuverlässig ableitet (Prompt/Schema) (2026-10-14)
   - Regelkonflikt: `llm-integration` §6a verlangt beim Spielstart leeres Wissen und öffentliche Sichtbarkeit, Kriterium 1 und 2 wollen beides schon dort befüllen; braucht eine Regeländerung oder engere Kriterien (2026-12-26)
   - Neue Regel für Wissen und Sichtbarkeit in §6a und Zugnummer für Wissen aus der Eröffnung (Züge zählen ab 1) (2026-12-30)
 - Decided:
-  - Hängt von `NEW-spielstart-extraktion` ab: erst eine gemeinsame Extraktion, dann Wissen darin (Owner, 2026-12-30)
+  - Hängt von `TASK-138` ab: erst eine gemeinsame Extraktion, dann Wissen darin (Owner, 2026-12-30)
   - Das Vergessen (früher Kriterium 2) liegt allein in `TASK-096` (Owner, 2026-12-26)
   - Die Welt-Ansicht im Frontend wird trotzdem vollständig gebaut; Wissensteile zeigen bis dahin einen Leer-Hinweis. (2026-10-14)
   - Sichtbarkeit wird in der UI nur angezeigt, nicht gefiltert; ein Spieler-/Spielleitungsmodus ist eine spätere Entscheidung. (2026-10-14)
-- References: NEW-spielstart-extraktion, STORY-022, TASK-018, TASK-079, TASK-080, TASK-096
+- References: TASK-138, STORY-022, TASK-018, TASK-079, TASK-080, TASK-096
 
 State confirmed after entry 2026-12-30 — Spielstart und Zug zusammenführen (07437b835a3e)
 
@@ -73,7 +73,7 @@ State confirmed after entry 2026-12-30 — Spielstart und Zug zusammenführen (0
 
 ### Decided
 
-- Abhängigkeit von `NEW-spielstart-extraktion` (Owner). Ziel und Kriterien bleiben.
+- Abhängigkeit von `TASK-138` (Owner). Ziel und Kriterien bleiben.
 
 ### Open
 

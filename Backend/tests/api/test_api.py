@@ -23,7 +23,6 @@ from story_game.api.mappers import game_from_api
 from story_game.api.schemas.state import GameDocument
 from story_game.application import (
     ConfirmGameRunProposal,
-    ExtractInitialWorldState,
     GenerateStory,
     PlayStoryTurn,
     ProposeGameRun,
@@ -56,14 +55,13 @@ from story_game.application.llm import (
     CandidateEntityUpdate,
     CandidateProfile,
     ExtractionPromptSelectionResolver,
-    InitialExtractionPromptSelectionResolver,
     LLMError,
     LLMErrorKind,
     StoryInitializationPromptResolver,
     StoryPromptSelectionResolver,
     SummaryPromptSelectionResolver,
     TurnChangeCandidate,
-    WorldInitializationCandidate,
+    InitialStoryText,
 )
 from story_game.application.player_input import NewPlayerInput, PlayerInputStatus
 from story_game.application.ports import (
@@ -98,7 +96,6 @@ from tests.ids import sid, uuid_text
 
 from tests.api.llm_doubles import (
     FakeGenerationConfigurationResolver,
-    FakeInitialWorldExtractionPort,
     FakeMainQuestCheckPort,
     FakeMainQuestDerivationPort,
     FakeStoryGenerationPort,
@@ -119,10 +116,12 @@ from story_game.application.world_approval.approve_goals import ApproveGoals
 from story_game.application.main_quest.follow_main_quest import build_follow_main_quest
 from story_game.application.main_quest.operations import GoalOperations
 from story_game.application.main_quest.derive_main_quest import DeriveMainQuest
+from story_game.application.main_quest.draft_main_quest import DraftMainQuest
 from story_game.application.main_quest.propose_main_quest import ProposeMainQuest
 from story_game.application.main_quest.start_main_quest import StartMainQuest
 from story_game.application.select_always_included import SelectAlwaysIncluded
 from story_game.application.main_quest.reopen_goal import ReopenGoal
+from tests.helpers.opening_candidate import opening_candidate
 from story_game.application.world_approval.approve_initial_world import build_approve_initial_world
 from story_game.application.world_approval.approve_story_turn_changes import build_approve_story_turn_changes
 
@@ -290,11 +289,19 @@ def build_dependencies(
                 story_init_port or FakeStoryInitializationPort(),
                 lambda: datetime.now(UTC),
             ),
-            ExtractInitialWorldState(
-                InitialExtractionPromptSelectionResolver(catalog),
+            build_extract_story_turn_changes(
+                ExtractionPromptSelectionResolver(catalog),
                 generation_config,
-                extraction_port or FakeInitialWorldExtractionPort(),
+                extraction_port or FakeTurnExtractionPort(),
             ),
+            DraftMainQuest(
+                DeriveMainQuest(
+                    MainQuestPromptResolver(catalog),
+                    generation_config,
+                    main_quest_derivation_port or FakeMainQuestDerivationPort(),
+                )
+            ),
+            turn_schedule=FixedTurnSchedulePolicy(),
             approve_world=build_approve_initial_world(),
         ),
         proposal_store,
@@ -377,10 +384,12 @@ def build_dependencies(
                 store.inputs,
                 FixedWorldTrackingPolicy(True),
                 SelectAlwaysIncluded(),
-                DeriveMainQuest(
-                    MainQuestPromptResolver(catalog),
-                    generation_config,
-                    main_quest_derivation_port or FakeMainQuestDerivationPort(),
+                DraftMainQuest(
+                    DeriveMainQuest(
+                        MainQuestPromptResolver(catalog),
+                        generation_config,
+                        main_quest_derivation_port or FakeMainQuestDerivationPort(),
+                    )
                 ),
             ),
             start=StartMainQuest(store, store, store),
@@ -670,14 +679,16 @@ def test_api_starts_a_new_draft_run(client: TestClient) -> None:
 def test_api_confirming_without_a_run_name_uses_the_suggested_title(
     store: MemoryGameStore,
 ) -> None:
-    class TitledExtractionPort:
-        def extract(self, call):
+    class TitledOpeningPort:
+        def generate(self, call):
             return Success(
-                WorldInitializationCandidate(suggested_title="Der Turm von Talmoor")
+                InitialStoryText(
+                    "[Test] Eröffnungsprosa.", (), suggested_title="Der Turm von Talmoor"
+                )
             )
 
     with TestClient(
-        dev_identity_app(build_dependencies(store, extraction_port=TitledExtractionPort()))
+        dev_identity_app(build_dependencies(store, story_init_port=TitledOpeningPort()))
     ) as client:
         proposal = client.post(
             "/api/v1/runs/proposals",
@@ -707,7 +718,7 @@ def test_api_confirming_lets_the_caller_assign_and_reject_proposed_characters(
     class TwoCharacterExtractionPort:
         def extract(self, call):
             return Success(
-                WorldInitializationCandidate(
+                opening_candidate(
                     entities=(
                         CandidateEntity("maren", EntityKind.CHARACTER, "Maren"),
                         CandidateEntity("jonas", EntityKind.CHARACTER, "Jonas"),
@@ -763,7 +774,7 @@ def test_api_takes_a_profile_from_the_seed_and_from_the_confirmation(
     class BrinaExtractionPort:
         def extract(self, call):
             return Success(
-                WorldInitializationCandidate(
+                opening_candidate(
                     entities=(
                         CandidateEntity(
                             "a",
@@ -1669,7 +1680,7 @@ def test_api_keeps_a_character_the_same_from_the_start_through_turn_edit_and_rep
     class StartPort:
         def extract(self, call):
             return Success(
-                WorldInitializationCandidate(
+                opening_candidate(
                     entities=(
                         CandidateEntity(
                             "a", EntityKind.CHARACTER, "Brina", "Steht am Tor.",
@@ -1789,7 +1800,7 @@ def test_api_names_a_character_once_and_never_creates_it_twice(
     class StartPort:
         def extract(self, call):
             return Success(
-                WorldInitializationCandidate(
+                opening_candidate(
                     entities=(CandidateEntity("a", EntityKind.CHARACTER, "hagere Frau"),)
                 )
             )

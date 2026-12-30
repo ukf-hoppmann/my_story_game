@@ -6,7 +6,7 @@ from dataclasses import dataclass
 from enum import StrEnum
 from typing import Generic, TypeVar
 
-from ..initialization_models import ControllableCharacterSeed, ProposedMainQuest
+from ..initialization_models import ControllableCharacterSeed
 from ..contracts import Failure, Success
 
 
@@ -166,8 +166,6 @@ class StoryInitializationRequest:
     configuration: str
     initial_prompt: str
     controllable_characters: tuple[ControllableCharacterSeed, ...] = ()
-    main_quest_wanted: bool = False
-    """The answer also has to propose the main quest of the story."""
 
     def __post_init__(self) -> None:
         prompts = tuple(prompt.strip() for prompt in self.system_prompts if prompt.strip())
@@ -192,14 +190,15 @@ class InitialStoryText:
 
     text: str
     continuation_options: tuple[str, ...]
-    main_quest: ProposedMainQuest | None = None
-    """Only filled when the request wanted one and the model gave both texts."""
+    suggested_title: str = ""
+    """A display suggestion for the story; empty when the model gave none."""
 
     def __post_init__(self) -> None:
         text = self.text.strip()
         if not text:
             raise ValueError("Eröffnungsprosa darf nicht leer sein")
         object.__setattr__(self, "text", text)
+        object.__setattr__(self, "suggested_title", self.suggested_title.strip())
         # An empty set is valid (architecture §5/§5a: "MAY also contain"): an
         # ending or a scene without real alternatives must not fail the turn.
         options = tuple(option.strip() for option in self.continuation_options if option.strip())

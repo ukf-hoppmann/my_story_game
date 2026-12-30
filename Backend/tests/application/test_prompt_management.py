@@ -7,7 +7,7 @@ from pathlib import Path
 import pytest
 
 from story_game.application import Failure, Success
-from story_game.application.llm import InvalidPromptPackageError
+from story_game.application.llm import InvalidPromptPackageError, PromptTask
 from story_game.application.prompt_management import (
     CreatePromptOption,
     CreatePromptOptionRequest,
@@ -329,10 +329,26 @@ def test_seeding_adds_the_continuation_task_to_a_database_that_lacks_it() -> Non
     assert ops.current_text(TASK) == "Eigener Erzähl-Prompt"
 
 
-def test_seeding_adds_the_main_quest_task_to_a_database_that_lacks_it() -> None:
+class _WithRetiredTask:
+    """The shipped packages as they were while a now removed task existed."""
+
+    def __init__(self, inner, task_id: str) -> None:  # type: ignore[no-untyped-def]
+        self._inner, self._task_id = inner, task_id
+
+    def references(self):  # type: ignore[no-untyped-def]
+        return self._inner.references()
+
+    def load(self, package_id: str, version: str):  # type: ignore[no-untyped-def]
+        package = self._inner.load(package_id, version)
+        return replace(
+            package, tasks=(*package.tasks, PromptTask(self._task_id, "Alter Text"))
+        )
+
+
+def test_a_database_with_a_retired_task_still_loads_and_resets() -> None:
     ops = _Operations()
     SeedPromptPackages(
-        _WithoutTask(ops.source, "main_quest_opening"),
+        _WithRetiredTask(ops.source, "main_quest_opening"),
         ops.store,
         ops.store,
         StableId.new,
@@ -341,9 +357,13 @@ def test_seeding_adds_the_main_quest_task_to_a_database_that_lacks_it() -> None:
 
     ops.seeded()
 
-    assert ops.assembled().task("main_quest_opening") == _original().task(
-        "main_quest_opening"
+    assembled = ops.assembled()
+    assert assembled.task("story_initialization") == _original().task(
+        "story_initialization"
     )
+    assert assembled.task("main_quest_next") == _original().task("main_quest_next")
+    reset = ops.reset.apply(ResetPromptTextRequest(PACKAGE, VERSION, None, ADMIN))
+    assert reset == Success(())
 
 
 def test_seeding_adds_the_main_quest_narration_to_a_database_that_lacks_it() -> None:
@@ -532,3 +552,41 @@ def test_a_second_start_without_changes_writes_nothing() -> None:
 
     assert data.seeded == ()
     assert ops.store.rows == rows_before
+
+
+class _WithOldTask:
+    """The shipped packages as they were while the start had its own extraction."""
+
+    def __init__(self, inner) -> None:  # type: ignore[no-untyped-def]
+        self._inner = inner
+
+    def references(self):  # type: ignore[no-untyped-def]
+        return self._inner.references()
+
+    def load(self, package_id: str, version: str):  # type: ignore[no-untyped-def]
+        package = self._inner.load(package_id, version)
+        return replace(
+            package,
+            tasks=(
+                *(t for t in package.tasks if t.id != "worldstate_extraction_opening"),
+                PromptTask("worldstate_initialization", "Alter Start-Prompt"),
+            ),
+        )
+
+
+def test_a_database_with_the_removed_start_task_still_loads() -> None:
+    ops = _Operations()
+    SeedPromptPackages(
+        _WithOldTask(ops.source), ops.store, ops.store, StableId.new, _Clock()
+    ).apply(SeedPromptPackagesRequest())
+
+    ops.seeded()
+
+    package = ops.assembled()
+    assert package.task("worldstate_extraction_opening") == _original().task(
+        "worldstate_extraction_opening"
+    )
+    assert package.task("worldstate_initialization").text == "Alter Start-Prompt"
+    assert isinstance(
+        ops.reset.apply(ResetPromptTextRequest(PACKAGE, VERSION, None, ADMIN)), Success
+    )

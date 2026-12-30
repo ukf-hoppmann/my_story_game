@@ -26,7 +26,6 @@ from story_game.application.llm import (
     CandidateLink,
     CandidateProfile,
     TurnChangeCandidate,
-    WorldInitializationCandidate,
 )
 from story_game.domain import (
     ActorProfile,
@@ -40,6 +39,7 @@ from story_game.domain import (
 )
 from tests.application.diagnostics_double import FakeDiagnosticsLog
 from tests.ids import sid
+from tests.helpers.opening_candidate import opening_candidate
 
 BRINA = WorldEntity(
     sid("brina"),
@@ -190,7 +190,7 @@ def test_a_handle_in_a_profile_text_becomes_the_name() -> None:
 def test_the_game_start_follows_the_same_rules() -> None:
     world = build_approve_initial_world().apply(
         ApproveInitialWorldRequest(
-            WorldInitializationCandidate(
+            opening_candidate(
                 entities=(
                     character("a", "Odo", "Lehnt am Tor.", gender=Gender.MALE, age="unklar"),
                 )

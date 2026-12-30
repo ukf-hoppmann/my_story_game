@@ -121,12 +121,8 @@ contract remains binding together with this scope.
   rule as §5: never canonical narrative content, never persisted as part of
   `GameState` or a `StoryTurn`, pure UI presentation data. They are stored with
   the run only when the caller confirms the proposal.
-- While quests are enabled for the run (§6d), a successful Story-initialization
-  result MAY also contain one proposed main quest (title, description, and stages,
-  §6d),
-  derived from the initial prompt, the narrative configuration, and the opening
-  prose. It becomes a canonical `Goal` only through the confirmation (§6b). A
-  missing main quest MUST NOT fail the opening.
+- A successful Story-initialization result MAY contain a suggested title. It is
+  a display suggestion; without one the Application uses its default title.
 - Story initialization alone MUST NOT persist a GameState. Canonical
   persistence remains unavailable until the separate initial WorldState
   extraction and validation workflow has completed successfully.
@@ -180,21 +176,12 @@ contract remains binding together with this scope.
 
 ## 6a. Initial WorldState extraction
 
-- Initial extraction MUST be a separate task-specific call after successful
-  Story initialization. Its model input MUST distinguish Extraction system
-  prompts, opening narration, response schema, language, perspective, and
-  control mode. It carries no player-character seed and no reserved
-  local-reference concept: the model addresses every character the same way,
-  because which character (if any) becomes the player is decided later, at
-  proposal confirmation (see §6b), not by the model.
-- Opening narration MUST be the authoritative description of what happened.
-  The original initial user prompt, Story prompt categories such as genre or
-  tone, an existing WorldState, and an invented story history MUST NOT enter
-  the initial Extraction model request.
-- The structured model result MUST be limited to candidate entities, links,
-  facts, and scene-location references, all using local entity references. It
-  MUST NOT contain stable IDs, visibility, evidence, actor knowledge, world
-  rules, or goals.
+- The initial WorldState MUST be extracted by the same operation, port,
+  schema, and split as a turn (§6), run against an empty WorldState after
+  successful Story initialization. The only difference MAY be one additional
+  prompt task for the opening. The request carries no player-character seed,
+  initial user prompt, or Story prompt category. Of the result only new
+  entities, links, facts, and the scene are used.
 - A candidate character MAY carry a profile (age, gender, appearance,
   background, traits, abilities). Extraction fills only what the narration
   states and leaves the rest empty; it MUST NOT invent a value.
@@ -224,7 +211,8 @@ contract remains binding together with this scope.
   the existing public visibility default without asking the model to classify
   visibility. That default MUST NOT be treated as an implemented UI access
   policy.
-- Initial extraction MUST NOT retry automatically or persist any result. The
+- A failed part is retried once, as in a turn. If it fails again, there is no
+  proposal. Initial extraction MUST NOT persist any result. The
   initial orchestration MAY return StoryState and WorldState only after both
   task-specific operations have succeeded.
 
@@ -327,14 +315,18 @@ scope remains binding unchanged.
   quest is completed: the Application counts, and a quest is completed exactly
   when every stage has reached its target. A missing mention never ends a
   quest.
-- A turn MUST NOT ask for a next main quest. Only when the user asks for one, a
-  call of its own with the story model derives it from the initial prompt, the
-  summaries, the recent turns, and the latest narration.
+- A turn MUST NOT ask for a next main quest. A main quest is
+  proposed by one operation with a call of its own and the story model: at game
+  start after the opening, and during the game only when the user asks for one.
+  It derives the quest from the initial prompt, the summaries, the recent turns,
+  and the latest narration. A failed call at game start MUST NOT fail the
+  proposal.
 - The answer of the check is a candidate (§6) and enters canonical state only
   through the shared approval (scope `story-turn`, rule 4). A proposed next quest
   is transient and becomes a canonical `Goal` only when the user starts it (scope
   `story-turn`, rule 9).
-- While world tracking is disabled (§6c), neither call runs.
+- While world tracking is disabled (§6c), neither call runs during the game.
+  The proposal at game start is not affected.
 
 ## 7. Extensibility without a universal model service
 

@@ -13,7 +13,9 @@ Szenenbilder. Ein editierbares Übersichtsdiagramm liegt als
 [Draw.io-Datei](architecture.drawio) vor: Tabs für Überblick, Domain,
 Application, den zeitlichen Ablauf eines Zugs und die LLM-Architektur.
 
-Die Zug-Extraktion läuft standardmäßig in drei gleichzeitigen Modellaufrufen
+Dieselbe Extraktion erfasst auch die Welt beim Spielstart, angewendet auf eine
+leere Welt und mit einer zusätzlichen Prompt-Aufgabe für die Eröffnung
+(`worldstate_extraction_opening`). Sie läuft standardmäßig in drei gleichzeitigen Modellaufrufen
 (Entitäten und Schauplatz, Beziehungen, Fakten), deren Ergebnisse vor der
 Freigabe zusammengeführt werden (`[extraction] parts`, siehe
 [Konfiguration](configuration.md)).
@@ -105,11 +107,10 @@ Markierung ist umkehrbar (eigene Operation zum Reaktivieren) und kein
 Löschen; „unwahr geworden“ bleibt `RemoveFact`. Das Modell meldet verbrauchte oder zerstörte Gegenstände
 über das Feld `deactivated_entities` der Zug-Extraktion (nur Gegenstände, mit
 Beleg, TASK-094). Neue Fakten eines Zugs ordnet das Modell nach Lebensdauer
-ein (momentan, Szene, dauerhaft): Momentanes wird nicht gespeichert, und
+ein (momentan, Szene, dauerhaft), im Zug und beim Spielstart: Momentanes wird nicht gespeichert, und
 Szenen-Fakten setzt die Freigabe ohne Modellaufruf auf nicht aktiv, sobald der
 bisherige Hauptort nicht mehr zur Szene gehört (TASK-095,
-[`story-turn` Regel 4](../development/architecture/story-turn.md)). Fakten vom
-Spielstart gelten als dauerhaft. Auch Zustände ordnet das Modell ein, bei Zügen
+[`story-turn` Regel 4](../development/architecture/story-turn.md)). Auch Zustände ordnet das Modell ein, bei Zügen
 und beim Spielstart: Gespeichert wird nur Anhaltendes. Ein Zug ergänzt oder beendet
 einzelne Zustände, alles übrige bleibt; „X“ und „X (Zusatz)“ gelten dabei als derselbe
 Zustand; die Beschreibung einer vorhandenen Entität
@@ -186,15 +187,22 @@ Orte, Gegenstände, Kreaturen und Fraktionen bleiben ohne Rolle. Bestehende
 Spielstände werden nicht migriert: Figuren aus früheren Zügen behalten ihre
 fehlende Rolle (Entscheidung des Owners, TASK-090).
 
-Bei eingeschalteten Quests (Schalter `quests_enabled` je Spiel) liefert die
-Eröffnung zusätzlich eine Hauptquest, ohne weiteren Modellaufruf. Eine Quest
+Bei eingeschalteten Quests (Schalter `quests_enabled` je Spiel) leitet ein
+eigener Aufruf mit dem Story-Modell die erste Hauptquest aus Startidee und
+Eröffnung ab, derselbe wie im laufenden Spiel. Er läuft gleichzeitig mit der
+Extraktion, soweit die Einstellung es zulässt, auch bei ausgeschaltetem
+Welt-Tracking. Auch der
+Titelvorschlag für das Spiel kommt mit der Eröffnung; fehlt er, gilt „Neue
+Geschichte“ mit Datum. Eine Quest
 hat ein bis drei **Etappen** mit Text und Anzahl (1 bis 5); meistens ist es
 genau eine mit Anzahl 1. Unbrauchbares in den Etappen kostet nie die Quest: Es
 gilt dann eine Etappe aus dem Titel. Der Wizard zeigt die Quest im letzten
 Schritt; Titel, Beschreibung und Etappen sind dort änderbar, leere Texte werden
 abgelehnt. Beim Bestätigen wird daraus ein offenes Hauptziel, das allen als
 Spieler bestätigten Figuren gehört; ist in der Regie keine markiert, gehört es
-niemandem. Fehlt die Quest in der Antwort, gilt die Eröffnung trotzdem.
+niemandem. Scheitert der
+Aufruf zweimal, gibt es den Vorschlag ohne Quest, und der Fehler wird
+protokolliert.
 
 Im Zug fragt ein eigener Aufruf mit dem Modell der Extraktion, was die neue
 Erzählung für die Etappen der offenen Hauptquest abschließt, oder ob sie die

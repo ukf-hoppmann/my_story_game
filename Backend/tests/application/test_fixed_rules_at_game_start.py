@@ -15,12 +15,12 @@ from story_game.application.llm import (
     CandidateLink,
     CandidateRemoval,
     TurnChangeCandidate,
-    WorldInitializationCandidate,
 )
 from story_game.domain import EntityKind, RelationKind
 from tests.application.diagnostics_double import FakeDiagnosticsLog
 from tests.application.fixed_rules_world import FLASK, Approval
 from tests.ids import sid
+from tests.helpers.opening_candidate import opening_candidate
 
 
 def test_the_game_start_drops_body_parts_and_equal_entries_only() -> None:
@@ -31,7 +31,7 @@ def test_the_game_start_drops_body_parts_and_equal_entries_only() -> None:
         lambda: sid(f"start-{next(numbers)}"), diagnostics
     ).apply(
         ApproveInitialWorldRequest(
-            WorldInitializationCandidate(
+            opening_candidate(
                 entities=(
                     CandidateEntity("n1", EntityKind.CHARACTER, "Sela"),
                     CandidateEntity("n2", EntityKind.ITEM, "Selas Stimme"),

@@ -26,8 +26,12 @@ REQUEST = "openai_compatible.request"
 RESPONSE = "openai_compatible.raw_response"
 ATTEMPT_START = "select_story_turn_context.request"
 NAME_EVENT = "game_run.name"  # metadata: run_id + name, written to the content file only
+# "world_initialization" and "extract_initial_world_state" occur in older logs;
+# today a game start extracts its world like a turn, after the story call.
 START_SCHEMAS = {"story_initialization", "world_initialization"}
 START_STEPS = {"generate_initial_story_state", "extract_initial_world_state"}
+# The start drafts its main quest with the call a running game uses.
+START_QUEST_NAME = "Spielstart: Hauptquest"
 SLOW_SECONDS = 60
 PAUSE_MIN_SECONDS = 5
 
@@ -288,7 +292,29 @@ def _items_by_group(
         else:
             item = _step_item(index, entry)
         groups.setdefault(key, []).append(item)
+    for items in groups.values():
+        _name_start_quest(items)
     return groups
+
+
+def _name_start_quest(items: list[dict[str, object]]) -> None:
+    """In a game start, the main-quest call is named as part of the start."""
+
+    if not _is_start(items):
+        return
+    for item in items:
+        quest_call = item["type"] == "call" and item["tech"] == "main_quest_next"
+        quest_step = item["type"] == "step" and str(item["event"]).startswith("derive_main_quest.")
+        if quest_call or quest_step:
+            item["label"] = START_QUEST_NAME
+
+
+def _is_start(items: Sequence[dict[str, object]]) -> bool:
+    return any(
+        (item["type"] == "call" and item["tech"] in START_SCHEMAS)
+        or (item["type"] == "step" and str(item["event"]).split(".")[0] in START_STEPS)
+        for item in items
+    )
 
 
 def _attempt_bounds(
@@ -465,11 +491,8 @@ def _attempt_label(items: list[dict[str, object]], hints_failed: list[dict[str, 
 def _request_kind(items: list[dict[str, object]], named: bool) -> str | None:
     """``start`` (game start) or ``scene`` (scene image), derived from the entries."""
 
-    for item in items:
-        if item["type"] == "call" and item["tech"] in START_SCHEMAS:
-            return "start"
-        if item["type"] == "step" and str(item["event"]).split(".")[0] in START_STEPS:
-            return "start"
+    if _is_start(items):
+        return "start"
     if any(i["type"] == "step" and str(i["event"]).startswith("generate_scene_image")
            for i in items):
         return "scene"

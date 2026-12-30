@@ -1,4 +1,7 @@
-"""Provider-independent contracts for the initial structured WorldState call."""
+"""The candidate values a structured extraction proposes.
+
+Shared by every extraction call; the turn contracts are in ``turn_extraction``.
+"""
 
 from __future__ import annotations
 
@@ -83,14 +86,12 @@ class CandidateEntity:
     evidence: str | None = None
     """Optional verbatim quote from the prose that justifies this proposal.
 
-    Only turn extraction asks for it; initial extraction leaves it unset,
-    because there is no earlier world its output could contradict.
+    Only asked for with evidence.
     """
     same_as: str | None = None
     """Handle of the register entry the model says this entity already is.
 
-    Unchecked model output; the approval decides. Only turn extraction asks for
-    it, initial extraction never sets it.
+    Unchecked model output; the approval decides.
     """
     item_type: CandidateItemType | None = None
     """The model's own classification of an item; ``None`` without an answer.
@@ -154,67 +155,3 @@ class CandidateFact:
                 "subject_ref",
                 _required(self.subject_ref, "Die Subjektreferenz"),
             )
-
-
-@dataclass(frozen=True, slots=True)
-class WorldInitializationCandidate:
-    entities: tuple[CandidateEntity, ...] = ()
-    links: tuple[CandidateLink, ...] = ()
-    facts: tuple[CandidateFact, ...] = ()
-    scene_refs: tuple[str, ...] = ()
-    """Local references to the locations the opening is set in, primary first.
-
-    Separate from the location links: those say where an entity is, this says
-    where the narration looks. The Application maps them to stable IDs and
-    rejects references that are unknown, duplicated, or not locations.
-    """
-    suggested_title: str = ""
-    """A short, model-proposed title for the opening scene/story.
-
-    A pure display suggestion, not canonical: the Application normalizes and
-    may replace it (see ``initial_world_extraction.py``) before it is ever
-    shown to a caller. May be blank if the model omitted or emptied it.
-    """
-
-    def __post_init__(self) -> None:
-        object.__setattr__(
-            self,
-            "scene_refs",
-            tuple(
-                _required(reference, "Die Schauplatzreferenz")
-                for reference in self.scene_refs
-            ),
-        )
-        object.__setattr__(self, "suggested_title", self.suggested_title.strip())
-
-
-@dataclass(frozen=True, slots=True)
-class InitialWorldExtractionRequest:
-    """Prepared initial extraction context without prompt or canonical state.
-
-    Deliberately carries no player-character seed: the model extracts every
-    narratively established character the same way, without any reserved
-    reference for "the" player. Which extracted character (if any) becomes
-    player-controlled is an Application decision made after extraction, at
-    proposal-confirmation time — see ``propose_game_run.py`` and
-    ``confirm_game_run_proposal.py``.
-    """
-
-    system_prompts: tuple[str, ...]
-    opening_narration: str
-    language: str
-    perspective: str
-    control_mode: str
-
-    def __post_init__(self) -> None:
-        prompts = tuple(prompt.strip() for prompt in self.system_prompts if prompt.strip())
-        if not prompts:
-            raise ValueError("Mindestens ein Extraction-Systemprompt ist erforderlich")
-        object.__setattr__(self, "system_prompts", prompts)
-        for name, label in (
-            ("opening_narration", "Die Eröffnungsprosa"),
-            ("language", "Die Sprache"),
-            ("perspective", "Die Perspektive"),
-            ("control_mode", "Der Control Mode"),
-        ):
-            object.__setattr__(self, name, _required(getattr(self, name), label))

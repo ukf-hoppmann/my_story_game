@@ -85,6 +85,8 @@ class ExtractStoryTurnChangesRequest:
     """Revision of the world the turn was based on; only for the analysis line."""
     pool: TurnCallPool | None = None
     """Shared limit for the calls of the turn; without it all parts run at once."""
+    opening: bool = False
+    """The narration is the opening of a new game; every call is told so."""
 
     def __post_init__(self) -> None:
         narration = self.narration.strip()
@@ -242,12 +244,15 @@ class ExtractStoryTurnChanges:
                 {name for part in group for name in _SECTIONS[part]}
             )
         directives = {d.id: d for s in selections for d in s.directives}
+        tasks = [selection.task for selection in selections]
+        if request.opening:
+            tasks.append(self._prompt_resolver.opening(*package))
         call = LLMGenerationCall(
             model_selection=generation.model_selection,
             generation_options=generation.generation_options,
             request=TurnExtractionRequest(
                 system_prompts=(
-                    *(selection.task.text for selection in selections),
+                    *(task.text for task in tasks),
                     selections[0].option.description,
                     *(directive.text for directive in directives.values()),
                 ),
@@ -262,7 +267,7 @@ class ExtractStoryTurnChanges:
             self._diagnostics,
             task="extract_story_turn_changes",
             configuration=request.configuration,
-            prompt_ids=(*(s.task.id for s in selections), selections[0].option.option_id),
+            prompt_ids=(*(task.id for task in tasks), selections[0].option.option_id),
             directive_ids=tuple(directives),
             sections={
                 "system": "\n".join(call.request.system_prompts),

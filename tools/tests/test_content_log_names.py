@@ -217,3 +217,25 @@ def test_the_page_keeps_the_open_attempt_in_the_url_hash() -> None:
     html = Path("tools/content_log_web.html").read_text(encoding="utf-8")
     assert "location.hash" in html and "hashchange" in html
     assert "vorheriger Versuch" in html and "nächster Versuch" in html and "zurück zur Liste" in html
+
+
+@pytest.mark.parametrize(
+    "world_schemas",
+    [["world_initialization"], ["turn_changes"],
+     ["turn_changes_entities", "turn_changes_relations", "turn_changes_facts"]],
+    ids=["old_log", "one_call", "three_calls"],
+)
+def test_the_world_calls_of_a_game_start_belong_to_it(world_schemas: list[str]) -> None:
+    """Old logs have their own schema; now the start uses the turn extraction."""
+    named_start = [{"event": "game_run.name", "timestamp": at(40), "request_id": "reqx",
+                    "run_id": "run7", "name": "Neustart", "content_id": "n7"}]
+    calls = list(_call("x0", 0, True))
+    for position, schema in enumerate(world_schemas, start=1):
+        request_entry, answer = _call(f"x{position}", position * 2, True)
+        request_entry["payload"] = {"response_format": {"json_schema": {"name": schema}}}
+        calls += [request_entry, answer]
+
+    row = _request_group([*named_start, *calls], [])
+
+    assert row["title"] == "Neustart · Spielstart"
+    assert (row["status"], row["label"]) == ("done", "fertig")

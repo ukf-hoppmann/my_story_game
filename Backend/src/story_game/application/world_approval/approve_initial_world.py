@@ -28,12 +28,7 @@ from story_game.application.initialization_errors import (
     StoryInitializationErrorKind,
     StoryInitializationStage,
 )
-from story_game.application.llm import (
-    CandidateLink,
-    CandidateSceneReference,
-    TurnChangeCandidate,
-    WorldInitializationCandidate,
-)
+from story_game.application.llm import CandidateLink, TurnChangeCandidate
 from story_game.domain import (
     DomainError,
     RelationKind,
@@ -44,7 +39,7 @@ from story_game.domain import (
 
 @dataclass(frozen=True, slots=True)
 class ApproveInitialWorldRequest:
-    candidate: WorldInitializationCandidate
+    candidate: TurnChangeCandidate
     narration: str = ""
     """The opening the candidate was extracted from."""
 
@@ -67,8 +62,9 @@ class ApproveInitialWorld:
     The start scene is found first (``ResolveStartScene``, skipped with
     ``None``), because a new item without whereabouts lies there.
 
-    The candidate runs through the shared ``ApproveWorldChanges`` funnel
-    against an empty world, so an unusable item is dropped with what depends on
+    Of the candidate only new entities, links, facts and the scene are used:
+    against an empty world there is nothing to change or remove. It runs through
+    the shared ``ApproveWorldChanges`` funnel against that empty world, so an unusable item is dropped with what depends on
     it instead of rejecting the whole start. Every extracted character gets the
     neutral actor role there; promoting one to the player is a confirmation
     decision. There is no minimum: even a candidate that is dropped almost
@@ -92,7 +88,7 @@ class ApproveInitialWorld:
         found = request.candidate
         if self._start_scene is not None:
             found = self._start_scene.apply(ResolveStartSceneRequest(found)).data
-        candidate = _as_turn_candidate(found)
+        candidate = _opening_changes(found)
         approved = self._approve_world_changes.apply(
             ApproveWorldChangesRequest(
                 world=WorldState(),
@@ -117,12 +113,12 @@ class ApproveInitialWorld:
         return Success(world)
 
 
-def _as_turn_candidate(candidate: WorldInitializationCandidate) -> TurnChangeCandidate:
-    """Normalize local references and phrase the candidate as a delta on nothing."""
+def _opening_changes(candidate: TurnChangeCandidate) -> TurnChangeCandidate:
+    """Normalize local references and keep only what an empty world can take."""
     return TurnChangeCandidate(
         new_entities=tuple(
             replace(item, local_ref=_reference_key(item.local_ref))
-            for item in candidate.entities
+            for item in candidate.new_entities
         ),
         added_links=tuple(
             replace(
@@ -130,7 +126,7 @@ def _as_turn_candidate(candidate: WorldInitializationCandidate) -> TurnChangeCan
                 source_ref=_reference_key(item.source_ref),
                 target_ref=_reference_key(item.target_ref),
             )
-            for item in _deduplicated_links(candidate.links)
+            for item in _deduplicated_links(candidate.added_links)
         ),
         added_facts=tuple(
             replace(
@@ -139,11 +135,11 @@ def _as_turn_candidate(candidate: WorldInitializationCandidate) -> TurnChangeCan
                     None if item.subject_ref is None else _reference_key(item.subject_ref)
                 ),
             )
-            for item in candidate.facts
+            for item in candidate.added_facts
         ),
         scene=tuple(
-            CandidateSceneReference(_reference_key(reference))
-            for reference in candidate.scene_refs
+            replace(item, reference=_reference_key(item.reference))
+            for item in candidate.scene
         ),
     )
 

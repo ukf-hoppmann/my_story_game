@@ -6,7 +6,10 @@ from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
-from story_game.application.initialization_models import ProposedMainQuest
+from story_game.application.initialization_models import (
+    ProposedMainQuest,
+    ProposedStage,
+)
 from story_game.application.llm import (
     LLMGenerationCall,
     MainQuestAchievement,
@@ -20,10 +23,39 @@ from story_game.application.story_prompt_sections import stage_status
 
 from ..json_schema import strict_json_schema
 from .models import ChatMessage, ChatRequest, ChatResponse, JsonSchema
-from .narration_wire import WireStage, proposed_stages, usable_stage_list
 
 
 _ACHIEVED_FIELDS = ("quote", "stage", "name")
+
+
+class _WireStage(BaseModel):
+    """One stage as answered; the Application decides what is usable."""
+
+    model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
+
+    text: str = ""
+    target: int = 1
+
+    @field_validator("text", mode="before")
+    @classmethod
+    def _no_text_is_empty(cls, value: object) -> object:
+        return value if isinstance(value, str) else ""
+
+    @field_validator("target", mode="before")
+    @classmethod
+    def _no_number_is_one(cls, value: object) -> object:
+        return value if isinstance(value, int) else 1
+
+
+def _usable_stage_list(value: object) -> object:
+    """Anything that is not a list of objects costs the stages only."""
+    if not isinstance(value, list):
+        return []
+    return [item for item in value if isinstance(item, (dict, _WireStage))]
+
+
+def _proposed_stages(stages: list[_WireStage]) -> tuple[ProposedStage, ...]:
+    return tuple(ProposedStage(stage.text, stage.target) for stage in stages)
 
 
 class _WireAchieved(BaseModel):
@@ -68,9 +100,9 @@ class _WireQuest(BaseModel):
 
     title: str = Field(min_length=1)
     description: str = Field(min_length=1)
-    stages: list[WireStage] = Field(default_factory=list)
+    stages: list[_WireStage] = Field(default_factory=list)
 
-    _stages = field_validator("stages", mode="before")(usable_stage_list)
+    _stages = field_validator("stages", mode="before")(_usable_stage_list)
 
 
 _CHECK_SCHEMA = strict_json_schema(_WireVerdict)
@@ -137,7 +169,7 @@ def build_derivation_request(
 def parse_derivation_response(response: ChatResponse) -> ProposedMainQuest:
     wire = _WireQuest.model_validate_json(response.text)
     return ProposedMainQuest(
-        wire.title, wire.description, proposed_stages(wire.stages)
+        wire.title, wire.description, _proposed_stages(wire.stages)
     )
 
 

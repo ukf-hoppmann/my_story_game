@@ -27,8 +27,6 @@ from story_game.application.llm import (
     SceneImagePromptRequest,
     SceneImagePromptText,
     InitialStoryText,
-    InitialWorldExtractionPort,
-    InitialWorldExtractionRequest,
     LLMError,
     LLMErrorKind,
     MainQuestCheckPort,
@@ -47,7 +45,6 @@ from story_game.application.llm import (
     TurnChangeCandidate,
     TurnExtractionPort,
     TurnExtractionRequest,
-    WorldInitializationCandidate,
 )
 
 
@@ -84,19 +81,6 @@ class RoutingStoryGenerationAdapter(StoryGenerationPort):
         if adapter is None:
             return _unknown_provider(call.model_selection.provider_id)
         return adapter.generate(call)
-
-
-@dataclass(frozen=True, slots=True)
-class RoutingInitialWorldExtractionAdapter(InitialWorldExtractionPort):
-    adapters: dict[str, InitialWorldExtractionPort]
-
-    def extract(
-        self, call: LLMGenerationCall[InitialWorldExtractionRequest]
-    ) -> OperationResult[WorldInitializationCandidate, LLMError]:
-        adapter = self.adapters.get(call.model_selection.provider_id)
-        if adapter is None:
-            return _unknown_provider(call.model_selection.provider_id)
-        return adapter.extract(call)
 
 
 @dataclass(frozen=True, slots=True)
@@ -182,7 +166,6 @@ __all__ = [
     "RoutingMainQuestCheckAdapter",
     "RoutingMainQuestDerivationAdapter",
     "RoutingSceneImagePromptAdapter",
-    "RoutingInitialWorldExtractionAdapter",
     "RoutingStoryGenerationAdapter",
     "RoutingStoryInitializationAdapter",
     "RoutingStorySummaryAdapter",

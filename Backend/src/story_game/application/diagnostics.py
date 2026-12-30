@@ -217,7 +217,7 @@ class SummaryGenerationFailed:
 
 @dataclass(frozen=True, slots=True)
 class MainQuestCallFailed:
-    """A main-quest call failed twice; the turn commits and the goals stay."""
+    """A main-quest call failed twice; the turn or game start goes on without it."""
 
     call: str
     """The prompt task of the call: ``main_quest_check`` or ``main_quest_next``."""

@@ -15,11 +15,13 @@ pytest.importorskip("psycopg")
 
 from fastapi.testclient import TestClient  # noqa: E402
 
-from story_game.application import Success  # noqa: E402
+from story_game.application import Failure, Success  # noqa: E402
 from story_game.application.initialization_models import (  # noqa: E402
     ProposedMainQuest,
 )
 from story_game.application.llm import (  # noqa: E402
+    LLMError,
+    LLMErrorKind,
     MainQuestAchievement,
     MainQuestOutcome,
     MainQuestVerdict,
@@ -51,9 +53,14 @@ def reached() -> MainQuestVerdict:
 
 
 class Model:
-    """Both main-quest calls; the test decides what the check answers next."""
+    """Both main-quest calls; the test decides what the check answers next.
 
-    def __init__(self) -> None:
+    The first derivation belongs to the game start (the draft's proposal); with
+    ``start_fails`` it fails both times, so the game has no quest.
+    """
+
+    def __init__(self, start_fails: bool = False) -> None:
+        self.start_fails = start_fails
         self.verdict = MainQuestVerdict(MainQuestOutcome.OPEN)
         self.checks = []
         self.derivations = []
@@ -64,6 +71,12 @@ class Model:
 
     def derive(self, call):
         self.derivations.append(call.request)
+        if self.start_fails and len(self.derivations) <= 2:
+            return Failure(LLMError(LLMErrorKind.UNAVAILABLE, "weg"))
+        if len(self.derivations) == 1:
+            return Success(
+                ProposedMainQuest("[Test] Quest", "[Test] Ziel der Quest.")
+            )
         return Success(ProposedMainQuest("Die nächste Quest", "Sie ist erfüllt."))
 
 
@@ -112,7 +125,7 @@ def test_retelling_from_before_the_end_of_a_quest_restores_it(postgres_store) ->
 
         assert ending["status"] == "done", ending
         assert summary(client, run_id) == [("[Test] Quest", "completed", None, 2)]
-        assert model.derivations == []
+        assert len(model.derivations) == 1
 
         model.verdict = MainQuestVerdict(MainQuestOutcome.OPEN)
         again = replay(client, run_id, ending["input_id"])
@@ -185,7 +198,7 @@ def test_a_game_with_quests_from_start_to_the_goals_page(postgres_store) -> None
             "failed",
             "abandoned",
         ]
-        assert model.derivations == []
+        assert len(model.derivations) == 1
 
 
 def test_a_game_without_quests_asks_for_none(postgres_store) -> None:  # noqa: F811

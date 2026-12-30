@@ -1,9 +1,9 @@
 """Provider-independent contracts for the structured turn-extraction call.
 
-Unlike the initial extraction this call compares new prose against a world that
-already exists. Existing objects are therefore addressed through short handles
+This call compares new prose against a world that already exists; at game start
+that world is empty. Existing objects are therefore addressed through short handles
 that the extraction projection hands out for one turn, while genuinely new
-objects use local references exactly as the initial extraction does. Neither
+objects use local references. Neither
 form is a stable ID: the Application resolves both, and only after successful
 validation does anything receive one.
 """

@@ -2,7 +2,6 @@ from __future__ import annotations
 
 import re
 import tomllib
-from collections.abc import Callable
 from pathlib import Path
 
 import pytest
@@ -12,7 +11,6 @@ from story_game.application.llm import (
     PART_AREAS,
     ExtractionPart,
     GenerationOptions,
-    InitialWorldExtractionRequest,
     InvalidPromptPackageError,
     PromptCategoryNotFoundError,
     PromptDirectiveNotFoundError,
@@ -23,7 +21,6 @@ from story_game.application.llm import (
 )
 from story_game.infrastructure.llm import FilePromptPackageCatalog
 from story_game.infrastructure.llm.openai_compatible import (
-    initial_extraction_wire,
     turn_extraction_wire,
 )
 
@@ -53,7 +50,6 @@ def test_loads_all_categories_defaults_and_non_selectable_boundary_directive() -
         "story_initialization",
         "story_generation",
         "story_continuation",
-        "main_quest_opening",
         "main_quest_narration",
         "main_quest_check",
         "main_quest_next",
@@ -61,11 +57,11 @@ def test_loads_all_categories_defaults_and_non_selectable_boundary_directive() -
         "scene_image_prompt",
         "scene_image_prompt_tags",
         "scene_image_prompt_compact",
-        "worldstate_initialization",
         "worldstate_extraction",
         "worldstate_extraction_entities",
         "worldstate_extraction_relations",
         "worldstate_extraction_facts",
+        "worldstate_extraction_opening",
     }
     assert {category.id for category in package.categories} == set(CATEGORY_IDS)
     assert {category.id: category.default_option_id for category in package.categories} == {
@@ -138,36 +134,17 @@ def _turn_extraction_schema() -> object:
     return turn_extraction_wire.build_request(call).response_format.schema
 
 
-def _initial_extraction_schema() -> object:
-    call = LLMGenerationCall(
-        model_selection=ModelSelection("groq", "model"),
-        generation_options=GenerationOptions(temperature=0.1),
-        request=InitialWorldExtractionRequest(
-            system_prompts=("prompt",),
-            opening_narration="narration",
-            language="de",
-            perspective="third_person_limited",
-            control_mode="player",
-        ),
-    )
-    return initial_extraction_wire.build_request(call).response_format.schema
-
-
 @pytest.mark.parametrize(
-    ("task_id", "schema_of"),
-    [
-        ("worldstate_extraction", _turn_extraction_schema),
-        ("worldstate_initialization", _initial_extraction_schema),
-    ],
+    "task_id", ["worldstate_extraction", "worldstate_extraction_opening"]
 )
 def test_extraction_task_text_names_only_fields_of_its_response_schema(
-    task_id: str, schema_of: Callable[[], object]
+    task_id: str,
 ) -> None:
     text = FilePromptPackageCatalog(PROMPT_ROOT).load("story.base", "1").task(task_id).text
 
     mentioned = set(re.findall(r"\b[a-z]+(?:_[a-z]+)+\b", text))
 
-    assert mentioned - _schema_names(schema_of()) == set()
+    assert mentioned - _schema_names(_turn_extraction_schema()) == set()
 
 
 def _quest_task(task_id: str) -> str:
@@ -175,14 +152,16 @@ def _quest_task(task_id: str) -> str:
     return " ".join(text.split())
 
 
-def test_opening_and_next_quest_ask_for_stages_in_the_same_words() -> None:
-    def paragraph(task_id: str) -> str:
-        text = _quest_task(task_id)
-        start = text.index("stages sagt")
-        return text[start : text.index("widersprechen sich nicht.", start)]
+def test_the_quest_prompt_asks_for_stages() -> None:
+    assert "Meistens ist es genau eine mit target 1" in _quest_task("main_quest_next")
 
-    assert paragraph("main_quest_opening") == paragraph("main_quest_next")
-    assert "Meistens ist es genau eine mit target 1" in paragraph("main_quest_next")
+
+def test_the_quest_prompt_also_covers_the_very_first_quest() -> None:
+    text = _quest_task("main_quest_next")
+
+    assert "nächste" not in text.split("stages sagt")[0]
+    assert "Fehlt [player_characters]" in text
+    assert "Ohne [ended_quests]" in text
 
 
 def test_the_check_prompt_leaves_the_counting_to_the_game() -> None:
@@ -275,10 +254,6 @@ def _synthetic_package(variant: str) -> str:
             'text = "continue"',
             "",
             "[[tasks]]",
-            'id = "main_quest_opening"',
-            'text = "main quest"',
-            "",
-            "[[tasks]]",
             'id = "main_quest_narration"',
             'text = "quest direction"',
             "",
@@ -307,8 +282,8 @@ def _synthetic_package(variant: str) -> str:
             'text = "compact image prompt"',
             "",
             "[[tasks]]",
-            'id = "worldstate_initialization"',
-            'text = "initial extract"',
+            'id = "worldstate_extraction_opening"',
+            'text = "opening extract"',
             "",
             "[[tasks]]",
             f'id = {"story_generation" if variant == "duplicate_task" else "worldstate_extraction"!r}',
@@ -424,7 +399,7 @@ def test_turn_extraction_prompt_limits_scene_to_locations(source: Path, tmp_path
     [PROMPT_ROOT / "story.base" / "1.toml", *sorted((PROMPT_ROOT / "story.base" / "sets").glob("*.toml"))],
     ids=lambda path: path.name,
 )
-@pytest.mark.parametrize("task_id", ["worldstate_initialization", "worldstate_extraction"])
+@pytest.mark.parametrize("task_id", ["worldstate_extraction"])
 def test_extraction_prompts_filter_by_relevance(
     source: Path, task_id: str, tmp_path: Path
 ) -> None:
@@ -574,7 +549,6 @@ def test_turn_extraction_prompts_name_the_lifetimes_of_the_response_schema(
 
 
 CONDITION_TASKS = (
-    "worldstate_initialization",
     "worldstate_extraction",
     "worldstate_extraction_entities",
 )
@@ -586,11 +560,7 @@ def test_extraction_prompts_name_the_condition_lifetimes_of_the_schema(
     source: Path, task_id: str
 ) -> None:
     text = " ".join(_task_texts(source)[task_id].split())
-    schema = (
-        _initial_extraction_schema()
-        if task_id == "worldstate_initialization"
-        else _turn_extraction_schema()
-    )
+    schema = _turn_extraction_schema()
 
     sentence = re.search(r"Die lifetime eines Zustands ist ([^.]*)\.", text)
     assert sentence is not None
@@ -612,13 +582,6 @@ def test_extraction_prompts_limit_updates_to_lasting_changes(
     assert "new_conditions" in text and "ended_conditions" in text
     assert "Vorhandenes nicht wiederholen" in text
     assert "Beschreibung, Zustände oder Aliase" not in text
-
-
-@pytest.mark.parametrize("source", PROMPT_SOURCES, ids=lambda path: path.name)
-def test_every_prompt_set_shares_the_initial_extraction_text(source: Path) -> None:
-    base = _task_texts(PROMPT_ROOT / "story.base" / "1.toml")
-
-    assert _task_texts(source)["worldstate_initialization"] == base["worldstate_initialization"]
 
 
 PLAYER_ACTION_PARAGRAPH = (
@@ -687,29 +650,12 @@ def test_turn_extraction_prompts_name_the_item_types_of_the_schema(
 
 
 @pytest.mark.parametrize("source", PROMPT_SOURCES, ids=lambda path: path.name)
-def test_the_initial_extraction_names_the_item_types_of_the_schema(
-    source: Path,
-) -> None:
-    text = " ".join(_task_texts(source)["worldstate_initialization"].split())
-    field = _initial_extraction_schema()["$defs"]["_WireEntity"]["properties"]["item_type"]
-
-    scale = re.search(r"in item_type ein:(.*?)Eine herausgerissene Seite", text)
-    assert scale is not None
-    assert re.findall(r"„(\w+)“", scale.group(1)) == field["anyOf"][0]["enum"]
-    assert "Für alles, was kein item ist, ist item_type null." in text
-
-
-@pytest.mark.parametrize("source", PROMPT_SOURCES, ids=lambda path: path.name)
 @pytest.mark.parametrize("task_id", CONDITION_TASKS)
 def test_extraction_prompts_explain_the_profile_of_the_schema(
     source: Path, task_id: str
 ) -> None:
     text = " ".join(_task_texts(source)[task_id].split())
-    schema = (
-        _initial_extraction_schema()
-        if task_id == "worldstate_initialization"
-        else _turn_extraction_schema()
-    )
+    schema = _turn_extraction_schema()
 
     line = re.search(r"Steckbrief \(profile\), nur für Figuren:(.*?)\. Trag", text)
     assert line is not None
@@ -733,7 +679,6 @@ def test_turn_extraction_prompts_fill_only_what_is_missing(source: Path) -> None
         assert "das im Steckbrief einer vorhandenen Figur noch fehlt" in texts[task_id]
     # What belongs into the profile is no fact of its own.
     assert "was in den Steckbrief einer Figur gehört" in texts["worldstate_extraction_facts"]
-    assert "etwa Alter" not in texts["worldstate_initialization"]
 
 
 @pytest.mark.parametrize("source", PROMPT_SOURCES, ids=lambda path: path.name)
@@ -779,28 +724,13 @@ def test_an_important_built_in_thing_is_a_thing_of_its_own(source: Path, task_id
 @pytest.mark.parametrize("source", PROMPT_SOURCES, ids=lambda path: path.name)
 @pytest.mark.parametrize(
     "task_id",
-    ["worldstate_initialization", "worldstate_extraction", "worldstate_extraction_relations"],
+    ["worldstate_extraction", "worldstate_extraction_relations"],
 )
 def test_the_calls_for_links_place_a_room_in_its_ship(source: Path, task_id: str) -> None:
     text = " ".join(_task_texts(source)[task_id].split())
 
     assert "bekommt der Raum ein located_in dorthin und die Figur eines zum Raum" in text
     assert "verwende related_to, nicht possesses" in text
-
-
-@pytest.mark.parametrize("source", PROMPT_SOURCES, ids=lambda path: path.name)
-def test_the_initial_extraction_starts_with_the_places(source: Path) -> None:
-    text = " ".join(_task_texts(source)["worldstate_initialization"].split())
-
-    steps = [text.index(step) for step in ("1. Wo spielt", "2. Wer ist dort", "3. Welche Gegenstände")]
-    assert steps == sorted(steps)
-    assert steps[-1] < text.index("Relevanz-Filter")
-    assert "als erste Einträge in entities" in text
-    assert "Gib jedem genau eine Zuordnung" in text
-    assert "nur Namen, die als local_ref in entities stehen" in text
-    # Counting before the answer needs thinking, which this call does without.
-    assert "Zähle vor der Antwort" not in text
-    assert "je source_ref höchstens einmal" in text
 
 
 CONTINUATION_INSTRUCTION = (

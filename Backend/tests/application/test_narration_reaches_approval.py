@@ -4,7 +4,6 @@ from __future__ import annotations
 
 from story_game.application.contracts import Success
 from story_game.application.llm import CandidateEntity, TurnChangeCandidate
-from story_game.application.llm import WorldInitializationCandidate
 from story_game.application.llm import StoryGenerationData
 from story_game.application.world_approval.approve_initial_world import (
     ApproveInitialWorldRequest,
@@ -12,6 +11,7 @@ from story_game.application.world_approval.approve_initial_world import (
 )
 from story_game.domain import EntityKind
 from tests.application import test_play_story_turn as turn
+from tests.helpers.opening_candidate import opening_candidate
 
 SPOKEN = "Maren sagt: „Ich bringe dir Brot.“"
 BREAD = CandidateEntity("n1", EntityKind.ITEM, "Brot")
@@ -34,7 +34,7 @@ def test_a_turn_passes_its_narration_to_the_approval() -> None:
 def test_the_initial_approval_takes_the_narration() -> None:
     world = build_approve_initial_world().apply(
         ApproveInitialWorldRequest(
-            WorldInitializationCandidate(entities=(BREAD,)), narration=SPOKEN
+            opening_candidate(entities=(BREAD,)), narration=SPOKEN
         )
     ).data
 

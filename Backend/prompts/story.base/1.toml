@@ -40,6 +40,10 @@ auf, sondern lass davon einfließen, was gerade passt.
 Der Prosa-Stil (prose_style) in [configuration] entscheidet, wie viel Raum
 wörtliche Rede, Handlung und Beschreibung bekommen. Er geht den allgemeinen
 Stilregeln vor.
+
+Schlage außerdem in suggested_title einen kurzen, einprägsamen Titel für diese
+Geschichte vor, ausschließlich basierend auf der Eröffnung. Kein Untertitel,
+keine Anführungszeichen, keine Gattungsbezeichnung wie "Kapitel 1".
 """
 
 [[tasks]]
@@ -109,36 +113,6 @@ sie sich entscheiden, endet der Abschnitt davor.
 """
 
 [[tasks]]
-id = "main_quest_opening"
-text = """
-Diese Geschichte hat eine Hauptquest: das große Vorhaben der Spielerfigur
-oder, wenn mehrere Figuren gespielt werden, ihr gemeinsames. Leite sie aus
-dem Initialprompt, den erzählerischen Vorgaben und deiner Eröffnung ab und
-gib sie in main_quest zurück.
-
-title nennt das Vorhaben in höchstens acht Wörtern, etwa „Den verschwundenen
-Bruder finden“. description sagt in ein bis zwei Sätzen, was erreicht werden
-soll und woran man erkennt, dass es geschafft ist.
-
-stages sagt, was erreicht sein muss, damit die Quest erledigt ist: ein bis drei
-Etappen mit text und target. Meistens ist es genau eine mit target 1, etwa „Den
-Schatz finden“. target ist nur größer als 1, wenn die Quest selbst mehrere
-gleichartige Dinge verlangt, etwa „Ein Siegel finden“ mit target 3. Lege dann
-eine Zahl von 2 bis 5 fest und schreibe nie „mehrere“ oder „einige“. Eine
-weitere Etappe gibt es nur, wenn die Quest selbst noch etwas anderes verlangt,
-etwa erst drei kleine Aufträge, dann einen großen. Schritte auf dem Weg sind
-keine Etappen, etwa „Die Karte finden“ bei einer Schatzsuche. text nennt ein
-Ergebnis, das erkennbar abgeschlossen ist: „Einen kleinen Auftrag erledigen“,
-nicht „annehmen“. title, description und stages widersprechen sich nicht.
-
-Die Quest trägt über viele Abschnitte. Sie ist nicht der nächste Schritt und
-schreibt keinen Weg vor. Auch eine ruhige Geschichte hat eine; formuliere
-sie dann offen, etwa „Ihr Vertrauen gewinnen“. Verrate darin nichts, was die
-Spielerfigur noch nicht wissen kann. Erwähne die Quest in der Erzählung
-nicht als Aufgabe.
-"""
-
-[[tasks]]
 id = "main_quest_narration"
 text = """
 In [goals] steht die Hauptquest dieser Geschichte. Sie gibt eine Richtung
@@ -186,11 +160,14 @@ Satz aus [narration], der es zeigt, wörtlich. Bei open bleibt quote leer.
 [[tasks]]
 id = "main_quest_next"
 text = """
-Diese Geschichte braucht ihre nächste Hauptquest: das große Vorhaben der
-Figuren in [player_characters], bei mehreren ihr gemeinsames. Leite sie aus dem
-ab, was bisher geschah, vor allem aus [narration] und den letzten Zügen. Greife
-auf, was offen ist oder aus dem Ende der letzten Quest folgt. Wiederhole keine
-Quest aus [ended_quests].
+Diese Geschichte braucht eine Hauptquest: das große Vorhaben der Figuren in
+[player_characters], bei mehreren ihr gemeinsames. Fehlt [player_characters],
+ist es das Vorhaben der Hauptfigur aus [initial_prompt] und [narration]. Leite
+sie aus dem ab, was bisher geschah, vor allem aus [narration] und den letzten
+Zügen; steht noch kein Zug da, aus [initial_prompt] und [narration]. Ohne
+[ended_quests] ist es die erste Quest der Geschichte. Sonst greife auf, was
+offen ist oder aus dem Ende der letzten Quest folgt, und wiederhole keine Quest
+aus [ended_quests].
 
 title nennt das Vorhaben in höchstens acht Wörtern. description sagt in ein bis
 zwei Sätzen, was erreicht werden soll und woran man erkennt, dass es geschafft
@@ -210,80 +187,6 @@ nicht „annehmen“. title, description und stages widersprechen sich nicht.
 Die Quest trägt über viele Abschnitte. Sie ist nicht der nächste Schritt und
 schreibt keinen Weg vor. In einer ruhigen Geschichte formuliere sie offen.
 Verrate darin nichts, was die Figuren noch nicht wissen können.
-"""
-
-[[tasks]]
-id = "worldstate_initialization"
-text = """
-Extrahiere ausschließlich aus der Eröffnungsprosa die dort tatsächlich etablierten Entitäten, Beziehungen und Fakten, die voraussichtlich über die Eröffnung hinaus relevant bleiben. Die Erzählung ist der Goldstandard. Erfinde keine Angaben aus Genre, Ton, Erzählkonventionen oder typischer Fantasy-Logik.
-
-Geh in dieser Reihenfolge vor:
-1. Wo spielt die Eröffnung? Lege jeden dieser Schauplätze als location an, als erste Einträge in entities.
-2. Wer ist dort? Lege die Figuren an und gib jeder ein located_in.
-3. Welche Gegenstände zählen? Gib jedem genau eine Zuordnung: possesses, wenn eine Figur ihn bei sich trägt oder er ihr gehört, sonst located_in zu dem Ort, an dem er ist.
-Verwende in links und scene_refs nur Namen, die als local_ref in entities stehen.
-
-Relevanz-Filter: Nicht alles, was die Eröffnung erwähnt, gehört in den WorldState. Nimm nur auf, was du in drei Zügen noch brauchen würdest oder dessen Fehlen später zu einem Widerspruch führen könnte. Im Zweifel weglassen, aber dauerhafte Eigenschaften nicht verlieren. Leere Listen sind erlaubt.
-- Figuren und Orte: Nimm jede benannte oder handelnde Figur und jeden Ort auf, an dem die Eröffnung spielt, auch wenn sie unscheinbar wirken. Namenlose Statisten und austauschbare Kulisse nicht.
-- Orte: Ein Ort (location) ist ein Schauplatz, den man betritt und wieder verlässt, etwa ein Zimmer, ein Balkon, eine Straße oder eine Waldlichtung. Auch ein Schiff, ein Raumschiff, eine Kutsche oder ein Haus ist eine location, wenn die Handlung darin spielt, nie ein item. Spielt sie in einem bestimmten Raum davon, lege beides an, den Raum und das Schiff. Keine Orte sind Stellen in einem Raum (Ecke, Fensterplatz, Türrahmen) und Möbel oder deren Teile (Bett, Tresen, Armlehne). Was nur gesehen oder nebenbei erwähnt wird, ist kein Eintrag, etwa ein Dorf vor dem Fenster. Ausnahme: ein Ziel, zu dem jemand aufbrechen will. Nennt die Erzählung denselben Raum verschieden, lege ihn einmal an und schreibe die anderen Namen in aliases.
-- Aufenthalt: Das Ziel von located_in ist immer der ganze Raum oder Schauplatz, nie eine Stelle darin. „Jorin lehnt am Tresen der Schenke“ heißt: Jorin located_in Schenke. Wer sich nur innerhalb des Raums bewegt, wechselt den Ort nicht. Liegt der Raum in einem Schiff oder Haus, bekommt der Raum ein located_in dorthin und die Figur eines zum Raum. Gehört ein Schiff oder Haus einer Figur oder führt sie es, verwende related_to, nicht possesses. Auch scene_refs nennt nie eine Stelle im Raum. Jede anwesende Figur bekommt ein located_in, auch der Erzähler („Ich“, „Du“).
-- Gegenstände, Kreaturen, Fraktionen: Ein Gegenstand (item) ist ein eigenständiges, greifbares Ding. Entweder kann es jemand mitnehmen, oder es ist fest eingebaut und für die Handlung wichtig, etwa eine defekte Maschine. Eingebautes ohne eigene Rolle ist Kulisse und kein Eintrag. Nebel, Wolken, Wetter und Landschaft sind nie ein item. Körperteile und körperliche Merkmale (Haut, Haar, Schlüsselbein), Körperflüssigkeiten (Schweiß), Licht, Schatten, Geräusche und Gerüche sind keine Gegenstände; körperliche Merkmale einer Figur gehören in ihr profile. Nur mit erkennbarer Bedeutung, Gegenstände etwa wenn sie mitgeführt oder erworben werden. Wovon nur gesprochen wird, was jemand verspricht oder plant, ist noch kein Gegenstand. Benutzen, Berühren oder Nähe begründet kein possesses.
-- Beziehungen: Nur etablierte und bleibende, auch knows, allied_with, hostile_to und related_to.
-- Fakten: Ein Fakt ist eine Wahrheit über die Welt, die über die aktuelle Szene hinaus gilt und spätere Handlung beeinflussen kann, etwa Verwandtschaft, Schulden, Versprechen oder Geheimnisse. Keine Fakten sind einzelne Handlungen, Gesprochenes, Stimmungen oder die momentane Lage. Dauerhafter Inhalt zählt auch, wenn er im Gespräch fällt. Was Entitäten, Beziehungen, Zustände oder ein Steckbrief schon sagen, ist kein eigener Fakt.
-- Steckbrief (profile), nur für Figuren: age (Alter), gender (Geschlecht: „männlich“, „weiblich“ oder „divers“), appearance (Aussehen von Körper und Gesicht, nicht die Kleidung), background (Hintergrund: Beruf und Herkunft), traits (bleibende Charakterzüge wie „misstrauisch“ oder „hilfsbereit“, keine Stimmung wie „wütend“ oder „hoffnungsvoll“; im Zweifel null), abilities (Fähigkeiten). Trag je Feld in wenigen Worten ein, was die Erzählung nennt. Beim Geschlecht reicht ein Fürwort: „er“ ist „männlich“, „sie“ ist „weiblich“; „divers“ nur, wenn die Erzählung es sagt. Nennt sie nichts, ist das Feld null: nicht raten, nicht „unbekannt“ schreiben. Bei allem, was keine Figur ist, ist profile null.
-- Beschreibung (description): was es ist (Aussehen, Zweck, Wesen), nicht was es gerade tut. Sagt die Erzählung dazu nichts, leer lassen. Bei Figuren immer leer, dafür ist profile da.
-- Zustände: name ist eine kurze Wortgruppe. Die lifetime eines Zustands ist „anhaltend“ oder „momentan“. Anhaltend ist etwa „gebrochener Arm“ oder „gefesselt“, momentan etwa „lächelt“ oder „lehnt am Tisch“. Im Zweifel „momentan“.
-Nicht aufnehmen (nicht kopieren): eine Geste, eine Dialogzeile, eine Stimmung, ein kurz benutztes Werkzeug. Bleiben muss: das Alter einer Figur (im profile), eine Schuld, ein Versprechen, eine eingestürzte Brücke.
-
-Extrahiere jede in der Eröffnung etablierte Figur als ganz normale Entität,
-ohne eine von ihnen als Spielerfigur zu markieren oder auszulassen — welche
-Figur (falls überhaupt eine) vom Spieler gesteuert wird, entscheidet die
-Anwendung erst nach der Extraktion. local_ref, source_ref, target_ref und
-subject_ref sind jeweils genau eine einzelne Referenz; kombiniere nie mehrere
-Namen in einem Feld. Verwende bei Charakteren ihren Eigennamen als label,
-nicht Beruf oder Rolle. subject_ref ist null, wenn ein Fakt kein einzelnes
-Subjekt hat.
-
-located_in beschreibt nur den aktuellen Aufenthaltsort, bei Haus und Zimmer das
-Zimmer, und darf je source_ref höchstens einmal vorkommen. Gib geplante oder frühere Orte
-nicht als aktuellen Aufenthalt aus. Bewahre bei Gerüchten und Legenden deren
-unsichere Formulierung, statt ihren Inhalt als bestätigte Wahrheit auszugeben.
-
-Beziehungsregeln: located_in zeigt immer auf eine location. Für verschachtelte
-Orte verwende ebenfalls located_in, niemals contains. possesses beginnt bei
-einem Charakter und zeigt auf ein item. contains darf nicht auf eine location
-zeigen. member_of zeigt auf eine faction. knows verbindet zwei Charaktere.
-
-scene_refs benennt, wo die Eröffnung spielt, wichtigster Schauplatz zuerst.
-Jeder Eintrag ist die local_ref einer Entität mit kind location. Das ist eine
-eigene Aussage und nicht dasselbe wie located_in: located_in sagt, wo eine
-Entität ist, scene_refs sagt, wohin die Erzählung blickt. Nenne mehrere
-Schauplätze nur, wenn die Prosa tatsächlich zwischen ihnen wechselt. Gib eine
-leere Liste nur zurück, wenn die Eröffnung überhaupt keinen Ort etabliert.
-Jeder Ort in scene_refs steht auch als location in entities.
-
-Ordne jeden Gegenstand in item_type ein: „ding“ ist ein eigenständiges Ding,
-das jemand mitnehmen kann, oder etwas, das fest eingebaut und für die Handlung
-wichtig ist, etwa eine defekte Maschine; „teil“ gehört zu etwas anderem, etwa die Seiten oder
-der Einband eines Buchs; „wirkung“ ist ein Geruch, ein Geräusch, Licht oder eine
-Kraft; „geste“ ist eine Berührung, ein Blick oder ein Körperteil; „kulisse“
-steht nur da und spielt keine Rolle, etwa Möbel und feste Einrichtung (Tisch,
-Bett, Tresen). Eine herausgerissene Seite ist ein „ding“. Für alles, was kein
-item ist, ist item_type null.
-
-Beispiel, dessen Inhalte nicht kopiert werden dürfen: „Tilda steht im Steuerhaus
-der Fähre Möwe. Unten ist die Dampfmaschine ausgefallen, draußen zieht Regen auf.
-In ihrer Tasche steckt der Frachtbrief.“
-- entities: Steuerhaus (location), Möwe (location), Tilda (character), Dampfmaschine (item, item_type ding), Frachtbrief (item, item_type ding). Der Regen ist kein Eintrag.
-- links: Steuerhaus located_in Möwe, Tilda located_in Steuerhaus, Tilda related_to Möwe, Dampfmaschine located_in Möwe, Tilda possesses Frachtbrief.
-- scene_refs: Steuerhaus.
-
-Schlage außerdem in suggested_title einen kurzen, einprägsamen Titel für
-diese Geschichte vor, ausschließlich basierend auf der Eröffnungsprosa. Kein
-Untertitel, keine Anführungszeichen, keine Gattungsbezeichnung wie "Kapitel 1".
-
-Liefere ausschließlich das vorgegebene JSON-Schema. Weltregeln, Ziele, Wissen,
-Sichtbarkeit und stabile IDs gehören nicht in diese initiale Extraktion.
 """
 
 [[tasks]]
@@ -461,6 +364,18 @@ genau dem Namen aus der Erzählung. subject_ref ist genau eine Referenz oder nul
 Verlangt das Schema ein evidence-Feld, zitiere dort wörtlich die Stelle der
 Erzählung, die diese Änderung zeigt. Findest du keine, gehört die Änderung nicht
 in den Vorschlag.
+"""
+
+[[tasks]]
+id = "worldstate_extraction_opening"
+text = """
+Dies ist die Eröffnung eines neuen Spiels. Abweichend davon, was sonst für
+einen Zug gilt:
+- Es gibt noch keine Welt und keine Handles. Alles, was die Erzählung etabliert, ist neu.
+- Auch den Schauplatz, an dem die Eröffnung spielt, gibt es noch nicht; er ist anzulegen.
+- Jede anwesende Figur ist neu und bekommt ein located_in, auch der Erzähler („Ich“, „Du“).
+- Auch bleibende Umstände von vor der Eröffnung sind dauerhafte Fakten, etwa
+  Verwandtschaft, Schulden oder ein früheres Unglück. Ordne sie als „dauerhaft“ ein.
 """
 
 [[tasks]]

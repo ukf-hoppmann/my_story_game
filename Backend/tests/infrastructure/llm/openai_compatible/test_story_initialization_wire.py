@@ -9,8 +9,6 @@ from pydantic import ValidationError
 from story_game.application import LLMGenerationCall, ModelSelection
 from story_game.application.initialization_models import (
     ControllableCharacterSeed,
-    ProposedMainQuest,
-    ProposedStage,
 )
 from story_game.application.llm import (
     GenerationOptions,
@@ -44,8 +42,9 @@ def test_build_request_asks_for_strict_structured_output() -> None:
     assert request.response_format is not None
     assert request.response_format.strict is True
     schema = request.response_format.schema
-    assert set(schema["properties"]) == {"narration", "continuation_options"}
-    assert set(schema["required"]) == {"narration", "continuation_options"}
+    fields = {"narration", "continuation_options", "suggested_title"}
+    assert set(schema["properties"]) == fields
+    assert set(schema["required"]) == fields
     assert schema["additionalProperties"] is False
 
 
@@ -117,92 +116,32 @@ def test_the_opening_gets_only_the_filled_profile_fields() -> None:
     assert text.count("Steckbrief:") == 1
 
 
-def _quest_call() -> LLMGenerationCall[StoryInitializationRequest]:
-    call = _call()
-    return replace(call, request=replace(call.request, main_quest_wanted=True))
-
-
 def _answer(**extra: object) -> ChatResponse:
     return ChatResponse(
         json.dumps({"narration": "Prosa.", "continuation_options": [], **extra}), "stop"
     )
 
 
-def test_a_wanted_main_quest_is_part_of_the_strict_schema() -> None:
-    schema = build_request(_quest_call()).response_format.schema
+def test_the_opening_never_asks_for_a_main_quest() -> None:
+    schema = build_request(_call()).response_format.schema
 
-    assert set(schema["required"]) == {"narration", "continuation_options", "main_quest"}
-    assert schema["additionalProperties"] is False
-    quest = schema["$defs"]["WireMainQuest"]
-    assert set(quest["required"]) == {"title", "description", "stages"}
-    stage = schema["$defs"]["WireStage"]
-    assert set(stage["required"]) == {"text", "target"}
-    assert stage["additionalProperties"] is False
-    assert {"type": "null"} in schema["properties"]["main_quest"]["anyOf"]
-
-
-def test_the_main_quest_is_read_from_the_answer() -> None:
-    answer = _answer(main_quest={"title": " Titel ", "description": "Beschreibung"})
-
-    data = parse_response(answer, main_quest_wanted=True)
-
-    assert data.main_quest == ProposedMainQuest("Titel", "Beschreibung")
-
-
-@pytest.mark.parametrize(
-    "extra",
-    [
-        {},
-        {"main_quest": None},
-        {"main_quest": {}},
-        {"main_quest": {"title": "", "description": "Beschreibung"}},
-        {"main_quest": {"title": "Titel", "description": "  "}},
-    ],
-)
-def test_a_missing_or_empty_main_quest_keeps_the_opening(extra: dict) -> None:
-    data = parse_response(_answer(**extra), main_quest_wanted=True)
-
-    assert data == InitialStoryText("Prosa.", ())
-
-
-def test_an_unwanted_main_quest_is_an_unknown_field() -> None:
+    assert set(schema["properties"]) == {
+        "narration",
+        "continuation_options",
+        "suggested_title",
+    }
     with pytest.raises(ValidationError):
         parse_response(_answer(main_quest=None))
 
 
-def test_the_stages_are_read_with_the_quest() -> None:
-    quest = {
-        "title": "Titel",
-        "description": "Beschreibung",
-        "stages": [{"text": "Siegel finden", "target": 3}],
-    }
+def test_the_opening_reads_the_suggested_title() -> None:
+    answer = _answer(suggested_title="  Der alte Dungeon  ")
 
-    data = parse_response(_answer(main_quest=quest), main_quest_wanted=True)
+    data = parse_response(answer)
 
-    assert data.main_quest == ProposedMainQuest(
-        "Titel", "Beschreibung", (ProposedStage("Siegel finden", 3),)
-    )
+    assert data.suggested_title == "Der alte Dungeon"
 
 
-@pytest.mark.parametrize(
-    "stages",
-    [None, "drei Siegel", [], [{"text": ""}], [None], [{"target": 2}]],
-)
-def test_unusable_stages_never_cost_the_quest(stages: object) -> None:
-    quest = {"title": "Titel", "description": "Beschreibung", "stages": stages}
-
-    data = parse_response(_answer(main_quest=quest), main_quest_wanted=True)
-
-    assert data.main_quest == ProposedMainQuest("Titel", "Beschreibung")
-
-
-def test_a_target_that_is_no_number_counts_as_one() -> None:
-    quest = {
-        "title": "Titel",
-        "description": "Beschreibung",
-        "stages": [{"text": "Siegel", "target": "mehrere"}],
-    }
-
-    data = parse_response(_answer(main_quest=quest), main_quest_wanted=True)
-
-    assert data.main_quest.stages == (ProposedStage("Siegel", 1),)
+@pytest.mark.parametrize("extra", [{}, {"suggested_title": None}, {"suggested_title": 3}])
+def test_a_missing_or_unusable_title_keeps_the_opening(extra: dict) -> None:
+    assert parse_response(_answer(**extra)).suggested_title == ""

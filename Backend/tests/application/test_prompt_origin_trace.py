@@ -2,28 +2,22 @@
 
 from __future__ import annotations
 
+from dataclasses import replace
 from datetime import UTC, datetime
 
 from story_game.application import Success
 from story_game.application.diagnostics import Ident, ident_or_hash, short_hash
 from story_game.application.extract_story_turn_changes import (
-    ExtractStoryTurnChangesRequest,
     build_extract_story_turn_changes,
-)
-from story_game.application.initial_world_extraction import (
-    ExtractInitialWorldState,
-    ExtractInitialWorldStateRequest,
 )
 from story_game.application.llm import (
     ExtractionPromptSelectionResolver,
-    InitialExtractionPromptSelectionResolver,
     InitialStoryText,
     StoryInitializationPromptResolver,
     StorySummaryText,
     SummarizedTurn,
     SummaryPromptSelectionResolver,
     TurnChangeCandidate,
-    WorldInitializationCandidate,
 )
 from story_game.application.story_initialization import (
     GenerateInitialStoryState,
@@ -33,7 +27,6 @@ from story_game.application.summarize_story import SummarizeStory, SummarizeStor
 from story_game.infrastructure.llm import FilePromptPackageCatalog
 from tests.application import test_extract_story_turn_changes as extract_support
 from tests.application import test_generate_story as generate_support
-from tests.application import test_initial_world_extraction as initial_support
 from tests.application import test_story_initialization as init_support
 from tests.application import turn_context_world as w
 from tests.application.diagnostics_double import FakeDiagnosticsLog
@@ -93,30 +86,21 @@ def test_story_initialization_traces_its_origin() -> None:
     assert origin["package_id"] == Ident("story.base")
     assert origin["input_chars"] == len("Maren geht los.")
     assert {"system_chars", "configuration_chars"} <= set(origin)
-    assert origin["prompt_ids"] == (Ident("story_initialization"), Ident("main_quest_opening"))
+    assert origin["prompt_ids"] == (Ident("story_initialization"),)
 
 
-def test_initial_world_extraction_traces_its_origin() -> None:
+def test_the_opening_extraction_traces_its_task_as_well() -> None:
     diagnostics = FakeDiagnosticsLog()
-    extractor = initial_support.RecordingExtractor(Success(WorldInitializationCandidate()))
-    ExtractInitialWorldState(
-        InitialExtractionPromptSelectionResolver(CATALOG),
-        initial_support.FixedConfigurationResolver(),
-        extractor,
-        now=lambda: datetime(2026, 8, 19, tzinfo=UTC),
-        diagnostics=diagnostics,
-    ).apply(
-        ExtractInitialWorldStateRequest(
-            initial_support.configuration(),
-            initial_support.story_state(),
-            (initial_support.player_character(),),
-        )
-    )
+    build_extract_story_turn_changes(
+        ExtractionPromptSelectionResolver(CATALOG),
+        extract_support.FixedConfigurationResolver(),
+        extract_support.RecordingExtractor(Success(TurnChangeCandidate())),
+        diagnostics,
+    ).apply(replace(extract_support.request(), opening=True))
 
     (origin,) = origins(diagnostics)
-    assert origin["task"] == Ident("initial_world_extraction")
-    assert origin["narration_chars"] == len("Maren und Alma betreten den alten Dungeon.")
-    assert "system_chars" in origin
+    assert origin["task"] == Ident("extract_story_turn_changes")
+    assert Ident("worldstate_extraction_opening") in origin["prompt_ids"]
 
 
 def test_turn_extraction_traces_its_origin() -> None:

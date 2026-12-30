@@ -253,3 +253,32 @@ def test_cleaned_items_show_as_a_hint_with_cause_and_count() -> None:
     hints = build_overview(CONTENT, log, ANALYSIS)[0]["attempts"][1]["hints"]
 
     assert "Einträge bereinigt: momentaner Zustand ×2, unbekannter beendeter Zustand ×1" in hints
+
+
+def _derivation(request_id: str, schema: str) -> list[dict[str, object]]:
+    return [
+        {"event": "openai_compatible.request", "timestamp": at(30),
+         "request_id": request_id, "call_id": f"{request_id}-s",
+         "payload": {"response_format": {"json_schema": {"name": schema}}}},
+        {"event": "derive_main_quest.call", "timestamp": at(30, 1),
+         "request_id": request_id},
+        {"event": "openai_compatible.request", "timestamp": at(30, 2),
+         "request_id": request_id, "call_id": f"{request_id}-q",
+         "payload": {"response_format": {"json_schema": {"name": "main_quest_next"}}}},
+    ]
+
+
+def test_the_quest_call_of_a_game_start_belongs_to_the_start() -> None:
+    (group,) = build_overview(_derivation("start1", "story_initialization"), [], [])
+
+    labels = [item["label"] for item in group["attempts"][0]["items"]]
+
+    assert labels == ["Spielstart: Story", "Spielstart: Hauptquest", "Spielstart: Hauptquest"]
+
+
+def test_a_quest_proposed_in_a_running_game_stays_the_next_one() -> None:
+    (group,) = build_overview(_derivation("game1", "turn_changes"), [], [])
+
+    labels = [item["label"] for item in group["attempts"][0]["items"]]
+
+    assert labels[1:] == ["Nächste Hauptquest", "Nächste Hauptquest"]

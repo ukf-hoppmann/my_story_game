@@ -18,6 +18,9 @@ lesen, bleibt Tracking an.
 Erzählung gleichzeitig laufen, also die Teile der Extraktion (`[extraction] parts`),
 die Zusammenfassung und bei eingeschalteten Quests die Prüfung der offenen
 Hauptquest. Ein Zug hat so bis zu fünf Aufrufe nach der Erzählung. Die Änderung gilt für alle Spiele ab dem nächsten Zug.
+Die Obergrenze gilt auch beim Spielstart, für die Extraktion und bei
+eingeschalteten Quests den Aufruf zur Hauptquest, der hinter der Extraktion
+wartet.
 Lässt sich der Wert nicht lesen, gilt der Standard.
 
 | Einstellung | Typ | Standard | Wirkung |
@@ -73,7 +76,7 @@ Gesetzt in `compose.yaml`; Standardwerte gelten ohne Docker.
 | `[logging] content_file_backup_count` | Zahl | `5` | nein | Backups der Inhaltsdatei |
 | `[story_summary] interval` | Zahl | `5` | nein | Vorgabe (1–20): nach so vielen Zügen wird zusammengefasst, bis ein Admin unter Einstellungen → Spiel etwas gespeichert hat. Ein Wert außerhalb von 1 bis 20 verhindert den Start. Beim Erzählen gehen alle noch nicht zusammengefassten Züge im Wortlaut mit (mindestens die letzten 2, höchstens die letzten 20); eine große Zahl verlängert also die Anfrage an das Modell |
 | `[story_summary] context_segment_count` | Zahl | `2` | nein | Wie viele neueste Segmente in den Erzählkontext gehen |
-| `[extraction] parts` | Zahl 1–3 | `3` | nein | In wie viele Modellaufrufe die Zug-Extraktion geteilt wird (1: ein gemeinsamer Aufruf; 2: Entitäten, Schauplatz und Beziehungen / Fakten; 3: Entitäten und Schauplatz / Beziehungen / Fakten). Wie viele davon gleichzeitig laufen, steht unter „Ablauf eines Zuges“ (oben) |
+| `[extraction] parts` | Zahl 1–3 | `3` | nein | In wie viele Modellaufrufe die Extraktion geteilt wird, im Zug und beim Spielstart (1: ein gemeinsamer Aufruf; 2: Entitäten, Schauplatz und Beziehungen / Fakten; 3: Entitäten und Schauplatz / Beziehungen / Fakten). Wie viele davon gleichzeitig laufen, steht unter „Ablauf eines Zuges“ (oben) |
 | `[scene_image] enabled` | Boolesch | im Code `false`, im Repo `true` | nein | Szenenbilder ein/aus; aus: Capability meldet `enabled: false`, andere Endpunkte 409 |
 | `[scene_image] provider` | Text | `modal` | nein | Bildanbieter |
 | `[scene_image] turn_window` | Zahl | `3` | nein | Aus wie vielen letzten Zügen der Bildprompt entsteht |
@@ -118,10 +121,14 @@ Spielereingabe („Weitererzählen“). Sie steht in `<Version>.toml` und in all
 wortgleich und ist wie jede Aufgabe in den Einstellungen bearbeitbar; fehlt sie
 in einer vorhandenen Datenbank, wird sie beim Start nachgetragen.
 
-Die Aufgabe `main_quest_opening` leitet bei eingeschalteten Quests mit der
-Eröffnung eine Hauptquest ab: Ihr Text steht dann zusätzlich in den
-Systemanweisungen der Eröffnung. Auch sie wird beim Start in einer
-vorhandenen Datenbank nachgetragen.
+Die Aufgabe `worldstate_extraction_opening` kommt beim Spielstart zu jedem
+Aufruf der Extraktion hinzu und sagt nur, was dort anders ist. Sie wird beim
+Start in einer vorhandenen Datenbank nachgetragen. Die frühere Aufgabe
+`worldstate_initialization` bleibt in solchen Datenbanken stehen, wird aber
+nicht mehr verwendet.
+
+Die frühere Aufgabe `main_quest_opening` (Hauptquest in der Eröffnung) bleibt
+in vorhandenen Datenbanken stehen, wird aber nicht mehr verwendet.
 
 Die Aufgabe `main_quest_narration` sagt dem Erzählmodell, wie es mit der
 offenen Hauptquest umgeht: als Richtung, nicht als Zwang. Ihr Text steht nach
@@ -132,8 +139,9 @@ einer vorhandenen Datenbank nachgetragen.
 Zwei weitere Aufgaben gehören zum Zählen und Beenden einer Quest:
 `main_quest_check` fragt mit dem Modell der Extraktion, was die Erzählung für
 die Etappen der offenen Hauptquest abschließt.
-`main_quest_next` leitet mit dem Story-Modell eine neue Hauptquest ab, wenn der
-Spieler danach fragt. Auch sie werden beim Start in einer vorhandenen Datenbank nachgetragen.
+`main_quest_next` leitet mit dem Story-Modell eine Hauptquest ab: beim
+Spielstart die erste, im Spiel eine neue, wenn der Spieler danach fragt. Auch
+sie werden beim Start in einer vorhandenen Datenbank nachgetragen.
 
 Wie viel wörtliche Rede ein Abschnitt enthält, bestimmt die Kategorie
 `prose_style`; Eröffnung und Zug weisen das Modell in `<Version>.toml` und in

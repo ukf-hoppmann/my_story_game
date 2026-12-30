@@ -6,18 +6,11 @@ from dataclasses import dataclass, replace
 
 from story_game.application.contracts import Failure, OperationResult, Success
 from story_game.application.game_state.errors import GameStateOperationError
-from story_game.application.initialization_models import (
-    MAIN_QUEST_DESCRIPTION_MAX_LENGTH,
-    MAIN_QUEST_STAGE_TEXT_MAX_LENGTH,
-    MAIN_QUEST_TITLE_MAX_LENGTH,
-    ProposedMainQuest,
-    ProposedStage,
-)
-from story_game.application.main_quest.clip_text import clip_at_word
+from story_game.application.initialization_models import ProposedMainQuest
 from story_game.application.main_quest.derive_main_quest import (
-    DeriveMainQuest,
     DeriveMainQuestRequest,
 )
+from story_game.application.main_quest.draft_main_quest import DraftMainQuest
 from story_game.application.main_quest.errors import GoalError, GoalErrorKind
 from story_game.application.main_quest.goal_access import (
     check_no_turn_running,
@@ -65,8 +58,7 @@ class ProposeMainQuest:
     """Ask the model for the next main quest; nothing is written.
 
     Every reason to refuse is checked before the model call, and no database
-    transaction is open while the model answers. The call is tried a second
-    time. The context is the one the turn would have had: the latest section is
+    transaction is open while the model answers. The context is the one the turn would have had: the latest section is
     the narration, the ones before are selected like the frame of a turn.
     """
 
@@ -77,7 +69,7 @@ class ProposeMainQuest:
         inputs: PlayerInputStore,
         world_tracking: WorldTrackingPolicy,
         select_frame: SelectAlwaysIncluded,
-        derive: DeriveMainQuest,
+        draft: DraftMainQuest,
         budget: SelectionBudget = SelectionBudget(),
     ) -> None:
         self._run_reader = run_reader
@@ -85,7 +77,7 @@ class ProposeMainQuest:
         self._inputs = inputs
         self._world_tracking = world_tracking
         self._select_frame = select_frame
-        self._derive = derive
+        self._draft = draft
         self._budget = budget
 
     def apply(
@@ -111,26 +103,7 @@ class ProposeMainQuest:
         prepared = self._derive_request(state, request.rejected_titles)
         if isinstance(prepared, Failure):
             return prepared
-        derived = self._derive.apply(prepared.data)
-        if isinstance(derived, Failure):
-            derived = self._derive.apply(prepared.data)
-        if isinstance(derived, Failure):
-            return derived
-        return Success(
-            ProposedMainQuest(
-                clip_at_word(derived.data.title, MAIN_QUEST_TITLE_MAX_LENGTH),
-                clip_at_word(
-                    derived.data.description, MAIN_QUEST_DESCRIPTION_MAX_LENGTH
-                ),
-                tuple(
-                    ProposedStage(
-                        clip_at_word(stage.text, MAIN_QUEST_STAGE_TEXT_MAX_LENGTH),
-                        stage.target,
-                    )
-                    for stage in derived.data.stages
-                ),
-            )
-        )
+        return self._draft.apply(prepared.data)
 
     def _derive_request(
         self, state: GameState, rejected_titles: tuple[str, ...]

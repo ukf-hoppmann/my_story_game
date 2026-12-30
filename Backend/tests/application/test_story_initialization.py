@@ -324,45 +324,20 @@ def test_keeps_a_model_failure_as_the_visible_cause() -> None:
     assert result.error.cause.kind is LLMErrorKind.TIMEOUT
 
 
-QUEST_TEXT = (
-    FilePromptPackageCatalog(PROMPT_ROOT)
-    .load("story.base", "1")
-    .task("main_quest_opening")
-    .text
-)
-
-
-def test_an_opening_with_quests_asks_for_the_main_quest_and_passes_it_on() -> None:
-    quest = ProposedMainQuest("Den Bruder finden", "Maren findet ihren Bruder.")
-    generator = RecordingGenerator(Success(InitialStoryText("Prosa.", (), quest)))
-
-    result = operation(generator).apply(
-        GenerateInitialStoryStateRequest(
-            configuration(), "Maren sucht ihren Bruder.", (player_character(),)
-        )
-    )
-
-    assert generator.call.request.main_quest_wanted is True
-    assert QUEST_TEXT.strip() in generator.call.request.system_prompts
-    assert isinstance(result, Success)
-    assert result.data.main_quest == quest
-
-
-def test_an_opening_without_quests_asks_for_none() -> None:
+@pytest.mark.parametrize("quests_enabled", [True, False])
+def test_the_opening_asks_for_no_main_quest(quests_enabled: bool) -> None:
     generator = RecordingGenerator(Success(InitialStoryText("Prosa.", ())))
 
     result = operation(generator).apply(
         GenerateInitialStoryStateRequest(
-            configuration(quests_enabled=False),
+            configuration(quests_enabled=quests_enabled),
             "Maren sucht ihren Bruder.",
             (player_character(),),
         )
     )
 
-    assert generator.call.request.main_quest_wanted is False
-    assert not any("main_quest" in text for text in generator.call.request.system_prompts)
     assert isinstance(result, Success)
-    assert result.data.main_quest is None
+    assert not any("main_quest" in text for text in generator.call.request.system_prompts)
 
 
 @pytest.mark.parametrize(("title", "description"), [(" ", "Text"), ("Text", "")])
@@ -371,28 +346,38 @@ def test_a_proposed_main_quest_needs_both_texts(title: str, description: str) ->
         ProposedMainQuest(title, description)
 
 
-def test_the_main_quest_task_has_the_approved_wording() -> None:
-    assert " ".join(QUEST_TEXT.split()) == (
-        "Diese Geschichte hat eine Hauptquest: das große Vorhaben der Spielerfigur "
-        "oder, wenn mehrere Figuren gespielt werden, ihr gemeinsames. Leite sie aus "
-        "dem Initialprompt, den erzählerischen Vorgaben und deiner Eröffnung ab und "
-        "gib sie in main_quest zurück. title nennt das Vorhaben in höchstens acht "
-        "Wörtern, etwa „Den verschwundenen Bruder finden“. description sagt in ein "
-        "bis zwei Sätzen, was erreicht werden soll und woran man erkennt, dass es "
-        "geschafft ist. stages sagt, was erreicht sein muss, damit die Quest "
-        "erledigt ist: ein bis drei Etappen mit text und target. Meistens ist es "
-        "genau eine mit target 1, etwa „Den Schatz finden“. target ist nur größer "
-        "als 1, wenn die Quest selbst mehrere gleichartige Dinge verlangt, etwa "
-        "„Ein Siegel finden“ mit target 3. Lege dann eine Zahl von 2 bis 5 fest "
-        "und schreibe nie „mehrere“ oder „einige“. Eine weitere Etappe gibt es "
-        "nur, wenn die Quest selbst noch etwas anderes verlangt, etwa erst drei "
-        "kleine Aufträge, dann einen großen. Schritte auf dem Weg sind keine "
-        "Etappen, etwa „Die Karte finden“ bei einer Schatzsuche. text nennt ein "
-        "Ergebnis, das erkennbar abgeschlossen ist: „Einen kleinen Auftrag "
-        "erledigen“, nicht „annehmen“. title, description und stages "
-        "widersprechen sich nicht. Die Quest trägt über viele Abschnitte. Sie ist nicht der "
-        "nächste Schritt und schreibt keinen Weg vor. Auch eine ruhige Geschichte "
-        "hat eine; formuliere sie dann offen, etwa „Ihr Vertrauen gewinnen“. Verrate "
-        "darin nichts, was die Spielerfigur noch nicht wissen kann. Erwähne die "
-        "Quest in der Erzählung nicht als Aufgabe."
+def test_the_suggested_title_of_the_opening_is_passed_on() -> None:
+    generator = RecordingGenerator(
+        Success(InitialStoryText("Prosa.", (), suggested_title="Der alte Dungeon"))
     )
+
+    result = operation(generator).apply(
+        GenerateInitialStoryStateRequest(configuration(), "Maren wartet.")
+    )
+
+    assert isinstance(result, Success)
+    assert result.data.suggested_title == "Der alte Dungeon"
+
+
+@pytest.mark.parametrize("blank_title", ["", "   "], ids=["empty", "whitespace"])
+def test_a_blank_title_falls_back_to_a_timestamped_default(blank_title: str) -> None:
+    generator = RecordingGenerator(
+        Success(InitialStoryText("Prosa.", (), suggested_title=blank_title))
+    )
+
+    result = operation(generator).apply(
+        GenerateInitialStoryStateRequest(configuration(), "Maren wartet.")
+    )
+
+    assert isinstance(result, Success)
+    assert result.data.suggested_title == "Neue Geschichte – 10.08.2026 00:00"
+
+
+def test_the_opening_prompt_asks_for_a_title() -> None:
+    generator = RecordingGenerator(Success(InitialStoryText("Prosa.", ())))
+
+    operation(generator).apply(
+        GenerateInitialStoryStateRequest(configuration(), "Maren wartet.")
+    )
+
+    assert "suggested_title" in generator.call.request.system_prompts[0]

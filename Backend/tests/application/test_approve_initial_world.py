@@ -20,9 +20,12 @@ from story_game.application.diagnostics import (
 )
 from story_game.application.llm import (
     CandidateEntity,
+    CandidateEntityUpdate,
+    CandidateRemoval,
+    CandidateSceneReference,
     CandidateFact,
     CandidateLink,
-    WorldInitializationCandidate,
+    TurnChangeCandidate,
 )
 from story_game.domain import (
     ActorRole,
@@ -32,9 +35,10 @@ from story_game.domain import (
 )
 from tests.application.diagnostics_double import FakeDiagnosticsLog
 from tests.ids import sid
+from tests.helpers.opening_candidate import opening_candidate
 
 
-def approve(candidate: WorldInitializationCandidate, diagnostics=None):
+def approve(candidate: TurnChangeCandidate, diagnostics=None):
     numbers = count(1)
     diagnostics = diagnostics or FakeDiagnosticsLog()
     result = build_approve_initial_world(
@@ -66,7 +70,7 @@ def labels(world) -> list[str]:
 
 def test_of_two_owners_of_one_item_the_last_counts() -> None:
     world, diagnostics = approve(
-        WorldInitializationCandidate(
+        opening_candidate(
             entities=(
                 character("Eva"),
                 character("Lora"),
@@ -126,7 +130,7 @@ def test_of_two_owners_of_one_item_the_last_counts() -> None:
 
 def test_every_character_gets_the_neutral_role_and_other_kinds_none() -> None:
     world, _ = approve(
-        WorldInitializationCandidate(
+        opening_candidate(
             entities=(character("maren"), location("dungeon"), item("lampe")),
             links=(CandidateLink("maren", "lampe", RelationKind.POSSESSES, 1),),
         )
@@ -141,7 +145,7 @@ def test_every_character_gets_the_neutral_role_and_other_kinds_none() -> None:
 
 def test_references_match_regardless_of_case_and_surrounding_whitespace() -> None:
     world, diagnostics = approve(
-        WorldInitializationCandidate(
+        opening_candidate(
             entities=(character(" Maren "), location("Dungeon")),
             links=(CandidateLink("MAREN", "dungeon ", RelationKind.LOCATED_IN),),
             facts=(CandidateFact("Maren friert.", "maren"),),
@@ -157,7 +161,7 @@ def test_references_match_regardless_of_case_and_surrounding_whitespace() -> Non
 
 def test_exact_duplicate_links_are_merged_and_do_not_drop_each_other() -> None:
     world, diagnostics = approve(
-        WorldInitializationCandidate(
+        opening_candidate(
             entities=(character("eva"), item("tuch")),
             links=(
                 CandidateLink("eva", "tuch", RelationKind.POSSESSES, 1, "trägt es"),
@@ -172,7 +176,7 @@ def test_exact_duplicate_links_are_merged_and_do_not_drop_each_other() -> None:
 
 def test_a_duplicate_local_reference_drops_its_entities_and_dependents() -> None:
     world, diagnostics = approve(
-        WorldInitializationCandidate(
+        opening_candidate(
             entities=(
                 character("eva"),
                 location("raum"),
@@ -198,7 +202,7 @@ def test_a_duplicate_local_reference_drops_its_entities_and_dependents() -> None
 
 def test_an_unknown_reference_drops_only_the_item_naming_it() -> None:
     world, diagnostics = approve(
-        WorldInitializationCandidate(
+        opening_candidate(
             entities=(character("eva"), location("raum")),
             links=(
                 CandidateLink("eva", "raum", RelationKind.LOCATED_IN),
@@ -217,7 +221,7 @@ def test_an_unknown_reference_drops_only_the_item_naming_it() -> None:
 
 def test_an_unknown_scene_location_is_dropped_and_the_rest_kept() -> None:
     world, diagnostics = approve(
-        WorldInitializationCandidate(
+        opening_candidate(
             entities=(location("raum"),),
             scene_refs=("keller", "raum"),
         )
@@ -229,7 +233,7 @@ def test_an_unknown_scene_location_is_dropped_and_the_rest_kept() -> None:
 
 def test_a_scene_on_a_non_location_is_dropped() -> None:
     world, diagnostics = approve(
-        WorldInitializationCandidate(
+        opening_candidate(
             entities=(character("eva"), location("raum")),
             scene_refs=("eva", "raum"),
         )
@@ -244,7 +248,7 @@ def test_a_scene_on_a_non_location_is_dropped() -> None:
 
 def test_a_link_violating_a_domain_invariant_is_dropped_alone() -> None:
     world, diagnostics = approve(
-        WorldInitializationCandidate(
+        opening_candidate(
             entities=(character("eva"), item("tuch"), location("raum")),
             links=(
                 CandidateLink("tuch", "eva", RelationKind.POSSESSES, 1),
@@ -263,7 +267,7 @@ def test_a_link_violating_a_domain_invariant_is_dropped_alone() -> None:
 
 def test_two_places_for_one_entity_contradict_and_both_are_dropped() -> None:
     world, diagnostics = approve(
-        WorldInitializationCandidate(
+        opening_candidate(
             entities=(character("eva"), location("a"), location("b")),
             links=(
                 CandidateLink("eva", "a", RelationKind.LOCATED_IN),
@@ -277,7 +281,7 @@ def test_two_places_for_one_entity_contradict_and_both_are_dropped() -> None:
 
 
 def test_an_empty_candidate_yields_an_empty_world_and_only_the_counts() -> None:
-    world, diagnostics = approve(WorldInitializationCandidate())
+    world, diagnostics = approve(opening_candidate())
 
     assert world.entities == () and world.links == () and world.facts == ()
     assert world.scene_location_ids == ()
@@ -288,7 +292,7 @@ def test_an_empty_candidate_yields_an_empty_world_and_only_the_counts() -> None:
 
 def test_an_almost_entirely_invalid_candidate_still_yields_a_world() -> None:
     world, diagnostics = approve(
-        WorldInitializationCandidate(
+        opening_candidate(
             entities=(character("eva"),),
             links=(CandidateLink("eva", "weg_1", RelationKind.LOCATED_IN),),
             facts=(CandidateFact("Nichts.", "weg_1"),),
@@ -302,7 +306,7 @@ def test_an_almost_entirely_invalid_candidate_still_yields_a_world() -> None:
 
 def test_a_self_referencing_link_is_dropped_without_an_exception() -> None:
     world, diagnostics = approve(
-        WorldInitializationCandidate(
+        opening_candidate(
             entities=(character("maren"),),
             links=(CandidateLink("maren", "maren", RelationKind.KNOWS),),
         )
@@ -315,7 +319,7 @@ def test_a_self_referencing_link_is_dropped_without_an_exception() -> None:
 
 def test_a_reference_that_looks_like_the_old_reserved_word_is_ordinary() -> None:
     world, diagnostics = approve(
-        WorldInitializationCandidate(
+        opening_candidate(
             entities=(character("player_character", "Alma"),)
         )
     )
@@ -327,7 +331,7 @@ def test_a_reference_that_looks_like_the_old_reserved_word_is_ordinary() -> None
 
 def test_an_alias_matching_a_seed_name_is_not_policed() -> None:
     world, diagnostics = approve(
-        WorldInitializationCandidate(
+        opening_candidate(
             entities=(
                 CandidateEntity("alma", EntityKind.CHARACTER, "Alma", aliases=("maren",)),
             )
@@ -339,7 +343,7 @@ def test_an_alias_matching_a_seed_name_is_not_policed() -> None:
 
 def test_a_duplicated_scene_reference_is_dropped_and_other_items_stay() -> None:
     world, diagnostics = approve(
-        WorldInitializationCandidate(
+        opening_candidate(
             entities=(location("dungeon"), character("eva")),
             links=(CandidateLink("eva", "dungeon", RelationKind.LOCATED_IN),),
             scene_refs=("dungeon", "Dungeon"),
@@ -351,3 +355,23 @@ def test_a_duplicated_scene_reference_is_dropped_and_other_items_stay() -> None:
     assert {(e.area, e.cause) for e in dropped(diagnostics)} == {
         ("scene", DropCause.INVARIANT)
     }
+
+
+def test_only_new_entities_links_facts_and_the_scene_are_used() -> None:
+    """The opening is compared with nothing, so there is nothing to change."""
+    world, diagnostics = approve(
+        TurnChangeCandidate(
+            new_entities=(character("Eva"), location("Halle")),
+            added_links=(CandidateLink("Eva", "Halle", RelationKind.LOCATED_IN),),
+            added_facts=(CandidateFact("Eva schuldet Geld.", "Eva"),),
+            scene=(CandidateSceneReference("Halle"),),
+            entity_updates=(CandidateEntityUpdate("e1", aliases=("Ev",)),),
+            removed_links=(CandidateRemoval("l1"),),
+            removed_facts=(CandidateRemoval("f1"),),
+            deactivated_entities=(CandidateRemoval("e2"),),
+        )
+    )
+
+    assert labels(world) == ["Eva", "Halle"]
+    assert len(world.links) == 1 and len(world.facts) == 1
+    assert dropped(diagnostics) == []

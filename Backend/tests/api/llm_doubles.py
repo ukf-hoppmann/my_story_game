@@ -7,7 +7,7 @@ talks to a live LM Studio for human inspection), these doubles let
 end to end — real prompt
 building, real domain validation, real (in-memory) persistence — without a
 model server. Every candidate returned is deliberately empty: an empty
-``WorldInitializationCandidate``/``TurnChangeCandidate`` is a structurally
+``TurnChangeCandidate`` is a structurally
 valid "the model proposed nothing" result, which is enough to exercise the
 success path without hand-authoring narrative entities.
 """
@@ -25,7 +25,6 @@ from story_game.application.llm import (
     ModelSelection,
     StorySummaryText,
     TurnChangeCandidate,
-    WorldInitializationCandidate,
 )
 
 
@@ -45,9 +44,6 @@ class FakeStoryInitializationPort:
             InitialStoryText(
                 "[Test] Eröffnungsprosa.",
                 ("[Test] Option A", "[Test] Option B"),
-                ProposedMainQuest("[Test] Quest", "[Test] Ziel der Quest.")
-                if call.request.main_quest_wanted
-                else None,
             )
         )
 
@@ -61,11 +57,6 @@ class UnreachableStoryInitializationPort:
             "Der Modell-Port wurde aufgerufen, obwohl die Konfiguration vorher "
             "hätte abgelehnt werden müssen"
         )
-
-
-class FakeInitialWorldExtractionPort:
-    def extract(self, call):
-        return Success(WorldInitializationCandidate())
 
 
 class FakeStoryGenerationPort:
@@ -95,7 +86,7 @@ class FakeMainQuestCheckPort:
 class FakeMainQuestDerivationPort:
     def derive(self, call):
         return Success(
-            ProposedMainQuest("[Test] Nächste Quest", "[Test] Ziel der Quest.")
+            ProposedMainQuest("[Test] Quest", "[Test] Ziel der Quest.")
         )
 
 

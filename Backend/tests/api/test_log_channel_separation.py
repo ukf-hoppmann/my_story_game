@@ -18,7 +18,6 @@ import httpx
 
 from story_game.api.background_turns import BackgroundTurnRunner
 from story_game.application import (
-    ExtractInitialWorldState,
     ProposeGameRun,
     Success,
 )
@@ -27,13 +26,17 @@ from story_game.application.initialization_models import ControllableCharacterSe
 from story_game.application.llm import (
     GenerationConfiguration,
     GenerationOptions,
-    InitialExtractionPromptSelectionResolver,
+    ExtractionPromptSelectionResolver,
     ModelSelection,
     StoryInitializationPromptResolver,
 )
 from story_game.application.propose_game_run import ProposeGameRunRequest
 from story_game.application.run_initiator import RunInitiator
 from story_game.application.story_initialization import GenerateInitialStoryState
+from story_game.application.extract_story_turn_changes import (
+    build_extract_story_turn_changes,
+)
+from tests.application.turn_schedule_double import FixedTurnSchedulePolicy
 from story_game.domain import (
     ActorProfile,
     ActorRole,
@@ -49,9 +52,6 @@ from story_game.infrastructure.llm.openai_compatible.story_generation_adapter im
 )
 from story_game.infrastructure.llm.openai_compatible.story_initialization_adapter import (
     OpenAiCompatibleStoryInitializationAdapter,
-)
-from story_game.infrastructure.llm.openai_compatible.initial_extraction_adapter import (
-    OpenAiCompatibleInitialWorldExtractionAdapter,
 )
 from story_game.infrastructure.llm.openai_compatible.turn_extraction_adapter import (
     OpenAiCompatibleTurnExtractionAdapter,
@@ -78,6 +78,12 @@ from tests.application.test_play_story_turn import (
 from tests.application.test_propose_game_run import configuration
 from tests.ids import sid
 from story_game.application.initialize_story import build_initialize_story
+from story_game.application.llm import MainQuestPromptResolver
+from story_game.application.main_quest.derive_main_quest import DeriveMainQuest
+from story_game.application.main_quest.draft_main_quest import DraftMainQuest
+from story_game.infrastructure.llm.openai_compatible.main_quest_adapters import (
+    OpenAiCompatibleMainQuestDerivationAdapter,
+)
 from story_game.application.world_approval.approve_initial_world import build_approve_initial_world
 from story_game.application.world_approval.approve_story_turn_changes import build_approve_story_turn_changes
 
@@ -109,6 +115,25 @@ def _reply(document: dict) -> httpx.Response:
     )
 
 
+def _new_entity(ref: str, kind: str, label: str, description: str) -> dict[str, object]:
+    return {
+        "local_ref": ref,
+        "kind": kind,
+        "label": label,
+        "same_as": None,
+        "item_type": None,
+        "description": description,
+        "conditions": [],
+        "aliases": [],
+        "evidence": MARKER_PROSE,
+    }
+
+
+def _is_opening(incoming: httpx.Request) -> bool:
+    messages = json.loads(incoming.content)["messages"]
+    return "Dies ist die Eröffnung eines neuen Spiels" in messages[0]["content"]
+
+
 def _fake_model(incoming: httpx.Request) -> httpx.Response:
     name = json.loads(incoming.content)["response_format"]["json_schema"]["name"]
     if name == "story_generation":
@@ -122,33 +147,28 @@ def _fake_model(incoming: httpx.Request) -> httpx.Response:
                 "continuation_options": [f"{MARKER_PROSE} weiter"],
             }
         )
-    if name == "world_initialization":
+    if name == "main_quest_next":
         return _reply(
             {
-                "entities": [
-                    {
-                        "local_ref": "figur",
-                        "kind": "character",
-                        "label": MARKER_NAME,
-                        "item_type": None,
-                        "description": MARKER_PROSE,
-                        "conditions": [],
-                        "aliases": [],
-                    },
-                    {
-                        "local_ref": "ort",
-                        "kind": "location",
-                        "label": "Raum",
-                        "item_type": None,
-                        "description": "",
-                        "conditions": [],
-                        "aliases": [],
-                    },
+                "title": f"{MARKER_PROSE} Quest",
+                "description": f"{MARKER_PROSE} Ziel.",
+                "stages": [{"text": f"{MARKER_PROSE} Etappe", "target": 1}],
+            }
+        )
+    if _is_opening(incoming):
+        return _reply(
+            {
+                "new_entities": [
+                    _new_entity("figur", "character", MARKER_NAME, MARKER_PROSE),
+                    _new_entity("ort", "location", "Raum", ""),
                 ],
-                "links": [],
-                "facts": [],
-                "scene_refs": ["ort"],
-                "suggested_title": MARKER_PROSE,
+                "entity_updates": [],
+                "added_links": [],
+                "removed_links": [],
+                "added_facts": [],
+                "removed_facts": [],
+                "deactivated_entities": [],
+                "scene": [{"reference": "ort", "evidence": MARKER_PROSE}],
             }
         )
     return _reply(
@@ -295,13 +315,24 @@ def _start_game(router: LogRouter) -> None:
             lambda: datetime.now(UTC),
             diagnostics,
         ),
-        ExtractInitialWorldState(
-            InitialExtractionPromptSelectionResolver(catalog),
+        build_extract_story_turn_changes(
+            ExtractionPromptSelectionResolver(catalog),
             _Config(),
-            OpenAiCompatibleInitialWorldExtractionAdapter(client, "lmstudio", "LM Studio", router),
-            diagnostics=diagnostics,
+            OpenAiCompatibleTurnExtractionAdapter(client, "lmstudio", "LM Studio", router),
+            diagnostics,
+        ),
+        DraftMainQuest(
+            DeriveMainQuest(
+                MainQuestPromptResolver(catalog),
+                _Config(),
+                OpenAiCompatibleMainQuestDerivationAdapter(
+                    client, "lmstudio", "LM Studio", router
+                ),
+                diagnostics,
+            )
         ),
         diagnostics,
+        turn_schedule=FixedTurnSchedulePolicy(),
         approve_world=build_approve_initial_world(diagnostics=diagnostics),
     )
     propose = ProposeGameRun(

@@ -83,13 +83,6 @@ class StoryInitializationPromptResolver:
     def __init__(self, catalog: PromptPackageCatalog) -> None:
         self.catalog = catalog
 
-    def main_quest(self, configuration: GameConfiguration) -> PromptTask:
-        """The extra instruction of an opening that has to propose a main quest."""
-        return self.catalog.load(
-            configuration.prompt_package_id,
-            configuration.prompt_package_version,
-        ).task("main_quest_opening")
-
     def resolve(self, configuration: GameConfiguration) -> StoryPromptSelection:
         package = self.catalog.load(
             configuration.prompt_package_id,
@@ -120,6 +113,12 @@ class ExtractionPromptSelectionResolver:
             task=task,
             option=_resolved_option("extraction", "combined", option),
             directives=package.directives_for(task.id),
+        )
+
+    def opening(self, package_id: str, package_version: str) -> PromptTask:
+        """The extra task of the extraction at game start."""
+        return self.catalog.load(package_id, package_version).task(
+            "worldstate_extraction_opening"
         )
 
     def resolve_part(
@@ -249,22 +248,6 @@ class SceneImageGenreStyleResolver:
         return (option.image_style or "").strip() or None
 
 
-class InitialExtractionPromptSelectionResolver:
-    """Resolve the extraction instructions used only for an opening narration."""
-
-    def __init__(self, catalog: PromptPackageCatalog) -> None:
-        self.catalog = catalog
-
-    def resolve(self, package_id: str, package_version: str) -> ExtractionPromptSelection:
-        package = self.catalog.load(package_id, package_version)
-        option = package.category("extraction").option("combined")
-        task = package.task("worldstate_initialization")
-        return ExtractionPromptSelection(
-            task=task,
-            option=_resolved_option("extraction", "combined", option),
-            directives=package.directives_for(task.id),
-        )
-
 
 def _resolved_option(
     category_id: str, option_id: str, option: PromptOption
@@ -297,7 +280,6 @@ __all__ = [
     "SceneImagePromptSelection",
     "ExtractionPromptSelection",
     "ExtractionPromptSelectionResolver",
-    "InitialExtractionPromptSelectionResolver",
     "MainQuestPromptResolver",
     "ResolvedPromptOption",
     "StoryPromptSelection",

@@ -4,7 +4,6 @@ from pathlib import Path
 
 from story_game.application.llm import (
     ExtractionPromptSelectionResolver,
-    InitialExtractionPromptSelectionResolver,
     StoryInitializationPromptResolver,
     StoryPromptSelectionResolver,
 )
@@ -141,15 +140,7 @@ def test_extraction_selection_uses_only_the_combined_extraction_option() -> None
     assert not hasattr(selection, "options")
 
 
-def test_initial_extraction_selection_uses_its_own_task() -> None:
-    resolver = InitialExtractionPromptSelectionResolver(
-        FilePromptPackageCatalog(PROMPT_ROOT)
-    )
+def test_the_opening_task_is_resolved_from_the_package() -> None:
+    resolver = ExtractionPromptSelectionResolver(FilePromptPackageCatalog(PROMPT_ROOT))
 
-    selection = resolver.resolve("story.base", "1")
-
-    assert selection.task.id == "worldstate_initialization"
-    assert "ohne eine von ihnen als Spielerfigur zu markieren" in selection.task.text
-    assert "höchstens einmal" in selection.task.text
-    assert selection.option.category_id == "extraction"
-    assert selection.option.option_id == "combined"
+    assert resolver.opening("story.base", "1").id == "worldstate_extraction_opening"

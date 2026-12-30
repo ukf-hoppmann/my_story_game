@@ -17,7 +17,6 @@ class TaskFormats:
 
     story_generation: WireFormat | None = None
     story_initialization: WireFormat | None = None
-    initial_extraction: WireFormat | None = None
     turn_extraction: WireFormat | None = None
     summary: WireFormat | None = None
     main_quest_check: WireFormat | None = None

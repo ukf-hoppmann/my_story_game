@@ -177,3 +177,34 @@ def test_the_derivation_reads_the_stages(provider: Provider) -> None:
     assert result == Success(
         ProposedMainQuest("Vertrauen", "x", (ProposedStage("Auftraege", 5),))
     )
+
+
+@pytest.mark.parametrize(
+    "stages",
+    ["null", '"drei Siegel"', "[]", '[{"text": ""}]', "[null]", '[{"target": 2}]'],
+)
+def test_unusable_stages_never_cost_the_derived_quest(
+    provider: Provider, stages: str
+) -> None:
+    answer = f'{{"title": "Vertrauen", "description": "x", "stages": {stages}}}'
+
+    result = main_quest_derivation_adapter(provider, RecordingClient(answer)).derive(
+        _call(provider, DERIVATION)
+    )
+
+    assert result == Success(ProposedMainQuest("Vertrauen", "x"))
+
+
+def test_a_target_that_is_no_number_counts_as_one(provider: Provider) -> None:
+    answer = (
+        '{"title": "Vertrauen", "description": "x",'
+        ' "stages": [{"text": "Siegel", "target": "mehrere"}]}'
+    )
+
+    result = main_quest_derivation_adapter(provider, RecordingClient(answer)).derive(
+        _call(provider, DERIVATION)
+    )
+
+    assert result == Success(
+        ProposedMainQuest("Vertrauen", "x", (ProposedStage("Siegel", 1),))
+    )

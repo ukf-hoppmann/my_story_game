@@ -18,7 +18,6 @@ from story_game.application.llm import (
     CandidateRemoval,
     CandidateSceneReference,
     TurnChangeCandidate,
-    WorldInitializationCandidate,
 )
 from story_game.application.select_extraction_excerpt import (
     SelectExtractionExcerptRequest,
@@ -42,6 +41,7 @@ from story_game.domain import (
 )
 from tests.application import turn_context_world as context
 from tests.ids import sid
+from tests.helpers.opening_candidate import opening_candidate
 
 CHARACTER, LOCATION, ITEM = EntityKind.CHARACTER, EntityKind.LOCATION, EntityKind.ITEM
 POSSESSES, LOCATED = RelationKind.POSSESSES, RelationKind.LOCATED_IN
@@ -52,7 +52,7 @@ def thing(ref: str, label: str, **more) -> CandidateEntity:
     return CandidateEntity(ref, ITEM, label, **more)
 
 
-START = WorldInitializationCandidate(
+START = opening_candidate(
     entities=(
         CandidateEntity("jorin", CHARACTER, "Jorin"),
         CandidateEntity("wirt", CHARACTER, "Wirt"),

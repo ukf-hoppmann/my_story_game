@@ -29,7 +29,6 @@ from story_game.application import (
     ConfirmGameRunProposal,
     ConfirmGameRunProposalRequest,
     ExtractedTurnChanges,
-    ExtractInitialWorldState,
     ExtractStoryTurnChangesRequest,
     GenerateStory,
     GenerateStoryRequest,
@@ -59,7 +58,6 @@ from story_game.application.game_state import (
 )
 from story_game.application.llm import (
     ExtractionPromptSelectionResolver,
-    InitialExtractionPromptSelectionResolver,
     InitialStoryText,
     LLMGenerationCall,
     StoryInitializationPromptResolver,
@@ -105,9 +103,6 @@ from story_game.infrastructure.llm.openai_compatible.story_generation_adapter im
 from story_game.infrastructure.llm.openai_compatible.story_initialization_adapter import (
     OpenAiCompatibleStoryInitializationAdapter,
 )
-from story_game.infrastructure.llm.openai_compatible.initial_extraction_adapter import (
-    OpenAiCompatibleInitialWorldExtractionAdapter,
-)
 from story_game.infrastructure.llm.openai_compatible.turn_extraction_adapter import (
     OpenAiCompatibleTurnExtractionAdapter,
 )
@@ -132,6 +127,11 @@ from .live_settings import live_base_url
 from story_game.application.extract_story_turn_changes import build_extract_story_turn_changes
 from story_game.application.initialize_story import build_initialize_story
 from story_game.application.llm import MainQuestPromptResolver
+from story_game.application.main_quest.derive_main_quest import DeriveMainQuest
+from story_game.application.main_quest.draft_main_quest import DraftMainQuest
+from story_game.infrastructure.llm.openai_compatible.main_quest_adapters import (
+    OpenAiCompatibleMainQuestDerivationAdapter,
+)
 from story_game.application.main_quest.follow_main_quest import (
     FollowMainQuest,
     build_follow_main_quest,
@@ -484,13 +484,22 @@ class HumanInitStorySupport:
                     lambda: datetime.now(UTC),
                     diagnostics,
                 ),
-                ExtractInitialWorldState(
-                    InitialExtractionPromptSelectionResolver(_catalog()),
+                build_extract_story_turn_changes(
+                    ExtractionPromptSelectionResolver(_catalog()),
                     _resolver(),
-                    OpenAiCompatibleInitialWorldExtractionAdapter(printing, "lmstudio", "LM Studio"),
-                    diagnostics=diagnostics,
+                    OpenAiCompatibleTurnExtractionAdapter(printing, "lmstudio", "LM Studio"),
+                    diagnostics,
+                ),
+                DraftMainQuest(
+                    DeriveMainQuest(
+                        MainQuestPromptResolver(_catalog()),
+                        _resolver(),
+                        OpenAiCompatibleMainQuestDerivationAdapter(printing, "lmstudio", "LM Studio"),
+                        diagnostics,
+                    )
                 ),
                 diagnostics,
+                turn_schedule=FixedTurnSchedulePolicy(),
                 approve_world=build_approve_initial_world(),
             )
             result = operation.apply(
@@ -832,13 +841,22 @@ class HumanFullPlaythroughSupport:
                         lambda: datetime.now(UTC),
                         diagnostics,
                     ),
-                    ExtractInitialWorldState(
-                        InitialExtractionPromptSelectionResolver(_catalog()),
+                    build_extract_story_turn_changes(
+                        ExtractionPromptSelectionResolver(_catalog()),
                         _resolver(),
-                        OpenAiCompatibleInitialWorldExtractionAdapter(printing, "lmstudio", "LM Studio"),
-                        diagnostics=diagnostics,
+                        OpenAiCompatibleTurnExtractionAdapter(printing, "lmstudio", "LM Studio"),
+                        diagnostics,
+                    ),
+                    DraftMainQuest(
+                        DeriveMainQuest(
+                            MainQuestPromptResolver(_catalog()),
+                            _resolver(),
+                            OpenAiCompatibleMainQuestDerivationAdapter(printing, "lmstudio", "LM Studio"),
+                            diagnostics,
+                        )
                     ),
                     diagnostics,
+                    turn_schedule=FixedTurnSchedulePolicy(),
                     approve_world=build_approve_initial_world(),
                 ),
                 proposal_store,

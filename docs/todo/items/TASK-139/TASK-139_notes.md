@@ -2,8 +2,8 @@
 
 ## State
 
-- Goal/Status: Umgesetzt und geprüft auf Branch `claude/task-139-spielstart-hauptquest`; wartet auf Bestätigung des Owners. (2026-12-30)
-- Next step: Owner bestätigt die Task; Merge nach `main` erst nach `TASK-138`. (2026-12-30)
+- Goal/Status: Umgesetzt, geprüft und in `main` (Backend 0.14.1); wartet auf Bestätigung des Owners. (2026-12-30)
+- Next step: Owner probiert Spielstarte mit dem echten Modell und bestätigt die Task. (2026-12-30)
 - Open:
   - In vorhandenen Datenbanken bleibt der alte Eintrag `main_quest_opening` stehen; er wird nicht benutzt. (2026-12-30)
   - Wurde `main_quest_next` in der Oberfläche selbst geändert, bleibt der eigene Text; er gilt dann auch für die erste Quest. (2026-12-30)
@@ -11,9 +11,10 @@
 - Decided:
   - Regeländerungen aus der Spec und Umsetzung freigegeben, in neuer Session mit Sonnet (Owner, 2026-12-30)
   - Ein Quest-Ersteller mit eigenem Aufruf für Start und Spiel (Owner, 2026-12-30)
+  - Merge nach `main` zusammen mit `TASK-138` (Owner, 2026-12-30)
 - References: Spec TASK-139_spec.md; TASK-138, STORY-026, TASK-136
 
-State confirmed after entry 2026-12-30 — Umsetzung (07ad93e58e74)
+State confirmed after entry 2026-12-30 — Prüfung und Merge (f2a21d9397b8)
 
 ## 2026-12-30 — Anlage und Planung
 
@@ -58,6 +59,20 @@ State confirmed after entry 2026-12-30 — Umsetzung (07ad93e58e74)
 ### Decided
 
 - Status „Awaiting confirmation“.
+
+### Open
+
+- Siehe Kopf.
+
+## 2026-12-30 — Prüfung und Merge
+
+### Discussed
+
+- Ergebnis in der Planungs-Session geprüft, auch zusammengeführt mit dem neuesten `main`: Code, Regeltexte und Tests passen zur Spec.
+
+### Decided
+
+- Merge nach `main` zusammen mit `TASK-138`, vor dem Test mit dem echten Modell (Owner).
 
 ### Open
 

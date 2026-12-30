@@ -2,8 +2,8 @@
 
 ## State
 
-- Goal/Status: In progress; umgesetzt auf Branch `claude/task-138-spielstart-extraktion`, Kriterium 6 offen. (2026-12-30)
-- Next step: Ergebnis prüfen (Planungs-Session), dann drei Spielstarte mit dem echten Modell. (2026-12-30)
+- Goal/Status: In progress; umgesetzt und in `main` (Backend 0.14.1), Kriterium 6 offen. (2026-12-30)
+- Next step: Owner macht mindestens drei Spielstarte mit dem echten Modell. (2026-12-30)
 - Open:
   - Kriterium 6: mindestens drei Spielstarte mit dem Extraktionsmodell des Owners, nicht geprüft. (2026-12-30)
 - Decided:
@@ -11,9 +11,10 @@
   - Der Start läuft wie ein Zug: erst Story, dann die geteilte Extraktion (Owner, 2026-12-30)
   - Bestehendes wiederverwenden, Aufbau nach dem Composite-Muster (Owner, 2026-12-30)
   - Umsetzungsentscheidungen siehe Eintrag „Umsetzung“ (2026-12-30)
+  - Merge nach `main` vor der Prüfung von Kriterium 6 (Owner, 2026-12-30)
 - References: Spec TASK-138_spec.md; TASK-139, TASK-049, TASK-055, TASK-096
 
-State confirmed after entry 2026-12-30 — Umsetzung (c3a56d930b0a)
+State confirmed after entry 2026-12-30 — Prüfung und Merge (fd6ab8124e1f)
 
 ## 2026-12-30 — Anlage und Planung
 
@@ -66,3 +67,16 @@ State confirmed after entry 2026-12-30 — Umsetzung (c3a56d930b0a)
 
 - Kriterium 6, nicht geprüft.
 
+## 2026-12-30 — Prüfung und Merge
+
+### Discussed
+
+- Ergebnis in der Planungs-Session geprüft: Code, Regeltexte und Tests passen zur Spec. Empfehlung war, vor dem Merge mit dem echten Modell zu testen.
+
+### Decided
+
+- Merge nach `main` zusammen mit `TASK-139` vor diesem Test (Owner). Der Status bleibt „In progress“.
+
+### Open
+
+- Kriterium 6, nicht geprüft; besonders auf dauerhafte Fakten aus der Eröffnung achten.

@@ -2,8 +2,8 @@
 
 ## State
 
-- Goal/Status: Umgesetzt und geprüft auf Branch `claude/task-139-spielstart-hauptquest`; wartet auf Bestätigung des Owners. (2026-12-30)
-- Next step: Owner bestätigt die Task; Merge nach `main` erst nach `TASK-138`. (2026-12-30)
+- Goal/Status: Abgeschlossen; vom Owner bestätigt. Liegt auf Branch `claude/task-139-spielstart-hauptquest`, noch nicht in `main`. (2026-12-30)
+- Next step: Merge nach `main`, nachdem `TASK-138` geklärt ist. (2026-12-30)
 - Open:
   - In vorhandenen Datenbanken bleibt der alte Eintrag `main_quest_opening` stehen; er wird nicht benutzt. (2026-12-30)
   - Wurde `main_quest_next` in der Oberfläche selbst geändert, bleibt der eigene Text; er gilt dann auch für die erste Quest. (2026-12-30)
@@ -13,7 +13,7 @@
   - Ein Quest-Ersteller mit eigenem Aufruf für Start und Spiel (Owner, 2026-12-30)
 - References: Spec TASK-139_spec.md; TASK-138, STORY-026, TASK-136
 
-State confirmed after entry 2026-12-30 — Umsetzung (07ad93e58e74)
+State confirmed after entry 2026-12-30 — Bestätigung (4fe8041a2210)
 
 ## 2026-12-30 — Anlage und Planung
 
@@ -58,6 +58,20 @@ State confirmed after entry 2026-12-30 — Umsetzung (07ad93e58e74)
 ### Decided
 
 - Status „Awaiting confirmation“.
+
+### Open
+
+- Siehe Kopf.
+
+## 2026-12-30 — Bestätigung
+
+### Discussed
+
+- Bericht zur Umsetzung; offen blieb, dass kein echtes Sprachmodell im Einsatz war.
+
+### Decided
+
+- `TASK-139` ist abgeschlossen (Owner).
 
 ### Open
 

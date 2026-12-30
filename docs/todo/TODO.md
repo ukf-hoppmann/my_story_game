@@ -812,3 +812,35 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
     Regel entschieden; die Entscheidung steht in den Notes.
   - Summary: V5 misst, ob englische Anweisungen die Extraktion verbessern;
     das Werkzeug ist gebaut, deine Messung steht aus.
+
+- `NEW-anmeldung-entkoppeln` **Anmeldung vom Anbieter entkoppeln, Keycloak bleibt**
+  - Type: Task.
+  - Parent: None.
+  - Status: Open.
+  - Created: 2026-12-30.
+  - Priority: Normal.
+  - Dependencies: None.
+  - Goal: Backend und Frontend hängen nur noch vom Standard OpenID Connect
+    ab. Was an Keycloak besonders ist, steht an einer Stelle in der
+    Infrastruktur. Keycloak bleibt der einzige Anbieter, für Spieler und
+    Admin ändert sich nichts.
+  - Completion criteria: 1. Die API kennt nur den Port `TokenVerifier`; der
+    Adapter und das Keycloak-Profil liegen in `infrastructure/auth/`, die
+    Auswahl trifft `app.py` nach Konfiguration.
+    2. Das Frontend nutzt eine anbieterneutrale OIDC-Bibliothek statt
+    `keycloak-js` und liest keine Keycloak-Claims mehr.
+    3. Name und Admin-Recht der Oberfläche kommen aus
+    `GET /api/v1/session`.
+    4. Ein Test belegt mit einem zweiten, erfundenen Profil, dass ein
+    Anbieter mit anderen Claims ohne Änderung an API und Anwendung
+    funktioniert.
+    5. Ein unbekannter Anbieter und eine noch gesetzte alte Variable
+    `STORY_GAME_KEYCLOAK_*` brechen den Start mit klarer Meldung ab.
+    6. Mit dem echten Keycloak sind geprüft: Anmelden, Neuladen ohne neue
+    Anmeldung, Erneuern des Tokens, Abmelden, Admin-Seite mit und ohne
+    Rolle; vorhandene Spiele sind weiter sichtbar.
+    7. Interface-Docs, Kataloge und Techdocs sind angepasst, alle Tests
+    laufen.
+  - Summary: Der Anbieter der Anmeldung wird austauschbar wie bei den
+    Sprachmodellen. Keycloak bleibt, ein zweiter Anbieter kommt erst, wenn
+    das Hosting feststeht.

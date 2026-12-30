@@ -1,4 +1,4 @@
-# NEW-anmeldung-entkoppeln — Anmeldung über das Backend, Anbieter austauschbar
+# TASK-141 — Anmeldung über das Backend, Anbieter austauschbar
 
 ## State
 
@@ -12,7 +12,7 @@
   - Sitzung endet nach 12 Stunden ohne Nutzung, spätestens nach 7 Tagen (Owner, 2026-12-30)
   - Alte Variablen `STORY_GAME_KEYCLOAK_*` brechen den Start ab (Owner, 2026-12-30)
   - Regel 10 und Scope `persistence` um die Sitzungen ergänzt (Owner, 2026-12-30)
-- References: Spec NEW-anmeldung-entkoppeln_spec.md
+- References: Spec TASK-141_spec.md
 
 State confirmed after entry 2026-12-30 — Umsetzung (debea921dc7b)
 

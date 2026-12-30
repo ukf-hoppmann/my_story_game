@@ -7,4 +7,4 @@ Items:
 - my_story_game:TASK-006
 - my_story_game:TASK-024
 - my_story_game:TASK-128
-- my_story_game:NEW-anmeldung-entkoppeln
+- my_story_game:TASK-141

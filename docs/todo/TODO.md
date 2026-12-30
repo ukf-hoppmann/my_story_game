@@ -697,7 +697,8 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
   - Summary: V5 misst, ob englische Anweisungen die Extraktion verbessern;
     das Werkzeug ist gebaut, deine Messung steht aus.
 
-- `NEW-anmeldung-entkoppeln` **Anmeldung über das Backend, Anbieter austauschbar**
+- `TASK-141` **Anmeldung über das Backend, Anbieter austauschbar**
+  - Uid: 5275b331-2293-4b9b-b059-a1ddf74fd53d.
   - Type: Task.
   - Parent: None.
   - Status: Awaiting confirmation.

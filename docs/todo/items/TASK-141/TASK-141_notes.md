@@ -3,18 +3,18 @@
 ## State
 
 - Goal/Status: Das Backend meldet an und hält die Sitzung; umgesetzt und geprüft, wartet auf Bestätigung. (2026-12-30)
-- Next step: Owner legt den Client im eigenen Keycloak an, probiert die Anmeldung aus und bestätigt. (2026-12-30)
+- Next step: Owner probiert die Anmeldung im eigenen Stack aus und bestätigt. (2026-12-30)
 - Open: None (2026-12-30)
 - Decided:
   - Keycloak bleibt einziger Anbieter, ein zweiter erst bei Bedarf (Owner, 2026-12-30)
   - Sitzung im Backend statt Token im Browser (Owner, 2026-12-30)
-  - Abgemeldet zeigt das Frontend „abgemeldet“; erst der Klick auf „Anmelden“ startet die Anmeldung (Owner, 2026-12-30)
+  - Ohne Sitzung: geschützte Seite öffnet direkt die Anmeldung; endet die Sitzung bei offener Seite, erscheint die Startseite (Owner, 2026-12-30)
   - Sitzung endet nach 12 Stunden ohne Nutzung, spätestens nach 7 Tagen (Owner, 2026-12-30)
   - Alte Variablen `STORY_GAME_KEYCLOAK_*` brechen den Start ab (Owner, 2026-12-30)
   - Regel 10 und Scope `persistence` um die Sitzungen ergänzt (Owner, 2026-12-30)
 - References: Spec TASK-141_spec.md
 
-State confirmed after entry 2026-12-30 — Umsetzung (debea921dc7b)
+State confirmed after entry 2026-12-30 — Altes Verhalten ohne Sitzung (7af43a517a33)
 
 ## 2026-12-30 — Anlage und Planung
 
@@ -72,3 +72,15 @@ State confirmed after entry 2026-12-30 — Umsetzung (debea921dc7b)
 ### Open
 
 - Open from 2026-12-30 (Dauer der Sitzung, Regeländerungen, alte Variablen) resolved: wie vorgeschlagen freigegeben.
+
+## 2026-12-30 — Altes Verhalten ohne Sitzung
+
+### Discussed
+
+- Der Owner meinte mit „abgemeldet“ nur den Knopf oben rechts, keine eigene Seite.
+- Erwogen: (a) geschützte Seite öffnet direkt die Anmeldung, bei Ende der Sitzung erscheint die Startseite, (b) immer nur die Startseite. Bei (b) täte ein Klick auf „Geschichte starten“ scheinbar nichts. Empfehlung: (a).
+- Geprüft mit echtem Keycloak, nginx und Chromium auf dem Stand von `main`: Klick auf der Startseite, Zurück im Browser, Rückkehr zur gewünschten Seite, Abmelden mit zwei Tabs, Knopf oben rechts, Admin-Seite.
+
+### Decided
+
+- (a) (Owner). Kriterium 2 und Spec sind angepasst; die Seite „Du bist abgemeldet“ entfällt.

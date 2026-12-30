@@ -83,8 +83,9 @@ einer zufälligen Kennung, das er bei jeder Anfrage mitschickt; Tokens bekommt e
 nie. Abmelden löscht die Sitzung und wirkt damit sofort in allen Tabs. Was an
 einem Anbieter besonders ist (Adressen, Rollen- und Namensfeld), steht in einem
 kleinen Profil in `infrastructure/auth`; ein weiterer Anbieter braucht nur ein
-weiteres Profil. Ohne Sitzung zeigt das Frontend „Du bist abgemeldet“ und leitet
-nicht von selbst weiter; die Landing-Page ist ohne Anmeldung erreichbar. Ein Zug läuft in der Application als sichtbar
+weiteres Profil. Die Landing-Page ist ohne Anmeldung erreichbar; wer eine andere
+Seite ohne Sitzung öffnet, kommt direkt zur Anmeldung und danach auf diese Seite.
+Endet die Sitzung bei offener Seite, erscheint die Landing-Page. Ein Zug läuft in der Application als sichtbar
 zusammengesetzte Kette: Kontext auswählen → Erzählung erzeugen → Änderungen
 extrahieren → fachlich prüfen und freigeben → speichern. Bei eingeschalteten
 Quests läuft neben der Extraktion ein Aufruf zur Hauptquest (siehe unten). Ein fälliges

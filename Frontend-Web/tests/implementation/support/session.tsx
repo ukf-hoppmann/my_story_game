@@ -17,7 +17,7 @@ export const SIGNED_IN: SessionInfo = {
 };
 export const ADMIN: SessionInfo = { authenticated: true, username: "TestAdmin", is_admin: true };
 
-/** Renders a layout route around one page, with the store wired like the app's. */
+/** Renders a layout route around one page next to a public start page, with the store wired like the app's. */
 export function renderGuarded(gate: ReactElement, content: string) {
   const store = configureStore({
     reducer: { [apiSlice.reducerPath]: apiSlice.reducer },
@@ -26,9 +26,13 @@ export function renderGuarded(gate: ReactElement, content: string) {
   });
   // RTK Query registers these only once until they are removed again.
   onTestFinished(setupListeners(store.dispatch));
-  const router = createMemoryRouter([
-    { element: gate, children: [{ path: "/", element: <div>{content}</div> }] },
-  ]);
+  const router = createMemoryRouter(
+    [
+      { path: "/", element: <div>Startseite</div> },
+      { element: gate, children: [{ path: "/guarded", element: <div>{content}</div> }] },
+    ],
+    { initialEntries: ["/guarded"] },
+  );
   render(
     <Provider store={store}>
       <RouterProvider router={router} />

@@ -126,9 +126,10 @@ und nennt den neuen Namen. `VITE_KEYCLOAK_*` entfällt.
 - `GET /api/v1/session` läuft über `apiSlice`. `useSession` ist die einzige
   Quelle für Anmeldung, Namen und Admin-Recht; `isAdmin` und `currentUsername`
   entfallen.
-- Abgemeldet: Die Kopfzeile zeigt wie bisher „Anmelden“. Geschützte Seiten
-  zeigen „Du bist abgemeldet“ mit demselben Knopf, statt von selbst
-  weiterzuleiten. Der Knopf öffnet `/api/v1/auth/login` mit der aktuellen Seite.
+- Abgemeldet: Die Kopfzeile zeigt wie bisher „Anmelden“; der Knopf öffnet
+  `/api/v1/auth/login` mit der aktuellen Seite. Wer eine geschützte Seite ohne
+  Sitzung öffnet, kommt direkt zur Anmeldung und danach auf diese Seite. Endet die
+  Sitzung, während eine Seite offen ist, erscheint die Startseite.
 - Antwortet das Backend mit 401 oder bekommt das Fenster den Fokus, wird die
   Sitzung neu abgefragt. So merkt auch ein zweiter Tab, dass er abgemeldet ist.
 - Ist das Backend nicht erreichbar, erscheint ein Fehler, nicht „abgemeldet“.

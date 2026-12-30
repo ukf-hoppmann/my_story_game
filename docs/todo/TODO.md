@@ -478,6 +478,24 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
   - Summary: Figuren können Dinge vergessen; setzt voraus, dass Wissen
     überhaupt erfasst wird.
 
+- `NEW-figur-vergisst` **Figur vergisst Wissen durch die Handlung**
+  - Type: Task.
+  - Parent: `STORY-022`.
+  - Required for parent: No.
+  - Status: Open.
+  - Created: 2026-12-30.
+  - Priority: Prospective.
+  - Dependencies: `TASK-049`.
+  - Goal: Zeigt die Erzählung, dass eine Figur etwas vergisst, etwa durch
+    einen Zauber, endet ihr Wissen in diesem Zug. Der Fakt bleibt in der Welt.
+  - Completion criteria: 1. Eine Domänenoperation setzt `forgotten_at`.
+    2. Die Extraktion kann Vergessen vorschlagen; die Freigabe prüft und
+    speichert es.
+    3. Vergessenes Wissen fehlt in den Prompt-Eingaben und erscheint in der
+    Welt-Ansicht als vergessen.
+  - Summary: Eine Figur kann etwas wirklich vergessen, zum Beispiel durch
+    einen Vergessenszauber.
+
 - `STORY-024` **Stabile Welt: alles nur einmal, nichts Unnötiges, Figuren mit festem Kern**
   - Uid: 71d372b7-dd46-4970-af32-30e68d42cf04.
   - Type: Story.

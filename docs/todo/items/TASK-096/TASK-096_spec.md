@@ -1,138 +1,190 @@
 # TASK-096 — Spec
 
-> Nicht freigegeben. Der Owner meint mit Vergessen vor allem das Aufräumen von
-> unwichtig Gewordenem (Notizen, 2026-12-30). Diese Spec beschreibt nur das
-> Vergessen durch die Handlung und wird nach der Entscheidung angepasst.
-
 ## Was und warum
 
-Seit `TASK-049` hält das Spiel fest, welche Figur welchen Fakt seit welchem Zug
-kennt. Künftig kann eine Figur einen Fakt auch wieder vergessen, etwa durch
-Gedächtnisverlust oder einen Zauber. Der Fakt selbst bleibt in der Welt, nur das
-Wissen der Figur endet. Es gibt keinen zusätzlichen Modellaufruf.
+Dauerhafte Fakten, Geheimnisse und Gegenstände im Besitz einer Figur bleiben
+heute für immer aktiv, auch wenn sie erledigt sind. Die Welt läuft voll, und der
+Story-Prompt nimmt bei mehr als 20 passenden Fakten die ältesten; neue fallen
+heraus. Künftig prüft das Modell regelmäßig die älteren Einträge und nennt, was
+keine Rolle mehr spielt. Die Anwendung markiert es als nicht mehr aktiv. Es
+verschwindet aus allen Prompts und bleibt im Verlauf der Welt-Ansicht.
 
-Vorhanden sind schon `KnowledgeEntry.forgotten_at`, seine Speicherung, die API
-und die Anzeige in der Welt-Ansicht („vergessen Zug N“, Filter, Matrix). Es
-fehlt, dass etwas dieses Feld setzt und dass die Prompts es beachten.
+## Ablauf
 
-## Was das Modell beantwortet
+1. Aufgeräumt wird in dem Zug, in dem auch eine Zusammenfassung fällig ist, und
+   nur, wenn es genug ältere Einträge gibt. Bei ausgeschalteter
+   Weltverfolgung nie.
+2. Der Aufruf läuft neben Extraktion, Hauptquest und Zusammenfassung.
+3. Die Freigabe des Zuges prüft die Antwort nach allen anderen Änderungen. Was
+   der Zug gerade benutzt, bleibt.
+4. Alles wird mit dem Zug zusammen gespeichert. Zurückspulen holt es zurück.
 
-Der Teil „Fakten“ bekommt eine Liste dazu, gebaut wie `learned_facts`:
+## Was das Modell bekommt und beantwortet
 
-| Feld | Bedeutung |
+Bekommt (nie die Eingabe des Spielers):
+
+- die älteren Fakten mit Handle, wer sie kennt und ob sie geheim sind
+- die älteren Gegenstände mit Handle, Besitzer oder Ort
+- die offene Hauptquest, die letzten Zusammenfassungen, die Erzähltexte seit der
+  letzten Zusammenfassung und den neuen
+
+Antwortet mit einer Liste `obsolete[]` aus `handle` und `reason`:
+
+| `reason` | Bedeutung | Beispiel |
+|---|---|---|
+| `erledigt` | abgeschlossen, ohne offene Folgen | die Schuld ist bezahlt |
+| `ueberholt` | ein neuerer Eintrag sagt es anders oder ebenso | doppelter Fakt |
+| `belanglos` | hat keine Folgen mehr für die Geschichte | ein Apfel in der Tasche |
+
+- Bleiben sollen: bleibende Eigenschaften einer Figur, offene Versprechen und
+  Schulden, was die Hauptquest berührt, und Geheimnisse, die noch nicht
+  aufgedeckt sind. Lange nicht erwähnt ist allein kein Grund. Im Zweifel bleibt
+  der Eintrag.
+- Ein Geheimnis darf weg, wenn es aufgedeckt und verarbeitet ist oder niemand
+  mehr davon betroffen ist.
+
+## Feste Schutzregeln (ohne Modell)
+
+| Regel | Wert |
 |---|---|
-| `forgotten_facts[]` (`handle`, `forgotten_by`) | Ein vorhandener Fakt und die Figuren, die ihn laut Erzählung jetzt vergessen haben |
+| Die neuesten aktiven Fakten werden nicht vorgelegt | 10 |
+| Die neuesten aktiven Gegenstände werden nicht vorgelegt | 5 |
+| Höchstens je Durchgang entfernt | 5 Fakten, 3 Gegenstände |
 
-- Vergessen zählt nur, wenn die Erzählung es zeigt. Nicht gemeint: Eine Figur
-  erwähnt den Fakt nicht, leugnet ihn, lügt oder kommt nur kurz nicht darauf.
-  Im Zweifel bleibt die Liste leer.
-- Damit das Modell Wissende gezielt nennen kann, steht im Weltausschnitt der
-  Extraktion hinter jedem Fakt, wer ihn kennt („… (wissen: Mira, Jonas)“),
-  wie heute schon im Story-Prompt. Das hilft auch bei `learned_facts`.
-- In der Eröffnung bleibt die Liste leer. Hat eine Figur vor Spielbeginn etwas
-  vergessen, steht sie einfach nicht in `known_by`.
+- „Neueste“ folgt der gespeicherten Reihenfolge. Einträge tragen keinen Zug, in
+  dem sie entstanden sind; dafür wäre eine Migration nötig. Folge: In kleinen
+  Welten wird gar nicht aufgeräumt und kein Aufruf gemacht.
+- Szenen-Fakten werden nicht vorgelegt, sie laufen ohnehin ab.
+- Nicht vorgelegt wird ein Gegenstand, den die neue Erzählung nennt oder der
+  noch etwas enthält.
+- Verworfen wird ein Vorschlag, wenn derselbe Zug den Eintrag ändert, verknüpft,
+  erneut nennt, jemand den Fakt gerade erfährt oder der Eintrag schon weg ist.
+- Figuren, Orte, Beziehungen, Ziele und Weltregeln räumt niemand auf.
+- Die Werte sind Konstanten, keine Einstellung.
 
-## Regeln der Freigabe
+## Was mitgeht und was zurückkommt
 
-| Fall | Ergebnis |
-|---|---|
-| Figur kennt den Fakt | Eintrag bleibt, `forgotten_at` = Nummer des Zuges |
-| Figur kennt ihn nicht oder hat ihn schon vergessen | nur dieser Vorschlag fällt weg |
-| Lernen und Vergessen desselben Fakts durch dieselbe Figur in einem Zug | beide fallen weg (wie bei anderen Widersprüchen) |
-| Figur erfährt Vergessenes erneut | der Eintrag gilt wieder, `learned_at` = neuer Zug, `forgotten_at` leer |
-| Geheimer Fakt | Sichtbarkeit wird aus denen, die ihn noch kennen, neu berechnet |
-| Öffentlicher Fakt | bleibt öffentlich |
-| Niemand kennt den Fakt mehr | der Fakt bleibt in der Welt |
-
-- Erneutes Lernen: Domäne und Datenbank erlauben je Figur und Fakt genau einen
-  Eintrag. Die frühere Zeitspanne steht danach nur noch in den alten
-  Revisionen, nicht in der Welt-Ansicht.
-- Beispiel zur Sichtbarkeit: Kennt nur die Spielerfigur ein Geheimnis und
-  vergisst es, wird aus `player_known` `director_only`. Die Oberfläche zeigt
-  weiterhin alles, sie filtert nicht danach.
+- Wissen über einen Fakt verschwindet mit ihm (`active_knowledge`).
+- Besitz und Ort eines Gegenstands verschwinden mit ihm (`active_links`).
+- Taucht ein entfernter Gegenstand wieder auf, wird der alte wieder aktiv, wenn
+  sein Ort oder neu sein Besitzer zur Szene gehört (`FindReturningItems`).
+- Wird ein entfernter Fakt wieder wichtig, legt die Extraktion ihn neu an.
 
 ## Aufbau
 
 ```text
-Composite: ApproveWorldChanges                 (unverändert, für Start und Zug)
-└── Composite: ApproveKnowledge
-    ├── Leaf: ResolveKnowledge                 (aus ApproveKnowledge herausgelöst:
-    │                                           Vorschlag → Figur und Fakt,
-    │                                           für Lernen und Vergessen)
-    └── Leaf: DeriveFactVisibility             (unverändert)
+Top-Level Composite: PlayStoryTurn
+├── Composite: TidyWorld                       (neu, neben Extraktion und Quest)
+│   ├── Leaf: SelectTidyCandidates             (neu, Schutzregeln, ohne Modell)
+│   └── Leaf: FindObsoleteEntries              (neu, der Modellaufruf)
+└── Composite: ApproveStoryTurnChanges
+    └── Composite: ApproveWorldChanges
+        ├── … ApplyChanges, ApproveKnowledge
+        ├── Leaf: ApproveTidying               (neu, vor ApproveGoals)
+        └── ApproveGoals, ReportChanges
 ```
 
-- `ApproveKnowledge` löst beide Listen auf, streicht Widersprüche, erzeugt
-  `GrantKnowledge` und `ForgetKnowledge` und berechnet danach die Sichtbarkeit
-  der betroffenen geheimen Fakten.
-- Neue Domänenoperation `ForgetKnowledge(actor_id, fact_id, at)`; sie lehnt ab,
-  wenn die Figur den Fakt nicht oder nicht mehr kennt (neuer `InvariantCode`).
-- `GrantKnowledge` ersetzt einen vergessenen Eintrag; er steht danach hinter
-  den übrigen, weil die Reihenfolge sagt, wer den Fakt zuerst kannte.
-- `WorldState.active_knowledge` lässt Vergessenes weg. Darauf stützt sich die
-  Kontextauswahl des Story-Prompts schon heute.
-- `TurnChangeCandidate` bekommt den Bereich `forgotten_knowledge` mit demselben
-  Typ `CandidateKnowledge`.
+- `TidyWorld` ist gebaut wie `FollowMainQuest`: Sein Ergebnis ist ein Vorschlag,
+  ein gescheiterter Aufruf wird protokolliert und kostet nie den Zug. Ein
+  zweiter Versuch entfällt, der nächste Durchgang kommt von selbst.
+- Eigener Port `WorldTidyPort`, eigene Prompt-Aufgabe `world_tidy`, Modell der
+  Extraktion.
+- Beim Spielstart gibt es keinen Vorschlag zum Aufräumen, der Schritt entfällt.
+
+## Dazu: neueste Fakten zuerst
+
+`ApplySelectionBudget` behält bei mehr als 20 Fakten künftig die neuesten statt
+der ältesten, wie es der Weltausschnitt der Extraktion schon tut. Eine Auswahl
+nach Wichtigkeit bleibt bei `TASK-080`.
 
 ## Wiederverwendet
 
 | Baustein | Verwendung |
 |---|---|
-| `CandidateKnowledge`, Schema von `learned_facts` | auch für Vergessen |
-| `DeriveFactVisibility` | unverändert; zählt nur, wer den Fakt noch kennt |
-| `_fact_line` mit Wissenden | auch im Weltausschnitt der Extraktion |
-| `MergeExtractionParts`, `References`, `ReportChanges` | ein weiterer Bereich |
-| Speichern, API, Welt-Ansicht, Zurückspulen | unverändert, keine Migration |
+| `DeactivateFact`, `DeactivateEntity`, `inactive_at` | unverändert, keine Migration |
+| `SummaryPolicy.window` | bestimmt den Takt und die Erzähltexte |
+| `TurnCallPool` | reiht den Aufruf hinter den übrigen ein |
+| Aufbau von `CheckMainQuest` und seinem Adapter | Vorlage für Aufruf und Schema |
+| `ResolveMentionedEntities` | erkennt genannte Gegenstände |
+| `_fact_line`, `_entity_line` | Darstellung der Einträge |
+| `ReportChanges`, Verlauf der Welt-Ansicht | Meldungen und Anzeige |
+
+## Vorgeschlagene neue Beschreibung im Backlog
+
+- Titel: „Unwichtig Gewordenes aufräumen“
+- Ziel: Fakten, Geheimnisse, Wissen und Gegenstände, die keine Rolle mehr
+  spielen, verschwinden regelmäßig aus dem aktiven Spiel und bleiben als
+  Verlauf sichtbar.
+- Kriterien:
+  1. Im Takt der Zusammenfassung nennt das Modell unter den älteren Fakten und
+     Gegenständen, was erledigt, überholt oder belanglos ist.
+  2. Feste Regeln schützen Neues und gerade Benutztes und begrenzen die Menge
+     je Durchgang.
+  3. Entferntes fehlt samt Wissen in allen Prompt-Eingaben und steht im Verlauf
+     der Welt-Ansicht.
+  4. Ein gescheiterter Aufruf kostet nie den Zug.
+  5. Passen zu viele Fakten in den Story-Prompt, gewinnen die neuesten.
+  6. Die Änderungen sind getestet und in den Techdocs beschrieben.
+- `STORY-022`, Kriterium 5: „Unwichtig gewordene Fakten, Geheimnisse und
+  Gegenstände werden regelmäßig aufgeräumt (`TASK-096`).“
 
 ## Regeländerungen (brauchen die Freigabe des Owners)
 
-1. `llm-integration` §6, Punkt „Extraction MAY state for a fact …“, erster
-   Satz: "Extraction MAY state for a fact which characters know, learn, or
-   forget it and whether the narration keeps it secret."
-2. `story-turn` Regel 4, Ergänzung am Ende von „Knowledge“: "A character that
-   forgets a fact keeps its entry, marked with the turn; from then on the entry
-   does not count as knowledge and is in no prompt input. Learning the fact
-   again makes the entry count from that turn. When one proposal lets a
-   character both learn and forget the same fact, both are dropped."
+1. `llm-integration`, neuer Abschnitt "6e. Tidying the world": "What no longer
+   matters MUST be asked in a call of its own, with its own port and prompt task
+   and the model of turn Extraction. It runs only in a turn whose summary is
+   due, only with world tracking enabled, and only when there are older entries
+   to judge. It receives those facts and items, the open main quest, the latest
+   summaries, and the narrations since the last summary, never the player's
+   input. The answer is a candidate (§6). A failed call MUST NOT fail the turn
+   and is not repeated."
+2. `story-turn` Regel 4, neuer Unterpunkt nach „Knowledge“: "**Tidying:** Facts
+   and items the tidying call names as no longer relevant are marked inactive
+   after the other changes. The newest facts and items, scene facts, items that
+   hold something, and whatever the same turn uses are kept by a fixed policy,
+   which also limits how many leave per turn. Characters, places, links, goals,
+   and rules are never tidied."
+3. `story-turn` Regel 4, „Scene“, vorletzter Satz: "… is not created when the
+   place of that item **or its owner** is in the scene before or after the turn
+   …".
+4. `story-turn` Regel 6: "(story, extraction, main quest, **tidying,** summary)".
 
 ## Tests
 
-- Domäne: vergessen, doppelt oder ohne Wissen vergessen, erneut lernen,
-  `active_knowledge`.
-- Freigabe: jede Zeile der Tabelle oben; unbekannte Figur oder Fakt.
-- Schema und Zusammenführen der Teile; Fakten-Teil fragt die neue Liste ab.
-- Prompts: Vergessene fehlen in der Faktenzeile von Story und Extraktion.
-- Durchgehend mit PostgreSQL (`test_knowledge_walkthrough.py` erweitern):
-  lernen, vergessen, neu laden, erneut lernen, zurückspulen.
+- Auswahl: jede Schutzregel, zu wenig Einträge = kein Aufruf.
+- Aufruf: Schema, unbekannte Handles, leere und kaputte Antwort.
+- Freigabe: Fakt, Geheimnis samt Wissen, Gegenstand samt Besitz; Obergrenze;
+  alles, was derselbe Zug benutzt.
+- Zugablauf: nur bei fälliger Zusammenfassung, nicht ohne Weltverfolgung,
+  gescheiterter Aufruf, Zahl gleichzeitiger Aufrufe.
+- Rückkehr eines Gegenstands über den Besitzer; Budget behält die neuesten.
+- Durchgehend mit PostgreSQL: aufräumen, neu laden, Prompt des nächsten Zuges
+  ohne das Entfernte, zurückspulen.
 
 ## Nicht Teil dieses Tasks
 
-- Vergessen von selbst nach einer Zahl von Zügen.
-- Vergessen oder Zurückholen von Hand in der Oberfläche.
-- Alte Fakten verdichten; Umgang des Story-Prompts mit Geheimem (`TASK-080`).
-- Mehrere Zeitspannen je Figur und Fakt.
+- Vergessen durch die Handlung (`NEW-figur-vergisst`).
+- Von Hand entfernen oder zurückholen, eigene Einstellung für den Takt.
+- Alte Fakten verdichten.
 
 ## Risiken
 
-- Das Modell verwechselt Vergessen mit Verschweigen oder Nichterwähnen. Dagegen
-  stehen der enge Prompttext und das Verwerfen, wenn die Figur nichts wusste.
-- Die letzten Züge und die Zusammenfassung enthalten das Vergessene weiter. Das
-  Story-Modell kann die Figur deshalb trotzdem davon wissen lassen.
-- Ein Fakt kann nur vergessen werden, wenn er im Weltausschnitt steht
-  (höchstens 20 Fakten).
-- Selbst geänderte Extraktions-Prompts fragen nicht danach, bis sie
-  zurückgesetzt werden.
+- Das Modell entfernt Wichtiges oder zu wenig. Dagegen stehen Schutzregeln,
+  Obergrenze und Verlauf; wie gut es urteilt, zeigt nur ein längeres Spiel mit
+  dem echten Modell.
+- Alle paar Züge ein Aufruf mehr; der Zug kann dann etwas länger dauern.
+- Ein Fakt über eine Figur, die lange fehlt, kann vor ihrer Rückkehr weg sein.
 
 ## Betroffene Dateien
 
-- Domäne: `changes.py`, `world.py`, Fehlercodes
-- Anwendung: `llm/turn_extraction.py`, `merge_extraction_parts.py`,
-  `select_extraction_excerpt.py`, `story_prompt_sections.py`,
-  `extraction_trace.py`, `proposal_trace.py`, `world_approval/`
-  (`approve_knowledge.py`, neu `resolve_knowledge.py`,
-  `build_approve_world_changes.py`)
-- Infrastruktur: `openai_compatible/turn_extraction_wire.py`,
-  `Backend/prompts/story.base/1.toml` (`worldstate_extraction`,
-  `worldstate_extraction_facts`, `worldstate_extraction_opening`)
-- Vergleichstool: Prompttexte unter `tools/extraction_bench/prompts/`
+- Neu: `application/world_tidying/` (`tidy_world.py`,
+  `select_tidy_candidates.py`, `find_obsolete_entries.py`, Modelle),
+  `world_approval/approve_tidying.py`, Port unter `application/llm/`, Schema und
+  Adapter unter `openai_compatible/`; Eintrag in der Scope-Tabelle der
+  Architektur (`story-turn`)
+- Geändert: `play_story_turn.py`, `world_approval/` (`approve_story_turn_changes`,
+  `approve_world_changes`, `build_approve_world_changes`,
+  `find_returning_items`, `report_changes`), `apply_selection_budget.py`,
+  `llm/prompt_selection.py`, `infrastructure/llm/prompts.py`,
+  `Backend/prompts/story.base/1.toml`, `api/app.py`, Diagnose
 - Docs: Regeln oben, Interface-Docs, Kataloge, Techdocs

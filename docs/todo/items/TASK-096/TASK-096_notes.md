@@ -2,17 +2,18 @@
 
 ## State
 
-- Goal/Status: Neu ausgerichtet: Unwichtig Gewordenes soll wieder verschwinden, nicht nur Vergessen durch die Handlung. Der bisherige Plan ist nicht freigegeben. (2026-12-30)
-- Next step: Owner entscheidet über das Aufräumen; danach Ziel, Kriterien und Spec anpassen. (2026-12-30)
+- Goal/Status: Unwichtig Gewordenes regelmäßig aufräumen; neu geplant, wartet auf Freigabe. (2026-12-30)
+- Next step: Owner gibt Plan, neue Beschreibung und vier Regeltexte frei; dann Umsetzung. (2026-12-30)
 - Open:
-  - Vorschlag: regelmäßiges Aufräumen per Modellaufruf im Takt der Zusammenfassung, mit festen Schutzregeln (2026-12-30)
-  - Ob Vergessen durch die Handlung (bisherige Spec) mitkommt oder ein eigener Task wird (2026-12-30)
+  - Freigabe von Plan, neuem Titel, Ziel und Kriterien und den Regeltexten (2026-12-30)
 - Decided:
+  - Aufräumen durch das Modell im Takt der Zusammenfassung, mit festen Schutzregeln (Owner, 2026-12-30)
+  - Vergessen durch die Handlung wird ein eigener, späterer Task (Owner, 2026-12-30)
   - Gemeint ist: Fakten, Geheimnisse, Wissen und Gegenstände sollen wieder weggehen, damit sich nicht alles ansammelt (Owner, 2026-12-30)
   - Das Vergessen liegt vollständig hier, `TASK-049` legt Wissen nur an (Owner, 2026-12-26)
-- References: Spec TASK-096_spec.md; TASK-049, TASK-080, STORY-022
+- References: Spec TASK-096_spec.md; NEW-figur-vergisst, TASK-049, TASK-080, STORY-022
 
-State confirmed after entry 2026-12-30 — Gemeint ist Aufräumen, nicht ein Vergessenszauber (c13079f92cc4)
+State confirmed after entry 2026-12-30 — Aufräumen geplant (bc5648af43c9)
 
 ## 2026-12-30 — Planung
 
@@ -37,6 +38,24 @@ State confirmed after entry 2026-12-30 — Gemeint ist Aufräumen, nicht ein Ver
 - Folge: `ApplySelectionBudget` behält bei mehr als 20 passenden Fakten die ersten der Liste, also die ältesten. Neue Fakten fallen dann aus dem Story-Prompt.
 - Möglichkeiten: (a) feste Frist nach Zügen; einfach und ohne Modell, trifft aber auch Wichtiges wie ein lange ruhendes Geheimnis. (b) Das Modell prüft im Takt der Zusammenfassung die älteren Einträge und nennt, was erledigt oder bedeutungslos ist; trifft gezielter, kostet alle x Züge einen Aufruf und kann sich irren. (c) alte Fakten verdichten; verliert Einzelheiten und ist aufwendig. Empfehlung: (b) mit festen Schutzregeln (Neues bleibt, begrenzte Zahl je Durchgang, nichts wird gelöscht, nur als nicht mehr aktiv markiert).
 - (b) ist das am 2026-12-21 zurückgestellte „Ausmisten per Modellaufruf“ (`STORY-022`).
+
+### Open
+
+- Siehe Kopf.
+
+## 2026-12-30 — Aufräumen geplant
+
+### Discussed
+
+- Schutz für Neues: (a) Zug der Entstehung speichern; genau, braucht aber eine Migration für Fakten und Gegenstände. (b) Die neuesten 10 Fakten und 5 Gegenstände der gespeicherten Reihenfolge schützen; keine Migration, kleine Welten kosten keinen Aufruf. Empfehlung: (b). Das ersetzt „bleibt mindestens einige Züge“ aus dem Vorschlag an den Owner.
+- Takt: eigener Takt oder der der Zusammenfassung. Empfehlung: der vorhandene, dann stehen auch die passenden Erzähltexte fest.
+- Zweiter Versuch bei Fehler wie bei der Hauptquest? Nein, der nächste Durchgang prüft dieselben Einträge.
+- Rückkehr: Entfernte Gegenstände im Besitz kämen sonst als neue ohne ihre Geschichte wieder; deshalb zählt künftig auch der Besitzer in der Szene.
+- Titel, Ziel und Kriterien beschreiben noch das Vergessen durch die Handlung; der neue Text steht in der Spec und wird erst nach Freigabe eingetragen.
+
+### Decided
+
+- Richtung „Aufräumen durch das Modell“, Vergessen durch die Handlung ausgegliedert (Owner).
 
 ### Open
 

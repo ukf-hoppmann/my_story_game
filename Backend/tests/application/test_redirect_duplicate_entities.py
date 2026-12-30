@@ -32,7 +32,6 @@ from story_game.application.llm import (
     CandidateSceneReference,
     ExtractionPart,
     TurnChangeCandidate,
-    WorldInitializationCandidate,
 )
 from story_game.application.merge_extraction_parts import (
     MergeExtractionParts,
@@ -57,6 +56,7 @@ from story_game.domain import (
 )
 from tests.application.diagnostics_double import FakeDiagnosticsLog
 from tests.ids import sid
+from tests.helpers.opening_candidate import opening_candidate
 
 
 BRIN = sid("brin")
@@ -495,7 +495,7 @@ def test_a_new_entity_is_matched_by_a_name_a_redirect_added() -> None:
 def test_the_initial_world_holds_a_twice_proposed_character_once() -> None:
     world_at_start = build_approve_initial_world().apply(
         ApproveInitialWorldRequest(
-            WorldInitializationCandidate(
+            opening_candidate(
                 entities=(
                     new("a", EntityKind.CHARACTER, "Senna"),
                     new("b", EntityKind.CHARACTER, "Senna", aliases=("Heilerin",)),

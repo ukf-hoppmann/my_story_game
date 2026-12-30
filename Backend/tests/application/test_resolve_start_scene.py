@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import pytest
 
-from story_game.application.llm import CandidateEntity, WorldInitializationCandidate
+from story_game.application.llm import CandidateEntity
 from story_game.application.world_approval.approve_initial_world import (
     ApproveInitialWorld,
     ApproveInitialWorldRequest,
@@ -15,6 +15,7 @@ from story_game.application.world_approval.build_approve_world_changes import (
 )
 from story_game.domain import EntityKind
 from tests.ids import sid
+from tests.helpers.opening_candidate import opening_candidate
 
 JORIN = CandidateEntity("jorin", EntityKind.CHARACTER, "Jorin", aliases=("der Schmied",))
 CUP = CandidateEntity("becher", EntityKind.ITEM, "Becher")
@@ -30,7 +31,7 @@ def start(*refs: str, entities=(JORIN, CUP), operation=None):
     )
     world = operation.apply(
         ApproveInitialWorldRequest(
-            WorldInitializationCandidate(entities=entities, scene_refs=refs)
+            opening_candidate(entities=entities, scene_refs=refs)
         )
     ).data
     names = {entity.id: entity.label for entity in world.entities}

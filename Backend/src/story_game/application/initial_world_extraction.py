@@ -23,13 +23,14 @@ from story_game.application.initialization_errors import (
 from story_game.application.initialization_models import ControllableCharacterSeed
 from story_game.application.initialization_policy import validate_initialization_choices
 from story_game.application.llm import (
+    CandidateSceneReference,
     GenerationConfigurationResolver,
     GenerationTask,
     InitialExtractionPromptSelectionResolver,
     InitialWorldExtractionPort,
     InitialWorldExtractionRequest,
     LLMGenerationCall,
-    WorldInitializationCandidate,
+    TurnChangeCandidate,
 )
 from story_game.domain import GameConfiguration, StoryState
 
@@ -50,7 +51,7 @@ class InitialWorldExtraction:
     The candidate becomes a WorldState only through ``ApproveInitialWorld``.
     """
 
-    candidate: WorldInitializationCandidate
+    candidate: TurnChangeCandidate
     suggested_title: str
 
 
@@ -155,7 +156,15 @@ class ExtractInitialWorldState:
         )
         return Success(
             InitialWorldExtraction(
-                candidate=extracted.data,
+                candidate=TurnChangeCandidate(
+                    new_entities=extracted.data.entities,
+                    added_links=extracted.data.links,
+                    added_facts=extracted.data.facts,
+                    scene=tuple(
+                        CandidateSceneReference(ref)
+                        for ref in extracted.data.scene_refs
+                    ),
+                ),
                 suggested_title=(
                     extracted.data.suggested_title.strip()
                     or default_run_title(self._now())

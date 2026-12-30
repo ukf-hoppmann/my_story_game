@@ -15,7 +15,7 @@ from story_game.application.initialization_models import (
 from story_game.application.initial_world_extraction import (
     InitialWorldExtraction,
 )
-from story_game.application.llm import WorldInitializationCandidate
+from story_game.application.llm import TurnChangeCandidate
 from story_game.application.initialize_story import (
     InitializeStoryRequest,
     build_initialize_story,
@@ -99,7 +99,7 @@ def test_orchestrates_story_then_world_and_returns_both_transient_states() -> No
             )
         )
     )
-    candidate = WorldInitializationCandidate()
+    candidate = TurnChangeCandidate()
     world_extraction = RecordingOperation(
         Success(InitialWorldExtraction(candidate, "Titel der Extraktion"))
     )
@@ -191,7 +191,7 @@ def test_the_extraction_runs_before_the_approval() -> None:
         Step("story", Success(GeneratedStoryOpening(story))),
         Step(
             "extraction",
-            Success(InitialWorldExtraction(WorldInitializationCandidate(), "Titel")),
+            Success(InitialWorldExtraction(TurnChangeCandidate(), "Titel")),
         ),
         approve_world=Step("approval", Success(WorldState())),
     ).apply(InitializeStoryRequest(configuration(), "Maren geht los."))
@@ -215,7 +215,7 @@ def test_an_approval_failure_is_returned_without_a_partial_result() -> None:
     result = initializer(
         RecordingOperation(Success(GeneratedStoryOpening(story))),
         RecordingOperation(
-            Success(InitialWorldExtraction(WorldInitializationCandidate(), "Titel"))
+            Success(InitialWorldExtraction(TurnChangeCandidate(), "Titel"))
         ),
         approve_world=RecordingOperation(Failure(error)),
     ).apply(InitializeStoryRequest(configuration(), "Maren geht los."))
@@ -244,7 +244,7 @@ def test_reconciles_the_seed_with_the_approved_world_before_returning() -> None:
     result = initializer(
         RecordingOperation(Success(GeneratedStoryOpening(story, ()))),
         RecordingOperation(
-            Success(InitialWorldExtraction(WorldInitializationCandidate(), "Titel"))
+            Success(InitialWorldExtraction(TurnChangeCandidate(), "Titel"))
         ),
         approve_world=approve_world,
         reconcile_seed=reconcile_seed,
@@ -271,7 +271,7 @@ def test_a_failed_reconciliation_fails_the_initialization() -> None:
     result = initializer(
         RecordingOperation(Success(GeneratedStoryOpening(story, ()))),
         RecordingOperation(
-            Success(InitialWorldExtraction(WorldInitializationCandidate(), "Titel"))
+            Success(InitialWorldExtraction(TurnChangeCandidate(), "Titel"))
         ),
         reconcile_seed=RecordingOperation(Failure(error)),
     ).apply(

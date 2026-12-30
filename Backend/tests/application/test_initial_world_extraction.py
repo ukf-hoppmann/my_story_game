@@ -140,7 +140,10 @@ def test_returns_the_candidate_unchanged_and_prepares_the_call_without_a_seed() 
     )
 
     assert isinstance(result, Success)
-    assert result.data.candidate is candidate
+    assert result.data.candidate.new_entities == candidate.entities
+    assert result.data.candidate.added_links == candidate.links
+    assert result.data.candidate.added_facts == candidate.facts
+    assert [item.reference for item in result.data.candidate.scene] == ["fehlt"]
     request = extractor.call.request
     assert request.opening_narration == story_state().initialization.narration
     assert not hasattr(request, "controllable_characters")

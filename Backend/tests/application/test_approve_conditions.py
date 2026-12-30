@@ -27,7 +27,6 @@ from story_game.application.llm import (
     CandidateEntityUpdate,
     CandidateLifetime,
     TurnChangeCandidate,
-    WorldInitializationCandidate,
 )
 from story_game.domain import (
     Condition,
@@ -39,6 +38,7 @@ from story_game.domain import (
 )
 from tests.application.diagnostics_double import FakeDiagnosticsLog
 from tests.ids import sid
+from tests.helpers.opening_candidate import opening_candidate
 
 LINA = sid("lina")
 ARM = Condition("gebrochener Arm")
@@ -231,7 +231,7 @@ def test_the_game_start_stores_no_momentary_condition() -> None:
         build_approve_initial_world(diagnostics=diagnostics)
         .apply(
             ApproveInitialWorldRequest(
-                WorldInitializationCandidate(
+                opening_candidate(
                     entities=(
                         CandidateEntity(
                             "a",

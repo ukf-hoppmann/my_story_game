@@ -3,17 +3,17 @@
 ## State
 
 - Goal/Status: Abgeschlossen, vom Owner bestätigt; in `main`. (2026-12-30)
-- Next step: Owner entscheidet über die Ausnahme in `llm-integration` §3 (siehe Open). (2026-12-30)
+- Next step: Keiner. (2026-12-30)
 - Open:
-  - `llm-integration` §3 verbietet Geheimnisse in „application requests“, das Anlegen und Ändern eines Kontos braucht sie dort; die Regeländerung fehlt. (2026-12-30)
   - Mit echten Modal-Konten ist nichts getestet; das kostet Geld und braucht die Freigabe des Owners. (2026-12-26)
 - Decided:
+  - Ausnahme für Bildkonten in `llm-integration` §3 (Owner, 2026-12-30)
   - Abschluss bestätigt, Kriterium 5 angepasst (Owner, 2026-12-30)
   - Konten lassen sich auch in der Oberfläche anlegen und ändern, Adresse und Token liegen dann verschlüsselt in der Datenbank; ersetzt „nur in der Datei“ (Owner, 2026-12-30)
   - Fehlt das gewählte Konto, wird abgelehnt; kein automatischer Wechsel (Owner, 2026-12-26)
 - References: STORY-012, TASK-041, Techdocs „Szenenbilder betreiben“ (Abschnitt Modal-Konten)
 
-State confirmed after entry 2026-12-30 — Bestätigt (8a1228f48f36)
+State confirmed after entry 2026-12-30 — Regel ergänzt (bae6c382da80)
 
 ## 2026-12-26 — Anlage und Umsetzung
 
@@ -68,4 +68,14 @@ State confirmed after entry 2026-12-30 — Bestätigt (8a1228f48f36)
 ### Open
 
 - Ausnahme in `llm-integration` §3.
+- Test mit echtem Modal-Konto; kann Kosten verursachen.
+
+## 2026-12-30 — Regel ergänzt
+
+### Decided
+
+- `llm-integration` §3 erlaubt Zugangsdaten in der Anfrage nur, wenn ein Admin ein Bildkonto anlegt oder ändert; gespeichert nur verschlüsselt, nie zurückgegeben (Owner).
+
+### Open
+
 - Test mit echtem Modal-Konto; kann Kosten verursachen.

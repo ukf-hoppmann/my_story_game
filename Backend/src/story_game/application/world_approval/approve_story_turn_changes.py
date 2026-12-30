@@ -142,6 +142,7 @@ class ApproveStoryTurnChanges:
             changes=(
                 *(change.operation for change in proposed.changes),
                 *result.data.expired,
+                *result.data.tidied,
             ),
         )
         try:

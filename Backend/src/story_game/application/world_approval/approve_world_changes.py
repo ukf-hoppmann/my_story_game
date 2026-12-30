@@ -21,6 +21,11 @@ from story_game.application.world_approval.approve_knowledge import (
     ApproveKnowledge,
     ApproveKnowledgeRequest,
 )
+from story_game.application.world_approval.approve_tidying import (
+    ApprovedTidying,
+    ApproveTidying,
+    ApproveTidyingRequest,
+)
 from story_game.application.world_approval.approve_goals import (
     ApprovedGoals,
     ApproveGoals,
@@ -68,8 +73,10 @@ class ApproveWorldChanges:
     (``AssignReferences``), build an operation per item (``BuildChanges``),
     say where what lies on an item is (``TranslateItemPlaces``), keep one
     whereabouts per item (``KeepOneWhereabouts``), group what only holds together (``GroupChanges``), apply to a working copy
-    (``ApplyChanges``), then who knows which fact (``ApproveKnowledge``), then the main quest (``ApproveGoals``, only with a
-    candidate and a turn number) and report what fell (``ReportChanges``). There is no
+    (``ApplyChanges``), then who knows which fact (``ApproveKnowledge``), then
+    what no longer matters (``ApproveTidying``, only with a proposal and a turn
+    number), then the main quest (``ApproveGoals``, only with a candidate and a
+    turn number) and report what fell (``ReportChanges``). There is no
     threshold, so even an almost entirely invalid candidate yields a result.
     Which rules the steps follow is decided by their wiring, see
     ``build_approve_world_changes``.
@@ -86,6 +93,7 @@ class ApproveWorldChanges:
         report_changes: ReportChanges,
         approve_knowledge: ApproveKnowledge,
         approve_goals: ApproveGoals,
+        approve_tidying: ApproveTidying,
     ) -> None:
         self._assign_references = assign_references
         self._build_changes = build_changes
@@ -96,6 +104,7 @@ class ApproveWorldChanges:
         self._report_changes = report_changes
         self._approve_knowledge = approve_knowledge
         self._approve_goals = approve_goals
+        self._approve_tidying = approve_tidying
 
     def apply(
         self, request: ApproveWorldChangesRequest
@@ -149,6 +158,28 @@ class ApproveWorldChanges:
                 request.sequence,
             )
         ).data
+        tidied = ApprovedTidying((), (), 0)
+        if request.tidying is not None and request.sequence is not None:
+            tidied = self._approve_tidying.apply(
+                ApproveTidyingRequest(
+                    previous_world=request.world,
+                    world=applied.world,
+                    proposal=request.tidying,
+                    candidate=proposal.candidate,
+                    references=assigned.references.entities,
+                    link_handles=proposal.link_handles,
+                    fact_handles=proposal.fact_handles,
+                    operations=(
+                        *applied.operations,
+                        *knowledge.operations,
+                    ),
+                    expired=applied.expired,
+                    restated=applied.restated | assigned.merged,
+                    facts=frozenset(applied.facts.values()),
+                    sequence=request.sequence,
+                    origin=proposal.origin,
+                )
+            ).data
         goals = ApprovedGoals((), (), 0)
         if request.main_quest is not None and request.sequence is not None:
             # World changes never touch goals or who is a player character,
@@ -171,6 +202,8 @@ class ApproveWorldChanges:
                 (*assigned.cleaned, *built.cleaned, *placed, *applied.cleaned),
                 goals.proposed,
                 len(goals.dropped),
+                tidied.proposed,
+                len(tidied.dropped),
             )
         ).data
         return Success(
@@ -180,8 +213,9 @@ class ApproveWorldChanges:
                     *knowledge.operations,
                     *goals.operations,
                 ),
-                (*dropped, *goals.dropped),
+                (*dropped, *tidied.dropped, *goals.dropped),
                 applied.expired,
+                tidied.operations,
             )
         )
 

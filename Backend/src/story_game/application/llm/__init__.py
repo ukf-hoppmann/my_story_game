@@ -54,6 +54,7 @@ from .scene_image_prompt import (
     SceneImagePromptText,
     SceneImageWorldContext,
 )
+from .world_tidy import ObsoleteEntry, ObsoleteReason
 from .summary import StorySummaryRequest, StorySummaryText, SummarizedTurn
 from .turn_extraction import (
     CandidateEntityUpdate,
@@ -95,6 +96,8 @@ from .prompts import (
 )
 
 __all__ = [
+    "ObsoleteEntry",
+    "ObsoleteReason",
     "CompactImagePromptPort",
     "CompactImagePromptRequest",
     "CompactImagePromptResolver",

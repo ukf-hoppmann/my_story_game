@@ -8,6 +8,7 @@ from typing import Mapping
 from story_game.application.diagnostics import DropCause, ProposalOrigin, RefShape
 from story_game.application.llm import TurnChangeCandidate
 from story_game.application.main_quest.models import MainQuestCandidate
+from story_game.application.world_tidying.models import TidyProposal
 from story_game.domain import (
     DeactivateEntity,
     DeactivateFact,
@@ -38,6 +39,8 @@ class ApproveWorldChangesRequest:
     one (game start) a deactivation is dropped and no scene fact expires."""
     main_quest: MainQuestCandidate | None = None
     """What the main-quest calls propose; needs ``sequence``."""
+    tidying: TidyProposal | None = None
+    """What the tidying call names; needs ``sequence``."""
     narration: str = ""
     """The text the candidate was extracted from; story text, never logged.
     Without it nothing is checked against it."""
@@ -71,6 +74,8 @@ class ApprovedWorldChanges:
     """Scene facts and left items the change of scene ends, to be applied after
     ``operations``.
     They are no items of the proposal and are not counted as such."""
+    tidied: tuple[DeactivateFact | DeactivateEntity, ...] = ()
+    """Facts and items the tidying removes, to be applied after ``expired``."""
 
 
 ItemKey = tuple[str, int]

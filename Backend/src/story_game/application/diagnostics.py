@@ -314,6 +314,8 @@ class DropCause(StrEnum):
     """A new item without whereabouts that only direct speech speaks of."""
     RETURNED = "returned"
     """A new item that was left behind earlier and is active again; redirected."""
+    OVER_LIMIT = "over_limit"
+    """A tidying proposal beyond the number one pass may remove."""
 
 
 class ProposalOrigin(StrEnum):

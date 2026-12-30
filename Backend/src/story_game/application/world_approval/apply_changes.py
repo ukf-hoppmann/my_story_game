@@ -91,6 +91,8 @@ class AppliedChanges:
     duplicate the one already there. A dropped item has none."""
     cleaned: tuple[CleanedItem, ...] = ()
     """The new items that were given a place."""
+    restated: frozenset[StableId] = frozenset()
+    """Active facts and links the proposal names once more."""
 
 
 @dataclass(frozen=True, slots=True)
@@ -166,6 +168,7 @@ class ApplyChanges:
                 folded.world,
                 folded.facts,
                 cleaned,
+                folded.restated,
             )
         )
 

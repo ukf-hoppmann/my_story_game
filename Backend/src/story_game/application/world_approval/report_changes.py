@@ -42,6 +42,9 @@ class ReportChangesRequest:
     goal_items: int = 0
     """Items of the main quest; only counted here, ``ApproveGoals`` reports them."""
     goal_drops: int = 0
+    tidy_items: int = 0
+    """Tidying proposals; only counted here, ``ApproveTidying`` reports them."""
+    tidy_drops: int = 0
 
 
 class ReportChanges:
@@ -68,8 +71,8 @@ class ReportChanges:
                 tuple(item for item in request.cleaned if item.key not in drops),
             )
         )
-        total = _total(request.candidate) + request.goal_items
-        dropped = len(drops) + request.goal_drops
+        total = _total(request.candidate) + request.goal_items + request.tidy_items
+        dropped = len(drops) + request.goal_drops + request.tidy_drops
         if dropped:
             self._diagnostics.record(
                 ProposalPartiallyApproved(

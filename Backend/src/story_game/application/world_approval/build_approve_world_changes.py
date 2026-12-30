@@ -7,6 +7,7 @@ from typing import Callable
 from story_game.application.diagnostics import DiagnosticsLog, NullDiagnosticsLog
 from story_game.application.world_approval.apply_changes import ApplyChanges
 from story_game.application.world_approval.approve_goals import ApproveGoals
+from story_game.application.world_approval.approve_tidying import ApproveTidying
 from story_game.application.world_approval.approve_knowledge import (
     ApproveKnowledge,
 )
@@ -129,6 +130,7 @@ def build_approve_world_changes(
         ReportChanges(diagnostics, ReportCleanedItems(diagnostics)),
         ApproveKnowledge(DeriveFactVisibility()),
         ApproveGoals(diagnostics),
+        ApproveTidying(diagnostics),
     )
 
 

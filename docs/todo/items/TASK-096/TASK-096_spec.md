@@ -1,5 +1,9 @@
 # TASK-096 — Spec
 
+> Nicht freigegeben. Der Owner meint mit Vergessen vor allem das Aufräumen von
+> unwichtig Gewordenem (Notizen, 2026-12-30). Diese Spec beschreibt nur das
+> Vergessen durch die Handlung und wird nach der Entscheidung angepasst.
+
 ## Was und warum
 
 Seit `TASK-049` hält das Spiel fest, welche Figur welchen Fakt seit welchem Zug

@@ -194,8 +194,7 @@ Diese Geschichte braucht eine Hauptquest: das große Vorhaben der Figuren in
 [player_characters], bei mehreren ihr gemeinsames. Fehlt [player_characters],
 ist es das Vorhaben der Hauptfigur aus [initial_prompt] und [narration]. Leite
 sie aus dem ab, was bisher geschah, vor allem aus [narration] und den letzten
-Zügen; steht noch kein Zug da, aus [initial_prompt] und
-[narration]. Ohne
+Zügen; steht noch kein Zug da, aus [initial_prompt] und [narration]. Ohne
 [ended_quests] ist es die erste Quest der Geschichte. Sonst greife auf, was
 offen ist oder aus dem Ende der letzten Quest folgt, und wiederhole keine Quest
 aus [ended_quests].

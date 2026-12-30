@@ -40,6 +40,10 @@ auf, sondern lass davon einfließen, was gerade passt.
 Der Prosa-Stil (prose_style) in [configuration] entscheidet, wie viel Raum
 wörtliche Rede, Handlung und Beschreibung bekommen. Er geht den allgemeinen
 Stilregeln vor.
+
+Schlage außerdem in suggested_title einen kurzen, einprägsamen Titel für diese
+Geschichte vor, ausschließlich basierend auf der Eröffnung. Kein Untertitel,
+keine Anführungszeichen, keine Gattungsbezeichnung wie "Kapitel 1".
 """
 
 [[tasks]]

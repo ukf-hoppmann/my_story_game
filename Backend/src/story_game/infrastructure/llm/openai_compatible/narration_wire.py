@@ -25,6 +25,23 @@ class WireNarrationWithOptions(BaseModel):
     )
 
 
+class WireOpening(WireNarrationWithOptions):
+    """The opening also names the story; a missing title only costs the title."""
+
+    suggested_title: str = Field(
+        default="",
+        description=(
+            "A short, memorable title for this story, based only on the opening "
+            "narration. No subtitle and no quotation marks."
+        ),
+    )
+
+    @field_validator("suggested_title", mode="before")
+    @classmethod
+    def _no_title_is_empty(cls, value: object) -> object:
+        return value if isinstance(value, str) else ""
+
+
 class WireStage(BaseModel):
     """One stage as answered; the Application decides what is usable."""
 
@@ -67,7 +84,7 @@ def proposed_stages(stages: list[WireStage]) -> tuple[ProposedStage, ...]:
     return tuple(ProposedStage(stage.text, stage.target) for stage in stages)
 
 
-class WireOpeningWithMainQuest(WireNarrationWithOptions):
+class WireOpeningWithMainQuest(WireOpening):
     """The opening when a main quest is wanted; the narration stays as it is."""
 
     main_quest: WireMainQuest | None = None
@@ -76,6 +93,7 @@ class WireOpeningWithMainQuest(WireNarrationWithOptions):
 __all__ = [
     "WireMainQuest",
     "WireNarrationWithOptions",
+    "WireOpening",
     "WireOpeningWithMainQuest",
     "WireStage",
     "proposed_stages",

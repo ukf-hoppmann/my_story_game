@@ -194,12 +194,15 @@ class InitialStoryText:
     continuation_options: tuple[str, ...]
     main_quest: ProposedMainQuest | None = None
     """Only filled when the request wanted one and the model gave both texts."""
+    suggested_title: str = ""
+    """A display suggestion for the story; empty when the model gave none."""
 
     def __post_init__(self) -> None:
         text = self.text.strip()
         if not text:
             raise ValueError("Eröffnungsprosa darf nicht leer sein")
         object.__setattr__(self, "text", text)
+        object.__setattr__(self, "suggested_title", self.suggested_title.strip())
         # An empty set is valid (architecture §5/§5a: "MAY also contain"): an
         # ending or a scene without real alternatives must not fail the turn.
         options = tuple(option.strip() for option in self.continuation_options if option.strip())

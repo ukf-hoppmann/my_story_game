@@ -17,12 +17,12 @@ from ..json_schema import strict_json_schema
 from .models import ChatMessage, ChatRequest, ChatResponse, JsonSchema
 from .narration_wire import (
     WireMainQuest,
-    WireNarrationWithOptions,
+    WireOpening,
     WireOpeningWithMainQuest,
     proposed_stages,
 )
 
-_SCHEMA = strict_json_schema(WireNarrationWithOptions)
+_SCHEMA = strict_json_schema(WireOpening)
 _QUEST_SCHEMA = strict_json_schema(WireOpeningWithMainQuest)
 
 
@@ -44,13 +44,18 @@ def parse_response(
     response: ChatResponse, *, main_quest_wanted: bool = False
 ) -> InitialStoryText:
     if not main_quest_wanted:
-        wire = WireNarrationWithOptions.model_validate_json(response.text)
-        return InitialStoryText(wire.narration, tuple(wire.continuation_options))
+        wire = WireOpening.model_validate_json(response.text)
+        return InitialStoryText(
+            wire.narration,
+            tuple(wire.continuation_options),
+            suggested_title=wire.suggested_title,
+        )
     with_quest = WireOpeningWithMainQuest.model_validate_json(response.text)
     return InitialStoryText(
         with_quest.narration,
         tuple(with_quest.continuation_options),
         _main_quest(with_quest.main_quest),
+        with_quest.suggested_title,
     )
 
 

@@ -47,7 +47,8 @@ class FixedOpening:
                         "Eva und Lora sitzen im Wohnzimmer.",
                         datetime(2026, 12, 21, tzinfo=UTC),
                     )
-                )
+                ),
+                suggested_title="Greifbare Wärme",
             )
         )
 

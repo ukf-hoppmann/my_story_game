@@ -8,6 +8,7 @@ from typing import Callable
 
 from story_game.application.contracts import Failure, OperationResult, Success
 from story_game.application.prompt_origin import trace_prompt_origin
+from story_game.application.story_initialization import default_run_title
 from story_game.application.diagnostics import (
     DiagnosticsLog,
     ModelCallFailed,
@@ -161,7 +162,3 @@ class ExtractInitialWorldState:
                 ),
             )
         )
-
-
-def default_run_title(now: datetime) -> str:
-    return f"Neue Geschichte – {now:%d.%m.%Y %H:%M}"

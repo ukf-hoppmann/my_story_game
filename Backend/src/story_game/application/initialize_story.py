@@ -137,7 +137,7 @@ class InitializeStory:
             InitializedStory(
                 generated.data.story_state,
                 reconciled.data,
-                extracted.data.suggested_title,
+                generated.data.suggested_title,
                 generated.data.continuation_options,
                 generated.data.main_quest,
             )

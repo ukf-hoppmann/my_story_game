@@ -64,6 +64,7 @@ from story_game.application.llm import (
     SummaryPromptSelectionResolver,
     TurnChangeCandidate,
     WorldInitializationCandidate,
+    InitialStoryText,
 )
 from story_game.application.player_input import NewPlayerInput, PlayerInputStatus
 from story_game.application.ports import (
@@ -670,14 +671,16 @@ def test_api_starts_a_new_draft_run(client: TestClient) -> None:
 def test_api_confirming_without_a_run_name_uses_the_suggested_title(
     store: MemoryGameStore,
 ) -> None:
-    class TitledExtractionPort:
-        def extract(self, call):
+    class TitledOpeningPort:
+        def generate(self, call):
             return Success(
-                WorldInitializationCandidate(suggested_title="Der Turm von Talmoor")
+                InitialStoryText(
+                    "[Test] Eröffnungsprosa.", (), suggested_title="Der Turm von Talmoor"
+                )
             )
 
     with TestClient(
-        dev_identity_app(build_dependencies(store, extraction_port=TitledExtractionPort()))
+        dev_identity_app(build_dependencies(store, story_init_port=TitledOpeningPort()))
     ) as client:
         proposal = client.post(
             "/api/v1/runs/proposals",

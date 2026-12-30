@@ -74,6 +74,12 @@ class GeneratedStoryOpening:
     story_state: StoryState
     continuation_options: tuple[str, ...] = ()
     main_quest: ProposedMainQuest | None = None
+    suggested_title: str = ""
+    """A display suggestion, not canonical; ``default_run_title`` without one."""
+
+
+def default_run_title(now: datetime) -> str:
+    return f"Neue Geschichte – {now:%d.%m.%Y %H:%M}"
 
 
 class GenerateInitialStoryState:
@@ -197,16 +203,18 @@ class GenerateInitialStoryState:
             text_chars=len(generated.data.text),
         )
 
+        now = self._now()
         initialization = StoryInitialization(
             prompt=request.initial_prompt,
             narration=generated.data.text,
-            completed_at=self._now(),
+            completed_at=now,
         )
         return Success(
             GeneratedStoryOpening(
                 StoryState(initialization=initialization),
                 generated.data.continuation_options,
                 generated.data.main_quest,
+                generated.data.suggested_title or default_run_title(now),
             )
         )
 

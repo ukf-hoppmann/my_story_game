@@ -93,11 +93,15 @@ def test_orchestrates_story_then_world_and_returns_both_transient_states() -> No
     )
     world = WorldState()
     story_generation = RecordingOperation(
-        Success(GeneratedStoryOpening(story, ("Weitergehen", "Umkehren")))
+        Success(
+            GeneratedStoryOpening(
+                story, ("Weitergehen", "Umkehren"), suggested_title="Der Dungeon"
+            )
+        )
     )
     candidate = WorldInitializationCandidate()
     world_extraction = RecordingOperation(
-        Success(InitialWorldExtraction(candidate, "Der Dungeon"))
+        Success(InitialWorldExtraction(candidate, "Titel der Extraktion"))
     )
     approve_world = RecordingOperation(Success(world))
     seed = ControllableCharacterSeed("Maren")

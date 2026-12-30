@@ -396,3 +396,40 @@ def test_the_main_quest_task_has_the_approved_wording() -> None:
         "darin nichts, was die Spielerfigur noch nicht wissen kann. Erwähne die "
         "Quest in der Erzählung nicht als Aufgabe."
     )
+
+
+def test_the_suggested_title_of_the_opening_is_passed_on() -> None:
+    generator = RecordingGenerator(
+        Success(InitialStoryText("Prosa.", (), suggested_title="Der alte Dungeon"))
+    )
+
+    result = operation(generator).apply(
+        GenerateInitialStoryStateRequest(configuration(), "Maren wartet.")
+    )
+
+    assert isinstance(result, Success)
+    assert result.data.suggested_title == "Der alte Dungeon"
+
+
+@pytest.mark.parametrize("blank_title", ["", "   "], ids=["empty", "whitespace"])
+def test_a_blank_title_falls_back_to_a_timestamped_default(blank_title: str) -> None:
+    generator = RecordingGenerator(
+        Success(InitialStoryText("Prosa.", (), suggested_title=blank_title))
+    )
+
+    result = operation(generator).apply(
+        GenerateInitialStoryStateRequest(configuration(), "Maren wartet.")
+    )
+
+    assert isinstance(result, Success)
+    assert result.data.suggested_title == "Neue Geschichte – 10.08.2026 00:00"
+
+
+def test_the_opening_prompt_asks_for_a_title() -> None:
+    generator = RecordingGenerator(Success(InitialStoryText("Prosa.", ())))
+
+    operation(generator).apply(
+        GenerateInitialStoryStateRequest(configuration(), "Maren wartet.")
+    )
+
+    assert "suggested_title" in generator.call.request.system_prompts[0]

@@ -44,8 +44,9 @@ def test_build_request_asks_for_strict_structured_output() -> None:
     assert request.response_format is not None
     assert request.response_format.strict is True
     schema = request.response_format.schema
-    assert set(schema["properties"]) == {"narration", "continuation_options"}
-    assert set(schema["required"]) == {"narration", "continuation_options"}
+    fields = {"narration", "continuation_options", "suggested_title"}
+    assert set(schema["properties"]) == fields
+    assert set(schema["required"]) == fields
     assert schema["additionalProperties"] is False
 
 
@@ -131,7 +132,12 @@ def _answer(**extra: object) -> ChatResponse:
 def test_a_wanted_main_quest_is_part_of_the_strict_schema() -> None:
     schema = build_request(_quest_call()).response_format.schema
 
-    assert set(schema["required"]) == {"narration", "continuation_options", "main_quest"}
+    assert set(schema["required"]) == {
+        "narration",
+        "continuation_options",
+        "suggested_title",
+        "main_quest",
+    }
     assert schema["additionalProperties"] is False
     quest = schema["$defs"]["WireMainQuest"]
     assert set(quest["required"]) == {"title", "description", "stages"}
@@ -206,3 +212,17 @@ def test_a_target_that_is_no_number_counts_as_one() -> None:
     data = parse_response(_answer(main_quest=quest), main_quest_wanted=True)
 
     assert data.main_quest.stages == (ProposedStage("Siegel", 1),)
+
+
+@pytest.mark.parametrize("main_quest_wanted", [False, True])
+def test_the_opening_reads_the_suggested_title(main_quest_wanted: bool) -> None:
+    answer = _answer(suggested_title="  Der alte Dungeon  ")
+
+    data = parse_response(answer, main_quest_wanted=main_quest_wanted)
+
+    assert data.suggested_title == "Der alte Dungeon"
+
+
+@pytest.mark.parametrize("extra", [{}, {"suggested_title": None}, {"suggested_title": 3}])
+def test_a_missing_or_unusable_title_keeps_the_opening(extra: dict) -> None:
+    assert parse_response(_answer(**extra)).suggested_title == ""

@@ -157,6 +157,8 @@ section makes its use discoverable from the binding architecture contract.
   data in this sense. Its "no longer active" is a state inside the
   `WorldState`, changed by approved `StateOperation`s (rule 5). There is no
   purge and there are no separate archive or restore `Leaf` types for it.
+- Login sessions and login attempts are not removable application data in this
+  sense. They are deleted directly on logout or expiry; there is no archive.
 
 ## 11. Utils (technical building blocks)
 

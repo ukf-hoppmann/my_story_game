@@ -3,13 +3,13 @@ import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { Provider } from "react-redux";
 import { createMemoryRouter, RouterProvider } from "react-router-dom";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { apiSlice } from "../../../../../src/api/apiSlice";
 import { ApiError } from "../../../../../src/api/client";
-import * as auth from "../../../../../src/api/auth";
 import * as client from "../../../../../src/api/client";
 import type { RunSummary } from "../../../../../src/api/types";
 import { Library } from "../../../../../src/routes/Library/Library";
+import { ADMIN, SIGNED_IN } from "../../../support/session";
 
 function buildStore() {
   return configureStore({
@@ -53,6 +53,10 @@ const active: RunSummary = {
 };
 
 describe("Library", () => {
+  beforeEach(() => {
+    vi.spyOn(client, "fetchSession").mockResolvedValue(SIGNED_IN);
+  });
+
   afterEach(() => {
     vi.restoreAllMocks();
   });
@@ -104,14 +108,13 @@ describe("Library", () => {
 
   it("offers the settings only to admins", async () => {
     vi.spyOn(client, "listRuns").mockResolvedValue({ runs: [] });
-    vi.spyOn(auth, "isAdmin").mockReturnValue(true);
+    vi.spyOn(client, "fetchSession").mockResolvedValue(ADMIN);
     renderLibrary();
     expect(await screen.findByRole("button", { name: "Einstellungen" })).toBeInTheDocument();
   });
 
   it("hides the settings from other users", async () => {
     vi.spyOn(client, "listRuns").mockResolvedValue({ runs: [] });
-    vi.spyOn(auth, "isAdmin").mockReturnValue(false);
 
     renderLibrary();
 

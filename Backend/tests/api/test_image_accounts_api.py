@@ -11,9 +11,9 @@ from cryptography.fernet import Fernet
 from fastapi.testclient import TestClient
 
 from story_game.api import create_app
-from story_game.api.auth import KeycloakTokenVerifier, VerifiedCaller
 from story_game.api.config import ApiSettings
 from story_game.api.dependencies import require_admin
+from story_game.application.authentication import VerifiedCaller
 from story_game.application import RunInitiator
 from story_game.application.image_accounts import (
     CheckImageAccount,
@@ -31,7 +31,7 @@ from story_game.application.image_accounts import (
 )
 from story_game.infrastructure.image import ModalAccountVault
 from tests.api.test_api import MemoryGameStore, build_dependencies
-from tests.api.test_authentication import ISSUER, _FakeJwksClient, _token
+from tests.api.sessions import sign_in
 from tests.application.image_account_double import (
     PRIVATE,
     STUDIO,
@@ -45,7 +45,7 @@ URL = "/api/v1/admin/image/accounts"
 ACTIVE_URL = f"{URL}/active"
 NOW = datetime(2026, 12, 26, 12, tzinfo=UTC)
 ADMIN = VerifiedCaller(
-    RunInitiator("http://keycloak.test/realms/story-game", "admin-1"),
+    RunInitiator("http://provider.test/realm", "admin-1"),
     frozenset({"admin"}),
     "testadmin",
 )
@@ -58,7 +58,7 @@ ACCOUNTS = [
 def _app(operations: ImageAccountOperations | None):  # type: ignore[no-untyped-def]
     dependencies = replace(build_dependencies(MemoryGameStore()), image_accounts=operations)
     return create_app(
-        dependencies, settings=ApiSettings(keycloak_issuer=ISSUER, keycloak_audience=None)
+        dependencies, settings=ApiSettings()
     )
 
 
@@ -179,9 +179,7 @@ def test_a_player_without_the_admin_role_neither_sees_nor_selects_accounts(
     operations: ImageAccountOperations, store: InMemoryImageAccountSelectionStore
 ) -> None:
     with TestClient(_app(operations)) as client:
-        client.app.state.token_verifier = KeycloakTokenVerifier(ISSUER, None)
-        client.app.state.token_verifier._jwks_client = _FakeJwksClient()  # type: ignore[attr-defined]
-        client.headers["Authorization"] = f"Bearer {_token()}"
+        client.headers.update(sign_in(client))
 
         assert client.get(URL).status_code == 403
         assert client.put(ACTIVE_URL, json={"account_id": "studio"}).status_code == 403

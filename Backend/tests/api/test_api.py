@@ -90,6 +90,7 @@ from story_game.infrastructure.llm import FilePromptPackageCatalog
 from story_game.infrastructure.persistence.in_memory_proposal_store import (
     InMemoryProposalStore,
 )
+from tests.application.authentication_double import build_authentication
 from tests.application.player_input_double import InMemoryPlayerInputStore
 from tests.application.story_summary_double import fixed_interval_policy
 from tests.application.turn_schedule_double import FixedTurnSchedulePolicy
@@ -385,6 +386,7 @@ def build_dependencies(
             ),
             start=StartMainQuest(store, store, store),
         ),
+        authentication=build_authentication(),
     )
 
 
@@ -396,12 +398,10 @@ def store() -> MemoryGameStore:
 def dev_identity_app(
     dependencies: ApiDependencies, settings: ApiSettings | None = None
 ) -> object:
-    """A FastAPI app that bypasses real Keycloak token verification.
+    """A FastAPI app that bypasses login and session.
 
-    Overriding ``get_current_initiator`` — rather than crafting a real,
-    signed token — keeps these tests independent of a running Keycloak; the
-    verifier itself (signature/issuer/expiry handling) has its own dedicated
-    unit tests in ``tests/api/auth/test_token_verifier.py``.
+    They have their own tests: ``tests/api/test_authentication.py`` and
+    ``tests/infrastructure/auth/test_oidc_provider.py``.
     """
     app = create_app(dependencies, settings=settings or ApiSettings())
     app.dependency_overrides[get_current_initiator] = lambda: RunInitiator(

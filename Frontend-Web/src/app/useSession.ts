@@ -1,39 +1,24 @@
-import { useEffect, useState } from "react";
-import { checkSession, currentUsername, isAdmin } from "../api/auth";
+import { useSessionQuery } from "../api/apiSlice";
 
 export type Session =
   | { status: "checking" }
+  | { status: "unavailable"; retry: () => void }
   | { status: "anonymous" }
   | { status: "authenticated"; username: string | undefined; admin: boolean };
 
 /**
- * The signed-in state for the app chrome (header). Runs the silent
- * `check-sso` once on mount, so it never redirects; a failing check (e.g.
- * Keycloak unreachable) counts as "anonymous" — protected routes report that
- * error themselves through `RequireAuth`.
+ * Who is signed in, as the backend says. Never redirects. Asked again when
+ * the window gets the focus and after any request was refused, so a tab
+ * notices a logout in another one. "unavailable" means the backend did not
+ * answer, which is not the same as signed out.
  */
 export function useSession(): Session {
-  const [session, setSession] = useState<Session>({ status: "checking" });
+  const { data, isError, refetch } = useSessionQuery(undefined, { refetchOnFocus: true });
 
-  useEffect(() => {
-    let cancelled = false;
-    checkSession()
-      .then((authenticated) => authenticated)
-      .catch(() => false)
-      .then((authenticated) => {
-        if (cancelled) {
-          return;
-        }
-        setSession(
-          authenticated
-            ? { status: "authenticated", username: currentUsername(), admin: isAdmin() }
-            : { status: "anonymous" },
-        );
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, []);
-
-  return session;
+  if (data === undefined) {
+    return isError ? { status: "unavailable", retry: () => void refetch() } : { status: "checking" };
+  }
+  return data.authenticated
+    ? { status: "authenticated", username: data.username ?? undefined, admin: data.is_admin }
+    : { status: "anonymous" };
 }

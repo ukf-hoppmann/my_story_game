@@ -1,6 +1,8 @@
 import { createApi, fakeBaseQuery } from "@reduxjs/toolkit/query/react";
 import {
   confirmRun,
+  endSession,
+  fetchSession,
   archiveSceneImage,
   createSceneImage,
   fetchImageCatalog,
@@ -102,6 +104,7 @@ import type {
   SceneImageAutomation,
   SceneImageAutomationSetting,
   SceneImageCapabilities,
+  SessionInfo,
   PlayerInput,
   ReplayInputRequest,
   SubmittedTurn,
@@ -133,6 +136,7 @@ export const apiSlice = createApi({
   reducerPath: "api",
   baseQuery: fakeBaseQuery<QueryError>(),
   tagTypes: [
+    "Session",
     "Run",
     "SceneImage",
     "SceneImageAutomation",
@@ -146,6 +150,26 @@ export const apiSlice = createApi({
     "TurnSchedule",
   ],
   endpoints: (builder) => ({
+    session: builder.query<SessionInfo, void>({
+      queryFn: async () => {
+        try {
+          return { data: await fetchSession() };
+        } catch (error) {
+          return { error: toQueryError(error, "apiSlice.session") };
+        }
+      },
+      providesTags: ["Session"],
+    }),
+    // Not invalidating "Session": the page is left right after it.
+    endSession: builder.mutation<string, void>({
+      queryFn: async () => {
+        try {
+          return { data: (await endSession()).logout_url };
+        } catch (error) {
+          return { error: toQueryError(error, "apiSlice.endSession") };
+        }
+      },
+    }),
     listAdminPrompts: builder.query<AdminPromptList, void>({
       queryFn: async () => {
         try {
@@ -774,6 +798,8 @@ export const apiSlice = createApi({
 });
 
 export const {
+  useSessionQuery,
+  useEndSessionMutation,
   useListPromptSetsQuery,
   useSelectPromptSetMutation,
   useListRunsQuery,

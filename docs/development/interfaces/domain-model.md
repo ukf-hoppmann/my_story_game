@@ -2,7 +2,7 @@
 
 ## Purpose
 
-The domain layer holds the canonical, durable game state and every invariant that protects it. It knows nothing about HTTP, PostgreSQL, Keycloak or an LLM provider. Owner: domain layer, `Backend/src/story_game/domain/`. All other layers (application, API, persistence) construct and read these types; they must not bypass the domain invariants.
+The domain layer holds the canonical, durable game state and every invariant that protects it. It knows nothing about HTTP, PostgreSQL, an identity provider or an LLM provider. Owner: domain layer, `Backend/src/story_game/domain/`. All other layers (application, API, persistence) construct and read these types; they must not bypass the domain invariants.
 
 ## Use
 
@@ -24,7 +24,7 @@ A `GameState` is immutable and revisioned. One fully stored revision is sufficie
 | `StateRevision` | `value_objects.py` | Integer ≥ 1; `.next()` returns `+1`. |
 | `StorySequence` | `value_objects.py` | Integer ≥ 1 (turn number). |
 | `GameRun` | `game_run.py` | `id`, `name` (non-empty, **not unique**), `status`, `current_revision`, `members`, `created_at`, `updated_at` (both timezone-aware, `updated_at >= created_at`). Member identities `(issuer, subject)` are unique. |
-| `GameRunMember` | `game_run.py` | `issuer`, `subject` (Keycloak identity, plain text), `game_role`, `controlled_entity_ids` (0..n unique `StableId`). No credentials are stored. |
+| `GameRunMember` | `game_run.py` | `issuer`, `subject` (identity at the provider, plain text), `game_role`, `controlled_entity_ids` (0..n unique `StableId`). No credentials are stored. |
 | `GameState` | `game_state.py` | `run_id`, `revision`, `configuration`, `world`, `story`. |
 | `GameConfiguration` | `configuration.py` | `language`, `prompt_profile`, `narrative_boundaries` (stripped, unique), `prompt_package_id`, `prompt_package_version`, `quests_enabled` (default `true`; whether the run has a main quest, stored goals stay when disabled). |
 | `PromptProfile` | `configuration.py` | See [Prompt profile](#prompt-profile). |
@@ -48,7 +48,7 @@ Enumerations:
 ### Identity rules
 
 - Every identity owned by the game is a `StableId` (UUID): game runs, entities, links, facts, rules, goals, turns and all internal references. New values are generated in application code (`StableId.new()`, `uuid4`) before they reach persistence. Human-readable names live in separate fields (`GameRun.name`, `WorldEntity.label`, `Goal.title`, description fields).
-- Identifiers owned by other systems stay plain text: Keycloak `issuer`/`subject`, prompt package id and version, provider and model identifiers, prompt-profile option ids, and the local references inside an LLM candidate.
+- Identifiers owned by other systems stay plain text: the provider's `issuer`/`subject`, prompt package id and version, provider and model identifiers, prompt-profile option ids, and the local references inside an LLM candidate.
 
 ### Prompt profile
 

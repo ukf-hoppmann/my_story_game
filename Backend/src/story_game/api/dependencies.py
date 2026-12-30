@@ -3,9 +3,15 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
+from typing import Annotated
 
-from fastapi import HTTPException, Request, status
+from fastapi import Depends, HTTPException, Request, status
 
+from story_game.application.authentication import (
+    AuthenticationOperations,
+    ResolveSessionRequest,
+    VerifiedCaller,
+)
 from story_game.application import (
     ConfirmGameRunProposal,
     ProposeGameRun,
@@ -33,10 +39,14 @@ from story_game.application.turn_schedule import TurnScheduleOperations
 from story_game.application.world_tracking import WorldTrackingOperations
 
 from .background_turns import BackgroundTurnRunner
-from .auth import KeycloakTokenVerifier, TokenVerificationError, VerifiedCaller
+from .results import unwrap
 
 ADMIN_ROLE = "admin"
-"""Keycloak realm role that unlocks the settings endpoints."""
+"""Role that unlocks the settings endpoints."""
+
+SESSION_COOKIE = "story_game_session"
+
+_READING_METHODS = frozenset({"GET", "HEAD", "OPTIONS"})
 
 
 @dataclass(frozen=True, slots=True)
@@ -82,6 +92,8 @@ class ApiDependencies:
     """Set by the composition root; ``None`` in tests that never read the setting."""
     image_catalog: ImageCatalogOperations | None = None
     """Set by the composition root; ``None`` in tests that never reach the admin routes."""
+    authentication: AuthenticationOperations | None = None
+    """Set by the composition root; ``None`` only in tests that override the caller."""
     image_accounts: ImageAccountOperations | None = None
     """``None`` when the scene-image feature is disabled by configuration."""
 
@@ -94,42 +106,63 @@ def get_api_dependencies(request: Request) -> ApiDependencies:
     return dependencies
 
 
-def get_verified_caller(request: Request) -> VerifiedCaller:
-    """Resolve the caller's identity and realm roles from a verified Bearer token."""
-    verifier = getattr(request.app.state, "token_verifier", None)
-    if not isinstance(verifier, KeycloakTokenVerifier):
-        raise RuntimeError("Der Token-Verifier wurde nicht initialisiert")
-    scheme, _, token = request.headers.get("Authorization", "").partition(" ")
-    if scheme.lower() != "bearer" or not token:
+def get_authentication(
+    dependencies: Annotated[ApiDependencies, Depends(get_api_dependencies)],
+) -> AuthenticationOperations:
+    if dependencies.authentication is None:
+        raise RuntimeError("Die Anmeldung wurde nicht initialisiert")
+    return dependencies.authentication
+
+
+def require_own_origin(request: Request) -> None:
+    """Refuse a writing request that another site made the browser send.
+
+    The session cookie is sent along by the browser itself, so its presence
+    alone does not show that our frontend wanted the request.
+    """
+    if request.method in _READING_METHODS:
+        return
+    settings = request.app.state.api_settings
+    if request.headers.get("Origin") not in settings.cors_allowed_origins:
         raise HTTPException(
-            status_code=status.HTTP_401_UNAUTHORIZED,
-            detail="Es wurde kein gültiger Bearer-Token übermittelt",
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Die Anfrage kommt nicht von einer erlaubten Adresse",
         )
-    try:
-        return verifier.verify_caller(token)
-    except TokenVerificationError as error:
-        raise HTTPException(
-            status_code=status.HTTP_401_UNAUTHORIZED, detail=str(error)
-        ) from error
 
 
-def get_current_initiator(request: Request) -> RunInitiator:
-    """Resolve the caller's identity from a verified Keycloak Bearer token.
+def get_verified_caller(
+    request: Request,
+    authentication: Annotated[AuthenticationOperations, Depends(get_authentication)],
+) -> VerifiedCaller:
+    """Resolve the caller's identity and roles from the session cookie; 401 without a session."""
+    caller = unwrap(
+        authentication.resolve_session.apply(
+            ResolveSessionRequest(request.cookies.get(SESSION_COOKIE))
+        )
+    )
+    require_own_origin(request)
+    return caller
+
+
+def get_current_initiator(
+    caller: Annotated[VerifiedCaller, Depends(get_verified_caller)],
+) -> RunInitiator:
+    """Resolve the caller's identity from the session.
 
     Every router depends on this one function for identity. Tests that don't
-    want a real token override this dependency via
-    ``app.dependency_overrides`` instead of calling Keycloak.
+    want a session override this dependency via ``app.dependency_overrides``.
     """
-    return get_verified_caller(request).initiator
+    return caller.initiator
 
 
-def require_admin(request: Request) -> VerifiedCaller:
+def require_admin(
+    caller: Annotated[VerifiedCaller, Depends(get_verified_caller)],
+) -> VerifiedCaller:
     """Like ``get_current_initiator``, but only for callers holding ``ADMIN_ROLE``.
 
     The backend is the only enforcement point; the frontend merely hides the
     settings entry for callers without the role.
     """
-    caller = get_verified_caller(request)
     if ADMIN_ROLE not in caller.roles:
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,

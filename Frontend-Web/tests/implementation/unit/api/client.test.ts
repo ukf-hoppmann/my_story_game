@@ -4,10 +4,10 @@ import {
   checkHealth,
   listRuns,
   fetchPlayerInput,
+  fetchSceneImageBlob,
   replayInput,
   submitTurn,
   reportFrontendError,
-  setAuthHeaderProvider,
   abandonGoal,
   reopenGoal,
   recheckMainQuest,
@@ -28,7 +28,6 @@ describe("client", () => {
   });
 
   afterEach(() => {
-    setAuthHeaderProvider(null);
     vi.unstubAllGlobals();
   });
 
@@ -70,18 +69,25 @@ describe("client", () => {
     expect(error).toMatchObject({ status: 500, code: "unknown_error" });
   });
 
-  it("attaches the auth header from the injected provider to every request", async () => {
-    setAuthHeaderProvider(() => ({ Authorization: "Bearer test-token" }));
+  it("sends the session cookie along with every request", async () => {
     vi.mocked(fetch).mockResolvedValue(jsonResponse(200, { runs: [] }));
 
     await listRuns();
 
     const [, init] = vi.mocked(fetch).mock.calls[0];
-    expect(new Headers(init?.headers).get("Authorization")).toBe("Bearer test-token");
+    expect(init?.credentials).toBe("include");
+  });
+
+  it("sends the session cookie along when loading an image", async () => {
+    vi.mocked(fetch).mockResolvedValue(new Response("bytes", { status: 200 }));
+
+    await fetchSceneImageBlob("run-1", "image-1");
+
+    const [, init] = vi.mocked(fetch).mock.calls[0];
+    expect(init?.credentials).toBe("include");
   });
 
   it("posts a frontend-tooling-error report to the diagnostics endpoint", async () => {
-    setAuthHeaderProvider(() => ({ Authorization: "Bearer test-token" }));
     vi.mocked(fetch).mockResolvedValue(new Response(null, { status: 204 }));
 
     await reportFrontendError({
@@ -94,7 +100,7 @@ describe("client", () => {
     const [url, init] = vi.mocked(fetch).mock.calls[0];
     expect(url).toContain("/api/v1/diagnostics/frontend-errors");
     expect(init?.method).toBe("POST");
-    expect(new Headers(init?.headers).get("Authorization")).toBe("Bearer test-token");
+    expect(init?.credentials).toBe("include");
     expect(JSON.parse(init?.body as string)).toEqual({
       source: "wizard.handleCreateProposal",
       message: "Failed to fetch",

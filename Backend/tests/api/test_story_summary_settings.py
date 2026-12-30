@@ -10,9 +10,9 @@ import pytest
 from fastapi.testclient import TestClient
 
 from story_game.api import create_app
-from story_game.api.auth import KeycloakTokenVerifier, VerifiedCaller
 from story_game.api.config import ApiSettings
 from story_game.api.dependencies import require_admin
+from story_game.application.authentication import VerifiedCaller
 from story_game.application import RunInitiator
 from story_game.application.story_summary import (
     GetStorySummarySetting,
@@ -22,13 +22,13 @@ from story_game.application.story_summary import (
     StorySummaryStoreError,
 )
 from tests.api.test_api import MemoryGameStore, build_dependencies
-from tests.api.test_authentication import ISSUER, _FakeJwksClient, _token
+from tests.api.sessions import sign_in
 from tests.application.story_summary_double import InMemoryStorySummarySettingStore
 
 URL = "/api/v1/admin/settings/story-summary"
 NOW = datetime(2026, 12, 26, 12, tzinfo=UTC)
 ADMIN = VerifiedCaller(
-    RunInitiator("http://keycloak.test/realms/story-game", "admin-1"),
+    RunInitiator("http://provider.test/realm", "admin-1"),
     frozenset({"admin"}),
     "testadmin",
 )
@@ -41,7 +41,7 @@ def _app(store: InMemoryStorySummarySettingStore):  # type: ignore[no-untyped-de
     )
     dependencies = replace(build_dependencies(MemoryGameStore()), story_summary=operations)
     return create_app(
-        dependencies, settings=ApiSettings(keycloak_issuer=ISSUER, keycloak_audience=None)
+        dependencies, settings=ApiSettings()
     )
 
 
@@ -111,9 +111,7 @@ def test_a_player_without_the_admin_role_is_rejected(
     store: InMemoryStorySummarySettingStore,
 ) -> None:
     with TestClient(_app(store)) as client:
-        client.app.state.token_verifier = KeycloakTokenVerifier(ISSUER, None)
-        client.app.state.token_verifier._jwks_client = _FakeJwksClient()  # type: ignore[attr-defined]
-        headers = {"Authorization": f"Bearer {_token()}"}
+        headers = sign_in(client)
 
         assert client.get(URL, headers=headers).status_code == 403
         assert client.put(URL, json={"interval": 2}, headers=headers).status_code == 403

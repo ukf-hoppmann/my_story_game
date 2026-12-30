@@ -816,7 +816,7 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
 - `NEW-anmeldung-entkoppeln` **Anmeldung über das Backend, Anbieter austauschbar**
   - Type: Task.
   - Parent: None.
-  - Status: Open.
+  - Status: Awaiting confirmation.
   - Created: 2026-12-30.
   - Priority: Normal.
   - Dependencies: None.

@@ -20,8 +20,8 @@ import { Wizard } from "./Wizard/Wizard";
  * "/" (Landing) is intentionally outside `RequireAuth` — it must stay
  * reachable without a login redirect (Schritt 5b). Every other route is a
  * child of the `RequireAuth` layout route, so only entering one of them
- * triggers the Keycloak login-required flow. "/settings" additionally sits
- * behind `RequireAdmin` (the admin realm role).
+ * asks for a login. "/settings" additionally sits
+ * behind `RequireAdmin` (the admin role).
  */
 export const routes: RouteObject[] = [
   {

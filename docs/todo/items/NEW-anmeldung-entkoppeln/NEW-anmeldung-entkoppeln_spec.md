@@ -2,11 +2,11 @@
 
 ## Was und warum
 
-Heute meldet sich das Frontend mit `keycloak-js` direkt bei Keycloak an, hält
-das Token im Browser und schickt es bei jeder Anfrage mit. Ein ausgestelltes
-Token gilt bis zum Ablauf (1 Stunde), auch nach dem Abmelden.
+Vorher meldete sich das Frontend mit `keycloak-js` direkt bei Keycloak an, hielt
+das Token im Browser und schickte es bei jeder Anfrage mit. Ein ausgestelltes
+Token galt bis zum Ablauf (1 Stunde), auch nach dem Abmelden.
 
-Künftig meldet das Backend den Nutzer an und speichert die Sitzung. Der Browser
+Jetzt meldet das Backend den Nutzer an und speichert die Sitzung. Der Browser
 bekommt nur ein Cookie mit einer zufälligen Kennung. Das Backend spricht mit dem
 Anbieter über OpenID Connect (OIDC); dessen Besonderheiten stehen in einem
 kleinen Profil.
@@ -48,7 +48,7 @@ application/authentication/            StartLogin, CompleteLogin,
                                        LoginAttemptStore, SessionStore
 infrastructure/auth/                   OidcIdentityProvider, Profil KEYCLOAK
 infrastructure/persistence/postgres/   Speicher für Versuche und Sitzungen
-api/routers/auth.py                    Cookies, Weiterleitungen, Antworten
+api/routers/authentication.py          Cookies, Weiterleitungen, Antworten
 api/dependencies.py                    Cookie → ResolveSession → Aufrufer
 api/app.py                             Composition Root: wählt und verdrahtet
 ```
@@ -73,7 +73,7 @@ api/app.py                             Composition Root: wählt und verdrahtet
 - Access- und Refresh-Token werden verworfen. Das Backend braucht sie nicht:
   Es fragt beim Anbieter nach der Anmeldung nichts mehr ab.
 - Abgelaufene Zeilen werden bei jeder neuen Anmeldung entfernt.
-- Vorschlag für die Dauer: Ende nach 12 Stunden ohne Nutzung, spätestens nach 7
+- Dauer: Ende nach 12 Stunden ohne Nutzung, spätestens nach 7
   Tagen. Beides ist einstellbar.
 
 ## Sicherheit
@@ -84,7 +84,10 @@ api/app.py                             Composition Root: wählt und verdrahtet
   `STORY_GAME_CORS_ALLOWED_ORIGINS`, sonst 403. Zusammen mit `SameSite` ersetzt
   das ein eigenes CSRF-Token.
 - Jede Anmeldung erzeugt eine neue Kennung.
-- Cookie, Kennung, Code und Tokens stehen nie im Log.
+- Cookie, Kennung, Code und Tokens stehen nie im Log. Die Rückkehradresse
+  protokolliert das Backend ohne Parameter; nginx lässt sie und die
+  Abmeldeadresse von Keycloak im Zugriffslog weg.
+- Eine gescheiterte Anmeldung steht mit Grund als `login_failed` im Log.
 - Frontend und Backend müssen unter derselben Hauptdomain liegen (lokal
   `storygame.localhost`). Das ist beim Hosting einzuhalten.
 
@@ -102,7 +105,7 @@ api/app.py                             Composition Root: wählt und verdrahtet
 | `STORY_GAME_SESSION_IDLE_MINUTES`, `STORY_GAME_SESSION_MAX_HOURS` | Dauer der Sitzung |
 
 Ist eine alte Variable `STORY_GAME_KEYCLOAK_*` noch gesetzt, bricht der Start ab
-und nennt den neuen Namen (Vorschlag). `VITE_KEYCLOAK_*` entfällt.
+und nennt den neuen Namen. `VITE_KEYCLOAK_*` entfällt.
 
 ## Keycloak
 
@@ -126,11 +129,11 @@ und nennt den neuen Namen (Vorschlag). `VITE_KEYCLOAK_*` entfällt.
 - Abgemeldet: Die Kopfzeile zeigt wie bisher „Anmelden“. Geschützte Seiten
   zeigen „Du bist abgemeldet“ mit demselben Knopf, statt von selbst
   weiterzuleiten. Der Knopf öffnet `/api/v1/auth/login` mit der aktuellen Seite.
-- Antwortet das Backend mit 401, wird die Sitzung neu abgefragt. So merkt auch
-  ein zweiter Tab bei seiner nächsten Anfrage, dass er abgemeldet ist.
+- Antwortet das Backend mit 401 oder bekommt das Fenster den Fokus, wird die
+  Sitzung neu abgefragt. So merkt auch ein zweiter Tab, dass er abgemeldet ist.
 - Ist das Backend nicht erreichbar, erscheint ein Fehler, nicht „abgemeldet“.
 
-## Regeländerungen (Vorschlag, noch nicht freigegeben)
+## Regeländerungen (freigegeben am 2026-12-30)
 
 1. `architecture.md` Regel 10, neuer Punkt: "Login sessions and login attempts
    are not removable application data in this sense. They are deleted directly
@@ -146,9 +149,8 @@ Liste ohne Scope.
 ## Risiken
 
 - Das Backend holt das Token intern über `http://keycloak:8080`, der Browser
-  nutzt `auth.storygame.localhost`. Der Issuer im Token muss trotzdem die
-  Browser-Adresse sein. Das ist zuerst mit dem echten Keycloak zu prüfen; sonst
-  muss Keycloak eine feste Adresse bekommen (`KC_HOSTNAME`).
+  nutzt `auth.storygame.localhost`. Der Issuer im ID-Token ist trotzdem die
+  Browser-Adresse; mit Keycloak 26.0.8 geprüft. `KC_HOSTNAME` ist nicht nötig.
 - Wird einem Nutzer die Admin-Rolle entzogen oder sein Konto gesperrt, wirkt das
   erst bei der nächsten Anmeldung, spätestens am Ende der Sitzung.
 - Ein Abmelden direkt bei Keycloak beendet die Sitzung im Spiel nicht.
@@ -174,6 +176,7 @@ Liste ohne Scope.
 - Frontend: `src/api/auth.ts`, `client.ts`, `apiSlice.ts`, `queryError.ts`,
   `src/app/RequireAuth.tsx`, `RequireAdmin.tsx`, `useSession.ts`, `AppShell`,
   `ErrorBanner`, `Library`, Übersetzungen, `package.json`
-- Betrieb: `compose.yaml`, `Backend/.env.example`, Realm-Datei
+- Betrieb: `compose.yaml`, `Backend/.env.example`, Realm-Datei,
+  `configs/nginx/storygame.conf`
 - Docs: `http-api.md`, `persistence.md`, alle drei Kataloge, Techdocs samt
   `operations/keycloak.md`, beide READMEs

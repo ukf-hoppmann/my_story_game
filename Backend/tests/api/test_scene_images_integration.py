@@ -24,7 +24,7 @@ from fastapi.testclient import TestClient  # noqa: E402
 
 from story_game.api import create_app  # noqa: E402
 from story_game.api.config import ApiSettings  # noqa: E402
-from story_game.api.auth import VerifiedCaller  # noqa: E402
+from story_game.application.authentication import VerifiedCaller  # noqa: E402
 from story_game.api.dependencies import get_current_initiator, require_admin  # noqa: E402
 from story_game.application import RunInitiator  # noqa: E402
 from story_game.domain import StoryInitialization, StoryState  # noqa: E402
@@ -141,6 +141,7 @@ timeout_seconds = 10
     )
     return ApiSettings(
         postgres_dsn=POSTGRES_DSN,
+        auth_client_secret="test",
         prompt_root=str(PROMPT_ROOT),
         config_path=str(tmp_path / "app.toml"),
         llm_config_path=str(tmp_path / "llm.toml"),

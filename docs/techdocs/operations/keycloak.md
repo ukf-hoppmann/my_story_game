@@ -60,7 +60,9 @@ docker compose up keycloak
 ```
 
 Das löscht den kompletten Keycloak-Datenbestand unwiederbringlich (Realm,
-Nutzer, Sessions) — nicht die Story-Engine-Datenbank.
+Nutzer, Sessions) — nicht die Story-Engine-Datenbank. **Nur für reine
+Testumgebungen:** Selbst angelegte Nutzer bekommen beim erneuten Anlegen eine
+neue Identität und kommen nicht mehr an ihre Spiele.
 
 - Admin-Konsole: `http://localhost:${KEYCLOAK_HOST_PORT:-8082}` (Login
   `admin`/`admin`, siehe `KEYCLOAK_ADMIN`/`KEYCLOAK_ADMIN_PASSWORD` in
@@ -69,8 +71,36 @@ Nutzer, Sessions) — nicht die Story-Engine-Datenbank.
 - Login-/Token-Endpunkte für die Anwendung: `http://auth.storygame.localhost`
   (über nginx, siehe `configs/nginx/storygame.conf`).
 - Realm: `story-game`
-- Client (für das Frontend): `story-game-frontend`, öffentlicher Client mit
-  PKCE, kein Client-Secret
+- Client (für das Backend): `story-game-backend`, vertraulicher Client mit
+  Secret und PKCE. Das Secret in der Realm-Datei ist nur für die lokale
+  Entwicklung; sonst ein eigenes in Keycloak erzeugen und als
+  `STORY_GAME_AUTH_CLIENT_SECRET` setzen.
+
+## Bestehendes Realm umstellen
+
+Ein bereits importiertes Realm bekommt den Client `story-game-backend` nicht von
+selbst. Ihn einmalig in der Admin-Konsole im Realm `story-game` anlegen:
+
+1. *Clients → Create client*: Typ *OpenID Connect*, Client ID
+   `story-game-backend`.
+2. *Client authentication* einschalten; bei *Authentication flow* nur *Standard
+   flow* lassen.
+3. *Valid redirect URIs*: `http://backend.storygame.localhost/api/v1/auth/callback`
+   (für ein Backend ohne Docker auch `http://localhost:8000/api/v1/auth/callback`).
+   *Valid post logout redirect URIs*: `http://storygame.localhost/` (ohne Docker
+   auch `http://localhost:5173/`).
+4. *Client → Advanced → Advanced settings*: *Proof Key for Code Exchange Code
+   Challenge Method* auf `S256`.
+5. *Client → Client scopes → story-game-backend-dedicated → Add mapper → By
+   configuration → User Realm Role*: Name `realm-roles-in-id-token`, *Token Claim
+   Name* `realm_access.roles`, *Multivalued* und *Add to ID token* ein. Ohne
+   diesen Mapper hat niemand die Rolle `admin`.
+6. *Client → Credentials*: Das Secret kopieren und beim Start als
+   `STORY_GAME_AUTH_CLIENT_SECRET` setzen (oder dort das Secret aus der
+   Realm-Datei eintragen).
+
+Der alte Client `story-game-frontend` wird nicht mehr gebraucht und kann danach
+gelöscht werden. Nutzer und Spiele bleiben erhalten.
 
 ## Test-Logins
 
@@ -90,8 +120,9 @@ Inkognito-Modus), zwei Logins, zwei unabhängige Spielstände, sowie `TestAdmin`
 
 Die Einstellungen der Anwendung (Prompts, Modellwahl, Welt-Tracking) dürfen nur
 Nutzer mit der Realm-Rolle `admin` ändern. Das Backend liest die Rolle aus
-dem Claim `realm_access.roles` des Access-Tokens und antwortet ohne sie mit
-HTTP 403; das Frontend blendet den Menüpunkt nur zusätzlich aus.
+dem Claim `realm_access.roles` des ID-Tokens bei der Anmeldung und antwortet ohne
+sie mit HTTP 403; das Frontend blendet den Menüpunkt nur zusätzlich aus. Eine neue
+oder entzogene Rolle wirkt ab der nächsten Anmeldung.
 
 - Das importierte Realm enthält die Rolle und die Test-Nutzer `TestAdmin`
   (Passwort `TestAdmin`) und `admin` (Passwort `admin`), die sie tragen. Keycloak speichert Benutzernamen
@@ -101,39 +132,27 @@ HTTP 403; das Frontend blendet den Menüpunkt nur zusätzlich aus.
   `admin`) und dem eigenen Nutzer zuweisen (*Users → Role mapping*), oder das
   Realm wie unter "Zurücksetzen" neu aufsetzen.
 
-## Einen Token manuell holen (ohne Frontend)
+## Die API mit `curl` aufrufen
 
-Für `curl`-Tests gegen die API direkt, per Password-Grant (nur möglich, weil
-der Realm-Export `directAccessGrantsEnabled` für den Client setzt):
-
-```bash
-curl -s -X POST \
-  "http://auth.storygame.localhost/realms/story-game/protocol/openid-connect/token" \
-  -d grant_type=password \
-  -d client_id=story-game-frontend \
-  -d username=player-one \
-  -d password=player-one \
-  | python3 -c 'import sys, json; print(json.load(sys.stdin)["access_token"])'
-```
-
-Der Token dann als `Authorization: Bearer <token>` an die API:
+Die API nimmt nur das Sitzungs-Cookie an, keine Tokens. Im Browser anmelden, in
+den Entwicklerwerkzeugen unter *Cookies* für `backend.storygame.localhost` den
+Wert von `story_game_session` kopieren und mitschicken:
 
 ```bash
-curl -H "Authorization: Bearer <token>" http://backend.storygame.localhost/api/v1/runs
+curl -H "Cookie: story_game_session=<wert>" http://backend.storygame.localhost/api/v1/runs
 ```
 
-## Warum Issuer und JWKS-Adresse getrennt konfiguriert sind
+Schreibende Aufrufe brauchen zusätzlich `-H "Origin: http://storygame.localhost"`.
+Der Wert ist so vertraulich wie ein Passwort; Abmelden macht ihn wertlos.
 
-Das Backend läuft im `backend`-Container, der Browser läuft auf dem Host.
-Ein ausgestellter Token trägt als `iss`-Claim genau die Adresse, über die der
-Browser Keycloak erreicht hat (`http://auth.storygame.localhost/...`, via
-nginx) — das ist auch die Adresse, gegen die das Backend beim Prüfen
-vergleicht (`STORY_GAME_KEYCLOAK_ISSUER`). Um die öffentlichen
-Signaturschlüssel zu holen, kann das Backend aber nicht denselben Weg nehmen
-(nginx müsste dafür extra durchquert werden, unnötig für einen reinen
-Container-zu-Container-Aufruf) — dafür gibt es
-`STORY_GAME_KEYCLOAK_JWKS_URI`, das intern über den Compose-Servicenamen
-(`http://keycloak:8080/...`) direkt auflöst. Siehe `compose.yaml` und
+## Warum es zwei Adressen für Keycloak gibt
+
+Das Backend läuft im `backend`-Container, der Browser auf dem Host. Der Browser
+erreicht Keycloak über nginx (`http://auth.storygame.localhost/...`). Diese
+Adresse steht als `iss` im ID-Token, und das Backend vergleicht sie mit
+`STORY_GAME_AUTH_ISSUER`. Code eintauschen und Signaturschlüssel holen macht das
+Backend selbst, direkt über den Compose-Servicenamen (`http://keycloak:8080/...`)
+aus `STORY_GAME_AUTH_INTERNAL_URL`. Siehe `compose.yaml` und
 [HTTP-API](../../development/interfaces/http-api.md).
 
 ## Typische Probleme
@@ -142,12 +161,20 @@ Container-zu-Container-Aufruf) — dafür gibt es
   Healthcheck-Status prüfen (`docker compose ps`), Logs mit
   `docker compose logs keycloak` ansehen. Keycloaks Start (inkl. Realm-Import)
   dauert im Dev-Modus einige Sekunden.
-- **401 trotz gültigem Login im Frontend**: meist ein Issuer-Mismatch —
-  `STORY_GAME_KEYCLOAK_ISSUER` muss exakt der `iss`-Claim im Token sein
-  (Groß-/Kleinschreibung, Trailing Slash, Host/Port). Einen Token decodieren
-  (z. B. auf jwt.io oder `python3 -c "import jwt;
-  print(jwt.decode(token, options={'verify_signature': False}))"`) und mit
-  der Backend-Einstellung vergleichen.
+- **„Client not found“ oder „Invalid parameter: redirect_uri“ bei Keycloak**: Der
+  Client fehlt im Realm oder hat eine andere Rückkehradresse. Sie muss
+  `STORY_GAME_PUBLIC_URL` plus `/api/v1/auth/callback` sein (siehe
+  [Bestehendes Realm umstellen](#bestehendes-realm-umstellen)).
+- **„Die Anmeldung hat nicht geklappt“**: Der Grund steht als `login_failed` im
+  Log des Backends (`docker compose logs backend`). `unauthorized_client` oder
+  `invalid_client` heißt: falsches `STORY_GAME_AUTH_CLIENT_SECRET`. „anderer
+  Issuer“ heißt: `STORY_GAME_AUTH_ISSUER` ist nicht genau die Adresse, unter der
+  der Browser Keycloak erreicht (Schreibweise, Schrägstrich am Ende, Port).
+- **Angemeldet, aber ohne Einstellungen**: Dem Client fehlt der Rollen-Mapper,
+  oder die Rolle wurde erst nach der Anmeldung vergeben; ab- und neu anmelden.
+- **Nach der Anmeldung sofort wieder abgemeldet**: Der Browser sendet das Cookie
+  nicht mit. Frontend und Backend müssen unter derselben Hauptdomain liegen, und
+  die Seite muss über `http://storygame.localhost/` geöffnet sein.
 - **`auth.storygame.localhost` wird nicht aufgelöst**: die meisten modernen
   Betriebssysteme lösen `*.localhost` automatisch auf `127.0.0.1` auf; falls
   nicht, einen Eintrag in `/etc/hosts` ergänzen (analog zu

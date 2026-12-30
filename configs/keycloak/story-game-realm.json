@@ -16,35 +16,38 @@
   },
   "clients": [
     {
-      "clientId": "story-game-frontend",
-      "name": "Story Game Frontend",
+      "clientId": "story-game-backend",
+      "name": "Story Game Backend",
       "enabled": true,
-      "publicClient": true,
+      "publicClient": false,
+      "clientAuthenticatorType": "client-secret",
+      "secret": "story-game-backend-dev",
       "protocol": "openid-connect",
       "standardFlowEnabled": true,
-      "directAccessGrantsEnabled": true,
+      "directAccessGrantsEnabled": false,
       "implicitFlowEnabled": false,
       "serviceAccountsEnabled": false,
       "redirectUris": [
-        "http://storygame.localhost/*",
-        "http://localhost:5173/*"
+        "http://backend.storygame.localhost/api/v1/auth/callback",
+        "http://localhost:8000/api/v1/auth/callback",
+        "http://localhost:8001/api/v1/auth/callback"
       ],
-      "webOrigins": [
-        "http://storygame.localhost",
-        "http://localhost:5173"
-      ],
+      "webOrigins": [],
       "attributes": {
-        "pkce.code.challenge.method": "S256"
+        "pkce.code.challenge.method": "S256",
+        "post.logout.redirect.uris": "http://storygame.localhost/##http://localhost:5173/"
       },
       "protocolMappers": [
         {
-          "name": "story-game-frontend-audience",
+          "name": "realm-roles-in-id-token",
           "protocol": "openid-connect",
-          "protocolMapper": "oidc-audience-mapper",
+          "protocolMapper": "oidc-usermodel-realm-role-mapper",
           "consentRequired": false,
           "config": {
-            "included.client.audience": "story-game-frontend",
-            "id.token.claim": "false",
+            "claim.name": "realm_access.roles",
+            "jsonType.label": "String",
+            "multivalued": "true",
+            "id.token.claim": "true",
             "access.token.claim": "true"
           }
         }

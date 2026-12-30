@@ -304,6 +304,12 @@ Das Logging ergänzt typisierte Fehler und ersetzt sie nicht. Wiederkehrende
 Modellfehler, verworfene Änderungsvorschläge, Revisionskonflikte und
 Zusammenfassungsfehler werden als Diagnoseereignisse sichtbar. Das Frontend
 meldet nicht-401-Tooling-Fehler über
-`POST /api/v1/diagnostics/frontend-errors`; der Endpoint benötigt den
-bestehenden Keycloak-Bearer-Token und erzeugt `FrontendToolingError`. 401-
-Fehler werden nicht gemeldet, sondern führen im Frontend zu einem Re-Login.
+`POST /api/v1/diagnostics/frontend-errors`; der Endpoint benötigt eine
+Sitzung und erzeugt `FrontendToolingError`. 401-Fehler werden nicht gemeldet;
+das Frontend zeigt dann, dass man abgemeldet ist.
+
+Eine gescheiterte Anmeldung steht als `login_failed` (WARNING) im Log, mit
+`reason` (`login_rejected`, `provider_unavailable`, `store_unavailable`) und
+`message`. Cookies, Codes und Tokens stehen nicht im Log: Das Backend
+protokolliert die Rückkehradresse der Anmeldung ohne Parameter, nginx lässt sie
+und die Abmeldeadresse von Keycloak im Zugriffslog ganz weg.

@@ -14,7 +14,7 @@ Zustand selbst fest. Zu jeder Szene lässt sich optional ein Bild erzeugen.
 | Backend direkt (Health) | `http://localhost:8001/health` |
 | Keycloak (Login, über Proxy) | `http://auth.storygame.localhost/` |
 | Keycloak-Admin-Konsole | `http://localhost:8082` (`admin` / `admin`) |
-| Realm / Client | `story-game` / `story-game-frontend` |
+| Realm / Client | `story-game` / `story-game-backend` |
 | Start | `./story-starter start` |
 
 Ports und weitere Werte stehen in `configs/docker/docker.env`.

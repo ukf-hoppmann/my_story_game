@@ -1,7 +1,7 @@
 """``POST /api/v1/diagnostics/frontend-errors`` (TASK-030).
 
 Uses the same ``dev_identity_app``/``build_dependencies`` fixtures as
-``test_api.py`` so the endpoint is exercised behind the same Keycloak-Bearer
+``test_api.py`` so the endpoint is exercised behind the same session
 identity dependency every other authenticated route uses — no separate auth
 mechanism for this endpoint.
 """
@@ -45,11 +45,11 @@ def test_optional_fields_may_be_omitted() -> None:
     assert response.status_code == 204
 
 
-def test_a_request_without_a_bearer_token_is_rejected() -> None:
-    """Unlike ``prompt-profile``, this endpoint requires the same Keycloak
-    Bearer token as every other run/turn endpoint — see the plan's decision
+def test_a_request_without_a_session_is_rejected() -> None:
+    """Unlike ``prompt-profile``, this endpoint requires the same
+    session as every other run/turn endpoint — see the plan's decision
     that ``401``s are handled as a forced re-login, not reported here, so by
-    the time a tooling error is worth reporting a valid token still exists.
+    the time a tooling error is worth reporting a valid session still exists.
     """
     app = dev_identity_app(build_dependencies(MemoryGameStore()))
     app.dependency_overrides.pop(get_current_initiator, None)

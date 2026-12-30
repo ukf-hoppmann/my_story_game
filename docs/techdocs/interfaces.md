@@ -13,10 +13,10 @@ wiederverwendbaren Bausteine: [Index](../development/interfaces.md).
 - Aufruf / Endpunkt: Backend auf `http://backend.storygame.localhost/` (direkt
   `http://localhost:8001`); OpenAPI unter `/docs`.
 - Eingabe: JSON; alle IDs sind UUIDs. Authentifizierung per
-  `Authorization: Bearer <Keycloak-Token>`, außer `/health` und
-  `/api/v1/prompt-profile`.
+  Sitzungs-Cookie aus der Anmeldung, außer bei den öffentlichen Endpunkten.
+  Schreibende Anfragen brauchen zusätzlich einen erlaubten `Origin`.
 - Ausgabe: JSON; Spielzustand als `GameDocument` (`game_run`, `game_state`).
-- Fehler: 401 ohne gültigen Token, 403 ohne Mitgliedschaft im Lauf
+- Fehler: 401 ohne gültige Sitzung, 403 ohne Mitgliedschaft im Lauf
   (`not_a_run_member`) bzw. ohne Rolle `admin` (`forbidden`), 404 bei
   unbekannten oder fremden Objekten, 409 bei Zustandskonflikten, 422 bei
   ungültiger Eingabe.
@@ -24,6 +24,7 @@ wiederverwendbaren Bausteine: [Index](../development/interfaces.md).
 | Bereich | Endpunkte | Zugriff |
 |---|---|---|
 | Erreichbarkeit und Backend-Version | `GET /health` (`status`, `version`) | öffentlich |
+| Anmeldung | `GET /api/v1/auth/login?return_to=/pfad` (Seite im Browser öffnen), `GET /api/v1/auth/callback`, `POST /api/v1/auth/logout` (`{"logout_url": Text}`), `GET /api/v1/session` (`authenticated`, `username`, `is_admin`) | öffentlich |
 | Promptprofil-Katalog | `GET /api/v1/prompt-profile` | öffentlich |
 | Spielläufe | `GET /api/v1/runs`, `GET /api/v1/runs/{run_id}`, `POST /api/v1/runs/proposals`, `POST /api/v1/runs`, `POST /api/v1/runs/{run_id}/playthroughs`, `PATCH /api/v1/runs/{run_id}/configuration`, `PATCH /api/v1/runs/{run_id}/characters/{entity_id}`, `POST /api/v1/runs/{run_id}/goals/{goal_id}/abandon`, `POST /api/v1/runs/{run_id}/goals/{goal_id}/reopen`, `POST /api/v1/runs/{run_id}/goals/{goal_id}/check`, `POST /api/v1/runs/{run_id}/goals/{goal_id}/stages`, `POST /api/v1/runs/{run_id}/goals/{goal_id}/stages/{stage}/entries/{entry}/remove`, `POST /api/v1/runs/{run_id}/turns`, `POST /api/v1/runs/{run_id}/inputs/{input_id}/replay`, `GET /api/v1/runs/{run_id}/inputs/{input_id}` | angemeldet, Mitglied des Laufs |
 | Szenenbilder | `GET /api/v1/scene-images/capabilities`, `POST` (optional `turn_sequence` für einen früheren Abschnitt) und `GET /api/v1/runs/{run_id}/scene-images`, `GET …/{image_id}`, `GET …/{image_id}/content`, `DELETE …/{image_id}` (in den Papierkorb legen) | angemeldet, Mitglied des Laufs; bei abgeschaltetem Feature 409 `scene_image_disabled`, beim Löschen eines noch laufenden Bildes 409 `scene_image_in_progress` |

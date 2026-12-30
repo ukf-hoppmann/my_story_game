@@ -517,7 +517,7 @@ describe("Wizard", () => {
 
   it("Bestätigen: cannot start with an empty quest text and says why", async () => {
     const user = await openReview(mainQuest);
-    const hint = "Gib der Hauptquest einen Titel, beschreibe, worum es geht, und gib jeder Etappe einen Text.";
+    const hint = "Gib der Hauptquest einen Titel und beschreibe, worum es geht.";
     expect(screen.queryByText(hint)).not.toBeInTheDocument();
 
     await user.clear(screen.getByLabelText("Titel"));
@@ -544,7 +544,7 @@ describe("Wizard", () => {
     vi.spyOn(client, "startPlaythrough").mockResolvedValue(activeDocument);
     const user = await openReview(mainQuest);
 
-    expect(screen.getByLabelText("Etappe 1")).toHaveValue("Den Bruder finden");
+    expect(screen.getByText("Den Bruder finden")).toBeInTheDocument();
     await user.selectOptions(screen.getByLabelText("Anzahl für Etappe 1"), "3");
     await user.click(screen.getByRole("button", { name: "Geschichte beginnen" }));
 

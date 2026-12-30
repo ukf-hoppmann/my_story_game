@@ -212,8 +212,9 @@ Geschichte“ mit Datum. Eine Quest
 hat ein bis drei **Etappen** mit Text und Anzahl (1 bis 5); meistens ist es
 genau eine mit Anzahl 1. Unbrauchbares in den Etappen kostet nie die Quest: Es
 gilt dann eine Etappe aus dem Titel. Der Wizard zeigt die Quest im letzten
-Schritt; Titel, Beschreibung und Etappen sind dort änderbar, leere Texte werden
-abgelehnt. Beim Bestätigen wird daraus ein offenes Hauptziel, das allen als
+Schritt; Titel, Beschreibung und die Anzahl je Etappe sind dort änderbar, leere
+Texte werden abgelehnt. Etappen lassen sich entfernen, bis auf die letzte. Ihre
+Texte sind in der Oberfläche überall fest, und ergänzen lassen sie sich dort nicht. Beim Bestätigen wird daraus ein offenes Hauptziel, das allen als
 Spieler bestätigten Figuren gehört; ist in der Regie keine markiert, gehört es
 niemandem. Scheitert der
 Aufruf zweimal, gibt es den Vorschlag ohne Quest, und der Fehler wird
@@ -234,8 +235,8 @@ Ohne Quests oder ohne Welt-Tracking läuft er auch nicht.
 Von allein entsteht keine neue Hauptquest. Der Spieler lässt sich eine
 vorschlagen: Ein Aufruf mit dem Story-Modell leitet sie aus Prämisse,
 Zusammenfassungen und letzten Zügen ab und speichert nichts. Erst „Starten“
-legt sie als neuen Stand ohne Zug an, mit den Texten und Etappen, die der
-Spieler geändert hat. Sie gehört allen Spielerfiguren.
+legt sie als neuen Stand ohne Zug an, mit den Änderungen des
+Spielers an Titel, Beschreibung und Etappen. Sie gehört allen Spielerfiguren.
 
 Den Knopf „Neue Hauptquest starten“ gibt es auf der Seite „Ziele“, solange keine
 Hauptquest offen ist. Endet eine Quest in einem Zug, steht er auch in einer Karte
@@ -244,7 +245,8 @@ Geschichte und „Ziele“ stehen und verfällt mit dem nächsten Spielstand.
 
 Außerhalb eines Zugs kann der Spieler ein offenes Ziel aufgeben, ein beendetes
 wieder öffnen (eine erledigte Quest verliert dabei den zuletzt gezählten
-Eintrag), die Etappen eines offenen Ziels ändern, einen falsch gezählten Eintrag
+Eintrag), bei einem offenen Ziel die Anzahl je Etappe ändern
+und Etappen entfernen, einen falsch gezählten Eintrag
 entfernen und die offene Hauptquest noch einmal prüfen lassen (Züge seit Beginn,
 höchstens die letzten 20; dabei dürfen je Etappe mehrere Einträge dazukommen).
 Als erledigt markieren kann der Spieler ein Ziel nicht. Eine Änderung ist ein

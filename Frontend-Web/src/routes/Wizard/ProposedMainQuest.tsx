@@ -4,7 +4,7 @@ import { useAppDispatch, useAppSelector } from "../../app/hooks";
 import { MainQuestFields } from "../../components/MainQuestFields/MainQuestFields";
 import { editedMainQuest, mainQuestEdited, mainQuestStagesEdited } from "../../features/wizard/wizardSlice";
 
-/** The main quest of the proposal, texts and stages open to change. Says so when
+/** The main quest of the proposal, title, description and targets open to change. Says so when
  *  quests are on but none came; shows nothing without quests. */
 export function ProposedMainQuest() {
   const { t } = useTranslation();

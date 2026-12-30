@@ -519,7 +519,7 @@
       "heading": "Hauptquest",
       "title": "Titel",
       "description": "Worum es geht",
-      "textMissing": "Gib der Hauptquest einen Titel, beschreibe, worum es geht, und gib jeder Etappe einen Text.",
+      "textMissing": "Gib der Hauptquest einen Titel und beschreibe, worum es geht.",
       "none": "Für diese Geschichte gibt es noch keine Hauptquest. Im Spiel kannst du unter „Ziele“ eine starten."
     },
     "noPlayerSelected": "Wähle eine Figur als Spieler, bevor du beginnst.",
@@ -820,7 +820,6 @@
     "text": "Etappe {{number}}",
     "target": "Anzahl",
     "targetLabel": "Anzahl für Etappe {{number}}",
-    "add": "Etappe ergänzen",
     "remove": "Entfernen",
     "removeLabel": "Etappe {{number}} entfernen"
   }

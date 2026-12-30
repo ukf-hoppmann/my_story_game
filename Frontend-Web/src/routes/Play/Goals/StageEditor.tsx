@@ -3,7 +3,6 @@ import { useTranslation } from "react-i18next";
 import type { Goal, GoalStageEdit } from "../../../api/types";
 import { Button } from "../../../components/Button/Button";
 import { StageFields } from "../../../components/GoalStages/StageFields";
-import { hasStageTexts } from "../../../components/GoalStages/stages";
 
 /** The form of „Etappen ändern“: an unsaved draft until it is saved. */
 export function StageEditor({
@@ -31,9 +30,9 @@ export function StageEditor({
 
   return (
     <form className="goals-editor" onSubmit={(event) => void submit(event)}>
-      <StageFields stages={draft} onChange={setDraft} blank={() => ({ text: "", target: 1, keeps: null })} />
+      <StageFields stages={draft} onChange={setDraft} />
       <div className="goals-actions">
-        <Button type="submit" disabled={disabled || !hasStageTexts(draft)}>
+        <Button type="submit" disabled={disabled}>
           {t("play.goals.stages.save")}
         </Button>
         <Button variant="ghost" onClick={onClose}>

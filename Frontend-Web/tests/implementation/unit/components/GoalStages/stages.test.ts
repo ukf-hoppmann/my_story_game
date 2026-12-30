@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { hasStageTexts, showsCounting } from "../../../../../src/components/GoalStages/stages";
+import { showsCounting } from "../../../../../src/components/GoalStages/stages";
 
 describe("showsCounting", () => {
   it("is false for the one stage with target one", () => {
@@ -14,12 +14,5 @@ describe("showsCounting", () => {
         { text: "B", target: 1 },
       ]),
     ).toBe(true);
-  });
-});
-
-describe("hasStageTexts", () => {
-  it("needs a text in every stage", () => {
-    expect(hasStageTexts([{ text: "A", target: 1 }])).toBe(true);
-    expect(hasStageTexts([{ text: "A", target: 1 }, { text: "  ", target: 1 }])).toBe(false);
   });
 });

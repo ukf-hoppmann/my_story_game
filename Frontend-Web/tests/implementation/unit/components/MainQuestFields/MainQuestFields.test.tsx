@@ -18,13 +18,13 @@ describe("MainQuestFields", () => {
     expect(screen.getByLabelText("Worum es geht")).toHaveAttribute("maxlength", "1000");
     fireEvent.change(screen.getByLabelText("Titel"), { target: { value: "Keller" } });
     fireEvent.change(screen.getByLabelText("Worum es geht"), { target: { value: "Runter." } });
-    fireEvent.change(screen.getByLabelText("Etappe 1"), { target: { value: "Unten" } });
+    fireEvent.change(screen.getByLabelText("Anzahl für Etappe 1"), { target: { value: "2" } });
 
     expect(onTextChange.mock.calls).toEqual([
       ["title", "Keller"],
       ["description", "Runter."],
     ]);
-    expect(onStagesChange).toHaveBeenCalledWith([{ text: "Unten", target: 1 }]);
+    expect(onStagesChange).toHaveBeenCalledWith([{ text: "Oben stehen", target: 2 }]);
   });
 });
 
@@ -33,7 +33,6 @@ describe("hasQuestTexts", () => {
     [QUEST, true],
     [{ ...QUEST, title: " " }, false],
     [{ ...QUEST, description: "" }, false],
-    [{ ...QUEST, stages: [{ text: "  ", target: 1 }] }, false],
   ])("%o is complete: %s", (quest, complete) => {
     expect(hasQuestTexts(quest)).toBe(complete);
   });

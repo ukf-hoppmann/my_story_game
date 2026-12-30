@@ -277,13 +277,10 @@ describe("GoalsView with stages", () => {
     await userEvent.click(button("Etappen ändern"));
     await userEvent.selectOptions(screen.getByLabelText("Anzahl für Etappe 1"), "2");
     await userEvent.click(button("Etappe 2 entfernen"));
-    await userEvent.click(button("Etappe ergänzen"));
-    await userEvent.type(screen.getByLabelText("Etappe 2"), "Danke sagen");
     await userEvent.click(button("Speichern"));
 
     expect(saveStages).toHaveBeenCalledWith(COUNTING, [
       { text: "Aufträge erledigen", target: 2, keeps: 0 },
-      { text: "Danke sagen", target: 1, keeps: null },
     ]);
     expect(screen.queryByRole("button", { name: "Speichern" })).not.toBeInTheDocument();
   });
@@ -298,15 +295,12 @@ describe("GoalsView with stages", () => {
     expect(button("Speichern")).toBeInTheDocument();
   });
 
-  it("cannot save a stage without a text and can be cancelled", async () => {
+  it("can be cancelled", async () => {
     render();
 
     await userEvent.click(button("Etappen ändern"));
-    await userEvent.clear(screen.getByLabelText("Etappe 1"));
-    expect(button("Speichern")).toBeDisabled();
-
     await userEvent.click(button("Abbrechen"));
-    expect(screen.queryByLabelText("Etappe 1")).not.toBeInTheDocument();
+    expect(screen.queryByLabelText("Anzahl für Etappe 1")).not.toBeInTheDocument();
   });
 
   it("lists what a check counted with the passage", () => {

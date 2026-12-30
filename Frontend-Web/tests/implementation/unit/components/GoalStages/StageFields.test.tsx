@@ -10,7 +10,6 @@ function Harness({ initial, seen }: { initial: MainQuestStage[]; seen: (stages: 
   return (
     <StageFields
       stages={stages}
-      blank={() => ({ text: "", target: 1 })}
       onChange={(next) => {
         setStages(next);
         seen(next);
@@ -28,31 +27,33 @@ function setup(initial: MainQuestStage[] = [{ text: "Aufträge", target: 1 }]) {
 afterEach(cleanup);
 
 describe("StageFields", () => {
-  it("changes the text and the target of a stage", async () => {
-    const stages = setup();
+  it("shows the whole text, which cannot be changed", () => {
+    const long = "Den Reaktor stabilisieren ".repeat(7).trim();
+    setup([{ text: long, target: 1 }]);
 
-    await userEvent.clear(screen.getByLabelText("Etappe 1"));
-    await userEvent.type(screen.getByLabelText("Etappe 1"), "Siegel");
-    await userEvent.selectOptions(screen.getByLabelText("Anzahl für Etappe 1"), "3");
-
-    expect(stages()).toEqual([{ text: "Siegel", target: 3 }]);
+    expect(screen.getByText("Etappe 1")).toBeInTheDocument();
+    expect(screen.getByText(long)).toBeInTheDocument();
+    expect(screen.queryByRole("textbox")).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Etappe ergänzen" })).not.toBeInTheDocument();
   });
 
-  it("adds up to three stages and keeps at least one", async () => {
+  it("changes the target of a stage", async () => {
     const stages = setup();
-    expect(screen.queryByRole("button", { name: /entfernen/ })).not.toBeInTheDocument();
 
-    await userEvent.click(screen.getByRole("button", { name: "Etappe ergänzen" }));
-    await userEvent.click(screen.getByRole("button", { name: "Etappe ergänzen" }));
+    await userEvent.selectOptions(screen.getByLabelText("Anzahl für Etappe 1"), "3");
 
-    expect(stages()).toHaveLength(3);
-    expect(screen.queryByRole("button", { name: "Etappe ergänzen" })).not.toBeInTheDocument();
+    expect(stages()).toEqual([{ text: "Aufträge", target: 3 }]);
+  });
+
+  it("removes stages and keeps at least one", async () => {
+    const stages = setup([
+      { text: "Aufträge", target: 1 },
+      { text: "Siegel", target: 2 },
+    ]);
 
     await userEvent.click(screen.getByRole("button", { name: "Etappe 1 entfernen" }));
 
-    expect(stages()).toEqual([
-      { text: "", target: 1 },
-      { text: "", target: 1 },
-    ]);
+    expect(stages()).toEqual([{ text: "Siegel", target: 2 }]);
+    expect(screen.queryByRole("button", { name: /entfernen/ })).not.toBeInTheDocument();
   });
 });

@@ -42,7 +42,7 @@ export function MainQuestFields({ quest, onTextChange, onStagesChange }: MainQue
           onChange={(event) => onTextChange("description", event.target.value)}
         />
       </div>
-      <StageFields stages={quest.stages} blank={() => ({ text: "", target: 1 })} onChange={onStagesChange} />
+      <StageFields stages={quest.stages} onChange={onStagesChange} />
     </div>
   );
 }

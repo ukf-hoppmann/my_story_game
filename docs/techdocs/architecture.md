@@ -72,7 +72,7 @@ Domainmodell und Persistenz im Detail:
 | Prompts | Prompt-Paket `story.base`/`1` als TOML; Quelle für den ersten Import in die Datenbank | `Backend/prompts` (optionale Varianten: `story.base/sets/<label>.toml`; `story.base/backup/` wird nicht geladen) |
 | Web-Frontend | React, Redux Toolkit (RTK Query), react-router; Routen Landing, Bibliothek, Wizard, Play, Einstellungen | `Frontend-Web/src` |
 | Keycloak | Anmeldung (OIDC) und Realm-Rolle `admin`; Realm-Import | `configs/keycloak` |
-| nginx | Lokaler Proxy: `storygame.localhost` (Frontend), `backend.storygame.localhost` (API), `auth.storygame.localhost` (Keycloak) | `configs/nginx` |
+| nginx | Lokaler Proxy: `storygame.localhost` (Frontend, unter `/api/` das Backend), `backend.storygame.localhost` (Backend direkt, z. B. Swagger), `auth.storygame.localhost` (Keycloak) | `configs/nginx` |
 | Story-Starter | CLI für den lokalen Compose-Stack | `story-starter`, `compose.yaml` |
 
 ## Datenfluss

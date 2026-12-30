@@ -12,6 +12,7 @@
     "signOut": "Abmelden",
     "sessionUnavailable": "Server nicht erreichbar – erneut versuchen",
     "loginFailed": "Die Anmeldung hat nicht geklappt. Bitte versuche es noch einmal.",
+    "loginCookieBlocked": "Die Anmeldung hat geklappt, aber dein Browser schickt sie nicht mit. Bitte erlaube Cookies für diese Seite oder nimm einen anderen Browser.",
     "logoutFailed": "Das Abmelden hat nicht geklappt. Bitte versuche es noch einmal.",
     "version": "Frontend {{frontend}} · Backend {{backend}}"
   },

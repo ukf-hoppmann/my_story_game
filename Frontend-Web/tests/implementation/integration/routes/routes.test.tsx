@@ -28,6 +28,7 @@ function renderAt(path: string) {
       <RouterProvider router={router} />
     </Provider>,
   );
+  return router;
 }
 
 describe("routes", () => {
@@ -91,6 +92,26 @@ describe("routes", () => {
 
     expect(await screen.findByText("Fehler: Datenbank weg.")).toBeInTheDocument();
     expect(leaveSpy).not.toHaveBeenCalled();
+  });
+
+  it("does not start another login when the browser withholds the session", async () => {
+    vi.spyOn(client, "fetchSession").mockResolvedValue(ANONYMOUS);
+    const loginSpy = vi.spyOn(auth, "login").mockImplementation(() => {});
+    renderAt("/library?signed_in=1");
+
+    expect(await screen.findByRole("alert")).toHaveTextContent("dein Browser schickt sie nicht mit");
+    expect(
+      screen.getByRole("heading", { name: "Geschichten, die deinen Entscheidungen folgen." }),
+    ).toBeInTheDocument();
+    expect(loginSpy).not.toHaveBeenCalled();
+  });
+
+  it("removes only the mark of the login from the address", async () => {
+    vi.spyOn(client, "listRuns").mockResolvedValue({ runs: [] });
+    const router = renderAt("/library?tab=2&signed_in=1");
+
+    await vi.waitFor(() => expect(router.state.location.search).toBe("?tab=2"));
+    expect(router.state.location.pathname).toBe("/library");
   });
 
   it("says when the login did not work", async () => {

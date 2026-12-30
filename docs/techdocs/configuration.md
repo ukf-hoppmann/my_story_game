@@ -69,8 +69,10 @@ Die früheren Variablen `STORY_GAME_KEYCLOAK_ISSUER`, `STORY_GAME_KEYCLOAK_AUDIE
 und `STORY_GAME_KEYCLOAK_JWKS_URI` gibt es nicht mehr. Ist eine davon gesetzt,
 startet das Backend nicht und nennt den neuen Namen.
 
-Frontend und Backend müssen unter derselben Hauptdomain liegen (lokal
-`storygame.localhost`), sonst sendet der Browser das Sitzungs-Cookie nicht mit.
+Der Browser soll Frontend und Backend unter derselben Adresse erreichen (lokal
+`storygame.localhost`, nginx leitet `/api/` an das Backend). Bei zwei Subdomains
+einer echten Domain geht es auch; unter `.localhost` halten Browser auf Basis von
+WebKit (Safari, DuckDuckGo) sie für fremde Seiten und senden das Cookie nicht mit.
 
 ## Backend/configs/app.toml
 
@@ -225,7 +227,7 @@ Der Import läuft über `POST /api/v1/admin/image/catalog/import`; welches Model
 
 | Einstellung | Typ | Standard | Pflicht | Wirkung |
 |---|---|---|---|---|
-| `VITE_API_BASE_URL` | URL | `http://backend.storygame.localhost` im Compose | ja im Betrieb | Basis-URL der API |
+| `VITE_API_BASE_URL` | URL | `http://storygame.localhost` im Compose | ja im Betrieb | Basis-URL der API; am besten dieselbe Adresse wie das Frontend |
 
 ## Keycloak
 

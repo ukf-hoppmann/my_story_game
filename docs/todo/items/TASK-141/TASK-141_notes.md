@@ -3,18 +3,19 @@
 ## State
 
 - Goal/Status: Das Backend meldet an und hält die Sitzung; umgesetzt und geprüft, wartet auf Bestätigung. (2026-12-30)
-- Next step: Owner probiert die Anmeldung im eigenen Stack aus und bestätigt. (2026-12-30)
+- Next step: Owner stellt die Rückkehradresse in Keycloak um, probiert DuckDuckGo aus und bestätigt. (2026-12-30)
 - Open: None (2026-12-30)
 - Decided:
   - Keycloak bleibt einziger Anbieter, ein zweiter erst bei Bedarf (Owner, 2026-12-30)
   - Sitzung im Backend statt Token im Browser (Owner, 2026-12-30)
   - Ohne Sitzung: geschützte Seite öffnet direkt die Anmeldung; endet die Sitzung bei offener Seite, erscheint die Startseite (Owner, 2026-12-30)
+  - Frontend und Backend unter einer Adresse, Schutz vor einer Anmeldeschleife (Owner, 2026-12-30)
   - Sitzung endet nach 12 Stunden ohne Nutzung, spätestens nach 7 Tagen (Owner, 2026-12-30)
   - Alte Variablen `STORY_GAME_KEYCLOAK_*` brechen den Start ab (Owner, 2026-12-30)
   - Regel 10 und Scope `persistence` um die Sitzungen ergänzt (Owner, 2026-12-30)
 - References: Spec TASK-141_spec.md
 
-State confirmed after entry 2026-12-30 — Altes Verhalten ohne Sitzung (7af43a517a33)
+State confirmed after entry 2026-12-30 — Anmeldeschleife in DuckDuckGo (cc781791e081)
 
 ## 2026-12-30 — Anlage und Planung
 
@@ -84,3 +85,15 @@ State confirmed after entry 2026-12-30 — Altes Verhalten ohne Sitzung (7af43a5
 ### Decided
 
 - (a) (Owner). Kriterium 2 und Spec sind angepasst; die Seite „Du bist abgemeldet“ entfällt.
+
+## 2026-12-30 — Anmeldeschleife in DuckDuckGo
+
+### Discussed
+
+- Der Owner meldet: Firefox geht, DuckDuckGo lädt nach der Anmeldung endlos neu.
+- Wahrscheinliche Ursache: WebKit am Mac kann jede Subdomain von `.localhost` als eigene Website werten; der Tracking-Schutz hält dann das Cookie von `backend.storygame.localhost` zurück. Nachgestellt mit WebKitGTK, dessen Domain-Regel auf das Mac-Verhalten umgestellt war. Apples Domain-Liste ist nicht einsehbar, DuckDuckGo selbst wurde nicht getestet.
+- Erwogen: (a) Cookie mit `Domain=storygame.localhost`, (b) eine gemeinsame Adresse für Seite und API. (a) half im nachgestellten WebKit nicht und gäbe das Cookie auch an Keycloak. Empfehlung: (b), dazu ein Schutz vor der Schleife bei jeder Ursache.
+
+### Decided
+
+- (b) mit Schleifenschutz (Owner). `backend.storygame.localhost` bleibt für Swagger und direkte Aufrufe.

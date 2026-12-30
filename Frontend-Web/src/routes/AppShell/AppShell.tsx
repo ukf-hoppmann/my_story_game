@@ -2,6 +2,7 @@ import { Outlet, useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { useEndSessionMutation } from "../../api/apiSlice";
 import { leaveAfterLogout, login } from "../../api/auth";
+import { useLoginReturn } from "../../app/useLoginReturn";
 import { useSession } from "../../app/useSession";
 import { AppHeader } from "../../components/AppHeader/AppHeader";
 import { HeaderMenu } from "../../components/AppHeader/HeaderMenu";
@@ -18,16 +19,17 @@ import "./AppShell.css";
  * auth-gate status of its children.
  *
  * The header's right side follows the session: anonymous visitors get
- * "Anmelden", the only way a login starts; signed-in users get the navigation
+ * "Anmelden"; signed-in users get the navigation
  * menu and "Abmelden". Below the header it tells when a login (reported by
- * the backend as `?login_error=1`) or a logout failed.
+ * the backend as `?login_error=1`, or by `useLoginReturn`) or a logout failed.
  */
 export function AppShell() {
   const { t } = useTranslation();
   const session = useSession();
   const [searchParams] = useSearchParams();
   const [endSession, { error: logoutError }] = useEndSessionMutation();
-  const loginFailed = session.status === "anonymous" && searchParams.has("login_error");
+  const loginError = session.status === "anonymous" ? searchParams.get("login_error") : null;
+  useLoginReturn();
 
   async function signOut() {
     const result = await endSession();
@@ -61,9 +63,9 @@ export function AppShell() {
           </>
         }
       />
-      {loginFailed && (
+      {loginError !== null && (
         <p className="app-shell-notice" role="alert">
-          {t("appHeader.loginFailed")}
+          {t(loginError === "cookie" ? "appHeader.loginCookieBlocked" : "appHeader.loginFailed")}
         </p>
       )}
       <ErrorBanner

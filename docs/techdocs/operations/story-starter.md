@@ -4,7 +4,8 @@
 Docker-Compose-Umgebung. Es startet und verwaltet den vollständigen lokalen
 Stack: PostgreSQL, Backend, Frontend, nginx und Keycloak. Die Browser-App ist
 über `http://storygame.localhost/` erreichbar; das Backend steht hinter dem
-Proxy unter `http://backend.storygame.localhost/`.
+Proxy unter `http://storygame.localhost/api/` und, ganz mit Swagger, unter
+`http://backend.storygame.localhost/`.
 
 Der Aufruf ohne Subcommand bleibt aus Kompatibilitätsgründen ein Alias für
 `start`.

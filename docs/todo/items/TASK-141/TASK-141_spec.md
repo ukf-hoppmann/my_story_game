@@ -88,8 +88,12 @@ api/app.py                             Composition Root: wählt und verdrahtet
   protokolliert das Backend ohne Parameter; nginx lässt sie und die
   Abmeldeadresse von Keycloak im Zugriffslog weg.
 - Eine gescheiterte Anmeldung steht mit Grund als `login_failed` im Log.
-- Frontend und Backend müssen unter derselben Hauptdomain liegen (lokal
-  `storygame.localhost`). Das ist beim Hosting einzuhalten.
+- Der Browser erreicht Frontend und Backend unter derselben Adresse; nginx leitet
+  `/api/` weiter. Unter `.localhost` kann WebKit (Safari, DuckDuckGo) Subdomains
+  für fremde Seiten halten und das Cookie zurückhalten.
+- Nach einer geglückten Anmeldung hängt das Backend `signed_in=1` an die Adresse.
+  Findet das Frontend dann keine Sitzung, zeigt es die Startseite mit einem
+  Hinweis und startet keine weitere Anmeldung.
 
 ## Konfiguration
 

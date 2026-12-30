@@ -10,7 +10,8 @@ wiederverwendbaren Bausteine: [Index](../development/interfaces.md).
 ## HTTP-API (`/api/v1`)
 
 - Zweck: Spiel-Lebenszyklus, Szenenbilder, Verwaltung von Prompts und Modellwahl.
-- Aufruf / Endpunkt: Backend auf `http://backend.storygame.localhost/` (direkt
+- Aufruf / Endpunkt: Backend auf `http://storygame.localhost/api/v1` (ganzes
+  Backend auf `http://backend.storygame.localhost/`, direkt
   `http://localhost:8001`); OpenAPI unter `/docs`.
 - Eingabe: JSON; alle IDs sind UUIDs. Authentifizierung per
   Sitzungs-Cookie aus der Anmeldung, außer bei den öffentlichen Endpunkten.

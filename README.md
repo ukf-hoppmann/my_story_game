@@ -10,7 +10,7 @@ Zustand selbst fest. Zu jeder Szene lässt sich optional ein Bild erzeugen.
 | Was | Wert |
 | --- | --- |
 | App (Browser) | `http://storygame.localhost/` |
-| Backend-API (über Proxy) | `http://backend.storygame.localhost/` |
+| Backend-API (über Proxy) | `http://storygame.localhost/api/`, Swagger unter `http://backend.storygame.localhost/docs` |
 | Backend direkt (Health) | `http://localhost:8001/health` |
 | Keycloak (Login, über Proxy) | `http://auth.storygame.localhost/` |
 | Keycloak-Admin-Konsole | `http://localhost:8082` (`admin` / `admin`) |

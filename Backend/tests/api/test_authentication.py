@@ -84,7 +84,7 @@ def test_a_login_leads_to_the_provider_and_back_to_the_page(client: TestClient) 
     finished = _login(client, "/stories/1")
 
     assert finished.status_code == 303
-    assert finished.headers["location"] == f"{FRONTEND}/stories/1"
+    assert finished.headers["location"] == f"{FRONTEND}/stories/1?signed_in=1"
     assert client.get(SESSION).json() == {
         "authenticated": True,
         "username": "lena",
@@ -138,9 +138,15 @@ def test_an_answer_for_another_browser_creates_no_session(
     assert store.sessions == {}
 
 
+def test_the_mark_of_a_login_keeps_the_query_of_the_page(client: TestClient) -> None:
+    location = _login(client, "/settings?tab=images").headers["location"]
+
+    assert location == f"{FRONTEND}/settings?tab=images&signed_in=1"
+
+
 @pytest.mark.parametrize("target", ["//evil.test", "https://evil.test/", "/\\evil.test"])
 def test_the_login_never_leads_to_another_site(client: TestClient, target: str) -> None:
-    assert _login(client, target).headers["location"] == f"{FRONTEND}/"
+    assert _login(client, target).headers["location"] == f"{FRONTEND}/?signed_in=1"
 
 
 def test_after_the_logout_no_other_tab_gets_through(

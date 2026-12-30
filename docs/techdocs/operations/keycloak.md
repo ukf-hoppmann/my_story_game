@@ -79,13 +79,15 @@ neue Identität und kommen nicht mehr an ihre Spiele.
 ## Bestehendes Realm umstellen
 
 Ein bereits importiertes Realm bekommt den Client `story-game-backend` nicht von
-selbst. Ihn einmalig in der Admin-Konsole im Realm `story-game` anlegen:
+selbst. Ihn einmalig in der Admin-Konsole im Realm `story-game` anlegen. Gibt es
+ihn schon mit der früheren Rückkehradresse `http://backend.storygame.localhost/…`,
+reicht Schritt 3; sonst meldet Keycloak *Invalid parameter: redirect_uri*.
 
 1. *Clients → Create client*: Typ *OpenID Connect*, Client ID
    `story-game-backend`.
 2. *Client authentication* einschalten; bei *Authentication flow* nur *Standard
    flow* lassen.
-3. *Valid redirect URIs*: `http://backend.storygame.localhost/api/v1/auth/callback`
+3. *Valid redirect URIs*: `http://storygame.localhost/api/v1/auth/callback`
    (für ein Backend ohne Docker auch `http://localhost:8000/api/v1/auth/callback`).
    *Valid post logout redirect URIs*: `http://storygame.localhost/` (ohne Docker
    auch `http://localhost:5173/`).
@@ -135,11 +137,11 @@ oder entzogene Rolle wirkt ab der nächsten Anmeldung.
 ## Die API mit `curl` aufrufen
 
 Die API nimmt nur das Sitzungs-Cookie an, keine Tokens. Im Browser anmelden, in
-den Entwicklerwerkzeugen unter *Cookies* für `backend.storygame.localhost` den
+den Entwicklerwerkzeugen unter *Cookies* für `storygame.localhost` den
 Wert von `story_game_session` kopieren und mitschicken:
 
 ```bash
-curl -H "Cookie: story_game_session=<wert>" http://backend.storygame.localhost/api/v1/runs
+curl -H "Cookie: story_game_session=<wert>" http://storygame.localhost/api/v1/runs
 ```
 
 Schreibende Aufrufe brauchen zusätzlich `-H "Origin: http://storygame.localhost"`.
@@ -172,9 +174,10 @@ aus `STORY_GAME_AUTH_INTERNAL_URL`. Siehe `compose.yaml` und
   der Browser Keycloak erreicht (Schreibweise, Schrägstrich am Ende, Port).
 - **Angemeldet, aber ohne Einstellungen**: Dem Client fehlt der Rollen-Mapper,
   oder die Rolle wurde erst nach der Anmeldung vergeben; ab- und neu anmelden.
-- **Nach der Anmeldung sofort wieder abgemeldet**: Der Browser sendet das Cookie
-  nicht mit. Frontend und Backend müssen unter derselben Hauptdomain liegen, und
-  die Seite muss über `http://storygame.localhost/` geöffnet sein.
+- **„Die Anmeldung hat geklappt, aber dein Browser schickt sie nicht mit“**: Der
+  Browser hält das Sitzungs-Cookie zurück. Cookies für die Seite erlauben, sie
+  über `http://storygame.localhost/` öffnen und prüfen, dass `VITE_API_BASE_URL`
+  und `STORY_GAME_PUBLIC_URL` dieselbe Adresse haben.
 - **`auth.storygame.localhost` wird nicht aufgelöst**: die meisten modernen
   Betriebssysteme lösen `*.localhost` automatisch auf `127.0.0.1` auf; falls
   nicht, einen Eintrag in `/etc/hosts` ergänzen (analog zu

@@ -13,7 +13,7 @@ REST/JSON API of the backend (FastAPI, prefix `/api/v1`). It covers the full run
 - Auth: the session cookie `story_game_session`, set by the login; browsers must send requests with `credentials: "include"`. Bearer tokens are not accepted. Public endpoints: `GET /health`, `GET /api/v1/prompt-profile`, `GET /api/v1/session` and `/api/v1/auth/**`. Everything else needs a valid session; `/api/v1/admin/**` additionally needs the role `admin`.
 - Every writing request that relies on the session, and `POST /api/v1/auth/logout`, needs an `Origin` header from `STORY_GAME_CORS_ALLOWED_ORIGINS`; otherwise 403 `forbidden`.
 - Interactive contract: `/docs` (Swagger UI), `/openapi.json`, `/redoc`.
-- Local addresses: backend `http://localhost:8001` (`BACKEND_HOST_PORT` in `configs/docker/docker.env`) and, through the Compose proxy, `http://backend.storygame.localhost`.
+- Local addresses: backend `http://localhost:8001` (`BACKEND_HOST_PORT` in `configs/docker/docker.env`) and, through the Compose proxy, `http://storygame.localhost/api/` (used by the frontend: one address for page and API) and `http://backend.storygame.localhost` (the whole backend, e.g. Swagger UI).
 
 ### Endpoints
 
@@ -269,10 +269,10 @@ Accounts come from `configs/scene_image.secrets.toml`, read per call, and from t
 The backend signs the user in at the identity provider (OpenID Connect, authorization code with PKCE) and keeps the session; the browser never sees a token.
 
 - `GET /api/v1/auth/login` stores a login attempt (10 minutes, usable once), sets the short-lived cookie `story_game_login` and redirects to the provider. `return_to` must be a path inside the frontend; anything else becomes `/`.
-- `GET /api/v1/auth/callback` accepts the answer only from the browser that started the login, exchanges the code, checks the ID token, sets `story_game_session` and redirects to `return_to`. Every failure redirects to `/?login_error=1`; the reason is only in the log (`login_failed`).
+- `GET /api/v1/auth/callback` accepts the answer only from the browser that started the login, exchanges the code, checks the ID token, sets `story_game_session` and redirects to `return_to` with `signed_in=1` added. If the frontend then finds no session, the browser withholds the cookie; it must not start another login. Every failure redirects to `/?login_error=1`; the reason is only in the log (`login_failed`).
 - `POST /api/v1/auth/logout` deletes the session, which signs out every tab, and returns the page the browser must open next so that the provider ends its session too.
 - The session ends after `STORY_GAME_SESSION_IDLE_MINUTES` without use and at the latest after `STORY_GAME_SESSION_MAX_HOURS`. Roles are fixed at login: a role taken away works from the next login on.
-- Cookies are `HttpOnly`, `SameSite=Lax`, without `Domain`, and `Secure` when `STORY_GAME_PUBLIC_URL` is `https`. Frontend and backend must therefore share one registrable domain.
+- Cookies are `HttpOnly`, `SameSite=Lax`, without `Domain`, and `Secure` when `STORY_GAME_PUBLIC_URL` is `https`. Page and API should share one address; two hosts work only if the browser counts them as one site, which WebKit may not do for `*.localhost`.
 
 `get_current_initiator` (`api/dependencies.py`) looks the session up and derives `RunInitiator(issuer, subject)`; `require_admin` additionally requires the role `admin`. What differs between providers (addresses, role and name claims) is an `OidcProviderProfile` in `infrastructure/auth/profiles.py`; the checks (RS256 signature, issuer, client, expiry, nonce, subject) are the same for all.
 

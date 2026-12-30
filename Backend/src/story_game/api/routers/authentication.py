@@ -7,6 +7,7 @@ with redirects, also when something fails.
 from __future__ import annotations
 
 from typing import Annotated
+from urllib.parse import urlsplit, urlunsplit
 
 from fastapi import APIRouter, Depends, Query, Request, Response, status
 from fastapi.responses import RedirectResponse
@@ -33,6 +34,7 @@ from story_game.application.contracts import Failure
 AUTH_PATH = "/api/v1/auth"
 CALLBACK_PATH = f"{AUTH_PATH}/callback"
 LOGIN_COOKIE = "story_game_login"
+LOGIN_MARK = "signed_in=1"
 _LOGIN_COOKIE_SECONDS = 10 * 60
 
 router = APIRouter(prefix="/api/v1", tags=["authentication"])
@@ -85,7 +87,8 @@ def callback(
     if isinstance(result, Failure):
         return _login_failed(settings)
     response = _redirect(
-        f"{settings.frontend_url}{result.data.return_to}", status.HTTP_303_SEE_OTHER
+        f"{settings.frontend_url}{_with_login_mark(result.data.return_to)}",
+        status.HTTP_303_SEE_OTHER,
     )
     response.set_cookie(
         SESSION_COOKIE,
@@ -135,6 +138,17 @@ def _settings(request: Request) -> ApiSettings:
     settings = request.app.state.api_settings
     assert isinstance(settings, ApiSettings)
     return settings
+
+
+def _with_login_mark(path: str) -> str:
+    """Tells the frontend that a login just succeeded.
+
+    If it then finds no session, the browser withholds the cookie, and another
+    login would only lead into a loop.
+    """
+    address = urlsplit(path)
+    query = f"{address.query}&{LOGIN_MARK}" if address.query else LOGIN_MARK
+    return urlunsplit(address._replace(query=query))
 
 
 def _is_https(settings: ApiSettings) -> bool:

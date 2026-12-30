@@ -20,9 +20,9 @@ npm run test     # Vitest
 npm run lint     # oxlint
 ```
 
-`.env.development` setzt `VITE_API_BASE_URL` (Backend-Basis-URL). Frontend und
-Backend müssen unter derselben Hauptdomain liegen, sonst sendet der Browser das
-Sitzungs-Cookie nicht mit.
+`.env.development` setzt `VITE_API_BASE_URL` (Backend-Basis-URL). Der Browser soll
+Frontend und Backend unter derselben Adresse erreichen (im Compose leitet nginx
+`/api/` weiter), sonst senden manche Browser das Sitzungs-Cookie nicht mit.
 
 Läuft im Docker-Compose-Stack (`../compose.yaml`, Service `frontend`) hinter
 nginx unter `storygame.localhost`.

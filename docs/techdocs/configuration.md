@@ -16,8 +16,9 @@ lesen, bleibt Tracking an.
 
 **Ablauf eines Zuges** (Tab „Spiel“ in `/settings`): welche Modellaufrufe nach der
 Erzählung gleichzeitig laufen, also die Teile der Extraktion (`[extraction] parts`),
-die Zusammenfassung und bei eingeschalteten Quests die Prüfung der offenen
-Hauptquest. Ein Zug hat so bis zu fünf Aufrufe nach der Erzählung. Die Änderung gilt für alle Spiele ab dem nächsten Zug.
+die Zusammenfassung, bei eingeschalteten Quests die Prüfung der offenen
+Hauptquest und in einem Zug mit Zusammenfassung das Aufräumen. Ein Zug hat so
+bis zu sechs Aufrufe nach der Erzählung. Die Änderung gilt für alle Spiele ab dem nächsten Zug.
 Die Obergrenze gilt auch beim Spielstart, für die Extraktion und bei
 eingeschalteten Quests den Aufruf zur Hauptquest, der hinter der Extraktion
 wartet.
@@ -25,7 +26,7 @@ Lässt sich der Wert nicht lesen, gilt der Standard.
 
 | Einstellung | Typ | Standard | Wirkung |
 |---|---|---|---|
-| Gleichzeitige Modellaufrufe | Zahl 1–4 | 4 | Obergrenze je Zug; was nicht hineinpasst, wartet, die Hauptquest zuletzt. 1: alles nacheinander. LM Studio braucht „Max Concurrent Predictions“ mindestens in dieser Höhe und genug Kontext für alle Aufrufe zugleich |
+| Gleichzeitige Modellaufrufe | Zahl 1–4 | 4 | Obergrenze je Zug; was nicht hineinpasst, wartet, die Hauptquest und zuletzt das Aufräumen. 1: alles nacheinander. LM Studio braucht „Max Concurrent Predictions“ mindestens in dieser Höhe und genug Kontext für alle Aufrufe zugleich |
 | Zusammenfassung parallel zur Welt-Erfassung | bool | an | Aus: Die Zusammenfassung startet erst nach Extraktion und Freigabe. Ohne Wirkung bei 1 oder ausgeschaltetem Welt-Tracking |
 
 Beispiele: höchstens zwei zugleich = 2; alles nacheinander = 1; erst die Extraktion
@@ -142,6 +143,12 @@ nicht mehr verwendet.
 
 Die frühere Aufgabe `main_quest_opening` (Hauptquest in der Eröffnung) bleibt
 in vorhandenen Datenbanken stehen, wird aber nicht mehr verwendet.
+
+Die Aufgabe `world_tidy` fragt mit dem Modell der Extraktion, was in der Welt
+keine Rolle mehr spielt. Sie wird beim Start in einer vorhandenen Datenbank
+nachgetragen; selbst geänderte Prompts bleiben. Ein Satz, der sie nicht
+enthält (etwa ein früher geschriebener), lädt trotzdem und übernimmt sie aus dem
+`default`.
 
 Die Aufgabe `main_quest_narration` sagt dem Erzählmodell, wie es mit der
 offenen Hauptquest umgeht: als Richtung, nicht als Zwang. Ihr Text steht nach

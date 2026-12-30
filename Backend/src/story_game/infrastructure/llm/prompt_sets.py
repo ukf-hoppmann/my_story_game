@@ -1,7 +1,7 @@
 """File-backed catalog of the prompt sets of a package version.
 
-A set is ``<root>/<package id>/sets/<label>.toml``. It has exactly the
-structure of its package version, and its ``package.version`` names that
+A set is ``<root>/<package id>/sets/<label>.toml``. It has the structure of
+its package version (tasks added later may be left out), and its ``package.version`` names that
 version; the label is the file name.
 """
 

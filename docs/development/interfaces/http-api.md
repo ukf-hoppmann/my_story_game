@@ -230,7 +230,7 @@ Tasks: `story`, `extraction`, `summary`, `scene_image`. A change applies from th
 
 ### Admin: prompt sets
 
-A *set* is one prompt text of a package version (`Backend/prompts/<package>/sets/<label>.toml`, same structure as `<version>.toml`). The admin picks one set that applies to every game, also running ones; the original text of the version is the set `default`. Test feature, built to be removed.
+A *set* is one prompt text of a package version (`Backend/prompts/<package>/sets/<label>.toml`, same structure as `<version>.toml`; it may leave out the task `world_tidy`). The admin picks one set that applies to every game, also running ones; the original text of the version is the set `default`. Test feature, built to be removed.
 
 | Request | Body | Response |
 |---|---|---|

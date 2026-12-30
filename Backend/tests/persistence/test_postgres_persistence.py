@@ -11,6 +11,9 @@ import pytest
 psycopg = pytest.importorskip("psycopg")
 
 from story_game.application.player_input import NewPlayerInput  # noqa: E402
+from story_game.application.world_approval.derive_fact_visibility import (  # noqa: E402
+    DeriveFactVisibility,
+)
 from story_game.application.game_models import (  # noqa: E402
     CachedGameRunProposal,
     CompletedTurnPersistenceRequest,
@@ -250,6 +253,7 @@ def test_confirm_game_run_proposal_persists_revision_one_atomically(
             store,
             PromptProfileValidator(FilePromptPackageCatalog(PROMPT_ROOT)),
         ),
+        DeriveFactVisibility(),
         new_id=lambda: run_id,
         now=lambda: timestamp,
     )
@@ -292,6 +296,7 @@ def test_confirm_game_run_proposal_maps_duplicate_uuid_to_conflict_without_overw
         return ConfirmGameRunProposal(
             proposal_store,
             creator,
+            DeriveFactVisibility(),
             new_id=lambda: run_id,
             now=lambda: timestamp,
         )

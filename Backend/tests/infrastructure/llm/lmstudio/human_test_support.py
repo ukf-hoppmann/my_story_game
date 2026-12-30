@@ -141,6 +141,9 @@ from story_game.infrastructure.llm.openai_compatible.main_quest_adapters import 
 )
 from story_game.application.world_approval.approve_initial_world import build_approve_initial_world
 from story_game.application.world_approval.approve_story_turn_changes import build_approve_story_turn_changes
+from story_game.application.world_approval.derive_fact_visibility import (
+    DeriveFactVisibility,
+)
 
 REPOSITORY_ROOT = Path(__file__).resolve().parents[4]
 
@@ -891,6 +894,7 @@ class HumanFullPlaythroughSupport:
             confirm_operation = ConfirmGameRunProposal(
                 proposal_store,
                 CreateGameRun(store, PromptProfileValidator(_catalog())),
+                DeriveFactVisibility(),
                 diagnostics=diagnostics,
             )
             initialized = confirm_operation.apply(

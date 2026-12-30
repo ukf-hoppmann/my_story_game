@@ -124,6 +124,9 @@ from story_game.application.main_quest.reopen_goal import ReopenGoal
 from tests.helpers.opening_candidate import opening_candidate
 from story_game.application.world_approval.approve_initial_world import build_approve_initial_world
 from story_game.application.world_approval.approve_story_turn_changes import build_approve_story_turn_changes
+from story_game.application.world_approval.derive_fact_visibility import (
+    DeriveFactVisibility,
+)
 
 PROMPT_ROOT = Path(__file__).resolve().parents[2] / "prompts"
 DEV_ISSUER = ApiSettings().dev_issuer
@@ -306,7 +309,9 @@ def build_dependencies(
         ),
         proposal_store,
     )
-    confirm_proposal = ConfirmGameRunProposal(proposal_store, CreateGameRun(store, validator))
+    confirm_proposal = ConfirmGameRunProposal(
+        proposal_store, CreateGameRun(store, validator), DeriveFactVisibility()
+    )
     play_turn = PlayStoryTurn(
         LoadGame(store, store),
         build_story_turn_context_selection(),

@@ -41,12 +41,9 @@ Wirtshaus contains Öllampe
 
 [facts]
 Wirtshaus: Im Wirtshaus brennt ein Feuer.
-Bertram: Bertram kennt den Geheimgang.
+Bertram: Bertram kennt den Geheimgang. (wissen: Bertram)
 Bertram: Bertram wird die Gruppe verraten.
 Der Winter kommt früh in diesem Jahr.
-
-[knowledge]
-Bertram weiß seit Zug 1 von einer der genannten Tatsachen
 
 [rules]
 Silber verletzt Geister."""

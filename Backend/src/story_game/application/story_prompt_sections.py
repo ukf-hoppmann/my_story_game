@@ -71,8 +71,13 @@ def world_state_text(context: SelectedStoryTurnContext) -> str:
         ("scene", tuple(_entity_line(item) for item in context.scene_locations)),
         ("entities", tuple(_entity_line(item) for item in context.entities)),
         ("relations", tuple(_link_line(item, labels) for item in context.links)),
-        ("facts", tuple(_fact_line(item, labels) for item in context.facts)),
-        ("knowledge", tuple(_knowledge_line(item, labels) for item in context.knowledge)),
+        (
+            "facts",
+            tuple(
+                _fact_line(item, labels, _knowers(item, context.knowledge, labels))
+                for item in context.facts
+            ),
+        ),
         ("rules", tuple(_rule_line(item) for item in context.rules)),
         ("goals", tuple(_goal_line(item, labels) for item in context.goals)),
     )
@@ -277,16 +282,28 @@ def _link_line(link: EntityLink, labels: dict[StableId, str]) -> str:
     return line
 
 
-def _fact_line(fact: Fact, labels: dict[StableId, str]) -> str:
-    if fact.subject_id is None:
-        return fact.statement
-    return f"{_label(fact.subject_id, labels)}: {fact.statement}"
+def _fact_line(
+    fact: Fact, labels: dict[StableId, str], knowers: tuple[str, ...] = ()
+) -> str:
+    """``Bertram: Er schuldet Geld. (wissen: Mira, Jonas)``."""
+    line = fact.statement
+    if fact.subject_id is not None:
+        line = f"{_label(fact.subject_id, labels)}: {line}"
+    if knowers:
+        line += f" (wissen: {', '.join(knowers)})"
+    return line
 
 
-def _knowledge_line(entry: KnowledgeEntry, labels: dict[StableId, str]) -> str:
-    return (
-        f"{_label(entry.actor_id, labels)} weiß seit Zug "
-        f"{entry.learned_at.value} von einer der genannten Tatsachen"
+def _knowers(
+    fact: Fact,
+    knowledge: tuple[KnowledgeEntry, ...],
+    labels: dict[StableId, str],
+) -> tuple[str, ...]:
+    """Who of the selected entities knows ``fact``."""
+    return tuple(
+        _label(entry.actor_id, labels)
+        for entry in knowledge
+        if entry.fact_id == fact.id
     )
 
 

@@ -29,6 +29,9 @@ from story_game.application import (
 from story_game.application.world_approval.approve_initial_world import (
     build_approve_initial_world,
 )
+from story_game.application.world_approval.derive_fact_visibility import (
+    DeriveFactVisibility,
+)
 from story_game.application.world_approval.approve_story_turn_changes import (
     build_approve_story_turn_changes,
 )
@@ -905,6 +908,7 @@ def _compose_confirm_game_run_proposal(
     return ConfirmGameRunProposal(
         proposal_store,
         CreateGameRun(store, validator),
+        DeriveFactVisibility(),
         diagnostics=diagnostics,
     )
 

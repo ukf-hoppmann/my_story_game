@@ -15,6 +15,10 @@ from story_game.application.game_state.errors import GameStateOperationError, Ru
 from story_game.application.initialization_models import ProposedMainQuest, ProposedStage
 from story_game.application.ports import InitialProposalStore
 from story_game.application.run_initiator import RunInitiator
+from story_game.application.world_approval.derive_fact_visibility import (
+    DeriveFactVisibility,
+    DeriveFactVisibilityRequest,
+)
 from story_game.domain import (
     ActorProfile,
     ActorRole,
@@ -31,9 +35,11 @@ from story_game.domain import (
     MAX_GOAL_STAGES,
     GoalKind,
     InvariantCode,
+    SetFactVisibility,
     StableId,
     StateRevision,
     ValidationError,
+    Visibility,
     WorldEntity,
     WorldState,
 )
@@ -106,6 +112,7 @@ class ConfirmGameRunProposal:
         self,
         proposal_store: InitialProposalStore,
         game_run_creator: CreateGameRun,
+        derive_visibility: DeriveFactVisibility,
         *,
         new_id: Callable[[], StableId] = StableId.new,
         now: Callable[[], datetime] = lambda: datetime.now(UTC),
@@ -113,6 +120,7 @@ class ConfirmGameRunProposal:
     ) -> None:
         self._proposal_store = proposal_store
         self._game_run_creator = game_run_creator
+        self._derive_visibility = derive_visibility
         self._new_id = new_id
         self._now = now
         self._diagnostics = diagnostics
@@ -138,6 +146,7 @@ class ConfirmGameRunProposal:
             )
             control_mode = cached.configuration.prompt_profile.control_mode
             controlled_entity_ids = _controlled_entity_ids(world, control_mode)
+            world = self._with_secrets_for(world, frozenset(controlled_entity_ids))
             quest = _confirmed_main_quest(cached.main_quest, request.main_quest)
             run_id = self._new_id()
             timestamp = self._now()
@@ -197,6 +206,27 @@ class ConfirmGameRunProposal:
         )
         return created
 
+    def _with_secrets_for(
+        self, world: WorldState, players: frozenset[StableId]
+    ) -> WorldState:
+        """Secret facts with the level the confirmed roles give them."""
+        for fact in world.facts:
+            if fact.visibility == Visibility.public():
+                continue
+            visibility = self._derive_visibility.apply(
+                DeriveFactVisibilityRequest(
+                    True,
+                    tuple(
+                        entry.actor_id
+                        for entry in world.knowledge
+                        if entry.fact_id == fact.id and entry.forgotten_at is None
+                    ),
+                    players,
+                )
+            ).data
+            world = world.apply_operation(SetFactVisibility(fact.id, visibility))
+        return world
+
 
 def _owned_by(cached: CachedGameRunProposal, initiator: RunInitiator) -> bool:
     return cached.issuer == initiator.issuer and cached.subject == initiator.subject
@@ -236,7 +266,8 @@ def _apply_decisions(
     Locations, facts without a removed subject, and links between two
     surviving entities are carried over unchanged — only characters and
     items carry a caller decision. Any link or fact that referenced a removed
-    entity is dropped along with it: reconstructing ``WorldState`` re-checks
+    entity is dropped along with it, and so is the knowledge of a removed
+    character or about a dropped fact: reconstructing ``WorldState`` re-checks
     every Domain invariant, so a dangling reference would otherwise surface
     as the same "unknown reference" failure this feature exists to avoid.
     """
@@ -259,10 +290,17 @@ def _apply_decisions(
         for fact in world.facts
         if fact.subject_id is None or fact.subject_id not in removed_ids
     )
+    fact_ids = {fact.id for fact in facts}
+    knowledge = tuple(
+        entry
+        for entry in world.knowledge
+        if entry.actor_id not in removed_ids and entry.fact_id in fact_ids
+    )
     return WorldState(
         entities=entities,
         links=links,
         facts=facts,
+        knowledge=knowledge,
         goals=world.goals,
         scene_location_ids=world.scene_location_ids,
     )

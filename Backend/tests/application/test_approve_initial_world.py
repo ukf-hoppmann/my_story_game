@@ -24,6 +24,7 @@ from story_game.application.llm import (
     CandidateRemoval,
     CandidateSceneReference,
     CandidateFact,
+    CandidateKnowledge,
     CandidateLink,
     TurnChangeCandidate,
 )
@@ -32,6 +33,7 @@ from story_game.domain import (
     EntityKind,
     InvariantCode,
     RelationKind,
+    Visibility,
 )
 from tests.application.diagnostics_double import FakeDiagnosticsLog
 from tests.ids import sid
@@ -375,3 +377,20 @@ def test_only_new_entities_links_facts_and_the_scene_are_used() -> None:
     assert labels(world) == ["Eva", "Halle"]
     assert len(world.links) == 1 and len(world.facts) == 1
     assert dropped(diagnostics) == []
+
+
+def test_the_opening_takes_over_knowers_and_secrets_from_turn_one() -> None:
+    world, _ = approve(
+        TurnChangeCandidate(
+            new_entities=(character("N1", "Jonas"),),
+            added_facts=(CandidateFact("Er ist der Erbe.", "n1", secret=True),),
+            knowledge=(CandidateKnowledge(" N1 ", added_fact=0),),
+        )
+    )
+
+    (jonas,) = world.entities
+    (fact,) = world.facts
+    assert [(e.actor_id, e.fact_id, e.learned_at.value) for e in world.knowledge] == [
+        (jonas.id, fact.id, 1)
+    ]
+    assert fact.visibility == Visibility.actor_known(jonas.id)

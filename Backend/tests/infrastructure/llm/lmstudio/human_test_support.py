@@ -29,7 +29,6 @@ from story_game.application import (
     ConfirmGameRunProposal,
     ConfirmGameRunProposalRequest,
     ExtractedTurnChanges,
-    ExtractInitialWorldState,
     ExtractStoryTurnChangesRequest,
     GenerateStory,
     GenerateStoryRequest,
@@ -59,7 +58,6 @@ from story_game.application.game_state import (
 )
 from story_game.application.llm import (
     ExtractionPromptSelectionResolver,
-    InitialExtractionPromptSelectionResolver,
     InitialStoryText,
     LLMGenerationCall,
     StoryInitializationPromptResolver,
@@ -104,9 +102,6 @@ from story_game.infrastructure.llm.openai_compatible.story_generation_adapter im
 )
 from story_game.infrastructure.llm.openai_compatible.story_initialization_adapter import (
     OpenAiCompatibleStoryInitializationAdapter,
-)
-from story_game.infrastructure.llm.openai_compatible.initial_extraction_adapter import (
-    OpenAiCompatibleInitialWorldExtractionAdapter,
 )
 from story_game.infrastructure.llm.openai_compatible.turn_extraction_adapter import (
     OpenAiCompatibleTurnExtractionAdapter,
@@ -484,13 +479,14 @@ class HumanInitStorySupport:
                     lambda: datetime.now(UTC),
                     diagnostics,
                 ),
-                ExtractInitialWorldState(
-                    InitialExtractionPromptSelectionResolver(_catalog()),
+                build_extract_story_turn_changes(
+                    ExtractionPromptSelectionResolver(_catalog()),
                     _resolver(),
-                    OpenAiCompatibleInitialWorldExtractionAdapter(printing, "lmstudio", "LM Studio"),
-                    diagnostics=diagnostics,
+                    OpenAiCompatibleTurnExtractionAdapter(printing, "lmstudio", "LM Studio"),
+                    diagnostics,
                 ),
                 diagnostics,
+                turn_schedule=FixedTurnSchedulePolicy(),
                 approve_world=build_approve_initial_world(),
             )
             result = operation.apply(
@@ -832,13 +828,14 @@ class HumanFullPlaythroughSupport:
                         lambda: datetime.now(UTC),
                         diagnostics,
                     ),
-                    ExtractInitialWorldState(
-                        InitialExtractionPromptSelectionResolver(_catalog()),
+                    build_extract_story_turn_changes(
+                        ExtractionPromptSelectionResolver(_catalog()),
                         _resolver(),
-                        OpenAiCompatibleInitialWorldExtractionAdapter(printing, "lmstudio", "LM Studio"),
-                        diagnostics=diagnostics,
+                        OpenAiCompatibleTurnExtractionAdapter(printing, "lmstudio", "LM Studio"),
+                        diagnostics,
                     ),
                     diagnostics,
+                    turn_schedule=FixedTurnSchedulePolicy(),
                     approve_world=build_approve_initial_world(),
                 ),
                 proposal_store,

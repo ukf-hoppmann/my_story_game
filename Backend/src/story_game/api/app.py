@@ -19,7 +19,6 @@ from story_game.api.dependencies import ApiDependencies, TurnOperations
 from story_game.api.request_context import RequestContextMiddleware
 from story_game.application import (
     ConfirmGameRunProposal,
-    ExtractInitialWorldState,
     Failure,
     GenerateStory,
     PlayStoryTurn,
@@ -34,6 +33,7 @@ from story_game.application.world_approval.approve_story_turn_changes import (
     build_approve_story_turn_changes,
 )
 from story_game.application.extract_story_turn_changes import (
+    ExtractStoryTurnChanges,
     build_extract_story_turn_changes,
 )
 from story_game.application.initialize_story import build_initialize_story
@@ -77,7 +77,6 @@ from story_game.application.llm import (
     ExtractionPromptSelectionResolver,
     SceneImageGenreStyleResolver,
     SceneImagePromptResolver,
-    InitialExtractionPromptSelectionResolver,
     MainQuestCheckPort,
     MainQuestDerivationPort,
     MainQuestPromptResolver,
@@ -214,9 +213,6 @@ from story_game.infrastructure.llm.openai_compatible import (
     OpenAiCompatibleClient,
     OpenAiCompatibleSettings,
 )
-from story_game.infrastructure.llm.openai_compatible.initial_extraction_adapter import (
-    OpenAiCompatibleInitialWorldExtractionAdapter,
-)
 from story_game.infrastructure.llm.openai_compatible.providers import (
     ChatProvider,
     adapters_by_provider,
@@ -243,7 +239,6 @@ from story_game.infrastructure.llm.openai_compatible.turn_extraction_adapter imp
 )
 from story_game.infrastructure.llm.provider_router import (
     RoutingCompactImagePromptAdapter,
-    RoutingInitialWorldExtractionAdapter,
     RoutingMainQuestCheckAdapter,
     RoutingMainQuestDerivationAdapter,
     RoutingSceneImagePromptAdapter,
@@ -338,6 +333,9 @@ def create_app(
                 story_summary_store, default_summary_interval, diagnostics
             )
             turn_schedule_store = PostgresTurnScheduleStore(connections)
+            turn_schedule_policy = StoredTurnSchedulePolicy(
+                turn_schedule_store, diagnostics
+            )
             image_catalog_store = PostgresImageCatalogStore(connections)
             image_setting_store = PostgresImageGenerationSettingStore(connections)
             llm_clients = _build_llm_clients(resolved_settings, router=log_router)
@@ -388,7 +386,7 @@ def create_app(
                 llm_clients,
                 world_tracking_policy,
                 summary_policy,
-                StoredTurnSchedulePolicy(turn_schedule_store, diagnostics),
+                turn_schedule_policy,
                 diagnostics,
             )
             resolved = ApiDependencies(
@@ -411,6 +409,7 @@ def create_app(
                     prompt_catalog,
                     generation_config,
                     llm_clients,
+                    turn_schedule_policy,
                     diagnostics,
                 ),
                 confirm_proposal=_compose_confirm_game_run_proposal(
@@ -815,12 +814,36 @@ def _build_llm_clients(settings: ApiSettings, *, router: LogRouter) -> _LlmClien
     )
 
 
+def _compose_extract_story_turn_changes(
+    settings: ApiSettings,
+    catalog: PromptPackageCatalog,
+    generation_config: GenerationConfigurationResolver,
+    clients: _LlmClients,
+    diagnostics: DiagnosticsLog,
+) -> ExtractStoryTurnChanges:
+    """The one extraction of the game start and of every turn."""
+    return build_extract_story_turn_changes(
+        ExtractionPromptSelectionResolver(catalog),
+        generation_config,
+        RoutingTurnExtractionAdapter(
+            adapters_by_provider(
+                OpenAiCompatibleTurnExtractionAdapter, clients.providers, clients.router
+            )
+        ),
+        diagnostics,
+        parts=TomlAppConfigurationLoader().load_extraction_parts(
+            settings.config_path
+        ),
+    )
+
+
 def _compose_propose_game_run(
     proposal_store: InMemoryProposalStore,
     settings: ApiSettings,
     catalog: PromptPackageCatalog,
     generation_config: GenerationConfigurationResolver,
     clients: _LlmClients,
+    turn_schedule: TurnSchedulePolicy,
     diagnostics: DiagnosticsLog,
 ) -> ProposeGameRun:
     story_initializer = build_initialize_story(
@@ -835,17 +858,11 @@ def _compose_propose_game_run(
             lambda: datetime.now(UTC),
             diagnostics,
         ),
-        ExtractInitialWorldState(
-            InitialExtractionPromptSelectionResolver(catalog),
-            generation_config,
-            RoutingInitialWorldExtractionAdapter(
-                adapters_by_provider(
-                    OpenAiCompatibleInitialWorldExtractionAdapter, clients.providers, clients.router
-                )
-            ),
-            diagnostics=diagnostics,
+        _compose_extract_story_turn_changes(
+            settings, catalog, generation_config, clients, diagnostics
         ),
         diagnostics,
+        turn_schedule=turn_schedule,
         approve_world=build_approve_initial_world(diagnostics=diagnostics),
     )
     return ProposeGameRun(story_initializer, proposal_store, diagnostics=diagnostics)
@@ -898,18 +915,8 @@ def _compose_turn_operations(
             ),
             diagnostics,
         ),
-        build_extract_story_turn_changes(
-            ExtractionPromptSelectionResolver(catalog),
-            generation_config,
-            RoutingTurnExtractionAdapter(
-                adapters_by_provider(
-                    OpenAiCompatibleTurnExtractionAdapter, clients.providers, clients.router
-                )
-            ),
-            diagnostics,
-            parts=TomlAppConfigurationLoader().load_extraction_parts(
-                settings.config_path
-            ),
+        _compose_extract_story_turn_changes(
+            settings, catalog, generation_config, clients, diagnostics
         ),
         build_approve_story_turn_changes(diagnostics=diagnostics),
         SummarizeStory(

@@ -8,7 +8,6 @@ import pytest
 
 from story_game.application import (
     ControllableCharacterSeed,
-    ExtractInitialWorldState,
     InitializeStoryRequest,
     Success,
 )
@@ -16,7 +15,7 @@ from story_game.application.story_initialization import (
     GenerateInitialStoryState,
 )
 from story_game.application.llm import (
-    InitialExtractionPromptSelectionResolver,
+    ExtractionPromptSelectionResolver,
     StoryInitializationPromptResolver,
 )
 from story_game.domain import GameConfiguration, PromptProfile, StoryState, WorldState
@@ -30,9 +29,6 @@ from story_game.infrastructure.llm.lmstudio import lmstudio_settings as LmStudio
 from story_game.infrastructure.llm.openai_compatible.story_initialization_adapter import (
     OpenAiCompatibleStoryInitializationAdapter,
 )
-from story_game.infrastructure.llm.openai_compatible.initial_extraction_adapter import (
-    OpenAiCompatibleInitialWorldExtractionAdapter,
-)
 from story_game.infrastructure.llm.openai_compatible import (
     OpenAiCompatibleClient as LmStudioClient,
 )
@@ -44,6 +40,13 @@ from story_game.infrastructure.llm.openai_compatible.models import (
 
 from .live_settings import live_base_url
 from story_game.application.initialize_story import build_initialize_story
+from story_game.infrastructure.llm.openai_compatible.turn_extraction_adapter import (
+    OpenAiCompatibleTurnExtractionAdapter,
+)
+from story_game.application.extract_story_turn_changes import (
+    build_extract_story_turn_changes,
+)
+from tests.application.turn_schedule_double import FixedTurnSchedulePolicy
 from story_game.application.world_approval.approve_initial_world import build_approve_initial_world
 
 
@@ -102,11 +105,12 @@ def test_live_initializes_and_prints_story_and_world_state(
                 OpenAiCompatibleStoryInitializationAdapter(printing_client, "lmstudio", "LM Studio"),
                 lambda: datetime.now(UTC),
             ),
-            ExtractInitialWorldState(
-                InitialExtractionPromptSelectionResolver(catalog),
+            build_extract_story_turn_changes(
+                ExtractionPromptSelectionResolver(catalog),
                 resolver,
-                OpenAiCompatibleInitialWorldExtractionAdapter(printing_client, "lmstudio", "LM Studio"),
+                OpenAiCompatibleTurnExtractionAdapter(printing_client, "lmstudio", "LM Studio"),
             ),
+            turn_schedule=FixedTurnSchedulePolicy(),
             approve_world=build_approve_initial_world(),
         )
         result = operation.apply(

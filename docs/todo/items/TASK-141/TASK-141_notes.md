@@ -2,8 +2,8 @@
 
 ## State
 
-- Goal/Status: Das Backend meldet an und hält die Sitzung; umgesetzt und geprüft, wartet auf Bestätigung. (2026-12-30)
-- Next step: Owner stellt die Rückkehradresse in Keycloak um, probiert DuckDuckGo aus und bestätigt. (2026-12-30)
+- Goal/Status: Das Backend meldet an und hält die Sitzung; abgeschlossen. (2026-12-30)
+- Next step: None (2026-12-30)
 - Open: None (2026-12-30)
 - Decided:
   - Keycloak bleibt einziger Anbieter, ein zweiter erst bei Bedarf (Owner, 2026-12-30)
@@ -15,7 +15,7 @@
   - Regel 10 und Scope `persistence` um die Sitzungen ergänzt (Owner, 2026-12-30)
 - References: Spec TASK-141_spec.md
 
-State confirmed after entry 2026-12-30 — Anmeldeschleife in DuckDuckGo (cc781791e081)
+State confirmed after entry 2026-12-30 — Abschluss (d32304a44501)
 
 ## 2026-12-30 — Anlage und Planung
 
@@ -97,3 +97,9 @@ State confirmed after entry 2026-12-30 — Anmeldeschleife in DuckDuckGo (cc7817
 ### Decided
 
 - (b) mit Schleifenschutz (Owner). `backend.storygame.localhost` bleibt für Swagger und direkte Aufrufe.
+
+## 2026-12-30 — Abschluss
+
+### Decided
+
+- Die Anmeldung klappt beim Owner nach der Korrektur auch in DuckDuckGo; Task als erledigt bestätigt (Owner).

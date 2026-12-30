@@ -3920,3 +3920,42 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
   - Summary: Die erste Quest entsteht auf demselben Weg wie jede spätere.
   - Resolution: Implemented and verified (not yet with a real language model),
     confirmed by the owner on 2026-12-30.
+
+- `TASK-141` **Anmeldung über das Backend, Anbieter austauschbar**
+  - Uid: 5275b331-2293-4b9b-b059-a1ddf74fd53d.
+  - Type: Task.
+  - Parent: None.
+  - Status: Completed.
+  - Created: 2026-12-30.
+  - Priority: Normal.
+  - Dependencies: None.
+  - Goal: Das Backend meldet den Nutzer beim Anbieter an und merkt sich die
+    Anmeldung als Sitzung. Der Browser hat nur ein Cookie, das Frontend kennt
+    den Anbieter nicht mehr. Was an Keycloak besonders ist, steht an einer
+    Stelle in der Infrastruktur; Keycloak bleibt der einzige Anbieter.
+  - Completion criteria: 1. Ein Klick auf „Anmelden“ führt über das Backend
+    zu Keycloak und zurück auf die vorherige Seite; das Backend legt dabei
+    eine Sitzung an.
+    2. Ohne Sitzung steht oben rechts „Anmelden“. Wer eine geschützte Seite
+    öffnet, kommt direkt zur Anmeldung und danach auf diese Seite; endet die
+    Sitzung bei offener Seite, erscheint die Startseite.
+    3. Nach dem Abmelden lehnt das Backend jede weitere Anfrage mit dem alten
+    Cookie ab, auch aus anderen Tabs.
+    4. Im Browser liegt kein Token; `keycloak-js` ist entfernt.
+    5. Sitzungen überstehen einen Neustart des Backends und laufen nach der
+    festgelegten Zeit ab.
+    6. Schreibende Anfragen von fremden Adressen werden abgelehnt.
+    7. Ein Test belegt mit einem zweiten, erfundenen Profil, dass ein
+    Anbieter mit anderen Adressen und Claims ohne Änderung an API, Anwendung
+    und Frontend funktioniert.
+    8. Mit dem echten Keycloak sind geprüft: Anmelden, Neuladen, Abmelden mit
+    zwei Tabs, Admin-Seite mit und ohne Rolle; vorhandene Spiele sind weiter
+    sichtbar.
+    9. Architekturregeln, Interface-Docs, Kataloge und Techdocs sind
+    angepasst, samt Anleitung für ein bestehendes Realm; alle Tests laufen.
+  - Summary: Das Backend übernimmt die Anmeldung und merkt sie sich. Abmelden
+    wirkt sofort überall, und der Anbieter lässt sich austauschen, ohne das
+    Frontend anzufassen.
+  - Resolution: Vom Owner am 2026-12-30 als erledigt bestätigt; die Anmeldung läuft
+    bei ihm in Firefox und DuckDuckGo. In `main` seit Backend 0.15.0 und Frontend
+    0.12.0, gemeinsame Adresse seit Backend 0.15.1 und Frontend 0.12.2.

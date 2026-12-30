@@ -3784,3 +3784,82 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
     Spiel ein Ende, lässt du es noch einmal prüfen.
   - Resolution: Vom Owner am 2026-12-27 als erledigt bestätigt. In `main` mit
     Backend 0.11.0 und Frontend 0.9.0 (Merge 746caec).
+
+- `TASK-135` **Quests zählen, was schon geschafft ist**
+  - Uid: 4af5d62b-7599-4390-bea1-9cb4c6136eaa.
+  - Type: Task.
+  - Parent: `STORY-026`.
+  - Required for parent: Yes.
+  - Status: Completed.
+  - Created: 2026-12-27.
+  - Priority: Important.
+  - Dependencies: None.
+  - Goal: Eine Quest hat ein bis drei Etappen mit fester Anzahl. Das Spiel
+    zählt, was die Erzählung abschließt, und beendet die Quest erst, wenn alle
+    Etappen voll sind.
+  - Completion criteria: 1. Spielstart und nächste Quest legen Etappen an; eine
+    einfache Quest hat eine mit Anzahl 1 und verhält sich wie bisher.
+    2. Ein Zug zählt nur Abgeschlossenes, nichts doppelt, und erledigt die Quest
+    erst mit der letzten Etappe.
+    3. „Noch mal prüfen“ zählt Fehlendes nach und beendet die Quest nur, wenn
+    dann alles voll ist.
+    4. Wizard und „Ziele“ zeigen die Etappen und lassen sie ändern; ein falsch
+    gezählter Eintrag lässt sich entfernen.
+    5. Architekturregeln, Tests und Techdocs sind aktualisiert.
+  - Summary: Verlangt eine Quest mehrere Dinge, siehst du „1 von 3“, und sie ist
+    erst erledigt, wenn wirklich alles geschafft ist.
+  - Resolution: Auftrag des Owners vom 2026-12-30, abgeschlossene Aufgaben nach Prüfung zu
+    bestätigen: Kriterien am Code und mit allen Tests geprüft. In `main` mit
+    Backend 0.12.0 und Frontend 0.10.0 (Merge 81fe6ab). Mit echtem Modell noch
+    nicht geprüft, das macht `TASK-134`.
+
+- `TASK-136` **Nach dem Ende einer Hauptquest eine neue starten**
+  - Uid: 5432d411-fc1d-4858-877a-da15db767e6c.
+  - Type: Task.
+  - Parent: `STORY-026`.
+  - Required for parent: Yes.
+  - Status: Completed.
+  - Created: 2026-12-27.
+  - Priority: Important.
+  - Dependencies: `TASK-133`.
+  - Goal: Endet eine Hauptquest, sieht der Spieler das in der Geschichte und
+    entscheidet selbst, wann eine neue beginnt.
+  - Completion criteria: 1. Endet eine Hauptquest in einem Zug, steht unter dem
+    Abschnitt, ob sie erledigt oder gescheitert ist, mit dem Knopf „Neue
+    Hauptquest starten“. Mit dem nächsten Zug verschwindet die Karte.
+    2. Auf der Seite „Ziele“ steht der Knopf, solange keine Hauptquest offen ist,
+    auch nach dem Aufgeben und in Spielen, die ohne Hauptquest laufen.
+    3. Der Knopf bringt einen Vorschlag der KI; Titel und Beschreibung sind
+    änderbar, „Anderer Vorschlag“ bringt einen neuen, erst „Starten“ speichert.
+    4. Kein Zug legt mehr von allein eine Hauptquest an.
+    5. Tests und Doku sind aktualisiert.
+  - Summary: Ist deine Hauptquest vorbei, sagt dir das Spiel Bescheid. Du
+    spielst weiter, solange du magst, und holst dir auf Knopfdruck eine neue.
+  - Resolution: Auftrag des Owners vom 2026-12-30, abgeschlossene Aufgaben nach Prüfung zu
+    bestätigen: Kriterien am Code und mit allen Tests geprüft. In `main` mit
+    Backend 0.13.0 und Frontend 0.11.0 (Merge be9079d). Mit echtem Modell noch
+    nicht geprüft, das macht `TASK-134`.
+
+- `TASK-140` **Schlüssel für Modal-Konten selbst anlegen und Datei-Konten übernehmen**
+  - Uid: dba5e9d1-a8e2-40ef-bb3d-8b82da4cbe60.
+  - Type: Task.
+  - Parent: `STORY-012`.
+  - Required for parent: No.
+  - Status: Completed.
+  - Created: 2026-12-30.
+  - Priority: Normal.
+  - Dependencies: `TASK-129`.
+  - Goal: Der Owner kann Modal-Konten ohne Handarbeit auf dem Server in der
+    Oberfläche anlegen und ändern, auch die aus der Datei.
+  - Completion criteria: 1. `./story-starter upgrade` legt den fehlenden
+    Schlüssel in `scene_image.secrets.toml` an und ändert einen vorhandenen nie.
+    2. Das Backend liest den Schlüssel nur aus dieser Datei.
+    3. Beim Start werden Datei-Konten verschlüsselt in die Datenbank übernommen;
+    Kennungen und Auswahl bleiben, jedes Konto erscheint einmal.
+    4. Tests mit nachgestellten Konten und die Techdocs sind aktualisiert.
+  - Summary: Nach einem Upgrade kannst du alle Modal-Konten direkt in den
+    Einstellungen ändern, ohne selbst einen Schlüssel zu erzeugen.
+  - Resolution: Auftrag des Owners vom 2026-12-30, abgeschlossene Aufgaben nach Prüfung zu
+    bestätigen: Kriterien am Code und mit allen Tests geprüft. In `main` mit
+    Backend 0.14.0 und Frontend 0.11.3 (Merge 068433a). Auf dem Server und mit
+    echtem Modal-Konto noch nicht ausgeführt.

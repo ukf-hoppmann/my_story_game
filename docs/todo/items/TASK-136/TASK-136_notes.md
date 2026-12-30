@@ -2,8 +2,8 @@
 
 ## State
 
-- Goal/Status: Umgesetzt, geprüft und in `main` (Backend 0.13.0, Frontend 0.11.0); wartet auf Bestätigung. (2026-12-28)
-- Next step: Owner probiert es aus und bestätigt. (2026-12-28)
+- Goal/Status: Abgeschlossen und bestätigt, in `main` (Backend 0.13.0, Frontend 0.11.0). (2026-12-30)
+- Next step: Keiner; das Testspiel mit echtem Modell ist `TASK-134`. (2026-12-30)
 - Open: Mit einem echten Modell nicht getestet; das zeigt das Testspiel `TASK-134`. (2026-12-27)
 - Decided:
   - Merge nach `main` (Owner, 2026-12-28)
@@ -11,7 +11,7 @@
   - Umsetzung in einer neuen Session mit Sonnet (Owner, 2026-12-27)
 - References: Spec TASK-136_spec.md; STORY-026, TASK-132, TASK-133, TASK-135
 
-State confirmed after entry 2026-12-28 — In `main` (7695f30d366a)
+State confirmed after entry 2026-12-30 — Bestätigt (f29ed4a38e0c)
 
 ## 2026-12-27 — Freigabe und Spec
 
@@ -66,3 +66,18 @@ State confirmed after entry 2026-12-28 — In `main` (7695f30d366a)
 ### Open
 
 - Siehe Kopf.
+
+## 2026-12-30 — Bestätigt
+
+### Discussed
+
+- Abschlusskriterien einzeln gegen Code, Spec und Tests geprüft; alle erfüllt.
+- Auf `main` (e09b4bb) erneut gelaufen: Backend 3407 bestanden, 10 übersprungen (LM Studio); Tools 220; Frontend 666; mypy, Typen und Lint ohne Befund.
+
+### Decided
+
+- Aufgabe abgeschlossen (Auftrag des Owners: prüfen und bei Abschluss bestätigen).
+
+### Open
+
+- Verhalten mit echtem Modell: `TASK-134`.

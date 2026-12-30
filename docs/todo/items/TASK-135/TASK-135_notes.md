@@ -2,8 +2,8 @@
 
 ## State
 
-- Goal/Status: In `main` (Backend 0.12.0, Frontend 0.10.0), wartet auf Bestätigung. (2026-12-27)
-- Next step: Der Owner spielt ein Testspiel mit dem echten Modell und bestätigt die Aufgabe. (2026-12-27)
+- Goal/Status: Abgeschlossen und bestätigt, in `main` (Backend 0.12.0, Frontend 0.10.0). (2026-12-30)
+- Next step: Keiner; das Testspiel mit echtem Modell ist `TASK-134`. (2026-12-30)
 - Open:
   - Ob das kleine Modell passende Etappen anlegt und richtig meldet, ist ungeprüft (kein LM Studio in der Cloud). (2026-12-27)
 - Decided:
@@ -13,7 +13,7 @@
   - Etappen sind im Wizard und unter „Ziele“ änderbar (Owner, 2026-12-27)
 - References: Spec TASK-135_spec.md; TASK-134 (Befund und Abwägung), STORY-026, STORY-024
 
-State confirmed after entry 2026-12-27 — Frontend-Test berichtigt (c8dd9a4d2fe1)
+State confirmed after entry 2026-12-30 — Bestätigt (bb13cc4ca3d3)
 
 ## 2026-12-27 — Freigabe und Einzelheiten
 
@@ -82,3 +82,18 @@ State confirmed after entry 2026-12-27 — Frontend-Test berichtigt (c8dd9a4d2fe
 ### Open
 
 - Siehe Kopf.
+
+## 2026-12-30 — Bestätigt
+
+### Discussed
+
+- Abschlusskriterien einzeln gegen Code, Spec und Tests geprüft; alle erfüllt.
+- Auf `main` (e09b4bb) erneut gelaufen: Backend 3407 bestanden, 10 übersprungen (LM Studio); Tools 220; Frontend 666; mypy, Typen und Lint ohne Befund.
+
+### Decided
+
+- Aufgabe abgeschlossen (Auftrag des Owners: prüfen und bei Abschluss bestätigen).
+
+### Open
+
+- Verhalten mit echtem Modell: `TASK-134`.

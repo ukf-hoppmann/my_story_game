@@ -2,8 +2,8 @@
 
 ## State
 
-- Goal/Status: `TASK-130` bis `TASK-133` sind in `main` und bestätigt. Das erste Testspiel zeigte, dass eine Quest mit mehreren Aufträgen zu früh endet; dafür ist `TASK-135` in `main` und wartet auf Bestätigung. Auch `TASK-136` ist in `main` und wartet auf Bestätigung. (2026-12-28)
-- Next step: Owner bestätigt `TASK-135` und `TASK-136`; Testspiel `TASK-134`. (2026-12-28)
+- Goal/Status: `TASK-130` bis `TASK-133`, `TASK-135` und `TASK-136` sind in `main` und bestätigt. Offen ist nur das Testspiel `TASK-134`. (2026-12-30)
+- Next step: Owner spielt und bewertet das Testspiel `TASK-134`. (2026-12-30)
 - Open: Nichts. (2026-12-27)
 - Decided:
   - Nach dem Ende einer Hauptquest fragt das Spiel, eine neue startet der Spieler; ersetzt „die KI leitet automatisch die nächste ab“ (Owner, 2026-12-27)
@@ -29,7 +29,7 @@
   - Beim Spielstart entsteht nur die Hauptquest, sinnvoll abgeleitet (Owner, 2026-12-27)
 - References: Spec STORY-026_spec.md; TASK-130, TASK-131, TASK-132, TASK-133, TASK-134, TASK-135, TASK-136; TASK-127, STORY-024, TASK-049, TASK-080
 
-State confirmed after entry 2026-12-27 — Etappen und neue Hauptquest zusammengeführt (8d5441ff56f4)
+State confirmed after entry 2026-12-30 — `TASK-135` und `TASK-136` bestätigt (5b125783e291)
 
 ## 2026-12-26 — Anlage
 
@@ -342,3 +342,13 @@ Backlog-Stand: Auf `main` heißt die Story `STORY-026`. `TODO.md` und `archive.m
 
 - Beide Änderungen entstanden gleichzeitig auf verschiedenen Branches und ändern dieselben Regeln. Sie widersprechen sich nicht: Das Spiel zählt die Etappen und beendet die Quest, eine neue startet der Spieler. Der Vorschlag bringt Etappen mit, die er vor dem Starten ändern kann, wie im Wizard.
 - `story-turn` Regeln 4 und 9 und `llm-integration` §6d und §8 enthalten jetzt beides.
+
+## 2026-12-30 — `TASK-135` und `TASK-136` bestätigt
+
+### Decided
+
+- Beide abgeschlossen (Auftrag des Owners: prüfen und bei Abschluss bestätigen); Einzelheiten dort.
+
+### Open
+
+- Kriterium 6 der Story: Testspiel `TASK-134`.

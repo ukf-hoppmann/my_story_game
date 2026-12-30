@@ -47,6 +47,7 @@ from story_game.domain import (
     InvariantCode,
     StableId,
     StateOperation,
+    StorySequence,
     UpdateEntity,
     WorldEntity,
     WorldState,
@@ -95,6 +96,7 @@ class BuildEntityChanges:
         candidate: TurnChangeCandidate,
         aliases: Mapping[StableId, tuple[str, ...]],
         profiles: Mapping[StableId, list[CandidateProfile]],
+        since: StorySequence,
     ) -> None:
         entities = built.references.entities
         for index, item in enumerate(candidate.new_entities):
@@ -132,6 +134,7 @@ class BuildEntityChanges:
                         conditions=conditions,
                         aliases=aliases.get(entity_id, item.aliases),
                         profile=profile,
+                        active_since=since,
                     )
                 )
 

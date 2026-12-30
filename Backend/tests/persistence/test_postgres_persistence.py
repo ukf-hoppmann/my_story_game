@@ -814,6 +814,40 @@ def test_the_fact_lifetime_roundtrips_and_old_rows_are_permanent(
         _delete_run(connections, run_id)
 
 
+def test_active_since_roundtrips_and_old_rows_have_none(
+    postgres_store: tuple[PostgresGameStore, PostgresConnectionFactory],
+) -> None:
+    store, connections = postgres_store
+    run_id = sid(f"integration-{uuid4()}")
+    run, state = initial(run_id)
+    lamp = WorldEntity(
+        sid("lamp"), EntityKind.ITEM, "Lampe", active_since=StorySequence(3)
+    )
+    fact = Fact(sid("f-lamp"), "Die Lampe brennt.", active_since=StorySequence(2))
+    world = replace(
+        state.world,
+        entities=(*state.world.entities, lamp),
+        facts=(*state.world.facts, fact),
+    )
+
+    try:
+        store.create(run, replace(state, world=world))
+        loaded = store.load_state(run_id).world
+        assert loaded == world
+
+        # A row written without the column, as before the migration.
+        with connections.connect() as connection:
+            connection.execute(
+                "INSERT INTO world_facts (run_id, revision, position, fact_id,"
+                " statement, visibility_scope)"
+                " VALUES (%s, 1, 99, %s, 'Alt.', 'public')",
+                (run_id.value, sid("f-old").value),
+            )
+        assert store.load_state(run_id).world.fact(sid("f-old")).active_since is None
+    finally:
+        _delete_run(connections, run_id)
+
+
 def test_the_profile_of_a_character_roundtrips_and_old_rows_are_empty(
     postgres_store: tuple[PostgresGameStore, PostgresConnectionFactory],
 ) -> None:

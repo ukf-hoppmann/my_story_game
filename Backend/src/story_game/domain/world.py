@@ -106,6 +106,9 @@ class WorldEntity:
     """Story sequence from which the entity is history only; ``None`` = active."""
     profile: CharacterProfile = CharacterProfile()
     """Only characters have one; empty for every other kind."""
+    active_since: StorySequence | None = None
+    """Story sequence since which the entity is active (the opening is 1);
+    ``None``: from before this was stored, so it counts as old."""
 
     def __post_init__(self) -> None:
         object.__setattr__(self, "label", _require_text(self.label, "Die Bezeichnung"))
@@ -194,6 +197,9 @@ class Fact:
     inactive_at: StorySequence | None = None
     """Story sequence from which the fact is history only; ``None`` = active."""
     lifetime: FactLifetime = FactLifetime.PERMANENT
+    active_since: StorySequence | None = None
+    """Story sequence since which the fact is active (the opening is 1);
+    ``None``: from before this was stored, so it counts as old."""
 
     def __post_init__(self) -> None:
         object.__setattr__(
@@ -646,7 +652,9 @@ class WorldState:
             )
         return self._replace_fact(replace(fact, inactive_at=at))
 
-    def reactivate_fact(self, fact_id: StableId) -> WorldState:
+    def reactivate_fact(
+        self, fact_id: StableId, since: StorySequence | None = None
+    ) -> WorldState:
         fact = self.fact(fact_id)
         if fact.inactive_at is None:
             raise ValidationError(
@@ -654,7 +662,7 @@ class WorldState:
                 code=InvariantCode.NOT_INACTIVE,
                 subject_id=fact_id,
             )
-        return self._replace_fact(replace(fact, inactive_at=None))
+        return self._replace_fact(replace(fact, inactive_at=None, active_since=since))
 
     def set_fact_visibility(
         self, fact_id: StableId, visibility: Visibility
@@ -677,7 +685,9 @@ class WorldState:
             )
         return self._replace_entity(replace(entity, inactive_at=at))
 
-    def reactivate_entity(self, entity_id: StableId) -> WorldState:
+    def reactivate_entity(
+        self, entity_id: StableId, since: StorySequence | None = None
+    ) -> WorldState:
         entity = self.entity(entity_id)
         if entity.inactive_at is None:
             raise ValidationError(
@@ -685,7 +695,9 @@ class WorldState:
                 code=InvariantCode.NOT_INACTIVE,
                 subject_id=entity_id,
             )
-        return self._replace_entity(replace(entity, inactive_at=None))
+        return self._replace_entity(
+            replace(entity, inactive_at=None, active_since=since)
+        )
 
     def _replace_fact(self, fact: Fact) -> WorldState:
         return replace(
@@ -909,11 +921,11 @@ class WorldState:
         if isinstance(operation, DeactivateFact):
             return self.deactivate_fact(operation.fact_id, operation.inactive_at)
         if isinstance(operation, ReactivateFact):
-            return self.reactivate_fact(operation.fact_id)
+            return self.reactivate_fact(operation.fact_id, operation.active_since)
         if isinstance(operation, DeactivateEntity):
             return self.deactivate_entity(operation.entity_id, operation.inactive_at)
         if isinstance(operation, ReactivateEntity):
-            return self.reactivate_entity(operation.entity_id)
+            return self.reactivate_entity(operation.entity_id, operation.active_since)
         if isinstance(operation, SetSceneLocations):
             return self.set_scene_locations(operation.location_ids)
         if isinstance(operation, SetFactVisibility):

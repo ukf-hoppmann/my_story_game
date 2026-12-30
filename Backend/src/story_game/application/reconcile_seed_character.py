@@ -23,6 +23,7 @@ from story_game.domain import (
     EntityKind,
     GameConfiguration,
     StableId,
+    StorySequence,
     WorldEntity,
     WorldState,
 )
@@ -77,6 +78,7 @@ class ReconcileSeedCharacter:
                             description=seed.description,
                             actor=ActorProfile(ActorRole.NEUTRAL),
                             profile=replace(seed.profile, name_settled=True),
+                            active_since=StorySequence(1),
                         )
                     )
             return Success(replace(world, entities=tuple(entities)))

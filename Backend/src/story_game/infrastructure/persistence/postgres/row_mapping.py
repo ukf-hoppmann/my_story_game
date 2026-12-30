@@ -132,6 +132,7 @@ def entity_values(
         "aliases": jsonb(list(entity.aliases)),
         "inactive_at": _sequence_value(entity.inactive_at),
         "profile": jsonb(_profile_values(entity.profile)),
+        "active_since": _sequence_value(entity.active_since),
     }
 
 
@@ -183,6 +184,7 @@ def entity_from_row(row: Mapping[str, Any]) -> WorldEntity:
         ),
         _optional_sequence(row),
         _profile_from_row(row),
+        _optional_sequence(row, "active_since"),
     )
 
 
@@ -229,6 +231,7 @@ def fact_values(
         **visibility_values(fact.visibility),
         "inactive_at": _sequence_value(fact.inactive_at),
         "lifetime": fact.lifetime.value,
+        "active_since": _sequence_value(fact.active_since),
     }
 
 
@@ -243,6 +246,7 @@ def fact_from_row(row: Mapping[str, Any]) -> Fact:
         ),
         inactive_at=_optional_sequence(row),
         lifetime=FactLifetime(_text(row, "lifetime")),
+        active_since=_optional_sequence(row, "active_since"),
     )
 
 

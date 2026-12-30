@@ -78,6 +78,7 @@ class DeactivateFact:
 @dataclass(frozen=True, slots=True)
 class ReactivateFact:
     fact_id: StableId
+    active_since: StorySequence | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -95,6 +96,7 @@ class DeactivateEntity:
 @dataclass(frozen=True, slots=True)
 class ReactivateEntity:
     entity_id: StableId
+    active_since: StorySequence | None = None
 
 
 @dataclass(frozen=True, slots=True)

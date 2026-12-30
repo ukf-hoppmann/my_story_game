@@ -2,11 +2,12 @@
 
 ## State
 
-- Goal/Status: Wissen und Sichtbarkeit im Backend befüllen; umgesetzt und getestet, wartet auf Bestätigung. (2026-12-30)
-- Next step: Ergebnis in der Planungs-Session prüfen, dann Bestätigung durch den Owner. (2026-12-30)
+- Goal/Status: Wissen und Sichtbarkeit im Backend befüllen; umgesetzt, geprüft und in `main` (Backend 0.14.2); wartet auf Bestätigung. (2026-12-30)
+- Next step: Owner probiert Spielstarte und Züge mit dem echten Modell und bestätigt die Task. (2026-12-30)
 - Open:
   - Drei Spielstarte mit dem echten Modell aus `TASK-138` stehen noch aus (2026-12-30)
 - Decided:
+  - Merge nach `main` vor dem Test mit dem echten Modell (Owner, 2026-12-30)
   - Plan, sechs Regeltexte und neues Kriterium 2 freigegeben; Umsetzung in neuer Session mit Sonnet (Owner, 2026-12-30)
   - Das Modell nennt „geheim“ und die Wissenden, die Anwendung berechnet die Stufe (Owner, 2026-12-30)
   - Die Wissenden stehen im Story-Prompt an der Faktenzeile (Owner, 2026-12-30)
@@ -16,7 +17,7 @@
   - Sichtbarkeit wird in der UI nur angezeigt, nicht gefiltert; ein Spieler-/Spielleitungsmodus ist eine spätere Entscheidung. (2026-10-14)
 - References: Spec TASK-049_spec.md; TASK-138, STORY-022, TASK-018, TASK-079, TASK-080, TASK-096
 
-State confirmed after entry 2026-12-30 — Umsetzung abgeschlossen (45e507d94599)
+State confirmed after entry 2026-12-30 — Prüfung und Merge (77f3afe06f5f)
 
 ## 2026-10-14 — Befund bei der Welt-Ansicht (Frontend)
 
@@ -145,3 +146,18 @@ State confirmed after entry 2026-12-30 — Umsetzung abgeschlossen (45e507d94599
 
 - Probe mit dem echten Modell, ob es „geheim“ und die Wissenden sinnvoll setzt, zusammen mit den drei Spielstarts aus `TASK-138`.
 - Wurde ein Extraktions-Prompt in der Oberfläche selbst geändert, behält er den alten Text und fragt nicht nach Wissen, bis er zurückgesetzt wird.
+
+## 2026-12-30 — Prüfung und Merge
+
+### Discussed
+
+- Ergebnis in der Planungs-Session geprüft: Code, Regeltexte und Tests passen zur Spec.
+- Erst mergen und dann testen spart doppelte Spielstarte; dafür ist bei einem Fehler schwerer zu sehen, ob er von `TASK-138` oder von hier kommt. Empfehlung: erst mergen.
+
+### Decided
+
+- Merge nach `main` (Owner).
+
+### Open
+
+- Siehe Kopf.

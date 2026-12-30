@@ -813,34 +813,36 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
   - Summary: V5 misst, ob englische Anweisungen die Extraktion verbessern;
     das Werkzeug ist gebaut, deine Messung steht aus.
 
-- `NEW-anmeldung-entkoppeln` **Anmeldung vom Anbieter entkoppeln, Keycloak bleibt**
+- `NEW-anmeldung-entkoppeln` **Anmeldung über das Backend, Anbieter austauschbar**
   - Type: Task.
   - Parent: None.
   - Status: Open.
   - Created: 2026-12-30.
   - Priority: Normal.
   - Dependencies: None.
-  - Goal: Backend und Frontend hängen nur noch vom Standard OpenID Connect
-    ab. Was an Keycloak besonders ist, steht an einer Stelle in der
-    Infrastruktur. Keycloak bleibt der einzige Anbieter, für Spieler und
-    Admin ändert sich nichts.
-  - Completion criteria: 1. Die API kennt nur den Port `TokenVerifier`; der
-    Adapter und das Keycloak-Profil liegen in `infrastructure/auth/`, die
-    Auswahl trifft `app.py` nach Konfiguration.
-    2. Das Frontend nutzt eine anbieterneutrale OIDC-Bibliothek statt
-    `keycloak-js` und liest keine Keycloak-Claims mehr.
-    3. Name und Admin-Recht der Oberfläche kommen aus
-    `GET /api/v1/session`.
-    4. Ein Test belegt mit einem zweiten, erfundenen Profil, dass ein
-    Anbieter mit anderen Claims ohne Änderung an API und Anwendung
-    funktioniert.
-    5. Ein unbekannter Anbieter und eine noch gesetzte alte Variable
-    `STORY_GAME_KEYCLOAK_*` brechen den Start mit klarer Meldung ab.
-    6. Mit dem echten Keycloak sind geprüft: Anmelden, Neuladen ohne neue
-    Anmeldung, Erneuern des Tokens, Abmelden, Admin-Seite mit und ohne
-    Rolle; vorhandene Spiele sind weiter sichtbar.
-    7. Interface-Docs, Kataloge und Techdocs sind angepasst, alle Tests
-    laufen.
-  - Summary: Der Anbieter der Anmeldung wird austauschbar wie bei den
-    Sprachmodellen. Keycloak bleibt, ein zweiter Anbieter kommt erst, wenn
-    das Hosting feststeht.
+  - Goal: Das Backend meldet den Nutzer beim Anbieter an und merkt sich die
+    Anmeldung als Sitzung. Der Browser hat nur ein Cookie, das Frontend kennt
+    den Anbieter nicht mehr. Was an Keycloak besonders ist, steht an einer
+    Stelle in der Infrastruktur; Keycloak bleibt der einzige Anbieter.
+  - Completion criteria: 1. Ein Klick auf „Anmelden“ führt über das Backend
+    zu Keycloak und zurück auf die vorherige Seite; das Backend legt dabei
+    eine Sitzung an.
+    2. Ohne Sitzung zeigt das Frontend den abgemeldeten Zustand mit dem Knopf
+    „Anmelden“, auch auf geschützten Seiten. Es leitet nie von selbst weiter.
+    3. Nach dem Abmelden lehnt das Backend jede weitere Anfrage mit dem alten
+    Cookie ab, auch aus anderen Tabs.
+    4. Im Browser liegt kein Token; `keycloak-js` ist entfernt.
+    5. Sitzungen überstehen einen Neustart des Backends und laufen nach der
+    festgelegten Zeit ab.
+    6. Schreibende Anfragen von fremden Adressen werden abgelehnt.
+    7. Ein Test belegt mit einem zweiten, erfundenen Profil, dass ein
+    Anbieter mit anderen Adressen und Claims ohne Änderung an API, Anwendung
+    und Frontend funktioniert.
+    8. Mit dem echten Keycloak sind geprüft: Anmelden, Neuladen, Abmelden mit
+    zwei Tabs, Admin-Seite mit und ohne Rolle; vorhandene Spiele sind weiter
+    sichtbar.
+    9. Architekturregeln, Interface-Docs, Kataloge und Techdocs sind
+    angepasst, samt Anleitung für ein bestehendes Realm; alle Tests laufen.
+  - Summary: Das Backend übernimmt die Anmeldung und merkt sie sich. Abmelden
+    wirkt sofort überall, und der Anbieter lässt sich austauschen, ohne das
+    Frontend anzufassen.

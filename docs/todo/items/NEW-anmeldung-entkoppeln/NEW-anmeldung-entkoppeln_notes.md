@@ -1,17 +1,20 @@
-# NEW-anmeldung-entkoppeln — Anmeldung vom Anbieter entkoppeln, Keycloak bleibt
+# NEW-anmeldung-entkoppeln — Anmeldung über das Backend, Anbieter austauschbar
 
 ## State
 
-- Goal/Status: Geplant, noch nicht begonnen; Spec aktuell. (2026-12-30)
+- Goal/Status: Das Backend meldet an und hält die Sitzung; geplant, noch nicht begonnen; Spec aktuell. (2026-12-30)
 - Next step: Offene Punkte klären und Umsetzung durch den Owner freigeben lassen. (2026-12-30)
 - Open:
-  - Abmelden in einem anderen Tab wirkt erst beim nächsten Erneuern des Tokens: so lassen? (2026-12-30)
+  - Dauer der Sitzung: 12 Stunden ohne Nutzung, höchstens 7 Tage? (2026-12-30)
+  - Zwei Regeländerungen aus der Spec (Regel 10, Scope `persistence`) (2026-12-30)
   - Alte Variablen `STORY_GAME_KEYCLOAK_*`: Startabbruch mit Hinweis statt Übergangszeit? (2026-12-30)
 - Decided:
-  - Erst entkoppeln, Keycloak bleibt einziger Anbieter (Owner, 2026-12-30)
+  - Keycloak bleibt einziger Anbieter, ein zweiter erst bei Bedarf (Owner, 2026-12-30)
+  - Sitzung im Backend statt Token im Browser (Owner, 2026-12-30)
+  - Abgemeldet zeigt das Frontend „abgemeldet“; erst der Klick auf „Anmelden“ startet die Anmeldung (Owner, 2026-12-30)
 - References: Spec NEW-anmeldung-entkoppeln_spec.md
 
-State confirmed after entry 2026-12-30 — Anlage und Planung (0f2e61f25322)
+State confirmed after entry 2026-12-30 — Sitzung im Backend (c2b34e187e2b)
 
 ## 2026-12-30 — Anlage und Planung
 
@@ -33,3 +36,22 @@ State confirmed after entry 2026-12-30 — Anlage und Planung (0f2e61f25322)
 
 - Verhalten beim Abmelden in einem anderen Tab.
 - Umgang mit den alten Variablen.
+
+## 2026-12-30 — Sitzung im Backend
+
+### Discussed
+
+- Auslöser war die Frage, warum ein zweiter Tab nach dem Abmelden weiterarbeiten kann. Das Backend speichert kein Token; ein ausgestelltes gilt bis zum Ablauf.
+- Erwogen: (a) Token im Browser mit kurzer Laufzeit und Nachricht an andere Tabs, (b) Abfrage beim Anbieter bei jeder Anfrage, (c) Sitzung im Backend mit Cookie. (a) ist kleiner, lässt Tokens aber im Browser; (b) macht jede Anfrage vom Anbieter abhängig; (c) kostet Sitzungstabelle, Endpunkte und Schutz vor gefälschten Anfragen, dafür wirkt Abmelden sofort und das Frontend kennt den Anbieter nicht. Empfehlung: (c), weil Hosting und Anbieterwechsel geplant sind.
+- Tokens des Anbieters aufbewahren oder verwerfen: Das Backend ruft beim Anbieter nichts ab und braucht nur das ID-Token für die Abmeldung. Empfehlung: Rest verwerfen. Nachteil: Eine entzogene Rolle wirkt erst bei der nächsten Anmeldung.
+- Regel 10 verlangt für entfernbare Daten erst Archiv, dann Löschen. Für Sitzungen passt das nicht; Vorschlag für eine Ausnahme in der Spec.
+
+### Decided
+
+- (c) Sitzung im Backend (Owner). Ziel, Kriterien und Spec sind darauf umgeschrieben; der Ansatz mit `oidc-client-ts` ist verworfen.
+- Das Frontend zeigt den abgemeldeten Zustand und leitet nicht von selbst weiter (Owner).
+
+### Open
+
+- Open from 2026-12-30 (Verhalten beim Abmelden in einem anderen Tab) resolved: Die Sitzung endet im Backend, damit für alle Tabs.
+- Dauer der Sitzung, Regeländerungen, Umgang mit den alten Variablen.

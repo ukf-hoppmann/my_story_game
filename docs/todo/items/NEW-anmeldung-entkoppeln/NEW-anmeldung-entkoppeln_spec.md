@@ -2,146 +2,178 @@
 
 ## Was und warum
 
-Der Spielkern kennt nur `RunInitiator(issuer, subject)`. An Keycloak gebunden
-sind die Ränder: der Token-Prüfer und die Einstellungen im Backend und
-`keycloak-js` im Frontend. Künftig sprechen beide nur OpenID Connect (OIDC).
-Die Besonderheiten eines Anbieters stehen in einem kleinen Profil.
+Heute meldet sich das Frontend mit `keycloak-js` direkt bei Keycloak an, hält
+das Token im Browser und schickt es bei jeder Anfrage mit. Ein ausgestelltes
+Token gilt bis zum Ablauf (1 Stunde), auch nach dem Abmelden.
+
+Künftig meldet das Backend den Nutzer an und speichert die Sitzung. Der Browser
+bekommt nur ein Cookie mit einer zufälligen Kennung. Das Backend spricht mit dem
+Anbieter über OpenID Connect (OIDC); dessen Besonderheiten stehen in einem
+kleinen Profil.
 
 Nicht enthalten: ein zweiter Anbieter, das Hosting und die Übernahme von
 Spielständen auf neue Identitäten.
 
+## Ablauf
+
+```text
+Anmelden   Browser → GET /api/v1/auth/login → Keycloak (Passwort)
+           → GET /api/v1/auth/callback → Backend tauscht den Code gegen das
+           ID-Token, prüft es, legt die Sitzung an, setzt das Cookie
+           → zurück zur vorherigen Seite des Frontends
+Anfrage    Cookie → Backend schlägt die Sitzung nach → RunInitiator, Rollen
+Abmelden   POST /api/v1/auth/logout → Sitzung gelöscht → Browser geht zur
+           Abmeldeseite des Anbieters → Startseite
+```
+
+## Endpunkte
+
+| Aufruf | Ergebnis |
+|---|---|
+| `GET /api/v1/auth/login?return_to=/pfad` | 302 zum Anbieter; `return_to` nur als Pfad im Frontend, sonst `/` |
+| `GET /api/v1/auth/callback` | Cookie und 303 zum Frontend; bei Fehler 303 zur Startseite mit `?login_error=1`, ohne Einzelheiten |
+| `POST /api/v1/auth/logout` | `{"logout_url": string}`, Cookie gelöscht; auch ohne Sitzung erfolgreich |
+| `GET /api/v1/session` | immer 200: `{"authenticated", "username", "is_admin"}` |
+
+Alle anderen geschützten Endpunkte antworten ohne gültige Sitzung wie bisher mit
+401. Den Zugang mit `Authorization: Bearer` gibt es nicht mehr. Die Anleitung
+für `curl` in `operations/keycloak.md` wird auf das Cookie umgestellt.
+
 ## Aufbau Backend
 
 ```text
-application/authentication.py          Port TokenVerifier, VerifiedCaller,
-                                       TokenVerificationError
-infrastructure/auth/oidc_verifier.py   OidcTokenVerifier (gemeinsam)
-infrastructure/auth/profiles.py        OidcProviderProfile, KEYCLOAK, Auswahl
-api/dependencies.py                    nutzt nur den Port
+application/authentication/            StartLogin, CompleteLogin,
+                                       ResolveSession, EndSession (Leafs)
+                                       Ports: IdentityProvider,
+                                       LoginAttemptStore, SessionStore
+infrastructure/auth/                   OidcIdentityProvider, Profil KEYCLOAK
+infrastructure/persistence/postgres/   Speicher für Versuche und Sitzungen
+api/routers/auth.py                    Cookies, Weiterleitungen, Antworten
+api/dependencies.py                    Cookie → ResolveSession → Aufrufer
 api/app.py                             Composition Root: wählt und verdrahtet
 ```
 
-- Der Port gehört in die Anwendungsschicht, weil Infrastruktur nicht aus `api`
-  importieren darf (Regel 3).
-- `TokenVerifier.verify_caller(token) -> VerifiedCaller` ist die einzige
-  Methode. `verify` entfällt; nur Tests nutzen sie. Ein ungültiges Token löst
-  weiter `TokenVerificationError` aus und wird in `dependencies.py` zu 401.
-- `OidcProviderProfile` ist unveränderlich und beschreibt: Anbieter-ID,
-  Schlüssel-URL aus dem Issuer, Rollen aus den Claims, Anzeigename aus den
-  Claims. `KEYCLOAK` übernimmt die heutigen Regeln:
-  `<issuer>/protocol/openid-connect/certs`, `realm_access.roles`,
-  `preferred_username`.
-- Signatur (RS256), Issuer, Ablauf, Audience und `sub` prüft der gemeinsame
-  Prüfer, nie das Profil.
-- `VerifiedCaller.roles` enthält die Rollennamen der Anwendung. `ADMIN_ROLE`
-  und `require_admin` bleiben unverändert.
-- `get_verified_caller` prüft nicht mehr auf eine konkrete Klasse.
+- Jede Operation folgt dem Operation Contract mit typisierten Fehlern.
+- `get_current_initiator`, `get_verified_caller` und `require_admin` behalten
+  Namen und Bedeutung; die übrigen Router ändern sich nicht.
+- `VerifiedCaller` zieht in die Anwendungsschicht. `api/auth/` entfällt.
+- Das Profil beschreibt: Pfade für Anmeldung, Token, Schlüssel und Abmeldung,
+  dazu Rollen und Anzeigename aus den Claims. Signatur, Issuer, Client,
+  Ablauf, `nonce` und `sub` prüft immer der gemeinsame Teil.
+- `httpx` und `pyjwt` sind schon vorhanden; keine neue Abhängigkeit.
+
+## Gespeicherte Daten
+
+- `login_attempts`: `state`, `nonce`, PKCE-Schlüssel, Rückkehrpfad; gültig 10
+  Minuten, nur einmal verwendbar und über ein kurzes Cookie an den Browser
+  gebunden, der die Anmeldung begonnen hat.
+- `login_sessions`: SHA-256 der Kennung (nie die Kennung selbst), Issuer,
+  Subject, Anzeigename, Rollen, ID-Token für die Abmeldung beim Anbieter,
+  Zeitpunkte für Beginn, letzte Nutzung und Ende.
+- Access- und Refresh-Token werden verworfen. Das Backend braucht sie nicht:
+  Es fragt beim Anbieter nach der Anmeldung nichts mehr ab.
+- Abgelaufene Zeilen werden bei jeder neuen Anmeldung entfernt.
+- Vorschlag für die Dauer: Ende nach 12 Stunden ohne Nutzung, spätestens nach 7
+  Tagen. Beides ist einstellbar.
+
+## Sicherheit
+
+- Sitzungs-Cookie: `HttpOnly`, `SameSite=Lax`, `Path=/`, ohne `Domain`.
+  `Secure`, sobald die öffentliche Adresse des Backends `https` ist.
+- Schreibende Anfragen brauchen einen `Origin` aus
+  `STORY_GAME_CORS_ALLOWED_ORIGINS`, sonst 403. Zusammen mit `SameSite` ersetzt
+  das ein eigenes CSRF-Token.
+- Jede Anmeldung erzeugt eine neue Kennung.
+- Cookie, Kennung, Code und Tokens stehen nie im Log.
+- Frontend und Backend müssen unter derselben Hauptdomain liegen (lokal
+  `storygame.localhost`). Das ist beim Hosting einzuhalten.
 
 ## Konfiguration
 
-| Neu | Bisher | Vorgabe |
-|---|---|---|
-| `STORY_GAME_AUTH_PROVIDER` | – | `keycloak` |
-| `STORY_GAME_AUTH_ISSUER` | `STORY_GAME_KEYCLOAK_ISSUER` | wie bisher |
-| `STORY_GAME_AUTH_AUDIENCE` | `STORY_GAME_KEYCLOAK_AUDIENCE` | wie bisher |
-| `STORY_GAME_AUTH_JWKS_URI` | `STORY_GAME_KEYCLOAK_JWKS_URI` | aus dem Profil |
-| `VITE_AUTH_AUTHORITY` | `VITE_KEYCLOAK_URL`, `VITE_KEYCLOAK_REALM` | `http://auth.storygame.localhost/realms/story-game` |
-| `VITE_AUTH_CLIENT_ID` | `VITE_KEYCLOAK_CLIENT_ID` | wie bisher |
+| Variable | Bedeutung, Vorgabe |
+|---|---|
+| `STORY_GAME_AUTH_PROVIDER` | `keycloak`; ein unbekannter Wert bricht den Start ab |
+| `STORY_GAME_AUTH_ISSUER` | ersetzt `STORY_GAME_KEYCLOAK_ISSUER`, gleicher Wert |
+| `STORY_GAME_AUTH_INTERNAL_URL` | Adresse für Aufrufe des Backends an den Anbieter; ersetzt `STORY_GAME_KEYCLOAK_JWKS_URI` |
+| `STORY_GAME_AUTH_CLIENT_ID` | `story-game-backend`; ersetzt `STORY_GAME_KEYCLOAK_AUDIENCE` |
+| `STORY_GAME_AUTH_CLIENT_SECRET` | Pflicht, nie im Log |
+| `STORY_GAME_PUBLIC_URL` | öffentliche Adresse des Backends, für die Rückkehradresse |
+| `STORY_GAME_FRONTEND_URL` | Ziel nach An- und Abmelden |
+| `STORY_GAME_SESSION_IDLE_MINUTES`, `STORY_GAME_SESSION_MAX_HOURS` | Dauer der Sitzung |
 
-- Ist eine alte Backend-Variable noch gesetzt, bricht der Start ab und nennt
-  den neuen Namen. Sonst gälte still die Vorgabe und jede Anfrage endete mit
-  401.
-- Eine leere Audience schaltet die Prüfung ab. So steht es in der Doku; heute
-  lehnt der Prüfer dann jedes Token ab, weil der leere Text nicht zu `None`
-  wird.
-- Die Variablen des Keycloak-Containers (`KEYCLOAK_DB`, `KEYCLOAK_HOST_PORT`
-  usw.) bleiben. Sie gehören zu Keycloak selbst.
+Ist eine alte Variable `STORY_GAME_KEYCLOAK_*` noch gesetzt, bricht der Start ab
+und nennt den neuen Namen (Vorschlag). `VITE_KEYCLOAK_*` entfällt.
 
-## Neuer Endpunkt
+## Keycloak
 
-`GET /api/v1/session`, mit gültigem Token, sonst 401. Antwort:
-`{"username": string | null, "is_admin": boolean}`. Die Rolle bestimmt weiter
-allein das Backend; die Antwort steuert nur, was die Oberfläche zeigt.
+- Neuer vertraulicher Client `story-game-backend` mit Secret, PKCE, Rückkehr-
+  und Abmeldeadresse. Ein Mapper schreibt die Realm-Rollen ins ID-Token.
+  `story-game-frontend` entfällt in der Realm-Datei.
+- Ein bestehendes Realm wird nicht neu importiert. Die Doku beschreibt, wie der
+  Client dort von Hand angelegt wird. `reset-auth` ist nur für reine
+  Testumgebungen geeignet: Selbst angelegte Nutzer bekämen eine neue Identität
+  und verlören ihre Spiele.
+- Der Issuer bleibt zeichengenau gleich; `sub` hängt am Nutzer, nicht am
+  Client. Deshalb bleiben die Spiele zugeordnet.
 
 ## Frontend
 
-- `oidc-client-ts` ersetzt `keycloak-js` (Version 3.5.0 am 2026-12-30,
-  Apache-2.0). Nur `src/api/auth.ts` und die Rückkehrseite der stillen
-  Anmeldung kennen die Bibliothek.
-- Die exportierten Funktionen (`checkSession`, `ensureAuth`, `login`, `logout`,
-  `currentUsername`, `isAdmin`) behalten Namen und Signatur; Komponenten
-  ändern sich nicht.
+- `keycloak-js`, `silent-check-sso.html` und `setAuthHeaderProvider` entfallen.
+  Alle Anfragen senden das Cookie mit (`credentials: "include"`).
+- `GET /api/v1/session` läuft über `apiSlice`. `useSession` ist die einzige
+  Quelle für Anmeldung, Namen und Admin-Recht; `isAdmin` und `currentUsername`
+  entfallen.
+- Abgemeldet: Die Kopfzeile zeigt wie bisher „Anmelden“. Geschützte Seiten
+  zeigen „Du bist abgemeldet“ mit demselben Knopf, statt von selbst
+  weiterzuleiten. Der Knopf öffnet `/api/v1/auth/login` mit der aktuellen Seite.
+- Antwortet das Backend mit 401, wird die Sitzung neu abgefragt. So merkt auch
+  ein zweiter Tab bei seiner nächsten Anfrage, dass er abgemeldet ist.
+- Ist das Backend nicht erreichbar, erscheint ein Fehler, nicht „abgemeldet“.
 
-| Verhalten | Umsetzung |
-|---|---|
-| Prüfung ohne Weiterleitung | stille Anmeldung im iframe; `login_required` heißt „nicht angemeldet“, andere Fehler bleiben Fehler |
-| Rückkehrseite des iframe | eigener kleiner Vite-Einstieg mit der Bibliothek statt `silent-check-sso.html` |
-| Anmeldung | Rückkehr auf den festen Pfad `/auth/callback`; die vorherige Seite steht im `state` und wird danach geöffnet, nur innerhalb der eigenen Adresse |
-| Token-Ablage | nur im Arbeitsspeicher, wie heute; die Vorgabe der Bibliothek (`sessionStorage`) wird überschrieben |
-| Erneuern | automatisch; schlägt es fehl, geht es zur Anmeldung |
-| Abmelden | beim Anbieter, Rückkehr zur Startseite |
+## Regeländerungen (Vorschlag, noch nicht freigegeben)
 
-- Der feste Rückkehrpfad ist nötig, weil manche Anbieter nur genau
-  eingetragene Adressen erlauben. Das Keycloak-Realm erlaubt ihn schon
-  (`/*`).
-- Nach erfolgreicher Anmeldung lädt `auth.ts` einmal `/api/v1/session`, bevor
-  `checkSession` fertig ist. So bleiben `isAdmin` und `currentUsername`
-  synchron.
-- Scheitert dieser Abruf, gilt der Nutzer als angemeldet, aber ohne Namen und
-  Admin-Recht. Der nächste Aufruf versucht es erneut; der Fehlschlag wird
-  nicht gemerkt.
+1. `architecture.md` Regel 10, neuer Punkt: "Login sessions and login attempts
+   are not removable application data in this sense. They are deleted directly
+   on logout or expiry; there is no archive." Ohne die Ausnahme müssten
+   abgemeldete Sitzungen erst archiviert werden.
+2. Scope `persistence`, neue Zeile unter Responsibilities: "Login sessions |
+   Postgres session store behind an application port | Look a session up, end
+   it | Store the plain session id or provider access tokens".
 
-## Randbedingungen
-
-- Der Issuer-Wert bleibt zeichengenau gleich. Er ist Teil des Schlüssels in
-  `game_run_members`; ein anderer Wert trennt Nutzer von ihren Spielen.
-- Datenbank, Spielregeln, Realm-Datei und Nginx ändern sich nicht.
-- Backend und Frontend werden gemeinsam ausgeliefert, weil das Frontend den
-  neuen Endpunkt braucht.
-- Keine Regeländerung nötig. Die neuen Dateien kommen in
-  `Backend/tests/architecture/test_scopes.py` in die Liste ohne Scope.
-
-## Bewusste Abweichung
-
-`keycloak-js` beobachtet, ob die Sitzung in einem anderen Tab endet.
-`oidc-client-ts` tut das in der Vorgabe nicht. Ein zweiter Tab arbeitet dann
-bis zum nächsten Erneuern des Tokens weiter (Laufzeit im Realm: 1 Stunde).
-Vorschlag: so lassen.
-
-## Tests
-
-- Die Fälle aus `test_token_verifier.py` laufen gegen
-  `OidcTokenVerifier` mit `KEYCLOAK` weiter und sichern das Verhalten. Dazu
-  kommen ein erfundenes zweites Profil, die leere Audience, der unbekannte
-  Anbieter und die alten Variablen.
-- `/api/v1/session`: ohne Token, Spieler, Admin.
-- Zehn weitere Testdateien in `Backend/tests/api` bauen den Prüfer selbst.
-  Sie nutzen künftig einen gemeinsamen Helfer.
-- `auth.test.ts`: jede Zeile der Tabelle oben, dazu der gescheiterte Abruf der
-  Sitzung und ein fremdes Rückkehrziel.
-- Ein Architekturtest hält fest, dass `keycloak` im Backend-Quelltext nur in
-  `infrastructure/auth/` und `api/config.py` vorkommt.
-- Von Hand mit echtem Keycloak: Kriterium 6.
+Die neuen Dateien außerhalb der Persistenz kommen in `test_scopes.py` in die
+Liste ohne Scope.
 
 ## Risiken
 
-- Die stille Anmeldung hängt an Cookies des Anbieters im iframe. Liegen
-  Anwendung und Anbieter später auf fremden Domains, können Browser das
-  blockieren; die Nutzer müssten sich nach dem Neuladen neu anmelden. Lokal
-  ist es zu prüfen, vor einem Hosting erneut.
-- Das Profil ist nur gegen Keycloak wirklich erprobt. Der zweite Anbieter kann
-  kleine Ergänzungen brauchen.
+- Das Backend holt das Token intern über `http://keycloak:8080`, der Browser
+  nutzt `auth.storygame.localhost`. Der Issuer im Token muss trotzdem die
+  Browser-Adresse sein. Das ist zuerst mit dem echten Keycloak zu prüfen; sonst
+  muss Keycloak eine feste Adresse bekommen (`KC_HOSTNAME`).
+- Wird einem Nutzer die Admin-Rolle entzogen oder sein Konto gesperrt, wirkt das
+  erst bei der nächsten Anmeldung, spätestens am Ende der Sitzung.
+- Ein Abmelden direkt bei Keycloak beendet die Sitzung im Spiel nicht.
+- Backend und Frontend müssen gemeinsam ausgeliefert werden.
+
+## Tests
+
+- Operationen einzeln mit Testdoubles: abgelaufener, fremder und doppelt
+  benutzter Versuch, abgelaufene Sitzung, Abmelden.
+- `OidcIdentityProvider` gegen eigene Schlüssel: die Fälle aus
+  `test_token_verifier.py`, dazu `nonce`, Fehler des Anbieters und das
+  erfundene zweite Profil.
+- API: ganzer Ablauf mit falschem Anbieter, Cookie-Eigenschaften, `Origin`,
+  `return_to` nach außen, zwei Clients mit derselben Sitzung beim Abmelden.
+- Die Testdateien in `Backend/tests/api`, die heute selbst Tokens bauen, nutzen
+  einen gemeinsamen Helfer für Sitzungen.
+- Frontend: abgemeldet, angemeldet, Admin, 401 im laufenden Betrieb, Backend
+  nicht erreichbar.
 
 ## Betroffene Dateien
 
-- Backend: `api/auth/` (entfällt), `api/dependencies.py`, `api/config.py`,
-  `api/app.py`, neuer Router und Schema für die Sitzung, Kommentare in
-  `domain/game_run.py`, `api/routers/diagnostics.py`,
-  `api/default_configuration.py`
-- Frontend: `src/api/auth.ts`, `src/api/client.ts`, `src/vite-env.d.ts`,
-  `src/routes/routes.tsx` (Rückkehrpfad), `vite.config.ts`, `package.json`,
-  `public/silent-check-sso.html` (entfällt)
-- Betrieb: `compose.yaml`, `Backend/.env.example`
-- Docs: `http-api.md`, `catalog-api.md`, `catalog-infrastructure.md`,
-  `catalog-frontend.md`, Techdocs (Architektur, Konfiguration, Schnittstellen,
-  `operations/keycloak.md`), beide READMEs
+- Backend: siehe Aufbau; dazu `api/config.py`, neue SQL-Migration, Schemas
+- Frontend: `src/api/auth.ts`, `client.ts`, `apiSlice.ts`, `queryError.ts`,
+  `src/app/RequireAuth.tsx`, `RequireAdmin.tsx`, `useSession.ts`, `AppShell`,
+  `ErrorBanner`, `Library`, Übersetzungen, `package.json`
+- Betrieb: `compose.yaml`, `Backend/.env.example`, Realm-Datei
+- Docs: `http-api.md`, `persistence.md`, alle drei Kataloge, Techdocs samt
+  `operations/keycloak.md`, beide READMEs

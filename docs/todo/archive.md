@@ -3863,3 +3863,34 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
     bestätigen: Kriterien am Code und mit allen Tests geprüft. In `main` mit
     Backend 0.14.0 und Frontend 0.11.3 (Merge 068433a). Auf dem Server und mit
     echtem Modal-Konto noch nicht ausgeführt.
+
+- `TASK-129` **Mehrere Modal-Konten für Szenenbilder, Auswahl in der Oberfläche**
+  - Uid: 7e2b4ba6-55c7-4136-a8ae-a1e2cc88747f.
+  - Type: Task.
+  - Parent: `STORY-012`.
+  - Required for parent: No.
+  - Status: Completed.
+  - Created: 2026-12-26.
+  - Priority: Normal.
+  - Dependencies: None.
+  - Goal: Der Owner kann mehrere Modal-Konten auf dem Server einrichten und in
+    den Einstellungen wählen, welches davon neue Szenenbilder rendert.
+  - Completion criteria: 1. `scene_image.secrets.toml` nimmt mehrere Konten mit
+    Name, Adresse und Token auf; das bisherige Format mit einem Konto geht
+    weiter.
+    2. Der Admin wählt das Konto unter Einstellungen → Bilder. Die Auswahl gilt
+    für alle Spiele ab dem nächsten Bild, ohne Neustart.
+    3. Das Konto wird am Bild gespeichert; beide Stufen laufen darüber, ein
+    Wechsel stört kein Bild in Arbeit.
+    4. Fehlt das gewählte Konto in der Datei, wird mit einer Meldung abgelehnt.
+    Die App nimmt nie von sich aus ein anderes.
+    5. Tokens und Adressen liegen in der Datenbank nur verschlüsselt, und der
+    Server gibt sie nie an den Browser zurück.
+    6. Tests mit zwei nachgestellten Konten und die Techdocs sind aktualisiert.
+  - Summary: Du kannst mehrere Modal-Konten in den Bild-Einstellungen oder in
+    einer Datei auf dem Server anlegen und auswählen, über welches die nächsten
+    Bilder laufen.
+  - Resolution: Vom Owner am 2026-12-30 als erledigt bestätigt, Kriterium 5 dabei an
+    die Entscheidung vom selben Tag angepasst. In `main` seit Backend 0.9.6 und
+    Frontend 0.7.12, Konten in der Oberfläche seit Backend 0.13.1 und Frontend
+    0.11.2. Mit echtem Modal-Konto noch nicht geprüft.

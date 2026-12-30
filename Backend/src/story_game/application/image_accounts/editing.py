@@ -43,7 +43,8 @@ def _invalid(message: str) -> Failure[ImageAccountError]:
 def _key_missing() -> Failure[ImageAccountError]:
     return _failure(
         ImageAccountErrorKind.KEY_MISSING,
-        "Auf dem Server fehlt der Schlüssel zum Verschlüsseln (STORY_GAME_SECRET_KEY).",
+        "Auf dem Server fehlt der Schlüssel zum Verschlüsseln "
+        "(./story-starter upgrade legt ihn an).",
     )
 
 

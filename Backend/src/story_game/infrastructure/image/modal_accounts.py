@@ -33,4 +33,13 @@ class ModalImageAccountDirectory(ImageAccountDirectory):
         )
 
 
-__all__ = ["ModalImageAccountDirectory"]
+def merge_accounts(
+    file: tuple[ModalAccount, ...], stored: tuple[ModalAccount, ...]
+) -> tuple[ModalAccount, ...]:
+    """Each account once: the stored one replaces the file's at its place."""
+    remaining = {account.account_id: account for account in stored}
+    merged = [remaining.pop(account.account_id, account) for account in file]
+    return (*merged, *remaining.values())
+
+
+__all__ = ["ModalImageAccountDirectory", "merge_accounts"]

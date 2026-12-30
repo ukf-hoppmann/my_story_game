@@ -538,6 +538,23 @@ class StorySummarySettingUnavailable:
 
 
 @dataclass(frozen=True, slots=True)
+class ImageAccountImportFailed:
+    """The accounts of the secrets file were not taken over at the start."""
+
+    reason: str
+    """The kind of the failure, never a value of the file."""
+
+    def log_name(self) -> str:
+        return "image_account_import_failed"
+
+    def log_level(self) -> EventLevel:
+        return EventLevel.WARNING
+
+    def log_fields(self) -> Mapping[str, object]:
+        return {"reason": self.reason}
+
+
+@dataclass(frozen=True, slots=True)
 class TurnScheduleSettingUnavailable:
     """The turn schedule could not be read; the turn ran with the default."""
 
@@ -599,6 +616,7 @@ DiagnosticEvent = (
     | WorldTrackingSettingUnavailable
     | StorySummarySettingUnavailable
     | TurnScheduleSettingUnavailable
+    | ImageAccountImportFailed
     | FrontendToolingError
 )
 
@@ -659,6 +677,7 @@ __all__ = [
     "SummaryGenerationFailed",
     "StorySummarySettingUnavailable",
     "TurnScheduleSettingUnavailable",
+    "ImageAccountImportFailed",
     "WorldTrackingSettingUnavailable",
     "ident_or_hash",
     "new_content_ref",

@@ -282,7 +282,7 @@ PostgreSQL ist der einzige persistente Speicher
 - Gewähltes Modal-Konto (`image_account_selection`, höchstens eine Zeile; ohne
   Zeile das erste eingerichtete Konto).
 - In der Oberfläche angelegte Modal-Konten (`image_accounts`): Name sowie
-  Adresse und Token, verschlüsselt mit `STORY_GAME_SECRET_KEY`. Konten aus
+  Adresse und Token, verschlüsselt mit dem Schlüssel aus `scene_image.secrets.toml`. Konten aus
   `scene_image.secrets.toml` stehen nur in der Datei.
 - System-Prompts (`system_prompts`) und Modellwahl je Task
   (`llm_task_settings`): append-only, je Eintrag genau eine aktive Version;

@@ -175,15 +175,11 @@ Oberfläche an oder in der Datei auf dem Server.
 ### In der Oberfläche
 
 Voraussetzung ist ein Schlüssel, mit dem die Zugangsdaten verschlüsselt
-werden. Erzeuge ihn einmal und schreib ihn in die Datei `.env` im
-Projektordner (gitignoriert; **nicht** in `configs/docker/docker.env`, die ist
-versioniert):
-
-```bash
-echo "STORY_GAME_SECRET_KEY=$(openssl rand -base64 32 | tr '+/' '-_')" >> .env
-```
-
-Danach das Backend neu starten.
+werden. `./story-starter upgrade` legt ihn an, wenn er fehlt, als Abschnitt
+`[encryption]` in `Backend/configs/scene_image.secrets.toml` (die Datei wird
+dabei notfalls erstellt). Ein vorhandener Schlüssel wird nie geändert. Ohne ihn
+lassen sich keine Konten anlegen oder übernehmen. Sichere die Datei: Ohne den
+Schlüssel sind die Konten in der Datenbank nicht lesbar.
 
 - **Anlegen:** „Neues Konto“ mit Name, Adresse des Bilddienstes (HTTPS), Key
   und Secret.
@@ -202,8 +198,13 @@ Danach das Backend neu starten.
 ### In der Datei auf dem Server
 
 Lege `Backend/configs/scene_image.secrets.toml` an (gitignoriert; Vorlage:
-`scene_image.secrets.toml.example`). Diese Konten lassen sich in der
-Oberfläche wählen und prüfen, aber nicht ändern:
+`scene_image.secrets.toml.example`). Die Datei dient der ersten Übertragung:
+Beim Start kopiert das Backend jedes Konto, dessen Kennung noch nicht in der
+Datenbank steht, verschlüsselt dorthin. Danach änderst du es in der Oberfläche;
+spätere Änderungen an diesem Abschnitt, auch an `scene_image.modal.url` für
+„Standard“, wirken nicht mehr. Du kannst die Konten-Abschnitte danach löschen,
+`[encryption]` muss bleiben. Ohne Schlüssel wird nichts übernommen, die Konten
+der Datei lassen sich dann nur wählen und prüfen:
 
 ```toml
 [accounts.privat]
@@ -229,8 +230,9 @@ secret = "ws-…"
   erscheint als „Standard“ und nutzt die Adresse `[scene_image.modal] url` aus
   `app.toml`. Beide Formen dürfen zusammen in der Datei stehen.
 - **Ohne Auswahl** gilt „Standard“, sonst das erste Konto der Datei.
-- **Wirkung:** Die Datei wird bei jedem Bild neu gelesen. Neue Konten und
-  getauschte Tokens gelten ohne Neustart.
+- **Wirkung:** Die Datei wird bei jedem Bild neu gelesen: Ein neues Konto gilt
+  sofort und wird beim nächsten Start übernommen. Getauschte Tokens gelten ohne
+  Neustart nur bei Konten, die noch nicht übernommen sind.
 - **Wechsel:** Die Auswahl gilt für alle Spiele ab dem nächsten Bild. Das Konto
   wird beim Anfordern am Bild gespeichert, beide Stufen (Hauptbild und
   Verfeinerung) laufen darüber. Ein Bild in Arbeit bleibt bei seinem Konto.

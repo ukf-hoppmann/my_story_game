@@ -126,10 +126,13 @@ from story_game.application.prompt_management import (
     SeedPromptPackagesRequest,
     UpdatePromptText,
 )
+from story_game.application.diagnostics import ImageAccountImportFailed
 from story_game.application.image_accounts import (
     CheckImageAccount,
     CreateImageAccount,
     GetImageAccounts,
+    ImportFileImageAccounts,
+    ImportFileImageAccountsRequest,
     ImageAccountOperations,
     SelectImageAccount,
     UpdateImageAccount,
@@ -195,6 +198,7 @@ from story_game.infrastructure.configuration import (
     SceneImageSettings,
     TomlAppConfigurationLoader,
     load_modal_accounts,
+    load_secret_key,
     TomlModelSettingsSource,
     TomlLlmConfigurationLoader,
 )
@@ -207,6 +211,8 @@ from story_game.infrastructure.configuration.image_catalog import TomlImageCatal
 from story_game.infrastructure.image import (
     ModalAccountProbe,
     ModalAccountVault,
+    ModalFileAccountImport,
+    merge_accounts,
     ModalImageAccountDirectory,
     ModalSceneImageRenderer,
 )
@@ -348,7 +354,14 @@ def create_app(
             image_accounts = None
             if scene_image_settings.enabled:
                 account_vault = ModalAccountVault(
-                    PostgresSealedAccountStore(connections), resolved_settings.secret_key
+                    PostgresSealedAccountStore(connections),
+                    lambda: load_secret_key(resolved_settings.config_path),
+                )
+                _import_file_image_accounts(
+                    scene_image_settings,
+                    resolved_settings.config_path,
+                    account_vault,
+                    diagnostics,
                 )
                 load_accounts = _modal_accounts_loader(
                     scene_image_settings, resolved_settings.config_path, account_vault
@@ -951,10 +964,29 @@ def _compose_turn_operations(
 def _modal_accounts_loader(
     scene_settings: SceneImageSettings, config_path: str, vault: ModalAccountVault
 ) -> Callable[[], tuple[ModalAccount, ...]]:
-    """The file's accounts, then the entered ones; both are read per call."""
+    """The file's and the entered accounts, each once; both are read per call."""
     modal = scene_settings.modal
     assert modal is not None  # the loader rejects an enabled feature without it
-    return lambda: load_modal_accounts(config_path, modal.url) + vault.load_accounts()
+    return lambda: merge_accounts(
+        load_modal_accounts(config_path, modal.url), vault.load_accounts()
+    )
+
+
+def _import_file_image_accounts(
+    scene_settings: SceneImageSettings,
+    config_path: str,
+    vault: ModalAccountVault,
+    diagnostics: DiagnosticsLog,
+) -> None:
+    """Once per start; a failure never stops the server."""
+    modal = scene_settings.modal
+    assert modal is not None
+    importer = ModalFileAccountImport(
+        lambda: load_modal_accounts(config_path, modal.url), vault
+    )
+    result = ImportFileImageAccounts(importer).apply(ImportFileImageAccountsRequest())
+    if isinstance(result, Failure):
+        diagnostics.record(ImageAccountImportFailed(result.error.kind.value))
 
 
 def _build_modal_renderer(

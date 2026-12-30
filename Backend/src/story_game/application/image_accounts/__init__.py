@@ -14,6 +14,11 @@ from .editing import (
     UpdateImageAccountRequest,
 )
 from .errors import ImageAccountError, ImageAccountErrorKind
+from .importing import (
+    ImportedImageAccounts,
+    ImportFileImageAccounts,
+    ImportFileImageAccountsRequest,
+)
 from .models import (
     ImageAccount,
     ImageAccountCheck,
@@ -33,6 +38,7 @@ from .operations import (
 from .ports import (
     ImageAccountDirectory,
     ImageAccountDirectoryError,
+    ImageAccountImporter,
     ImageAccountKeyMissingError,
     ImageAccountProbe,
     ImageAccountSelectionReader,
@@ -43,6 +49,10 @@ from .ports import (
 )
 
 __all__ = [
+    "ImageAccountImporter",
+    "ImportFileImageAccounts",
+    "ImportFileImageAccountsRequest",
+    "ImportedImageAccounts",
     "CheckImageAccount",
     "CheckImageAccountRequest",
     "CreateImageAccount",

@@ -79,7 +79,8 @@ def rows() -> InMemorySealedRows:
 
 @pytest.fixture
 def vault(rows: InMemorySealedRows) -> ModalAccountVault:
-    return ModalAccountVault(rows, Fernet.generate_key().decode())
+    key = Fernet.generate_key().decode()
+    return ModalAccountVault(rows, lambda: key)
 
 
 @pytest.fixture
@@ -261,7 +262,7 @@ def test_an_account_is_checked_on_request(admin: TestClient, probe: FixedProbe) 
 
 def test_without_a_server_key_nothing_is_stored(rows: InMemorySealedRows) -> None:
     with pytest.raises(ImageAccountKeyMissingError):
-        ModalAccountVault(rows, None).create(
+        ModalAccountVault(rows, lambda: None).create(
             "ui-1", ImageAccountDetails("Neu", "https://a.example", "k", "s")
         )
     assert rows.rows == {}
@@ -271,7 +272,8 @@ def test_after_a_key_change_the_account_is_marked_unreadable(
     rows: InMemorySealedRows, vault: ModalAccountVault
 ) -> None:
     vault.create("ui-1", ImageAccountDetails("Neu", "https://a.example", "k", "s"))
-    other = ModalAccountVault(rows, Fernet.generate_key().decode())
+    changed = Fernet.generate_key().decode()
+    other = ModalAccountVault(rows, lambda: changed)
 
     assert other.load_accounts()[0].readable is False
     with pytest.raises(ImageAccountUnreadableError):

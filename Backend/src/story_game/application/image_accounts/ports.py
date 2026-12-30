@@ -58,6 +58,14 @@ class ImageAccountVault(Protocol):
         ...
 
 
+class ImageAccountImporter(Protocol):
+    """Takes accounts of the server's file over into the entered ones."""
+
+    def import_new(self) -> tuple[str, ...]:
+        """Store those not stored yet and return their ids."""
+        ...
+
+
 class ImageAccountProbe(Protocol):
     def check(self, account_id: str) -> ImageAccountCheck:
         """Ask the provider whether it accepts the token of a configured account."""
@@ -65,6 +73,7 @@ class ImageAccountProbe(Protocol):
 
 
 __all__ = [
+    "ImageAccountImporter",
     "ImageAccountKeyMissingError",
     "ImageAccountProbe",
     "ImageAccountUnreadableError",

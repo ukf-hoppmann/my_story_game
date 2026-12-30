@@ -1,11 +1,14 @@
 from __future__ import annotations
 
+import base64
 import os
 from pathlib import Path
+import tomllib
 from unittest.mock import patch
 
 import pytest
 
+from tools.story_starter.secret_key import ensure_secret_key
 from tools.story_starter.cli import Arguments, build_parser, execute, main
 from tools.story_starter.compose import (
     ComposeConfig,
@@ -46,8 +49,13 @@ def test_upgrade_adds_build_and_force_recreate_flags() -> None:
     its running container (see _start's docstring comment)."""
     fake_runner = _FakeRunner()
 
-    with patch("tools.story_starter.cli.ComposeRunner", return_value=fake_runner):
+    with (
+        patch("tools.story_starter.cli.ComposeRunner", return_value=fake_runner),
+        patch("tools.story_starter.cli.ensure_secret_key") as ensure_key,
+    ):
         assert execute(Arguments("upgrade")) == 0
+
+    ensure_key.assert_called_once()
 
     assert fake_runner.commands == [
         [
@@ -367,3 +375,42 @@ def test_bench_without_venv_reports_setup_and_fails(
 
     assert calls == []
     assert "python3 -m venv .venv" in capsys.readouterr().err
+
+
+def _secrets_file(root: Path) -> Path:
+    (root / "Backend" / "configs").mkdir(parents=True)
+    return root / "Backend" / "configs" / "scene_image.secrets.toml"
+
+
+def test_a_missing_secrets_file_is_created_with_a_key(tmp_path: Path) -> None:
+    path = _secrets_file(tmp_path)
+
+    ensure_secret_key(tmp_path)
+
+    key = tomllib.loads(path.read_text())["encryption"]["key"]
+    assert len(base64.urlsafe_b64decode(key)) == 32
+
+
+def test_the_key_is_appended_and_the_accounts_stay(tmp_path: Path) -> None:
+    path = _secrets_file(tmp_path)
+    before = '[modal]\nkey = "a"\nsecret = "b"'
+    path.write_text(before)
+
+    ensure_secret_key(tmp_path)
+
+    assert path.read_text().startswith(before)
+    assert set(tomllib.loads(path.read_text())) == {"modal", "encryption"}
+
+
+@pytest.mark.parametrize(
+    "document", ['[encryption]\nkey = "bleibt"\n', "[encryption]\n", "kaputt ["]
+)
+def test_an_existing_table_or_broken_file_is_never_changed(
+    tmp_path: Path, document: str
+) -> None:
+    path = _secrets_file(tmp_path)
+    path.write_text(document)
+
+    ensure_secret_key(tmp_path)
+
+    assert path.read_text() == document

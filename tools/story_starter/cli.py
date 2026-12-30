@@ -23,6 +23,7 @@ from .compose import (
 )
 from .export import export_run, format_runs, list_runs, select_run
 from .health import backend_health, backend_port, wait_for_backend_health
+from .secret_key import ensure_secret_key
 
 DEFAULT_BENCH_LMSTUDIO_URL = "http://localhost:1234/v1"
 
@@ -406,6 +407,7 @@ def execute(arguments: Arguments) -> int:
         runner.run(["down", "--volumes", "--remove-orphans"])
         print("Story Game wurde gestoppt und alle Volumes entfernt.")
     elif arguments.command == "upgrade":
+        ensure_secret_key(config.repository_root)
         _start(runner, build=True)
     elif arguments.command == "restart":
         _restart(runner, arguments.services)

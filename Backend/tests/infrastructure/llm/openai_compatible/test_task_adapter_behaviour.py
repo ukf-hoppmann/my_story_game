@@ -12,7 +12,6 @@ import pytest
 from story_game.application import Failure, LLMGenerationCall, ModelSelection
 from story_game.application.llm import (
     GenerationOptions,
-    InitialWorldExtractionRequest,
     LLMError,
     LLMErrorKind,
     StoryGenerationRequest,
@@ -34,7 +33,6 @@ from tests.infrastructure.log_capture import CapturedLogs
 from .adapter_support import (
     Provider,
     RecordingClient,
-    initial_extraction_adapter,
     story_generation_adapter,
     story_initialization_adapter,
     summary_adapter,
@@ -71,15 +69,6 @@ TASKS = (
         "story_initialization",
         '{"narration": "Geheimtext", "continuation_options": 5}',
         "{label} hat keine gültige Eröffnungsprosa geliefert.",
-    ),
-    Task(
-        "initial_extraction",
-        initial_extraction_adapter,
-        "extract",
-        InitialWorldExtractionRequest(("System.",), "Geheimtext.", "de", "first_person", "player"),
-        "world_initialization",
-        '{"entities": "Geheimtext"}',
-        "{label} hat keinen gültigen Initial-WorldState-Candidate geliefert.",
     ),
     Task(
         "turn_extraction",

@@ -255,22 +255,6 @@ class SceneImageGenreStyleResolver:
         return (option.image_style or "").strip() or None
 
 
-class InitialExtractionPromptSelectionResolver:
-    """Resolve the extraction instructions used only for an opening narration."""
-
-    def __init__(self, catalog: PromptPackageCatalog) -> None:
-        self.catalog = catalog
-
-    def resolve(self, package_id: str, package_version: str) -> ExtractionPromptSelection:
-        package = self.catalog.load(package_id, package_version)
-        option = package.category("extraction").option("combined")
-        task = package.task("worldstate_initialization")
-        return ExtractionPromptSelection(
-            task=task,
-            option=_resolved_option("extraction", "combined", option),
-            directives=package.directives_for(task.id),
-        )
-
 
 def _resolved_option(
     category_id: str, option_id: str, option: PromptOption
@@ -303,7 +287,6 @@ __all__ = [
     "SceneImagePromptSelection",
     "ExtractionPromptSelection",
     "ExtractionPromptSelectionResolver",
-    "InitialExtractionPromptSelectionResolver",
     "MainQuestPromptResolver",
     "ResolvedPromptOption",
     "StoryPromptSelection",

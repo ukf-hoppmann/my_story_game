@@ -54,7 +54,7 @@ class ProposeGameRun:
     Nothing here is canonical: no ``GameRun`` is created, and the returned
     ``WorldState`` holds every extracted character as a neutral entity — the
     model never designates a player character (see
-    ``initial_world_extraction.py``). The caller confirms or discards this
+    ``story_initialization.py``). The caller confirms or discards this
     proposal separately via ``ConfirmGameRunProposal``.
     """
 

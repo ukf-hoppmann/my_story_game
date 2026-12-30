@@ -26,6 +26,8 @@ REQUEST = "openai_compatible.request"
 RESPONSE = "openai_compatible.raw_response"
 ATTEMPT_START = "select_story_turn_context.request"
 NAME_EVENT = "game_run.name"  # metadata: run_id + name, written to the content file only
+# "world_initialization" and "extract_initial_world_state" occur in older logs;
+# today a game start extracts its world like a turn, after the story call.
 START_SCHEMAS = {"story_initialization", "world_initialization"}
 START_STEPS = {"generate_initial_story_state", "extract_initial_world_state"}
 SLOW_SECONDS = 60

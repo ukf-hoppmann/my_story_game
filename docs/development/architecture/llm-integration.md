@@ -116,6 +116,8 @@ contract remains binding together with this scope.
   rule as §5: never canonical narrative content, never persisted as part of
   `GameState` or a `StoryTurn`, pure UI presentation data. They are stored with
   the run only when the caller confirms the proposal.
+- A successful Story-initialization result MAY contain a suggested title. It is
+  a display suggestion; without one the Application uses its default title.
 - While quests are enabled for the run (§6d), a successful Story-initialization
   result MAY also contain one proposed main quest (title, description, and stages,
   §6d),
@@ -175,21 +177,12 @@ contract remains binding together with this scope.
 
 ## 6a. Initial WorldState extraction
 
-- Initial extraction MUST be a separate task-specific call after successful
-  Story initialization. Its model input MUST distinguish Extraction system
-  prompts, opening narration, response schema, language, perspective, and
-  control mode. It carries no player-character seed and no reserved
-  local-reference concept: the model addresses every character the same way,
-  because which character (if any) becomes the player is decided later, at
-  proposal confirmation (see §6b), not by the model.
-- Opening narration MUST be the authoritative description of what happened.
-  The original initial user prompt, Story prompt categories such as genre or
-  tone, an existing WorldState, and an invented story history MUST NOT enter
-  the initial Extraction model request.
-- The structured model result MUST be limited to candidate entities, links,
-  facts, and scene-location references, all using local entity references. It
-  MUST NOT contain stable IDs, visibility, evidence, actor knowledge, world
-  rules, or goals.
+- The initial WorldState MUST be extracted by the same operation, port,
+  schema, and split as a turn (§6), run against an empty WorldState after
+  successful Story initialization. The only difference MAY be one additional
+  prompt task for the opening. The request carries no player-character seed,
+  initial user prompt, or Story prompt category. Of the result only new
+  entities, links, facts, and the scene are used.
 - A candidate character MAY carry a profile (age, gender, appearance,
   background, traits, abilities). Extraction fills only what the narration
   states and leaves the rest empty; it MUST NOT invent a value.
@@ -219,7 +212,8 @@ contract remains binding together with this scope.
   the existing public visibility default without asking the model to classify
   visibility. That default MUST NOT be treated as an implemented UI access
   policy.
-- Initial extraction MUST NOT retry automatically or persist any result. The
+- A failed part is retried once, as in a turn. If it fails again, there is no
+  proposal. Initial extraction MUST NOT persist any result. The
   initial orchestration MAY return StoryState and WorldState only after both
   task-specific operations have succeeded.
 

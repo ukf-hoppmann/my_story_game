@@ -14,7 +14,6 @@ from story_game.application.diagnostics import RefShape, ref_shape
 from story_game.application.extraction_trace import normalize_name
 from story_game.application.llm import (
     CandidateEntity,
-    CandidateSceneReference,
     TurnChangeCandidate,
 )
 from story_game.domain import EntityKind

@@ -7,7 +7,7 @@ from pathlib import Path
 import pytest
 
 from story_game.application import Failure, Success
-from story_game.application.llm import InvalidPromptPackageError
+from story_game.application.llm import InvalidPromptPackageError, PromptTask
 from story_game.application.prompt_management import (
     CreatePromptOption,
     CreatePromptOptionRequest,
@@ -532,3 +532,41 @@ def test_a_second_start_without_changes_writes_nothing() -> None:
 
     assert data.seeded == ()
     assert ops.store.rows == rows_before
+
+
+class _WithOldTask:
+    """The shipped packages as they were while the start had its own extraction."""
+
+    def __init__(self, inner) -> None:  # type: ignore[no-untyped-def]
+        self._inner = inner
+
+    def references(self):  # type: ignore[no-untyped-def]
+        return self._inner.references()
+
+    def load(self, package_id: str, version: str):  # type: ignore[no-untyped-def]
+        package = self._inner.load(package_id, version)
+        return replace(
+            package,
+            tasks=(
+                *(t for t in package.tasks if t.id != "worldstate_extraction_opening"),
+                PromptTask("worldstate_initialization", "Alter Start-Prompt"),
+            ),
+        )
+
+
+def test_a_database_with_the_removed_start_task_still_loads() -> None:
+    ops = _Operations()
+    SeedPromptPackages(
+        _WithOldTask(ops.source), ops.store, ops.store, StableId.new, _Clock()
+    ).apply(SeedPromptPackagesRequest())
+
+    ops.seeded()
+
+    package = ops.assembled()
+    assert package.task("worldstate_extraction_opening") == _original().task(
+        "worldstate_extraction_opening"
+    )
+    assert package.task("worldstate_initialization").text == "Alter Start-Prompt"
+    assert isinstance(
+        ops.reset.apply(ResetPromptTextRequest(PACKAGE, VERSION, None, ADMIN)), Success
+    )

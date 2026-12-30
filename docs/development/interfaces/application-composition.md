@@ -18,7 +18,7 @@ Shared vocabulary and structural conventions for composing and executing applica
 | Shared execution contract | `Operation Contract` | The uniform entry point `apply(request)`. | `Operation` protocol in `application/contracts.py` |
 | Dependency passed via constructor | `Injected Collaborator` | Used by an operation but not created by it. | `story_generation` parameter of `InitializeStory` |
 | Call of a subordinate operation | `Delegation` | Passes typed input to the next operation level. | `InitializeStory.apply(...)` called by `ProposeGameRun` |
-| Dependency passing mechanism | `Constructor Injection` | An operation receives and stores its collaborators before execution. | `InitializeStory(story_generation, world_extraction, …)` |
+| Dependency passing mechanism | `Constructor Injection` | An operation receives and stores its collaborators before execution. | `InitializeStory(story_generation, extract_changes, …)` |
 
 `Composition Root` and `Composition Builder` belong to creating and wiring the object graph. `Top-Level Composite`, `Composite Level X` and `Leaf` describe the application structure that is executed later.
 
@@ -61,9 +61,12 @@ Composition Root (api/app.py: create_app / lifespan)
     └── Top-Level Composite: ProposeGameRun
         └── Composite Level 1: InitializeStory
             ├── Leaf: GenerateInitialStoryState      (story_generation)
-            ├── Leaf: ExtractInitialWorldState       (world_extraction)
-            ├── Leaf: ApproveInitialWorld            (approve_world; after extraction)
-            │   └── Composite Level 2: ApproveWorldChanges (shared with ApproveStoryTurnChanges)
+            ├── Composite Level 2: ExtractStoryTurnChanges   (extract_changes; the same as in PlayStoryTurn)
+            │   ├── Leaf: SelectExtractionExcerpt
+            │   └── Leaf: MergeExtractionParts
+            ├── Composite Level 2: ApproveInitialWorld       (approve_world; after extraction)
+            │   ├── Leaf: ResolveStartScene
+            │   └── Composite Level 3: ApproveWorldChanges (shared with ApproveStoryTurnChanges)
             │       ├── Leaf: AssignReferences
             │       ├── Leaf: BuildChanges
             │       ├── Leaf: GroupChanges
@@ -71,6 +74,8 @@ Composition Root (api/app.py: create_app / lifespan)
             │       └── Leaf: ReportChanges
             └── Leaf: ReconcileSeedCharacter         (reconcile_seed; after approval)
 ```
+
+`InitializeStory` also receives the `TurnSchedulePolicy` (a policy, not a `Leaf`): it limits how many extraction calls run at once. `_compose_extract_story_turn_changes` in `api/app.py` builds the one extraction of the start and of a turn.
 
 `ProposeGameRun` additionally receives the `InitialProposalStore` port (a port, not a `Leaf`) and calls `save` on it after `InitializeStory` succeeds.
 
@@ -80,7 +85,7 @@ Runtime flow:
 ProposeGameRun.apply(...)
 ├── delegates to InitializeStory.apply(...)
 │   ├── delegates to GenerateInitialStoryState.apply(...)
-│   ├── delegates to ExtractInitialWorldState.apply(...)
+│   ├── delegates to ExtractStoryTurnChanges.apply(...)
 │   ├── delegates to ApproveInitialWorld.apply(...)
 │   └── delegates to ReconcileSeedCharacter.apply(...)
 └── saves the owner-bound proposal transiently (InitialProposalStore.save)

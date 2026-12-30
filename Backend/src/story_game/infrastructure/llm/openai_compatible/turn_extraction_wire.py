@@ -11,6 +11,7 @@ from story_game.application.llm import (
     CandidateEntity,
     CandidateEntityUpdate,
     CandidateFact,
+    CandidateKnowledge,
     CandidateLifetime,
     CandidateLink,
     CandidateRemoval,
@@ -118,6 +119,34 @@ class _WireFact(_WireModel):
         ),
     )
     lifetime: Literal["momentan", "szene", "dauerhaft"]
+    known_by: list[str] = Field(
+        default_factory=list,
+        description=(
+            "One handle or local_ref of a new entity each: the figures the "
+            "narration shows knowing this fact or learning it now; empty when "
+            "none. Being present alone is no proof."
+        ),
+    )
+    secret: bool = Field(
+        default=False,
+        description=(
+            "True only when the narration shows that the fact is hidden or kept "
+            "hidden; when in doubt false."
+        ),
+    )
+
+
+class _WireLearnedFact(_WireModel):
+    handle: str = Field(
+        min_length=1,
+        description="Handle of a fact listed in the world excerpt.",
+    )
+    learned_by: list[str] = Field(
+        description=(
+            "One handle or local_ref of a new entity each: the figures who learn "
+            "of this fact now."
+        ),
+    )
 
 
 class _WireRemoval(_WireModel):
@@ -147,6 +176,10 @@ class _WireFactWithEvidence(_WireFact):
     evidence: str = _EVIDENCE
 
 
+class _WireLearnedFactWithEvidence(_WireLearnedFact):
+    evidence: str = _EVIDENCE
+
+
 class _WireRemovalWithEvidence(_WireRemoval):
     evidence: str = _EVIDENCE
 
@@ -166,6 +199,10 @@ class _WireCandidate(_WireModel):
     added_facts: Sequence[_WireFact]
     removed_facts: Sequence[_WireRemoval] = Field(
         description="Facts the narration made untrue."
+    )
+    learned_facts: Sequence[_WireLearnedFact] = Field(
+        default_factory=list,
+        description="Facts of the excerpt that further figures learn of.",
     )
     deactivated_entities: Sequence[_WireRemoval] = Field(
         description=(
@@ -189,6 +226,7 @@ class _WireCandidateWithEvidence(_WireCandidate):
     removed_links: list[_WireRemovalWithEvidence]
     added_facts: list[_WireFactWithEvidence]
     removed_facts: list[_WireRemovalWithEvidence]
+    learned_facts: list[_WireLearnedFactWithEvidence] = Field(default_factory=list)
     deactivated_entities: list[_WireRemovalWithEvidence]
     scene: list[_WireSceneReferenceWithEvidence]
 
@@ -199,6 +237,10 @@ _LIFETIMES = {
     "dauerhaft": CandidateLifetime.PERMANENT,
 }
 """The wire words are German: the prompt names exactly these."""
+
+_WIRE_AREAS = {"knowledge": ("learned_facts",)}
+"""Areas of the candidate the wire names differently. Who knows a new fact is a
+field of that fact; only learning an existing one is a list of its own."""
 
 def build_request(call: LLMGenerationCall[TurnExtractionRequest]) -> ChatRequest:
     parts = call.request.parts
@@ -242,7 +284,12 @@ def _wire_model(request: TurnExtractionRequest) -> type[_WireModel]:
     full = _full_model(request)
     if set(request.parts) == set(ExtractionPart):
         return full
-    areas = {area for part in request.parts for area in PART_AREAS[part]}
+    areas = {
+        name
+        for part in request.parts
+        for area in PART_AREAS[part]
+        for name in _WIRE_AREAS.get(area, (area,))
+    }
     # ``Any``: pydantic's field definitions are built at run time; with a
     # precise value type no overload of ``create_model`` matches.
     fields: dict[str, Any] = {
@@ -336,16 +383,35 @@ def _candidate_from_wire(
                 item.subject_ref,
                 _evidence(item),
                 _LIFETIMES[item.lifetime],
+                item.secret,
             )
             for item in wire.added_facts
         ),
         removed_facts=_removals(wire.removed_facts),
+        knowledge=_knowledge(wire),
         deactivated_entities=_removals(wire.deactivated_entities),
         scene=tuple(
             CandidateSceneReference(item.reference, _evidence(item))
             for item in wire.scene
         ),
     )
+
+
+def _knowledge(wire: _WireCandidate) -> tuple[CandidateKnowledge, ...]:
+    """One entry per figure and fact, from the new facts and the learned ones."""
+    new = tuple(
+        CandidateKnowledge(knower, added_fact=index, evidence=_evidence(fact))
+        for index, fact in enumerate(wire.added_facts)
+        for knower in fact.known_by
+        if knower
+    )
+    learned = tuple(
+        CandidateKnowledge(knower, fact_handle=item.handle, evidence=_evidence(item))
+        for item in wire.learned_facts
+        for knower in item.learned_by
+        if knower
+    )
+    return new + learned
 
 
 def _evidence(item: _WireModel) -> str | None:

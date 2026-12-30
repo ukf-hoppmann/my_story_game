@@ -118,27 +118,7 @@ nach Wichtigkeit bleibt bei `TASK-080`.
 | `_fact_line`, `_entity_line` | Darstellung der Einträge |
 | `ReportChanges`, Verlauf der Welt-Ansicht | Meldungen und Anzeige |
 
-## Vorgeschlagene neue Beschreibung im Backlog
-
-- Titel: „Unwichtig Gewordenes aufräumen“
-- Ziel: Fakten, Geheimnisse, Wissen und Gegenstände, die keine Rolle mehr
-  spielen, verschwinden regelmäßig aus dem aktiven Spiel und bleiben als
-  Verlauf sichtbar.
-- Kriterien:
-  1. Im Takt der Zusammenfassung nennt das Modell unter den älteren Fakten und
-     Gegenständen, was erledigt, überholt oder belanglos ist.
-  2. Fakten und Gegenstände merken sich, seit welchem Zug sie dabei sind, und
-     haben eine Schonfrist. Feste Regeln schützen gerade Benutztes und
-     begrenzen die Menge je Durchgang.
-  3. Entferntes fehlt samt Wissen in allen Prompt-Eingaben und steht im Verlauf
-     der Welt-Ansicht.
-  4. Ein gescheiterter Aufruf kostet nie den Zug.
-  5. Passen zu viele Fakten in den Story-Prompt, gewinnen die neuesten.
-  6. Die Änderungen sind getestet und in den Techdocs beschrieben.
-- `STORY-022`, Kriterium 5: „Unwichtig gewordene Fakten, Geheimnisse und
-  Gegenstände werden regelmäßig aufgeräumt (`TASK-096`).“
-
-## Regeländerungen (brauchen die Freigabe des Owners)
+## Regeländerungen (vom Owner freigegeben am 2026-12-30)
 
 1. `llm-integration`, neuer Abschnitt "6e. Tidying the world": "What no longer
    matters MUST be asked in a call of its own, with its own port and prompt task

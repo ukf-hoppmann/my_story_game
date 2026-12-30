@@ -3,11 +3,11 @@
 ## State
 
 - Goal/Status: `TASK-092` bis `TASK-095` abgeschlossen; offen sind `TASK-096` (erforderlich) und `TASK-103`. (2026-12-26)
-- Next step: Wirkung im Testspiel aus `STORY-024` ansehen; danach `TASK-096` (nach `TASK-049`). (2026-12-26)
+- Next step: `TASK-096` (Aufräumen) umsetzen, danach Wirkung in einem längeren Spiel ansehen. (2026-12-30)
 - Open:
-  - Wie die Extraktion Vergessen zuverlässig vorschlägt (Prompt und Schema) (2026-12-20)
   - Ob später (d) alte Fakten verdichten ergänzt wird (2026-12-20)
 - Decided:
+  - `TASK-096` ist das regelmäßige Aufräumen per Modellaufruf; Vergessen durch die Handlung ist `NEW-figur-vergisst` (Owner, 2026-12-30)
   - Das Vergessen liegt allein in `TASK-096`, nicht mehr in `TASK-049` (Owner, 2026-12-26)
   - `TASK-092` abgeschlossen (Owner, 2026-12-26)
   - Gegenstände: vorerst genügt die Besitzbeziehung; weitere Regeln können später kommen und dürfen nicht verbaut werden (Owner, 2026-12-20)
@@ -21,7 +21,7 @@
   - `TASK-103` gehört zu dieser Story; Beschreibung schützen und Prüfregeln liegen unter `STORY-024` (Owner, 2026-12-25)
 - References: TASK-083, STORY-024, TASK-079, TASK-049, TASK-018, TASK-080, TASK-090, TASK-025, TASK-028
 
-State confirmed after entry 2026-12-26 — Backlog bereinigt (829d6ce4425c)
+State confirmed after entry 2026-12-30 — Vergessen heißt Aufräumen (6e0e65a38c86)
 
 ## 2026-12-21 — Anlage und Übernahme aus TASK-079 und TASK-049
 
@@ -188,6 +188,16 @@ Vorgeschlagene Reihenfolge: zuerst Gegenstände (Fälle 1 und 2) und die Prompt-
 ### Decided
 
 - Beides vom Owner bestätigt.
+
+### Open
+
+- Siehe Kopf.
+
+## 2026-12-30 — Vergessen heißt Aufräumen
+
+### Decided
+
+- Das am 2026-12-21 zurückgestellte Ausmisten per Modellaufruf wird umgesetzt, als `TASK-096`; Kriterium 5 ist angepasst (Owner). Gründe in den Notizen von `TASK-096`.
 
 ### Open
 

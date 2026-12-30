@@ -1,12 +1,13 @@
-# TASK-096 — Wissen einer Figur vergessen
+# TASK-096 — Unwichtig Gewordenes aufräumen
 
 ## State
 
-- Goal/Status: Unwichtig Gewordenes regelmäßig aufräumen; neu geplant, wartet auf Freigabe. (2026-12-30)
-- Next step: Owner gibt Plan, neue Beschreibung und vier Regeltexte frei; dann Umsetzung. (2026-12-30)
+- Goal/Status: Unwichtig Gewordenes regelmäßig aufräumen; freigegeben, in Umsetzung. (2026-12-30)
+- Next step: Umsetzung in eigener Session, danach Prüfung in der Planungs-Session. (2026-12-30)
 - Open:
-  - Freigabe von Plan, neuem Titel, Ziel und Kriterien und den Regeltexten (2026-12-30)
+  - Wie gut das echte Modell urteilt, zeigt erst ein längeres Spiel (2026-12-30)
 - Decided:
+  - Plan, neue Beschreibung und vier Regeltexte freigegeben; Umsetzung in neuer Session mit Sonnet (Owner, 2026-12-30)
   - Speichern, seit welchem Zug etwas dabei ist; Schonfrist statt „die neuesten 10 bleiben“ (Owner, 2026-12-30)
   - Gerade Benutztes darf durch die übrigen Regeln trotzdem weggehen, wie ein liegen gelassener Gegenstand (Owner, 2026-12-30)
   - Aufräumen durch das Modell im Takt der Zusammenfassung, mit festen Schutzregeln (Owner, 2026-12-30)
@@ -15,7 +16,7 @@
   - Das Vergessen liegt vollständig hier, `TASK-049` legt Wissen nur an (Owner, 2026-12-26)
 - References: Spec TASK-096_spec.md; NEW-figur-vergisst, TASK-049, TASK-080, STORY-022
 
-State confirmed after entry 2026-12-30 — Schonfrist statt fester Zahl (3b9846a4cdf9)
+State confirmed after entry 2026-12-30 — Freigabe (fb70a0f56cea)
 
 ## 2026-12-30 — Planung
 
@@ -75,6 +76,17 @@ State confirmed after entry 2026-12-30 — Schonfrist statt fester Zahl (3b9846a
 
 - Variante (a) aus dem Eintrag „Aufräumen geplant“ statt (b) (Owner).
 - Der Schutz für gerade Benutztes gilt nur für das Aufräumen, die übrigen Regeln gehen vor (Owner).
+
+### Open
+
+- Siehe Kopf.
+
+## 2026-12-30 — Freigabe
+
+### Decided
+
+- Plan mit Schonfrist (Fakten 10, Gegenstände 5 Züge), Titel, Ziel, Kriterien, Kriterium 5 von `STORY-022` und die vier Regeltexte freigegeben (Owner). Titel, Ziel und Kriterien sind eingetragen.
+- Umsetzung in neuer Session mit Sonnet, ohne Merge nach `main` (Owner).
 
 ### Open
 

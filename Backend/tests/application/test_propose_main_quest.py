@@ -21,6 +21,7 @@ from story_game.application.initialization_models import (
     ProposedStage,
 )
 from story_game.application.llm import LLMError, LLMErrorKind
+from story_game.application.main_quest.draft_main_quest import DraftMainQuest
 from story_game.application.main_quest.errors import GoalError, GoalErrorKind
 from story_game.application.main_quest.propose_main_quest import (
     ProposeMainQuest,
@@ -97,7 +98,7 @@ def propose(
         inputs,
         FixedWorldTrackingPolicy(tracking),
         SelectAlwaysIncluded(),
-        derive_operation(port or ScriptedPort(Success(NEXT_QUEST))),
+        DraftMainQuest(derive_operation(port or ScriptedPort(Success(NEXT_QUEST)))),
         SelectionBudget(),
     ).apply(
         ProposeMainQuestRequest(

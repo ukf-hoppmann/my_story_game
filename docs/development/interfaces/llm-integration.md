@@ -145,7 +145,7 @@ Two operations in `Backend/src/story_game/application/main_quest/`, each one cal
 
 In a turn, `FollowMainQuest` checks the open main quest through `CheckMainQuest`; without an open one nothing is asked, and a turn never derives a new quest. What the check names travels in the candidate, and the approval decides with `judge_check` (`main_quest/count_achieved.py`) what is counted and whether the quest ends. The call is tried a second time; failing twice leaves the candidate empty and is recorded as `main_quest_failed`.
 
-`ProposeMainQuest` asks through `DeriveMainQuest` when the user wants a new quest, twice at most. The latest turn is the `narration` (without a turn the opening); summaries and recent turns are selected with `SelectAlwaysIncluded` as for a turn, without the latest one. A run without an opening sends no `[initial_prompt]`.
+`DraftMainQuest` asks through `DeriveMainQuest`, twice at most, and cuts the texts to the limits. `ProposeMainQuest` uses it when the user wants a new quest. The latest turn is the `narration` (without a turn the opening); summaries and recent turns are selected with `SelectAlwaysIncluded` as for a turn, without the latest one. A run without an opening sends no `[initial_prompt]`.
 
 An unknown outcome or an empty title is `INVALID_RESPONSE`. Failed calls are recorded as `model_call_failed` with the task `main_quest_check` or `main_quest_next`.
 

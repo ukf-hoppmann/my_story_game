@@ -46,6 +46,7 @@ from story_game.application.world_approval.approve_goals import ApproveGoals
 from story_game.application.main_quest.follow_main_quest import build_follow_main_quest
 from story_game.application.main_quest.operations import GoalOperations
 from story_game.application.main_quest.derive_main_quest import DeriveMainQuest
+from story_game.application.main_quest.draft_main_quest import DraftMainQuest
 from story_game.application.select_always_included import SelectAlwaysIncluded
 from story_game.application.main_quest.propose_main_quest import ProposeMainQuest
 from story_game.application.main_quest.start_main_quest import StartMainQuest
@@ -714,17 +715,29 @@ def _compose_goal_operations(
             inputs,
             world_tracking,
             SelectAlwaysIncluded(),
-            DeriveMainQuest(
-                MainQuestPromptResolver(catalog),
-                generation_config,
-                _main_quest_derivation_port(clients),
-                diagnostics,
-            ),
+            _compose_draft_main_quest(catalog, generation_config, clients, diagnostics),
             SelectionBudget(
                 summary_segment_count=summary_settings.context_segment_count
             ),
         ),
         start=StartMainQuest(store, store, store),
+    )
+
+
+def _compose_draft_main_quest(
+    catalog: PromptPackageCatalog,
+    generation_config: GenerationConfigurationResolver,
+    clients: _LlmClients,
+    diagnostics: DiagnosticsLog,
+) -> DraftMainQuest:
+    """The one quest drafting of the game start and of a running game."""
+    return DraftMainQuest(
+        DeriveMainQuest(
+            MainQuestPromptResolver(catalog),
+            generation_config,
+            _main_quest_derivation_port(clients),
+            diagnostics,
+        )
     )
 
 

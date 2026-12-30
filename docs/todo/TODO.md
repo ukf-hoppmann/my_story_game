@@ -17,7 +17,7 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
   - Status: Open.
   - Created: 2026-10-14.
   - Priority: Normal.
-  - Dependencies: None.
+  - Dependencies: `TASK-138`.
   - Goal: Wissenseinträge (wer erfährt welchen Fakt in welchem Zug) und die
     Sichtbarkeit von Fakten werden bei Initialisierung und Storyzug
     tatsächlich befüllt, statt nur im Modell zu existieren. Das Vergessen von
@@ -31,6 +31,58 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
   - Summary: Heute legt niemand Wissenseinträge an, und alle Fakten sind
     öffentlich. Welt-Ansicht und Story-Prompt können Wissen und Sichtbarkeit
     erst sinnvoll nutzen, wenn das Backend sie befüllt.
+
+- `TASK-138` **Spielstart nutzt dieselbe Extraktion wie ein Zug**
+  - Uid: 9fece285-1f72-4425-a330-37606507d4f7.
+  - Type: Task.
+  - Parent: `EPIC-002`.
+  - Required for parent: No.
+  - Status: Open.
+  - Created: 2026-12-30.
+  - Priority: Normal.
+  - Dependencies: None.
+  - Goal: Die Welt am Spielstart entsteht mit derselben Extraktion wie in
+    jedem Zug, angewendet auf eine leere Welt. Eigener Aufruf, eigenes Schema
+    und eigener Prompt der Start-Extraktion entfallen.
+  - Completion criteria: 1. Der Spielstart ruft nach der Eröffnung
+    `ExtractStoryTurnChanges` mit leerer Welt auf; Aufteilung und Zahl
+    gleichzeitiger Aufrufe folgen denselben Einstellungen wie im Zug.
+    2. Port, Adapter, Schema und Prompt-Aufgabe der bisherigen
+    Start-Extraktion sind entfernt.
+    3. Der Titelvorschlag kommt mit der Eröffnung; fehlt er, gilt der
+    bisherige Ersatztitel.
+    4. Freigabe, Startschauplatz, Abgleich mit der vorgegebenen Figur und
+    Bestätigung verhalten sich wie bisher.
+    5. Architekturregeln, Interface-Docs und Techdocs sind angepasst, alle
+    Tests laufen.
+    6. Mit dem Extraktionsmodell des Owners sind mindestens drei Spielstarte
+    geprüft: Figuren, Schauplatz, Aufenthalte und dauerhafte Fakten.
+  - Summary: Der Start läuft wie jeder Zug: erst die Geschichte, dann
+    dieselben drei Aufrufe für die Welt.
+
+- `TASK-139` **Spielstart nutzt denselben Quest-Ersteller wie das laufende Spiel**
+  - Uid: 35078405-ae8f-4fe4-a4aa-43ff890b3d67.
+  - Type: Task.
+  - Parent: `EPIC-002`.
+  - Required for parent: No.
+  - Status: Open.
+  - Created: 2026-12-30.
+  - Priority: Normal.
+  - Dependencies: `TASK-138`.
+  - Goal: Es gibt nur noch einen Quest-Ersteller. Er leitet die erste
+    Hauptquest aus Startidee und Eröffnung ab und jede weitere aus dem
+    bisherigen Verlauf.
+  - Completion criteria: 1. Die Hauptquest am Spielstart entsteht in einem
+    eigenen Aufruf über `DeriveMainQuest`, gleichzeitig mit der Extraktion,
+    soweit die Einstellung es zulässt.
+    2. Spielstart und laufendes Spiel teilen Prompt, Wiederholung und Kürzung.
+    3. Die Eröffnung liefert keine Hauptquest mehr; ihre Prompt-Aufgabe und
+    ihr Schemafeld sind entfernt.
+    4. Scheitert der Aufruf zweimal, entsteht der Vorschlag ohne Hauptquest.
+    Ohne Quests findet kein Aufruf statt.
+    5. Architekturregeln, Interface-Docs und Techdocs sind angepasst, alle
+    Tests laufen.
+  - Summary: Die erste Quest entsteht auf demselben Weg wie jede spätere.
 
 - `STORY-012` **Szenenbild per Knopfdruck erzeugen (Modal Z-Image)**
   - Uid: 05a487c8-1beb-4751-b425-34bd22c10f87.

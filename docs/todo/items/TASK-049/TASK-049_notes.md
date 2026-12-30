@@ -3,17 +3,19 @@
 ## State
 
 - Goal/Status: Wissen und Sichtbarkeit im Backend befüllen; noch nicht begonnen. (2026-12-26)
-- Next step: Vor der Umsetzung Spec schreiben und den Regelkonflikt unten klären. (2026-12-26)
+- Next step: `TASK-138` abwarten, dann Spec schreiben. (2026-12-30)
 - Open:
   - Wie die Extraktion Wissen und Sichtbarkeit zuverlässig ableitet (Prompt/Schema) (2026-10-14)
   - Regelkonflikt: `llm-integration` §6a verlangt beim Spielstart leeres Wissen und öffentliche Sichtbarkeit, Kriterium 1 und 2 wollen beides schon dort befüllen; braucht eine Regeländerung oder engere Kriterien (2026-12-26)
+  - Neue Regel für Wissen und Sichtbarkeit in §6a und Zugnummer für Wissen aus der Eröffnung (Züge zählen ab 1) (2026-12-30)
 - Decided:
+  - Hängt von `TASK-138` ab: erst eine gemeinsame Extraktion, dann Wissen darin (Owner, 2026-12-30)
   - Das Vergessen (früher Kriterium 2) liegt allein in `TASK-096` (Owner, 2026-12-26)
   - Die Welt-Ansicht im Frontend wird trotzdem vollständig gebaut; Wissensteile zeigen bis dahin einen Leer-Hinweis. (2026-10-14)
   - Sichtbarkeit wird in der UI nur angezeigt, nicht gefiltert; ein Spieler-/Spielleitungsmodus ist eine spätere Entscheidung. (2026-10-14)
-- References: STORY-022, TASK-018, TASK-079, TASK-080, TASK-096
+- References: TASK-138, STORY-022, TASK-018, TASK-079, TASK-080, TASK-096
 
-State confirmed after entry 2026-12-26 — Backlog bereinigt (b489a21778db)
+State confirmed after entry 2026-12-30 — Spielstart und Zug zusammenführen (07437b835a3e)
 
 ## 2026-10-14 — Befund bei der Welt-Ansicht (Frontend)
 
@@ -61,3 +63,19 @@ State confirmed after entry 2026-12-26 — Backlog bereinigt (b489a21778db)
 ### Open
 
 - Der Regelkonflikt, siehe Kopf.
+
+## 2026-12-30 — Spielstart und Zug zusammenführen
+
+### Discussed
+
+- Der Regelkonflikt mit §6a betrifft nur den Spielstart. Wege: (A) Wissen erst ab dem ersten Zug erfassen, §6a bleibt; (B) schon ab der Eröffnung, §6a ändern. Zuerst A empfohlen, dann B: Modell und Freigabe sind dieselben, und Geheimnisse der Eröffnung gälten bei A als öffentlich.
+- Der Owner möchte, dass der Start wie ein Zug läuft. Dann muss Wissen nur einmal gebaut werden und wirkt an beiden Stellen, was B entspricht.
+
+### Decided
+
+- Abhängigkeit von `TASK-138` (Owner). Ziel und Kriterien bleiben.
+
+### Open
+
+- Der Text für §6a zu Wissen und Sichtbarkeit; er wird hier vorgelegt, nicht im anderen Task.
+- Mit welcher Zugnummer Wissen aus der Eröffnung gilt.

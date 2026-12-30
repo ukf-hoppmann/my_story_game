@@ -14,8 +14,8 @@ from .task_adapter import OpenAiCompatibleTaskAdapter, WireFormat
 
 STANDARD_FORMAT: WireFormat[StoryInitializationRequest, InitialStoryText] = WireFormat(
     story_initialization_wire.build_request,
-    lambda call, response, _router: story_initialization_wire.parse_response(
-        response, main_quest_wanted=call.request.main_quest_wanted
+    lambda _call, response, _router: story_initialization_wire.parse_response(
+        response
     ),
 )
 

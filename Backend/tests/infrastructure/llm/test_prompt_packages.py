@@ -50,7 +50,6 @@ def test_loads_all_categories_defaults_and_non_selectable_boundary_directive() -
         "story_initialization",
         "story_generation",
         "story_continuation",
-        "main_quest_opening",
         "main_quest_narration",
         "main_quest_check",
         "main_quest_next",
@@ -153,14 +152,8 @@ def _quest_task(task_id: str) -> str:
     return " ".join(text.split())
 
 
-def test_opening_and_next_quest_ask_for_stages_in_the_same_words() -> None:
-    def paragraph(task_id: str) -> str:
-        text = _quest_task(task_id)
-        start = text.index("stages sagt")
-        return text[start : text.index("widersprechen sich nicht.", start)]
-
-    assert paragraph("main_quest_opening") == paragraph("main_quest_next")
-    assert "Meistens ist es genau eine mit target 1" in paragraph("main_quest_next")
+def test_the_quest_prompt_asks_for_stages() -> None:
+    assert "Meistens ist es genau eine mit target 1" in _quest_task("main_quest_next")
 
 
 def test_the_quest_prompt_also_covers_the_very_first_quest() -> None:
@@ -259,10 +252,6 @@ def _synthetic_package(variant: str) -> str:
             "[[tasks]]",
             'id = "story_continuation"',
             'text = "continue"',
-            "",
-            "[[tasks]]",
-            'id = "main_quest_opening"',
-            'text = "main quest"',
             "",
             "[[tasks]]",
             'id = "main_quest_narration"',

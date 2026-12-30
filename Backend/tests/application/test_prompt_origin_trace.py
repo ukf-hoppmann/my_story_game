@@ -86,7 +86,7 @@ def test_story_initialization_traces_its_origin() -> None:
     assert origin["package_id"] == Ident("story.base")
     assert origin["input_chars"] == len("Maren geht los.")
     assert {"system_chars", "configuration_chars"} <= set(origin)
-    assert origin["prompt_ids"] == (Ident("story_initialization"), Ident("main_quest_opening"))
+    assert origin["prompt_ids"] == (Ident("story_initialization"),)
 
 
 def test_the_opening_extraction_traces_its_task_as_well() -> None:

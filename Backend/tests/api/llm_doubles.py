@@ -44,9 +44,6 @@ class FakeStoryInitializationPort:
             InitialStoryText(
                 "[Test] Eröffnungsprosa.",
                 ("[Test] Option A", "[Test] Option B"),
-                ProposedMainQuest("[Test] Quest", "[Test] Ziel der Quest.")
-                if call.request.main_quest_wanted
-                else None,
             )
         )
 

@@ -2,20 +2,21 @@
 
 ## State
 
-- Goal/Status: Wissen und Sichtbarkeit im Backend befüllen; noch nicht begonnen. (2026-12-26)
-- Next step: `TASK-138` abwarten, dann Spec schreiben. (2026-12-30)
+- Goal/Status: Wissen und Sichtbarkeit im Backend befüllen; Spec geschrieben, noch nicht begonnen. (2026-12-30)
+- Next step: Owner gibt Plan und Regeländerungen frei. (2026-12-30)
 - Open:
-  - Wie die Extraktion Wissen und Sichtbarkeit zuverlässig ableitet (Prompt/Schema) (2026-10-14)
-  - Regelkonflikt: `llm-integration` §6a verlangt beim Spielstart leeres Wissen und öffentliche Sichtbarkeit, Kriterium 1 und 2 wollen beides schon dort befüllen; braucht eine Regeländerung oder engere Kriterien (2026-12-26)
-  - Neue Regel für Wissen und Sichtbarkeit in §6a und Zugnummer für Wissen aus der Eröffnung (Züge zählen ab 1) (2026-12-30)
+  - Freigabe der sechs Regeltexte in der Spec (2026-12-30)
+  - Kriterium 2 anpassen: Das Modell nennt „geheim“ und die Wissenden, die Anwendung berechnet die Stufe (2026-12-30)
+  - Wissende an der Faktenzeile im Story-Prompt gleich hier umsetzen, statt in `TASK-080` (2026-12-30)
+  - Drei Spielstarte mit dem echten Modell aus `TASK-138` stehen noch aus (2026-12-30)
 - Decided:
   - Hängt von `TASK-138` ab: erst eine gemeinsame Extraktion, dann Wissen darin (Owner, 2026-12-30)
   - Das Vergessen (früher Kriterium 2) liegt allein in `TASK-096` (Owner, 2026-12-26)
   - Die Welt-Ansicht im Frontend wird trotzdem vollständig gebaut; Wissensteile zeigen bis dahin einen Leer-Hinweis. (2026-10-14)
   - Sichtbarkeit wird in der UI nur angezeigt, nicht gefiltert; ein Spieler-/Spielleitungsmodus ist eine spätere Entscheidung. (2026-10-14)
-- References: TASK-138, STORY-022, TASK-018, TASK-079, TASK-080, TASK-096
+- References: Spec TASK-049_spec.md; TASK-138, STORY-022, TASK-018, TASK-079, TASK-080, TASK-096
 
-State confirmed after entry 2026-12-30 — Spielstart und Zug zusammenführen (07437b835a3e)
+State confirmed after entry 2026-12-30 — Planung (0a4090ddb48f)
 
 ## 2026-10-14 — Befund bei der Welt-Ansicht (Frontend)
 
@@ -79,3 +80,21 @@ State confirmed after entry 2026-12-30 — Spielstart und Zug zusammenführen (0
 
 - Der Text für §6a zu Wissen und Sichtbarkeit; er wird hier vorgelegt, nicht im anderen Task.
 - Mit welcher Zugnummer Wissen aus der Eröffnung gilt.
+
+## 2026-12-30 — Planung
+
+### Discussed
+
+- Wie Sichtbarkeit bestimmt wird: (a) das Modell wählt eine der vier Stufen samt Figur, (b) es sagt nur „geheim“ und wer es weiß, die Anwendung rechnet. (a) entspricht dem Wortlaut von Kriterium 2, ist aber fehleranfälliger, kann den Wissenseinträgen widersprechen und kennt am Start die Spielerfigur noch nicht. Empfehlung: (b).
+- Wissen nur für neue Fakten oder auch für vorhandene: Ohne „vorhandener Fakt wird weitererzählt“ legte das Modell ihn doppelt an oder das Wissen ginge verloren. Empfehlung: beides.
+- Zugnummer für die Eröffnung: 1 oder 0. 0 bräuchte Änderungen an Domäne, Datenbank und Welt-Ansicht. Empfehlung: 1; Wissen aus Eröffnung und Zug 1 ist dann nicht unterscheidbar.
+- Codebefund: Die Bestätigung im Wizard baut die Welt ohne Wissen neu auf; es ginge dort verloren.
+- Codebefund: Der Story-Prompt hat Wissenszeilen ohne Inhalt, die bisher nie erschienen. Empfehlung: die Wissenden hier an die Faktenzeile schreiben; der Umgang mit Geheimem bleibt in `TASK-080`.
+
+### Decided
+
+- Nichts.
+
+### Open
+
+- Freigabe des Plans, der Regeltexte und der Anpassung von Kriterium 2 (Owner).

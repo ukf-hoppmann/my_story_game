@@ -307,7 +307,7 @@ Zusammenfassungsfehler werden als Diagnoseereignisse sichtbar. Das Frontend
 meldet nicht-401-Tooling-Fehler über
 `POST /api/v1/diagnostics/frontend-errors`; der Endpoint benötigt eine
 Sitzung und erzeugt `FrontendToolingError`. 401-Fehler werden nicht gemeldet;
-das Frontend zeigt dann, dass man abgemeldet ist.
+das Frontend zeigt dann die Startseite mit „Anmelden“.
 
 Eine gescheiterte Anmeldung steht als `login_failed` (WARNING) im Log, mit
 `reason` (`login_rejected`, `provider_unavailable`, `store_unavailable`) und

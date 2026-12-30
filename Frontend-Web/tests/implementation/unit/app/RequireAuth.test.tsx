@@ -1,6 +1,6 @@
 import { screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi, type MockInstance } from "vitest";
 import * as auth from "../../../../src/api/auth";
 import { apiSlice } from "../../../../src/api/apiSlice";
 import * as client from "../../../../src/api/client";
@@ -13,6 +13,12 @@ function renderGate() {
 }
 
 describe("RequireAuth", () => {
+  let login: MockInstance<typeof auth.login>;
+
+  beforeEach(() => {
+    login = vi.spyOn(auth, "login").mockImplementation(() => {});
+  });
+
   afterEach(() => {
     vi.restoreAllMocks();
   });
@@ -31,17 +37,13 @@ describe("RequireAuth", () => {
     expect(await screen.findByText("Geschützter Inhalt")).toBeInTheDocument();
   });
 
-  it("says that the user is signed out and starts the login only on click", async () => {
+  it("leads straight to the login when the page is opened signed out", async () => {
     vi.spyOn(client, "fetchSession").mockResolvedValue(ANONYMOUS);
-    const login = vi.spyOn(auth, "login").mockImplementation(() => {});
     renderGate();
 
-    expect(await screen.findByText("Du bist abgemeldet.")).toBeInTheDocument();
+    await vi.waitFor(() => expect(login).toHaveBeenCalledOnce());
     expect(screen.queryByText("Geschützter Inhalt")).not.toBeInTheDocument();
-    expect(login).not.toHaveBeenCalled();
-
-    await userEvent.click(screen.getByRole("button", { name: "Anmelden" }));
-    expect(login).toHaveBeenCalledOnce();
+    expect(screen.queryByText("Startseite")).not.toBeInTheDocument();
   });
 
   it("tells an unreachable server apart from being signed out, and can try again", async () => {
@@ -52,14 +54,14 @@ describe("RequireAuth", () => {
     renderGate();
 
     expect(await screen.findByText("Der Server ist nicht erreichbar.")).toBeInTheDocument();
-    expect(screen.queryByText("Du bist abgemeldet.")).not.toBeInTheDocument();
+    expect(login).not.toHaveBeenCalled();
 
     fetchSession.mockResolvedValue(SIGNED_IN);
     await userEvent.click(screen.getByRole("button", { name: "Erneut versuchen" }));
     expect(await screen.findByText("Geschützter Inhalt")).toBeInTheDocument();
   });
 
-  it("notices a logout in another tab as soon as a request is refused", async () => {
+  it("shows the start page after a logout in another tab, once a request is refused", async () => {
     const fetchSession = vi.spyOn(client, "fetchSession").mockResolvedValue(SIGNED_IN);
     vi.spyOn(client, "listRuns").mockRejectedValue(
       new ApiError(401, { error: "unauthorized", detail: "Nicht angemeldet" }),
@@ -70,10 +72,11 @@ describe("RequireAuth", () => {
     fetchSession.mockResolvedValue(ANONYMOUS);
     await store.dispatch(apiSlice.endpoints.listRuns.initiate());
 
-    expect(await screen.findByText("Du bist abgemeldet.")).toBeInTheDocument();
+    expect(await screen.findByText("Startseite")).toBeInTheDocument();
+    expect(login).not.toHaveBeenCalled();
   });
 
-  it("asks again when the window gets the focus", async () => {
+  it("shows the start page after a logout in another tab, once the window gets the focus", async () => {
     const fetchSession = vi.spyOn(client, "fetchSession").mockResolvedValue(SIGNED_IN);
     renderGate();
     await screen.findByText("Geschützter Inhalt");
@@ -81,6 +84,7 @@ describe("RequireAuth", () => {
     fetchSession.mockResolvedValue(ANONYMOUS);
     window.dispatchEvent(new Event("focus"));
 
-    expect(await screen.findByText("Du bist abgemeldet.")).toBeInTheDocument();
+    expect(await screen.findByText("Startseite")).toBeInTheDocument();
+    expect(login).not.toHaveBeenCalled();
   });
 });

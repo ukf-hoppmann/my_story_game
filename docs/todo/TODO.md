@@ -735,8 +735,9 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
   - Completion criteria: 1. Ein Klick auf „Anmelden“ führt über das Backend
     zu Keycloak und zurück auf die vorherige Seite; das Backend legt dabei
     eine Sitzung an.
-    2. Ohne Sitzung zeigt das Frontend den abgemeldeten Zustand mit dem Knopf
-    „Anmelden“, auch auf geschützten Seiten. Es leitet nie von selbst weiter.
+    2. Ohne Sitzung steht oben rechts „Anmelden“. Wer eine geschützte Seite
+    öffnet, kommt direkt zur Anmeldung und danach auf diese Seite; endet die
+    Sitzung bei offener Seite, erscheint die Startseite.
     3. Nach dem Abmelden lehnt das Backend jede weitere Anfrage mit dem alten
     Cookie ab, auch aus anderen Tabs.
     4. Im Browser liegt kein Token; `keycloak-js` ist entfernt.

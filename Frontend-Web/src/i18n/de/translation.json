@@ -75,9 +75,7 @@
   },
   "requireAuth": {
     "checking": "Anmeldung wird geprüft …",
-    "unavailable": "Der Server ist nicht erreichbar.",
-    "signedOut": "Du bist abgemeldet.",
-    "signIn": "Anmelden"
+    "unavailable": "Der Server ist nicht erreichbar."
   },
   "landing": {
     "signIn": "Anmelden",

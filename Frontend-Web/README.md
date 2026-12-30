@@ -55,8 +55,9 @@ lösen die Bilderzeugung nur aus und wählen nichts. Die Direktiven „Zusatz-Pr
 ## Auth
 
 `/` (Landing) ist ohne Login erreichbar. Alle anderen Routen sind über die
-`RequireAuth`-Layout-Route geschützt. Ohne Sitzung zeigt sie „Du bist
-abgemeldet“ mit dem Knopf „Anmelden“ und leitet nie von selbst weiter.
+`RequireAuth`-Layout-Route geschützt. Wer sie ohne Sitzung öffnet,
+kommt direkt zur Anmeldung und danach auf die Seite zurück. Endet die Sitzung,
+während eine Seite offen ist, erscheint die Landing-Page.
 
 Angemeldet wird im Backend; der Browser hat nur ein Cookie, das Skripte nicht
 lesen können. `useSession` fragt das Backend, wer angemeldet ist, und ist die

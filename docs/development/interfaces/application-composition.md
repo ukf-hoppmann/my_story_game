@@ -73,6 +73,8 @@ Composition Root (api/app.py: create_app / lifespan)
             │       ├── Leaf: BuildChanges
             │       ├── Leaf: GroupChanges
             │       ├── Leaf: ApplyChanges
+            │       ├── Composite Level 4: ApproveKnowledge
+            │       │   └── Leaf: DeriveFactVisibility
             │       └── Leaf: ReportChanges
             └── Leaf: ReconcileSeedCharacter         (reconcile_seed; after approval)
 ```
@@ -94,7 +96,7 @@ ProposeGameRun.apply(...)
 └── saves the owner-bound proposal transiently (InitialProposalStore.save)
 ```
 
-`ConfirmGameRunProposal` is a separate Top-Level Composite: it loads a valid proposal, applies the caller's decisions and only then delegates to `CreateGameRun`. No canonical game state exists between proposal and confirmation. `StartPlaythrough` delegates to `LoadGame` and `CreateGameRun`.
+`ConfirmGameRunProposal` is a separate Top-Level Composite: it loads a valid proposal, applies the caller's decisions, derives the level of secret facts again (`DeriveFactVisibility`, the same leaf) and only then delegates to `CreateGameRun`. No canonical game state exists between proposal and confirmation. `StartPlaythrough` delegates to `LoadGame` and `CreateGameRun`.
 
 `PlayStoryTurn` is the Top-Level Composite of a turn. Its visible order: `LoadGame` (membership) → status must be `active` → read the stored `pending` input (`PlayerInputStore`) → select context → generate story → (when extraction is enabled) extract and approve changes, with quests enabled together with `FollowMainQuest` run next to the extraction, otherwise an empty change set → optional summary, which may overlap the extraction → `CommitCompletedTurn`. The decision whether extraction runs belongs to the `WorldTrackingPolicy`, whether a summary is due and over which turns to the `SummaryPolicy`, the decision which model calls overlap to the `TurnSchedulePolicy`, none to the Composition Builder. The turn is split around it: `SubmitStoryTurn` (Leaf: membership, `active`, archive a `failed` input, store the new one `pending`, `turn_in_progress` otherwise) runs in the HTTP request; `ExecuteStoryTurn` (runs `PlayStoryTurn` and records `failed`) runs in a worker of `BackgroundTurnRunner`.
 

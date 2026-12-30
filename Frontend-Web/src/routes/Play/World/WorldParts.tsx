@@ -4,7 +4,7 @@ import type { Fact, KnowledgeEntry, WorldEntity, WorldState } from "../../../api
 import { knowersOf } from "./worldModel";
 
 /** The fact's audience as a pill. Display only — the view filters nothing
- *  by visibility (TASK-049 notes): for now the owner sees everything. */
+ *  by visibility: for now the owner sees everything. */
 export function VisibilityPill({ fact, world }: { fact: Pick<Fact, "visibility">; world: WorldState }) {
   const { t } = useTranslation();
   const { scope, actor_id } = fact.visibility;

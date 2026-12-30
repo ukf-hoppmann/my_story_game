@@ -165,6 +165,15 @@ denselben Namen am selben Ort, wird der alte Gegenstand wieder aktiv statt neu
 angelegt. Beim Spielstart passt ein Schauplatz auch über Name oder Alias; nennt
 die Eröffnung ihn nur dort, wird er als Ort angelegt.
 
+Die Extraktion sagt zu Fakten auch, wer sie kennt oder gerade erfährt, und ob die
+Erzählung sie geheim hält. Die Freigabe prüft jeden Wissenseintrag einzeln und
+berechnet die Sichtbarkeit ohne Modell: nicht geheim = öffentlich; geheim =
+„Spieler bekannt“, wenn eine Spielerfigur davon weiß, sonst „einer Figur bekannt“
+(die erste Wissende), sonst „nur Spielleitung“. Die Bestätigung im Wizard behält
+das Wissen und berechnet die Stufe mit den gewählten Rollen neu. Im Story-Prompt
+steht an jedem Fakt, wer davon weiß. Das Vergessen gibt es noch nicht
+([`story-turn` Regel 4](../development/architecture/story-turn.md)).
+
 Der Spielstart nutzt dieselbe Freigabe als eigenen
 Schritt (`ApproveInitialWorld`) nach der Extraktion: Auch dort fallen nur die
 unbrauchbaren Einträge weg, zum Beispiel ein überstimmter Besitzer;

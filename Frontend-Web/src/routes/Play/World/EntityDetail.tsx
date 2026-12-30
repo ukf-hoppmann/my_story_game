@@ -36,7 +36,7 @@ export function EntityDetail({ world, entity, turn, turnRange, onOpen, editing }
   const about = factsAbout(world, entity.id);
   const isScene = world.scene_location_ids.includes(entity.id);
   // Characters always get the section, so an empty one says plainly that no
-  // knowledge is recorded yet (the backend does not fill it yet, TASK-049).
+  // knowledge is recorded for them.
   const holdsKnowledge =
     entity.kind === "character" || world.knowledge.some((entry) => entry.actor_id === entity.id);
 

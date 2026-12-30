@@ -173,6 +173,9 @@ contract remains binding together with this scope.
 - The Domain keeps allowing equally named entities, but the approval of a turn
   proposal MUST NOT create one: a new entity that names an existing one is
   redirected to it (scope `story-turn`, rule 4).
+- Extraction MAY state for a fact which characters know or learn it and whether
+  the narration keeps it secret. It MUST NOT choose a visibility; the
+  Application derives the visibility from both and from the player roles.
 
 ## 6a. Initial WorldState extraction
 
@@ -181,7 +184,7 @@ contract remains binding together with this scope.
   successful Story initialization. The only difference MAY be one additional
   prompt task for the opening. The request carries no player-character seed,
   initial user prompt, or Story prompt category. Of the result only new
-  entities, links, facts, and the scene are used.
+  entities, links, facts with who knows them, and the scene are used.
 - A candidate character MAY carry a profile (age, gender, appearance,
   background, traits, abilities). Extraction fills only what the narration
   states and leaves the rest empty; it MUST NOT invent a value.
@@ -207,10 +210,9 @@ contract remains binding together with this scope.
   Application MUST resolve local references, create stable IDs, and approve the
   candidate item by item (§6); the resulting WorldState MUST satisfy all Domain
   invariants. Model and schema failures MUST return a typed error.
-- Initial extraction MUST produce empty knowledge, rules, and goals. It MUST use
-  the existing public visibility default without asking the model to classify
-  visibility. That default MUST NOT be treated as an implemented UI access
-  policy.
+- Initial extraction MUST produce empty rules and goals. Knowledge from the
+  opening counts from turn 1. Visibility MUST NOT be treated as an implemented UI
+  access policy.
 - A failed part is retried once, as in a turn. If it fails again, there is no
   proposal. Initial extraction MUST NOT persist any result. The
   initial orchestration MAY return StoryState and WorldState only after both
@@ -269,6 +271,8 @@ contract remains binding together with this scope.
   dangling-reference failure Initial extraction guards against. Confirmation
   MUST still enforce "exactly one confirmed player-character" for player
   control and "zero or more" for director control before persistence.
+  Dropping a character MUST also drop its knowledge. The visibility of a secret
+  fact is derived again from the confirmed roles.
 - Only a successful confirmation MAY persist a GameRun; it MUST do so exactly
   as the existing DRAFT-at-revision-one contract already requires. The
   proposal MUST be discarded once successfully confirmed.
@@ -357,7 +361,7 @@ scope remains binding unchanged.
   in every supported perspective coming back with the neutral actor role,
   dropping of items with duplicate or unknown local references, of items
   violating a Domain invariant, and of contradicting items, with the rest
-  approved, empty knowledge, rules, and goals, and scene references that are
+  approved, empty rules and goals, knowledge from turn 1, and scene references that are
   unknown, duplicated, or point at a non-location, each dropped.
 - Turn-approval tests MUST cover that a new character created by a turn gets
   the neutral actor role (so it can possess a new item in the same proposal)

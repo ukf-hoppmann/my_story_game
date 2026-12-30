@@ -93,7 +93,7 @@ CAUSE_LABELS = {
 }
 AREA_LABELS = {
     "added_links": "Beziehungen", "new_entities": "Neue Dinge", "added_facts": "Fakten",
-    "scene": "Szene", "removed_links": "Entfernte Beziehungen",
+    "scene": "Szene", "knowledge": "Wissen", "removed_links": "Entfernte Beziehungen",
     "entity_updates": "Änderungen an Dingen", "removed_facts": "Entfernte Fakten",
     "deactivated_entities": "Stillgelegte Dinge",
     "main_quest_end": "Ende der Hauptquest",

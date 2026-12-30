@@ -2,16 +2,18 @@
 
 ## State
 
-- Goal/Status: In `main` (Backend 0.9.6, Frontend 0.7.12), mit zwei nachgestellten Konten geprüft; wartet auf die Bestätigung des Owners. (2026-12-26)
-- Next step: Owner trägt sein zweites Konto in `scene_image.secrets.toml` ein und probiert die Auswahl mit einem echten Bild aus. (2026-12-26)
+- Goal/Status: Abgeschlossen, vom Owner bestätigt; in `main`. (2026-12-30)
+- Next step: Keiner. (2026-12-30)
 - Open:
   - Mit echten Modal-Konten ist nichts getestet; das kostet Geld und braucht die Freigabe des Owners. (2026-12-26)
 - Decided:
+  - Ausnahme für Bildkonten in `llm-integration` §3 (Owner, 2026-12-30)
+  - Abschluss bestätigt, Kriterium 5 angepasst (Owner, 2026-12-30)
   - Konten lassen sich auch in der Oberfläche anlegen und ändern, Adresse und Token liegen dann verschlüsselt in der Datenbank; ersetzt „nur in der Datei“ (Owner, 2026-12-30)
   - Fehlt das gewählte Konto, wird abgelehnt; kein automatischer Wechsel (Owner, 2026-12-26)
 - References: STORY-012, TASK-041, Techdocs „Szenenbilder betreiben“ (Abschnitt Modal-Konten)
 
-State confirmed after entry 2026-12-30 — Konten in der Oberfläche anlegen (686bef972a94)
+State confirmed after entry 2026-12-30 — Regel ergänzt (bae6c382da80)
 
 ## 2026-12-26 — Anlage und Umsetzung
 
@@ -51,3 +53,29 @@ State confirmed after entry 2026-12-30 — Konten in der Oberfläche anlegen (68
 - Abschlusskriterium 5 passt nicht mehr; Änderung braucht die Zustimmung des Owners.
 - Ob die Prüfung bei Modal den Bilddienst startet und Kosten auslöst, ist ungeklärt (Doku nicht erreichbar, kein echtes Konto getestet).
 - Löschen von Konten gibt es nicht.
+
+## 2026-12-30 — Bestätigt
+
+### Discussed
+
+- Alle Kriterien am Code und mit den Tests geprüft. Erfüllt; nur der Text von Kriterium 5 stammte noch aus der Zeit, als Konten nur in der Datei standen.
+- Beim Prüfen aufgefallen: Key und Secret gehen beim Anlegen durch eine Anfrage der Application, `llm-integration` §3 verbietet das. Vorschlag: Ausnahme nur für das Anlegen und Ändern eines Bildkontos durch einen Admin, gespeichert nur verschlüsselt.
+
+### Decided
+
+- Kriterium 5 lautet jetzt: nur verschlüsselt in der Datenbank, nie zurück an den Browser. Die Aufgabe ist abgeschlossen (Owner).
+
+### Open
+
+- Ausnahme in `llm-integration` §3.
+- Test mit echtem Modal-Konto; kann Kosten verursachen.
+
+## 2026-12-30 — Regel ergänzt
+
+### Decided
+
+- `llm-integration` §3 erlaubt Zugangsdaten in der Anfrage nur, wenn ein Admin ein Bildkonto anlegt oder ändert; gespeichert nur verschlüsselt, nie zurückgegeben (Owner).
+
+### Open
+
+- Test mit echtem Modal-Konto; kann Kosten verursachen.

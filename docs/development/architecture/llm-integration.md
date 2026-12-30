@@ -46,6 +46,11 @@ contract remains binding together with this scope.
 - Secrets MUST remain outside application requests, persisted game
   configuration, and repository model catalogs. Infrastructure MUST resolve
   them from the approved runtime secret source.
+- Exception for image accounts: only when an admin creates or changes an image
+  account, the request MAY carry its access data. They MUST be stored only
+  encrypted, with a key kept outside the database, and MUST NOT be returned to
+  the caller.
+  Enforced by: `Backend/tests/api/test_image_accounts_api.py`.
 
 ## 4. Infrastructure adapters and provider clients
 

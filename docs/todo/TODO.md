@@ -24,9 +24,10 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
     Wissen gehört zu `TASK-096`.
   - Completion criteria: 1. Initial- und Turn-Extraktion erzeugen
     GrantKnowledge-Operationen mit learned_at = Zugnummer.
-    2. Neue Fakten erhalten eine von der Extraktion bestimmte Sichtbarkeit
-    (public, player_known, actor_known mit actor_id, director_only) statt
-    pauschal public.
+    2. Neue Fakten erhalten statt pauschal public eine Sichtbarkeit (public,
+    player_known, actor_known mit actor_id, director_only): Die Extraktion
+    nennt, ob ein Fakt geheim ist und wer ihn kennt, die Anwendung berechnet
+    daraus die Stufe.
     3. Tests decken Freigabe und Persistenz beider Punkte ab.
   - Summary: Heute legt niemand Wissenseinträge an, und alle Fakten sind
     öffentlich. Welt-Ansicht und Story-Prompt können Wissen und Sichtbarkeit

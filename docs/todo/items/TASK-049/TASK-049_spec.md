@@ -105,7 +105,7 @@ bleibt bei `TASK-080`.
 - Nachträgliches Befüllen laufender Spiele: Alte Fakten bleiben öffentlich und
   ohne Wissende, bis die Erzählung sie wieder aufgreift.
 
-## Regeländerungen (Vorschlag, noch nicht freigegeben)
+## Regeländerungen (vom Owner freigegeben am 2026-12-30)
 
 1. `llm-integration` §6, neuer Punkt: "Extraction MAY state for a fact which
    characters know or learn it and whether the narration keeps it secret. It

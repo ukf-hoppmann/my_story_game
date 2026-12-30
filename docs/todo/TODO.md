@@ -14,7 +14,7 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
   - Type: Task.
   - Parent: `EPIC-002`.
   - Required for parent: No.
-  - Status: Open.
+  - Status: Awaiting confirmation.
   - Created: 2026-10-14.
   - Priority: Normal.
   - Dependencies: `TASK-138`.
@@ -24,9 +24,10 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
     Wissen gehört zu `TASK-096`.
   - Completion criteria: 1. Initial- und Turn-Extraktion erzeugen
     GrantKnowledge-Operationen mit learned_at = Zugnummer.
-    2. Neue Fakten erhalten eine von der Extraktion bestimmte Sichtbarkeit
-    (public, player_known, actor_known mit actor_id, director_only) statt
-    pauschal public.
+    2. Neue Fakten erhalten statt pauschal public eine Sichtbarkeit (public,
+    player_known, actor_known mit actor_id, director_only): Die Extraktion
+    nennt, ob ein Fakt geheim ist und wer ihn kennt, die Anwendung berechnet
+    daraus die Stufe.
     3. Tests decken Freigabe und Persistenz beider Punkte ab.
   - Summary: Heute legt niemand Wissenseinträge an, und alle Fakten sind
     öffentlich. Welt-Ansicht und Story-Prompt können Wissen und Sichtbarkeit
@@ -59,30 +60,6 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
     geprüft: Figuren, Schauplatz, Aufenthalte und dauerhafte Fakten.
   - Summary: Der Start läuft wie jeder Zug: erst die Geschichte, dann
     dieselben drei Aufrufe für die Welt.
-
-- `TASK-139` **Spielstart nutzt denselben Quest-Ersteller wie das laufende Spiel**
-  - Uid: 35078405-ae8f-4fe4-a4aa-43ff890b3d67.
-  - Type: Task.
-  - Parent: `EPIC-002`.
-  - Required for parent: No.
-  - Status: Awaiting confirmation.
-  - Created: 2026-12-30.
-  - Priority: Normal.
-  - Dependencies: `TASK-138`.
-  - Goal: Es gibt nur noch einen Quest-Ersteller. Er leitet die erste
-    Hauptquest aus Startidee und Eröffnung ab und jede weitere aus dem
-    bisherigen Verlauf.
-  - Completion criteria: 1. Die Hauptquest am Spielstart entsteht in einem
-    eigenen Aufruf über `DeriveMainQuest`, gleichzeitig mit der Extraktion,
-    soweit die Einstellung es zulässt.
-    2. Spielstart und laufendes Spiel teilen Prompt, Wiederholung und Kürzung.
-    3. Die Eröffnung liefert keine Hauptquest mehr; ihre Prompt-Aufgabe und
-    ihr Schemafeld sind entfernt.
-    4. Scheitert der Aufruf zweimal, entsteht der Vorschlag ohne Hauptquest.
-    Ohne Quests findet kein Aufruf statt.
-    5. Architekturregeln, Interface-Docs und Techdocs sind angepasst, alle
-    Tests laufen.
-  - Summary: Die erste Quest entsteht auf demselben Weg wie jede spätere.
 
 - `STORY-012` **Szenenbild per Knopfdruck erzeugen (Modal Z-Image)**
   - Uid: 05a487c8-1beb-4751-b425-34bd22c10f87.

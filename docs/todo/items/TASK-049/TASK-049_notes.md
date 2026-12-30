@@ -2,20 +2,21 @@
 
 ## State
 
-- Goal/Status: Wissen und Sichtbarkeit im Backend befüllen; noch nicht begonnen. (2026-12-26)
-- Next step: `TASK-138` abwarten, dann Spec schreiben. (2026-12-30)
+- Goal/Status: Wissen und Sichtbarkeit im Backend befüllen; umgesetzt und getestet, wartet auf Bestätigung. (2026-12-30)
+- Next step: Ergebnis in der Planungs-Session prüfen, dann Bestätigung durch den Owner. (2026-12-30)
 - Open:
-  - Wie die Extraktion Wissen und Sichtbarkeit zuverlässig ableitet (Prompt/Schema) (2026-10-14)
-  - Regelkonflikt: `llm-integration` §6a verlangt beim Spielstart leeres Wissen und öffentliche Sichtbarkeit, Kriterium 1 und 2 wollen beides schon dort befüllen; braucht eine Regeländerung oder engere Kriterien (2026-12-26)
-  - Neue Regel für Wissen und Sichtbarkeit in §6a und Zugnummer für Wissen aus der Eröffnung (Züge zählen ab 1) (2026-12-30)
+  - Drei Spielstarte mit dem echten Modell aus `TASK-138` stehen noch aus (2026-12-30)
 - Decided:
+  - Plan, sechs Regeltexte und neues Kriterium 2 freigegeben; Umsetzung in neuer Session mit Sonnet (Owner, 2026-12-30)
+  - Das Modell nennt „geheim“ und die Wissenden, die Anwendung berechnet die Stufe (Owner, 2026-12-30)
+  - Die Wissenden stehen im Story-Prompt an der Faktenzeile (Owner, 2026-12-30)
   - Hängt von `TASK-138` ab: erst eine gemeinsame Extraktion, dann Wissen darin (Owner, 2026-12-30)
   - Das Vergessen (früher Kriterium 2) liegt allein in `TASK-096` (Owner, 2026-12-26)
   - Die Welt-Ansicht im Frontend wird trotzdem vollständig gebaut; Wissensteile zeigen bis dahin einen Leer-Hinweis. (2026-10-14)
   - Sichtbarkeit wird in der UI nur angezeigt, nicht gefiltert; ein Spieler-/Spielleitungsmodus ist eine spätere Entscheidung. (2026-10-14)
-- References: TASK-138, STORY-022, TASK-018, TASK-079, TASK-080, TASK-096
+- References: Spec TASK-049_spec.md; TASK-138, STORY-022, TASK-018, TASK-079, TASK-080, TASK-096
 
-State confirmed after entry 2026-12-30 — Spielstart und Zug zusammenführen (07437b835a3e)
+State confirmed after entry 2026-12-30 — Umsetzung abgeschlossen (45e507d94599)
 
 ## 2026-10-14 — Befund bei der Welt-Ansicht (Frontend)
 
@@ -79,3 +80,68 @@ State confirmed after entry 2026-12-30 — Spielstart und Zug zusammenführen (0
 
 - Der Text für §6a zu Wissen und Sichtbarkeit; er wird hier vorgelegt, nicht im anderen Task.
 - Mit welcher Zugnummer Wissen aus der Eröffnung gilt.
+
+## 2026-12-30 — Planung
+
+### Discussed
+
+- Wie Sichtbarkeit bestimmt wird: (a) das Modell wählt eine der vier Stufen samt Figur, (b) es sagt nur „geheim“ und wer es weiß, die Anwendung rechnet. (a) entspricht dem Wortlaut von Kriterium 2, ist aber fehleranfälliger, kann den Wissenseinträgen widersprechen und kennt am Start die Spielerfigur noch nicht. Empfehlung: (b).
+- Wissen nur für neue Fakten oder auch für vorhandene: Ohne „vorhandener Fakt wird weitererzählt“ legte das Modell ihn doppelt an oder das Wissen ginge verloren. Empfehlung: beides.
+- Zugnummer für die Eröffnung: 1 oder 0. 0 bräuchte Änderungen an Domäne, Datenbank und Welt-Ansicht. Empfehlung: 1; Wissen aus Eröffnung und Zug 1 ist dann nicht unterscheidbar.
+- Codebefund: Die Bestätigung im Wizard baut die Welt ohne Wissen neu auf; es ginge dort verloren.
+- Codebefund: Der Story-Prompt hat Wissenszeilen ohne Inhalt, die bisher nie erschienen. Empfehlung: die Wissenden hier an die Faktenzeile schreiben; der Umgang mit Geheimem bleibt in `TASK-080`.
+
+### Decided
+
+- Nichts.
+
+### Open
+
+- Freigabe des Plans, der Regeltexte und der Anpassung von Kriterium 2 (Owner).
+
+## 2026-12-30 — Freigabe
+
+### Discussed
+
+- Open from 2026-12-30 (Freigabe des Plans, der Regeltexte und der Anpassung von Kriterium 2) resolved: Der Owner hat den Plan noch einmal gelesen und alles freigegeben.
+- Empfehlung war, vorher die drei Spielstarts aus `TASK-138` zu machen; der Owner lässt gleich umsetzen.
+
+### Decided
+
+- Umsetzung wie in der Spec, in neuer Session mit Sonnet (Owner).
+
+### Open
+
+- Die drei Spielstarts mit dem echten Modell, siehe `TASK-138`.
+
+## 2026-12-30 — Beginn der Umsetzung
+
+### Discussed
+
+- Abschnitte: Domäne und Stufenregel; Freigabe; Schema, Adapter und Prompts; Anschluss an Start, Bestätigung und Story-Prompt; Regeltexte und Dokumentation.
+
+### Decided
+
+- Umsetzung auf `claude/task-049-wissen-sichtbarkeit`, ohne Merge und Release (Owner).
+
+### Open
+
+- Die drei Spielstarts mit dem echten Modell, siehe `TASK-138`.
+
+## 2026-12-30 — Umsetzung abgeschlossen
+
+### Discussed
+
+- Auf `claude/task-049-wissen-sichtbarkeit` umgesetzt. Grün: Backend-Tests mit PostgreSQL 16 (10 Live-Tests gegen LM Studio nicht ausgeführt), Architekturtests, Tool-Tests, mypy. Durchgehender Ablauf in `Backend/tests/api/test_knowledge_walkthrough.py`. Frontend-Prüfungen nicht ausgeführt (nur zwei Kommentare geändert).
+- Kriterien: 1. und 2. umgesetzt, 3. durch Tests gedeckt.
+
+### Decided
+
+- Ein schon bekanntes Wissen wird als verworfen mit Ursache `duplicate` gemeldet; der alte Eintrag bleibt.
+- Die Faktenzeile im Story-Prompt nennt nur Wissende, die zum ausgewählten Kontext gehören (wie bei den Besitzern von Zielen).
+- Deutscher Aufgabentext des Vergleichstools (`tools/extraction_bench/prompts/v1.md`) und die englische Übersetzung des Fakten-Teils sind mitgezogen; das Tool zählt den neuen Bereich `knowledge` nicht.
+
+### Open
+
+- Probe mit dem echten Modell, ob es „geheim“ und die Wissenden sinnvoll setzt, zusammen mit den drei Spielstarts aus `TASK-138`.
+- Wurde ein Extraktions-Prompt in der Oberfläche selbst geändert, behält er den alten Text und fragt nicht nach Wissen, bis er zurückgesetzt wird.

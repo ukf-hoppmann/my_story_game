@@ -197,6 +197,7 @@ Felder von `proposal_item` je Bereich:
 | `added_links` | `kind`, `quantity`, `description_chars`, Referenzfelder mit Präfix `source` und `target` |
 | `removed_links`, `removed_facts`, `deactivated_entities` | `handle_ref_shape`, `handle_resolved` |
 | `added_facts` | `statement_chars`, Referenzfelder mit Präfix `subject` (nur mit Subjekt) |
+| `knowledge` | Referenzfelder mit Präfix `knower`; bei einem vorhandenen Fakt zusätzlich `handle_ref_shape`, `handle_resolved` |
 | `scene` | Referenzfelder mit Präfix `scene` |
 
 Referenzfelder (`<p>` = Präfix): `<p>_ref_shape` (`handle`, `local`, `name_like`, `other`), `<p>_resolved`, `<p>_kind`, `<p>_actor`, `<p>_new` (neu im Vorschlag) und, falls die Referenz nicht aufgelöst wurde, die Namensprüfung gegen die ganze Welt: `<p>_match_count`, `<p>_name_match` (Handle bei genau einem Treffer im Kontext), `<p>_matched_outside_context` (mindestens ein Treffer liegt nicht im Kontext).
@@ -242,7 +243,7 @@ verknüpft über `content_id`.
 
 | Feld | Bedeutung |
 |---|---|
-| `area` | Bereich des Eintrags: `new_entities`, `entity_updates`, `added_links`, `removed_links`, `added_facts`, `removed_facts`, `deactivated_entities`, `scene`; dazu für die Hauptquest `main_quest_progress` und `main_quest_end` |
+| `area` | Bereich des Eintrags: `new_entities`, `entity_updates`, `added_links`, `removed_links`, `added_facts`, `removed_facts`, `deactivated_entities`, `scene`, `knowledge`; dazu für die Hauptquest `main_quest_progress` und `main_quest_end` |
 | `proposal` | `turn` (Zug) oder `initial_world` (Spielstart) |
 | `index` | Position des Eintrags im Bereich (ab 0) |
 | `code` | Code der verletzten Invariante (`InvariantCode`, Liste unten); bei unbekannter Referenz `entity_unknown`, `link_unknown` oder `fact_unknown`; fehlt bei Folgeverwürfen |

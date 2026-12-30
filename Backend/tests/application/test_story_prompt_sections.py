@@ -279,3 +279,18 @@ def test_the_projection_survives_an_empty_selection() -> None:
 
     assert projection.entity_handles == {}
     assert projection.text.strip() != ""
+
+
+def test_the_fact_line_names_who_knows_it_and_there_is_no_knowledge_section() -> None:
+    selected = context()
+    (entry,) = selected.knowledge
+    labels = {entity.id: entity.label for entity in selected.entities}
+    knower = labels[entry.actor_id]
+    statement = next(f.statement for f in selected.facts if f.id == entry.fact_id)
+
+    text = world_state_text(selected)
+
+    assert "[knowledge]" not in text
+    (line,) = [line for line in section(text, "facts") if statement in line]
+    assert line.endswith(f"{statement} (wissen: {knower})")
+    assert text.count("(wissen:") == 1

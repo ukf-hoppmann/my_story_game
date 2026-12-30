@@ -7,6 +7,12 @@ from typing import Callable
 from story_game.application.diagnostics import DiagnosticsLog, NullDiagnosticsLog
 from story_game.application.world_approval.apply_changes import ApplyChanges
 from story_game.application.world_approval.approve_goals import ApproveGoals
+from story_game.application.world_approval.approve_knowledge import (
+    ApproveKnowledge,
+)
+from story_game.application.world_approval.derive_fact_visibility import (
+    DeriveFactVisibility,
+)
 from story_game.application.world_approval.apply_condition_changes import (
     ApplyConditionChanges,
 )
@@ -121,6 +127,7 @@ def build_approve_world_changes(
             None if deactivations is None else KeepItemInUse(),
         ),
         ReportChanges(diagnostics, ReportCleanedItems(diagnostics)),
+        ApproveKnowledge(DeriveFactVisibility()),
         ApproveGoals(diagnostics),
     )
 

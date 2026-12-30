@@ -16,14 +16,18 @@ from story_game.domain import (
     CharacterProfile,
     EntityKind,
     EntityLink,
+    Fact,
+    KnowledgeEntry,
     GameConfiguration,
     Gender,
     PromptProfile,
     RelationKind,
     StableId,
+    StorySequence,
     WorldEntity,
     WorldState,
 )
+from tests.ids import sid
 
 
 def configuration(
@@ -203,3 +207,20 @@ def test_a_name_that_is_only_an_alias_does_not_settle_the_label() -> None:
     result = reconcile(WorldState(entities=(maren,)), [ControllableCharacterSeed("Maren")])
 
     assert not result.entities[0].profile.name_settled
+
+
+@pytest.mark.parametrize("label", ["Maren", "Ich"])
+def test_reconciliation_keeps_the_knowledge_of_the_character(label: str) -> None:
+    narrator = character(label)
+    entry = KnowledgeEntry(narrator.id, sid("f"), StorySequence(1))
+    world = WorldState(
+        entities=(narrator,),
+        facts=(Fact(sid("f"), "Die Brücke ist weg."),),
+        knowledge=(entry,),
+    )
+
+    result = reconcile(world, (ControllableCharacterSeed("Maren", ""),))
+
+    (entity,) = result.entities
+    assert entity.label == "Maren"
+    assert result.knowledge == (entry,)

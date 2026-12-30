@@ -98,6 +98,11 @@ addition to architecture.md and architecture/llm-integration.md. -->
      of an inactive item is not created when the place of that item is in the
      scene before or after the turn: the inactive item becomes active again.
      This is reported like a redirect.
+   - **Knowledge:** Who knows a fact is approved entry by entry after the other
+     changes; an unusable entry is dropped and the fact stays. Knowledge of a
+     new fact that equals an active one goes to that one. A character that
+     already knows a fact keeps its entry. The visibility of a secret fact is
+     derived without a model call from who knows it; a public fact stays public.
    - **Goals:** A turn MAY count what the narration completes for a stage of the
      open main quest, at most one entry per stage. An entry without a quote, for
      an unknown or full stage, or with a name already counted in that stage is

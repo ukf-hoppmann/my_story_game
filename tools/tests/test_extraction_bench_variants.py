@@ -205,7 +205,7 @@ def test_prompts_keep_the_content_rules_of_the_game_prompt() -> None:
         "entferne die alte located_in-Beziehung über removed_links und lege die neue in added_links an.",
         "possesses beginnt bei einem Charakter und zeigt auf ein item.",
         "zitiere dort wörtlich die Stelle der Erzählung",
-        "Weltregeln, Ziele und Wissen gehören nicht in diese Extraktion.",
+        "Weltregeln und Ziele gehören nicht in diese Extraktion.",
         "Für etwas neu Entstandenes vergibst du in new_entities eine eigene kurze local_ref",
     ):
         assert sentence in " ".join(game.split()) and sentence in tool

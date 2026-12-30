@@ -62,8 +62,8 @@ class ApproveInitialWorld:
     The start scene is found first (``ResolveStartScene``, skipped with
     ``None``), because a new item without whereabouts lies there.
 
-    Of the candidate only new entities, links, facts and the scene are used:
-    against an empty world there is nothing to change or remove. It runs through
+    Of the candidate only new entities, links, facts with who knows them and the
+    scene are used: against an empty world there is nothing to change or remove. It runs through
     the shared ``ApproveWorldChanges`` funnel against that empty world, so an unusable item is dropped with what depends on
     it instead of rejecting the whole start. Every extracted character gets the
     neutral actor role there; promoting one to the player is a confirmation
@@ -140,6 +140,10 @@ def _opening_changes(candidate: TurnChangeCandidate) -> TurnChangeCandidate:
         scene=tuple(
             replace(item, reference=_reference_key(item.reference))
             for item in candidate.scene
+        ),
+        knowledge=tuple(
+            replace(item, knower_ref=_reference_key(item.knower_ref))
+            for item in candidate.knowledge
         ),
     )
 

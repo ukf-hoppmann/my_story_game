@@ -85,6 +85,10 @@ def _with_resolved_references(candidate, resolve) -> TurnChangeCandidate:
             else replace(fact, subject_ref=resolve(fact.subject_ref))
             for fact in candidate.added_facts
         ),
+        knowledge=tuple(
+            replace(entry, knower_ref=resolve(entry.knower_ref))
+            for entry in candidate.knowledge
+        ),
     )
 
 

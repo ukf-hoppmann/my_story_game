@@ -7,7 +7,7 @@ change of scene ends are named. Nothing here writes state.
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import Mapping
 
 from story_game.application.contracts import Success
@@ -42,6 +42,7 @@ from story_game.application.world_approval.scene_fact_expiry import (
     SceneFactExpiryRequest,
 )
 from story_game.domain import (
+    AddFact,
     AddLink,
     CreateEntity,
     DeactivateEntity,
@@ -83,6 +84,11 @@ class AppliedChanges:
     expired: tuple[DeactivateFact | DeactivateEntity, ...]
     drops: Mapping[ItemKey, Drop]
     """The request's drops plus what did not apply."""
+    world: WorldState
+    """With the units applied; the expired facts and items still count."""
+    facts: Mapping[int, StableId] = field(default_factory=dict)
+    """Which fact an ``added_facts`` item became, by its position; for a
+    duplicate the one already there. A dropped item has none."""
     cleaned: tuple[CleanedItem, ...] = ()
     """The new items that were given a place."""
 
@@ -97,6 +103,7 @@ class _Folded:
     """With every unit applied."""
     restated: frozenset[StableId] = frozenset()
     """Active facts and links the proposal names once more."""
+    facts: Mapping[int, StableId] = field(default_factory=dict)
 
 
 class ApplyChanges:
@@ -150,8 +157,16 @@ class ApplyChanges:
             request, operations, folded
         )
         expired += self._left_items(request, placed, folded)
+        assert folded.world is not None  # only a conflicting fold has none
         return Success(
-            AppliedChanges(tuple(operations), expired, folded.drops, cleaned)
+            AppliedChanges(
+                tuple(operations),
+                expired,
+                folded.drops,
+                folded.world,
+                folded.facts,
+                cleaned,
+            )
         )
 
     def _left_items(
@@ -255,6 +270,7 @@ class ApplyChanges:
         drops = dict(hard)
         gone: dict[StableId, ItemKey] = {}
         restated: set[StableId] = set()
+        facts: dict[int, StableId] = {}
 
         for unit in request.units:
             if any(item.key in hard for item in unit.items):
@@ -287,9 +303,13 @@ class ApplyChanges:
                     if equal is not None:
                         drops[item.key] = Drop(DropCause.DUPLICATE)
                         restated.add(equal)
+                        if isinstance(item.operation, AddFact):
+                            facts[item.key[1]] = equal
                         continue
                     working = working.apply_operation(item.operation)
                     added.append(item)
+                    if isinstance(item.operation, AddFact):
+                        facts[item.key[1]] = item.operation.fact.id
             except DomainError as error:
                 working = before
                 # A replaced link is stored, so only an item can fail.
@@ -320,7 +340,7 @@ class ApplyChanges:
 
         kept = _apply_scene(working, request, hard, gone, drops)
         return _Folded(
-            tuple(applied), kept, drops, None, working, frozenset(restated)
+            tuple(applied), kept, drops, None, working, frozenset(restated), facts
         )
 
     def _in_use(self, unit: Unit, applied: list[Unit]) -> bool:

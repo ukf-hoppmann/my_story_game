@@ -2,8 +2,8 @@
 
 ## State
 
-- Goal/Status: Umgesetzt, geprüft und in `main` (Backend 0.14.1); wartet auf Bestätigung des Owners. (2026-12-30)
-- Next step: Owner probiert Spielstarte mit dem echten Modell und bestätigt die Task. (2026-12-30)
+- Goal/Status: Abgeschlossen; vom Owner bestätigt, in `main` seit Backend 0.14.1. (2026-12-30)
+- Next step: Keiner; der Test mit dem echten Modell läuft über `TASK-138`. (2026-12-30)
 - Open:
   - In vorhandenen Datenbanken bleibt der alte Eintrag `main_quest_opening` stehen; er wird nicht benutzt. (2026-12-30)
   - Wurde `main_quest_next` in der Oberfläche selbst geändert, bleibt der eigene Text; er gilt dann auch für die erste Quest. (2026-12-30)
@@ -14,7 +14,7 @@
   - Merge nach `main` zusammen mit `TASK-138` (Owner, 2026-12-30)
 - References: Spec TASK-139_spec.md; TASK-138, STORY-026, TASK-136
 
-State confirmed after entry 2026-12-30 — Prüfung und Merge (f2a21d9397b8)
+State confirmed after entry 2026-12-30 — Bestätigung (879214b5bac5)
 
 ## 2026-12-30 — Anlage und Planung
 
@@ -73,6 +73,20 @@ State confirmed after entry 2026-12-30 — Prüfung und Merge (f2a21d9397b8)
 ### Decided
 
 - Merge nach `main` zusammen mit `TASK-138`, vor dem Test mit dem echten Modell (Owner).
+
+### Open
+
+- Siehe Kopf.
+
+## 2026-12-30 — Bestätigung
+
+### Discussed
+
+- Bericht zur Umsetzung; offen blieb, dass kein echtes Sprachmodell im Einsatz war.
+
+### Decided
+
+- `TASK-139` ist abgeschlossen (Owner).
 
 ### Open
 

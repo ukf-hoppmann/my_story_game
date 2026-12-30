@@ -43,7 +43,9 @@ def call(*parts: ExtractionPart) -> LLMGenerationCall[TurnExtractionRequest]:
 def test_a_part_asks_only_for_its_areas() -> None:
     response = build_request(call(ExtractionPart.FACTS)).response_format
 
-    assert set(response.schema["properties"]) == {"added_facts", "removed_facts"}
+    assert set(response.schema["properties"]) == {
+        "added_facts", "removed_facts", "learned_facts",
+    }
     assert response.name == "turn_changes_facts"
     assert "name of a new entity" in json.dumps(response.schema)
     assert "local_ref" not in json.dumps(response.schema)
@@ -64,7 +66,7 @@ def test_all_parts_keep_the_full_schema_and_name() -> None:
     response = build_request(call(*ExtractionPart)).response_format
 
     assert response.name == "turn_changes"
-    assert len(response.schema["properties"]) == 8
+    assert len(response.schema["properties"]) == 9
 
 
 def test_a_part_answer_leaves_the_other_areas_empty() -> None:

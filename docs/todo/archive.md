@@ -3894,3 +3894,29 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
     die Entscheidung vom selben Tag angepasst. In `main` seit Backend 0.9.6 und
     Frontend 0.7.12, Konten in der Oberfläche seit Backend 0.13.1 und Frontend
     0.11.2. Mit echtem Modal-Konto noch nicht geprüft.
+
+- `TASK-139` **Spielstart nutzt denselben Quest-Ersteller wie das laufende Spiel**
+  - Uid: 35078405-ae8f-4fe4-a4aa-43ff890b3d67.
+  - Type: Task.
+  - Parent: `EPIC-002`.
+  - Required for parent: No.
+  - Status: Completed.
+  - Created: 2026-12-30.
+  - Priority: Normal.
+  - Dependencies: `TASK-138`.
+  - Goal: Es gibt nur noch einen Quest-Ersteller. Er leitet die erste
+    Hauptquest aus Startidee und Eröffnung ab und jede weitere aus dem
+    bisherigen Verlauf.
+  - Completion criteria: 1. Die Hauptquest am Spielstart entsteht in einem
+    eigenen Aufruf über `DeriveMainQuest`, gleichzeitig mit der Extraktion,
+    soweit die Einstellung es zulässt.
+    2. Spielstart und laufendes Spiel teilen Prompt, Wiederholung und Kürzung.
+    3. Die Eröffnung liefert keine Hauptquest mehr; ihre Prompt-Aufgabe und
+    ihr Schemafeld sind entfernt.
+    4. Scheitert der Aufruf zweimal, entsteht der Vorschlag ohne Hauptquest.
+    Ohne Quests findet kein Aufruf statt.
+    5. Architekturregeln, Interface-Docs und Techdocs sind angepasst, alle
+    Tests laufen.
+  - Summary: Die erste Quest entsteht auf demselben Weg wie jede spätere.
+  - Resolution: Implemented and verified (not yet with a real language model),
+    confirmed by the owner on 2026-12-30.

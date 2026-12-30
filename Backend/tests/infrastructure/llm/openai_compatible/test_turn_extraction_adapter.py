@@ -7,6 +7,7 @@ import pytest
 
 from story_game.application import Failure, LLMGenerationCall, ModelSelection, Success
 from story_game.application.llm import (
+    ExtractionPart,
     GenerationOptions,
     LLMErrorKind,
     TurnExtractionRequest,
@@ -196,3 +197,65 @@ def test_adapter_rejects_malformed_or_nonconforming_json(provider: Provider, res
 
     assert isinstance(result, Failure)
     assert result.error.kind is LLMErrorKind.INVALID_RESPONSE
+
+
+def test_knowers_and_learned_facts_become_one_entry_per_figure_and_fact(
+    provider: Provider,
+) -> None:
+    client = RecordingClient(
+        empty_payload(
+            added_facts=[
+                {"statement": "Es regnet.", "subject_ref": None, "lifetime": "dauerhaft", "evidence": "Regen"},
+                {
+                    "statement": "Maren ist die Erbin.", "subject_ref": "e1", "lifetime": "dauerhaft",
+                    "known_by": ["e1", "Jonas", " "], "secret": True, "evidence": "Erbin",
+                },
+            ],
+            learned_facts=[{"handle": "f1", "learned_by": ["e1", "n1"], "evidence": "erfährt"}],
+        )
+    )
+
+    result = turn_extraction_adapter(provider, client).extract(call(provider, extraction_request()))
+
+    assert isinstance(result, Success)
+    candidate = result.data
+    assert [fact.secret for fact in candidate.added_facts] == [False, True]
+    assert [
+        (k.knower_ref, k.added_fact, k.fact_handle, k.evidence) for k in candidate.knowledge
+    ] == [
+        ("e1", 1, None, "Erbin"),
+        ("Jonas", 1, None, "Erbin"),
+        ("e1", None, "f1", "erfährt"),
+        ("n1", None, "f1", "erfährt"),
+    ]
+
+
+@pytest.mark.parametrize("with_evidence", [True, False])
+def test_the_schema_asks_who_knows_a_fact_and_whether_it_is_secret(
+    provider: Provider, with_evidence: bool
+) -> None:
+    client = RecordingClient(empty_payload())
+    request = replace(extraction_request(), with_evidence=with_evidence)
+
+    turn_extraction_adapter(provider, client).extract(call(provider, request))
+
+    schema = client.request.response_format.schema
+    fact = next(d for name, d in schema["$defs"].items() if name.startswith("_WireFact"))
+    assert {"known_by", "secret"} <= set(fact["required"])
+    assert "learned_facts" in schema["required"]
+
+
+@pytest.mark.parametrize(
+    ("parts", "asked"),
+    [((ExtractionPart.FACTS,), True), ((ExtractionPart.ENTITIES,), False)],
+)
+def test_only_the_facts_part_asks_for_learned_facts(
+    provider: Provider, parts, asked: bool
+) -> None:
+    client = RecordingClient(empty_payload())
+    request = replace(extraction_request(), parts=parts)
+
+    turn_extraction_adapter(provider, client).extract(call(provider, request))
+
+    properties = client.request.response_format.schema["properties"]
+    assert ("learned_facts" in properties) is asked

@@ -143,6 +143,7 @@ An LLM never changes state directly. An unapproved proposed change set is a tran
 | `AddLink`, `RemoveLink` | Add or remove a link. |
 | `AddFact`, `RemoveFact` | Add a fact; remove a fact together with the knowledge entries about it. |
 | `DeactivateFact`, `ReactivateFact`, `DeactivateEntity`, `ReactivateEntity` | Set or clear `inactive_at` (a `StorySequence`) on a fact or entity: it stays in the world as history but leaves every prompt input. |
+| `SetFactVisibility` | Replace the `visibility` of an existing fact. |
 | `GrantKnowledge` | Record that an actor knows a fact. |
 | `AddGoal`, `UpdateGoal` | Create or update a goal. |
 | `SetSceneLocations` | Replace the scene pointer; an empty tuple clears it. |

@@ -17,6 +17,7 @@ from .initial_extraction import (
     CandidateCondition,
     CandidateEntity,
     CandidateFact,
+    CandidateKnowledge,
     CandidateLink,
     CandidateProfile,
 )
@@ -57,7 +58,7 @@ PART_AREAS: dict[ExtractionPart, tuple[str, ...]] = {
         "scene",
     ),
     ExtractionPart.RELATIONS: ("added_links", "removed_links"),
-    ExtractionPart.FACTS: ("added_facts", "removed_facts"),
+    ExtractionPart.FACTS: ("added_facts", "removed_facts", "knowledge"),
 }
 """The areas of ``TurnChangeCandidate`` each part owns."""
 
@@ -147,6 +148,8 @@ class TurnChangeCandidate:
     """Items the narration used up or destroyed; they stay as history."""
     scene: tuple[CandidateSceneReference, ...] = ()
     """Where the narration looks after this turn, most relevant first."""
+    knowledge: tuple[CandidateKnowledge, ...] = ()
+    """Who knows or learns which fact, one figure and one fact per entry."""
 
 
 @dataclass(frozen=True, slots=True)

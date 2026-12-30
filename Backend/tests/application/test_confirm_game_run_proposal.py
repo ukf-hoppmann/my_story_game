@@ -17,6 +17,9 @@ from story_game.application.initialization_models import ProposedMainQuest, Prop
 from story_game.application.game_models import CachedGameRunProposal, LoadedGame
 from story_game.application.game_state.errors import RunConflict, RunNotFound, StateRejected
 from story_game.application.run_initiator import RunInitiator
+from story_game.application.world_approval.derive_fact_visibility import (
+    DeriveFactVisibility,
+)
 from story_game.domain import (
     ActorProfile,
     ActorRole,
@@ -31,10 +34,13 @@ from story_game.domain import (
     Goal,
     GoalStage,
     GoalKind,
+    KnowledgeEntry,
     PromptProfile,
     RelationKind,
     StateRevision,
+    StorySequence,
     StoryState,
+    Visibility,
     WorldEntity,
     WorldState,
 )
@@ -144,7 +150,7 @@ def test_the_opening_continuation_options_are_persisted_with_the_run() -> None:
     store = RecordingProposalStore(cached_proposal(continuation_options=("Weiter", "Rasten")))
     creator = RecordingGameRunCreator()
     operation = ConfirmGameRunProposal(
-        store, creator, new_id=lambda: sid("run"), now=lambda: FIXED_TIME
+        store, creator, DeriveFactVisibility(), new_id=lambda: sid("run"), now=lambda: FIXED_TIME
     )
 
     result = operation.apply(
@@ -159,7 +165,7 @@ def test_confirms_a_player_role_and_persists_the_run() -> None:
     store = RecordingProposalStore(cached_proposal())
     creator = RecordingGameRunCreator()
     operation = ConfirmGameRunProposal(
-        store, creator, new_id=lambda: sid("run"), now=lambda: FIXED_TIME
+        store, creator, DeriveFactVisibility(), new_id=lambda: sid("run"), now=lambda: FIXED_TIME
     )
 
     result = operation.apply(
@@ -197,7 +203,7 @@ def test_removed_character_and_its_links_and_facts_are_dropped() -> None:
     store = RecordingProposalStore(cached_proposal(control_mode="director", world=world))
     creator = RecordingGameRunCreator()
     operation = ConfirmGameRunProposal(
-        store, creator, new_id=lambda: sid("run"), now=lambda: FIXED_TIME
+        store, creator, DeriveFactVisibility(), new_id=lambda: sid("run"), now=lambda: FIXED_TIME
     )
 
     result = operation.apply(
@@ -227,7 +233,7 @@ def test_removed_item_and_its_links_are_dropped() -> None:
     store = RecordingProposalStore(cached_proposal(world=world))
     creator = RecordingGameRunCreator()
     operation = ConfirmGameRunProposal(
-        store, creator, new_id=lambda: sid("run"), now=lambda: FIXED_TIME
+        store, creator, DeriveFactVisibility(), new_id=lambda: sid("run"), now=lambda: FIXED_TIME
     )
 
     result = operation.apply(
@@ -251,6 +257,7 @@ def test_confirming_writes_the_run_name_only_to_the_content_channel() -> None:
     operation = ConfirmGameRunProposal(
         store,
         RecordingGameRunCreator(),
+        DeriveFactVisibility(),
         new_id=lambda: sid("run"),
         now=lambda: FIXED_TIME,
         diagnostics=diagnostics,
@@ -272,7 +279,7 @@ def test_omitted_run_name_falls_back_to_the_suggested_title() -> None:
     )
     creator = RecordingGameRunCreator()
     operation = ConfirmGameRunProposal(
-        store, creator, new_id=lambda: sid("run"), now=lambda: FIXED_TIME
+        store, creator, DeriveFactVisibility(), new_id=lambda: sid("run"), now=lambda: FIXED_TIME
     )
 
     result = operation.apply(
@@ -292,7 +299,7 @@ def test_blank_run_name_falls_back_to_the_suggested_title() -> None:
     )
     creator = RecordingGameRunCreator()
     operation = ConfirmGameRunProposal(
-        store, creator, new_id=lambda: sid("run"), now=lambda: FIXED_TIME
+        store, creator, DeriveFactVisibility(), new_id=lambda: sid("run"), now=lambda: FIXED_TIME
     )
 
     result = operation.apply(
@@ -312,7 +319,7 @@ def test_explicit_run_name_wins_over_the_suggested_title() -> None:
     )
     creator = RecordingGameRunCreator()
     operation = ConfirmGameRunProposal(
-        store, creator, new_id=lambda: sid("run"), now=lambda: FIXED_TIME
+        store, creator, DeriveFactVisibility(), new_id=lambda: sid("run"), now=lambda: FIXED_TIME
     )
 
     result = operation.apply(
@@ -330,7 +337,7 @@ def test_director_mode_allows_zero_confirmed_player_characters() -> None:
     store = RecordingProposalStore(cached_proposal(control_mode="director"))
     creator = RecordingGameRunCreator()
     operation = ConfirmGameRunProposal(
-        store, creator, new_id=lambda: sid("run"), now=lambda: FIXED_TIME
+        store, creator, DeriveFactVisibility(), new_id=lambda: sid("run"), now=lambda: FIXED_TIME
     )
 
     result = operation.apply(request())
@@ -342,7 +349,7 @@ def test_director_mode_allows_zero_confirmed_player_characters() -> None:
 def test_player_mode_without_exactly_one_confirmed_player_is_rejected() -> None:
     store = RecordingProposalStore(cached_proposal())
     creator = RecordingGameRunCreator()
-    operation = ConfirmGameRunProposal(store, creator)
+    operation = ConfirmGameRunProposal(store, creator, DeriveFactVisibility())
 
     result = operation.apply(request())
 
@@ -355,7 +362,7 @@ def test_player_mode_without_exactly_one_confirmed_player_is_rejected() -> None:
 def test_unknown_or_expired_proposal_is_rejected() -> None:
     store = RecordingProposalStore(cached=None)
     creator = RecordingGameRunCreator()
-    operation = ConfirmGameRunProposal(store, creator)
+    operation = ConfirmGameRunProposal(store, creator, DeriveFactVisibility())
 
     result = operation.apply(request())
 
@@ -366,7 +373,7 @@ def test_unknown_or_expired_proposal_is_rejected() -> None:
 def test_a_proposal_cannot_be_confirmed_by_a_different_initiator() -> None:
     store = RecordingProposalStore(cached_proposal())
     creator = RecordingGameRunCreator()
-    operation = ConfirmGameRunProposal(store, creator)
+    operation = ConfirmGameRunProposal(store, creator, DeriveFactVisibility())
     other = ConfirmGameRunProposalRequest(
         proposal_id=sid("proposal"),
         run_name="Fremdes Spiel",
@@ -385,7 +392,7 @@ def test_propagates_persistence_conflicts_and_keeps_the_proposal_cached() -> Non
     store = RecordingProposalStore(cached_proposal(control_mode="director"))
     creator = RecordingGameRunCreator()
     creator.result = Failure(RunConflict("Die Run-ID existiert bereits."))
-    operation = ConfirmGameRunProposal(store, creator)
+    operation = ConfirmGameRunProposal(store, creator, DeriveFactVisibility())
 
     result = operation.apply(request())
 
@@ -398,7 +405,7 @@ def confirmed_world(world: WorldState, *decisions: CharacterDecision):
     store = RecordingProposalStore(cached_proposal(control_mode="director", world=world))
     creator = RecordingGameRunCreator()
     result = ConfirmGameRunProposal(
-        store, creator, new_id=lambda: sid("run"), now=lambda: FIXED_TIME
+        store, creator, DeriveFactVisibility(), new_id=lambda: sid("run"), now=lambda: FIXED_TIME
     ).apply(request(character_decisions=decisions))
     return result, creator
 
@@ -466,6 +473,7 @@ def _confirm(proposal: CachedGameRunProposal, confirmation: ConfirmGameRunPropos
     result = ConfirmGameRunProposal(
         RecordingProposalStore(proposal),
         creator,
+        DeriveFactVisibility(),
         new_id=lambda: next(ids),
         now=lambda: FIXED_TIME,
     ).apply(confirmation)
@@ -603,3 +611,79 @@ def test_an_invalid_list_of_stages_is_rejected(stages) -> None:
     assert isinstance(result, Failure)
     assert isinstance(result.error, StateRejected)
     assert creator.requests == []
+
+
+def _secret_world() -> WorldState:
+    """Maren and Jonas; one secret Jonas knows first, one public fact about Lio."""
+    jonas, lio = (
+        WorldEntity(
+            id=sid(name), kind=EntityKind.CHARACTER, label=name.title(),
+            actor=ActorProfile(ActorRole.NEUTRAL),
+        )
+        for name in ("jonas", "lio")
+    )
+    return WorldState(
+        entities=(maren(), jonas, lio),
+        facts=(
+            Fact(sid("secret"), "Der Schatz liegt im Brunnen.",
+                 visibility=Visibility.actor_known(sid("jonas"))),
+            Fact(sid("open"), "Lio ist groß.", subject_id=sid("lio")),
+        ),
+        knowledge=tuple(
+            KnowledgeEntry(sid(actor), sid(fact), StorySequence(1))
+            for actor, fact in (
+                ("jonas", "secret"), ("maren", "secret"),
+                ("maren", "open"), ("lio", "secret"),
+            )
+        ),
+    )
+
+
+def _confirm_secrets(*decisions: CharacterDecision) -> WorldState:
+    creator = RecordingGameRunCreator()
+    result = ConfirmGameRunProposal(
+        RecordingProposalStore(
+            cached_proposal(control_mode="director", world=_secret_world())
+        ),
+        creator,
+        DeriveFactVisibility(),
+        new_id=lambda: sid("run"),
+        now=lambda: FIXED_TIME,
+    ).apply(request(character_decisions=decisions))
+    assert isinstance(result, Success)
+    return creator.requests[0].state.world
+
+
+def test_confirmation_keeps_knowledge_and_derives_secrets_with_the_roles() -> None:
+    world = _confirm_secrets(CharacterDecision(sid("maren"), "player"))
+
+    assert world.knowledge == _secret_world().knowledge
+    assert world.fact(sid("secret")).visibility == Visibility.player_known()
+    assert world.fact(sid("open")).visibility == Visibility.public()
+
+
+def test_without_a_player_a_secret_keeps_the_first_knower() -> None:
+    world = _confirm_secrets()
+
+    assert world.fact(sid("secret")).visibility == Visibility.actor_known(sid("jonas"))
+
+
+def test_dropping_a_character_drops_its_knowledge_and_that_of_dropped_facts() -> None:
+    world = _confirm_secrets(
+        CharacterDecision(sid("jonas"), "npc", removed=True),
+        CharacterDecision(sid("lio"), "npc", removed=True),
+    )
+
+    assert [(e.actor_id, e.fact_id) for e in world.knowledge] == [
+        (sid("maren"), sid("secret"))
+    ]
+    assert world.fact(sid("secret")).visibility == Visibility.actor_known(sid("maren"))
+
+
+def test_a_secret_nobody_left_knows_is_for_the_director() -> None:
+    world = _confirm_secrets(
+        *(CharacterDecision(sid(n), "npc", removed=True) for n in ("jonas", "lio", "maren"))
+    )
+
+    assert world.knowledge == ()
+    assert world.fact(sid("secret")).visibility == Visibility.director_only()

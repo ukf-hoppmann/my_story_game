@@ -18,6 +18,7 @@ from story_game.application.extract_story_turn_changes import (
 from story_game.application.llm import (
     CandidateEntity,
     CandidateFact,
+    CandidateKnowledge,
     CandidateLifetime,
     CandidateLink,
     CandidateRemoval,
@@ -333,3 +334,24 @@ def test_the_opening_prompt_says_what_differs_at_the_start() -> None:
     assert "Schauplatz" in text and "located_in" in text
     assert "„Ich“" in text and "„Du“" in text
     assert "von vor der Eröffnung" in text and "„dauerhaft“" in text
+
+
+def test_knowers_named_by_name_become_the_local_reference() -> None:
+    tessa = CandidateEntity("n1", EntityKind.CHARACTER, "Tessa")
+    merged = merge(
+        TurnChangeCandidate(new_entities=(tessa,)),
+        facts=TurnChangeCandidate(
+            added_facts=(CandidateFact("Sie kann lesen.", "Tessa"),),
+            knowledge=(
+                CandidateKnowledge("tessa", added_fact=0),
+                CandidateKnowledge("e1", fact_handle="f1"),
+                CandidateKnowledge("n1", fact_handle="f1"),
+            ),
+        ),
+    )
+
+    assert [(k.knower_ref, k.added_fact) for k in merged.knowledge] == [
+        ("n1", 0),
+        ("e1", None),
+        ("?n1", None),
+    ]

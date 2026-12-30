@@ -6,7 +6,7 @@ from dataclasses import dataclass
 from typing import TypeAlias
 
 from .character_profile import CharacterProfile
-from .value_objects import StableId, StateRevision, StorySequence
+from .value_objects import StableId, StateRevision, StorySequence, Visibility
 from .world import EntityLink, Fact, Goal, KnowledgeEntry, WorldEntity
 
 
@@ -98,6 +98,14 @@ class ReactivateEntity:
 
 
 @dataclass(frozen=True, slots=True)
+class SetFactVisibility:
+    """Change who a fact is meant for; the statement stays."""
+
+    fact_id: StableId
+    visibility: Visibility
+
+
+@dataclass(frozen=True, slots=True)
 class SetSceneLocations:
     """Move where the narration looks, most relevant location first.
 
@@ -135,6 +143,7 @@ StateOperation: TypeAlias = (
     | ReactivateFact
     | DeactivateEntity
     | ReactivateEntity
+    | SetFactVisibility
     | GrantKnowledge
     | AddGoal
     | UpdateGoal

@@ -2,8 +2,8 @@
 
 ## State
 
-- Goal/Status: Wissen und Sichtbarkeit im Backend befüllen; Plan und Spec freigegeben, Umsetzung in eigener Session. (2026-12-30)
-- Next step: Umsetzen, dann Ergebnis in der Planungs-Session prüfen. (2026-12-30)
+- Goal/Status: Wissen und Sichtbarkeit im Backend befüllen; Umsetzung läuft. (2026-12-30)
+- Next step: Fünf Abschnitte umsetzen, dann Ergebnis in der Planungs-Session prüfen. (2026-12-30)
 - Open:
   - Drei Spielstarte mit dem echten Modell aus `TASK-138` stehen noch aus (2026-12-30)
 - Decided:
@@ -16,7 +16,7 @@
   - Sichtbarkeit wird in der UI nur angezeigt, nicht gefiltert; ein Spieler-/Spielleitungsmodus ist eine spätere Entscheidung. (2026-10-14)
 - References: Spec TASK-049_spec.md; TASK-138, STORY-022, TASK-018, TASK-079, TASK-080, TASK-096
 
-State confirmed after entry 2026-12-30 — Freigabe (3367c96bd7fe)
+State confirmed after entry 2026-12-30 — Beginn der Umsetzung (372a58e658ca)
 
 ## 2026-10-14 — Befund bei der Welt-Ansicht (Frontend)
 
@@ -109,6 +109,20 @@ State confirmed after entry 2026-12-30 — Freigabe (3367c96bd7fe)
 ### Decided
 
 - Umsetzung wie in der Spec, in neuer Session mit Sonnet (Owner).
+
+### Open
+
+- Die drei Spielstarts mit dem echten Modell, siehe `TASK-138`.
+
+## 2026-12-30 — Beginn der Umsetzung
+
+### Discussed
+
+- Abschnitte: Domäne und Stufenregel; Freigabe; Schema, Adapter und Prompts; Anschluss an Start, Bestätigung und Story-Prompt; Regeltexte und Dokumentation.
+
+### Decided
+
+- Umsetzung auf `claude/task-049-wissen-sichtbarkeit`, ohne Merge und Release (Owner).
 
 ### Open
 

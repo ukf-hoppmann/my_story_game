@@ -17,11 +17,13 @@ from story_game.domain import (
     PromptProfile,
     ReactivateFact,
     RemoveFact,
+    SetFactVisibility,
     SetSceneLocations,
     StateRevision,
     StorySequence,
     StoryState,
     ValidationError,
+    Visibility,
     WorldEntity,
     WorldState,
 )
@@ -161,3 +163,20 @@ def test_a_fact_can_leave_the_active_world_and_come_back_in_one_revision() -> No
 def test_deactivating_the_scene_location_rejects_the_whole_change() -> None:
     with pytest.raises(ValidationError):
         apply(DeactivateFact(SECRET, StorySequence(2)), DeactivateEntity(TAVERN, StorySequence(2)))
+
+
+def test_set_fact_visibility_changes_only_that_fact() -> None:
+    changed = world().apply_operation(
+        SetFactVisibility(SECRET, Visibility.actor_known(MAREN))
+    )
+
+    assert changed.fact(SECRET).visibility == Visibility.actor_known(MAREN)
+    assert changed.fact(sid("f-other")).visibility == Visibility.public()
+    assert changed.knowledge == world().knowledge
+
+
+def test_set_fact_visibility_rejects_an_unknown_fact() -> None:
+    with pytest.raises(InvalidReferenceError):
+        world().apply_operation(
+            SetFactVisibility(sid("f-missing"), Visibility.director_only())
+        )

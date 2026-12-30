@@ -656,6 +656,11 @@ class WorldState:
             )
         return self._replace_fact(replace(fact, inactive_at=None))
 
+    def set_fact_visibility(
+        self, fact_id: StableId, visibility: Visibility
+    ) -> WorldState:
+        return self._replace_fact(replace(self.fact(fact_id), visibility=visibility))
+
     def deactivate_entity(self, entity_id: StableId, at: StorySequence) -> WorldState:
         entity = self.entity(entity_id)
         if entity.inactive_at is not None:
@@ -881,6 +886,7 @@ class WorldState:
             ReactivateFact,
             RemoveFact,
             RemoveLink,
+            SetFactVisibility,
             SetSceneLocations,
             UpdateEntity,
             UpdateGoal,
@@ -910,6 +916,8 @@ class WorldState:
             return self.reactivate_entity(operation.entity_id)
         if isinstance(operation, SetSceneLocations):
             return self.set_scene_locations(operation.location_ids)
+        if isinstance(operation, SetFactVisibility):
+            return self.set_fact_visibility(operation.fact_id, operation.visibility)
         if isinstance(operation, GrantKnowledge):
             return self.add_knowledge(operation.entry)
         if isinstance(operation, AddGoal):

@@ -27,6 +27,7 @@ _TASK_IDS = {
     "main_quest_check",
     "main_quest_next",
     "story_summary",
+    "world_tidy",
     "scene_image_prompt",
     "scene_image_prompt_tags",
     "scene_image_prompt_compact",
@@ -78,7 +79,12 @@ class FilePromptPackageCatalog(PromptPackageCatalog):
         return load_package_file(path, package_id, version)
 
 
-def load_package_file(path: Path, package_id: str, version: str) -> PromptPackage:
+def load_package_file(
+    path: Path,
+    package_id: str,
+    version: str,
+    optional_tasks: frozenset[str] = frozenset(),
+) -> PromptPackage:
     """Parse one package file with the fail-closed checks; shared by every file catalog."""
     try:
         raw_document = tomllib.loads(path.read_text(encoding="utf-8"))
@@ -91,7 +97,7 @@ def load_package_file(path: Path, package_id: str, version: str) -> PromptPackag
             f"{path}: Das Prompt-Paket konnte nicht gelesen werden"
         ) from error
     try:
-        return _parse_package(raw_document, package_id, version, path)
+        return _parse_package(raw_document, package_id, version, path, optional_tasks)
     except InvalidPromptPackageError:
         raise
     except (TypeError, ValueError, KeyError) as error:
@@ -105,6 +111,7 @@ def _parse_package(
     requested_id: str,
     requested_version: str,
     path: Path,
+    optional_tasks: frozenset[str],
 ) -> PromptPackage:
     _keys(document, {"package", "tasks", "categories", "directives"}, "Hauptdokument", path)
     identity = _table(document["package"], "package", path)
@@ -114,7 +121,7 @@ def _parse_package(
     if package_id != requested_id or version != requested_version:
         raise _invalid(path, "package.id und package.version müssen der Referenz entsprechen")
 
-    tasks = _tasks(document["tasks"], path)
+    tasks = _tasks(document["tasks"], path, optional_tasks)
     categories = _categories(document["categories"], path)
     directives = _directives(document["directives"], {task.id for task in tasks}, path)
     return PromptPackage(
@@ -126,7 +133,7 @@ def _parse_package(
     )
 
 
-def _tasks(raw: Any, path: Path) -> list[PromptTask]:
+def _tasks(raw: Any, path: Path, optional_tasks: frozenset[str]) -> list[PromptTask]:
     entries = _array_of_tables(raw, "tasks", path)
     values: list[PromptTask] = []
     seen: set[str] = set()
@@ -135,12 +142,12 @@ def _tasks(raw: Any, path: Path) -> list[PromptTask]:
         _keys(entry, {"id", "text"}, label, path)
         task_id = _unique_id(_text(entry, "id", label, path), seen, label, path)
         values.append(PromptTask(task_id, _text(entry, "text", label, path)))
-    if set(seen) != _TASK_IDS:
+    if not _TASK_IDS - optional_tasks <= set(seen) <= _TASK_IDS:
         raise _invalid(
             path,
             "tasks müssen genau story_initialization, story_generation, story_continuation, "
             "main_quest_narration, main_quest_check, main_quest_next, "
-            "story_summary, "
+            "story_summary, world_tidy, "
             "scene_image_prompt, scene_image_prompt_tags, scene_image_prompt_compact, "
             "worldstate_extraction, die drei "
             "worldstate_extraction_<Teil>-Aufgaben und "

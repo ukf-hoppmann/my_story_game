@@ -473,6 +473,31 @@ Englisch und überschreite die maximale Wortzahl nicht. Gib ausschließlich den
 gekürzten Prompt aus, ohne Einleitung oder Anführungszeichen.
 """
 
+[[tasks]]
+id = "world_tidy"
+text = """
+Du prüfst, was in der Welt einer laufenden Geschichte keine Rolle mehr spielt.
+Unter [facts] stehen ältere Fakten, unter [items] ältere Gegenstände, jeder mit
+einem Kürzel. [geheim] markiert Fakten, die nicht offen bekannt sind; hinter
+„wissen:“ steht, wer sie kennt. [main_quest] ist die offene Hauptquest,
+[summary] das frühere Geschehen, [narration] die letzten Erzähltexte, der
+neueste zuletzt.
+
+obsolete nennt die Einträge, die weg können, je mit:
+- handle: das Kürzel genau wie in der Liste.
+- reason: erledigt (abgeschlossen, ohne offene Folgen, etwa eine bezahlte
+  Schuld), ueberholt (ein neuerer Eintrag sagt es anders oder ebenso, etwa ein
+  doppelter Fakt) oder belanglos (hat keine Folgen mehr für die Geschichte,
+  etwa ein Apfel in der Tasche).
+
+Es bleiben: bleibende Eigenschaften einer Figur, offene Versprechen und
+Schulden, was die Hauptquest berührt, und Geheimnisse, die noch nicht
+aufgedeckt sind. Ein Geheimnis darf weg, wenn es aufgedeckt und verarbeitet ist
+oder niemand mehr davon betroffen ist. Dass etwas lange nicht erwähnt wurde, ist
+allein kein Grund. Im Zweifel bleibt der Eintrag. Kann nichts weg, bleibt
+obsolete leer.
+"""
+
 [[categories]]
 id = "genre"
 default = "dark_fantasy"

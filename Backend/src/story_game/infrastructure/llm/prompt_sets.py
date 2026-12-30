@@ -1,7 +1,7 @@
 """File-backed catalog of the prompt sets of a package version.
 
-A set is ``<root>/<package id>/sets/<label>.toml``. It has exactly the
-structure of its package version, and its ``package.version`` names that
+A set is ``<root>/<package id>/sets/<label>.toml``. It has the structure of
+its package version (tasks added later may be left out), and its ``package.version`` names that
 version; the label is the file name.
 """
 
@@ -21,6 +21,10 @@ from story_game.application.prompt_sets import DEFAULT_PROMPT_SET, PromptSetRefe
 from .prompts import load_package_file
 
 _LABEL = re.compile(r"^[a-z][a-z0-9_]{1,39}$")
+
+# Tasks a set written before they existed may leave out: it overlays the
+# default, so they come from there.
+_OPTIONAL_TASKS = frozenset({"world_tidy"})
 
 
 class FilePromptSetCatalog(PromptSetSource):
@@ -42,7 +46,7 @@ class FilePromptSetCatalog(PromptSetSource):
             raise PromptPackageNotFoundError(
                 f"Der Prompt-Satz {label!r} des Pakets {package_id!r} wurde nicht gefunden"
             )
-        return load_package_file(path, package_id, package_version)
+        return load_package_file(path, package_id, package_version, _OPTIONAL_TASKS)
 
 
 def _label(value: str) -> str:

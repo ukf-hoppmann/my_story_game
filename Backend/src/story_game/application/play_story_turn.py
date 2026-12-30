@@ -46,6 +46,7 @@ from story_game.application.story_turn_errors import StoryTurnError, StoryTurnEr
 from story_game.application.story_summary import SummaryPolicy
 from story_game.application.summarize_story import SummarizeStory, SummarizeStoryRequest
 from story_game.application.turn_call_pool import TurnCallPool
+from story_game.application.world_tidying.tidy_world import TidyWorld, TidyWorldRequest
 from story_game.application.turn_schedule import TurnSchedulePolicy
 from story_game.application.world_tracking import WorldTrackingPolicy
 from story_game.domain import (
@@ -113,7 +114,8 @@ class PlayStoryTurn:
     summary needs only the narration, so the schedule may let it run next to
     the extraction. So does the check of the main quest (with quests and world
     tracking on), whose answer the approval needs; a turn never asks for a new
-    quest. All model calls happen outside the database transaction, so
+    quest. With a due summary the older entries of the world are offered for
+    tidying, queued behind the other calls. All model calls happen outside the database transaction, so
     any failure before the commit simply leaves the previous revision standing.
     """
 
@@ -128,6 +130,7 @@ class PlayStoryTurn:
         commit_turn: CommitCompletedTurn,
         *,
         follow_main_quest: FollowMainQuest,
+        tidy_world: TidyWorld,
         inputs: PlayerInputStore,
         summary_policy: SummaryPolicy,
         world_tracking: WorldTrackingPolicy,
@@ -144,6 +147,7 @@ class PlayStoryTurn:
         self._summarize_story = summarize_story
         self._commit_turn = commit_turn
         self._follow_main_quest = follow_main_quest
+        self._tidy_world = tidy_world
         self._inputs = inputs
         self._summary_policy = summary_policy
         self._world_tracking = world_tracking
@@ -249,6 +253,17 @@ class PlayStoryTurn:
                     if state.configuration.quests_enabled
                     else None
                 )
+                # Tidying goes with the summary and comes last.
+                tidy_call = (
+                    pool.queue_behind(
+                        partial(
+                            self._tidy_world.apply,
+                            TidyWorldRequest(state, narrated.data.text, window),
+                        )
+                    )
+                    if window is not None
+                    else None
+                )
                 extracted = self._extract_changes.apply(
                     ExtractStoryTurnChangesRequest(
                         state.world,
@@ -269,9 +284,20 @@ class PlayStoryTurn:
                     if isinstance(followed, Success):
                         main_quest = followed.data
 
+                tidying = None
+                if tidy_call is not None:
+                    tidied = pool.result_of(tidy_call)
+                    # Neither does a failed tidying call.
+                    if isinstance(tidied, Success):
+                        tidying = tidied.data
+
                 approved = self._approve_changes.apply(
                     ApproveStoryTurnChangesRequest(
-                        state, extracted.data, main_quest, narrated.data.text
+                        state,
+                        extracted.data,
+                        main_quest,
+                        narrated.data.text,
+                        tidying,
                     )
                 )
                 if isinstance(approved, Failure):

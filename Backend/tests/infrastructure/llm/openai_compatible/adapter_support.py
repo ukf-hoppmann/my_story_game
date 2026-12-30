@@ -8,6 +8,9 @@ from story_game.infrastructure.llm.openai_compatible.main_quest_adapters import 
     OpenAiCompatibleMainQuestCheckAdapter,
     OpenAiCompatibleMainQuestDerivationAdapter,
 )
+from story_game.infrastructure.llm.openai_compatible.world_tidy_adapter import (
+    OpenAiCompatibleWorldTidyAdapter,
+)
 from story_game.infrastructure.llm.openai_compatible.models import ChatRequest, ChatResponse
 from story_game.infrastructure.llm.openai_compatible.story_generation_adapter import (
     OpenAiCompatibleStoryGenerationAdapter,
@@ -52,6 +55,10 @@ def turn_extraction_adapter(provider: Provider, client, router=None):
 
 def summary_adapter(provider: Provider, client, router=None):
     return OpenAiCompatibleStorySummaryAdapter(client, provider.provider_id, provider.label, router)
+
+
+def world_tidy_adapter(provider: Provider, client, router=None):
+    return OpenAiCompatibleWorldTidyAdapter(client, provider.provider_id, provider.label, router)
 
 
 def main_quest_check_adapter(provider: Provider, client, router=None):

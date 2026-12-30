@@ -7,8 +7,9 @@ from datetime import datetime
 
 MIN_PARALLEL_CALLS = 1
 MAX_PARALLEL_CALLS = 4
-"""Three extraction parts and the summary at once. A turn can have a fifth call,
-the main quest; it waits for a free slot."""
+"""Three extraction parts and the summary at once. A turn can have two more
+calls, the main quest and, with a summary, the tidying; they wait for a free
+slot."""
 
 
 @dataclass(frozen=True, slots=True)

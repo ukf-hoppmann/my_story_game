@@ -10,7 +10,9 @@ from story_game.application.story_turn_context_models import (
     SelectionBudget,
     SelectionPriority,
 )
+from story_game.domain import Fact
 from tests.application import turn_context_world as w
+from tests.ids import sid
 
 
 def cap(candidates, budget=SelectionBudget(), facts=None, goals=None, knowledge=None):
@@ -160,6 +162,19 @@ def test_the_fact_budget_is_enforced_and_reported() -> None:
 
     assert len(data.facts) == 1
     assert data.truncated is True
+
+
+def test_over_the_limit_the_newest_facts_are_kept() -> None:
+    facts = tuple(Fact(sid(f"f{number}"), f"Satz {number}.") for number in range(5))
+
+    data = cap(
+        [candidate(w.MAREN, SelectionPriority.ALWAYS)],
+        SelectionBudget(max_facts=2),
+        facts=facts,
+        knowledge=(),
+    )
+
+    assert ids(data.facts) == [sid("f3"), sid("f4")]
 
 
 def test_goals_are_never_cut_nor_dropped() -> None:

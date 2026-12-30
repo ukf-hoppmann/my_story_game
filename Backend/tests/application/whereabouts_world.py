@@ -133,12 +133,18 @@ class Run:
         link_handles=None,
         narration: str = "",
         numbers=None,
+        tidying=None,
+        fact_handles=None,
         **rules,
     ) -> None:
         self.before = tavern() if world is None else world
         numbers = numbers or count(1)
         self.diagnostics = FakeDiagnosticsLog()
         extra = {"narration": narration} if narration else {}
+        if tidying is not None:
+            extra["tidying"] = tidying
+        if fact_handles is not None:
+            extra["fact_handles"] = fact_handles
         self.changes = build_approve_world_changes(
             lambda: sid(f"id-{next(numbers)}"), self.diagnostics, **rules
         ).apply(
@@ -155,7 +161,7 @@ class Run:
         state = self.before
         for item in self.changes.operations:
             state = state.apply_operation(item.operation)
-        for operation in self.changes.expired:
+        for operation in (*self.changes.expired, *self.changes.tidied):
             state = state.apply_operation(operation)
         self.after = state
 

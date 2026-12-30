@@ -144,3 +144,42 @@ def test_without_the_rule_a_new_item_is_made() -> None:
 
     assert run.dropped == []
     assert reactivated(run) == []
+
+
+def used_up_cup(*, scene: str) -> WorldState:
+    """Jorin, who is in the tavern, still has the cup on record; it counts no
+    longer. The story is at ``scene``."""
+    world = tavern()
+    places = {e.label: e.id for e in world.entities}
+    return replace(
+        world,
+        entities=tuple(
+            replace(e, inactive_at=StorySequence(2)) if e.id == CUP else e
+            for e in world.entities
+        ),
+        scene_location_ids=(places[scene],),
+    )
+
+
+def test_it_comes_back_when_its_former_owner_is_in_the_scene() -> None:
+    run = back(world=used_up_cup(scene="Die Schenke"))
+
+    assert run.dropped == BACK
+    assert reactivated(run) == [CUP]
+    assert run.whereabouts("Becher") == [("possesses", "Jorin")]
+
+
+def test_it_stays_away_while_its_former_owner_is_elsewhere() -> None:
+    run = back(world=used_up_cup(scene="Die Gilde"))
+
+    assert reactivated(run) == []
+
+
+def test_it_comes_back_when_the_former_owner_arrives_in_the_scene() -> None:
+    run = back(
+        world=used_up_cup(scene="Die Gilde"),
+        removed=("l1",),
+        added=(located("e1", "e5"),),
+    )
+
+    assert reactivated(run) == [CUP]

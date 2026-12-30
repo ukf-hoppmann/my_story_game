@@ -95,14 +95,22 @@ addition to architecture.md and architecture/llm-integration.md. -->
      stays. On such a change every item without an owner whose place was in the
      scene before the turn and no longer is, is marked inactive by a fixed
      policy, with what only it contains. A later new item that carries the name
-     of an inactive item is not created when the place of that item is in the
-     scene before or after the turn: the inactive item becomes active again.
+     of an inactive item is not created when the place of that item or its owner
+     is in the scene before or after the turn: the inactive item becomes active
+     again.
      This is reported like a redirect.
    - **Knowledge:** Who knows a fact is approved entry by entry after the other
      changes; an unusable entry is dropped and the fact stays. Knowledge of a
      new fact that equals an active one goes to that one. A character that
      already knows a fact keeps its entry. The visibility of a secret fact is
      derived without a model call from who knows it; a public fact stays public.
+   - **Tidying:** Facts and items the tidying call names as no longer relevant
+     are marked inactive after the other changes. Every fact and entity stores
+     since which turn it is active. Entries within a fixed grace period, scene
+     facts, items that hold something, and whatever the same turn uses are not
+     tidied by a fixed policy, which also limits how many leave per turn. The
+     other rules on what leaves the world apply regardless. Characters, places,
+     links, goals, and rules are never tidied.
    - **Goals:** A turn MAY count what the narration completes for a stage of the
      open main quest, at most one entry per stage. An entry without a quote, for
      an unknown or full stage, or with a name already counted in that stage is
@@ -120,7 +128,7 @@ addition to architecture.md and architecture/llm-integration.md. -->
    transient `summary_failure` next to the committed turn. The same holds for a
    failed main-quest call: it is tried a second time, then the goals stay as
    they are and the failure is logged.
-6. All model calls of a turn (story, extraction, main quest, summary) MUST
+6. All model calls of a turn (story, extraction, main quest, tidying, summary) MUST
    complete before the commit. The commit is one call to the persistence port
    (see scope `persistence`).
 7. A turn is submitted by storing its player input and runs in the

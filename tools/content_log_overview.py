@@ -41,6 +41,7 @@ STEP_NAMES = {
     "extract_story_turn_changes": "Extraktion",
     "approve_story_turn_changes": "Freigabe",
     "check_main_quest": "Hauptquest prüfen",
+    "find_obsolete_entries": "Aufräumen",
     "derive_main_quest": "Nächste Hauptquest",
     "summarize_story": "Zusammenfassung",
     "generate_initial_story_state": "Spielstart: Story",
@@ -58,6 +59,7 @@ SCHEMA_NAMES = {
     "world_initialization": "Spielstart: Welt",
     "main_quest_check": "Hauptquest prüfen",
     "main_quest_next": "Nächste Hauptquest",
+    "world_tidy": "Aufräumen",
 }
 TASK_NAMES = {
     "story": "Story erzeugen",
@@ -69,6 +71,7 @@ TASK_NAMES = {
     "extraction_entities_relations": "Extraktion: Entitäten und Beziehungen",
     "main_quest_check": "Hauptquest prüfen",
     "main_quest_next": "Nächste Hauptquest",
+    "world_tidy": "Aufräumen",
     **STEP_NAMES,
 }
 

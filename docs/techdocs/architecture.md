@@ -103,7 +103,8 @@ HTTP-Request. Das Frontend fragt den Status der Eingabe ab. Im Reiter „Story-E
 ohne Filter nach Sichtbarkeit; verdeckte Fakten gehen derzeit unmarkiert in den
 Prompt (Kennzeichnung offen, TASK-080). Die vorgeschlagenen
 Fakten und Entitäten können als nicht mehr aktiv markiert werden
-(`inactive_at`, die Zugnummer; `NULL` = aktiv, TASK-093). Sie bleiben im
+(`inactive_at`, die Zugnummer; `NULL` = aktiv, TASK-093). Gehen mehr
+als 20 Fakten in den Kontext, bleiben die neuesten. Sie bleiben im
 Weltzustand als Historie, fallen aber aus allen Eingaben für Prompts
 heraus (Kontextauswahl, Extraktions-Projektion, Szenenbild); Beziehungen und
 Fakten an einer nicht aktiven Entität bleiben unverändert und werden
@@ -230,6 +231,20 @@ und das Gezählte gehen durch die gemeinsame Freigabe und werden mit dem Zug
 gespeichert. Der Aufruf wird einmal wiederholt; scheitert er auch dann, gilt
 der Zug, und die Ziele bleiben. Ist keine Hauptquest offen, läuft er nicht.
 Ohne Quests oder ohne Welt-Tracking läuft er auch nicht.
+
+Damit sich die Welt nicht ansammelt, räumt ein Zug mit fälliger Zusammenfassung
+auf (nur bei eingeschaltetem Welt-Tracking). Die Anwendung wählt ohne Modell die
+dauerhaften Fakten und die Gegenstände aus, die lange genug dabei sind (Fakten
+10, Gegenstände 5 Züge; dafür merken sich beide den Zug, seit dem sie aktiv
+sind, Einträge aus älteren Spielen gelten als alt). Ein eigener Aufruf mit dem
+Modell der Extraktion (Aufgabe `world_tidy`, nie mit der Spielereingabe) nennt,
+was erledigt, überholt oder belanglos ist. Die Freigabe verwirft, was derselbe
+Zug benutzt, und entfernt höchstens 5 Fakten und 3 Gegenstände je Durchgang.
+Entferntes wird nur als nicht mehr aktiv markiert. Ein gescheiterter Aufruf
+kostet nie den Zug. Figuren, Orte, Beziehungen, Ziele und Weltregeln räumt
+niemand auf. Verbindlich: [`story-turn` Regel 4](../development/architecture/story-turn.md),
+[`llm-integration` §6e](../development/architecture/llm-integration.md), Details:
+[llm-integration.md](../development/interfaces/llm-integration.md).
 
 Von allein entsteht keine neue Hauptquest. Der Spieler lässt sich eine
 vorschlagen: Ein Aufruf mit dem Story-Modell leitet sie aus Prämisse,

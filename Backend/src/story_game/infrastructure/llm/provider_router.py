@@ -45,6 +45,9 @@ from story_game.application.llm import (
     TurnChangeCandidate,
     TurnExtractionPort,
     TurnExtractionRequest,
+    WorldTidyPort,
+    WorldTidyRequest,
+    WorldTidyVerdict,
 )
 
 
@@ -110,6 +113,19 @@ class RoutingStorySummaryAdapter(StorySummaryPort):
 
 
 @dataclass(frozen=True, slots=True)
+class RoutingWorldTidyAdapter(WorldTidyPort):
+    adapters: dict[str, WorldTidyPort]
+
+    def find(
+        self, call: LLMGenerationCall[WorldTidyRequest]
+    ) -> OperationResult[WorldTidyVerdict, LLMError]:
+        adapter = self.adapters.get(call.model_selection.provider_id)
+        if adapter is None:
+            return _unknown_provider(call.model_selection.provider_id)
+        return adapter.find(call)
+
+
+@dataclass(frozen=True, slots=True)
 class RoutingMainQuestCheckAdapter(MainQuestCheckPort):
     adapters: dict[str, MainQuestCheckPort]
 
@@ -164,6 +180,7 @@ class RoutingCompactImagePromptAdapter(CompactImagePromptPort):
 __all__ = [
     "RoutingCompactImagePromptAdapter",
     "RoutingMainQuestCheckAdapter",
+    "RoutingWorldTidyAdapter",
     "RoutingMainQuestDerivationAdapter",
     "RoutingSceneImagePromptAdapter",
     "RoutingStoryGenerationAdapter",

@@ -332,6 +332,16 @@ scope remains binding unchanged.
 - While world tracking is disabled (§6c), neither call runs during the game.
   The proposal at game start is not affected.
 
+## 6e. Tidying the world
+
+- What no longer matters MUST be asked in a call of its own, with its own port
+  and prompt task and the model of turn Extraction. It runs only in a turn whose
+  summary is due, only with world tracking enabled, and only when there are
+  older entries to judge. It receives those facts and items, the open main
+  quest, the latest summaries, and the narrations since the last summary, never
+  the player's input. The answer is a candidate (§6). A failed call MUST NOT
+  fail the turn and is not repeated.
+
 ## 7. Extensibility without a universal model service
 
 - Shared generation infrastructure MUST NOT assume that every success value is

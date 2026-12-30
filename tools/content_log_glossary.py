@@ -75,7 +75,8 @@ CAUSE_HELP = {
     "duplicate": "Gleiches: diesen Fakt oder diese Beziehung gibt es schon; er wird nicht noch einmal gespeichert.",
     "superseded": "Überstimmt: ein Gegenstand hat nur einen Verbleib; ein anderer Besitzer oder Ort desselben Vorschlags geht vor.",
     "only_mentioned": "Nur erwähnt: der neue Gegenstand hat keinen Verbleib und kommt nur in wörtlicher Rede vor; er wird nicht angelegt.",
-    "returned": "Zurückgekehrt: ein gleichnamiger Gegenstand lag noch am Schauplatz; er wird wieder aktiv, Verweise zeigen auf ihn.",
+    "returned": "Zurückgekehrt: ein gleichnamiger Gegenstand lag noch am Schauplatz oder gehörte jemandem dort; er wird wieder aktiv, Verweise zeigen auf ihn.",
+    "over_limit": "Über der Obergrenze: je Durchgang verschwinden nur wenige Einträge; der Rest bleibt bis zum nächsten Mal.",
 }
 CAUSE_LABELS = {
     "invariant": "Regelverstoß", "unknown_reference": "Unbekannter Verweis",
@@ -90,6 +91,7 @@ CAUSE_LABELS = {
     "superseded": "Überstimmter Verbleib",
     "only_mentioned": "Nur in Rede genannt",
     "returned": "Zurückgekehrt (umgeleitet)",
+    "over_limit": "Über der Obergrenze",
 }
 AREA_LABELS = {
     "added_links": "Beziehungen", "new_entities": "Neue Dinge", "added_facts": "Fakten",
@@ -98,6 +100,7 @@ AREA_LABELS = {
     "deactivated_entities": "Stillgelegte Dinge",
     "main_quest_end": "Ende der Hauptquest",
     "main_quest_progress": "Gezähltes der Hauptquest",
+    "obsolete": "Aufräumen",
 }
 STATUS_HELP = {
     "done": "Der Zug wurde fertig erzählt und gespeichert.",

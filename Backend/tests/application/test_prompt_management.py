@@ -383,7 +383,9 @@ def test_seeding_adds_the_main_quest_narration_to_a_database_that_lacks_it() -> 
     )
 
 
-@pytest.mark.parametrize("task_id", ["main_quest_check", "main_quest_next"])
+@pytest.mark.parametrize(
+    "task_id", ["main_quest_check", "main_quest_next", "world_tidy"]
+)
 def test_seeding_adds_a_new_main_quest_task_to_a_database_that_lacks_it(
     task_id: str,
 ) -> None:

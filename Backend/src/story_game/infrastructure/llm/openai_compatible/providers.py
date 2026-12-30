@@ -21,6 +21,7 @@ class TaskFormats:
     summary: WireFormat | None = None
     main_quest_check: WireFormat | None = None
     main_quest_next: WireFormat | None = None
+    world_tidy: WireFormat | None = None
     scene_image_prompt: WireFormat | None = None
     compact_image_prompt: WireFormat | None = None
 

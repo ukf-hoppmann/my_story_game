@@ -57,6 +57,7 @@ from story_game.application.main_quest.check_main_quest import CheckMainQuest
 from story_game.application.main_quest.recheck_main_quest import RecheckMainQuest
 from story_game.application.world_approval.approve_goals import ApproveGoals
 from story_game.application.main_quest.follow_main_quest import build_follow_main_quest
+from story_game.application.world_tidying.tidy_world import build_tidy_world
 from story_game.application.main_quest.operations import GoalOperations
 from story_game.application.main_quest.derive_main_quest import DeriveMainQuest
 from story_game.application.main_quest.draft_main_quest import DraftMainQuest
@@ -92,6 +93,8 @@ from story_game.application.llm import (
     SceneImageGenreStyleResolver,
     SceneImagePromptResolver,
     MainQuestCheckPort,
+    WorldTidyPort,
+    WorldTidyPromptResolver,
     MainQuestDerivationPort,
     MainQuestPromptResolver,
     StoryInitializationPromptResolver,
@@ -242,6 +245,9 @@ from story_game.infrastructure.llm.openai_compatible.providers import (
     ChatProvider,
     adapters_by_provider,
 )
+from story_game.infrastructure.llm.openai_compatible.world_tidy_adapter import (
+    OpenAiCompatibleWorldTidyAdapter,
+)
 from story_game.infrastructure.llm.openai_compatible.main_quest_adapters import (
     OpenAiCompatibleMainQuestCheckAdapter,
     OpenAiCompatibleMainQuestDerivationAdapter,
@@ -265,6 +271,7 @@ from story_game.infrastructure.llm.openai_compatible.turn_extraction_adapter imp
 from story_game.infrastructure.llm.provider_router import (
     RoutingCompactImagePromptAdapter,
     RoutingMainQuestCheckAdapter,
+    RoutingWorldTidyAdapter,
     RoutingMainQuestDerivationAdapter,
     RoutingSceneImagePromptAdapter,
     RoutingStoryGenerationAdapter,
@@ -847,6 +854,14 @@ def _main_quest_check_port(clients: _LlmClients) -> MainQuestCheckPort:
     )
 
 
+def _world_tidy_port(clients: _LlmClients) -> WorldTidyPort:
+    return RoutingWorldTidyAdapter(
+        adapters_by_provider(
+            OpenAiCompatibleWorldTidyAdapter, clients.providers, clients.router
+        )
+    )
+
+
 def _compose_report_frontend_error(
     diagnostics: DiagnosticsLog,
 ) -> ReportFrontendError:
@@ -1037,6 +1052,12 @@ def _compose_turn_operations(
             MainQuestPromptResolver(catalog),
             generation_config,
             _main_quest_check_port(clients),
+            diagnostics,
+        ),
+        tidy_world=build_tidy_world(
+            WorldTidyPromptResolver(catalog),
+            generation_config,
+            _world_tidy_port(clients),
             diagnostics,
         ),
         inputs=inputs,

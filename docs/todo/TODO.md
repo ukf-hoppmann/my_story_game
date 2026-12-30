@@ -448,7 +448,8 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
     3. Die Extraktion schlägt den Verlust von Gegenständen vor: weitergegeben
     oder abgelegt, verbraucht oder zerstört (`TASK-094`).
     4. Szenen-Fakten laufen beim Szenenwechsel ab (`TASK-095`).
-    5. Eine Figur kann Wissen vergessen (`TASK-096`).
+    5. Unwichtig gewordene Fakten, Geheimnisse und Gegenstände werden
+    regelmäßig aufgeräumt (`TASK-096`).
     6. Weitere Regeln für Gegenstände lassen sich später ergänzen, ohne den
     Aufbau zu ändern.
     7. Die Änderungen sind getestet und in den Techdocs beschrieben.
@@ -456,27 +457,49 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
     Fakten aufnehmen, Überholtes ausblenden, aber zum Nachvollziehen
     behalten.
 
-- `TASK-096` **Wissen einer Figur vergessen**
+- `TASK-096` **Unwichtig Gewordenes aufräumen**
   - Uid: 9eb3baf9-3a7f-4f4e-9484-b91f440dad02.
   - Type: Task.
   - Parent: `STORY-022`.
   - Required for parent: Yes.
-  - Status: Open.
+  - Status: Awaiting confirmation.
   - Created: 2026-12-21.
   - Priority: Normal.
   - Dependencies: `TASK-049`.
-  - Goal: Eine Figur kann Wissen wieder vergessen: Der Wissenseintrag
-    erhält `forgotten_at` mit der Zugnummer, bleibt erhalten und zählt nicht
-    mehr als aktuelles Wissen der Figur.
+  - Goal: Fakten, Geheimnisse, Wissen und Gegenstände, die keine Rolle mehr
+    spielen, verschwinden regelmäßig aus dem aktiven Spiel und bleiben als
+    Verlauf sichtbar.
+  - Completion criteria: 1. Im Takt der Zusammenfassung nennt das Modell unter
+    den älteren Fakten und Gegenständen, was erledigt, überholt oder belanglos
+    ist.
+    2. Fakten und Gegenstände merken sich, seit welchem Zug sie dabei sind, und
+    haben eine Schonfrist. Feste Regeln schützen gerade Benutztes und
+    begrenzen die Menge je Durchgang.
+    3. Entferntes fehlt samt Wissen in allen Prompt-Eingaben und steht im
+    Verlauf der Welt-Ansicht.
+    4. Ein gescheiterter Aufruf kostet nie den Zug.
+    5. Passen zu viele Fakten in den Story-Prompt, gewinnen die neuesten.
+    6. Die Änderungen sind getestet und in den Techdocs beschrieben.
+  - Summary: Das Spiel räumt regelmäßig auf, damit sich nicht alles ansammelt:
+    Was erledigt oder belanglos ist, geht nicht mehr an das Modell.
+
+- `NEW-figur-vergisst` **Figur vergisst Wissen durch die Handlung**
+  - Type: Task.
+  - Parent: `STORY-022`.
+  - Required for parent: No.
+  - Status: Open.
+  - Created: 2026-12-30.
+  - Priority: Prospective.
+  - Dependencies: `TASK-049`.
+  - Goal: Zeigt die Erzählung, dass eine Figur etwas vergisst, etwa durch
+    einen Zauber, endet ihr Wissen in diesem Zug. Der Fakt bleibt in der Welt.
   - Completion criteria: 1. Eine Domänenoperation setzt `forgotten_at`.
     2. Die Extraktion kann Vergessen vorschlagen; die Freigabe prüft und
     speichert es.
     3. Vergessenes Wissen fehlt in den Prompt-Eingaben und erscheint in der
     Welt-Ansicht als vergessen.
-    4. Das Vergessen liegt vollständig hier; `TASK-049` legt Wissen nur an
-    (geklärt vom Owner am 2026-12-26).
-  - Summary: Figuren können Dinge vergessen; setzt voraus, dass Wissen
-    überhaupt erfasst wird.
+  - Summary: Eine Figur kann etwas wirklich vergessen, zum Beispiel durch
+    einen Vergessenszauber.
 
 - `STORY-024` **Stabile Welt: alles nur einmal, nichts Unnötiges, Figuren mit festem Kern**
   - Uid: 71d372b7-dd46-4970-af32-30e68d42cf04.

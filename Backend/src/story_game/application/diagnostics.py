@@ -234,6 +234,22 @@ class MainQuestCallFailed:
 
 
 @dataclass(frozen=True, slots=True)
+class WorldTidyFailed:
+    """The tidying of a turn was left out; the turn goes on without it."""
+
+    error_kind: str
+
+    def log_name(self) -> str:
+        return "world_tidy_failed"
+
+    def log_level(self) -> EventLevel:
+        return EventLevel.WARNING
+
+    def log_fields(self) -> Mapping[str, object]:
+        return present(error_kind=self.error_kind)
+
+
+@dataclass(frozen=True, slots=True)
 class ProposalRejected:
     """A turn or initialization proposal was discarded as a whole.
 
@@ -314,6 +330,8 @@ class DropCause(StrEnum):
     """A new item without whereabouts that only direct speech speaks of."""
     RETURNED = "returned"
     """A new item that was left behind earlier and is active again; redirected."""
+    OVER_LIMIT = "over_limit"
+    """A tidying proposal beyond the number one pass may remove."""
 
 
 class ProposalOrigin(StrEnum):
@@ -626,6 +644,7 @@ DiagnosticEvent = (
     ModelCallFailed
     | SummaryGenerationFailed
     | MainQuestCallFailed
+    | WorldTidyFailed
     | ProposalRejected
     | ProposalItemDropped
     | ProposalItemCleaned
@@ -683,6 +702,7 @@ __all__ = [
     "Ident",
     "LogEvent",
     "MainQuestCallFailed",
+    "WorldTidyFailed",
     "ModelCallFailed",
     "NullDiagnosticsLog",
     "ProposalItemDropped",

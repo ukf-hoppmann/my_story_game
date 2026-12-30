@@ -10,6 +10,7 @@ Items:
 - my_story_game:TASK-094
 - my_story_game:TASK-095
 - my_story_game:TASK-096
+- my_story_game:NEW-figur-vergisst
 - my_story_game:TASK-103
 
 Fakten, Wissen und Gegenstände nur aufnehmen, wenn sie zählen, und wieder vergessen oder verlieren lassen.

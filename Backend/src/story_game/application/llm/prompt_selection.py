@@ -145,6 +145,19 @@ class SummaryPromptSelectionResolver:
         return self.catalog.load(package_id, package_version).task("story_summary")
 
 
+class WorldTidyPromptResolver:
+    """Resolve the instructions of the tidying call."""
+
+    def __init__(self, catalog: PromptPackageCatalog) -> None:
+        self.catalog = catalog
+
+    def task(self, configuration: GameConfiguration) -> PromptTask:
+        return self.catalog.load(
+            configuration.prompt_package_id,
+            configuration.prompt_package_version,
+        ).task("world_tidy")
+
+
 class MainQuestPromptResolver:
     """Resolve the instructions of the two main-quest calls."""
 
@@ -286,4 +299,5 @@ __all__ = [
     "StoryInitializationPromptResolver",
     "StoryPromptSelectionResolver",
     "SummaryPromptSelectionResolver",
+    "WorldTidyPromptResolver",
 ]

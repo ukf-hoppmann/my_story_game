@@ -22,6 +22,7 @@ from story_game.application.diagnostics import (
 from story_game.application.extract_story_turn_changes import ExtractedTurnChanges
 from story_game.application.main_quest.models import MainQuestCandidate
 from story_game.application.proposal_trace import trace_proposal
+from story_game.application.world_tidying.models import TidyProposal
 from story_game.application.proposals import (
     ProposalEvidence,
     ProposedChange,
@@ -59,6 +60,7 @@ class ApproveStoryTurnChangesRequest:
     main_quest: MainQuestCandidate | None = None
     narration: str = ""
     """The text the changes were extracted from."""
+    tidying: TidyProposal | None = None
 
 
 def build_approve_story_turn_changes(
@@ -119,6 +121,7 @@ class ApproveStoryTurnChanges:
                 sequence=StorySequence(state.story.current_turn_sequence + 1),
                 main_quest=request.main_quest,
                 narration=request.narration,
+                tidying=request.tidying,
             )
         )
         proposed = ProposedChangeSet(
@@ -142,6 +145,7 @@ class ApproveStoryTurnChanges:
             changes=(
                 *(change.operation for change in proposed.changes),
                 *result.data.expired,
+                *result.data.tidied,
             ),
         )
         try:

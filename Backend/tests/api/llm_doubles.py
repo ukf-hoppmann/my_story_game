@@ -22,6 +22,7 @@ from story_game.application.llm import (
     GenerationTask,
     MainQuestOutcome,
     MainQuestVerdict,
+    WorldTidyVerdict,
     ModelSelection,
     StorySummaryText,
     TurnChangeCandidate,
@@ -76,6 +77,11 @@ class FakeStoryGenerationPort:
 class FakeTurnExtractionPort:
     def extract(self, call):
         return Success(TurnChangeCandidate())
+
+
+class FakeWorldTidyPort:
+    def find(self, call):
+        return Success(WorldTidyVerdict())
 
 
 class FakeMainQuestCheckPort:

@@ -50,6 +50,7 @@ from story_game.domain import (
     RemoveLink,
     StableId,
     StateOperation,
+    StorySequence,
     ValidationError,
     WorldState,
 )
@@ -109,7 +110,9 @@ class BuildChanges:
         kept = (*returned, *updates)
 
         built = BuiltItems(request.references, request.drops)
-        self._entity_changes.new_entities(built, candidate, redirected.aliases, profiles)
+        self._entity_changes.new_entities(
+            built, candidate, redirected.aliases, profiles, _since(proposal)
+        )
         self._entity_changes.entity_updates(
             built, world, candidate, redirected.aliases, request.labels
         )
@@ -211,6 +214,7 @@ class BuildChanges:
                         statement=item.statement,
                         subject_id=subject,
                         lifetime=lifetime,
+                        active_since=_since(proposal),
                     )
                 )
 
@@ -254,13 +258,18 @@ def _returned(request: BuildChangesRequest) -> tuple[StateOperation, ...]:
     redirected = request.redirected
     new_entities = request.proposal.candidate.new_entities
     return tuple(
-        ReactivateEntity(entity_id)
+        ReactivateEntity(entity_id, _since(request.proposal))
         for entity_id in dict.fromkeys(
             redirected.entity_ids[new_entities[redirect.index].local_ref]
             for redirect in redirected.redirects
             if redirect.cause is DropCause.RETURNED
         )
     )
+
+
+def _since(proposal: ApproveWorldChangesRequest) -> StorySequence:
+    """Since which turn what the proposal brings is active; the opening is 1."""
+    return proposal.sequence or StorySequence(1)
 
 
 def _redirected_profiles(

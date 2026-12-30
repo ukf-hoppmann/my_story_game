@@ -9,6 +9,7 @@ import type { ImageAccounts } from "../../api/types";
 import { Button } from "../../components/Button/Button";
 import { ErrorBanner } from "../../components/ErrorBanner/ErrorBanner";
 import { formatDateTime } from "../../utils/formatDateTime";
+import { ImageAccountManager } from "./ImageAccountManager";
 
 /** Keyed by the active account and its last change by its parent, so a save replaces the draft. */
 function AccountForm({ data }: { data: ImageAccounts }) {
@@ -61,8 +62,8 @@ function AccountForm({ data }: { data: ImageAccounts }) {
 }
 
 /**
- * Which Modal account renders new images, for all games. The accounts are set
- * up in a file on the server, so they are loaded anew on every visit. Shows
+ * Which Modal account renders new images, for all games. The accounts can
+ * change in a file on the server, so they are loaded anew on every visit. Shows
  * nothing while scene images are switched off: there are no accounts then.
  */
 export function ImageAccountSettings() {
@@ -93,6 +94,7 @@ export function ImageAccountSettings() {
       {data && data.accounts.length > 0 && (
         <AccountForm key={`${data.active_account_id}-${data.updated_at}`} data={data} />
       )}
+      {data && <ImageAccountManager data={data} />}
     </div>
   );
 }

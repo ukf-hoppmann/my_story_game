@@ -185,7 +185,8 @@ Der Import läuft über `POST /api/v1/admin/image/catalog/import`; welches Model
 | Datei | Inhalt | Pflicht | Wirkung |
 |---|---|---|---|
 | `Backend/configs/llm.secrets.toml` | `[providers.groq] api_key`, `[providers.gemini] api_key` | nur für diese Provider | API-Keys; Vorlage `llm.secrets.toml.example` |
-| `Backend/configs/scene_image.secrets.toml` | Je Modal-Konto `[accounts.<kennung>]` mit `url`, `key`, `secret` und optional `label` (sonst die Kennung); für ein einzelnes Konto auch `[modal] key`, `secret` | bei Szenenbildern | Adressen und Proxy-Tokens (`Authorization: Bearer <key>.<secret>`) der Konten, aus denen der Admin wählt; wird bei jedem Bild neu gelesen. Vorlage `scene_image.secrets.toml.example`, Regeln: [Modal-Konten](operations/szenenbilder.md#modal-konten) |
+| `Backend/configs/scene_image.secrets.toml` | Je Modal-Konto `[accounts.<kennung>]` mit `url`, `key`, `secret` und optional `label` (sonst die Kennung); für ein einzelnes Konto auch `[modal] key`, `secret` | nur ohne in der Oberfläche angelegte Konten | Adressen und Proxy-Tokens (`Authorization: Bearer <key>.<secret>`) der Konten, aus denen der Admin wählt; wird bei jedem Bild neu gelesen. Vorlage `scene_image.secrets.toml.example`, Regeln: [Modal-Konten](operations/szenenbilder.md#modal-konten) |
+| `.env` (Projektordner) | `STORY_GAME_SECRET_KEY` (32 Byte, Base64 URL-sicher) | nur um Konten in der Oberfläche anzulegen | verschlüsselt diese Konten in der Datenbank; Erzeugung und Regeln: [Modal-Konten](operations/szenenbilder.md#modal-konten) |
 
 ## Compose (`compose.yaml`, Umgebungsvariablen des Hosts)
 

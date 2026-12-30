@@ -7,11 +7,11 @@
 - Open:
   - Mit echten Modal-Konten ist nichts getestet; das kostet Geld und braucht die Freigabe des Owners. (2026-12-26)
 - Decided:
-  - Konten samt Token stehen nur in der Datei auf dem Server, die Oberfläche wählt nur aus (Owner, 2026-12-26)
+  - Konten lassen sich auch in der Oberfläche anlegen und ändern, Adresse und Token liegen dann verschlüsselt in der Datenbank; ersetzt „nur in der Datei“ (Owner, 2026-12-30)
   - Fehlt das gewählte Konto, wird abgelehnt; kein automatischer Wechsel (Owner, 2026-12-26)
 - References: STORY-012, TASK-041, Techdocs „Szenenbilder betreiben“ (Abschnitt Modal-Konten)
 
-State confirmed after entry 2026-12-26 — Anlage und Umsetzung (ab8b37e5361b)
+State confirmed after entry 2026-12-30 — Konten in der Oberfläche anlegen (686bef972a94)
 
 ## 2026-12-26 — Anlage und Umsetzung
 
@@ -34,3 +34,20 @@ State confirmed after entry 2026-12-26 — Anlage und Umsetzung (ab8b37e5361b)
 ### Open
 
 - Test mit echten Konten. Voraussetzung: In jedem Konto läuft der Bilddienst mit den Modellen und LoRAs aus dem Bildkatalog.
+
+## 2026-12-30 — Konten in der Oberfläche anlegen
+
+### Discussed
+
+- Wunsch des Owners: Konto mit Name und Schlüssel in der Oberfläche anlegen und ändern, und prüfen, ob die Zugangsdaten stimmen. Widerspricht der Entscheidung vom 2026-12-26 und dem Abschlusskriterium 5.
+- Ablage: verschlüsselt in der Datenbank (empfohlen) oder Schreiben in die Secrets-Datei (bräuchte beschreibbare `configs`, Tokens unverschlüsselt).
+
+### Decided
+
+- Verschlüsselt in der Datenbank, Schlüssel aus `STORY_GAME_SECRET_KEY`; Konten der Datei bleiben, nur lesbar (Owner: „Plan so umsetzen“).
+
+### Open
+
+- Abschlusskriterium 5 passt nicht mehr; Änderung braucht die Zustimmung des Owners.
+- Ob die Prüfung bei Modal den Bilddienst startet und Kosten auslöst, ist ungeklärt (Doku nicht erreichbar, kein echtes Konto getestet).
+- Löschen von Konten gibt es nicht.

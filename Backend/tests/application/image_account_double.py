@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from story_game.application.image_accounts import (
     ImageAccount,
+    ImageAccountCheck,
     ImageAccountDirectoryError,
     ImageAccountSelection,
     ImageAccountStoreError,
@@ -43,3 +44,24 @@ class InMemoryImageAccountSelectionStore:
     def _maybe_fail(self) -> None:
         if self.fail_with is not None:
             raise self.fail_with
+
+
+class FixedProbe:
+    def __init__(self) -> None:
+        self.answer = ImageAccountCheck.VALID
+
+    def check(self, account_id: str) -> ImageAccountCheck:
+        return self.answer
+
+
+class InMemorySealedRows:
+    def __init__(self) -> None:
+        self.rows: dict[str, tuple[str, bytes]] = {}
+
+    def list_rows(self) -> tuple[tuple[str, str, bytes], ...]:
+        return tuple((key, label, sealed) for key, (label, sealed) in self.rows.items())
+
+    def insert(self, account_id: str, label: str, sealed: bytes) -> None:
+        self.rows[account_id] = (label, sealed)
+
+    replace = insert

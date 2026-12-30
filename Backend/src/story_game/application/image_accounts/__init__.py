@@ -1,12 +1,24 @@
 """Global admin setting: which account at the image provider renders new images.
 
-The accounts with their addresses and tokens are configured on the server;
-the application knows only their ids and labels.
+Accounts come from a file on the server or are entered by an admin. Their
+addresses and tokens are kept by the infrastructure: the application passes
+entered values on once and reads back only ids and labels.
 """
 
+from .editing import (
+    CheckImageAccount,
+    CheckImageAccountRequest,
+    CreateImageAccount,
+    CreateImageAccountRequest,
+    UpdateImageAccount,
+    UpdateImageAccountRequest,
+)
 from .errors import ImageAccountError, ImageAccountErrorKind
 from .models import (
     ImageAccount,
+    ImageAccountCheck,
+    ImageAccountDetails,
+    ImageAccountSaved,
     ImageAccountSelection,
     ImageAccountsView,
     active_account_id,
@@ -21,12 +33,29 @@ from .operations import (
 from .ports import (
     ImageAccountDirectory,
     ImageAccountDirectoryError,
+    ImageAccountKeyMissingError,
+    ImageAccountProbe,
     ImageAccountSelectionReader,
     ImageAccountSelectionWriter,
     ImageAccountStoreError,
+    ImageAccountUnreadableError,
+    ImageAccountVault,
 )
 
 __all__ = [
+    "CheckImageAccount",
+    "CheckImageAccountRequest",
+    "CreateImageAccount",
+    "CreateImageAccountRequest",
+    "ImageAccountCheck",
+    "ImageAccountDetails",
+    "ImageAccountKeyMissingError",
+    "ImageAccountProbe",
+    "ImageAccountSaved",
+    "ImageAccountUnreadableError",
+    "ImageAccountVault",
+    "UpdateImageAccount",
+    "UpdateImageAccountRequest",
     "GetImageAccounts",
     "GetImageAccountsRequest",
     "ImageAccount",

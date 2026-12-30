@@ -102,7 +102,8 @@ function mockLoad(setting: ImageSettingVersion | null, catalog: ImageCatalog = C
     updated_by: null,
   });
   vi.spyOn(client, "fetchImageAccounts").mockResolvedValue({
-    accounts: [{ account_id: "standard", label: "Standard" }],
+    accounts: [{ account_id: "standard", label: "Standard", editable: false, readable: true }],
+    can_edit: true,
     active_account_id: "standard",
     updated_at: null,
     updated_by: null,

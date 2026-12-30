@@ -280,8 +280,10 @@ PostgreSQL ist der einzige persistente Speicher
 - Regel für automatische Szenenbilder (`scene_image_automation_setting`,
   höchstens eine Zeile; ohne Zeile ist die Automatik aus).
 - Gewähltes Modal-Konto (`image_account_selection`, höchstens eine Zeile; ohne
-  Zeile das erste eingerichtete Konto). Gespeichert ist nur die Kennung, Adresse
-  und Token stehen allein in `scene_image.secrets.toml`.
+  Zeile das erste eingerichtete Konto).
+- In der Oberfläche angelegte Modal-Konten (`image_accounts`): Name sowie
+  Adresse und Token, verschlüsselt mit `STORY_GAME_SECRET_KEY`. Konten aus
+  `scene_image.secrets.toml` stehen nur in der Datei.
 - System-Prompts (`system_prompts`) und Modellwahl je Task
   (`llm_task_settings`): append-only, je Eintrag genau eine aktive Version;
   beim ersten Start aus TOML übernommen, danach gilt die Datenbank.

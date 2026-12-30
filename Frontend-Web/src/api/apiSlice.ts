@@ -4,7 +4,9 @@ import {
   archiveSceneImage,
   createSceneImage,
   fetchImageCatalog,
+  checkImageAccount,
   fetchImageAccounts,
+  saveImageAccount,
   fetchImageSetting,
   fetchImageSettingHistory,
   importImageCatalog,
@@ -61,7 +63,10 @@ import { toQueryError, type QueryError } from "./queryError";
 import type {
   AdminModelOverview,
   AdminPromptSetOverview,
+  ImageAccountCheck,
+  ImageAccountInput,
   ImageAccounts,
+  SavedImageAccount,
   ImageCatalog,
   ImageCatalogImportResult,
   ImageSettingFields,
@@ -638,6 +643,28 @@ export const apiSlice = createApi({
       },
       providesTags: ["ImageAccount"],
     }),
+    saveImageAccount: builder.mutation<
+      SavedImageAccount,
+      { accountId: string | null; input: ImageAccountInput }
+    >({
+      queryFn: async ({ accountId, input }) => {
+        try {
+          return { data: await saveImageAccount(accountId, input) };
+        } catch (error) {
+          return { error: toQueryError(error, "apiSlice.saveImageAccount") };
+        }
+      },
+      invalidatesTags: ["ImageAccount"],
+    }),
+    checkImageAccount: builder.mutation<{ status: ImageAccountCheck }, string>({
+      queryFn: async (accountId) => {
+        try {
+          return { data: await checkImageAccount(accountId) };
+        } catch (error) {
+          return { error: toQueryError(error, "apiSlice.checkImageAccount") };
+        }
+      },
+    }),
     selectImageAccount: builder.mutation<ImageAccounts, string>({
       queryFn: async (accountId) => {
         try {
@@ -773,6 +800,8 @@ export const {
   useSaveImageSettingMutation,
   useImageSettingHistoryQuery,
   useImageAccountsQuery,
+  useSaveImageAccountMutation,
+  useCheckImageAccountMutation,
   useSelectImageAccountMutation,
   useBackendVersionQuery,
   useSceneImageCapabilitiesQuery,

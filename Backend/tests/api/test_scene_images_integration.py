@@ -438,14 +438,14 @@ def test_a_new_account_can_be_selected_and_renders_the_next_image_without_a_rest
         second = generate_image(client, run_id)
         with_studio = rendered_with()
 
-    assert before["accounts"] == [{"account_id": "standard", "label": "Standard"}]
+    assert before["accounts"] == [{"account_id": "standard", "label": "Standard", "editable": False, "readable": True}]
     assert before["active_account_id"] == "standard"
     assert (first["status"], second["status"]) == ("ready", "ready")
     assert with_standard == [("/generate", "Bearer wk-test.ws-test")] * 2  # both stages
     assert selected.status_code == 200, selected.text
     assert selected.json()["accounts"] == [
-        {"account_id": "standard", "label": "Standard"},
-        {"account_id": "studio", "label": "Studio"},
+        {"account_id": "standard", "label": "Standard", "editable": False, "readable": True},
+        {"account_id": "studio", "label": "Studio", "editable": False, "readable": True},
     ]
     assert "wk-" not in selected.text and outside not in selected.text
     assert with_studio == [("/studio/generate", "Bearer wk-studio.ws-studio")] * 2

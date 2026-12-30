@@ -5,11 +5,13 @@ from __future__ import annotations
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, HTTPException, status
+from pydantic import SecretStr
 
 from story_game.api.auth import VerifiedCaller
 from story_game.api.dependencies import ApiDependencies, get_api_dependencies, require_admin
 from story_game.api.results import OperationFailed, unwrap
 from story_game.api.schemas.admin_image import (
+    ImageAccountCheckModel,
     ImageAccountModel,
     ImageAccountsModel,
     ImageCatalogImportResultModel,
@@ -21,15 +23,22 @@ from story_game.api.schemas.admin_image import (
     ImageLoraModel,
     ImageModelModel,
     ImportImageCatalogRequestModel,
+    SaveImageAccountRequestModel,
+    SavedImageAccountModel,
     SelectImageAccountRequestModel,
     SelectedLoraModel,
     SkippedCatalogEntryModel,
 )
 from story_game.application.image_accounts import (
+    CheckImageAccountRequest,
+    CreateImageAccountRequest,
     GetImageAccountsRequest,
+    ImageAccountDetails,
+    ImageAccountSaved,
     ImageAccountOperations,
     ImageAccountsView,
     SelectImageAccountRequest,
+    UpdateImageAccountRequest,
 )
 from story_game.application.image_catalog import (
     GetImageGenerationSettingRequest,
@@ -126,12 +135,35 @@ def _accounts_model(view: ImageAccountsView) -> ImageAccountsModel:
     selection = view.selection
     return ImageAccountsModel(
         accounts=[
-            ImageAccountModel(account_id=account.account_id, label=account.label)
+            ImageAccountModel(
+                account_id=account.account_id,
+                label=account.label,
+                editable=account.editable,
+                readable=account.readable,
+            )
             for account in view.accounts
         ],
         active_account_id=view.active_account_id,
         updated_at=None if selection is None else selection.updated_at,
         updated_by=None if selection is None else selection.updated_by,
+        can_edit=view.can_edit,
+    )
+
+
+def _details(payload: SaveImageAccountRequestModel) -> ImageAccountDetails:
+    def value(secret: SecretStr | None) -> str | None:
+        return None if secret is None else secret.get_secret_value()
+
+    return ImageAccountDetails(
+        payload.label, value(payload.url), value(payload.key), value(payload.secret)
+    )
+
+
+def _saved_model(saved: ImageAccountSaved) -> SavedImageAccountModel:
+    return SavedImageAccountModel(
+        account_id=saved.account_id,
+        accounts=_accounts_model(saved.view),
+        check=saved.check,
     )
 
 
@@ -265,3 +297,47 @@ def select_account(
             )
         )
     )
+
+
+@router.post(
+    "/accounts",
+    response_model=SavedImageAccountModel,
+    status_code=status.HTTP_201_CREATED,
+    summary="Enter a new image account and check its token",
+)
+def create_account(
+    payload: SaveImageAccountRequestModel,
+    dependencies: Annotated[ApiDependencies, Depends(get_api_dependencies)],
+    _admin: Annotated[VerifiedCaller, Depends(require_admin)],
+) -> SavedImageAccountModel:
+    request = CreateImageAccountRequest(_details(payload))
+    return _saved_model(unwrap(_accounts(dependencies).create.apply(request)))
+
+
+@router.put(
+    "/accounts/{account_id}",
+    response_model=SavedImageAccountModel,
+    summary="Change an entered image account and check its token",
+)
+def update_account(
+    account_id: str,
+    payload: SaveImageAccountRequestModel,
+    dependencies: Annotated[ApiDependencies, Depends(get_api_dependencies)],
+    _admin: Annotated[VerifiedCaller, Depends(require_admin)],
+) -> SavedImageAccountModel:
+    request = UpdateImageAccountRequest(account_id, _details(payload))
+    return _saved_model(unwrap(_accounts(dependencies).update.apply(request)))
+
+
+@router.post(
+    "/accounts/{account_id}/check",
+    response_model=ImageAccountCheckModel,
+    summary="Ask the image provider whether it accepts an account's token",
+)
+def check_account(
+    account_id: str,
+    dependencies: Annotated[ApiDependencies, Depends(get_api_dependencies)],
+    _admin: Annotated[VerifiedCaller, Depends(require_admin)],
+) -> ImageAccountCheckModel:
+    result = _accounts(dependencies).check.apply(CheckImageAccountRequest(account_id))
+    return ImageAccountCheckModel(status=unwrap(result))

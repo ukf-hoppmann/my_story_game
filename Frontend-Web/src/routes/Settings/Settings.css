@@ -393,3 +393,21 @@ button.settings-chip[aria-pressed="true"] {
   opacity: 0.3;
   cursor: default;
 }
+
+.settings-accounts {
+  list-style: none;
+  margin: 18px 0 0;
+  padding: 0;
+}
+
+.settings-account-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 0;
+}
+
+.settings-account-row > span:first-child {
+  margin-right: auto;
+}

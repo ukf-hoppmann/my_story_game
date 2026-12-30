@@ -3,8 +3,9 @@
 from __future__ import annotations
 
 from collections.abc import Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import datetime
+from enum import StrEnum
 
 
 @dataclass(frozen=True, slots=True)
@@ -13,6 +14,31 @@ class ImageAccount:
 
     account_id: str
     label: str
+    editable: bool = False
+    """Entered by an admin, not set up in the server's file."""
+    readable: bool = True
+    """False when the stored access data cannot be decrypted any more."""
+
+
+class ImageAccountCheck(StrEnum):
+    """What the provider says about an account's access data."""
+
+    VALID = "valid"
+    REJECTED = "rejected"
+    UNREACHABLE = "unreachable"
+
+
+@dataclass(frozen=True, slots=True)
+class ImageAccountDetails:
+    """Entered values of an account; ``None`` keeps the stored one.
+
+    Address and token stay out of ``repr`` so they never reach a log.
+    """
+
+    label: str
+    url: str | None = field(default=None, repr=False)
+    key: str | None = field(default=None, repr=False)
+    secret: str | None = field(default=None, repr=False)
 
 
 @dataclass(frozen=True, slots=True)
@@ -35,6 +61,17 @@ class ImageAccountsView:
     accounts: tuple[ImageAccount, ...]
     active_account_id: str | None
     selection: ImageAccountSelection | None
+    can_edit: bool = False
+    """Whether the server is set up to store entered accounts."""
+
+
+@dataclass(frozen=True, slots=True)
+class ImageAccountSaved:
+    """A created or changed account, the accounts after it, and its check."""
+
+    account_id: str
+    view: ImageAccountsView
+    check: ImageAccountCheck
 
 
 def active_account_id(
@@ -52,6 +89,9 @@ def active_account_id(
 
 __all__ = [
     "ImageAccount",
+    "ImageAccountCheck",
+    "ImageAccountDetails",
+    "ImageAccountSaved",
     "ImageAccountSelection",
     "ImageAccountsView",
     "active_account_id",

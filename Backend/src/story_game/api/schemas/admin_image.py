@@ -5,8 +5,9 @@ from __future__ import annotations
 from datetime import datetime
 from uuid import UUID
 
-from pydantic import Field
+from pydantic import SecretStr, Field
 
+from story_game.application.image_accounts import ImageAccountCheck
 from story_game.application.image_catalog import (
     DEFAULT_MAX_LORAS,
     DEFAULT_REFINE_STRENGTH,
@@ -106,6 +107,8 @@ class ImageGenerationSettingHistoryModel(APIModel):
 class ImageAccountModel(APIModel):
     account_id: str
     label: str
+    editable: bool = False
+    readable: bool = True
 
 
 class ImageAccountsModel(APIModel):
@@ -116,6 +119,27 @@ class ImageAccountsModel(APIModel):
     """Renders the next image; can name an account that is no longer configured."""
     updated_at: datetime | None = None
     updated_by: str | None = None
+    can_edit: bool = False
+    """False while the server has no key to encrypt entered accounts with."""
+
+
+class SaveImageAccountRequestModel(APIModel):
+    """Entered access data; on a change an empty field keeps the stored value."""
+
+    label: str = ""
+    url: SecretStr | None = None
+    key: SecretStr | None = None
+    secret: SecretStr | None = None
+
+
+class ImageAccountCheckModel(APIModel):
+    status: ImageAccountCheck
+
+
+class SavedImageAccountModel(APIModel):
+    account_id: str
+    accounts: ImageAccountsModel
+    check: ImageAccountCheck
 
 
 class SelectImageAccountRequestModel(APIModel):

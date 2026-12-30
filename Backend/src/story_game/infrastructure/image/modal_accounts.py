@@ -27,7 +27,10 @@ class ModalImageAccountDirectory(ImageAccountDirectory):
             accounts = self._load_accounts()
         except AppConfigurationError as error:
             raise ImageAccountDirectoryError(str(error)) from error
-        return tuple(ImageAccount(account.account_id, account.label) for account in accounts)
+        return tuple(
+            ImageAccount(account.account_id, account.label, account.editable, account.readable)
+            for account in accounts
+        )
 
 
 __all__ = ["ModalImageAccountDirectory"]

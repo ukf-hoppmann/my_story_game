@@ -667,16 +667,22 @@ export interface SceneImageAutomationSetting extends SceneImageAutomation {
   updated_by: string | null;
 }
 
-/** One Modal account set up on the server; its address and token never leave the backend. */
+/** One Modal account; its address and token never leave the backend. */
 export interface ImageAccount {
   account_id: string;
   label: string;
+  /** Entered here, not set up in the server's file. */
+  editable: boolean;
+  /** False when the stored access data cannot be decrypted any more. */
+  readable: boolean;
 }
 
 /** The accounts and the one that renders new images (admin view). `active_account_id` can
  *  name an account that is no longer set up; no image is made until another one is chosen. */
 export interface ImageAccounts {
   accounts: ImageAccount[];
+  /** False while the server has no key to store entered accounts with. */
+  can_edit: boolean;
   active_account_id: string | null;
   updated_at: string | null;
   updated_by: string | null;
@@ -754,4 +760,20 @@ export interface ImageSettingResponse {
 
 export interface ImageSettingHistory {
   versions: ImageSettingVersion[];
+}
+
+/** Entered access data; on a change an empty field keeps the stored value. */
+export interface ImageAccountInput {
+  label: string;
+  url: string;
+  key: string;
+  secret: string;
+}
+
+export type ImageAccountCheck = "valid" | "rejected" | "unreachable";
+
+export interface SavedImageAccount {
+  account_id: string;
+  accounts: ImageAccounts;
+  check: ImageAccountCheck;
 }

@@ -16,7 +16,10 @@ import type {
   GoalActionRequest,
   GoalCheckResult,
   GoalStagesRequest,
+  ImageAccountCheck,
+  ImageAccountInput,
   ImageAccounts,
+  SavedImageAccount,
   ImageCatalog,
   ImageCatalogImportResult,
   ImageSettingFields,
@@ -496,6 +499,24 @@ export async function selectImageAccount(accountId: string): Promise<ImageAccoun
   return request("/api/v1/admin/image/accounts/active", {
     method: "PUT",
     body: JSON.stringify({ account_id: accountId }),
+  });
+}
+
+/** Enters a new account, or changes `accountId`; the answer carries the check of its token. */
+export async function saveImageAccount(
+  accountId: string | null,
+  input: ImageAccountInput,
+): Promise<SavedImageAccount> {
+  const path = "/api/v1/admin/image/accounts";
+  return request(accountId === null ? path : `${path}/${encodeURIComponent(accountId)}`, {
+    method: accountId === null ? "POST" : "PUT",
+    body: JSON.stringify(input),
+  });
+}
+
+export async function checkImageAccount(accountId: string): Promise<{ status: ImageAccountCheck }> {
+  return request(`/api/v1/admin/image/accounts/${encodeURIComponent(accountId)}/check`, {
+    method: "POST",
   });
 }
 

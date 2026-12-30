@@ -35,6 +35,7 @@ from .ports import (
     CompactImagePromptPort,
     GenerationConfigurationResolver,
     MainQuestCheckPort,
+    WorldTidyPort,
     MainQuestDerivationPort,
     ModelSelectionResolver,
     PromptPackageCatalog,
@@ -54,7 +55,12 @@ from .scene_image_prompt import (
     SceneImagePromptText,
     SceneImageWorldContext,
 )
-from .world_tidy import ObsoleteEntry, ObsoleteReason
+from .world_tidy import (
+    ObsoleteEntry,
+    ObsoleteReason,
+    WorldTidyRequest,
+    WorldTidyVerdict,
+)
 from .summary import StorySummaryRequest, StorySummaryText, SummarizedTurn
 from .turn_extraction import (
     CandidateEntityUpdate,
@@ -69,6 +75,7 @@ from .prompt_selection import (
     ExtractionPromptSelection,
     ExtractionPromptSelectionResolver,
     MainQuestPromptResolver,
+    WorldTidyPromptResolver,
     ResolvedPromptOption,
     StoryPromptSelection,
     StoryInitializationPromptResolver,
@@ -98,6 +105,10 @@ from .prompts import (
 __all__ = [
     "ObsoleteEntry",
     "ObsoleteReason",
+    "WorldTidyPort",
+    "WorldTidyPromptResolver",
+    "WorldTidyRequest",
+    "WorldTidyVerdict",
     "CompactImagePromptPort",
     "CompactImagePromptRequest",
     "CompactImagePromptResolver",

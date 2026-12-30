@@ -68,18 +68,18 @@ def world_state_text(context: SelectedStoryTurnContext) -> str:
     """
     labels = {entity.id: entity.label for entity in context.entities}
     sections = (
-        ("scene", tuple(_entity_line(item) for item in context.scene_locations)),
-        ("entities", tuple(_entity_line(item) for item in context.entities)),
+        ("scene", tuple(entity_line(item) for item in context.scene_locations)),
+        ("entities", tuple(entity_line(item) for item in context.entities)),
         ("relations", tuple(_link_line(item, labels) for item in context.links)),
         (
             "facts",
             tuple(
-                _fact_line(item, labels, _knowers(item, context.knowledge, labels))
+                fact_line(item, labels, _knowers(item, context.knowledge, labels))
                 for item in context.facts
             ),
         ),
         ("rules", tuple(_rule_line(item) for item in context.rules)),
-        ("goals", tuple(_goal_line(item, labels) for item in context.goals)),
+        ("goals", tuple(goal_line(item, labels) for item in context.goals)),
     )
     rendered = tuple(
         _section(name, lines) for name, lines in sections if lines
@@ -185,13 +185,13 @@ def extraction_projection(excerpt: ExtractionExcerpt) -> TurnExtractionProjectio
     )
     if excerpt.register_truncated:
         register += (_REGISTER_CUT,)
-    entities = tuple(f"{by_id[item.id]} {_entity_line(item)}" for item in excerpt.detailed)
+    entities = tuple(f"{by_id[item.id]} {entity_line(item)}" for item in excerpt.detailed)
     links = tuple(
         f"{handle} {_link_line(link, labels)}"
         for handle, link in zip(link_handles, excerpt.links)
     )
     facts = tuple(
-        f"{handle} {_fact_line(fact, labels)}"
+        f"{handle} {fact_line(fact, labels)}"
         for handle, fact in zip(fact_handles, excerpt.facts)
     )
     sections = {
@@ -252,7 +252,7 @@ def _section(name: str, lines: tuple[str, ...]) -> str:
     return f"[{name}]\n" + "\n".join(lines)
 
 
-def _entity_line(entity: WorldEntity) -> str:
+def entity_line(entity: WorldEntity) -> str:
     parts = [f"{entity.label} ({entity.kind.value})"]
     # Never the technical role: a model copied "player" into the background.
     if entity.actor is not None and entity.actor.role is ActorRole.PLAYER:
@@ -282,7 +282,7 @@ def _link_line(link: EntityLink, labels: dict[StableId, str]) -> str:
     return line
 
 
-def _fact_line(
+def fact_line(
     fact: Fact, labels: dict[StableId, str], knowers: tuple[str, ...] = ()
 ) -> str:
     """``Bertram: Er schuldet Geld. (wissen: Mira, Jonas)``."""
@@ -311,7 +311,7 @@ def _rule_line(rule: WorldRule) -> str:
     return rule.statement
 
 
-def _goal_line(goal: Goal, labels: dict[StableId, str]) -> str:
+def goal_line(goal: Goal, labels: dict[StableId, str]) -> str:
     """``Jonas finden (Hauptquest von Mira) — …``; only open goals get here."""
     # An owner that is no longer active is not part of the slice and not named.
     owners = ", ".join(
@@ -344,6 +344,9 @@ __all__ = [
     "TurnExtractionProjection",
     "configuration_text",
     "extraction_projection",
+    "entity_line",
+    "fact_line",
+    "goal_line",
     "register_line",
     "stage_status",
     "story_history_text",

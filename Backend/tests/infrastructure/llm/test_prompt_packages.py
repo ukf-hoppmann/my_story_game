@@ -19,7 +19,7 @@ from story_game.application.llm import (
     PromptTaskNotFoundError,
     TurnExtractionRequest,
 )
-from story_game.infrastructure.llm import FilePromptPackageCatalog
+from story_game.infrastructure.llm import FilePromptPackageCatalog, FilePromptSetCatalog
 from story_game.infrastructure.llm.openai_compatible import (
     turn_extraction_wire,
 )
@@ -54,6 +54,7 @@ def test_loads_all_categories_defaults_and_non_selectable_boundary_directive() -
         "main_quest_check",
         "main_quest_next",
         "story_summary",
+        "world_tidy",
         "scene_image_prompt",
         "scene_image_prompt_tags",
         "scene_image_prompt_compact",
@@ -268,6 +269,10 @@ def _synthetic_package(variant: str) -> str:
             "[[tasks]]",
             'id = "story_summary"',
             'text = "summary"',
+            "",
+            "[[tasks]]",
+            'id = "world_tidy"',
+            'text = "tidy"',
             "",
             "[[tasks]]",
             'id = "scene_image_prompt"',
@@ -832,3 +837,37 @@ def test_the_length_leaves_the_amount_of_dialogue_to_the_prose_style(
     source: Path, option_id: str
 ) -> None:
     assert "Dialog" not in _option_text(source, "length", option_id)
+
+
+def test_a_set_written_before_the_tidying_task_still_loads(tmp_path: Path) -> None:
+    """A set overlays the default, so the task it lacks comes from there."""
+    shipped = (PROMPT_ROOT / "story.base" / "1.toml").read_text(encoding="utf-8")
+    start = shipped.index('[[tasks]]\nid = "world_tidy"')
+    end = shipped.index("[[categories]]")
+    sets = tmp_path / "story.base" / "sets"
+    sets.mkdir(parents=True)
+    (sets / "mine.toml").write_text(shipped[:start] + shipped[end:], encoding="utf-8")
+
+    package = FilePromptSetCatalog(tmp_path).load_set("story.base", "1", "mine")
+
+    assert "world_tidy" not in {task.id for task in package.tasks}
+
+
+def test_the_default_package_needs_the_tidying_task(tmp_path: Path) -> None:
+    shipped = (PROMPT_ROOT / "story.base" / "1.toml").read_text(encoding="utf-8")
+    start = shipped.index('[[tasks]]\nid = "world_tidy"')
+    end = shipped.index("[[categories]]")
+    (tmp_path / "story.base").mkdir()
+    (tmp_path / "story.base" / "1.toml").write_text(
+        shipped[:start] + shipped[end:], encoding="utf-8"
+    )
+
+    with pytest.raises(InvalidPromptPackageError):
+        FilePromptPackageCatalog(tmp_path).load("story.base", "1")
+
+
+def test_the_tidying_prompt_keeps_what_still_matters() -> None:
+    text = _quest_task("world_tidy")
+
+    for part in ("erledigt", "ueberholt", "belanglos", "Im Zweifel", "Hauptquest", "[geheim]"):
+        assert part in text

@@ -18,6 +18,7 @@ from .contracts import (
     StoryInitializationRequest,
 )
 from .prompts import PromptPackage
+from .world_tidy import WorldTidyRequest, WorldTidyVerdict
 from .main_quest import (
     MainQuestCheckRequest,
     MainQuestDerivationRequest,
@@ -86,6 +87,15 @@ class StorySummaryPort(Protocol):
         self,
         call: LLMGenerationCall[StorySummaryRequest],
     ) -> OperationResult[StorySummaryText, LLMError]: ...
+
+
+class WorldTidyPort(Protocol):
+    """Name the entries of the world that no longer matter."""
+
+    def find(
+        self,
+        call: LLMGenerationCall[WorldTidyRequest],
+    ) -> OperationResult[WorldTidyVerdict, LLMError]: ...
 
 
 class MainQuestCheckPort(Protocol):

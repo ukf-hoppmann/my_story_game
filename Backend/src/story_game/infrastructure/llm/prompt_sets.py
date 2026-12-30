@@ -22,6 +22,10 @@ from .prompts import load_package_file
 
 _LABEL = re.compile(r"^[a-z][a-z0-9_]{1,39}$")
 
+# Tasks a set written before they existed may leave out: it overlays the
+# default, so they come from there.
+_OPTIONAL_TASKS = frozenset({"world_tidy"})
+
 
 class FilePromptSetCatalog(PromptSetSource):
     def __init__(self, root: str | Path) -> None:
@@ -42,7 +46,7 @@ class FilePromptSetCatalog(PromptSetSource):
             raise PromptPackageNotFoundError(
                 f"Der Prompt-Satz {label!r} des Pakets {package_id!r} wurde nicht gefunden"
             )
-        return load_package_file(path, package_id, package_version)
+        return load_package_file(path, package_id, package_version, _OPTIONAL_TASKS)
 
 
 def _label(value: str) -> str:

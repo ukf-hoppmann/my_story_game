@@ -59,6 +59,8 @@ from tests.application.diagnostics_double import FakeDiagnosticsLog
 from tests.application.test_propose_game_run import RecordingProposalStore
 from tests.ids import sid
 from story_game.application.initialize_story import build_initialize_story
+from story_game.application.main_quest.draft_main_quest import DraftMainQuest
+from tests.application.main_quest_double import NEXT_QUEST, derive_operation
 from story_game.application.world_approval.approve_initial_world import ApproveInitialWorld
 
 
@@ -95,10 +97,17 @@ def extraction(extractor, parts: int = 1, diagnostics=NullDiagnosticsLog()):
     )
 
 
-def start(extract_changes, approve_world, diagnostics=NullDiagnosticsLog(), calls=3):
+def start(
+    extract_changes,
+    approve_world,
+    diagnostics=NullDiagnosticsLog(),
+    calls=3,
+    deriver=None,
+):
     return build_initialize_story(
         FixedOpening(),
         extract_changes,
+        DraftMainQuest(derive_operation(deriver)),
         diagnostics,
         turn_schedule=FixedTurnSchedulePolicy(calls),
         approve_world=approve_world,
@@ -313,7 +322,7 @@ class StartExtractor:
         )
 
 
-def propose(extractor, parts: int, calls: int = 3):
+def propose(extractor, parts: int, calls: int = 3, deriver=None):
     numbers = count(1)
     store = RecordingProposalStore()
     initializer = start(
@@ -324,6 +333,7 @@ def propose(extractor, parts: int, calls: int = 3):
             )
         ),
         calls=calls,
+        deriver=deriver,
     )
     result = ProposeGameRun(initializer, store).apply(
         ProposeGameRunRequest(
@@ -372,3 +382,35 @@ def test_a_part_that_keeps_failing_yields_no_proposal(parts: int) -> None:
     assert result.error.kind is StoryInitializationErrorKind.MODEL_FAILURE
     assert result.error.stage is StoryInitializationStage.WORLD_EXTRACTION
     assert not store.saved
+
+
+class CountingDeriver:
+    """Counts itself into the calls that run at the same time."""
+
+    def __init__(self, extractor: StartExtractor) -> None:
+        self.extractor = extractor
+        self.calls = []
+
+    def derive(self, call):
+        extractor = self.extractor
+        with extractor._lock:
+            self.calls.append(call)
+            extractor.running += 1
+            extractor.most = max(extractor.most, extractor.running)
+        time.sleep(0.02)
+        with extractor._lock:
+            extractor.running -= 1
+        return Success(NEXT_QUEST)
+
+
+@pytest.mark.parametrize("calls", [1, 4])
+def test_the_main_quest_call_shares_the_limit_of_the_start(calls: int) -> None:
+    extractor = StartExtractor()
+    deriver = CountingDeriver(extractor)
+
+    result, store = propose(extractor, 3, calls, deriver)
+
+    assert isinstance(result, Success)
+    assert result.data.main_quest == NEXT_QUEST
+    assert len(deriver.calls) == 1
+    assert extractor.most <= calls

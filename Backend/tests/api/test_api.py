@@ -294,6 +294,13 @@ def build_dependencies(
                 generation_config,
                 extraction_port or FakeTurnExtractionPort(),
             ),
+            DraftMainQuest(
+                DeriveMainQuest(
+                    MainQuestPromptResolver(catalog),
+                    generation_config,
+                    main_quest_derivation_port or FakeMainQuestDerivationPort(),
+                )
+            ),
             turn_schedule=FixedTurnSchedulePolicy(),
             approve_world=build_approve_initial_world(),
         ),

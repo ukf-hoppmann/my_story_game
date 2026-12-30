@@ -874,6 +874,7 @@ def _compose_propose_game_run(
         _compose_extract_story_turn_changes(
             settings, catalog, generation_config, clients, diagnostics
         ),
+        _compose_draft_main_quest(catalog, generation_config, clients, diagnostics),
         diagnostics,
         turn_schedule=turn_schedule,
         approve_world=build_approve_initial_world(diagnostics=diagnostics),

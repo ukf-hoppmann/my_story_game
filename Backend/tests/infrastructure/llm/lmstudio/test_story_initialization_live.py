@@ -40,6 +40,12 @@ from story_game.infrastructure.llm.openai_compatible.models import (
 
 from .live_settings import live_base_url
 from story_game.application.initialize_story import build_initialize_story
+from story_game.application.llm import MainQuestPromptResolver
+from story_game.application.main_quest.derive_main_quest import DeriveMainQuest
+from story_game.application.main_quest.draft_main_quest import DraftMainQuest
+from story_game.infrastructure.llm.openai_compatible.main_quest_adapters import (
+    OpenAiCompatibleMainQuestDerivationAdapter,
+)
 from story_game.infrastructure.llm.openai_compatible.turn_extraction_adapter import (
     OpenAiCompatibleTurnExtractionAdapter,
 )
@@ -109,6 +115,13 @@ def test_live_initializes_and_prints_story_and_world_state(
                 ExtractionPromptSelectionResolver(catalog),
                 resolver,
                 OpenAiCompatibleTurnExtractionAdapter(printing_client, "lmstudio", "LM Studio"),
+            ),
+            DraftMainQuest(
+                DeriveMainQuest(
+                    MainQuestPromptResolver(catalog),
+                    resolver,
+                    OpenAiCompatibleMainQuestDerivationAdapter(printing_client, "lmstudio", "LM Studio"),
+                )
             ),
             turn_schedule=FixedTurnSchedulePolicy(),
             approve_world=build_approve_initial_world(),

@@ -127,6 +127,11 @@ from .live_settings import live_base_url
 from story_game.application.extract_story_turn_changes import build_extract_story_turn_changes
 from story_game.application.initialize_story import build_initialize_story
 from story_game.application.llm import MainQuestPromptResolver
+from story_game.application.main_quest.derive_main_quest import DeriveMainQuest
+from story_game.application.main_quest.draft_main_quest import DraftMainQuest
+from story_game.infrastructure.llm.openai_compatible.main_quest_adapters import (
+    OpenAiCompatibleMainQuestDerivationAdapter,
+)
 from story_game.application.main_quest.follow_main_quest import (
     FollowMainQuest,
     build_follow_main_quest,
@@ -485,6 +490,14 @@ class HumanInitStorySupport:
                     OpenAiCompatibleTurnExtractionAdapter(printing, "lmstudio", "LM Studio"),
                     diagnostics,
                 ),
+                DraftMainQuest(
+                    DeriveMainQuest(
+                        MainQuestPromptResolver(_catalog()),
+                        _resolver(),
+                        OpenAiCompatibleMainQuestDerivationAdapter(printing, "lmstudio", "LM Studio"),
+                        diagnostics,
+                    )
+                ),
                 diagnostics,
                 turn_schedule=FixedTurnSchedulePolicy(),
                 approve_world=build_approve_initial_world(),
@@ -833,6 +846,14 @@ class HumanFullPlaythroughSupport:
                         _resolver(),
                         OpenAiCompatibleTurnExtractionAdapter(printing, "lmstudio", "LM Studio"),
                         diagnostics,
+                    ),
+                    DraftMainQuest(
+                        DeriveMainQuest(
+                            MainQuestPromptResolver(_catalog()),
+                            _resolver(),
+                            OpenAiCompatibleMainQuestDerivationAdapter(printing, "lmstudio", "LM Studio"),
+                            diagnostics,
+                        )
                     ),
                     diagnostics,
                     turn_schedule=FixedTurnSchedulePolicy(),

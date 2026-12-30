@@ -78,6 +78,12 @@ from tests.application.test_play_story_turn import (
 from tests.application.test_propose_game_run import configuration
 from tests.ids import sid
 from story_game.application.initialize_story import build_initialize_story
+from story_game.application.llm import MainQuestPromptResolver
+from story_game.application.main_quest.derive_main_quest import DeriveMainQuest
+from story_game.application.main_quest.draft_main_quest import DraftMainQuest
+from story_game.infrastructure.llm.openai_compatible.main_quest_adapters import (
+    OpenAiCompatibleMainQuestDerivationAdapter,
+)
 from story_game.application.world_approval.approve_initial_world import build_approve_initial_world
 from story_game.application.world_approval.approve_story_turn_changes import build_approve_story_turn_changes
 
@@ -139,6 +145,14 @@ def _fake_model(incoming: httpx.Request) -> httpx.Response:
             {
                 "narration": f"{MARKER_PROSE} {MARKER_NAME} betritt den Raum.",
                 "continuation_options": [f"{MARKER_PROSE} weiter"],
+            }
+        )
+    if name == "main_quest_next":
+        return _reply(
+            {
+                "title": f"{MARKER_PROSE} Quest",
+                "description": f"{MARKER_PROSE} Ziel.",
+                "stages": [{"text": f"{MARKER_PROSE} Etappe", "target": 1}],
             }
         )
     if _is_opening(incoming):
@@ -306,6 +320,16 @@ def _start_game(router: LogRouter) -> None:
             _Config(),
             OpenAiCompatibleTurnExtractionAdapter(client, "lmstudio", "LM Studio", router),
             diagnostics,
+        ),
+        DraftMainQuest(
+            DeriveMainQuest(
+                MainQuestPromptResolver(catalog),
+                _Config(),
+                OpenAiCompatibleMainQuestDerivationAdapter(
+                    client, "lmstudio", "LM Studio", router
+                ),
+                diagnostics,
+            )
         ),
         diagnostics,
         turn_schedule=FixedTurnSchedulePolicy(),

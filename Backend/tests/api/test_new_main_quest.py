@@ -17,7 +17,6 @@ from fastapi.testclient import TestClient  # noqa: E402
 
 from story_game.application import Success  # noqa: E402
 from story_game.application.llm import (  # noqa: E402
-    InitialStoryText,
     MainQuestOutcome,
     MainQuestVerdict,
 )
@@ -27,7 +26,6 @@ from story_game.infrastructure.persistence.postgres import (  # noqa: E402
 )
 from tests.api.llm_doubles import (  # noqa: E402
     FakeStoryGenerationPort,
-    FakeStoryInitializationPort,
 )
 from tests.api.test_api import (  # noqa: E402
     build_dependencies,
@@ -54,16 +52,13 @@ class Narrator(FakeStoryGenerationPort):
         return super().generate(call)
 
 
-class OpeningWithoutQuest(FakeStoryInitializationPort):
-    def generate(self, call):
-        return Success(InitialStoryText("[Test] Eröffnungsprosa.", ()))
-
-
 @contextmanager
-def playing(postgres, **ports) -> Iterator[tuple[TestClient, str, Model]]:
+def playing(
+    postgres, start_fails: bool = False, **ports
+) -> Iterator[tuple[TestClient, str, Model]]:
     store, connections = postgres
     store.inputs = PostgresPlayerInputStore(connections)
-    model = Model()
+    model = Model(start_fails)
     dependencies = build_dependencies(
         store,
         main_quest_check_port=model,
@@ -123,16 +118,16 @@ def test_the_next_quest_comes_only_when_the_player_starts_it(
         play_turn_and_wait(client, run_id, "Ich raste.")
 
         assert len(model.checks) == 1
-        assert model.derivations == []
+        assert len(model.derivations) == 1
         before = revision(client, run_id)
         first = propose(client, run_id)
         second = propose(client, run_id, first["title"])
         assert revision(client, run_id) == before
-        assert model.derivations[1].ended_quests == (
+        assert model.derivations[2].ended_quests == (
             "[Test] Quest (erledigt)",
             "Die nächste Quest (abgelehnt)",
         )
-        assert model.derivations[1].narration == "[Test] Zugprosa."
+        assert model.derivations[2].narration == "[Test] Zugprosa."
 
         start(client, run_id, {**second, "title": "Den Turm besteigen"})
 
@@ -154,14 +149,16 @@ def test_a_game_that_began_without_a_main_quest_can_start_one(
     postgres_store,  # noqa: F811
 ) -> None:
     narrator = Narrator()
-    with playing(
-        postgres_store, story_port=narrator, story_init_port=OpeningWithoutQuest()
-    ) as (client, run_id, model):
+    with playing(postgres_store, start_fails=True, story_port=narrator) as (
+        client,
+        run_id,
+        model,
+    ):
         assert goals(client, run_id) == []
 
         start(client, run_id, propose(client, run_id))
 
-        assert model.derivations[0].narration == "[Test] Eröffnungsprosa."
+        assert model.derivations[2].narration == "[Test] Eröffnungsprosa."
         assert summary(client, run_id) == [("Die nächste Quest", "open", None, None)]
         play_turn_and_wait(client, run_id)
         assert "Die nächste Quest" in narrator.worlds[-1]

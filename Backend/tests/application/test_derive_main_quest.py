@@ -35,7 +35,7 @@ def test_the_call_is_made_with_the_story_model_and_the_story_as_prompted() -> No
     assert result == Success(NEXT_QUEST)
     assert resolver.task.value == "story"
     prepared = port.calls[0].request
-    assert prepared.system_prompts[0].startswith("Diese Geschichte braucht ihre nächste")
+    assert prepared.system_prompts[0].startswith("Diese Geschichte braucht eine Hauptquest")
     assert "Eine raue, ressourcenarme" in prepared.configuration
     assert prepared.initial_prompt == "Maren kommt in ein Wirtshaus."
     assert prepared.story_state == (

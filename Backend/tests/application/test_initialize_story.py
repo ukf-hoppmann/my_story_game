@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from dataclasses import replace
 from datetime import UTC, datetime
 
 import pytest
@@ -13,6 +14,7 @@ from story_game.application.initialization_errors import (
 from story_game.application.initialization_models import (
     ControllableCharacterSeed,
     InitializedStory,
+    ProposedMainQuest,
 )
 from story_game.application.extract_story_turn_changes import ExtractedTurnChanges
 from story_game.application.llm import LLMError, LLMErrorKind, TurnChangeCandidate
@@ -22,7 +24,13 @@ from story_game.application.story_turn_context_errors import (
     ContextSelectionErrorKind,
 )
 from story_game.application.story_turn_errors import StoryTurnError, StoryTurnErrorKind
+from story_game.application.diagnostics import (
+    MainQuestCallFailed,
+    NullDiagnosticsLog,
+)
+from story_game.application.main_quest.derive_main_quest import DeriveMainQuestRequest
 from story_game.application.turn_call_pool import TurnCallPool
+from tests.application.diagnostics_double import FakeDiagnosticsLog
 from tests.application.turn_schedule_double import FixedTurnSchedulePolicy
 from story_game.application.initialize_story import (
     InitializeStoryRequest,
@@ -86,15 +94,22 @@ def extraction(candidate: TurnChangeCandidate | None = None) -> Success:
     )
 
 
+QUEST = ProposedMainQuest("Den Schatz finden", "Er liegt im Dungeon.")
+
+
 def initializer(  # type: ignore[no-untyped-def]
     story_generation,
     world_extraction,
     approve_world=None,
     reconcile_seed=None,
+    draft_main_quest=None,
+    diagnostics=NullDiagnosticsLog(),
 ):
     return build_initialize_story(
         story_generation,
         world_extraction,
+        draft_main_quest or RecordingOperation(Success(QUEST)),
+        diagnostics,
         turn_schedule=FixedTurnSchedulePolicy(),
         approve_world=approve_world or RecordingOperation(Success(WorldState())),
         reconcile_seed=reconcile_seed or PassThroughReconciliation(),
@@ -131,7 +146,9 @@ def test_orchestrates_story_then_world_and_returns_both_transient_states() -> No
     )
 
     assert result == Success(
-        InitializedStory(story, world, "Der Dungeon", ("Weitergehen", "Umkehren"))
+        InitializedStory(
+            story, world, "Der Dungeon", ("Weitergehen", "Umkehren"), QUEST
+        )
     )
     assert story_generation.requests[0].initial_prompt == "Maren geht in den Dungeon."
     request = world_extraction.requests[0]
@@ -326,3 +343,101 @@ def test_a_failed_reconciliation_fails_the_initialization() -> None:
     )
 
     assert result == Failure(error)
+
+
+def _opening() -> RecordingOperation:
+    story = StoryState(
+        initialization=StoryInitialization(
+            "Maren geht los.", "Maren betritt den Dungeon.", datetime(2026, 8, 10, tzinfo=UTC)
+        )
+    )
+    return RecordingOperation(Success(GeneratedStoryOpening(story)))
+
+
+def _start(initialize, configured=None, seeds=()):
+    return initialize.apply(
+        InitializeStoryRequest(configured or configuration(), "Maren geht los.", seeds)
+    )
+
+
+def test_the_main_quest_is_drafted_from_the_prompt_and_the_opening() -> None:
+    draft = RecordingOperation(Success(QUEST))
+    seeds = (ControllableCharacterSeed("Maren"), ControllableCharacterSeed("Alma"))
+    director = replace(
+        configuration(),
+        prompt_profile=replace(
+            configuration().prompt_profile,
+            control_mode="director",
+            perspective="third_person_omniscient",
+        ),
+    )
+
+    result = _start(
+        initializer(_opening(), RecordingOperation(extraction()), draft_main_quest=draft),
+        director,
+        seeds,
+    )
+
+    assert isinstance(result, Success)
+    assert result.data.main_quest == QUEST
+    assert draft.requests == [
+        DeriveMainQuestRequest(
+            configuration=director,
+            initial_prompt="Maren geht los.",
+            summaries=(),
+            recent_turns=(),
+            narration="Maren betritt den Dungeon.",
+            player_characters=("Maren", "Alma"),
+            ended_quests=(),
+        )
+    ]
+
+
+def test_without_quests_no_main_quest_is_drafted() -> None:
+    draft = RecordingOperation(Success(QUEST))
+
+    result = _start(
+        initializer(_opening(), RecordingOperation(extraction()), draft_main_quest=draft),
+        replace(configuration(), quests_enabled=False),
+    )
+
+    assert isinstance(result, Success)
+    assert result.data.main_quest is None
+    assert draft.requests == []
+
+
+def test_a_failed_main_quest_is_logged_and_the_proposal_still_exists() -> None:
+    error = StoryTurnError(
+        StoryTurnErrorKind.MODEL_TIMEOUT,
+        "Zu langsam.",
+        LLMError(LLMErrorKind.TIMEOUT, "Zu langsam."),
+    )
+    diagnostics = FakeDiagnosticsLog()
+
+    result = _start(
+        initializer(
+            _opening(),
+            RecordingOperation(extraction()),
+            draft_main_quest=RecordingOperation(Failure(error)),
+            diagnostics=diagnostics,
+        )
+    )
+
+    assert isinstance(result, Success)
+    assert result.data.main_quest is None
+    assert MainQuestCallFailed("main_quest_next", "model_timeout") in diagnostics.recorded
+
+
+def test_a_failed_extraction_fails_the_start_despite_a_drafted_quest() -> None:
+    error = StoryTurnError(
+        StoryTurnErrorKind.MODEL_TIMEOUT,
+        "Zu langsam.",
+        LLMError(LLMErrorKind.TIMEOUT, "Zu langsam."),
+    )
+
+    result = _start(
+        initializer(_opening(), RecordingOperation(Failure(error)))
+    )
+
+    assert isinstance(result, Failure)
+    assert result.error.stage is StoryInitializationStage.WORLD_EXTRACTION

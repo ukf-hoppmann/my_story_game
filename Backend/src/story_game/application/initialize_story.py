@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
+from functools import partial
 
 from story_game.application.world_approval.approve_initial_world import (
     ApproveInitialWorld,
@@ -10,7 +11,11 @@ from story_game.application.world_approval.approve_initial_world import (
     build_approve_initial_world,
 )
 from story_game.application.contracts import Failure, OperationResult, Success
-from story_game.application.diagnostics import DiagnosticsLog, NullDiagnosticsLog
+from story_game.application.diagnostics import (
+    DiagnosticsLog,
+    MainQuestCallFailed,
+    NullDiagnosticsLog,
+)
 from story_game.application.extract_story_turn_changes import (
     ExtractStoryTurnChanges,
     ExtractStoryTurnChangesRequest,
@@ -24,7 +29,12 @@ from story_game.application.initialization_errors import (
 from story_game.application.initialization_models import (
     ControllableCharacterSeed,
     InitializedStory,
+    ProposedMainQuest,
 )
+from story_game.application.main_quest.derive_main_quest import (
+    DeriveMainQuestRequest,
+)
+from story_game.application.main_quest.draft_main_quest import DraftMainQuest
 from story_game.application.reconcile_seed_character import (
     ReconcileSeedCharacter,
     ReconcileSeedCharacterRequest,
@@ -58,6 +68,7 @@ class InitializeStoryRequest:
 def build_initialize_story(
     story_generation: GenerateInitialStoryState,
     extract_changes: ExtractStoryTurnChanges,
+    draft_main_quest: DraftMainQuest,
     diagnostics: DiagnosticsLog = NullDiagnosticsLog(),
     *,
     turn_schedule: TurnSchedulePolicy,
@@ -68,6 +79,7 @@ def build_initialize_story(
     return InitializeStory(
         story_generation,
         extract_changes,
+        draft_main_quest,
         diagnostics,
         turn_schedule=turn_schedule,
         approve_world=approve_world
@@ -78,6 +90,10 @@ def build_initialize_story(
 
 class InitializeStory:
     """Run opening generation, extraction and its approval in order.
+
+    While quests are enabled, the main quest is drafted from the prompt and the
+    opening, behind the extraction in the same pool; without one the proposal
+    still comes (llm-integration §6d).
 
     The extraction is the one of a turn, run against an empty world and split
     and limited by the same settings; it only yields an untrusted candidate.
@@ -91,6 +107,7 @@ class InitializeStory:
         self,
         story_generation: GenerateInitialStoryState,
         extract_changes: ExtractStoryTurnChanges,
+        draft_main_quest: DraftMainQuest,
         diagnostics: DiagnosticsLog = NullDiagnosticsLog(),
         *,
         turn_schedule: TurnSchedulePolicy,
@@ -99,6 +116,7 @@ class InitializeStory:
     ) -> None:
         self._story_generation = story_generation
         self._extract_changes = extract_changes
+        self._draft_main_quest = draft_main_quest
         self._turn_schedule = turn_schedule
         self._approve_world = approve_world
         self._diagnostics = diagnostics
@@ -121,6 +139,16 @@ class InitializeStory:
         assert opening is not None  # a generated opening always carries it
         self._diagnostics.trace("initialize_story.world_extraction.start")
         with TurnCallPool(self._turn_schedule.schedule().max_parallel_calls) as pool:
+            quest_call = (
+                pool.queue_behind(
+                    partial(
+                        self._draft_main_quest.apply,
+                        _main_quest_request(request, opening.narration),
+                    )
+                )
+                if request.configuration.quests_enabled
+                else None
+            )
             extracted = self._extract_changes.apply(
                 ExtractStoryTurnChangesRequest(
                     WorldState(),
@@ -131,8 +159,13 @@ class InitializeStory:
                     opening=True,
                 )
             )
-        if isinstance(extracted, Failure):
-            return Failure(_world_extraction_failure(extracted.error))
+            if isinstance(extracted, Failure):
+                return Failure(_world_extraction_failure(extracted.error))
+            main_quest = (
+                None
+                if quest_call is None
+                else self._proposed(pool.result_of(quest_call))
+            )
         self._diagnostics.trace("initialize_story.world_approval.start")
         approved = self._approve_world.apply(
             ApproveInitialWorldRequest(extracted.data.candidate, opening.narration)
@@ -156,9 +189,38 @@ class InitializeStory:
                 reconciled.data,
                 generated.data.suggested_title,
                 generated.data.continuation_options,
-                generated.data.main_quest,
+                main_quest,
             )
         )
+
+    def _proposed(
+        self, drafted: OperationResult[ProposedMainQuest, StoryTurnError]
+    ) -> ProposedMainQuest | None:
+        if isinstance(drafted, Failure):
+            self._diagnostics.record(
+                MainQuestCallFailed(
+                    call="main_quest_next", error_kind=drafted.error.kind.value
+                )
+            )
+            return None
+        return drafted.data
+
+
+def _main_quest_request(
+    request: InitializeStoryRequest, narration: str
+) -> DeriveMainQuestRequest:
+    """The first quest: no story yet besides the prompt and the opening."""
+    return DeriveMainQuestRequest(
+        configuration=request.configuration,
+        initial_prompt=request.initial_prompt,
+        summaries=(),
+        recent_turns=(),
+        narration=narration,
+        player_characters=tuple(
+            seed.name for seed in request.controllable_characters
+        ),
+        ended_quests=(),
+    )
 
 
 def _world_extraction_failure(

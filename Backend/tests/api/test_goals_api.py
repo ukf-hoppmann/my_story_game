@@ -230,9 +230,9 @@ def test_a_new_quest_is_proposed_and_started(client: TestClient) -> None:
 
     assert proposed.status_code == 200, proposed.text
     assert proposed.json() == {
-        "title": "[Test] Nächste Quest",
+        "title": "[Test] Quest",
         "description": "[Test] Ziel der Quest.",
-        "stages": [{"text": "[Test] Nächste Quest", "target": 1}],
+        "stages": [{"text": "[Test] Quest", "target": 1}],
     }
     assert game(client, run_id)["revision"] == revision
     assert propose(client, run_id, revision).status_code == 200

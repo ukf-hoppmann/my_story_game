@@ -89,7 +89,7 @@ class FakeMainQuestCheckPort:
 class FakeMainQuestDerivationPort:
     def derive(self, call):
         return Success(
-            ProposedMainQuest("[Test] Nächste Quest", "[Test] Ziel der Quest.")
+            ProposedMainQuest("[Test] Quest", "[Test] Ziel der Quest.")
         )
 
 

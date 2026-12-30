@@ -2,8 +2,8 @@
 
 ## State
 
-- Goal/Status: Wissen und Sichtbarkeit im Backend befüllen; Umsetzung läuft. (2026-12-30)
-- Next step: Fünf Abschnitte umsetzen, dann Ergebnis in der Planungs-Session prüfen. (2026-12-30)
+- Goal/Status: Wissen und Sichtbarkeit im Backend befüllen; umgesetzt und getestet, wartet auf Bestätigung. (2026-12-30)
+- Next step: Ergebnis in der Planungs-Session prüfen, dann Bestätigung durch den Owner. (2026-12-30)
 - Open:
   - Drei Spielstarte mit dem echten Modell aus `TASK-138` stehen noch aus (2026-12-30)
 - Decided:
@@ -16,7 +16,7 @@
   - Sichtbarkeit wird in der UI nur angezeigt, nicht gefiltert; ein Spieler-/Spielleitungsmodus ist eine spätere Entscheidung. (2026-10-14)
 - References: Spec TASK-049_spec.md; TASK-138, STORY-022, TASK-018, TASK-079, TASK-080, TASK-096
 
-State confirmed after entry 2026-12-30 — Beginn der Umsetzung (372a58e658ca)
+State confirmed after entry 2026-12-30 — Umsetzung abgeschlossen (45e507d94599)
 
 ## 2026-10-14 — Befund bei der Welt-Ansicht (Frontend)
 
@@ -127,3 +127,21 @@ State confirmed after entry 2026-12-30 — Beginn der Umsetzung (372a58e658ca)
 ### Open
 
 - Die drei Spielstarts mit dem echten Modell, siehe `TASK-138`.
+
+## 2026-12-30 — Umsetzung abgeschlossen
+
+### Discussed
+
+- Auf `claude/task-049-wissen-sichtbarkeit` umgesetzt. Grün: Backend-Tests mit PostgreSQL 16 (10 Live-Tests gegen LM Studio nicht ausgeführt), Architekturtests, Tool-Tests, mypy. Durchgehender Ablauf in `Backend/tests/api/test_knowledge_walkthrough.py`. Frontend-Prüfungen nicht ausgeführt (nur zwei Kommentare geändert).
+- Kriterien: 1. und 2. umgesetzt, 3. durch Tests gedeckt.
+
+### Decided
+
+- Ein schon bekanntes Wissen wird als verworfen mit Ursache `duplicate` gemeldet; der alte Eintrag bleibt.
+- Die Faktenzeile im Story-Prompt nennt nur Wissende, die zum ausgewählten Kontext gehören (wie bei den Besitzern von Zielen).
+- Deutscher Aufgabentext des Vergleichstools (`tools/extraction_bench/prompts/v1.md`) und die englische Übersetzung des Fakten-Teils sind mitgezogen; das Tool zählt den neuen Bereich `knowledge` nicht.
+
+### Open
+
+- Probe mit dem echten Modell, ob es „geheim“ und die Wissenden sinnvoll setzt, zusammen mit den drei Spielstarts aus `TASK-138`.
+- Wurde ein Extraktions-Prompt in der Oberfläche selbst geändert, behält er den alten Text und fragt nicht nach Wissen, bis er zurückgesetzt wird.

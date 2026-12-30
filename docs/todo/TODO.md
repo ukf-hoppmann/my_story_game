@@ -14,7 +14,7 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
   - Type: Task.
   - Parent: `EPIC-002`.
   - Required for parent: No.
-  - Status: In progress.
+  - Status: Awaiting confirmation.
   - Created: 2026-10-14.
   - Priority: Normal.
   - Dependencies: `TASK-138`.

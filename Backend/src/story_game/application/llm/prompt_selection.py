@@ -122,6 +122,12 @@ class ExtractionPromptSelectionResolver:
             directives=package.directives_for(task.id),
         )
 
+    def opening(self, package_id: str, package_version: str) -> PromptTask:
+        """The extra task of the extraction at game start."""
+        return self.catalog.load(package_id, package_version).task(
+            "worldstate_extraction_opening"
+        )
+
     def resolve_part(
         self, package_id: str, package_version: str, part: ExtractionPart
     ) -> ExtractionPromptSelection:

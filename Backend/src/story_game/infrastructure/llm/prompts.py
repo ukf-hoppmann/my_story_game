@@ -36,6 +36,7 @@ _TASK_IDS = {
     "worldstate_extraction_entities",
     "worldstate_extraction_relations",
     "worldstate_extraction_facts",
+    "worldstate_extraction_opening",
 }
 _CATEGORY_IDS = {
     "genre",
@@ -143,8 +144,9 @@ def _tasks(raw: Any, path: Path) -> list[PromptTask]:
             "main_quest_opening, main_quest_narration, main_quest_check, main_quest_next, "
             "story_summary, "
             "scene_image_prompt, scene_image_prompt_tags, scene_image_prompt_compact, "
-            "worldstate_initialization, worldstate_extraction und die drei "
-            "worldstate_extraction_<Teil>-Aufgaben enthalten",
+            "worldstate_initialization, worldstate_extraction, die drei "
+            "worldstate_extraction_<Teil>-Aufgaben und "
+            "worldstate_extraction_opening enthalten",
         )
     return values
 

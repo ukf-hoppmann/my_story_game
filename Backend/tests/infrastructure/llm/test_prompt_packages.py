@@ -66,6 +66,7 @@ def test_loads_all_categories_defaults_and_non_selectable_boundary_directive() -
         "worldstate_extraction_entities",
         "worldstate_extraction_relations",
         "worldstate_extraction_facts",
+        "worldstate_extraction_opening",
     }
     assert {category.id for category in package.categories} == set(CATEGORY_IDS)
     assert {category.id: category.default_option_id for category in package.categories} == {
@@ -309,6 +310,10 @@ def _synthetic_package(variant: str) -> str:
             "[[tasks]]",
             'id = "worldstate_initialization"',
             'text = "initial extract"',
+            "",
+            "[[tasks]]",
+            'id = "worldstate_extraction_opening"',
+            'text = "opening extract"',
             "",
             "[[tasks]]",
             f'id = {"story_generation" if variant == "duplicate_task" else "worldstate_extraction"!r}',

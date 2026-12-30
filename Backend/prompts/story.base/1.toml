@@ -468,6 +468,18 @@ in den Vorschlag.
 """
 
 [[tasks]]
+id = "worldstate_extraction_opening"
+text = """
+Dies ist die Eröffnung eines neuen Spiels. Abweichend davon, was sonst für
+einen Zug gilt:
+- Es gibt noch keine Welt und keine Handles. Alles, was die Erzählung etabliert, ist neu.
+- Auch den Schauplatz, an dem die Eröffnung spielt, gibt es noch nicht; er ist anzulegen.
+- Jede anwesende Figur ist neu und bekommt ein located_in, auch der Erzähler („Ich“, „Du“).
+- Auch bleibende Umstände von vor der Eröffnung sind dauerhafte Fakten, etwa
+  Verwandtschaft, Schulden oder ein früheres Unglück. Ordne sie als „dauerhaft“ ein.
+"""
+
+[[tasks]]
 id = "story_summary"
 text = """
 Fasse die Züge im Abschnitt [turns] zu einem kurzen Absatz zusammen. Der

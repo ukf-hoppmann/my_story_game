@@ -281,3 +281,55 @@ def test_a_shared_pool_limits_the_calls_that_run_at_the_same_time(limit: int) ->
 
     assert isinstance(result, Success)
     assert max(most) <= limit
+
+
+def _package():
+    return FilePromptPackageCatalog(PROMPT_ROOT).load("story.base", "1")
+
+
+def _turn_tasks(parts: tuple[ExtractionPart, ...], split: int) -> tuple[str, ...]:
+    if split == 1:
+        return ("worldstate_extraction",)
+    return tuple(f"worldstate_extraction_{part.value}" for part in parts)
+
+
+@pytest.mark.parametrize("split", [1, 2, 3])
+def test_a_turn_sends_only_the_task_of_its_parts_and_the_option(split: int) -> None:
+    """The exact prompts of a turn; the addition for the opening must not leak."""
+    extractor = PartExtractor()
+
+    operation(extractor, split).apply(request())
+
+    package = _package()
+    option = package.category("extraction").option("combined").description
+    for call in extractor.calls:
+        assert call.request.system_prompts == (
+            *(package.task(t).text for t in _turn_tasks(call.request.parts, split)),
+            option,
+        )
+
+
+@pytest.mark.parametrize("split", [1, 2, 3])
+def test_the_opening_adds_its_task_to_every_call(split: int) -> None:
+    extractor = PartExtractor()
+
+    operation(extractor, split).apply(replace(request(), opening=True))
+
+    package = _package()
+    option = package.category("extraction").option("combined").description
+    assert len(extractor.calls) == split
+    for call in extractor.calls:
+        assert call.request.system_prompts == (
+            *(package.task(t).text for t in _turn_tasks(call.request.parts, split)),
+            package.task("worldstate_extraction_opening").text,
+            option,
+        )
+
+
+def test_the_opening_prompt_says_what_differs_at_the_start() -> None:
+    text = " ".join(_package().task("worldstate_extraction_opening").text.split())
+
+    assert "Alles, was die Erzählung etabliert, ist neu" in text
+    assert "Schauplatz" in text and "located_in" in text
+    assert "„Ich“" in text and "„Du“" in text
+    assert "von vor der Eröffnung" in text and "„dauerhaft“" in text

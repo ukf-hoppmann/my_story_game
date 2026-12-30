@@ -22,3 +22,5 @@ Items:
 - my_story_game:TASK-134
 - my_story_game:TASK-135
 - my_story_game:TASK-136
+- my_story_game:NEW-spielstart-extraktion
+- my_story_game:NEW-spielstart-hauptquest

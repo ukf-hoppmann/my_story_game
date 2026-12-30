@@ -2,15 +2,15 @@
 
 ## State
 
-- Goal/Status: Geplant, noch nicht begonnen; Spec aktuell. (2026-12-30)
-- Next step: Regeländerungen und Umsetzung durch den Owner freigeben lassen, nach `TASK-138`. (2026-12-30)
-- Open:
-  - Freigabe der Regeländerungen aus der Spec (2026-12-30)
+- Goal/Status: Geplant, Regeländerungen und Umsetzung freigegeben; Spec aktuell. (2026-12-30)
+- Next step: Umsetzung in neuer Session mit Sonnet, sobald `TASK-138` fertig ist. (2026-12-30)
+- Open: Nichts. (2026-12-30)
 - Decided:
+  - Regeländerungen aus der Spec und Umsetzung freigegeben, in neuer Session mit Sonnet (Owner, 2026-12-30)
   - Ein Quest-Ersteller mit eigenem Aufruf für Start und Spiel (Owner, 2026-12-30)
 - References: Spec TASK-139_spec.md; TASK-138, STORY-026, TASK-136
 
-State confirmed after entry 2026-12-30 — Anlage und Planung (de8f2d45495b)
+State confirmed after entry 2026-12-30 — Freigabe (8855cc445653)
 
 ## 2026-12-30 — Anlage und Planung
 
@@ -27,3 +27,17 @@ State confirmed after entry 2026-12-30 — Anlage und Planung (de8f2d45495b)
 ### Open
 
 - Regeltexte, siehe Spec.
+
+## 2026-12-30 — Freigabe
+
+### Discussed
+
+- Open from 2026-12-30 (Freigabe der Regeltexte) resolved: Der Owner hat sie freigegeben.
+
+### Decided
+
+- Regeländerungen wie in der Spec; Umsetzung je Task in einer neuen Session mit Sonnet, `TASK-138` zuerst (Owner).
+
+### Open
+
+- Nichts.

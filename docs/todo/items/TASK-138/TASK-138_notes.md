@@ -2,16 +2,16 @@
 
 ## State
 
-- Goal/Status: Geplant, noch nicht begonnen; Spec aktuell. (2026-12-30)
-- Next step: Regeländerungen und Umsetzung durch den Owner freigeben lassen. (2026-12-30)
-- Open:
-  - Freigabe der Regeländerungen aus der Spec (2026-12-30)
+- Goal/Status: Geplant, Regeländerungen und Umsetzung freigegeben; Spec aktuell. (2026-12-30)
+- Next step: Umsetzung in neuer Session mit Sonnet. (2026-12-30)
+- Open: Nichts. (2026-12-30)
 - Decided:
+  - Regeländerungen aus der Spec und Umsetzung freigegeben, in neuer Session mit Sonnet (Owner, 2026-12-30)
   - Der Start läuft wie ein Zug: erst Story, dann die geteilte Extraktion (Owner, 2026-12-30)
   - Bestehendes wiederverwenden, Aufbau nach dem Composite-Muster (Owner, 2026-12-30)
 - References: Spec TASK-138_spec.md; TASK-139, TASK-049, TASK-055, TASK-096
 
-State confirmed after entry 2026-12-30 — Anlage und Planung (3a49342bc5fd)
+State confirmed after entry 2026-12-30 — Freigabe (66e883a42296)
 
 ## 2026-12-30 — Anlage und Planung
 
@@ -30,3 +30,17 @@ State confirmed after entry 2026-12-30 — Anlage und Planung (3a49342bc5fd)
 ### Open
 
 - Regeltexte, siehe Spec.
+
+## 2026-12-30 — Freigabe
+
+### Discussed
+
+- Open from 2026-12-30 (Freigabe der Regeltexte) resolved: Der Owner hat sie freigegeben.
+
+### Decided
+
+- Regeländerungen wie in der Spec; Umsetzung je Task in einer neuen Session mit Sonnet, `TASK-138` zuerst (Owner).
+
+### Open
+
+- Nichts.

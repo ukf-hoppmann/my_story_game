@@ -73,7 +73,7 @@ Extraktion für Start und Zug baut derselbe Composition Builder
 - Beim Entfernen einer Prompt-Aufgabe ist zu prüfen, dass eine vorhandene
   Datenbank mit dem alten Eintrag weiter lädt.
 
-## Regeländerungen (Vorschlag, noch nicht freigegeben)
+## Regeländerungen (vom Owner freigegeben am 2026-12-30)
 
 1. `llm-integration` §5a, neuer Punkt: "A successful Story-initialization result
    MAY contain a suggested title. It is a display suggestion; without one the

@@ -50,7 +50,7 @@ Texte. Anfrage ist `DeriveMainQuestRequest`, Ergebnis `ProposedMainQuest`.
 - Entfällt: Prompt-Aufgabe `main_quest_opening`, `main_quest_wanted`, das Feld
   `main_quest` im Ergebnis und Schema der Eröffnung.
 
-## Regeländerungen (Vorschlag, noch nicht freigegeben)
+## Regeländerungen (vom Owner freigegeben am 2026-12-30)
 
 1. `llm-integration` §5a: Der Punkt zur Hauptquest in der Eröffnung entfällt.
 2. `llm-integration` §6d, statt „Only when the user asks for one …“: "A main

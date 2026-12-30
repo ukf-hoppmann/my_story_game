@@ -12,7 +12,7 @@ verschwindet aus allen Prompts und bleibt im Verlauf der Welt-Ansicht.
 ## Ablauf
 
 1. Aufgeräumt wird in dem Zug, in dem auch eine Zusammenfassung fällig ist, und
-   nur, wenn es genug ältere Einträge gibt. Bei ausgeschalteter
+   nur, wenn es Einträge ohne Schonfrist gibt. Bei ausgeschalteter
    Weltverfolgung nie.
 2. Der Aufruf läuft neben Extraktion, Hauptquest und Zusammenfassung.
 3. Die Freigabe des Zuges prüft die Antwort nach allen anderen Änderungen. Was
@@ -47,18 +47,27 @@ Antwortet mit einer Liste `obsolete[]` aus `handle` und `reason`:
 
 | Regel | Wert |
 |---|---|
-| Die neuesten aktiven Fakten werden nicht vorgelegt | 10 |
-| Die neuesten aktiven Gegenstände werden nicht vorgelegt | 5 |
+| Schonfrist eines Fakts | 10 Züge |
+| Schonfrist eines Gegenstands | 5 Züge |
 | Höchstens je Durchgang entfernt | 5 Fakten, 3 Gegenstände |
 
-- „Neueste“ folgt der gespeicherten Reihenfolge. Einträge tragen keinen Zug, in
-  dem sie entstanden sind; dafür wäre eine Migration nötig. Folge: In kleinen
-  Welten wird gar nicht aufgeräumt und kein Aufruf gemacht.
+- Fakten und Entitäten merken sich dafür den Zug, seit dem sie dabei sind
+  (`active_since`). Die Eröffnung zählt als Zug 1. Kommt etwas zurück, beginnt
+  die Schonfrist neu.
+- Erst nach der Schonfrist wird ein Eintrag dem Modell vorgelegt. Er geht dann
+  nicht von selbst weg; das Modell muss ihn nennen.
+- Eine Mindestmenge gibt es nicht: Auch in einer kleinen Welt kann alles
+  Erledigte verschwinden.
+- Einträge aus laufenden Spielen haben keine Zugnummer. Sie gelten als alt und
+  haben keine Schonfrist.
 - Szenen-Fakten werden nicht vorgelegt, sie laufen ohnehin ab.
 - Nicht vorgelegt wird ein Gegenstand, den die neue Erzählung nennt oder der
   noch etwas enthält.
 - Verworfen wird ein Vorschlag, wenn derselbe Zug den Eintrag ändert, verknüpft,
   erneut nennt, jemand den Fakt gerade erfährt oder der Eintrag schon weg ist.
+- Dieser Schutz gilt nur für das Aufräumen. Die übrigen Regeln gehen vor: Was
+  im selben Zug verbraucht, widerlegt oder beim Szenenwechsel liegen gelassen
+  wird, ist weg, auch wenn es gerade benutzt wurde.
 - Figuren, Orte, Beziehungen, Ziele und Weltregeln räumt niemand auf.
 - Die Werte sind Konstanten, keine Einstellung.
 
@@ -101,7 +110,7 @@ nach Wichtigkeit bleibt bei `TASK-080`.
 
 | Baustein | Verwendung |
 |---|---|
-| `DeactivateFact`, `DeactivateEntity`, `inactive_at` | unverändert, keine Migration |
+| `DeactivateFact`, `DeactivateEntity`, `inactive_at` | unverändert; `active_since` folgt demselben Muster (Migration mit zwei leeren Spalten, wie 018) |
 | `SummaryPolicy.window` | bestimmt den Takt und die Erzähltexte |
 | `TurnCallPool` | reiht den Aufruf hinter den übrigen ein |
 | Aufbau von `CheckMainQuest` und seinem Adapter | Vorlage für Aufruf und Schema |
@@ -118,8 +127,9 @@ nach Wichtigkeit bleibt bei `TASK-080`.
 - Kriterien:
   1. Im Takt der Zusammenfassung nennt das Modell unter den älteren Fakten und
      Gegenständen, was erledigt, überholt oder belanglos ist.
-  2. Feste Regeln schützen Neues und gerade Benutztes und begrenzen die Menge
-     je Durchgang.
+  2. Fakten und Gegenstände merken sich, seit welchem Zug sie dabei sind, und
+     haben eine Schonfrist. Feste Regeln schützen gerade Benutztes und
+     begrenzen die Menge je Durchgang.
   3. Entferntes fehlt samt Wissen in allen Prompt-Eingaben und steht im Verlauf
      der Welt-Ansicht.
   4. Ein gescheiterter Aufruf kostet nie den Zug.
@@ -140,10 +150,12 @@ nach Wichtigkeit bleibt bei `TASK-080`.
    and is not repeated."
 2. `story-turn` Regel 4, neuer Unterpunkt nach „Knowledge“: "**Tidying:** Facts
    and items the tidying call names as no longer relevant are marked inactive
-   after the other changes. The newest facts and items, scene facts, items that
-   hold something, and whatever the same turn uses are kept by a fixed policy,
-   which also limits how many leave per turn. Characters, places, links, goals,
-   and rules are never tidied."
+   after the other changes. Every fact and entity stores since which turn it is
+   active. Entries within a fixed grace period, scene facts, items that hold
+   something, and whatever the same turn uses are not tidied by a fixed policy,
+   which also limits how many leave per turn. The other rules on what leaves the
+   world apply regardless. Characters, places, links, goals, and rules are never
+   tidied."
 3. `story-turn` Regel 4, „Scene“, vorletzter Satz: "… is not created when the
    place of that item **or its owner** is in the scene before or after the turn
    …".
@@ -151,7 +163,8 @@ nach Wichtigkeit bleibt bei `TASK-080`.
 
 ## Tests
 
-- Auswahl: jede Schutzregel, zu wenig Einträge = kein Aufruf.
+- Auswahl: Schonfrist an der Grenze, nach Rückkehr und ohne Zugnummer;
+  jede weitere Schutzregel; nichts vorzulegen = kein Aufruf.
 - Aufruf: Schema, unbekannte Handles, leere und kaputte Antwort.
 - Freigabe: Fakt, Geheimnis samt Wissen, Gegenstand samt Besitz; Obergrenze;
   alles, was derselbe Zug benutzt.
@@ -164,6 +177,7 @@ nach Wichtigkeit bleibt bei `TASK-080`.
 ## Nicht Teil dieses Tasks
 
 - Vergessen durch die Handlung (`NEW-figur-vergisst`).
+- `active_since` in API und Welt-Ansicht zeigen.
 - Von Hand entfernen oder zurückholen, eigene Einstellung für den Takt.
 - Alte Fakten verdichten.
 
@@ -182,6 +196,9 @@ nach Wichtigkeit bleibt bei `TASK-080`.
   `world_approval/approve_tidying.py`, Port unter `application/llm/`, Schema und
   Adapter unter `openai_compatible/`; Eintrag in der Scope-Tabelle der
   Architektur (`story-turn`)
+- Domäne und Datenbank: `active_since` in `world.py`, `changes.py`, neue
+  Migration, `row_mapping.py`, `world_writer.py`; gesetzt in `build_changes.py`,
+  `build_entity_changes.py`, `reconcile_seed_character.py`
 - Geändert: `play_story_turn.py`, `world_approval/` (`approve_story_turn_changes`,
   `approve_world_changes`, `build_approve_world_changes`,
   `find_returning_items`, `report_changes`), `apply_selection_budget.py`,

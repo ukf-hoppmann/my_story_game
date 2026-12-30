@@ -7,13 +7,15 @@
 - Open:
   - Freigabe von Plan, neuem Titel, Ziel und Kriterien und den Regeltexten (2026-12-30)
 - Decided:
+  - Speichern, seit welchem Zug etwas dabei ist; Schonfrist statt „die neuesten 10 bleiben“ (Owner, 2026-12-30)
+  - Gerade Benutztes darf durch die übrigen Regeln trotzdem weggehen, wie ein liegen gelassener Gegenstand (Owner, 2026-12-30)
   - Aufräumen durch das Modell im Takt der Zusammenfassung, mit festen Schutzregeln (Owner, 2026-12-30)
   - Vergessen durch die Handlung wird ein eigener, späterer Task (Owner, 2026-12-30)
   - Gemeint ist: Fakten, Geheimnisse, Wissen und Gegenstände sollen wieder weggehen, damit sich nicht alles ansammelt (Owner, 2026-12-30)
   - Das Vergessen liegt vollständig hier, `TASK-049` legt Wissen nur an (Owner, 2026-12-26)
 - References: Spec TASK-096_spec.md; NEW-figur-vergisst, TASK-049, TASK-080, STORY-022
 
-State confirmed after entry 2026-12-30 — Aufräumen geplant (bc5648af43c9)
+State confirmed after entry 2026-12-30 — Schonfrist statt fester Zahl (3b9846a4cdf9)
 
 ## 2026-12-30 — Planung
 
@@ -56,6 +58,23 @@ State confirmed after entry 2026-12-30 — Aufräumen geplant (bc5648af43c9)
 ### Decided
 
 - Richtung „Aufräumen durch das Modell“, Vergessen durch die Handlung ausgegliedert (Owner).
+
+### Open
+
+- Siehe Kopf.
+
+## 2026-12-30 — Schonfrist statt fester Zahl
+
+### Discussed
+
+- Einwand des Owners: Bleiben immer die 10 neuesten Fakten, sind sie dauerhaft aktiv, sobald wenig Neues entsteht. Gerade wenn die Extraktion gut arbeitet, würde also nie aufgeräumt. Besser ist es, den Zug der Entstehung zu speichern und jedem Eintrag eine Schonfrist zu geben.
+- Kosten: eine kleine Migration (zwei leere Spalten wie bei `inactive_at`). Alte Einträge ohne Zugnummer gelten als alt.
+- Vorschlag für die Dauer: Fakten 10 Züge, Gegenstände 5.
+
+### Decided
+
+- Variante (a) aus dem Eintrag „Aufräumen geplant“ statt (b) (Owner).
+- Der Schutz für gerade Benutztes gilt nur für das Aufräumen, die übrigen Regeln gehen vor (Owner).
 
 ### Open
 

@@ -99,6 +99,9 @@ unberührt:
 ./story-starter reset-auth --yes
 ```
 
+Selbst angelegte Nutzer gehen dabei verloren und mit ihnen der Zugriff auf ihre
+Spiele; nur die vier Test-Nutzer behalten ihre Identität.
+
 Ohne `--yes` verlangt der Befehl eine interaktive Bestätigung; in
 nicht-interaktiven Aufrufen ist `--yes` Pflicht. Hintergrund:
 [Keycloak](keycloak.md).

@@ -45,6 +45,7 @@ import type {
   SceneImageAutomation,
   SceneImageAutomationSetting,
   SceneImageCapabilities,
+  SessionInfo,
   SceneImageList,
   StorySummarySetting,
   SubmittedTurn,
@@ -58,7 +59,7 @@ import type {
   StartMainQuestRequest,
 } from "./types";
 
-const API_BASE_URL: string =
+export const API_BASE_URL: string =
   import.meta.env.VITE_API_BASE_URL ?? "http://localhost:8000";
 
 /** Typed failure carrying the backend's error envelope ({error, detail, ...}). */
@@ -75,23 +76,13 @@ export class ApiError extends Error {
   }
 }
 
-// Single injection point for the auth header (Keycloak), wired up by
-// `api/auth.ts`. Kept as a plain module-level seam so the request layer
-// itself has no dependency on any particular auth library.
-let authHeaderProvider: (() => Record<string, string>) | null = null;
-
-export function setAuthHeaderProvider(
-  provider: (() => Record<string, string>) | null,
-): void {
-  authHeaderProvider = provider;
-}
-
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
   const response = await fetch(`${API_BASE_URL}${path}`, {
     ...init,
+    // The backend is another origin; without this the session cookie stays out.
+    credentials: "include",
     headers: {
       "Content-Type": "application/json",
-      ...(authHeaderProvider ? authHeaderProvider() : {}),
       ...init?.headers,
     },
   });
@@ -110,6 +101,16 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
     return undefined as T;
   }
   return (await response.json()) as T;
+}
+
+/** Who is signed in; also answers when nobody is. */
+export async function fetchSession(): Promise<SessionInfo> {
+  return request("/api/v1/session");
+}
+
+/** Ends the session; answers with the page that also ends it at the provider. */
+export async function endSession(): Promise<{ logout_url: string }> {
+  return request("/api/v1/auth/logout", { method: "POST" });
 }
 
 export async function checkHealth(): Promise<{ status: string }> {
@@ -320,12 +321,12 @@ export async function archiveSceneImage(runId: string, imageId: string): Promise
   return request(`/api/v1/runs/${runId}/scene-images/${imageId}`, { method: "DELETE" });
 }
 
-/** The image bytes need the auth header, so an `<img src>` cannot load them
- *  directly: fetch them here and let the caller make an object URL. */
+/** The image bytes, for an object URL. Fetched here instead of by an `<img src>`,
+ *  so a failure arrives as an `ApiError` like every other one. */
 export async function fetchSceneImageBlob(runId: string, imageId: string): Promise<Blob> {
   const response = await fetch(
     `${API_BASE_URL}/api/v1/runs/${runId}/scene-images/${imageId}/content`,
-    { headers: authHeaderProvider ? authHeaderProvider() : {} },
+    { credentials: "include" },
   );
   if (!response.ok) {
     let body: ApiErrorBody;

@@ -54,7 +54,9 @@ nutzt die Proxy-Adressen, nicht die direkt veröffentlichten Host-Ports.
 | Symptom | Cause | Resolution |
 |---|---|---|
 | `backend` startet nicht und wartet auf Keycloak | Keycloak ist noch nicht gesund; der Realm-Import braucht einige Sekunden | `docker compose ps` und `docker compose logs keycloak` prüfen ([Keycloak](operations/keycloak.md)) |
-| 401 trotz Login im Frontend | `STORY_GAME_KEYCLOAK_ISSUER` entspricht nicht dem `iss` des Tokens | Token dekodieren und Einstellung angleichen ([Keycloak](operations/keycloak.md)) |
+| Backend startet nicht: „Diese Umgebungsvariablen gibt es nicht mehr“ | Eine alte Variable `STORY_GAME_KEYCLOAK_*` ist gesetzt | Den in der Meldung genannten neuen Namen verwenden ([Konfiguration](configuration.md)) |
+| Keycloak zeigt „Client not found“ oder „Invalid parameter: redirect_uri“ | Im bereits importierten Realm fehlt der Client `story-game-backend` oder seine Rückkehradresse | Client einmalig anlegen ([Keycloak](operations/keycloak.md#bestehendes-realm-umstellen)) |
+| „Die Anmeldung hat nicht geklappt“ | Das Backend hat die Antwort des Anbieters abgelehnt | Eintrag `login_failed` im Log lesen ([Keycloak](operations/keycloak.md#typische-probleme)) |
 | 403 `forbidden` auf `/settings` oder `/api/v1/admin/*` | Der Nutzer hat die Realm-Rolle `admin` nicht | Rolle zuweisen; in einem bereits importierten Realm einmalig von Hand ([Keycloak](operations/keycloak.md)) |
 | `auth.storygame.localhost` wird nicht aufgelöst | `*.localhost` löst nicht auf `127.0.0.1` auf | Eintrag in `/etc/hosts` ergänzen |
 | 502 `story_model_unavailable` beim Start oder Zug | Das Modell ist nicht erreichbar, hat das Zeitlimit überschritten, liefert Ungültiges oder begrenzt die Rate | Anbieter und Modellwahl prüfen; bei Rate-Limits Aufrufe strecken; LM Studio aus dem Container über `host.docker.internal` ansprechen |

@@ -10,6 +10,9 @@
       "xlarge": "Sehr groß"
     },
     "signOut": "Abmelden",
+    "sessionUnavailable": "Server nicht erreichbar – erneut versuchen",
+    "loginFailed": "Die Anmeldung hat nicht geklappt. Bitte versuche es noch einmal.",
+    "logoutFailed": "Das Abmelden hat nicht geklappt. Bitte versuche es noch einmal.",
     "version": "Frontend {{frontend}} · Backend {{backend}}"
   },
   "common": {
@@ -72,7 +75,9 @@
   },
   "requireAuth": {
     "checking": "Anmeldung wird geprüft …",
-    "failed": "Anmeldung fehlgeschlagen. Bitte lade die Seite neu."
+    "unavailable": "Der Server ist nicht erreichbar.",
+    "signedOut": "Du bist abgemeldet.",
+    "signIn": "Anmelden"
   },
   "landing": {
     "signIn": "Anmelden",

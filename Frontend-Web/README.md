@@ -8,7 +8,6 @@ React Router + TypeScript, gebaut mit Vite.
 - React 19 + Vite + TypeScript
 - Redux Toolkit + react-redux + RTK Query für State-Management/API-Anbindung
 - React Router für Routing (inkl. routenbasiertem Auth-Gate, siehe unten)
-- Keycloak (`keycloak-js`) für Login
 - Vitest + React Testing Library für Tests
 
 ## Entwicklung
@@ -21,10 +20,9 @@ npm run test     # Vitest
 npm run lint     # oxlint
 ```
 
-`.env.development` setzt `VITE_API_BASE_URL` (Backend-Basis-URL). Keycloak-
-Variablen (`VITE_KEYCLOAK_URL`/`VITE_KEYCLOAK_REALM`/`VITE_KEYCLOAK_CLIENT_ID`)
-haben sinnvolle Defaults für die lokale Docker-Compose-Umgebung (siehe
-`src/api/auth.ts`).
+`.env.development` setzt `VITE_API_BASE_URL` (Backend-Basis-URL). Frontend und
+Backend müssen unter derselben Hauptdomain liegen, sonst sendet der Browser das
+Sitzungs-Cookie nicht mit.
 
 Läuft im Docker-Compose-Stack (`../compose.yaml`, Service `frontend`) hinter
 nginx unter `storygame.localhost`.
@@ -32,7 +30,7 @@ nginx unter `storygame.localhost`.
 ## Struktur
 
 - `src/api/` — typisierter Fetch-Client (`client.ts`), Domain-Typen
-  (`types.ts`), Keycloak-Anbindung (`auth.ts`), RTK-Query-Slice
+  (`types.ts`), An- und Abmelden (`auth.ts`), RTK-Query-Slice
   (`apiSlice.ts`).
 - `src/app/` — Redux-Store, typisierte Hooks, `RequireAuth`-Routen-Gate.
 - `src/components/` — geteilte UI-Bausteine (Button, Chip, Panel, ImageSlot,
@@ -57,8 +55,14 @@ lösen die Bilderzeugung nur aus und wählen nichts. Die Direktiven „Zusatz-Pr
 ## Auth
 
 `/` (Landing) ist ohne Login erreichbar. Alle anderen Routen sind über die
-`RequireAuth`-Layout-Route geschützt, die den Keycloak-Login-Redirect erst
-beim Betreten einer geschützten Route auslöst (nicht beim App-Start).
+`RequireAuth`-Layout-Route geschützt. Ohne Sitzung zeigt sie „Du bist
+abgemeldet“ mit dem Knopf „Anmelden“ und leitet nie von selbst weiter.
+
+Angemeldet wird im Backend; der Browser hat nur ein Cookie, das Skripte nicht
+lesen können. `useSession` fragt das Backend, wer angemeldet ist, und ist die
+einzige Quelle für Namen und Admin-Recht. Wird eine Anfrage mit 401 abgelehnt
+oder bekommt das Fenster den Fokus, fragt es neu; so merkt ein Tab, dass man sich
+in einem anderen abgemeldet hat.
 
 Der Wizard arbeitet mit einem Review-Schritt und bestätigt einen transienten
 Vorschlag erst nach der Rollenentscheidung für Figuren. Die Play-Ansicht

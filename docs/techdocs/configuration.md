@@ -50,14 +50,27 @@ Gesetzt in `compose.yaml`; Standardwerte gelten ohne Docker.
 | `STORY_GAME_PROMPT_ROOT` | Pfad | `prompts` | nein | Ordner der Prompt-Pakete (Quelle für den ersten Import in die Datenbank) |
 | `STORY_GAME_CONFIG_PATH` | Pfad | `configs/app.toml` | nein | Anwendungskonfiguration |
 | `STORY_GAME_LLM_CONFIG_PATH` | Pfad | `configs/llm.toml` | nein | LLM-Katalog |
-| `STORY_GAME_CORS_ALLOWED_ORIGINS` | Liste (Komma) | `http://localhost:5173` | nein | Erlaubte Browser-Origins (im Compose: `http://storygame.localhost`) |
-| `STORY_GAME_KEYCLOAK_ISSUER` | URL | `http://localhost:8082/realms/story-game` | ja im Betrieb | Vertrauter Realm; muss dem `iss` des Tokens entsprechen |
-| `STORY_GAME_KEYCLOAK_AUDIENCE` | Text | `story-game-frontend` | nein | Erwarteter `aud`-Claim; leer schaltet die Prüfung ab |
-| `STORY_GAME_KEYCLOAK_JWKS_URI` | URL | `<issuer>/protocol/openid-connect/certs` | nein | Quelle der Signaturschlüssel, wenn Backend und Browser Keycloak unter verschiedenen Adressen erreichen |
+| `STORY_GAME_CORS_ALLOWED_ORIGINS` | Liste (Komma) | `http://localhost:5173` | nein | Erlaubte Browser-Origins (im Compose: `http://storygame.localhost`); schreibende Anfragen von anderen Adressen lehnt das Backend mit 403 ab |
+| `STORY_GAME_AUTH_PROVIDER` | Text | `keycloak` | nein | Anbieter der Anmeldung; ein unbekannter Name bricht den Start ab |
+| `STORY_GAME_AUTH_ISSUER` | URL | `http://localhost:8082/realms/story-game` | ja im Betrieb | Adresse des Anbieters im Browser; muss dem `iss` des ID-Tokens genau entsprechen. Spiele gehören zu dieser Adresse und dem Nutzer: Ein anderer Wert trennt alle von ihren Spielen |
+| `STORY_GAME_AUTH_INTERNAL_URL` | URL | wie der Issuer | nein | Adresse für Aufrufe des Backends an den Anbieter, wenn sie sich von der im Browser unterscheidet (Docker) |
+| `STORY_GAME_AUTH_CLIENT_ID` | Text | `story-game-backend` | nein | Client beim Anbieter |
+| `STORY_GAME_AUTH_CLIENT_SECRET` | Text | keiner; im Compose das Secret der lokalen Realm-Datei | ja | Secret des Clients; ohne Wert startet das Backend nicht. Außerhalb der lokalen Entwicklung ein eigenes setzen |
+| `STORY_GAME_PUBLIC_URL` | URL | `http://localhost:8000` | ja im Betrieb | Adresse des Backends im Browser, für die Rückkehr nach der Anmeldung; mit `https` sind die Cookies `Secure` |
+| `STORY_GAME_FRONTEND_URL` | URL | `http://localhost:5173` | ja im Betrieb | Ziel nach An- und Abmelden |
+| `STORY_GAME_SESSION_IDLE_MINUTES` | Zahl | `720` | nein | Eine Sitzung endet nach so vielen Minuten ohne Nutzung |
+| `STORY_GAME_SESSION_MAX_HOURS` | Zahl | `168` | nein | Eine Sitzung endet spätestens nach so vielen Stunden |
 | `STORY_GAME_LOG_MODE` | `prod` oder `debug` | Wert aus `app.toml` | nein | Überschreibt `[logging] mode` |
 | `STORY_GAME_LOG_LEVEL` | Text | Wert aus `app.toml` | nein | Überschreibt `[logging] level` (nur `prod`) |
 | `STORY_GAME_API_TITLE`, `STORY_GAME_API_VERSION` | Text | `Story Game API`, installierte Paketversion | nein | Titel und Version im OpenAPI-Schema und in `/health`; ohne Angabe die Version aus `Backend/pyproject.toml` zum Zeitpunkt der Installation |
 | `STORY_GAME_DEV_ISSUER`, `STORY_GAME_DEV_SUBJECT` | Text | `https://dev.story-game.local/realm`, `dev-user` | nein | Nur für Tests, die die Identität überschreiben |
+
+Die früheren Variablen `STORY_GAME_KEYCLOAK_ISSUER`, `STORY_GAME_KEYCLOAK_AUDIENCE`
+und `STORY_GAME_KEYCLOAK_JWKS_URI` gibt es nicht mehr. Ist eine davon gesetzt,
+startet das Backend nicht und nennt den neuen Namen.
+
+Frontend und Backend müssen unter derselben Hauptdomain liegen (lokal
+`storygame.localhost`), sonst sendet der Browser das Sitzungs-Cookie nicht mit.
 
 ## Backend/configs/app.toml
 
@@ -204,6 +217,7 @@ Der Import läuft über `POST /api/v1/admin/image/catalog/import`; welches Model
 | `BACKEND_HOST_PORT` | Zahl | `8001` | nein | Host-Port des Backends |
 | `FRONTEND_HOST_PORT` | Zahl | `5173` | nein | Host-Port des Frontends (nur 127.0.0.1) |
 | `PROXY_HOST_PORT` | Zahl | `80` | nein | Host-Port des nginx-Proxys |
+| `STORY_GAME_AUTH_CLIENT_SECRET` | Text | Secret der lokalen Realm-Datei | nein | Wird an das Backend weitergereicht |
 | `POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_DB` | Text | `story_game`, `story_game_dev`, `story_game` | nein | Zugang zur lokalen Datenbank |
 | `FRONTEND_NODE_TAG` | Text | `24-alpine` | nein | Node-Image des Frontends |
 
@@ -215,6 +229,6 @@ Der Import läuft über `POST /api/v1/admin/image/catalog/import`; welches Model
 
 ## Keycloak
 
-Realm `story-game` mit Client `story-game-frontend` und der Realm-Rolle
+Realm `story-game` mit Client `story-game-backend` und der Realm-Rolle
 `admin`, importiert aus `configs/keycloak`. Ein bereits importiertes Realm
-muss die Rolle einmalig von Hand erhalten ([Keycloak](operations/keycloak.md)).
+muss Client und Rolle einmalig von Hand erhalten ([Keycloak](operations/keycloak.md)).

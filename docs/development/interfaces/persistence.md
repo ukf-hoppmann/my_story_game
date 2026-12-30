@@ -31,7 +31,7 @@ Application operations that write: `CreateGameRun`, `UpdateGameConfiguration`, `
 
 ### Schema
 
-Migrations are `001_initial.sql` … `025_image_account.sql`. Identity and reference columns use the native `UUID` type. Keycloak `issuer`/`subject`, prompt package id/version and prompt-profile option ids are `TEXT`.
+Migrations are `001_initial.sql` … `030_login_sessions.sql`. Identity and reference columns use the native `UUID` type. Provider `issuer`/`subject`, prompt package id/version and prompt-profile option ids are `TEXT`.
 
 | Table | Content |
 |---|---|
@@ -54,6 +54,8 @@ Migrations are `001_initial.sql` … `025_image_account.sql`. Identity and refer
 | `scene_image_automation_setting` | Single row (`id BOOLEAN PRIMARY KEY CHECK (id)`), `enabled`, `every_turns` (1 to 50), `updated_at`, `updated_by`; no row means off, every 5 turns |
 | `image_accounts` | Accounts entered by an admin: `account_id`, `label`, `sealed` (address and token, Fernet), `created_at`, `updated_at`; migration 029 |
 | `image_account_selection` | Single row (`id BOOLEAN PRIMARY KEY CHECK (id)`), `account_id`, `updated_at`, `updated_by`; no row means the first configured account; migration 025. Only the id is stored here, so it can name an account that no longer exists |
+| `login_attempts` | Logins waiting for the provider's answer: `state` (PK), `nonce`, `code_verifier`, `return_to`, `expires_at`; taken once with `DELETE … RETURNING`; migration 030 |
+| `login_sessions` | Signed-in browsers: `session_key` (PK, SHA-256 of the session id, never the id itself), `issuer`, `subject`, `username`, `roles` (`TEXT[]`), `logout_hint` (the ID token, only for the provider's logout), `created_at`, `last_used_at`, `expires_at`; migration 030. Deleted on logout; expired rows of both tables are deleted at the next login. No access or refresh token is stored |
 | `schema_migrations` | `version`, `applied_at` (written by the migration runner) |
 
 There are no tables for workflow status, model calls, raw responses, extractions, memory snapshots, proposed change sets or validation results. Workflow status is not part of `GameRun` or `GameState`.
@@ -64,7 +66,7 @@ There are no tables for workflow status, model calls, raw responses, extractions
 - Turn texts (`story_turns`) and summary segments (`story_summary_segments`) are appended **once** and not copied per revision (`StorySnapshotWriter.append_turn`, `append_summary_segment`). Loading revision N assembles the `StoryState` from the turns with `resulting_revision <= N`, the segments with `based_on_revision <= N` (both only when not archived) and the revision's `story_state_metadata`.
 - Snapshot-internal references are bound by composite foreign keys to the same `(run_id, revision)`. Goal owners and scene locations are therefore stored in their own ordered tables (`world_goal_owners`, `world_scene_locations`) instead of JSON lists. The first `world_scene_locations` row (`position` 0) is the primary scene location. The table is not a duplicate of the `located_in` rows in `world_links` (where an entity is versus where the narration looks; in `director` control mode they legitimately differ).
 - `game_run_member_controlled_entities.entity_id` has no foreign key to `world_entities`: a membership is not revisioned while an entity row always belongs to one snapshot. The domain checks the assignment (`GameState.validate_members`), the application re-checks it on load.
-- Keycloak identity, prompt package id/version and profile option ids are stored as text; PostgreSQL does not own their identity.
+- Identity at the provider, prompt package id/version and profile option ids are stored as text; PostgreSQL does not own their identity.
 
 ### Identity
 

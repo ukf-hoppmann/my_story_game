@@ -3,10 +3,16 @@
 from __future__ import annotations
 
 import os
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from importlib.metadata import PackageNotFoundError, version as _package_version
 
 PACKAGE_NAME = "story-game"
+
+_RENAMED_VARIABLES = {
+    "STORY_GAME_KEYCLOAK_ISSUER": "STORY_GAME_AUTH_ISSUER",
+    "STORY_GAME_KEYCLOAK_JWKS_URI": "STORY_GAME_AUTH_INTERNAL_URL",
+    "STORY_GAME_KEYCLOAK_AUDIENCE": "STORY_GAME_AUTH_CLIENT_ID",
+}
 
 
 def installed_version() -> str:
@@ -36,27 +42,39 @@ class ApiSettings:
     """Identity used only by tests that override ``get_current_initiator``.
 
     Production requests are never resolved this way — see
-    ``get_current_initiator`` in ``dependencies.py``, which verifies a real
-    Keycloak Bearer token instead.
+    ``get_current_initiator`` in ``dependencies.py``, which looks up the
+    caller's session instead.
     """
     dev_subject: str = "dev-user"
     cors_allowed_origins: tuple[str, ...] = ("http://localhost:5173",)
     """Browser origins allowed to call this API — the Vite dev server by default."""
-    keycloak_issuer: str = "http://localhost:8082/realms/story-game"
-    """The trusted realm; must equal a token's ``iss`` claim exactly."""
-    keycloak_audience: str | None = "story-game-frontend"
-    """Expected ``aud`` claim; ``None`` disables audience checking entirely."""
-    keycloak_jwks_uri: str | None = None
-    """Where to fetch the realm's public signing keys, if not ``<issuer>/protocol/openid-connect/certs``.
+    auth_provider: str = "keycloak"
+    """Which provider profile of ``infrastructure/auth`` is used."""
+    auth_issuer: str = "http://localhost:8082/realms/story-game"
+    """The trusted issuer, as the browser reaches it; must equal the ``iss`` claim exactly.
 
-    Needed in Docker: the backend and the browser reach Keycloak through
-    different addresses (compose service name vs. published host port), but
-    ``keycloak_issuer`` must match what the browser actually used, since
-    that becomes the token's ``iss`` claim.
+    Runs belong to an identity made of issuer and subject: another value
+    separates every user from their runs.
     """
+    auth_internal_url: str | None = None
+    """The issuer's address for calls of this server, if it differs from ``auth_issuer``.
+
+    Needed in Docker: the browser and the backend reach the provider through
+    different addresses.
+    """
+    auth_client_id: str = "story-game-backend"
+    auth_client_secret: str | None = field(default=None, repr=False)
+    """Required to start the real application."""
+    public_url: str = "http://localhost:8000"
+    """This server's address in the browser; the provider sends the login back to it."""
+    frontend_url: str = "http://localhost:5173"
+    """Where the browser goes after login and logout."""
+    session_idle_minutes: int = 12 * 60
+    session_max_hours: int = 7 * 24
 
     @classmethod
     def from_environment(cls) -> ApiSettings:
+        _reject_renamed_variables()
         defaults = cls()
         return cls(
             title=os.environ.get("STORY_GAME_API_TITLE", defaults.title),
@@ -77,16 +95,43 @@ class ApiSettings:
             cors_allowed_origins=_origin_list_environment(
                 "STORY_GAME_CORS_ALLOWED_ORIGINS", default=defaults.cors_allowed_origins
             ),
-            keycloak_issuer=os.environ.get(
-                "STORY_GAME_KEYCLOAK_ISSUER", defaults.keycloak_issuer
+            auth_provider=os.environ.get("STORY_GAME_AUTH_PROVIDER", defaults.auth_provider),
+            auth_issuer=os.environ.get("STORY_GAME_AUTH_ISSUER", defaults.auth_issuer),
+            auth_internal_url=os.environ.get("STORY_GAME_AUTH_INTERNAL_URL") or None,
+            auth_client_id=os.environ.get("STORY_GAME_AUTH_CLIENT_ID", defaults.auth_client_id),
+            auth_client_secret=os.environ.get("STORY_GAME_AUTH_CLIENT_SECRET") or None,
+            public_url=os.environ.get("STORY_GAME_PUBLIC_URL", defaults.public_url).rstrip("/"),
+            frontend_url=os.environ.get(
+                "STORY_GAME_FRONTEND_URL", defaults.frontend_url
+            ).rstrip("/"),
+            session_idle_minutes=_positive_integer_environment(
+                "STORY_GAME_SESSION_IDLE_MINUTES", default=defaults.session_idle_minutes
             ),
-            keycloak_audience=os.environ.get(
-                "STORY_GAME_KEYCLOAK_AUDIENCE", defaults.keycloak_audience
-            ),
-            keycloak_jwks_uri=os.environ.get(
-                "STORY_GAME_KEYCLOAK_JWKS_URI", defaults.keycloak_jwks_uri
+            session_max_hours=_positive_integer_environment(
+                "STORY_GAME_SESSION_MAX_HOURS", default=defaults.session_max_hours
             ),
         )
+
+
+def _reject_renamed_variables() -> None:
+    """An ignored old variable would only show up as logins that fail for no visible reason."""
+    found = [
+        f"{old} (jetzt {new})" for old, new in _RENAMED_VARIABLES.items() if old in os.environ
+    ]
+    if found:
+        raise RuntimeError(
+            "Diese Umgebungsvariablen gibt es nicht mehr: "
+            f"{', '.join(found)}. Siehe docs/techdocs/configuration.md."
+        )
+
+
+def _positive_integer_environment(name: str, *, default: int) -> int:
+    value = os.environ.get(name)
+    if value is None:
+        return default
+    if not value.strip().isdecimal() or int(value) == 0:
+        raise RuntimeError(f"{name} muss eine ganze Zahl größer als 0 sein")
+    return int(value)
 
 
 def _boolean_environment(name: str, *, default: bool) -> bool:

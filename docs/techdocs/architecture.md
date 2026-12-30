@@ -65,9 +65,9 @@ Domainmodell und Persistenz im Detail:
 | Komponente | Verantwortung | Ort |
 |---|---|---|
 | Domain | Spielzustand (`WorldState`, `StoryState`, `GameConfiguration`), Invarianten, Vorschlags- und Freigabegrenze | `Backend/src/story_game/domain` |
-| Application | Kleine Operationen mit `apply` und Ports: Vorschlag/Bestätigung, Zug spielen, Extraktion, Zusammenfassung, Szenenbild, Prompt- und Modellverwaltung | `Backend/src/story_game/application` |
-| API | HTTP-Adapter: Router, Schemas, Fehler-Mapping, Token-Prüfung, Rolle `admin` | `Backend/src/story_game/api` |
-| Infrastruktur | Postgres-Adapter und Migrationen, LLM-Adapter (LM Studio, Groq, Gemini), Modal-Bildadapter, Konfiguration, Diagnose-Adapter | `Backend/src/story_game/infrastructure` |
+| Application | Kleine Operationen mit `apply` und Ports: Vorschlag/Bestätigung, Zug spielen, Extraktion, Zusammenfassung, Szenenbild, Prompt- und Modellverwaltung, Anmeldung und Sitzung | `Backend/src/story_game/application` |
+| API | HTTP-Adapter: Router, Schemas, Fehler-Mapping, Sitzungs-Cookie, Rolle `admin` | `Backend/src/story_game/api` |
+| Infrastruktur | Postgres-Adapter und Migrationen, LLM-Adapter (LM Studio, Groq, Gemini), Modal-Bildadapter, Anbieter der Anmeldung (OIDC), Konfiguration, Diagnose-Adapter | `Backend/src/story_game/infrastructure` |
 | Utils | Technische Bausteine ohne Spielbezug, von jeder Schicht nutzbar; derzeit der Logging-Baukasten ([Logging](operations/logging.md)) | `Backend/src/story_game/utils` |
 | Prompts | Prompt-Paket `story.base`/`1` als TOML; Quelle für den ersten Import in die Datenbank | `Backend/prompts` (optionale Varianten: `story.base/sets/<label>.toml`; `story.base/backup/` wird nicht geladen) |
 | Web-Frontend | React, Redux Toolkit (RTK Query), react-router; Routen Landing, Bibliothek, Wizard, Play, Einstellungen | `Frontend-Web/src` |
@@ -77,9 +77,14 @@ Domainmodell und Persistenz im Detail:
 
 ## Datenfluss
 
-Der Browser meldet sich per Keycloak an (`keycloak-js`, stiller
-`check-sso` beim Start; die Landing-Page ist ohne Login erreichbar) und ruft
-die API mit dem Bearer-Token auf. Ein Zug läuft in der Application als sichtbar
+Das Backend meldet den Nutzer beim Anbieter an (Keycloak, über OpenID Connect)
+und merkt sich die Sitzung in PostgreSQL. Der Browser hat nur ein Cookie mit
+einer zufälligen Kennung, das er bei jeder Anfrage mitschickt; Tokens bekommt er
+nie. Abmelden löscht die Sitzung und wirkt damit sofort in allen Tabs. Was an
+einem Anbieter besonders ist (Adressen, Rollen- und Namensfeld), steht in einem
+kleinen Profil in `infrastructure/auth`; ein weiterer Anbieter braucht nur ein
+weiteres Profil. Ohne Sitzung zeigt das Frontend „Du bist abgemeldet“ und leitet
+nicht von selbst weiter; die Landing-Page ist ohne Anmeldung erreichbar. Ein Zug läuft in der Application als sichtbar
 zusammengesetzte Kette: Kontext auswählen → Erzählung erzeugen → Änderungen
 extrahieren → fachlich prüfen und freigeben → speichern. Bei eingeschalteten
 Quests läuft neben der Extraktion ein Aufruf zur Hauptquest (siehe unten). Ein fälliges

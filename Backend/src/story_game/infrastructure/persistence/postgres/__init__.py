@@ -1,5 +1,6 @@
 """PostgreSQL adapter for revisioned canonical game-state snapshots."""
 
+from .authentication_store import PostgresAuthenticationStore
 from .connection import PostgresConnectionFactory
 from .migrations import PostgresSchemaMigrator
 from .image_account_store import PostgresImageAccountSelectionStore
@@ -20,6 +21,7 @@ from .world_tracking_store import PostgresWorldTrackingStore
 __all__ = [
     "DbPromptPackageCatalog",
     "PostgresActivePromptSetStore",
+    "PostgresAuthenticationStore",
     "PostgresConnectionFactory",
     "PostgresGameStore",
     "PostgresImageAccountSelectionStore",

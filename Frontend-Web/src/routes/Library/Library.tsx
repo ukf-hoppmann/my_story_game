@@ -1,8 +1,8 @@
 import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { useListRunsQuery } from "../../api/apiSlice";
-import { isAdmin } from "../../api/auth";
 import type { GameRunStatus, RunSummary } from "../../api/types";
+import { useSession } from "../../app/useSession";
 import { ArrowRightIcon } from "../../icons";
 import { Button } from "../../components/Button/Button";
 import { ErrorBanner } from "../../components/ErrorBanner/ErrorBanner";
@@ -41,6 +41,7 @@ function RunCard({ run }: { run: RunSummary }) {
 }
 
 export function Library() {
+  const session = useSession();
   const navigate = useNavigate();
   const { t } = useTranslation();
   const { data: runs, isLoading, error } = useListRunsQuery();
@@ -53,7 +54,7 @@ export function Library() {
       <div className="library-head">
         <h1>{t("library.heading")}</h1>
         <div className="library-head-actions">
-          {isAdmin() && (
+          {session.status === "authenticated" && session.admin && (
             <Button variant="ghost" onClick={() => navigate("/settings")}>
               {t("library.settings")}
             </Button>

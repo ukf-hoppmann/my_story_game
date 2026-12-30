@@ -13,6 +13,7 @@ to architecture.md (rules 3, 5, 10). -->
 | Player inputs | Postgres player-input store behind an application port | Store an input once, change its status | Store the same input twice, keep workflow steps or model output in it | [persistence](../interfaces/persistence.md) |
 | Latest continuation options | `commit_turn`, `create` and `rewind` in the Postgres store | Hand over the set with the completed turn or the new run | Store a history, read them anywhere but the presentation layer | [persistence](../interfaces/persistence.md) |
 | Rewinding a run | `rewind` in the Postgres store | Hand over the run, its base revision and the target input | Delete or rewrite turns, segments, images or revisions | [persistence](../interfaces/persistence.md) |
+| Login sessions | Postgres session store behind an application port | Look a session up, end it | Store the plain session id or provider access tokens | [persistence](../interfaces/persistence.md) |
 
 ## Rules
 

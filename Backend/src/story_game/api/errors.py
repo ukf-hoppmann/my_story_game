@@ -6,6 +6,7 @@ from fastapi import FastAPI, HTTPException, Request
 from fastapi.responses import JSONResponse
 
 from story_game.api.results import OperationFailed
+from story_game.application.authentication import AuthenticationError, AuthenticationErrorKind
 from story_game.application.diagnostics_reporting import ReportFrontendErrorRejected
 from story_game.application.game_state import (
     RunAccessDenied,
@@ -54,6 +55,12 @@ from story_game.application.rewind_story_to_input import RewindError, RewindErro
 from story_game.application.story_turn_errors import StoryTurnError, StoryTurnErrorKind
 from story_game.domain.errors import DomainError, RevisionConflictError
 
+_AUTHENTICATION_STATUS: dict[AuthenticationErrorKind, tuple[int, str]] = {
+    AuthenticationErrorKind.NOT_SIGNED_IN: (401, "unauthorized"),
+    AuthenticationErrorKind.LOGIN_REJECTED: (401, "unauthorized"),
+    AuthenticationErrorKind.PROVIDER_UNAVAILABLE: (503, "identity_provider_unavailable"),
+    AuthenticationErrorKind.STORE_UNAVAILABLE: (503, "persistence_unavailable"),
+}
 _STORY_INIT_STATUS: dict[StoryInitializationErrorKind, tuple[int, str]] = {
     StoryInitializationErrorKind.INVALID_CONFIGURATION: (
         500,
@@ -279,6 +286,9 @@ async def _operation_failed(request: Request, exc: Exception) -> JSONResponse:
     if isinstance(error, PromptManagementError):
         status_code, code = _PROMPT_MANAGEMENT_STATUS[error.kind]
         return _error_response(status_code, code, error.message)
+    if isinstance(error, AuthenticationError):
+        status_code, code = _AUTHENTICATION_STATUS[error.kind]
+        return _error_response(status_code, code, error.message)
     if isinstance(error, ReportFrontendErrorRejected):
         return _error_response(400, "invalid_frontend_error_report", error.detail)
     raise exc
@@ -287,8 +297,7 @@ async def _operation_failed(request: Request, exc: Exception) -> JSONResponse:
 async def _http_exception(request: Request, exc: Exception) -> JSONResponse:
     """Keep the ``{error, detail}`` envelope for framework-raised HTTP errors.
 
-    Mostly ``get_current_initiator`` (missing/invalid Bearer token, HTTP
-    401) and ``require_admin`` (missing admin role, HTTP 403) plus the prompt-profile catalog endpoint's fixed-package lookup
+    Mostly ``require_own_origin`` and ``require_admin`` (HTTP 403) plus the prompt-profile catalog endpoint's fixed-package lookup
     (HTTP 500, no ``.apply()`` call involved) — everything else goes
     through the typed ``OperationFailed``/``DomainError`` paths above. Any
     other status here (e.g. Starlette's own 404/405) falls back to a

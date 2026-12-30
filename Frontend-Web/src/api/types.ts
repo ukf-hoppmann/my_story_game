@@ -479,6 +479,12 @@ export interface SceneImageList {
   images: SceneImage[];
 }
 
+export interface SessionInfo {
+  authenticated: boolean;
+  username: string | null;
+  is_admin: boolean;
+}
+
 export interface SceneImageCapabilities {
   enabled: boolean;
   turn_window: number | null;

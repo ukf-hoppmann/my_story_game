@@ -6,7 +6,7 @@ from typing import Annotated
 
 from fastapi import APIRouter, Depends, Query, Response
 
-from story_game.api.auth import VerifiedCaller
+from story_game.application.authentication import VerifiedCaller
 from story_game.api.dependencies import ApiDependencies, get_api_dependencies, require_admin
 from story_game.api.results import unwrap
 from story_game.api.schemas.admin_prompts import (

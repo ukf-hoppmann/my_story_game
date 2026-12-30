@@ -8,9 +8,11 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { apiSlice } from "../../../../src/api/apiSlice";
 import * as auth from "../../../../src/api/auth";
 import * as client from "../../../../src/api/client";
+import { ApiError } from "../../../../src/api/client";
 import appReducer from "../../../../src/app/appSlice";
 import wizardReducer from "../../../../src/features/wizard/wizardSlice";
 import { routes } from "../../../../src/routes/routes";
+import { ADMIN, ANONYMOUS, SIGNED_IN } from "../../support/session";
 
 function buildStore() {
   return configureStore({
@@ -30,7 +32,7 @@ function renderAt(path: string) {
 
 describe("routes", () => {
   beforeEach(() => {
-    vi.spyOn(auth, "checkSession").mockResolvedValue(true);
+    vi.spyOn(client, "fetchSession").mockResolvedValue(SIGNED_IN);
   });
 
   afterEach(() => {
@@ -38,49 +40,68 @@ describe("routes", () => {
   });
 
   it("renders the Landing page at / without forcing a login", () => {
-    vi.spyOn(auth, "checkSession").mockResolvedValue(false);
-    const ensureAuthSpy = vi.spyOn(auth, "ensureAuth");
+    vi.spyOn(client, "fetchSession").mockResolvedValue(ANONYMOUS);
+    const loginSpy = vi.spyOn(auth, "login").mockImplementation(() => {});
     renderAt("/");
 
     expect(
       screen.getByRole("heading", { name: "Geschichten, die deinen Entscheidungen folgen." }),
     ).toBeInTheDocument();
-    expect(ensureAuthSpy).not.toHaveBeenCalled();
+    expect(loginSpy).not.toHaveBeenCalled();
   });
 
-  it("offers sign-in to anonymous visitors and starts the Keycloak login on click", async () => {
-    vi.spyOn(auth, "checkSession").mockResolvedValue(false);
-    const ensureAuthSpy = vi.spyOn(auth, "ensureAuth").mockResolvedValue(undefined);
+  it("offers sign-in to anonymous visitors and starts the login on click", async () => {
+    vi.spyOn(client, "fetchSession").mockResolvedValue(ANONYMOUS);
+    const loginSpy = vi.spyOn(auth, "login").mockImplementation(() => {});
     renderAt("/");
 
     await userEvent.click(await screen.findByRole("button", { name: "Anmelden" }));
 
-    expect(ensureAuthSpy).toHaveBeenCalledOnce();
+    expect(loginSpy).toHaveBeenCalledOnce();
     expect(screen.queryByRole("button", { name: "Menü" })).not.toBeInTheDocument();
   });
 
   it("shows menu and sign-out instead of sign-in when a session exists", async () => {
-    vi.spyOn(auth, "checkSession").mockResolvedValue(true);
-    vi.spyOn(auth, "currentUsername").mockReturnValue("TestAdmin");
-    vi.spyOn(auth, "isAdmin").mockReturnValue(false);
-    const logoutSpy = vi.spyOn(auth, "logout").mockImplementation(() => {});
+    vi.spyOn(client, "fetchSession").mockResolvedValue(SIGNED_IN);
+    vi.spyOn(client, "endSession").mockResolvedValue({ logout_url: "http://provider.test/logout" });
+    const leaveSpy = vi.spyOn(auth, "leaveAfterLogout").mockImplementation(() => {});
     renderAt("/");
 
     await userEvent.click(await screen.findByRole("button", { name: "Menü" }));
 
     expect(screen.queryByRole("button", { name: "Anmelden" })).not.toBeInTheDocument();
-    expect(screen.getByText("TestAdmin")).toBeInTheDocument();
+    expect(screen.getByText("TestPlayer")).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Deine Geschichten" })).toHaveAttribute("href", "/library");
     expect(screen.getByRole("link", { name: "Neue Geschichte" })).toHaveAttribute("href", "/new");
     expect(screen.queryByRole("link", { name: "Einstellungen" })).not.toBeInTheDocument();
 
     await userEvent.click(screen.getByRole("button", { name: "Abmelden" }));
-    expect(logoutSpy).toHaveBeenCalledOnce();
+    await vi.waitFor(() => expect(leaveSpy).toHaveBeenCalledWith("http://provider.test/logout"));
+  });
+
+  it("stays on the page and says so when the logout fails", async () => {
+    vi.spyOn(client, "endSession").mockRejectedValue(
+      new ApiError(503, { error: "persistence_unavailable", detail: "Datenbank weg." }),
+    );
+    const leaveSpy = vi.spyOn(auth, "leaveAfterLogout").mockImplementation(() => {});
+    renderAt("/");
+
+    await userEvent.click(await screen.findByRole("button", { name: "Menü" }));
+    await userEvent.click(screen.getByRole("button", { name: "Abmelden" }));
+
+    expect(await screen.findByText("Fehler: Datenbank weg.")).toBeInTheDocument();
+    expect(leaveSpy).not.toHaveBeenCalled();
+  });
+
+  it("says when the login did not work", async () => {
+    vi.spyOn(client, "fetchSession").mockResolvedValue(ANONYMOUS);
+    renderAt("/?login_error=1");
+
+    expect(await screen.findByRole("alert")).toHaveTextContent("Die Anmeldung hat nicht geklappt.");
   });
 
   it("lists the settings in the menu for an admin and closes the menu on Escape", async () => {
-    vi.spyOn(auth, "checkSession").mockResolvedValue(true);
-    vi.spyOn(auth, "isAdmin").mockReturnValue(true);
+    vi.spyOn(client, "fetchSession").mockResolvedValue(ADMIN);
     renderAt("/");
 
     await userEvent.click(await screen.findByRole("button", { name: "Menü" }));
@@ -90,15 +111,18 @@ describe("routes", () => {
     expect(screen.queryByRole("link", { name: "Einstellungen" })).not.toBeInTheDocument();
   });
 
-  it("treats a failing session check as anonymous", async () => {
-    vi.spyOn(auth, "checkSession").mockRejectedValue(new Error("keycloak unreachable"));
+  it("does not call an unreachable server signed out", async () => {
+    vi.spyOn(client, "reportFrontendError").mockResolvedValue(undefined);
+    vi.spyOn(client, "fetchSession").mockRejectedValue(new Error("Failed to fetch"));
     renderAt("/");
 
-    expect(await screen.findByRole("button", { name: "Anmelden" })).toBeInTheDocument();
+    expect(
+      await screen.findByRole("button", { name: "Server nicht erreichbar – erneut versuchen" }),
+    ).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Anmelden" })).not.toBeInTheDocument();
   });
 
   it("renders the Bibliothek at /library once auth resolves", async () => {
-    vi.spyOn(auth, "ensureAuth").mockResolvedValue(undefined);
     vi.spyOn(client, "listRuns").mockResolvedValue({ runs: [] });
 
     renderAt("/library");
@@ -107,7 +131,6 @@ describe("routes", () => {
   });
 
   it("renders the Wizard at /new once auth resolves", async () => {
-    vi.spyOn(auth, "ensureAuth").mockResolvedValue(undefined);
     vi.spyOn(client, "fetchPromptProfileCatalog").mockResolvedValue({
       package_id: "story.base",
       package_version: "1",
@@ -120,7 +143,6 @@ describe("routes", () => {
   });
 
   it("renders the Play screen at /stories/:runId once auth resolves", async () => {
-    vi.spyOn(auth, "ensureAuth").mockResolvedValue(undefined);
     vi.spyOn(client, "loadRun").mockResolvedValue({
       schema_version: 1,
       continuation_options: [],
@@ -150,8 +172,7 @@ describe("routes", () => {
   });
 
   it("renders the settings at /settings for an admin", async () => {
-    vi.spyOn(auth, "ensureAuth").mockResolvedValue(undefined);
-    vi.spyOn(auth, "isAdmin").mockReturnValue(true);
+    vi.spyOn(client, "fetchSession").mockResolvedValue(ADMIN);
     vi.spyOn(client, "listAdminPrompts").mockResolvedValue({
       package_id: "story.base",
       package_version: "1",
@@ -164,8 +185,7 @@ describe("routes", () => {
   });
 
   it("refuses /settings to a user without the admin role", async () => {
-    vi.spyOn(auth, "ensureAuth").mockResolvedValue(undefined);
-    vi.spyOn(auth, "isAdmin").mockReturnValue(false);
+    vi.spyOn(client, "fetchSession").mockResolvedValue(SIGNED_IN);
 
     renderAt("/settings");
 

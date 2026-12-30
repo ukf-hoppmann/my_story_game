@@ -10,7 +10,8 @@ REST/JSON API of the backend (FastAPI, prefix `/api/v1`). It covers the full run
 
 - JSON in and out. All internal ids are UUIDs (`string`, `format: uuid`, canonical lower-case form). A path `run_id` that is not a UUID gives HTTP 422.
 - Request models reject unknown fields (`extra="forbid"`) and strip surrounding whitespace from strings.
-- Auth: `Authorization: Bearer <Keycloak access token>`. Public endpoints: `GET /health` and `GET /api/v1/prompt-profile`. Everything else needs a valid token; `/api/v1/admin/**` additionally needs the realm role `admin`.
+- Auth: the session cookie `story_game_session`, set by the login; browsers must send requests with `credentials: "include"`. Bearer tokens are not accepted. Public endpoints: `GET /health`, `GET /api/v1/prompt-profile`, `GET /api/v1/session` and `/api/v1/auth/**`. Everything else needs a valid session; `/api/v1/admin/**` additionally needs the role `admin`.
+- Every writing request that relies on the session, and `POST /api/v1/auth/logout`, needs an `Origin` header from `STORY_GAME_CORS_ALLOWED_ORIGINS`; otherwise 403 `forbidden`.
 - Interactive contract: `/docs` (Swagger UI), `/openapi.json`, `/redoc`.
 - Local addresses: backend `http://localhost:8001` (`BACKEND_HOST_PORT` in `configs/docker/docker.env`) and, through the Compose proxy, `http://backend.storygame.localhost`.
 
@@ -20,6 +21,10 @@ REST/JSON API of the backend (FastAPI, prefix `/api/v1`). It covers the full run
 |---|---|---|---|---|
 | GET | `/health` | none | 200 `{"status":"ok","version":"<x.y.z>"}` | Liveness and the version of the installed backend package (fixed at image build, not read at run time). |
 | GET | `/api/v1/prompt-profile` | none | 200 | Prompt catalog of the fixed package `story.base`/`1`; 500 if the package cannot be loaded. |
+| GET | `/api/v1/session` | none | 200 `{authenticated, username, is_admin}` | Who is signed in; also 200 without a session. |
+| GET | `/api/v1/auth/login?return_to=/path` | none | 302 | Page navigation: start a login at the identity provider. |
+| GET | `/api/v1/auth/callback` | none | 303 | The provider's way back: creates the session. |
+| POST | `/api/v1/auth/logout` | none | 200 `{logout_url}` | End the session; also succeeds without one. |
 | GET | `/api/v1/runs` | user | 200 `{runs: RunSummaryModel[]}` | Caller's `draft` templates and `active` playthroughs, ordered by `updated_at` descending. |
 | GET | `/api/v1/runs/{run_id}` | member | 200 `GameDocument` | Current state, or a historical one with `?revision=N` (N ≥ 1). |
 | POST | `/api/v1/runs/proposals` | user | 201 `RunProposalModel` | Generate an opening proposal. Persists nothing. |
@@ -55,7 +60,7 @@ REST/JSON API of the backend (FastAPI, prefix `/api/v1`). It covers the full run
 | GET / POST / PUT | `/api/v1/admin/image/catalog`, `…/catalog/import`, `…/setting`, `…/setting/history`, `…/accounts`, `…/accounts/active` | admin | see [Admin: image](#admin-image) | Image catalog, the image-generation setting, and the account that renders new images. |
 | POST | `/api/v1/diagnostics/frontend-errors` | user | 204 | Report a frontend tooling error. |
 
-"member" means: valid token and the caller `(issuer, subject)` is a member of the run (checked by the application operation behind the endpoint, not by the router; otherwise 403 `not_a_run_member`). `GET /api/v1/runs` filters by `(issuer, subject)` directly. Exception: the scene-image `GET` and `DELETE` endpoints answer a non-member and an unknown run like a run without images (empty list, else 404 `not_found`), never 403.
+"member" means: valid session and the caller `(issuer, subject)` is a member of the run (checked by the application operation behind the endpoint, not by the router; otherwise 403 `not_a_run_member`). `GET /api/v1/runs` filters by `(issuer, subject)` directly. Exception: the scene-image `GET` and `DELETE` endpoints answer a non-member and an unknown run like a run without images (empty list, else 404 `not_found`), never 403.
 
 ### Run lifecycle
 
@@ -187,11 +192,11 @@ A switchable feature (`[scene_image]` in `Backend/configs/app.toml`).
 - If a `pending` image for the same turn exists and is younger than the configured active window, the POST returns it instead of starting a second paid generation; older pending images count as orphaned and do not block.
 - Images are not part of `GameState`; there is no revision check.
 - `DELETE …/{image_id}` only archives (`archived_at`); every list and read then answers as for a missing image. Restoring, a trash view and purging are a later task (the lifecycle is `active → archived → purged`, architecture rule 10).
-- `…/content` requires the bearer token, so browsers must fetch the bytes with the token and use an object URL.
+- `…/content` requires the session. The frontend fetches the bytes and uses an object URL, so failures arrive as typed errors.
 
 ### Admin (role `admin`)
 
-The role is read from the Keycloak claim `realm_access.roles`. 401 without a token, 403 `forbidden` without the role. `created_by` is the token's `preferred_username`, falling back to the subject.
+The role comes from the session, which took it from the provider at login. 401 without a session, 403 `forbidden` without the role. `created_by` is the username, falling back to the subject.
 
 #### Admin: prompts
 
@@ -261,13 +266,26 @@ Accounts come from `configs/scene_image.secrets.toml`, read per call, and from t
 
 ### Authentication and configuration
 
-`get_current_initiator` (`api/dependencies.py`) verifies the bearer token with `KeycloakTokenVerifier` (`api/auth/token_verifier.py`: RS256 via JWKS, checks issuer, expiry and, when configured, audience) and derives `RunInitiator(issuer, subject)`. `require_admin` additionally requires the role `admin`.
+The backend signs the user in at the identity provider (OpenID Connect, authorization code with PKCE) and keeps the session; the browser never sees a token.
+
+- `GET /api/v1/auth/login` stores a login attempt (10 minutes, usable once), sets the short-lived cookie `story_game_login` and redirects to the provider. `return_to` must be a path inside the frontend; anything else becomes `/`.
+- `GET /api/v1/auth/callback` accepts the answer only from the browser that started the login, exchanges the code, checks the ID token, sets `story_game_session` and redirects to `return_to`. Every failure redirects to `/?login_error=1`; the reason is only in the log (`login_failed`).
+- `POST /api/v1/auth/logout` deletes the session, which signs out every tab, and returns the page the browser must open next so that the provider ends its session too.
+- The session ends after `STORY_GAME_SESSION_IDLE_MINUTES` without use and at the latest after `STORY_GAME_SESSION_MAX_HOURS`. Roles are fixed at login: a role taken away works from the next login on.
+- Cookies are `HttpOnly`, `SameSite=Lax`, without `Domain`, and `Secure` when `STORY_GAME_PUBLIC_URL` is `https`. Frontend and backend must therefore share one registrable domain.
+
+`get_current_initiator` (`api/dependencies.py`) looks the session up and derives `RunInitiator(issuer, subject)`; `require_admin` additionally requires the role `admin`. What differs between providers (addresses, role and name claims) is an `OidcProviderProfile` in `infrastructure/auth/profiles.py`; the checks (RS256 signature, issuer, client, expiry, nonce, subject) are the same for all.
 
 | Environment variable (`api/config.py`) | Default / meaning |
 |---|---|
-| `STORY_GAME_KEYCLOAK_ISSUER` | `http://localhost:8082/realms/story-game`; trusted realm URL (Compose uses `http://auth.storygame.localhost/realms/story-game`) |
-| `STORY_GAME_KEYCLOAK_AUDIENCE` | `story-game-frontend`; empty disables the audience check |
-| `STORY_GAME_KEYCLOAK_JWKS_URI` | optional; default `<issuer>/protocol/openid-connect/certs` (Compose sets the in-network Keycloak URL) |
+| `STORY_GAME_AUTH_PROVIDER` | `keycloak`; name of the provider profile, an unknown one stops the start |
+| `STORY_GAME_AUTH_ISSUER` | `http://localhost:8082/realms/story-game`; trusted issuer as the browser reaches it (Compose uses `http://auth.storygame.localhost/realms/story-game`) |
+| `STORY_GAME_AUTH_INTERNAL_URL` | optional; the issuer's address for calls of the backend (Compose sets the in-network Keycloak URL) |
+| `STORY_GAME_AUTH_CLIENT_ID` | `story-game-backend` |
+| `STORY_GAME_AUTH_CLIENT_SECRET` | required |
+| `STORY_GAME_PUBLIC_URL` | `http://localhost:8000`; the backend's address in the browser |
+| `STORY_GAME_FRONTEND_URL` | `http://localhost:5173`; target after login and logout |
+| `STORY_GAME_SESSION_IDLE_MINUTES`, `STORY_GAME_SESSION_MAX_HOURS` | `720`, `168` |
 | `STORY_GAME_POSTGRES_DSN` | `postgresql://story_game:story_game_dev@localhost:5433/story_game` |
 | `STORY_GAME_AUTO_MIGRATE` | default `true`; apply SQL migrations at startup |
 | `STORY_GAME_PROMPT_ROOT` | `prompts`; TOML prompt packages; at every start they fill in and renew never-edited prompts |
@@ -285,8 +303,8 @@ Every handled error has the form `{"error": <code>, "detail": <text>, ...}` (`ap
 | HTTP | `error` | Cause |
 |---|---|---|
 | 400 | `invalid_frontend_error_report` | Report violates the field limits |
-| 401 | `unauthorized` | Missing, malformed, expired or invalid token |
-| 403 | `forbidden` | Admin endpoint without the role `admin` |
+| 401 | `unauthorized` | No session, or it ended or expired |
+| 403 | `forbidden` | Admin endpoint without the role `admin`, or a writing request without an allowed `Origin` |
 | 403 | `not_a_run_member` | Caller is not a member of the run |
 | 404 | `not_found` | Unknown run, revision, proposal (also expired or foreign), image, prompt entry, model setting |
 | 409 | `revision_conflict` | Base revision is stale (also domain `RevisionConflictError`) |
@@ -317,7 +335,7 @@ Every handled error has the form `{"error": <code>, "detail": <text>, ...}` (`ap
 | 500 | `prompt_package_configuration_invalid`, `scene_image_configuration_invalid`, `image_accounts_unreadable`, `prompt_source_unavailable`, `model_catalog_unavailable`, `persistence_consistency_failed` | Server-side configuration or stored-data problem |
 | 502 | `story_model_unavailable` | Model unreachable or unusable output |
 | 502 | `scene_image_failed` | Prompt or render step failed |
-| 503 | `persistence_unavailable` | Store unreachable (also for prompt, model-setting, world-tracking, story-summary, turn-schedule, scene-image-automation and image-account stores) |
+| 503 | `persistence_unavailable` | Store unreachable (also for session, prompt, model-setting, world-tracking, story-summary, turn-schedule, scene-image-automation and image-account stores) |
 | any | `http_error` | Other `HTTPException` |
 
 ### Initialization failures (proposal creation)

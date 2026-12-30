@@ -10,9 +10,9 @@ import pytest
 from fastapi.testclient import TestClient
 
 from story_game.api import create_app
-from story_game.api.auth import KeycloakTokenVerifier, VerifiedCaller
 from story_game.api.config import ApiSettings
 from story_game.api.dependencies import require_admin
+from story_game.application.authentication import VerifiedCaller
 from story_game.application import RunInitiator
 from story_game.application.scene_image_automation import (
     GetSceneImageAutomation,
@@ -22,14 +22,14 @@ from story_game.application.scene_image_automation import (
     SetSceneImageAutomation,
 )
 from tests.api.test_api import MemoryGameStore, build_dependencies
-from tests.api.test_authentication import ISSUER, _FakeJwksClient, _token
+from tests.api.sessions import sign_in
 from tests.application.scene_image_automation_double import InMemorySceneImageAutomationStore
 
 ADMIN_URL = "/api/v1/admin/settings/scene-image-automation"
 PLAYER_URL = "/api/v1/settings/scene-image-automation"
 NOW = datetime(2026, 12, 25, 12, tzinfo=UTC)
 ADMIN = VerifiedCaller(
-    RunInitiator("http://keycloak.test/realms/story-game", "admin-1"),
+    RunInitiator("http://provider.test/realm", "admin-1"),
     frozenset({"admin"}),
     "testadmin",
 )
@@ -43,7 +43,7 @@ def _app(store: InMemorySceneImageAutomationStore):  # type: ignore[no-untyped-d
         build_dependencies(MemoryGameStore()), scene_image_automation=operations
     )
     return create_app(
-        dependencies, settings=ApiSettings(keycloak_issuer=ISSUER, keycloak_audience=None)
+        dependencies, settings=ApiSettings()
     )
 
 
@@ -63,9 +63,7 @@ def admin(store: InMemorySceneImageAutomationStore) -> Iterator[TestClient]:
 @pytest.fixture
 def player(store: InMemorySceneImageAutomationStore) -> Iterator[TestClient]:
     with TestClient(_app(store)) as client:
-        client.app.state.token_verifier = KeycloakTokenVerifier(ISSUER, None)
-        client.app.state.token_verifier._jwks_client = _FakeJwksClient()  # type: ignore[attr-defined]
-        client.headers["Authorization"] = f"Bearer {_token()}"
+        client.headers.update(sign_in(client))
         yield client
 
 
@@ -123,5 +121,5 @@ def test_any_signed_in_player_reads_the_rule_without_its_editor(
     store.stored = SceneImageAutomationSetting(True, 3, NOW, "testadmin")
     assert player.get(PLAYER_URL).json() == {"enabled": True, "every_turns": 3}
 
-    del player.headers["Authorization"]
+    del player.headers["Cookie"]
     assert player.get(PLAYER_URL).status_code == 401

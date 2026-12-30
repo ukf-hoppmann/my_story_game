@@ -10,9 +10,9 @@ import pytest
 from fastapi.testclient import TestClient
 
 from story_game.api import create_app
-from story_game.api.auth import KeycloakTokenVerifier, VerifiedCaller
 from story_game.api.config import ApiSettings
 from story_game.api.dependencies import require_admin
+from story_game.application.authentication import VerifiedCaller
 from story_game.application import RunInitiator
 from story_game.application.turn_schedule import (
     GetTurnSchedule,
@@ -21,14 +21,14 @@ from story_game.application.turn_schedule import (
     TurnScheduleStoreError,
 )
 from tests.api.test_api import MemoryGameStore, build_dependencies
-from tests.api.test_authentication import ISSUER, _FakeJwksClient, _token
+from tests.api.sessions import sign_in
 from tests.application.turn_schedule_double import InMemoryTurnScheduleStore
 
 URL = "/api/v1/admin/settings/turn-schedule"
 CHANGE = {"max_parallel_calls": 2, "summary_alongside_extraction": False}
 NOW = datetime(2026, 12, 26, 12, tzinfo=UTC)
 ADMIN = VerifiedCaller(
-    RunInitiator("http://keycloak.test/realms/story-game", "admin-1"),
+    RunInitiator("http://provider.test/realm", "admin-1"),
     frozenset({"admin"}),
     "testadmin",
 )
@@ -40,7 +40,7 @@ def _app(store: InMemoryTurnScheduleStore):  # type: ignore[no-untyped-def]
     )
     return create_app(
         replace(build_dependencies(MemoryGameStore()), turn_schedule=operations),
-        settings=ApiSettings(keycloak_issuer=ISSUER, keycloak_audience=None),
+        settings=ApiSettings(),
     )
 
 
@@ -105,9 +105,7 @@ def test_a_player_without_the_admin_role_cannot_read_or_change_it(
     store: InMemoryTurnScheduleStore,
 ) -> None:
     with TestClient(_app(store)) as player:
-        player.app.state.token_verifier = KeycloakTokenVerifier(ISSUER, None)
-        player.app.state.token_verifier._jwks_client = _FakeJwksClient()  # type: ignore[attr-defined]
-        player.headers["Authorization"] = f"Bearer {_token()}"
+        player.headers.update(sign_in(player))
 
         assert player.get(URL).status_code == 403
         assert player.put(URL, json=CHANGE).status_code == 403

@@ -25,7 +25,7 @@ export const TOOLING_ERROR_CODE = "tooling_error";
  *  `source` identifies the call site (e.g. `"apiSlice.listRuns"`) purely for
  *  the tooling-error report below — it never affects the returned
  *  `QueryError`. A `401` is deliberately not reported: at that point no
- *  valid token remains to authenticate the report with, and the frontend
+ *  session remains to authenticate the report with, and the frontend
  *  already handles it as a forced re-login (see `ErrorBanner`), which is
  *  self-explanatory without a backend log entry. */
 export function toQueryError(error: unknown, source: string): QueryError {

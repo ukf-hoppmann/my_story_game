@@ -1,10 +1,10 @@
 """Endpoint for the frontend to report its own tooling-side failures.
 
-TASK-030: deliberately requires the same Keycloak Bearer token as every
-other run/turn endpoint (unlike ``prompt_profile.py``'s public catalog) —
+TASK-030: deliberately requires the same session as every other
+run/turn endpoint (unlike ``prompt_profile.py``'s public catalog) —
 ``401``s are handled by the frontend as a forced re-login instead of being
 reported here, so by the time a tooling error is worth reporting a valid
-token still exists. See ``application/diagnostics_reporting.py``.
+session still exists. See ``application/diagnostics_reporting.py``.
 """
 
 from __future__ import annotations

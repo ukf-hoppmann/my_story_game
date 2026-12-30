@@ -17,3 +17,10 @@
 .app-content > * {
   flex: 1 1 auto;
 }
+
+.app-shell-notice {
+  margin: 0;
+  padding: 12px 24px;
+  color: var(--wine-bright);
+  font-family: var(--font-ui);
+}

@@ -11,9 +11,9 @@ import pytest
 from fastapi.testclient import TestClient
 
 from story_game.api import create_app
-from story_game.api.auth import KeycloakTokenVerifier, VerifiedCaller
 from story_game.api.config import ApiSettings
 from story_game.api.dependencies import require_admin
+from story_game.application.authentication import VerifiedCaller
 from story_game.application import RunInitiator
 from story_game.application.image_catalog import (
     GetImageGenerationSetting,
@@ -32,17 +32,12 @@ from story_game.application.contracts import Failure, Success
 from story_game.application.image_catalog import ImageCatalogError, ImageCatalogErrorKind
 from story_game.domain import StableId
 from tests.api.test_api import MemoryGameStore, build_dependencies
-from tests.api.test_authentication import (
-    ISSUER,
-    _FakeJwksClient,
-    _token,
-    _token_with_roles,
-)
+from tests.api.sessions import sign_in
 from tests.application.test_image_setting_operations import FakeSettingStore
 
 URL = "/api/v1/admin/image"
 ADMIN = VerifiedCaller(
-    RunInitiator("http://keycloak.test/realms/story-game", "admin-1"),
+    RunInitiator("http://provider.test/realm", "admin-1"),
     frozenset({"admin"}),
     "testadmin",
 )
@@ -88,7 +83,7 @@ def _operations() -> ImageCatalogOperations:
 def _app(operations: ImageCatalogOperations | None):  # type: ignore[no-untyped-def]
     dependencies = replace(build_dependencies(MemoryGameStore()), image_catalog=operations)
     return create_app(
-        dependencies, settings=ApiSettings(keycloak_issuer=ISSUER, keycloak_audience=None)
+        dependencies, settings=ApiSettings()
     )
 
 
@@ -103,8 +98,6 @@ def admin() -> Iterator[TestClient]:
 @pytest.fixture
 def secured() -> Iterator[TestClient]:
     with TestClient(_app(_operations())) as client:
-        client.app.state.token_verifier = KeycloakTokenVerifier(ISSUER, None)
-        client.app.state.token_verifier._jwks_client = _FakeJwksClient()  # type: ignore[attr-defined]
         yield client
 
 
@@ -210,11 +203,10 @@ def test_without_the_operations_the_endpoints_answer_503() -> None:
 def test_the_endpoints_require_the_admin_role(
     secured: TestClient, method: str, path: str, body: dict[str, Any] | None
 ) -> None:
-    def call(token: str | None) -> int:
-        headers = {} if token is None else {"Authorization": f"Bearer {token}"}
+    def call(headers: dict[str, str]) -> int:
         return secured.request(method, path, json=body, headers=headers).status_code
 
-    assert call(None) == 401
-    assert call(_token()) == 403
-    assert call(_token_with_roles(["offline_access"])) == 403
-    assert call(_token_with_roles(["admin"])) in (200, 422)
+    assert call({}) == 401
+    assert call(sign_in(secured)) == 403
+    assert call(sign_in(secured, "offline_access")) == 403
+    assert call(sign_in(secured, "admin")) in (200, 422)

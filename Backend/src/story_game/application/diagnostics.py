@@ -555,6 +555,25 @@ class ImageAccountImportFailed:
 
 
 @dataclass(frozen=True, slots=True)
+class LoginFailed:
+    """A login could not be started or completed; the browser only learns that it failed."""
+
+    reason: str
+    """The kind of the failure."""
+    message: str
+    """What was wrong, without any code, token, session id, or secret."""
+
+    def log_name(self) -> str:
+        return "login_failed"
+
+    def log_level(self) -> EventLevel:
+        return EventLevel.WARNING
+
+    def log_fields(self) -> Mapping[str, object]:
+        return {"reason": self.reason, "message": self.message}
+
+
+@dataclass(frozen=True, slots=True)
 class TurnScheduleSettingUnavailable:
     """The turn schedule could not be read; the turn ran with the default."""
 
@@ -577,7 +596,7 @@ class FrontendToolingError:
     Reported by the frontend itself via a dedicated, authenticated endpoint
     (``POST /api/v1/diagnostics/frontend-errors``) — deliberately excluding
     ``401``s, which the frontend handles as a forced re-login instead, since
-    at that point no valid token remains to authenticate the report with.
+    at that point no valid session remains to authenticate the report with.
     ``source`` is a short, developer-authored label identifying the call
     site (e.g. ``"wizard.handleCreateProposal"``), never free text; ``message``
     is the underlying JS/browser error text, bounded by the API schema.
@@ -617,6 +636,7 @@ DiagnosticEvent = (
     | StorySummarySettingUnavailable
     | TurnScheduleSettingUnavailable
     | ImageAccountImportFailed
+    | LoginFailed
     | FrontendToolingError
 )
 
@@ -678,6 +698,7 @@ __all__ = [
     "StorySummarySettingUnavailable",
     "TurnScheduleSettingUnavailable",
     "ImageAccountImportFailed",
+    "LoginFailed",
     "WorldTrackingSettingUnavailable",
     "ident_or_hash",
     "new_content_ref",

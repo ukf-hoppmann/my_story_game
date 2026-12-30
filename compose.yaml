@@ -85,13 +85,17 @@ services:
       STORY_GAME_CORS_ALLOWED_ORIGINS: "http://storygame.localhost"
       # The browser reaches Keycloak via nginx (auth.storygame.localhost),
       # so that address — not the compose service name — is what ends up in
-      # a token's iss claim, and issuer must match that exactly. Fetching the
-      # public keys doesn't need to go through nginx, though: keycloak:8080
-      # is reachable directly on the compose network. See
+      # a token's iss claim, and issuer must match that exactly. The backend's
+      # own calls go directly to keycloak:8080 on the compose network. See
       # docs/techdocs/operations/keycloak.md for why these two are split.
-      STORY_GAME_KEYCLOAK_ISSUER: "http://auth.storygame.localhost/realms/story-game"
-      STORY_GAME_KEYCLOAK_JWKS_URI: "http://keycloak:8080/realms/story-game/protocol/openid-connect/certs"
-      STORY_GAME_KEYCLOAK_AUDIENCE: "story-game-frontend"
+      STORY_GAME_AUTH_PROVIDER: "keycloak"
+      STORY_GAME_AUTH_ISSUER: "http://auth.storygame.localhost/realms/story-game"
+      STORY_GAME_AUTH_INTERNAL_URL: "http://keycloak:8080/realms/story-game"
+      STORY_GAME_AUTH_CLIENT_ID: "story-game-backend"
+      # The default is the local development secret from story-game-realm.json.
+      STORY_GAME_AUTH_CLIENT_SECRET: "${STORY_GAME_AUTH_CLIENT_SECRET:-story-game-backend-dev}"
+      STORY_GAME_PUBLIC_URL: "http://backend.storygame.localhost"
+      STORY_GAME_FRONTEND_URL: "http://storygame.localhost"
     depends_on:
       postgres:
         condition: service_healthy

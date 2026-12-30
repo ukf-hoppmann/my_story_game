@@ -18,7 +18,7 @@ def _required(value: str, label: str) -> str:
 
 @dataclass(frozen=True, slots=True)
 class GameRunMember:
-    """Stable Keycloak identity membership without local credentials."""
+    """Stable external identity membership without local credentials."""
 
     issuer: str
     subject: str

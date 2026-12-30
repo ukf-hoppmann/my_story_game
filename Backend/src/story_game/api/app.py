@@ -6,6 +6,7 @@ from collections.abc import AsyncIterator, Callable
 from contextlib import asynccontextmanager
 from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
+from secrets import token_urlsafe
 from uuid import uuid4
 
 import httpx
@@ -13,10 +14,11 @@ import httpx
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from story_game.api.auth import KeycloakTokenVerifier
+from story_game.api.access_log import hide_login_answer_in_access_log
 from story_game.api.background_turns import BackgroundTurnRunner
 from story_game.api.dependencies import ApiDependencies, TurnOperations
 from story_game.api.request_context import RequestContextMiddleware
+from story_game.api.routers.authentication import CALLBACK_PATH
 from story_game.application import (
     ConfirmGameRunProposal,
     Failure,
@@ -25,6 +27,14 @@ from story_game.application import (
     ProposeGameRun,
     StartPlaythrough,
     SummarizeStory,
+)
+from story_game.application.authentication import (
+    AuthenticationOperations,
+    CompleteLogin,
+    EndSession,
+    ResolveSession,
+    SessionLifetime,
+    StartLogin,
 )
 from story_game.application.world_approval.approve_initial_world import (
     build_approve_initial_world,
@@ -196,6 +206,11 @@ from story_game.domain import StableId
 from story_game.application.story_initialization import GenerateInitialStoryState
 from story_game.application.story_turn_context import build_story_turn_context_selection
 from story_game.application.story_turn_context_models import SelectionBudget
+from story_game.infrastructure.auth import (
+    OidcClientSettings,
+    OidcIdentityProvider,
+    provider_profile,
+)
 from story_game.infrastructure.configuration import (
     ModalAccount,
     SceneImageSettings,
@@ -266,6 +281,7 @@ from story_game.infrastructure.persistence.in_memory_proposal_store import (
 )
 from story_game.infrastructure.persistence.postgres import (
     DbPromptPackageCatalog,
+    PostgresAuthenticationStore,
     PostgresConnectionFactory,
     PostgresGameStore,
     PostgresImageAccountSelectionStore,
@@ -311,7 +327,11 @@ def create_app(
         owns_dependencies = resolved is None
         llm_clients: _LlmClients | None = None
         modal_renderer: ModalSceneImageRenderer | None = None
+        auth_client: httpx.Client | None = None
+        hide_login_answer_in_access_log()
         if resolved is None:
+            auth_client = httpx.Client()
+            identity_provider = _build_identity_provider(resolved_settings, auth_client)
             connections = PostgresConnectionFactory(resolved_settings.postgres_dsn)
             if resolved_settings.auto_migrate:
                 PostgresSchemaMigrator(connections).migrate()
@@ -407,6 +427,12 @@ def create_app(
                 diagnostics,
             )
             resolved = ApiDependencies(
+                authentication=_compose_authentication(
+                    identity_provider,
+                    PostgresAuthenticationStore(connections),
+                    resolved_settings,
+                    diagnostics,
+                ),
                 operations=_compose_game_state_operations(
                     store, prompt_catalog, diagnostics
                 ),
@@ -476,11 +502,6 @@ def create_app(
             )
         application.state.api_dependencies = resolved
         application.state.api_settings = resolved_settings
-        application.state.token_verifier = KeycloakTokenVerifier(
-            resolved_settings.keycloak_issuer,
-            resolved_settings.keycloak_audience,
-            jwks_uri=resolved_settings.keycloak_jwks_uri,
-        )
         try:
             yield
         finally:
@@ -491,6 +512,8 @@ def create_app(
                     transport.close()
             if modal_renderer is not None:
                 modal_renderer.close()
+            if auth_client is not None:
+                auth_client.close()
 
     application = FastAPI(
         title=resolved_settings.title,
@@ -509,6 +532,55 @@ def create_app(
     application.include_router(router)
     register_error_handlers(application)
     return application
+
+
+def _build_identity_provider(
+    settings: ApiSettings, http_client: httpx.Client
+) -> OidcIdentityProvider:
+    if settings.auth_client_secret is None:
+        raise RuntimeError(
+            "STORY_GAME_AUTH_CLIENT_SECRET fehlt: ohne das Secret des Clients "
+            "kann sich niemand anmelden."
+        )
+    return OidcIdentityProvider(
+        provider_profile(settings.auth_provider),
+        OidcClientSettings(
+            issuer=settings.auth_issuer,
+            internal_url=settings.auth_internal_url,
+            client_id=settings.auth_client_id,
+            client_secret=settings.auth_client_secret,
+            login_callback_url=f"{settings.public_url}{CALLBACK_PATH}",
+            after_logout_url=f"{settings.frontend_url}/",
+        ),
+        http_client,
+    )
+
+
+def _compose_authentication(
+    provider: OidcIdentityProvider,
+    store: PostgresAuthenticationStore,
+    settings: ApiSettings,
+    diagnostics: DiagnosticsLog,
+) -> AuthenticationOperations:
+    lifetime = SessionLifetime(
+        idle=timedelta(minutes=settings.session_idle_minutes),
+        maximum=timedelta(hours=settings.session_max_hours),
+    )
+
+    def now() -> datetime:
+        return datetime.now(UTC)
+
+    def new_secret() -> str:
+        return token_urlsafe(48)
+
+    return AuthenticationOperations(
+        start_login=StartLogin(provider, store, new_secret, now, diagnostics),
+        complete_login=CompleteLogin(
+            provider, store, store, lifetime, new_secret, now, diagnostics
+        ),
+        resolve_session=ResolveSession(store, lifetime, now),
+        end_session=EndSession(provider, store),
+    )
 
 
 def _seed_prompts(settings: ApiSettings, prompt_store: PostgresPromptStore) -> None:

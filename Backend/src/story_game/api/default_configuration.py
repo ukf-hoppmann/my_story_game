@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from story_game.domain import GameConfiguration, PromptProfile
 
-# No Keycloak, no configuration UI yet: the API applies this one fixed
+# No configuration UI yet: the API applies this one fixed
 # configuration for every new run. ``prompt_profile.control_mode`` is
 # overridden per request from ``ProposeRunRequestModel.control_mode``
 # before use — see ``routers/runs.py``. Mirrors the shape used throughout

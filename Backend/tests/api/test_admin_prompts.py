@@ -10,9 +10,9 @@ import pytest
 from fastapi.testclient import TestClient
 
 from story_game.api import create_app
-from story_game.api.auth import KeycloakTokenVerifier, VerifiedCaller
 from story_game.api.config import ApiSettings
 from story_game.api.dependencies import require_admin
+from story_game.application.authentication import VerifiedCaller
 from story_game.application import RunInitiator
 from story_game.application.prompt_management import (
     CreatePromptOption,
@@ -33,18 +33,13 @@ from story_game.application.prompt_management import (
 from story_game.domain import StableId
 from story_game.infrastructure.llm import FilePromptPackageCatalog
 from tests.api.test_api import MemoryGameStore, build_dependencies
-from tests.api.test_authentication import (
-    ISSUER,
-    _FakeJwksClient,
-    _token,
-    _token_with_roles,
-)
+from tests.api.sessions import sign_in
 from tests.application.prompt_store_double import FakeOptionUsage, InMemoryPromptStore
 from tests.application.test_prompt_management import PROMPT_ROOT
 
 URL = "/api/v1/admin/prompts"
 ADMIN = VerifiedCaller(
-    RunInitiator("http://keycloak.test/realms/story-game", "admin-1"),
+    RunInitiator("http://provider.test/realm", "admin-1"),
     frozenset({"admin"}),
     "testadmin",
 )
@@ -86,7 +81,7 @@ def _app(operations: PromptManagementOperations | None):  # type: ignore[no-unty
 
     dependencies = replace(build_dependencies(MemoryGameStore()), prompt_management=operations)
     return create_app(
-        dependencies, settings=ApiSettings(keycloak_issuer=ISSUER, keycloak_audience=None)
+        dependencies, settings=ApiSettings()
     )
 
 
@@ -101,8 +96,6 @@ def admin() -> Iterator[TestClient]:
 @pytest.fixture
 def secured() -> Iterator[TestClient]:
     with TestClient(_app(_operations())) as client:
-        client.app.state.token_verifier = KeycloakTokenVerifier(ISSUER, None)
-        client.app.state.token_verifier._jwks_client = _FakeJwksClient()  # type: ignore[attr-defined]
         yield client
 
 
@@ -412,19 +405,19 @@ def test_the_endpoints_require_the_admin_role(
         method,
         path,
         json=body,
-        headers={"Authorization": f"Bearer {_token()}"},
+        headers=sign_in(secured),
     )
     other_role = secured.request(
         method,
         path,
         json=body,
-        headers={"Authorization": f"Bearer {_token_with_roles(['offline_access'])}"},
+        headers=sign_in(secured, "offline_access"),
     )
     admin_call = secured.request(
         method,
         path,
         json=body,
-        headers={"Authorization": f"Bearer {_token_with_roles(['admin'])}"},
+        headers=sign_in(secured, "admin"),
     )
 
     assert anonymous.status_code == 401

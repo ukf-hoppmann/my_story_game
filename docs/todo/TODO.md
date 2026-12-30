@@ -718,7 +718,8 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
   - Summary: Vergleichs-Tool für Extraktionsvarianten auf gleicher Eingabe,
     damit die Entscheidung für eine schnellere Extraktion auf Zahlen beruht.
 
-- `NEW-bench-v5-englisch` **Englische Extraktions-Prompts im Vergleichs-Tool messen (V5)**
+- `TASK-137` **Englische Extraktions-Prompts im Vergleichs-Tool messen (V5)**
+  - Uid: a47b6858-a497-4540-8418-054cd74f44c7.
   - Type: Task.
   - Parent: `STORY-020`.
   - Required for parent: Yes.

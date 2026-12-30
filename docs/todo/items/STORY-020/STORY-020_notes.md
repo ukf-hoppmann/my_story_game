@@ -3,7 +3,7 @@
 ## State
 
 - Goal/Status: Wieder geöffnet für die Messung Englisch gegen Deutsch (V5). (2026-12-27)
-- Next step: Owner misst V4 gegen V5 (`NEW-bench-v5-englisch`). (2026-12-27)
+- Next step: Owner misst V4 gegen V5 (`TASK-137`). (2026-12-27)
 - Open:
   - Ob englische Anweisungen die Extraktion verbessern. (2026-12-27)
   - Ein Vergleich V0 gegen V4 wurde nicht gemessen. (2026-12-26)
@@ -13,7 +13,7 @@
   - Vergleich in einem eigenständigen Tool auf gespeicherten Zügen, nicht im Spiel. (2026-12-18)
   - Welt aus der Datenbank (Basisrevision), Namenserkennung als Backend-Klasse im Tool. (2026-12-18)
   - Textfreie Benchmarks und getrennte Inhaltsdatei. (2026-12-18)
-- References: NEW-bench-v5-englisch, TASK-083, TASK-055, TASK-087, TASK-088, TASK-089, TASK-099
+- References: TASK-137, TASK-083, TASK-055, TASK-087, TASK-088, TASK-089, TASK-099
 
 State confirmed after entry 2026-12-27 — Wieder geöffnet: Englisch gegen Deutsch (27efc23992d5)
 
@@ -84,7 +84,7 @@ Beobachtungen:
 
 ### Decided
 
-- Story wieder öffnen und `NEW-bench-v5-englisch` darunter anlegen (Owner, Freigabe „Dann umsetzen“).
+- Story wieder öffnen und `TASK-137` darunter anlegen (Owner, Freigabe „Dann umsetzen“).
 - Nur das Vergleichs-Tool; Backend, Frontend, Schema und Datenbank bleiben unverändert.
 - Entscheidungsregel vorab: Englisch gewinnt nur, wenn V5 nicht mehr ungültige Ergebnisse oder verworfene Einträge hat als V4, praktisch keine englischen Texte liefert und in der Gegenüberstellung erkennbar besser ist. Sonst bleibt Deutsch; eine Übernahme ins Spiel wäre ein eigener Schritt.
 

@@ -64,6 +64,8 @@ Composition Root (api/app.py: create_app / lifespan)
             ├── Composite Level 2: ExtractStoryTurnChanges   (extract_changes; the same as in PlayStoryTurn)
             │   ├── Leaf: SelectExtractionExcerpt
             │   └── Leaf: MergeExtractionParts
+            ├── Composite Level 2: DraftMainQuest            (draft_main_quest; only with quests, at the same time as the extraction; the same as in ProposeMainQuest)
+            │   └── Leaf: DeriveMainQuest
             ├── Composite Level 2: ApproveInitialWorld       (approve_world; after extraction)
             │   ├── Leaf: ResolveStartScene
             │   └── Composite Level 3: ApproveWorldChanges (shared with ApproveStoryTurnChanges)
@@ -75,7 +77,7 @@ Composition Root (api/app.py: create_app / lifespan)
             └── Leaf: ReconcileSeedCharacter         (reconcile_seed; after approval)
 ```
 
-`InitializeStory` also receives the `TurnSchedulePolicy` (a policy, not a `Leaf`): it limits how many extraction calls run at once. `_compose_extract_story_turn_changes` in `api/app.py` builds the one extraction of the start and of a turn.
+`InitializeStory` also receives the `TurnSchedulePolicy` (a policy, not a `Leaf`): it limits how many calls of the start run at once. In `api/app.py`, `_compose_extract_story_turn_changes` builds the one extraction of the start and of a turn, `_compose_draft_main_quest` the one quest drafting of the start and of a running game.
 
 `ProposeGameRun` additionally receives the `InitialProposalStore` port (a port, not a `Leaf`) and calls `save` on it after `InitializeStory` succeeds.
 
@@ -86,6 +88,7 @@ ProposeGameRun.apply(...)
 ├── delegates to InitializeStory.apply(...)
 │   ├── delegates to GenerateInitialStoryState.apply(...)
 │   ├── delegates to ExtractStoryTurnChanges.apply(...)
+│   ├── delegates to DraftMainQuest.apply(...)          (with quests, next to the extraction)
 │   ├── delegates to ApproveInitialWorld.apply(...)
 │   └── delegates to ReconcileSeedCharacter.apply(...)
 └── saves the owner-bound proposal transiently (InitialProposalStore.save)

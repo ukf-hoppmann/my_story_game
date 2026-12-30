@@ -187,8 +187,11 @@ Orte, Gegenstände, Kreaturen und Fraktionen bleiben ohne Rolle. Bestehende
 Spielstände werden nicht migriert: Figuren aus früheren Zügen behalten ihre
 fehlende Rolle (Entscheidung des Owners, TASK-090).
 
-Bei eingeschalteten Quests (Schalter `quests_enabled` je Spiel) liefert die
-Eröffnung zusätzlich eine Hauptquest, ohne weiteren Modellaufruf. Auch der
+Bei eingeschalteten Quests (Schalter `quests_enabled` je Spiel) leitet ein
+eigener Aufruf mit dem Story-Modell die erste Hauptquest aus Startidee und
+Eröffnung ab, derselbe wie im laufenden Spiel. Er läuft gleichzeitig mit der
+Extraktion, soweit die Einstellung es zulässt, auch bei ausgeschaltetem
+Welt-Tracking. Auch der
 Titelvorschlag für das Spiel kommt mit der Eröffnung; fehlt er, gilt „Neue
 Geschichte“ mit Datum. Eine Quest
 hat ein bis drei **Etappen** mit Text und Anzahl (1 bis 5); meistens ist es
@@ -197,7 +200,9 @@ gilt dann eine Etappe aus dem Titel. Der Wizard zeigt die Quest im letzten
 Schritt; Titel, Beschreibung und Etappen sind dort änderbar, leere Texte werden
 abgelehnt. Beim Bestätigen wird daraus ein offenes Hauptziel, das allen als
 Spieler bestätigten Figuren gehört; ist in der Regie keine markiert, gehört es
-niemandem. Fehlt die Quest in der Antwort, gilt die Eröffnung trotzdem.
+niemandem. Scheitert der
+Aufruf zweimal, gibt es den Vorschlag ohne Quest, und der Fehler wird
+protokolliert.
 
 Im Zug fragt ein eigener Aufruf mit dem Modell der Extraktion, was die neue
 Erzählung für die Etappen der offenen Hauptquest abschließt, oder ob sie die

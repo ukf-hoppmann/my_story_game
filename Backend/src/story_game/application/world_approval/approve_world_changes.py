@@ -17,6 +17,10 @@ from story_game.application.world_approval.apply_changes import (
     ApplyChanges,
     ApplyChangesRequest,
 )
+from story_game.application.world_approval.approve_knowledge import (
+    ApproveKnowledge,
+    ApproveKnowledgeRequest,
+)
 from story_game.application.world_approval.approve_goals import (
     ApprovedGoals,
     ApproveGoals,
@@ -64,7 +68,7 @@ class ApproveWorldChanges:
     (``AssignReferences``), build an operation per item (``BuildChanges``),
     say where what lies on an item is (``TranslateItemPlaces``), keep one
     whereabouts per item (``KeepOneWhereabouts``), group what only holds together (``GroupChanges``), apply to a working copy
-    (``ApplyChanges``), then the main quest (``ApproveGoals``, only with a
+    (``ApplyChanges``), then who knows which fact (``ApproveKnowledge``), then the main quest (``ApproveGoals``, only with a
     candidate and a turn number) and report what fell (``ReportChanges``). There is no
     threshold, so even an almost entirely invalid candidate yields a result.
     Which rules the steps follow is decided by their wiring, see
@@ -80,6 +84,7 @@ class ApproveWorldChanges:
         group_changes: GroupChanges,
         apply_changes: ApplyChanges,
         report_changes: ReportChanges,
+        approve_knowledge: ApproveKnowledge,
         approve_goals: ApproveGoals,
     ) -> None:
         self._assign_references = assign_references
@@ -89,6 +94,7 @@ class ApproveWorldChanges:
         self._group_changes = group_changes
         self._apply_changes = apply_changes
         self._report_changes = report_changes
+        self._approve_knowledge = approve_knowledge
         self._approve_goals = approve_goals
 
     def apply(
@@ -132,6 +138,17 @@ class ApproveWorldChanges:
                 request.sequence,
             )
         ).data
+        knowledge = self._approve_knowledge.apply(
+            ApproveKnowledgeRequest(
+                applied.world,
+                proposal.candidate,
+                assigned.references,
+                proposal.fact_handles,
+                applied.facts,
+                applied.drops,
+                request.sequence,
+            )
+        ).data
         goals = ApprovedGoals((), (), 0)
         if request.main_quest is not None and request.sequence is not None:
             # World changes never touch goals or who is a player character,
@@ -150,7 +167,7 @@ class ApproveWorldChanges:
                 request.world,
                 proposal.candidate,
                 assigned.references.entities,
-                applied.drops,
+                {**applied.drops, **knowledge.drops},
                 (*assigned.cleaned, *built.cleaned, *placed, *applied.cleaned),
                 goals.proposed,
                 len(goals.dropped),
@@ -158,7 +175,11 @@ class ApproveWorldChanges:
         ).data
         return Success(
             ApprovedWorldChanges(
-                (*applied.operations, *goals.operations),
+                (
+                    *applied.operations,
+                    *knowledge.operations,
+                    *goals.operations,
+                ),
                 (*dropped, *goals.dropped),
                 applied.expired,
             )

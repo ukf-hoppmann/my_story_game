@@ -85,6 +85,7 @@ AREAS = (
     "added_facts",
     "deactivated_entities",
     "scene",
+    "knowledge",
 )
 
 

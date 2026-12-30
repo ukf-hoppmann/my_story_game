@@ -145,6 +145,8 @@ class CandidateFact:
     subject_ref: str | None = None
     evidence: str | None = None
     lifetime: CandidateLifetime = CandidateLifetime.PERMANENT
+    secret: bool = False
+    """Whether the narration shows that the fact is hidden."""
 
     def __post_init__(self) -> None:
         object.__setattr__(self, "evidence", _stripped_or_none(self.evidence))
@@ -155,3 +157,27 @@ class CandidateFact:
                 "subject_ref",
                 _required(self.subject_ref, "Die Subjektreferenz"),
             )
+
+
+@dataclass(frozen=True, slots=True)
+class CandidateKnowledge:
+    """One figure that knows one fact.
+
+    The fact is one the model was shown (``fact_handle``) or one of this
+    proposal, named by its position in ``added_facts``.
+    """
+
+    knower_ref: str
+    fact_handle: str | None = None
+    added_fact: int | None = None
+    evidence: str | None = None
+
+    def __post_init__(self) -> None:
+        object.__setattr__(self, "evidence", _stripped_or_none(self.evidence))
+        object.__setattr__(
+            self, "knower_ref", _required(self.knower_ref, "Die Wissendenreferenz")
+        )
+        if (self.fact_handle is None) == (self.added_fact is None):
+            raise ValueError("Wissen nennt genau einen Fakt")
+        if self.added_fact is not None and self.added_fact < 0:
+            raise ValueError("Die Position eines Fakts ist nie negativ")

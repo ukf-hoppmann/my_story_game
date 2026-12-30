@@ -690,6 +690,26 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
     hinterlegen und in den Bild-Einstellungen auswählen, über welches die
     nächsten Bilder laufen.
 
+- `TASK-138` **Schlüssel für Modal-Konten selbst anlegen und Datei-Konten übernehmen**
+  - Uid: dba5e9d1-a8e2-40ef-bb3d-8b82da4cbe60.
+  - Type: Task.
+  - Parent: `STORY-012`.
+  - Required for parent: No.
+  - Status: Awaiting confirmation.
+  - Created: 2026-12-30.
+  - Priority: Normal.
+  - Dependencies: `TASK-129`.
+  - Goal: Der Owner kann Modal-Konten ohne Handarbeit auf dem Server in der
+    Oberfläche anlegen und ändern, auch die aus der Datei.
+  - Completion criteria: 1. `./story-starter upgrade` legt den fehlenden
+    Schlüssel in `scene_image.secrets.toml` an und ändert einen vorhandenen nie.
+    2. Das Backend liest den Schlüssel nur aus dieser Datei.
+    3. Beim Start werden Datei-Konten verschlüsselt in die Datenbank übernommen;
+    Kennungen und Auswahl bleiben, jedes Konto erscheint einmal.
+    4. Tests mit nachgestellten Konten und die Techdocs sind aktualisiert.
+  - Summary: Nach einem Upgrade kannst du alle Modal-Konten direkt in den
+    Einstellungen ändern, ohne selbst einen Schlüssel zu erzeugen.
+
 - `STORY-020` **Extraktionsvarianten mit einem Vergleichs-Tool messen**
   - Uid: 6cb8cca1-c548-422d-a14a-13d2b98b6227.
   - Type: Story.

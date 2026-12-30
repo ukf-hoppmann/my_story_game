@@ -173,7 +173,7 @@ describe("ImageAccountSettings", () => {
     vi.mocked(client.fetchImageAccounts).mockResolvedValue({ ...UNCHANGED, can_edit: false });
     renderSettings();
 
-    expect(await screen.findByText(/STORY_GAME_SECRET_KEY/)).toBeInTheDocument();
+    expect(await screen.findByText(/story-starter upgrade/)).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Neues Konto" })).not.toBeInTheDocument();
   });
 });

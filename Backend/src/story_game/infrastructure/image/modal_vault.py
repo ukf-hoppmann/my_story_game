@@ -1,12 +1,13 @@
 """Accounts entered by an admin: address and token encrypted in the database.
 
-The key comes from the server's environment (``STORY_GAME_SECRET_KEY``, a
-Fernet key); without it nothing can be stored or read.
+The key (a Fernet key) comes from the server's secrets file and is read per
+call; without it nothing can be stored or read.
 """
 
 from __future__ import annotations
 
 import json
+from collections.abc import Callable
 from typing import Protocol
 
 from cryptography.fernet import Fernet, InvalidToken
@@ -36,21 +37,23 @@ class SealedAccountRows(Protocol):
 
 
 class ModalAccountVault(ImageAccountVault):
-    def __init__(self, rows: SealedAccountRows, secret_key: str | None) -> None:
+    def __init__(
+        self, rows: SealedAccountRows, load_key: Callable[[], str | None]
+    ) -> None:
         self._rows = rows
-        try:
-            self._cipher = Fernet(secret_key.strip()) if secret_key else None
-        except ValueError:
-            self._cipher = None
+        self._load_key = load_key
 
     def is_ready(self) -> bool:
-        return self._cipher is not None
+        return self._cipher() is not None
+
+    def stored_ids(self) -> frozenset[str]:
+        return frozenset(row[0] for row in self._rows.list_rows())
 
     def create(self, account_id: str, details: ImageAccountDetails) -> None:
         self._rows.insert(account_id, details.label, self._seal(_values(details)))
 
     def update(self, account_id: str, details: ImageAccountDetails) -> bool:
-        if self._cipher is None:
+        if self._cipher() is None:
             raise ImageAccountKeyMissingError
         stored = next((row for row in self._rows.list_rows() if row[0] == account_id), None)
         if stored is None:
@@ -87,16 +90,26 @@ class ModalAccountVault(ImageAccountVault):
             )
         return tuple(accounts)
 
+    def _cipher(self) -> Fernet | None:
+        try:
+            key = self._load_key()
+            return Fernet(key.strip()) if key else None
+        except (AppConfigurationError, ValueError):
+            # A broken file is reported where its accounts are read.
+            return None
+
     def _seal(self, values: dict[str, str]) -> bytes:
-        if self._cipher is None:
+        cipher = self._cipher()
+        if cipher is None:
             raise ImageAccountKeyMissingError
-        return self._cipher.encrypt(json.dumps(values).encode())
+        return cipher.encrypt(json.dumps(values).encode())
 
     def _open(self, sealed: bytes) -> dict[str, str] | None:
-        if self._cipher is None:
+        cipher = self._cipher()
+        if cipher is None:
             return None
         try:
-            return json.loads(self._cipher.decrypt(sealed))
+            return json.loads(cipher.decrypt(sealed))
         except InvalidToken:
             return None
 

@@ -72,11 +72,6 @@ services:
     build:
       context: ./Backend
       dockerfile: Dockerfile
-    # Optional, gitignored: STORY_GAME_SECRET_KEY, which encrypts the image
-    # accounts entered in the settings. Without it none can be entered.
-    env_file:
-      - path: ./.env
-        required: false
     environment:
       STORY_GAME_POSTGRES_DSN: "postgresql://${POSTGRES_USER:-story_game}:${POSTGRES_PASSWORD:-story_game_dev}@postgres:5432/${POSTGRES_DB:-story_game}"
       STORY_GAME_AUTO_MIGRATE: "true"

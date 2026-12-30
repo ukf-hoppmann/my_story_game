@@ -27,8 +27,10 @@ Der Aufruf ohne Subcommand bleibt aus Kompatibilitätsgründen ein Alias für
 ./story-starter bench list
 ```
 
-`start` startet alle Services ohne Image-Neubau. `upgrade` baut das Backend-
-Image neu und erzeugt alle Container neu (`--force-recreate`), bevor die Umgebung
+`start` startet alle Services ohne Image-Neubau. `upgrade` legt zuerst den
+Schlüssel für die Modal-Konten an, falls er fehlt
+([Modal-Konten](szenenbilder.md#modal-konten)). Dann baut es das
+Backend-Image neu und erzeugt alle Container neu (`--force-recreate`), bevor die Umgebung
 startet — wichtig für `frontend`, das kein eigenes Image baut, sondern
 `npm install` bei jedem Container-Start gegen den eingebundenen Quellcode
 ausführt: ohne Neuerzeugung würde eine geänderte `package.json` (z. B. eine

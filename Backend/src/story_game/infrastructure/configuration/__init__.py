@@ -11,6 +11,7 @@ from .scene_image import (
     ModalSettings,
     SceneImageSettings,
     load_modal_accounts,
+    load_secret_key,
 )
 from .model_settings import TomlModelSettingsSource
 from .llm import (
@@ -30,6 +31,7 @@ __all__ = [
     "ModalSettings",
     "SceneImageSettings",
     "load_modal_accounts",
+    "load_secret_key",
     "AppConfigurationError",
     "LlmConfiguration",
     "LlmConfigurationError",

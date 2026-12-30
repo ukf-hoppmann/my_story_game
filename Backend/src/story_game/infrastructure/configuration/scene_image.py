@@ -163,6 +163,20 @@ def _modal(table: dict[str, Any], path: Path) -> ModalSettings:
     )
 
 
+def load_secret_key(config_path: str | Path) -> str | None:
+    """The key of ``[encryption]`` in ``scene_image.secrets.toml``, if there is one.
+
+    It encrypts the accounts an admin enters; ``./story-starter upgrade``
+    writes it.
+    """
+    path, document = _secrets(config_path)
+    if "encryption" not in document:
+        return None
+    table = _table(document["encryption"], "encryption", path)
+    _keys(table, {"key"}, "encryption", path)
+    return _text(table.get("key"), "encryption.key", path)
+
+
 def load_modal_accounts(
     config_path: str | Path, standard_url: str
 ) -> tuple[ModalAccount, ...]:
@@ -173,16 +187,7 @@ def load_modal_accounts(
     names its own address. The standard account comes first, the others keep
     the order of the file. A missing file has no accounts.
     """
-    path = Path(config_path).parent / "scene_image.secrets.toml"
-    if not path.is_file():
-        return ()
-    try:
-        document = tomllib.loads(path.read_text(encoding="utf-8"))
-    except (OSError, UnicodeDecodeError, tomllib.TOMLDecodeError) as error:
-        raise AppConfigurationError(
-            f"Die Szenenbild-Secrets konnten nicht gelesen werden: {path}"
-        ) from error
-    _keys(document, {"modal", "accounts"}, "der Secrets-Datei", path)
+    path, document = _secrets(config_path)
     accounts: list[ModalAccount] = []
     if "modal" in document:
         table = _table(document["modal"], "modal", path)
@@ -207,6 +212,21 @@ def load_modal_accounts(
             )
         accounts.append(_account(account_id, entry, path))
     return tuple(accounts)
+
+
+def _secrets(config_path: str | Path) -> tuple[Path, dict[str, Any]]:
+    """The secrets file next to ``config_path``; a missing one is empty."""
+    path = Path(config_path).parent / "scene_image.secrets.toml"
+    if not path.is_file():
+        return path, {}
+    try:
+        document = tomllib.loads(path.read_text(encoding="utf-8"))
+    except (OSError, UnicodeDecodeError, tomllib.TOMLDecodeError) as error:
+        raise AppConfigurationError(
+            f"Die Szenenbild-Secrets konnten nicht gelesen werden: {path}"
+        ) from error
+    _keys(document, {"modal", "accounts", "encryption"}, "der Secrets-Datei", path)
+    return path, document
 
 
 def _account(account_id: str, entry: Any, path: Path) -> ModalAccount:
@@ -286,5 +306,6 @@ __all__ = [
     "ModalSettings",
     "SceneImageSettings",
     "load_modal_accounts",
+    "load_secret_key",
     "parse_scene_image",
 ]

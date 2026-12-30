@@ -11,6 +11,7 @@ from story_game.infrastructure.configuration import (
     SceneImageSettings,
     TomlAppConfigurationLoader,
     load_modal_accounts,
+    load_secret_key,
 )
 
 
@@ -189,3 +190,35 @@ def test_the_repository_configuration_is_complete_whether_or_not_the_feature_is_
     settings = TomlAppConfigurationLoader().load_scene_image(path)
 
     assert settings.enabled is False or settings.modal is not None
+
+
+def test_the_secret_key_is_read_from_the_secrets_file(tmp_path: Path) -> None:
+    config = write(tmp_path, "")
+    (tmp_path / "scene_image.secrets.toml").write_text(
+        '[encryption]\nkey = "geheim"\n', encoding="utf-8"
+    )
+
+    assert load_secret_key(config) == "geheim"
+    assert load_modal_accounts(config, "https://gpu.example") == ()
+
+
+@pytest.mark.parametrize("document", [None, "", '[modal]\nkey = "a"\nsecret = "b"\n'])
+def test_without_an_encryption_table_there_is_no_key(
+    tmp_path: Path, document: str | None
+) -> None:
+    config = write(tmp_path, "")
+    if document is not None:
+        (tmp_path / "scene_image.secrets.toml").write_text(document, encoding="utf-8")
+
+    assert load_secret_key(config) is None
+
+
+@pytest.mark.parametrize(
+    "document", ["[encryption]\n", '[encryption]\nkey = "a"\nmehr = 1\n', "kaputt ["]
+)
+def test_a_broken_encryption_table_is_refused(tmp_path: Path, document: str) -> None:
+    config = write(tmp_path, "")
+    (tmp_path / "scene_image.secrets.toml").write_text(document, encoding="utf-8")
+
+    with pytest.raises(AppConfigurationError):
+        load_secret_key(config)

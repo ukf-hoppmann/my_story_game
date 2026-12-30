@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import os
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from importlib.metadata import PackageNotFoundError, version as _package_version
 
 PACKAGE_NAME = "story-game"
@@ -32,8 +32,6 @@ class ApiSettings:
     auto_migrate: bool = True
     config_path: str = "configs/app.toml"
     llm_config_path: str = "configs/llm.toml"
-    secret_key: str | None = field(default=None, repr=False)
-    """Fernet key that encrypts entered image accounts; without it none can be entered."""
     dev_issuer: str = "https://dev.story-game.local/realm"
     """Identity used only by tests that override ``get_current_initiator``.
 
@@ -74,7 +72,6 @@ class ApiSettings:
             llm_config_path=os.environ.get(
                 "STORY_GAME_LLM_CONFIG_PATH", defaults.llm_config_path
             ),
-            secret_key=os.environ.get("STORY_GAME_SECRET_KEY") or None,
             dev_issuer=os.environ.get("STORY_GAME_DEV_ISSUER", defaults.dev_issuer),
             dev_subject=os.environ.get("STORY_GAME_DEV_SUBJECT", defaults.dev_subject),
             cors_allowed_origins=_origin_list_environment(

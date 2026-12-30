@@ -33,7 +33,10 @@ from story_game.application.llm import (
     StorySummaryText,
     SummaryPromptSelectionResolver,
     TurnChangeCandidate,
+    WorldTidyPromptResolver,
+    WorldTidyVerdict,
 )
+from story_game.application.world_tidying.tidy_world import build_tidy_world
 from story_game.application.play_story_turn import (
     PlayStoryTurn,
     PlayStoryTurnRequest,
@@ -137,6 +140,16 @@ class FakeExtractionPort:
         return self.result
 
 
+class FakeTidyPort:
+    def __init__(self, result=None) -> None:
+        self.result = result or Success(WorldTidyVerdict())
+        self.calls = []
+
+    def find(self, call):
+        self.calls.append(call)
+        return self.result
+
+
 def run_with(controlled_entity_ids=(w.MAREN,)) -> GameRun:
     timestamp = datetime(2026, 8, 17, tzinfo=UTC)
     return GameRun(
@@ -175,6 +188,7 @@ def workflow(
     run_id=RUN_ID,
     follow_main_quest=None,
     state=None,
+    tidy_port=None,
 ) -> tuple[PlayStoryTurn, FakeStore]:
     state = state or w.game_state((w.TAVERN,), "Maren sitzt am Feuer.")
     resolved_store = store or FakeStore(state, run or run_with())
@@ -209,6 +223,12 @@ def workflow(
         CommitCompletedTurn(resolved_store, resolved_store),
         follow_main_quest=follow_main_quest
         or FollowMainQuest(check_operation()),
+        tidy_world=build_tidy_world(
+            WorldTidyPromptResolver(catalog),
+            FixedConfigurationResolver(),
+            tidy_port or FakeTidyPort(),
+            *([diagnostics] if diagnostics is not None else []),
+        ),
         inputs=resolved_store.inputs,
         summary_policy=fixed_interval_policy(summary_interval),
         world_tracking=world_tracking or FixedWorldTrackingPolicy(True),

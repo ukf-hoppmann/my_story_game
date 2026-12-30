@@ -39,6 +39,8 @@ class ApplySelectionBudget:
     Whatever survives is then closed over: anything pointing at a dropped entity
     is dropped too, so the model never sees a reference it cannot resolve.
 
+    Of too many facts the newest are kept.
+
     Goals are neither cut nor dropped: only the open ones reach this step, and
     they belong to the frame of every turn.
 
@@ -93,7 +95,7 @@ class ApplySelectionBudget:
             if fact.subject_id is None or fact.subject_id in selected
         )
         if len(facts) > request.budget.max_facts:
-            facts = facts[: request.budget.max_facts]
+            facts = facts[-request.budget.max_facts :]
             truncated = True
 
         fact_ids = {fact.id for fact in facts}

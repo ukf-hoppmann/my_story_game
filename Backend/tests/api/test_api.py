@@ -98,6 +98,7 @@ from tests.ids import sid, uuid_text
 from tests.api.llm_doubles import (
     FakeGenerationConfigurationResolver,
     FakeMainQuestCheckPort,
+    FakeWorldTidyPort,
     FakeMainQuestDerivationPort,
     FakeStoryGenerationPort,
     FakeStoryInitializationPort,
@@ -114,6 +115,8 @@ from story_game.application.main_quest.remove_goal_entry import RemoveGoalEntry
 from story_game.application.main_quest.check_main_quest import CheckMainQuest
 from story_game.application.main_quest.recheck_main_quest import RecheckMainQuest
 from story_game.application.world_approval.approve_goals import ApproveGoals
+from story_game.application.llm import WorldTidyPromptResolver
+from story_game.application.world_tidying.tidy_world import build_tidy_world
 from story_game.application.main_quest.follow_main_quest import build_follow_main_quest
 from story_game.application.main_quest.operations import GoalOperations
 from story_game.application.main_quest.derive_main_quest import DeriveMainQuest
@@ -271,6 +274,7 @@ def build_dependencies(
     turn_extraction_port=None,
     main_quest_check_port=None,
     main_quest_derivation_port=None,
+    world_tidy_port=None,
 ) -> ApiDependencies:
     catalog = FilePromptPackageCatalog(PROMPT_ROOT)
     validator = PromptProfileValidator(catalog)
@@ -337,6 +341,11 @@ def build_dependencies(
             MainQuestPromptResolver(catalog),
             generation_config,
             main_quest_check_port or FakeMainQuestCheckPort(),
+        ),
+        tidy_world=build_tidy_world(
+            WorldTidyPromptResolver(catalog),
+            generation_config,
+            world_tidy_port or FakeWorldTidyPort(),
         ),
         inputs=store.inputs,
         summary_policy=fixed_interval_policy(4),

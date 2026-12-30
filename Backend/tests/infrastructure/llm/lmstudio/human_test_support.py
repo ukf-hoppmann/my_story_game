@@ -126,7 +126,11 @@ from tests.application.world_tracking_double import FixedWorldTrackingPolicy
 from .live_settings import live_base_url
 from story_game.application.extract_story_turn_changes import build_extract_story_turn_changes
 from story_game.application.initialize_story import build_initialize_story
-from story_game.application.llm import MainQuestPromptResolver
+from story_game.application.llm import MainQuestPromptResolver, WorldTidyPromptResolver
+from story_game.application.world_tidying.tidy_world import TidyWorld, build_tidy_world
+from story_game.infrastructure.llm.openai_compatible.world_tidy_adapter import (
+    OpenAiCompatibleWorldTidyAdapter,
+)
 from story_game.application.main_quest.derive_main_quest import DeriveMainQuest
 from story_game.application.main_quest.draft_main_quest import DraftMainQuest
 from story_game.infrastructure.llm.openai_compatible.main_quest_adapters import (
@@ -238,6 +242,16 @@ def _catalog() -> FilePromptPackageCatalog:
 
 def _resolver() -> TomlGenerationConfigurationResolver:
     return TomlGenerationConfigurationResolver(_configuration_path())
+
+
+def _tidy_world(client, diagnostics: DiagnosticsLog) -> TidyWorld:
+    """The tidying of a turn against the live model."""
+    return build_tidy_world(
+        WorldTidyPromptResolver(_catalog()),
+        _resolver(),
+        OpenAiCompatibleWorldTidyAdapter(client, "lmstudio", "LM Studio"),
+        diagnostics,
+    )
 
 
 def _follow_main_quest(client, diagnostics: DiagnosticsLog) -> FollowMainQuest:
@@ -731,6 +745,7 @@ class HumanStoryTurnSupport:
                 ),
                 CommitCompletedTurn(store, store, diagnostics),
                 follow_main_quest=_follow_main_quest(printing, diagnostics),
+                tidy_world=_tidy_world(printing, diagnostics),
                 inputs=store.inputs,
                 summary_policy=fixed_interval_policy(4),
                 world_tracking=FixedWorldTrackingPolicy(True),
@@ -973,6 +988,7 @@ class HumanFullPlaythroughSupport:
                 ),
                 CommitCompletedTurn(store, store, diagnostics),
                 follow_main_quest=_follow_main_quest(printing, diagnostics),
+                tidy_world=_tidy_world(printing, diagnostics),
                 inputs=inputs,
                 summary_policy=fixed_interval_policy(4),
                 world_tracking=FixedWorldTrackingPolicy(True),

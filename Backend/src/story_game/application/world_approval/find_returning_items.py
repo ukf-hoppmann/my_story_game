@@ -26,10 +26,12 @@ class FindReturningItemsRequest:
 
 
 class FindReturningItems:
-    """The inactive items whose place belongs to the scene before or after the turn.
+    """The inactive items whose place or former owner belongs to the scene before
+    or after the turn.
 
     The scene after the turn is what the proposal names, the previous one when
-    it names none.
+    it names none. An owner is in it by its place before the turn or by the one
+    the proposal gives it.
     """
 
     def apply(
@@ -40,10 +42,22 @@ class FindReturningItems:
             for entry in request.candidate.scene
             if entry.reference in request.entity_ids
         }
-        lying = {
+        there = {
             link.source_id
             for link in request.world.links
             if link.kind is RelationKind.LOCATED_IN and link.target_id in scene
+        }
+        there |= {
+            request.entity_ids[link.source_ref]
+            for link in request.candidate.added_links
+            if link.kind is RelationKind.LOCATED_IN
+            and link.source_ref in request.entity_ids
+            and request.entity_ids.get(link.target_ref) in scene
+        }
+        lying = there | {
+            link.target_id
+            for link in request.world.links
+            if link.kind is RelationKind.POSSESSES and link.source_id in there
         }
         return Success(
             tuple(

@@ -2,12 +2,13 @@
 
 ## State
 
-- Goal/Status: Unwichtig Gewordenes regelmäßig aufräumen; umgesetzt und geprüft, wartet auf Bestätigung. (2026-12-30)
-- Next step: Prüfung in der Planungs-Session, dann Bestätigung durch den Owner; Branch `claude/task-096-aufraeumen` ist nicht in `main`. (2026-12-30)
+- Goal/Status: Unwichtig Gewordenes regelmäßig aufräumen; umgesetzt, geprüft und in `main` (Backend 0.15.2); wartet auf Bestätigung. (2026-12-30)
+- Next step: Owner spielt ein längeres Spiel mit dem echten Modell, sieht den Verlauf der Welt-Ansicht an und bestätigt die Task. (2026-12-30)
 - Open:
   - Wie gut das echte Modell urteilt, zeigt erst ein längeres Spiel (2026-12-30)
   - Ein verbrauchter Gegenstand mit Besitzer kann jetzt als „derselbe“ zurückkommen, wenn ein gleichnamiger auftaucht; Owner prüft, ob das so gewollt ist (2026-12-30)
 - Decided:
+  - Merge nach `main` vor dem Test mit dem echten Modell (Owner, 2026-12-30)
   - Plan, neue Beschreibung und vier Regeltexte freigegeben; Umsetzung in neuer Session mit Sonnet (Owner, 2026-12-30)
   - Speichern, seit welchem Zug etwas dabei ist; Schonfrist statt „die neuesten 10 bleiben“ (Owner, 2026-12-30)
   - Gerade Benutztes darf durch die übrigen Regeln trotzdem weggehen, wie ein liegen gelassener Gegenstand (Owner, 2026-12-30)
@@ -17,7 +18,7 @@
   - Das Vergessen liegt vollständig hier, `TASK-049` legt Wissen nur an (Owner, 2026-12-26)
 - References: Spec TASK-096_spec.md; NEW-figur-vergisst, TASK-049, TASK-080, STORY-022
 
-State confirmed after entry 2026-12-30 — Umsetzung (57d9f5bcbefa)
+State confirmed after entry 2026-12-30 — Prüfung und Merge (c7115d100524)
 
 ## 2026-12-30 — Planung
 
@@ -110,3 +111,18 @@ State confirmed after entry 2026-12-30 — Umsetzung (57d9f5bcbefa)
 
 - Siehe Kopf.
 
+## 2026-12-30 — Prüfung und Merge
+
+### Discussed
+
+- Ergebnis in der Planungs-Session geprüft, zusammengeführt mit dem neuesten `main`: Code, Regeltexte und Tests passen zur Spec.
+- Vermuteter Fehler (Kennung statt Name bei Fakten über einen entfernten Gegenstand) bestätigte sich nicht: `active_facts` lässt solche Fakten weg. Keine Änderung.
+- Rückkehr eines verbrauchten Gegenstands beim selben Besitzer: dem Owner vor dem Merge genannt; ein alter Zustand kann noch daran hängen.
+
+### Decided
+
+- Merge nach `main` (Owner).
+
+### Open
+
+- Siehe Kopf.

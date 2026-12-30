@@ -31,7 +31,7 @@ wiederverwendbaren Bausteine: [Index](../development/interfaces.md).
 | Modellwahl verwalten | `GET/PUT /api/v1/admin/models`, `GET …/history`, `POST …/reset` | Rolle `admin` |
 | Prompt-Satz wählen | `GET/PUT /api/v1/admin/prompt-sets` | Rolle `admin` |
 | Bildkatalog und Bildeinstellung verwalten | `GET /api/v1/admin/image/catalog`, `POST …/catalog/import`, `GET/PUT …/setting`, `GET …/setting/history` | Rolle `admin` |
-| Modal-Konto für Bilder wählen | `GET /api/v1/admin/image/accounts`, `PUT …/accounts/active` (`{"account_id": Text}`); Antwort mit Kennung und Name je Konto, nie mit Adresse oder Token | Rolle `admin`; bei abgeschaltetem Feature 409 `scene_image_disabled` |
+| Modal-Konto für Bilder wählen | `GET /api/v1/admin/image/accounts`, `PUT …/accounts/active` (`{"account_id": Text}`); `POST …/accounts` und `PUT …/accounts/{kennung}` legen an und ändern (`label`, `url`, `key`, `secret`), `POST …/accounts/{kennung}/check` prüft das Token; keine Antwort enthält Adresse oder Token | Rolle `admin`; bei abgeschaltetem Feature 409 `scene_image_disabled` |
 | Welt-Tracking schalten | `GET/PUT /api/v1/admin/settings/world-tracking` (`{"enabled": bool}`, Antwort mit `updated_at`, `updated_by`) | Rolle `admin` |
 | Welt-Tracking abfragen | `GET /api/v1/settings/world-tracking` (`{"enabled": bool}`) | angemeldet |
 | Intervall der Zusammenfassung einstellen | `GET/PUT /api/v1/admin/settings/story-summary` (`{"interval": 1–20}`, Antwort mit `updated_at`, `updated_by`) | Rolle `admin` |

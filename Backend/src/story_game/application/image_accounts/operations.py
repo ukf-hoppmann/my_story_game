@@ -8,7 +8,9 @@ from datetime import UTC, datetime
 
 from story_game.application.contracts import Failure, OperationResult, Success
 
+from .editing import CheckImageAccount, CreateImageAccount, UpdateImageAccount
 from .errors import ImageAccountError, ImageAccountErrorKind
+from .failures import accounts_unreadable, store_unavailable
 from .models import ImageAccountSelection, ImageAccountsView, active_account_id
 from .ports import (
     ImageAccountDirectory,
@@ -17,24 +19,6 @@ from .ports import (
     ImageAccountSelectionWriter,
     ImageAccountStoreError,
 )
-
-
-def _accounts_unreadable(error: ImageAccountDirectoryError) -> Failure[ImageAccountError]:
-    return Failure(
-        ImageAccountError(
-            ImageAccountErrorKind.ACCOUNTS_UNREADABLE,
-            f"Die Konten für Szenenbilder konnten nicht gelesen werden: {error}",
-        )
-    )
-
-
-def _store_unavailable() -> Failure[ImageAccountError]:
-    return Failure(
-        ImageAccountError(
-            ImageAccountErrorKind.STORE_UNAVAILABLE,
-            "Das Konto für Szenenbilder konnte nicht gelesen oder gespeichert werden.",
-        )
-    )
 
 
 @dataclass(frozen=True, slots=True)
@@ -46,10 +30,14 @@ class GetImageAccounts:
     """The configured accounts and the one in force."""
 
     def __init__(
-        self, directory: ImageAccountDirectory, selections: ImageAccountSelectionReader
+        self,
+        directory: ImageAccountDirectory,
+        selections: ImageAccountSelectionReader,
+        can_edit: Callable[[], bool] = lambda: False,
     ) -> None:
         self._directory = directory
         self._selections = selections
+        self._can_edit = can_edit
 
     def apply(
         self, request: GetImageAccountsRequest
@@ -58,11 +46,16 @@ class GetImageAccounts:
             accounts = self._directory.list_accounts()
             selection = self._selections.load()
         except ImageAccountDirectoryError as error:
-            return _accounts_unreadable(error)
+            return accounts_unreadable(error)
         except ImageAccountStoreError:
-            return _store_unavailable()
+            return store_unavailable()
         return Success(
-            ImageAccountsView(accounts, active_account_id(accounts, selection), selection)
+            ImageAccountsView(
+                accounts,
+                active_account_id(accounts, selection),
+                selection,
+                self._can_edit(),
+            )
         )
 
 
@@ -80,10 +73,12 @@ class SelectImageAccount:
         directory: ImageAccountDirectory,
         selections: ImageAccountSelectionWriter,
         now: Callable[[], datetime] = lambda: datetime.now(UTC),
+        can_edit: Callable[[], bool] = lambda: False,
     ) -> None:
         self._directory = directory
         self._selections = selections
         self._now = now
+        self._can_edit = can_edit
 
     def apply(
         self, request: SelectImageAccountRequest
@@ -91,7 +86,7 @@ class SelectImageAccount:
         try:
             accounts = self._directory.list_accounts()
         except ImageAccountDirectoryError as error:
-            return _accounts_unreadable(error)
+            return accounts_unreadable(error)
         if request.account_id not in {account.account_id for account in accounts}:
             return Failure(
                 ImageAccountError(
@@ -104,9 +99,14 @@ class SelectImageAccount:
                 ImageAccountSelection(request.account_id, self._now(), request.edited_by)
             )
         except ImageAccountStoreError:
-            return _store_unavailable()
+            return store_unavailable()
         return Success(
-            ImageAccountsView(accounts, active_account_id(accounts, selection), selection)
+            ImageAccountsView(
+                accounts,
+                active_account_id(accounts, selection),
+                selection,
+                self._can_edit(),
+            )
         )
 
 
@@ -114,6 +114,9 @@ class SelectImageAccount:
 class ImageAccountOperations:
     get: GetImageAccounts
     select: SelectImageAccount
+    create: CreateImageAccount
+    update: UpdateImageAccount
+    check: CheckImageAccount
 
 
 __all__ = [

@@ -169,9 +169,41 @@ archiviert Bilder der verworfenen Züge auf demselben Weg.
 
 Bilder können über mehrere Modal-Konten laufen. Der Admin wählt unter
 „Einstellungen → Bilder“, welches davon neue Bilder rendert. Adressen und
-Proxy-Tokens gehören **nicht** in `app.toml`. Lege dafür
-`Backend/configs/scene_image.secrets.toml` an (gitignoriert; Vorlage:
-`scene_image.secrets.toml.example`):
+Proxy-Tokens gehören **nicht** in `app.toml`. Konten legst du entweder in der
+Oberfläche an oder in der Datei auf dem Server.
+
+### In der Oberfläche
+
+Voraussetzung ist ein Schlüssel, mit dem die Zugangsdaten verschlüsselt
+werden. Erzeuge ihn einmal und schreib ihn in die Datei `.env` im
+Projektordner (gitignoriert; **nicht** in `configs/docker/docker.env`, die ist
+versioniert):
+
+```bash
+echo "STORY_GAME_SECRET_KEY=$(openssl rand -base64 32 | tr '+/' '-_')" >> .env
+```
+
+Danach das Backend neu starten.
+
+- **Anlegen:** „Neues Konto“ mit Name, Adresse des Bilddienstes (HTTPS), Key
+  und Secret.
+- **Ändern:** Leere Felder behalten den gespeicherten Wert. Eine neue Adresse
+  braucht Key und Secret erneut. Gespeicherte Werte werden nie angezeigt.
+- **Prüfen:** Beim Speichern und per „Prüfen“ fragt das Backend bei Modal nach,
+  ob das Token angenommen wird: angenommen, abgelehnt oder nicht erreichbar.
+  Ein abgelehntes Konto bleibt trotzdem gespeichert. Ein angenommener Aufruf
+  geht an den Bilddienst weiter; Modal kann ihn dafür starten, das kann Kosten
+  verursachen. Mit echten Konten ist die Prüfung noch nicht erprobt.
+- **Speicherung:** Adresse, Key und Secret liegen verschlüsselt in der
+  Datenbank. Geht der Schlüssel verloren oder ändert er sich, sind die Konten
+  als nicht lesbar markiert und müssen neu eingegeben werden.
+- Löschen lässt sich ein Konto noch nicht.
+
+### In der Datei auf dem Server
+
+Lege `Backend/configs/scene_image.secrets.toml` an (gitignoriert; Vorlage:
+`scene_image.secrets.toml.example`). Diese Konten lassen sich in der
+Oberfläche wählen und prüfen, aber nicht ändern:
 
 ```toml
 [accounts.privat]
@@ -208,9 +240,6 @@ secret = "ws-…"
 - **Fehler in der Datei** zeigt der Admin-Bereich mit Stelle, aber ohne Token;
   Bilder werden solange abgelehnt. Fehlt die Datei, schlägt eine Erzeugung mit
   einer Meldung am Bild fehl (nicht der Start).
-
-Tokens lassen sich nicht in der Oberfläche eingeben: Sie bleiben in der Datei
-auf dem Server und gelangen weder in die Datenbank noch in den Browser.
 
 ## Ausschalten
 

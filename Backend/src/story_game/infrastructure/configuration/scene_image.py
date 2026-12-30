@@ -52,6 +52,9 @@ class ModalAccount:
     label: str
     url: str
     credentials: ModalCredentials
+    editable: bool = False
+    readable: bool = True
+    """False for a stored account that cannot be decrypted; address and token are empty."""
 
 
 @dataclass(frozen=True, slots=True)

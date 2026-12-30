@@ -43,6 +43,7 @@ _IMAGE_TABLES_CHILD_FIRST = (
     "image_models",
     "scene_image_automation_setting",
     "image_account_selection",
+    "image_accounts",
     "system_prompts",
 )
 

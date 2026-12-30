@@ -52,7 +52,8 @@ Migrations are `001_initial.sql` … `025_image_account.sql`. Identity and refer
 | `turn_schedule_setting` | Single row (`id BOOLEAN PRIMARY KEY CHECK (id)`), `max_parallel_calls` (1 to 4), `summary_alongside_extraction`, `updated_at`, `updated_by`; no row means 4 calls with the summary alongside |
 | `story_summary_setting` | Single row (`id BOOLEAN PRIMARY KEY CHECK (id)`), `turn_interval` (1 to 20), `updated_at`, `updated_by`; no row means the interval of `app.toml`; migration 024 |
 | `scene_image_automation_setting` | Single row (`id BOOLEAN PRIMARY KEY CHECK (id)`), `enabled`, `every_turns` (1 to 50), `updated_at`, `updated_by`; no row means off, every 5 turns |
-| `image_account_selection` | Single row (`id BOOLEAN PRIMARY KEY CHECK (id)`), `account_id`, `updated_at`, `updated_by`; no row means the first configured account; migration 025. Only the id is stored: address and token stay in `scene_image.secrets.toml`, so the id can name an account that no longer exists |
+| `image_accounts` | Accounts entered by an admin: `account_id`, `label`, `sealed` (address and token, Fernet), `created_at`, `updated_at`; migration 029 |
+| `image_account_selection` | Single row (`id BOOLEAN PRIMARY KEY CHECK (id)`), `account_id`, `updated_at`, `updated_by`; no row means the first configured account; migration 025. Only the id is stored here, so it can name an account that no longer exists |
 | `schema_migrations` | `version`, `applied_at` (written by the migration runner) |
 
 There are no tables for workflow status, model calls, raw responses, extractions, memory snapshots, proposed change sets or validation results. Workflow status is not part of `GameRun` or `GameState`.

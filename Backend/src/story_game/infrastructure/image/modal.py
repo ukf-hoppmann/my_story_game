@@ -105,6 +105,12 @@ class ModalSceneImageRenderer(SceneImageRenderer):
             )
         for account in accounts:
             if account.account_id == account_id:
+                if not account.readable:
+                    return _failure(
+                        ImageGenErrorKind.CONFIGURATION,
+                        f"Die Zugangsdaten von „{account.label}“ sind nicht lesbar; "
+                        "bitte neu eingeben.",
+                    )
                 return Success(account)
         return _failure(
             ImageGenErrorKind.CONFIGURATION,

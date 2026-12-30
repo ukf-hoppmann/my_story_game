@@ -10,6 +10,8 @@ class ImageAccountErrorKind(StrEnum):
     UNKNOWN_ACCOUNT = "unknown_account"
     ACCOUNTS_UNREADABLE = "accounts_unreadable"
     STORE_UNAVAILABLE = "store_unavailable"
+    INVALID_ACCOUNT = "invalid_account"
+    KEY_MISSING = "key_missing"
 
 
 @dataclass(frozen=True, slots=True)

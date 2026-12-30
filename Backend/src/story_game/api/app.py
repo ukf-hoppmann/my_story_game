@@ -127,9 +127,12 @@ from story_game.application.prompt_management import (
     UpdatePromptText,
 )
 from story_game.application.image_accounts import (
+    CheckImageAccount,
+    CreateImageAccount,
     GetImageAccounts,
     ImageAccountOperations,
     SelectImageAccount,
+    UpdateImageAccount,
 )
 from story_game.application.image_catalog import (
     GetImageGenerationSetting,
@@ -201,7 +204,12 @@ from story_game.infrastructure.llm.gemini import gemini_settings
 from story_game.infrastructure.llm.groq import groq_settings
 from story_game.infrastructure.llm.lmstudio import lmstudio_settings
 from story_game.infrastructure.configuration.image_catalog import TomlImageCatalogParser
-from story_game.infrastructure.image import ModalImageAccountDirectory, ModalSceneImageRenderer
+from story_game.infrastructure.image import (
+    ModalAccountProbe,
+    ModalAccountVault,
+    ModalImageAccountDirectory,
+    ModalSceneImageRenderer,
+)
 from story_game.infrastructure.llm.openai_compatible import (
     OpenAiCompatibleClient,
     OpenAiCompatibleSettings,
@@ -256,6 +264,7 @@ from story_game.infrastructure.persistence.postgres import (
     PostgresConnectionFactory,
     PostgresGameStore,
     PostgresImageAccountSelectionStore,
+    PostgresSealedAccountStore,
     PostgresImageCatalogStore,
     PostgresImageGenerationSettingStore,
     PostgresModelSettingsStore,
@@ -338,13 +347,21 @@ def create_app(
             scene_images = None
             image_accounts = None
             if scene_image_settings.enabled:
+                account_vault = ModalAccountVault(
+                    PostgresSealedAccountStore(connections), resolved_settings.secret_key
+                )
                 load_accounts = _modal_accounts_loader(
-                    scene_image_settings, resolved_settings.config_path
+                    scene_image_settings, resolved_settings.config_path, account_vault
                 )
                 modal_renderer = _build_modal_renderer(scene_image_settings, load_accounts)
                 account_directory = ModalImageAccountDirectory(load_accounts)
                 account_store = PostgresImageAccountSelectionStore(connections)
-                image_accounts = _compose_image_accounts(account_directory, account_store)
+                image_accounts = _compose_image_accounts(
+                    account_directory,
+                    account_store,
+                    account_vault,
+                    ModalAccountProbe(load_accounts, httpx.Client()),
+                )
                 scene_images = _compose_scene_images(
                     store,
                     PostgresSceneImageStore(connections),
@@ -569,11 +586,19 @@ def _compose_image_catalog(
 
 
 def _compose_image_accounts(
-    directory: ModalImageAccountDirectory, store: PostgresImageAccountSelectionStore
+    directory: ModalImageAccountDirectory,
+    store: PostgresImageAccountSelectionStore,
+    vault: ModalAccountVault,
+    probe: ModalAccountProbe,
 ) -> ImageAccountOperations:
     return ImageAccountOperations(
-        get=GetImageAccounts(directory, store),
-        select=SelectImageAccount(directory, store),
+        get=GetImageAccounts(directory, store, can_edit=vault.is_ready),
+        select=SelectImageAccount(directory, store, can_edit=vault.is_ready),
+        create=CreateImageAccount(
+            vault, directory, store, probe, new_id=lambda: f"ui-{uuid4().hex}"
+        ),
+        update=UpdateImageAccount(vault, directory, store, probe),
+        check=CheckImageAccount(directory, probe),
     )
 
 
@@ -924,12 +949,12 @@ def _compose_turn_operations(
 
 
 def _modal_accounts_loader(
-    scene_settings: SceneImageSettings, config_path: str
+    scene_settings: SceneImageSettings, config_path: str, vault: ModalAccountVault
 ) -> Callable[[], tuple[ModalAccount, ...]]:
-    """Reads the file per call: a new account or a rotated token needs no restart."""
+    """The file's accounts, then the entered ones; both are read per call."""
     modal = scene_settings.modal
     assert modal is not None  # the loader rejects an enabled feature without it
-    return lambda: load_modal_accounts(config_path, modal.url)
+    return lambda: load_modal_accounts(config_path, modal.url) + vault.load_accounts()
 
 
 def _build_modal_renderer(

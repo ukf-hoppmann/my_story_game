@@ -11,12 +11,13 @@ import { ImageAccountSettings } from "../../../../../src/routes/Settings/ImageAc
 
 const UNCHANGED: ImageAccounts = {
   accounts: [
-    { account_id: "standard", label: "Standard" },
-    { account_id: "studio", label: "Studio" },
+    { account_id: "standard", label: "Standard", editable: false, readable: true },
+    { account_id: "studio", label: "Studio", editable: true, readable: true },
   ],
   active_account_id: "standard",
   updated_at: null,
   updated_by: null,
+  can_edit: true,
 };
 const STUDIO: ImageAccounts = {
   ...UNCHANGED,
@@ -112,5 +113,67 @@ describe("ImageAccountSettings", () => {
     await waitFor(() => expect(client.fetchSceneImageCapabilities).toHaveBeenCalled());
     expect(screen.queryByText("Modal-Konto")).not.toBeInTheDocument();
     expect(client.fetchImageAccounts).not.toHaveBeenCalled();
+  });
+
+  it("enters a new account and says whether its token was accepted", async () => {
+    const save = vi.spyOn(client, "saveImageAccount").mockResolvedValue({
+      account_id: "ui-1",
+      accounts: UNCHANGED,
+      check: "rejected",
+    });
+    renderSettings();
+
+    await userEvent.click(await screen.findByRole("button", { name: "Neues Konto" }));
+    const submit = screen.getByRole("button", { name: "Speichern und prüfen" });
+    expect(submit).toBeDisabled();
+    await userEvent.type(screen.getByLabelText("Name"), "Neu");
+    await userEvent.type(screen.getByLabelText("Adresse des Bilddienstes"), "https://neu.modal.run");
+    await userEvent.type(screen.getByLabelText("Key (wk-…)"), "wk-neu");
+    await userEvent.type(screen.getByLabelText("Secret (ws-…)"), "ws-neu");
+    await userEvent.click(submit);
+
+    expect(save).toHaveBeenCalledWith(null, {
+      label: "Neu",
+      url: "https://neu.modal.run",
+      key: "wk-neu",
+      secret: "ws-neu",
+    });
+    expect(await screen.findByText(/„Neu“: Token abgelehnt/)).toBeInTheDocument();
+    expect(screen.queryByLabelText("Secret (ws-…)")).not.toBeInTheDocument();
+  });
+
+  it("changes an entered account without asking for its token again", async () => {
+    const save = vi.spyOn(client, "saveImageAccount").mockResolvedValue({
+      account_id: "studio",
+      accounts: UNCHANGED,
+      check: "valid",
+    });
+    renderSettings();
+
+    expect(await screen.findByRole("button", { name: "Studio prüfen" })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Standard ändern" })).not.toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: "Studio ändern" }));
+    await userEvent.type(screen.getByLabelText("Name"), " 2");
+    await userEvent.click(screen.getByRole("button", { name: "Speichern und prüfen" }));
+
+    expect(save).toHaveBeenCalledWith("studio", { label: "Studio 2", url: "", key: "", secret: "" });
+  });
+
+  it("checks an account on request", async () => {
+    const check = vi.spyOn(client, "checkImageAccount").mockResolvedValue({ status: "valid" });
+    renderSettings();
+
+    await userEvent.click(await screen.findByRole("button", { name: "Standard prüfen" }));
+
+    expect(check).toHaveBeenCalledWith("standard");
+    expect(await screen.findByText(/„Standard“: Token angenommen/)).toBeInTheDocument();
+  });
+
+  it("offers no entry while the server has no key for it", async () => {
+    vi.mocked(client.fetchImageAccounts).mockResolvedValue({ ...UNCHANGED, can_edit: false });
+    renderSettings();
+
+    expect(await screen.findByText(/STORY_GAME_SECRET_KEY/)).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Neues Konto" })).not.toBeInTheDocument();
   });
 });

@@ -162,6 +162,8 @@ _IMAGE_ACCOUNT_STATUS: dict[ImageAccountErrorKind, tuple[int, str]] = {
     ImageAccountErrorKind.UNKNOWN_ACCOUNT: (422, "image_account_unknown"),
     ImageAccountErrorKind.ACCOUNTS_UNREADABLE: (500, "image_accounts_unreadable"),
     ImageAccountErrorKind.STORE_UNAVAILABLE: (503, "persistence_unavailable"),
+    ImageAccountErrorKind.INVALID_ACCOUNT: (422, "image_account_invalid"),
+    ImageAccountErrorKind.KEY_MISSING: (409, "image_account_key_missing"),
 }
 
 _WORLD_TRACKING_STATUS: dict[WorldTrackingErrorKind, tuple[int, str]] = {

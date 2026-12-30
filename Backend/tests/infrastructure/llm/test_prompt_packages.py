@@ -163,6 +163,14 @@ def test_opening_and_next_quest_ask_for_stages_in_the_same_words() -> None:
     assert "Meistens ist es genau eine mit target 1" in paragraph("main_quest_next")
 
 
+def test_the_quest_prompt_also_covers_the_very_first_quest() -> None:
+    text = _quest_task("main_quest_next")
+
+    assert "nächste" not in text.split("stages sagt")[0]
+    assert "Fehlt [player_characters]" in text
+    assert "Ohne [ended_quests]" in text
+
+
 def test_the_check_prompt_leaves_the_counting_to_the_game() -> None:
     text = _quest_task("main_quest_check")
 

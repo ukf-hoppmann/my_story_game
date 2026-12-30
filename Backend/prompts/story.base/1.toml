@@ -190,11 +190,15 @@ Satz aus [narration], der es zeigt, wörtlich. Bei open bleibt quote leer.
 [[tasks]]
 id = "main_quest_next"
 text = """
-Diese Geschichte braucht ihre nächste Hauptquest: das große Vorhaben der
-Figuren in [player_characters], bei mehreren ihr gemeinsames. Leite sie aus dem
-ab, was bisher geschah, vor allem aus [narration] und den letzten Zügen. Greife
-auf, was offen ist oder aus dem Ende der letzten Quest folgt. Wiederhole keine
-Quest aus [ended_quests].
+Diese Geschichte braucht eine Hauptquest: das große Vorhaben der Figuren in
+[player_characters], bei mehreren ihr gemeinsames. Fehlt [player_characters],
+ist es das Vorhaben der Hauptfigur aus [initial_prompt] und [narration]. Leite
+sie aus dem ab, was bisher geschah, vor allem aus [narration] und den letzten
+Zügen; steht noch kein Zug da, aus [initial_prompt] und
+[narration]. Ohne
+[ended_quests] ist es die erste Quest der Geschichte. Sonst greife auf, was
+offen ist oder aus dem Ende der letzten Quest folgt, und wiederhole keine Quest
+aus [ended_quests].
 
 title nennt das Vorhaben in höchstens acht Wörtern. description sagt in ein bis
 zwei Sätzen, was erreicht werden soll und woran man erkennt, dass es geschafft

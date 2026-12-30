@@ -690,7 +690,7 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
     hinterlegen und in den Bild-Einstellungen auswählen, über welches die
     nächsten Bilder laufen.
 
-- `TASK-138` **Schlüssel für Modal-Konten selbst anlegen und Datei-Konten übernehmen**
+- `TASK-140` **Schlüssel für Modal-Konten selbst anlegen und Datei-Konten übernehmen**
   - Uid: dba5e9d1-a8e2-40ef-bb3d-8b82da4cbe60.
   - Type: Task.
   - Parent: `STORY-012`.

@@ -2,8 +2,8 @@
 
 ## State
 
-- Goal/Status: Vergessen ist umgesetzt und getestet; wartet auf die Bestätigung des Owners. (2026-12-31)
-- Next step: Prüfung in der Planungs-Session; Merge nach `main` und Release erst auf Wunsch des Owners. (2026-12-31)
+- Goal/Status: Eine Figur vergisst einen Fakt, weil die Erzählung es zeigt; umgesetzt, geprüft und in `main` (Backend 0.15.3), wartet auf Bestätigung. (2026-12-31)
+- Next step: Owner probiert es im Testspiel zusammen mit `TASK-096` aus und bestätigt. (2026-12-31)
 - Open:
   - Ob das echte Modell Vergessen von Verschweigen unterscheidet, zeigt erst das Spiel (2026-12-31)
 - Decided:
@@ -11,7 +11,7 @@
   - Eigener, späterer Task; `TASK-096` ist das Aufräumen (Owner, 2026-12-30)
 - References: Spec TASK-142_spec.md; TASK-096, TASK-049, STORY-022; Branch claude/task-142-figur-vergisst
 
-State confirmed after entry 2026-12-31 — Umsetzung (043dbe29839e)
+State confirmed after entry 2026-12-31 — Prüfung und Merge (ef0ea4f2ee56)
 
 ## 2026-12-30 — Aus TASK-096 ausgegliedert
 
@@ -59,3 +59,17 @@ State confirmed after entry 2026-12-31 — Umsetzung (043dbe29839e)
 ### Open
 
 - Die letzten Züge und die Zusammenfassung enthalten das Vergessene weiter (Risiko aus der Spec).
+
+## 2026-12-31 — Prüfung und Merge
+
+### Discussed
+
+- Prüfung in der Planungs-Session: Code, Regeltexte und Tests passen zur Spec, keine Befunde.
+
+### Decided
+
+- Nach `main` gemergt (Owner), Merge c0640a5, Release Backend 0.15.3.
+
+### Open
+
+- Siehe Kopf.

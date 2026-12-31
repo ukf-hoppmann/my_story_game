@@ -8,10 +8,11 @@
 - Decided:
   - Es wird eine Story (Owner, 2026-12-31)
   - Anmeldung online über Auth0 (Owner, 2026-12-31)
+  - Für umzusetzende Schritte legt die KI passende Tasks an (Owner, 2026-12-31)
   - Nutzer sind zunächst der Owner und Eingeladene; Öffnen für mehr wird erst später geklärt (Owner, 2026-12-31)
 - References: Code Backend/Dockerfile, compose.yaml, Backend/configs, Backend/src/story_game/api/config.py; Doku docs/techdocs/operations.md
 
-State confirmed after entry 2026-12-31 — Anmeldung entschieden (e73b20e02b05)
+State confirmed after entry 2026-12-31 — Tasks (137e9315ed94)
 
 ## 2026-12-31 — Themenplan
 
@@ -103,5 +104,19 @@ Zu Render (Dokumentation war nicht erreichbar, vor der Entscheidung prüfen):
 
 - Vor der Umsetzung prüfen: Rollen im ID-Token im Gratis-Tarif, Abmelde-Endpunkt, Benutzername.
 - Ob lokal Keycloak bleibt (Empfehlung: ja).
-- Eine eigene Task für das Auth0-Profil im Backend ist noch nicht angelegt.
+- Umsetzung in `NEW-auth0-profil` und `NEW-auth0-einrichten`.
+
+## 2026-12-31 — Tasks
+
+### Discussed
+
+- Welche Schritte schon feststehen: nur die zu Auth0.
+
+### Decided
+
+- Die KI legt für umzusetzende Schritte passende Tasks an, wie es sinnvoll ist (Owner).
+
+### Open
+
+- Weitere Tasks folgen mit den Entscheidungen.
 

@@ -786,3 +786,39 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
     5. Der Weg zur Bereitstellung steht in den Techdocs.
   - Summary: Das Spiel soll online laufen; zuerst wird geklärt, wo und wie
     jeder Teil betrieben wird.
+
+- `NEW-auth0-profil` **Anbieterprofil für Auth0 im Backend**
+  - Type: Task.
+  - Parent: `STORY-028`.
+  - Required for parent: Yes.
+  - Status: Open.
+  - Created: 2026-12-31.
+  - Priority: Normal.
+  - Dependencies: None.
+  - Goal: Das Backend meldet Nutzer wahlweise über Auth0 an; der Anbieter wird wie
+    bisher per Einstellung gewählt.
+  - Completion criteria: 1. Mit `STORY_GAME_AUTH_PROVIDER=auth0` funktionieren Anmelden und
+    Abmelden, und Tests prüfen das Profil.
+    2. Die Rolle `admin` und der Benutzername werden aus dem ID-Token
+    gelesen.
+    3. Die Anmeldung mit Keycloak funktioniert unverändert.
+    4. Die Einstellungen für Auth0 stehen in den Techdocs.
+  - Summary: Damit du dich online über Auth0 anmelden kannst.
+
+- `NEW-auth0-einrichten` **Auth0 einrichten und Anmeldung prüfen**
+  - Type: Task.
+  - Parent: `STORY-028`.
+  - Required for parent: Yes.
+  - Status: Open.
+  - Created: 2026-12-31.
+  - Priority: Normal.
+  - Dependencies: `NEW-auth0-profil`.
+  - Goal: In Auth0 sind Anwendung, Rolle und Nutzer so eingerichtet, dass sich nur
+    der Owner und Eingeladene anmelden können.
+  - Completion criteria: 1. Die Anwendung in Auth0 hat die Rückkehradressen für Anmelden und
+    Abmelden.
+    2. Die Rolle `admin` steht für den Owner im ID-Token.
+    3. Selbst registrieren ist abgeschaltet.
+    4. Der Owner hat sich mit dem Backend über Auth0 angemeldet.
+    5. Die Schritte stehen in den Techdocs, ohne Geheimnisse.
+  - Summary: Die Einrichtung bei Auth0; die Klicks dort machst du selbst.

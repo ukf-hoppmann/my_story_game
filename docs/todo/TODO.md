@@ -750,7 +750,8 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
   - Summary: V5 misst, ob englische Anweisungen die Extraktion verbessern;
     das Werkzeug ist gebaut, deine Messung steht aus.
 
-- `NEW-betrieb` **Deployment: das Spiel online betreiben**
+- `EPIC-005` **Deployment: das Spiel online betreiben**
+  - Uid: e4550855-327f-4b73-bd58-46885520f726.
   - Type: Epic.
   - Status: Open.
   - Created: 2026-12-31.
@@ -761,9 +762,10 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
     2. Bereitstellung und Betrieb sind in den Techdocs beschrieben.
   - Summary: Alles rund um das Online-Stellen und den Betrieb des Spiels.
 
-- `NEW-deployment` **Spiel online bereitstellen (Deployment)**
+- `STORY-028` **Spiel online bereitstellen (Deployment)**
+  - Uid: 79dd176b-3f3a-4dcc-9cfb-d0966144b299.
   - Type: Story.
-  - Parent: `NEW-betrieb`.
+  - Parent: `EPIC-005`.
   - Required for parent: Yes.
   - Status: Open.
   - Created: 2026-12-31.

@@ -2,8 +2,8 @@
 
 ## State
 
-- Goal/Status: Alle erforderlichen Tasks sind umgesetzt; `TASK-096` wartet auf Bestätigung, `TASK-103` und `TASK-142` (nicht erforderlich) sind geplant. (2026-12-31)
-- Next step: Owner spielt ein längeres Testspiel; danach Kriterien der Story prüfen und über `TASK-103` und `TASK-142` entscheiden. (2026-12-31)
+- Goal/Status: Alle erforderlichen Tasks sind umgesetzt; `TASK-096` und `TASK-142` (nicht erforderlich) sind in `main` und warten auf Bestätigung, `TASK-103` (nicht erforderlich) wartet auf die Messung. (2026-12-31)
+- Next step: Owner spielt ein längeres Testspiel; danach Kriterien der Story prüfen und über `TASK-103` entscheiden. (2026-12-31)
 - Open:
   - Ob später (d) alte Fakten verdichten ergänzt wird (2026-12-20)
 - Decided:

@@ -79,20 +79,21 @@ class Opening:
 
 
 class Turn:
-    """Mira learns the secret once ``learns`` is set."""
+    """``does`` says whether Mira learns or forgets the secret, or neither."""
 
     def __init__(self) -> None:
-        self.learns = False
+        self.does = ""
 
     def extract(self, call):
-        if not self.learns:
+        if not self.does:
             return Success(TurnChangeCandidate())
         lines = call.request.world_state.splitlines()
         mira = next(m[1] for line in lines if (m := re.match(r"(e\d+) character Mira", line)))
         fact = next(line.split()[0] for line in lines if f"{SECRET} (wissen:" in line)
-        return Success(
-            TurnChangeCandidate(knowledge=(CandidateKnowledge(mira, fact_handle=fact),))
-        )
+        entry = (CandidateKnowledge(mira, fact_handle=fact),)
+        if self.does == "forgets":
+            return Success(TurnChangeCandidate(forgotten_knowledge=entry))
+        return Success(TurnChangeCandidate(knowledge=entry))
 
 
 class Story:
@@ -135,8 +136,10 @@ def _confirm(client: TestClient, removed: str | None = None) -> dict:
     return confirmed.json()
 
 
-def _secrets(state: dict) -> tuple[dict[str, str], set[tuple[str, str, int]]]:
-    """Per statement its visibility, and who knows what since when."""
+def _secrets(
+    state: dict,
+) -> tuple[dict[str, str], set[tuple[str, str, int, int | None]]]:
+    """Per statement its visibility, and who knows what since when and until when."""
     world = state["world"]
     names = {entity["id"]: entity["label"] for entity in world["entities"]}
     statements = {fact["id"]: fact["statement"] for fact in world["facts"]}
@@ -148,7 +151,12 @@ def _secrets(state: dict) -> tuple[dict[str, str], set[tuple[str, str, int]]]:
     return (
         {fact["statement"]: level(fact["visibility"]) for fact in world["facts"]},
         {
-            (names[e["actor_id"]], statements[e["fact_id"]], e["learned_at"])
+            (
+                names[e["actor_id"]],
+                statements[e["fact_id"]],
+                e["learned_at"],
+                e["forgotten_at"],
+            )
             for e in world["knowledge"]
         },
     )
@@ -156,7 +164,7 @@ def _secrets(state: dict) -> tuple[dict[str, str], set[tuple[str, str, int]]]:
 
 AT_START = (
     {SECRET: "actor_known:Jonas", HIDDEN: "actor_known:Tessa", OPEN: "public"},
-    {("Jonas", SECRET, 1), ("Tessa", HIDDEN, 1)},
+    {("Jonas", SECRET, 1, None), ("Tessa", HIDDEN, 1, None)},
 )
 
 
@@ -174,7 +182,7 @@ def test_a_secret_from_the_start_until_the_rewind(postgres_store) -> None:  # no
             run_ids.append(without["game_run"]["id"])
             assert _secrets(without["game_state"]) == (
                 {SECRET: "actor_known:Jonas", HIDDEN: "director_only", OPEN: "public"},
-                {("Jonas", SECRET, 1)},
+                {("Jonas", SECRET, 1, None)},
             )
 
             full = _confirm(client)
@@ -192,17 +200,44 @@ def test_a_secret_from_the_start_until_the_rewind(postgres_store) -> None:  # no
             assert play_turn_and_wait(client, run_id)["status"] == "done"
             assert f"Jonas: {SECRET} (wissen: Jonas)" in story.world_state
             assert "[knowledge]" not in story.world_state
-            turn.learns = True
+            turn.does = "learns"
             learning = play_turn_and_wait(client, run_id)
             assert learning["status"] == "done", learning
             learned = _secrets(state())
             assert learned == (
                 AT_START[0] | {SECRET: "player_known"},
-                AT_START[1] | {("Mira", SECRET, 2)},
+                AT_START[1] | {("Mira", SECRET, 2, None)},
             )
             assert _secrets(state()) == learned  # loaded again from the database
 
-            turn.learns = False
+            turn.does = "forgets"
+            forgetting = play_turn_and_wait(client, run_id)
+            assert forgetting["status"] == "done", forgetting
+            forgotten = _secrets(state())
+            assert forgotten == (
+                AT_START[0],
+                AT_START[1] | {("Mira", SECRET, 2, 3)},
+            )
+            assert _secrets(state()) == forgotten  # loaded again from the database
+
+            turn.does = ""
+            assert play_turn_and_wait(client, run_id)["status"] == "done"
+            assert f"Jonas: {SECRET} (wissen: Jonas)\n" in story.world_state + "\n"
+
+            turn.does = "learns"
+            relearning = play_turn_and_wait(client, run_id)
+            assert relearning["status"] == "done", relearning
+            assert _secrets(state()) == (
+                AT_START[0] | {SECRET: "player_known"},
+                AT_START[1] | {("Mira", SECRET, 5, None)},
+            )
+
+            turn.does = ""
+            undone = replay(client, run_id, relearning["input_id"])
+            assert undone.status_code == 202, undone.text
+            assert wait_for_input(client, run_id, relearning["input_id"])["status"] == "done"
+            assert _secrets(state()) == forgotten
+
             again = replay(client, run_id, learning["input_id"])
             assert again.status_code == 202, again.text
             assert wait_for_input(client, run_id, learning["input_id"])["status"] == "done"

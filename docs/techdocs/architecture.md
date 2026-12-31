@@ -178,7 +178,15 @@ berechnet die Sichtbarkeit ohne Modell: nicht geheim = öffentlich; geheim =
 „Spieler bekannt“, wenn eine Spielerfigur davon weiß, sonst „einer Figur bekannt“
 (die erste Wissende), sonst „nur Spielleitung“. Die Bestätigung im Wizard behält
 das Wissen und berechnet die Stufe mit den gewählten Rollen neu. Im Story-Prompt
-steht an jedem Fakt, wer davon weiß. Das Vergessen gibt es noch nicht
+und im Weltausschnitt der Extraktion steht an jedem Fakt, wer davon weiß.
+
+Zeigt die Erzählung, dass eine Figur etwas vergessen hat (Gedächtnisverlust, ein
+Zauber), bleibt der Fakt in der Welt. Der Wissenseintrag behält seinen Platz und
+bekommt die Nummer des Zuges als „vergessen“; er zählt dann nicht mehr und steht
+in keinem Prompt. Erfährt die Figur es erneut, gilt der Eintrag ab diesem Zug. Die
+Stufe eines geheimen Fakts richtet sich nach denen, die ihn noch kennen; ein
+öffentlicher bleibt öffentlich. Lernt und vergisst eine Figur denselben Fakt im
+selben Zug, fällt beides weg. Beim Spielstart wird Vergessen nicht übernommen
 ([`story-turn` Regel 4](../development/architecture/story-turn.md)).
 
 Der Spielstart nutzt dieselbe Freigabe als eigenen

@@ -923,3 +923,24 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
     6. Tests und Techdocs sind aktualisiert.
   - Summary: Du entscheidest in den Einstellungen, ob und wie Bilder
     entstehen; online startest du ohne.
+
+- `NEW-daten-uebernehmen` **Prompts und Einstellungen in die Online-Datenbank übernehmen**
+  - Type: Task.
+  - Parent: `STORY-028`.
+  - Required for parent: Yes.
+  - Status: Open.
+  - Created: 2026-12-31.
+  - Priority: Normal.
+  - Dependencies: `NEW-neon`, `NEW-render-backend`.
+  - Goal: Die lokal gepflegten Prompts und Einstellungen stehen auch online,
+    ohne Spielstände und Nutzerdaten.
+  - Completion criteria: 1. Ein Befehl überträgt Prompts, aktiven
+    Prompt-Satz, Modellwahl, Spiel- und Bildeinstellungen und den
+    Bildkatalog in eine Zieldatenbank.
+    2. Spielstände, Eingaben, Bilder, Anmeldungen und Bildkonten werden nicht
+    übertragen; lokale Nutzerkennungen kommen nicht mit.
+    3. Wiederholtes Übertragen führt zu keinen doppelten Einträgen, und die
+    lokale Datenbank bleibt unverändert.
+    4. Tests und Techdocs sind aktualisiert.
+  - Summary: Online startest du mit deinen Prompts und Einstellungen, aber
+    ohne Spielstände.

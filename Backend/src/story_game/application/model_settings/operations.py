@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import math
 from collections.abc import Callable
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import datetime
 
 from story_game.application.contracts import Failure, OperationResult, Success
@@ -250,6 +250,74 @@ class UpdateModelSetting:
 
 
 @dataclass(frozen=True, slots=True)
+class ApplyModelToAllTasksRequest:
+    provider_id: str
+    model_id: str
+    editor: str
+    """Name recorded as the author of the new versions."""
+
+
+class ApplyModelToAllTasks:
+    """Make one catalog model the active choice of every task.
+
+    Each task keeps its generation options. The new versions are appended in one
+    write, so either all tasks change or none. Tasks that already use the model
+    are skipped.
+    """
+
+    def __init__(
+        self,
+        reader: ModelSettingsReader,
+        writer: ModelSettingsWriter,
+        catalog: ModelCatalog,
+        new_id: Callable[[], StableId],
+        clock: Callable[[], datetime],
+    ) -> None:
+        self._reader = reader
+        self._writer = writer
+        self._catalog = catalog
+        self._new_id = new_id
+        self._clock = clock
+
+    def apply(
+        self, request: ApplyModelToAllTasksRequest
+    ) -> OperationResult[tuple[ModelSettingVersion, ...], ModelSettingsError]:
+        try:
+            refs = {
+                c.task: c.model_ref
+                for c in self._catalog.candidates()
+                if (c.provider_id, c.model_id) == (request.provider_id, request.model_id)
+            }
+            if any(task not in refs for task in GenerationTask):
+                return _failure(
+                    ModelSettingsErrorKind.INVALID_MODEL,
+                    f"Das Modell {request.model_id!r} ist nicht für jede Aufgabe wählbar.",
+                )
+            current = {v.setting.task: v.setting for v in self._reader.list_active()}
+            if any(task not in current for task in GenerationTask):
+                return _failure(
+                    ModelSettingsErrorKind.NOT_FOUND, "Die Einstellung wurde nicht gefunden."
+                )
+            changed = tuple(
+                replace(current[task], model_ref=refs[task])
+                for task in GenerationTask
+                if current[task].model_ref != refs[task]
+            )
+            if not changed:
+                return Success(())
+            created = self._writer.append_versions(
+                _new_versions(
+                    changed, ModelSettingSource.UI, request.editor, self._new_id, self._clock()
+                )
+            )
+        except ModelSettingsSourceError:
+            return _source_unavailable()
+        except ModelSettingsStoreError:
+            return _store_unavailable()
+        return Success(created)
+
+
+@dataclass(frozen=True, slots=True)
 class ResetModelSettingsRequest:
     task: GenerationTask | None
     """One task, or ``None`` for every task."""
@@ -316,9 +384,12 @@ class ModelSettingsOperations:
     history: ListModelSettingHistory
     update: UpdateModelSetting
     reset: ResetModelSettings
+    apply_all: ApplyModelToAllTasks
 
 
 __all__ = [
+    "ApplyModelToAllTasks",
+    "ApplyModelToAllTasksRequest",
     "ListModelSettingHistory",
     "ListModelSettingHistoryRequest",
     "ListModelSettings",

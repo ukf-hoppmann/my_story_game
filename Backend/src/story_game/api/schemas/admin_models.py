@@ -53,6 +53,13 @@ class UpdateModelSettingRequestModel(APIModel):
     max_output_tokens: int | None = None
 
 
+class ApplyModelToAllTasksRequestModel(APIModel):
+    """The catalog model every task shall use; each keeps its options."""
+
+    provider_id: str = Field(min_length=1)
+    model_id: str = Field(min_length=1)
+
+
 class ResetModelSettingsRequestModel(APIModel):
     """Name one task, or none to reset every task."""
 

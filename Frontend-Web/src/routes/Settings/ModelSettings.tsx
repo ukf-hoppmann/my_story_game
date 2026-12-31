@@ -15,6 +15,8 @@ import { Accordion } from "../../components/Accordion/Accordion";
 import { Button } from "../../components/Button/Button";
 import { ErrorBanner } from "../../components/ErrorBanner/ErrorBanner";
 import { VersionHistory } from "../../components/VersionHistory/VersionHistory";
+import { AllTasksModel } from "./AllTasksModel";
+import { commonModel } from "./modelChoice";
 
 function describeOptions(setting: AdminModelSetting): string {
   const parts: string[] = [];
@@ -183,6 +185,7 @@ export function ModelSettings() {
 
       {data && (
         <div className="settings-group">
+          <AllTasksModel overview={data} key={JSON.stringify(commonModel(data))} />
           {data.settings.map((version) => (
             <ModelCard
               version={version}

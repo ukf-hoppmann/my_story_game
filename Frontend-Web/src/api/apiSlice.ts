@@ -23,6 +23,7 @@ import {
   fetchSceneImageAutomationSetting,
   fetchSceneImageCapabilities,
   listAdminModels,
+  applyModelToAllTasks,
   listPromptSets,
   listAdminPrompts,
   listRuns,
@@ -78,6 +79,7 @@ import type {
   AdminModelSetting,
   AdminModelSettingList,
   AdminModelTask,
+  ApplyModelToAllTasksRequest,
   AdminPromptKind,
   AdminPromptList,
   AdminPromptVersion,
@@ -297,6 +299,16 @@ export const apiSlice = createApi({
           return { data: await saveModelSetting(payload) };
         } catch (error) {
           return { error: toQueryError(error, "apiSlice.saveModelSetting") };
+        }
+      },
+      invalidatesTags: ["AdminModel"],
+    }),
+    applyModelToAllTasks: builder.mutation<AdminModelSettingList, ApplyModelToAllTasksRequest>({
+      queryFn: async (payload) => {
+        try {
+          return { data: await applyModelToAllTasks(payload) };
+        } catch (error) {
+          return { error: toQueryError(error, "apiSlice.applyModelToAllTasks") };
         }
       },
       invalidatesTags: ["AdminModel"],
@@ -843,6 +855,7 @@ export const {
   useModelHistoryQuery,
   useSaveModelSettingMutation,
   useResetModelSettingsMutation,
+  useApplyModelToAllTasksMutation,
   useWorldTrackingQuery,
   useSaveWorldTrackingMutation,
   useWorldTrackingStatusQuery,

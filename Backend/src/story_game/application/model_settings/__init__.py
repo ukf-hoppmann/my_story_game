@@ -10,6 +10,8 @@ from .models import (
 )
 from .operations import (
     MAX_TEMPERATURE,
+    ApplyModelToAllTasks,
+    ApplyModelToAllTasksRequest,
     ListModelSettingHistory,
     ListModelSettingHistoryRequest,
     ListModelSettings,
@@ -35,6 +37,8 @@ from .ports import (
 from .resolver import ManagedGenerationConfigurationResolver
 
 __all__ = [
+    "ApplyModelToAllTasks",
+    "ApplyModelToAllTasksRequest",
     "ListModelSettingHistory",
     "ListModelSettingHistoryRequest",
     "ListModelSettings",

@@ -55,7 +55,7 @@ REST/JSON API of the backend (FastAPI, prefix `/api/v1`). It covers the full run
 | GET | `/api/v1/settings/scene-image-automation` | user | 200 `{enabled, every_turns}` | The rule for automatic scene images. The backend only stores it; the play screen applies it and requests a due image through the normal scene-image `POST`. |
 | GET / PUT | `/api/v1/admin/settings/scene-image-automation` | admin | 200 `{enabled, every_turns, updated_at, updated_by}` | Read / change the rule for all games. PUT body `{enabled: bool, every_turns: int}`; `every_turns` 1 to 50, otherwise 422 `scene_image_automation_invalid_every_turns`. Never saved: `enabled` false, `every_turns` 5. |
 | GET / PUT / POST | `/api/v1/admin/prompts`, `…/history`, `…/reset`, `…/options`, `…/options/**` | admin | see [Admin: prompts](#admin-prompts) | Manage system prompts and prompt options. |
-| GET / PUT / POST | `/api/v1/admin/models`, `…/history`, `…/reset` | admin | see [Admin: models](#admin-models) | Manage the model choice per task. |
+| GET / PUT / POST | `/api/v1/admin/models`, `…/all`, `…/history`, `…/reset` | admin | see [Admin: models](#admin-models) | Manage the model choice per task. |
 | GET / PUT | `/api/v1/admin/prompt-sets` | admin | see [Admin: prompt sets](#admin-prompt-sets) | List and switch the active prompt set (test feature). |
 | GET / POST / PUT | `/api/v1/admin/image/catalog`, `…/catalog/import`, `…/setting`, `…/setting/history`, `…/accounts`, `…/accounts/active` | admin | see [Admin: image](#admin-image) | Image catalog, the image-generation setting, and the account that renders new images. |
 | POST | `/api/v1/diagnostics/frontend-errors` | user | 204 | Report a frontend tooling error. |
@@ -226,6 +226,7 @@ Tasks: `story`, `extraction`, `summary`, `scene_image`. A change applies from th
 | `GET /api/v1/admin/models` | – | `{settings[], candidates[]}`. `settings`: active version per task. `candidates`: models from `configs/llm.toml` per task (`task`, `model_ref`, `provider_id`, `model_id`). |
 | `GET /api/v1/admin/models/history` | `?task=` | `{versions[]}`, newest first |
 | `PUT /api/v1/admin/models` | `{task, model_ref, temperature?, max_output_tokens?}` | New active version; unchanged values create nothing. Model not a candidate of the task: 422 `invalid_model_selection`. Temperature must be finite and in 0..2, tokens > 0: else 422 `invalid_generation_options`. Missing options mean provider default. |
+| `PUT /api/v1/admin/models/all` | `{provider_id, model_id}` | `{versions[]}`: the new active versions. One write for all tasks; each keeps its options, tasks already using the model are skipped. Model not a candidate of every task: 422 `invalid_model_selection`, nothing changes. |
 | `POST /api/v1/admin/models/reset` | `{task?}` | Re-applies the `llm.toml` defaults for one or all deviating tasks as `toml_reset` versions. |
 
 ### Admin: prompt sets

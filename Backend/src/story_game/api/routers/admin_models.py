@@ -10,6 +10,7 @@ from story_game.application.authentication import VerifiedCaller
 from story_game.api.dependencies import ApiDependencies, get_api_dependencies, require_admin
 from story_game.api.results import unwrap
 from story_game.api.schemas.admin_models import (
+    ApplyModelToAllTasksRequestModel,
     ModelCandidateModel,
     ModelSettingModel,
     ModelSettingsOverviewModel,
@@ -19,6 +20,7 @@ from story_game.api.schemas.admin_models import (
 )
 from story_game.application.llm import GenerationTask
 from story_game.application.model_settings import (
+    ApplyModelToAllTasksRequest,
     ListModelSettingHistoryRequest,
     ListModelSettingsRequest,
     ModelSettingsOperations,
@@ -117,6 +119,24 @@ def update_model_setting(
         )
     )
     return _to_model(version)
+
+
+@router.put(
+    "/all",
+    response_model=ModelSettingVersionListModel,
+    summary="Make one model the choice of every task",
+)
+def apply_model_to_all_tasks(
+    payload: ApplyModelToAllTasksRequestModel,
+    dependencies: Annotated[ApiDependencies, Depends(get_api_dependencies)],
+    admin: Annotated[VerifiedCaller, Depends(require_admin)],
+) -> ModelSettingVersionListModel:
+    versions = unwrap(
+        _operations(dependencies).apply_all.apply(
+            ApplyModelToAllTasksRequest(payload.provider_id, payload.model_id, _editor(admin))
+        )
+    )
+    return ModelSettingVersionListModel(versions=[_to_model(version) for version in versions])
 
 
 @router.post(

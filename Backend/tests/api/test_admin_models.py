@@ -16,6 +16,7 @@ from story_game.api.dependencies import require_admin
 from story_game.application.authentication import VerifiedCaller
 from story_game.application import RunInitiator
 from story_game.application.model_settings import (
+    ApplyModelToAllTasks,
     ListModelSettingHistory,
     ListModelSettings,
     ModelSettingsOperations,
@@ -39,6 +40,9 @@ ADMIN = VerifiedCaller(
 
 def _operations() -> ModelSettingsOperations:
     source = FakeModelSource()
+    source.candidate_list = tuple(
+        replace(c, model_id=f"{c.provider_id}-model") for c in source.candidate_list
+    )
     store = InMemoryModelSettingsStore()
     clock = lambda: datetime.now(UTC)  # noqa: E731
     SeedModelSettings(source, store, store, StableId.new, clock).apply(SeedModelSettingsRequest())
@@ -47,6 +51,7 @@ def _operations() -> ModelSettingsOperations:
         history=ListModelSettingHistory(store),
         update=UpdateModelSetting(store, store, source, StableId.new, clock),
         reset=ResetModelSettings(source, store, store, StableId.new, clock),
+        apply_all=ApplyModelToAllTasks(store, store, source, StableId.new, clock),
     )
 
 
@@ -97,7 +102,7 @@ def test_listing_returns_the_active_settings_and_the_selectable_models(admin: Te
         "model.story.groq",
     }
     groq = next(c for c in body["candidates"] if c["model_ref"] == "model.story.groq")
-    assert (groq["provider_id"], groq["model_id"]) == ("groq", "groq-story")
+    assert (groq["provider_id"], groq["model_id"]) == ("groq", "groq-model")
 
 
 def test_saving_creates_a_new_version_and_keeps_the_history(admin: TestClient) -> None:
@@ -187,3 +192,29 @@ def test_the_endpoints_require_the_admin_role(
     assert call(sign_in(secured)) == 403
     assert call(sign_in(secured, "offline_access")) == 403
     assert call(sign_in(secured, "admin")) == 200
+
+
+def test_applying_one_model_to_all_tasks(admin: TestClient) -> None:
+    response = admin.put(URL + "/all", json={"provider_id": "groq", "model_id": "groq-model"})
+
+    assert response.status_code == 200
+    assert len(response.json()["versions"]) == 4
+    assert [s["model_ref"] for s in admin.get(URL).json()["settings"]] == [
+        "model.story.groq",
+        "model.extraction.groq",
+        "model.summary.groq",
+        "model.scene_image.groq",
+    ]
+
+
+def test_applying_an_unknown_model_to_all_tasks_is_refused(admin: TestClient) -> None:
+    response = admin.put(URL + "/all", json={"provider_id": "groq", "model_id": "unknown"})
+
+    assert response.status_code == 422
+    assert response.json()["error"] == "invalid_model_selection"
+
+
+def test_applying_to_all_tasks_needs_the_admin_role(secured: TestClient) -> None:
+    response = secured.put(URL + "/all", json={"provider_id": "groq", "model_id": "groq-model"})
+
+    assert response.status_code == 401

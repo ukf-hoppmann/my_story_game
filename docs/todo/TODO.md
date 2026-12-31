@@ -811,7 +811,7 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
   - Type: Task.
   - Parent: `STORY-028`.
   - Required for parent: Yes.
-  - Status: Open.
+  - Status: In progress.
   - Created: 2026-12-31.
   - Priority: Normal.
   - Dependencies: `TASK-143`, `TASK-145`.
@@ -820,7 +820,8 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
   - Completion criteria: 1. Der Dienst wird aus `Backend/Dockerfile` gebaut
     und `GET /health` antwortet.
     2. Geheimnisse und Online-Konfiguration liegen nur bei Render; das Log
-    läuft im Modus `prod`.
+    läuft zunächst im Modus `debug`; `prod`
+    folgt vor Abschluss der Story.
     3. Backend und Datenbank liegen in passenden Regionen.
     4. Der Owner hat bewertet, ob die Aufweckzeit stört oder auf Starter
     gewechselt wird.

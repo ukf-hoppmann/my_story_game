@@ -95,6 +95,12 @@ Der Browser soll Frontend und Backend unter derselben Adresse erreichen (lokal
 einer echten Domain geht es auch; unter `.localhost` halten Browser auf Basis von
 WebKit (Safari, DuckDuckGo) sie für fremde Seiten und senden das Cookie nicht mit.
 
+## Backend/configs/app.online.toml
+
+Anwendungskonfiguration der Online-Bereitstellung, gewählt mit
+`STORY_GAME_CONFIG_PATH`: dieselben Schlüssel wie `app.toml`, Szenenbilder aus
+([Render](operations/render.md#online-konfiguration)).
+
 ## Backend/configs/app.toml
 
 | Einstellung | Typ | Standard | Pflicht | Wirkung |

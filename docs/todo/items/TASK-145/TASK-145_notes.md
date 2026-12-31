@@ -2,14 +2,14 @@
 
 ## State
 
-- Goal/Status: Projekt angelegt und dokumentiert; Probelauf der Migrationen noch nicht bestätigt. (2026-12-31)
-- Next step: Ergebnis des Probelaufs, spätestens beim ersten Start auf Render. (2026-12-31)
-- Open: Migrationen gegen Neon bestätigt, Postgres-Version. (2026-12-31)
+- Goal/Status: Projekt angelegt, Migrationen angewendet; offen ist der Lauf des Backends auf Render. (2026-12-31)
+- Next step: Erster Start auf Render (TASK-146). (2026-12-31)
+- Open: Backend gegen Neon auf Render, Postgres-Version. (2026-12-31)
 - Decided:
   - Neon im Gratis-Tarif, Region Frankfurt (Owner, 2026-12-31)
 - References: Doku docs/techdocs/operations/neon.md; Story STORY-028
 
-State confirmed after entry 2026-12-31 — Projekt angelegt (39aa8f319754)
+State confirmed after entry 2026-12-31 — Probelauf (89836f08d995)
 
 ## 2026-12-31 — Projekt angelegt
 
@@ -25,3 +25,17 @@ State confirmed after entry 2026-12-31 — Projekt angelegt (39aa8f319754)
 ### Open
 
 - Ergebnis des Probelaufs.
+
+## 2026-12-31 — Probelauf
+
+### Discussed
+
+- Migrationslauf mit dem lokalen Image gegen Neon: Ausgabe `Fertig` (Screenshot des Owners).
+
+### Decided
+
+- Nichts Neues.
+
+### Open
+
+- Lauf des Backends auf Render.

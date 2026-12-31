@@ -2,15 +2,15 @@
 
 ## State
 
-- Goal/Status: Umgesetzt auf claude/task-143-auth0, wartet auf Bestätigung. (2026-12-31)
-- Next step: Owner bestätigt; Merge nach main erst auf Verlangen. (2026-12-31)
-- Open: Verhalten gegen das echte Auth0 ungeprüft, folgt in TASK-144. (2026-12-31)
+- Goal/Status: Abgeschlossen, vom Owner bestätigt. (2026-12-31)
+- Next step: Keiner. (2026-12-31)
+- Open: Nichts. (2026-12-31)
 - Decided:
   - Anmeldung online über Auth0, siehe STORY-028 (Owner, 2026-12-31)
   - Plan freigegeben, Rollen-Claim `https://story-game/roles`; Umsetzung in neuer Session (Owner, 2026-12-31)
 - References: Code Backend/src/story_game/infrastructure/auth/profiles.py, Backend/tests/infrastructure/auth/test_oidc_provider.py, compose.yaml
 
-State confirmed after entry 2026-12-31 — Umsetzung (775fa494252d)
+State confirmed after entry 2026-12-31 — Abschluss (342e86c3bc82)
 
 ## 2026-12-31 — Entwurf
 
@@ -54,6 +54,20 @@ State confirmed after entry 2026-12-31 — Umsetzung (775fa494252d)
 ### Decided
 
 - Nichts Neues.
+
+### Open
+
+- Keine.
+
+## 2026-12-31 — Abschluss
+
+### Discussed
+
+- Abschlussbestätigung.
+
+### Decided
+
+- Abgeschlossen (Owner).
 
 ### Open
 

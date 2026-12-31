@@ -639,7 +639,9 @@ class WorldState:
         return tuple(
             entry
             for entry in self.knowledge
-            if entry.fact_id in facts and entry.actor_id in actors
+            if entry.fact_id in facts
+            and entry.actor_id in actors
+            and entry.forgotten_at is None
         )
 
     def deactivate_fact(self, fact_id: StableId, at: StorySequence) -> WorldState:
@@ -858,7 +860,39 @@ class WorldState:
     def add_knowledge(self, entry: KnowledgeEntry) -> WorldState:
         self._require_active_fact(entry.fact_id)
         self._require_active_entity(entry.actor_id)
-        return replace(self, knowledge=(*self.knowledge, entry))
+        # A forgotten entry is replaced; the order says who knew the fact first.
+        kept = tuple(
+            known
+            for known in self.knowledge
+            if known.forgotten_at is None
+            or (known.actor_id, known.fact_id) != (entry.actor_id, entry.fact_id)
+        )
+        return replace(self, knowledge=(*kept, entry))
+
+    def forget_knowledge(
+        self, actor_id: StableId, fact_id: StableId, at: StorySequence
+    ) -> WorldState:
+        for index, entry in enumerate(self.knowledge):
+            if (
+                entry.actor_id == actor_id
+                and entry.fact_id == fact_id
+                and entry.forgotten_at is None
+            ):
+                break
+        else:
+            raise ValidationError(
+                f"Die Figur kennt die Tatsache nicht: {fact_id}",
+                code=InvariantCode.KNOWLEDGE_NOT_KNOWN,
+                subject_id=fact_id,
+            )
+        return replace(
+            self,
+            knowledge=(
+                *self.knowledge[:index],
+                replace(entry, forgotten_at=at),
+                *self.knowledge[index + 1 :],
+            ),
+        )
 
     def inventory(self, owner_id: StableId) -> tuple[WorldEntity, ...]:
         owner = self.entity(owner_id)
@@ -893,6 +927,7 @@ class WorldState:
             DeactivateEntity,
             DeactivateFact,
             EditCharacter,
+            ForgetKnowledge,
             GrantKnowledge,
             ReactivateEntity,
             ReactivateFact,
@@ -932,6 +967,10 @@ class WorldState:
             return self.set_fact_visibility(operation.fact_id, operation.visibility)
         if isinstance(operation, GrantKnowledge):
             return self.add_knowledge(operation.entry)
+        if isinstance(operation, ForgetKnowledge):
+            return self.forget_knowledge(
+                operation.actor_id, operation.fact_id, operation.at
+            )
         if isinstance(operation, AddGoal):
             return self.add_goal(operation.goal)
         if isinstance(operation, UpdateGoal):

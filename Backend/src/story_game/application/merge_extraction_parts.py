@@ -89,6 +89,10 @@ def _with_resolved_references(candidate, resolve) -> TurnChangeCandidate:
             replace(entry, knower_ref=resolve(entry.knower_ref))
             for entry in candidate.knowledge
         ),
+        forgotten_knowledge=tuple(
+            replace(entry, knower_ref=resolve(entry.knower_ref))
+            for entry in candidate.forgotten_knowledge
+        ),
     )
 
 

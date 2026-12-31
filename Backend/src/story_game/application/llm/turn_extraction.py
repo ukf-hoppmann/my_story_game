@@ -58,7 +58,12 @@ PART_AREAS: dict[ExtractionPart, tuple[str, ...]] = {
         "scene",
     ),
     ExtractionPart.RELATIONS: ("added_links", "removed_links"),
-    ExtractionPart.FACTS: ("added_facts", "removed_facts", "knowledge"),
+    ExtractionPart.FACTS: (
+        "added_facts",
+        "removed_facts",
+        "knowledge",
+        "forgotten_knowledge",
+    ),
 }
 """The areas of ``TurnChangeCandidate`` each part owns."""
 

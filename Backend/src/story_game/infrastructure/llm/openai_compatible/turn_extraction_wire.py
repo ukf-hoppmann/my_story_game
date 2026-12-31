@@ -149,6 +149,19 @@ class _WireLearnedFact(_WireModel):
     )
 
 
+class _WireForgottenFact(_WireModel):
+    handle: str = Field(
+        min_length=1,
+        description="Handle of a fact listed in the world excerpt.",
+    )
+    forgotten_by: list[str] = Field(
+        description=(
+            "One handle or local_ref of a new entity each: the figures the "
+            "narration shows to have forgotten this fact now."
+        ),
+    )
+
+
 class _WireRemoval(_WireModel):
     handle: str = Field(min_length=1)
 
@@ -180,6 +193,10 @@ class _WireLearnedFactWithEvidence(_WireLearnedFact):
     evidence: str = _EVIDENCE
 
 
+class _WireForgottenFactWithEvidence(_WireForgottenFact):
+    evidence: str = _EVIDENCE
+
+
 class _WireRemovalWithEvidence(_WireRemoval):
     evidence: str = _EVIDENCE
 
@@ -204,6 +221,10 @@ class _WireCandidate(_WireModel):
         default_factory=list,
         description="Facts of the excerpt that further figures learn of.",
     )
+    forgotten_facts: Sequence[_WireForgottenFact] = Field(
+        default_factory=list,
+        description="Facts of the excerpt that figures have forgotten.",
+    )
     deactivated_entities: Sequence[_WireRemoval] = Field(
         description=(
             "Items the narration used up or destroyed, so they no longer exist. "
@@ -227,6 +248,7 @@ class _WireCandidateWithEvidence(_WireCandidate):
     added_facts: list[_WireFactWithEvidence]
     removed_facts: list[_WireRemovalWithEvidence]
     learned_facts: list[_WireLearnedFactWithEvidence] = Field(default_factory=list)
+    forgotten_facts: list[_WireForgottenFactWithEvidence] = Field(default_factory=list)
     deactivated_entities: list[_WireRemovalWithEvidence]
     scene: list[_WireSceneReferenceWithEvidence]
 
@@ -238,9 +260,13 @@ _LIFETIMES = {
 }
 """The wire words are German: the prompt names exactly these."""
 
-_WIRE_AREAS = {"knowledge": ("learned_facts",)}
+_WIRE_AREAS = {
+    "knowledge": ("learned_facts",),
+    "forgotten_knowledge": ("forgotten_facts",),
+}
 """Areas of the candidate the wire names differently. Who knows a new fact is a
-field of that fact; only learning an existing one is a list of its own."""
+field of that fact; only learning or forgetting an existing one is a list of its
+own."""
 
 def build_request(call: LLMGenerationCall[TurnExtractionRequest]) -> ChatRequest:
     parts = call.request.parts
@@ -389,6 +415,7 @@ def _candidate_from_wire(
         ),
         removed_facts=_removals(wire.removed_facts),
         knowledge=_knowledge(wire),
+        forgotten_knowledge=_forgotten(wire),
         deactivated_entities=_removals(wire.deactivated_entities),
         scene=tuple(
             CandidateSceneReference(item.reference, _evidence(item))
@@ -412,6 +439,16 @@ def _knowledge(wire: _WireCandidate) -> tuple[CandidateKnowledge, ...]:
         if knower
     )
     return new + learned
+
+
+def _forgotten(wire: _WireCandidate) -> tuple[CandidateKnowledge, ...]:
+    """One entry per figure and forgotten fact."""
+    return tuple(
+        CandidateKnowledge(knower, fact_handle=item.handle, evidence=_evidence(item))
+        for item in wire.forgotten_facts
+        for knower in item.forgotten_by
+        if knower
+    )
 
 
 def _evidence(item: _WireModel) -> str | None:

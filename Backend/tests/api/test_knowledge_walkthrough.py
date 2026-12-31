@@ -89,7 +89,7 @@ class Turn:
             return Success(TurnChangeCandidate())
         lines = call.request.world_state.splitlines()
         mira = next(m[1] for line in lines if (m := re.match(r"(e\d+) character Mira", line)))
-        fact = next(line.split()[0] for line in lines if line.endswith(SECRET))
+        fact = next(line.split()[0] for line in lines if f"{SECRET} (wissen:" in line)
         return Success(
             TurnChangeCandidate(knowledge=(CandidateKnowledge(mira, fact_handle=fact),))
         )

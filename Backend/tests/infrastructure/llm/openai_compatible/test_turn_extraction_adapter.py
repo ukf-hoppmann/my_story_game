@@ -212,6 +212,7 @@ def test_knowers_and_learned_facts_become_one_entry_per_figure_and_fact(
                 },
             ],
             learned_facts=[{"handle": "f1", "learned_by": ["e1", "n1"], "evidence": "erfährt"}],
+            forgotten_facts=[{"handle": "f2", "forgotten_by": ["e1", " "], "evidence": "vergisst"}],
         )
     )
 
@@ -228,6 +229,10 @@ def test_knowers_and_learned_facts_become_one_entry_per_figure_and_fact(
         ("e1", None, "f1", "erfährt"),
         ("n1", None, "f1", "erfährt"),
     ]
+    assert [
+        (k.knower_ref, k.added_fact, k.fact_handle, k.evidence)
+        for k in candidate.forgotten_knowledge
+    ] == [("e1", None, "f2", "vergisst")]
 
 
 @pytest.mark.parametrize("with_evidence", [True, False])
@@ -242,14 +247,14 @@ def test_the_schema_asks_who_knows_a_fact_and_whether_it_is_secret(
     schema = client.request.response_format.schema
     fact = next(d for name, d in schema["$defs"].items() if name.startswith("_WireFact"))
     assert {"known_by", "secret"} <= set(fact["required"])
-    assert "learned_facts" in schema["required"]
+    assert {"learned_facts", "forgotten_facts"} <= set(schema["required"])
 
 
 @pytest.mark.parametrize(
     ("parts", "asked"),
     [((ExtractionPart.FACTS,), True), ((ExtractionPart.ENTITIES,), False)],
 )
-def test_only_the_facts_part_asks_for_learned_facts(
+def test_only_the_facts_part_asks_who_learns_and_forgets(
     provider: Provider, parts, asked: bool
 ) -> None:
     client = RecordingClient(empty_payload())
@@ -259,3 +264,4 @@ def test_only_the_facts_part_asks_for_learned_facts(
 
     properties = client.request.response_format.schema["properties"]
     assert ("learned_facts" in properties) is asked
+    assert ("forgotten_facts" in properties) is asked

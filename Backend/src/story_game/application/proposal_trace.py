@@ -164,7 +164,7 @@ def _item_fields(area, item, refs: _RefDescriber, projection) -> dict[str, objec
         if item.subject_ref is not None:
             fields.update(refs.describe("subject", item.subject_ref))
         return fields
-    if area == "knowledge":
+    if area in ("knowledge", "forgotten_knowledge"):
         fields = dict(refs.describe("knower", item.knower_ref))
         if item.fact_handle is not None:
             fields.update(_removal(item.fact_handle, projection.fact_handles))

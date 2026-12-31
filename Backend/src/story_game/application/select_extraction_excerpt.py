@@ -20,6 +20,7 @@ from story_game.application.story_turn_context_models import (
 from story_game.domain import (
     EntityLink,
     Fact,
+    KnowledgeEntry,
     StableId,
     WorldEntity,
     WorldState,
@@ -72,6 +73,8 @@ class ExtractionExcerpt:
     scene_locations: tuple[WorldEntity, ...]
     links: tuple[EntityLink, ...]
     facts: tuple[Fact, ...]
+    knowledge: tuple[KnowledgeEntry, ...]
+    """Who of the register still knows one of ``facts``."""
     truncated: bool
     """Whether any limit left something out."""
     register_truncated: bool
@@ -161,6 +164,8 @@ class SelectExtractionExcerpt:
             or len(facts) > self._limits.max_facts
         )
         entities = {item.id: item for item in world.active_entities}
+        shown = facts[-self._limits.max_facts :]
+        shown_ids = {fact.id for fact in shown}
         return ExtractionExcerpt(
             register=tuple(x for x in world.active_entities if x.id in listed),
             detailed=tuple(x for x in world.active_entities if x.id in detailed),
@@ -174,7 +179,12 @@ class SelectExtractionExcerpt:
                 and link.source_id in listed
                 and link.target_id in listed
             ),
-            facts=facts[-self._limits.max_facts :],
+            facts=shown,
+            knowledge=tuple(
+                entry
+                for entry in world.active_knowledge
+                if entry.fact_id in shown_ids and entry.actor_id in listed
+            ),
             truncated=truncated,
             register_truncated=register_truncated,
         )

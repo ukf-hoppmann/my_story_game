@@ -35,6 +35,7 @@ RULE_HELP = {
     "knowledge_unknown_fact": "Das Wissen verweist auf einen unbekannten Fakt.",
     "knowledge_duplicate": "Der Akteur kennt diesen Fakt bereits.",
     "knowledge_time_order": "Die Zeitangaben des Wissens sind widersprüchlich (Ende vor Beginn).",
+    "knowledge_not_known": "Die Figur kennt diesen Fakt nicht oder hat ihn schon vergessen.",
     "goal_unknown_entity": "Das Ziel verweist auf eine unbekannte Entität.",
     "goal_owner_not_player": "Ein Ziel kann nur Spielerfiguren gehören.",
     "goal_period_invalid": "Beginn und Ende des Ziels passen nicht zu seinem Status.",
@@ -95,7 +96,7 @@ CAUSE_LABELS = {
 }
 AREA_LABELS = {
     "added_links": "Beziehungen", "new_entities": "Neue Dinge", "added_facts": "Fakten",
-    "scene": "Szene", "knowledge": "Wissen", "removed_links": "Entfernte Beziehungen",
+    "scene": "Szene", "knowledge": "Wissen", "forgotten_knowledge": "Vergessenes Wissen", "removed_links": "Entfernte Beziehungen",
     "entity_updates": "Änderungen an Dingen", "removed_facts": "Entfernte Fakten",
     "deactivated_entities": "Stillgelegte Dinge",
     "main_quest_end": "Ende der Hauptquest",

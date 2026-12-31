@@ -192,7 +192,7 @@ Verrate darin nichts, was die Figuren noch nicht wissen können.
 [[tasks]]
 id = "worldstate_extraction"
 text = """
-Prüfe den erzeugten Storytext gegen den bereitgestellten aktuellen WorldState und schlage ausschließlich Änderungen vor, die in der Erzählung belegbar sind und für den weiteren Verlauf relevant bleiben. Die Erzählung ist der Goldstandard. Erfinde nichts aus Genre, Ton oder typischer Fantasy-Logik und schreibe niemals kanonischen Zustand; alles bleibt ein unbestätigter Vorschlag. Ändert ein Zug nichts Bleibendes und erfährt niemand etwas, gib außer in scene überall leere Listen zurück.
+Prüfe den erzeugten Storytext gegen den bereitgestellten aktuellen WorldState und schlage ausschließlich Änderungen vor, die in der Erzählung belegbar sind und für den weiteren Verlauf relevant bleiben. Die Erzählung ist der Goldstandard. Erfinde nichts aus Genre, Ton oder typischer Fantasy-Logik und schreibe niemals kanonischen Zustand; alles bleibt ein unbestätigter Vorschlag. Ändert ein Zug nichts Bleibendes und erfährt oder vergisst niemand etwas, gib außer in scene überall leere Listen zurück.
 
 Relevanz-Filter: Nicht alles Beobachtbare gehört in den WorldState. Prüfe jede Änderung: Würde ich das in drei Zügen noch brauchen? Ist es bleibend oder nur Teil des aktuellen Szenenablaufs? Im Zweifel nicht aufnehmen, aber dauerhaft Relevantes nicht verlieren. Richtwert: meist wenige neue Entitäten und höchstens null bis drei dauerhafte Fakten je Zug.
 - Immer anlegen: den Ort, an dem der Zug nun spielt (scene braucht ihn), und jede benannte Figur, die im Zug handelt oder spricht, sofern noch nicht im [register] vorhanden. Statisten und Kulisse nicht.
@@ -209,6 +209,7 @@ Relevanz-Filter: Nicht alles Beobachtbare gehört in den WorldState. Prüfe jede
 - Wer es weiß (known_by): Trag zu jedem neuen Fakt die Figuren ein, die ihn laut Erzählung kennen oder gerade erfahren. Bloße Anwesenheit reicht nicht; ohne Beleg bleibt die Liste leer.
 - Geheim (secret): nur dann true, wenn die Erzählung zeigt, dass der Fakt verborgen ist oder verborgen gehalten wird. Im Zweifel false.
 - Wer es neu erfährt (learned_facts): Erfährt eine Figur etwas, das schon als Fakt unter [facts] steht, lege keinen neuen Fakt an, sondern nenne in handle den Fakt (f) und in learned_by die Figuren, die ihn jetzt erfahren.
+- Wer es vergessen hat (forgotten_facts): Hinter jedem Fakt unter [facts] steht, wer ihn kennt (wissen: …). Zeigt die Erzählung, dass eine Figur einen solchen Fakt jetzt vergessen hat, etwa durch Gedächtnisverlust oder einen Zauber, nenne in handle den Fakt (f) und in forgotten_by die Figuren. Vergessen ist nicht, wenn eine Figur den Fakt nicht erwähnt, leugnet, darüber lügt oder nur kurz nicht darauf kommt. Im Zweifel bleibt die Liste leer. Der Fakt selbst bleibt bestehen, er gehört nicht in removed_facts.
 - Fehlende Erwähnung ist kein Beleg dafür, dass etwas nicht mehr gilt.
 Nicht aufnehmen (nicht kopieren): eine Geste, eine Dialogzeile, eine Stimmung, bloßes Benutzen eines Gegenstands. Bleiben muss: das Alter einer Figur (im profile), eine Schuld, ein Versprechen, eine eingestürzte Brücke.
 
@@ -237,8 +238,8 @@ Weltausschnitt vor jeder Zeile stehen: e für Entitäten, l für Beziehungen, f
 für Tatsachen. Erfinde keine Handles und verwende nur solche, die im Ausschnitt
 wirklich vorkommen. Für etwas neu Entstandenes vergibst du in new_entities eine
 eigene kurze local_ref, die sich von allen Handles unterscheidet. In
-source_ref, target_ref, subject_ref, in jedem Eintrag von scene, known_by und
-learned_by steht jeweils genau eine einzelne Referenz, entweder ein Handle oder eine local_ref;
+source_ref, target_ref, subject_ref, in jedem Eintrag von scene, known_by,
+learned_by und forgotten_by steht jeweils genau eine einzelne Referenz, entweder ein Handle oder eine local_ref;
 kombiniere niemals mehrere. scene benennt die Orte, an denen der Zug spielt,
 wichtigster zuerst – nur Orte, niemals Figuren oder Gegenstände. Verlassen die
 Figuren den Raum, ist es der neue Ort; bleiben sie, nenne den Ort aus [scene]
@@ -345,7 +346,7 @@ in den Vorschlag.
 [[tasks]]
 id = "worldstate_extraction_facts"
 text = """
-Deine Frage: Was gilt jetzt? Prüfe den erzeugten Storytext gegen den bereitgestellten aktuellen WorldState und schlage ausschließlich neue Fakten (added_facts), hinfällige Fakten (removed_facts) und vor, wer von vorhandenen Fakten neu erfährt (learned_facts). Entitäten und Beziehungen übernimmt ein anderer Aufruf. Die Erzählung ist der Goldstandard. Erfinde nichts; alles bleibt ein unbestätigter Vorschlag. Ändert sich nichts Bleibendes und erfährt niemand etwas, gib leere Listen zurück.
+Deine Frage: Was gilt jetzt? Prüfe den erzeugten Storytext gegen den bereitgestellten aktuellen WorldState und schlage ausschließlich neue Fakten (added_facts), hinfällige Fakten (removed_facts) und vor, wer von vorhandenen Fakten neu erfährt (learned_facts) oder sie vergessen hat (forgotten_facts). Entitäten und Beziehungen übernimmt ein anderer Aufruf. Die Erzählung ist der Goldstandard. Erfinde nichts; alles bleibt ein unbestätigter Vorschlag. Ändert sich nichts Bleibendes und erfährt oder vergisst niemand etwas, gib leere Listen zurück.
 
 - Ein Fakt ist eine Wahrheit über die Welt, die spätere Handlung beeinflussen kann, etwa Schulden, Versprechen, Geheimnisse oder bleibende Folgen eines Ereignisses. Meist höchstens null bis drei dauerhafte je Zug.
 - Ordne jeden Fakt in lifetime ein: „momentan“ für Handlungen, Gesprochenes, Stimmungen und Körperhaltungen; „szene“ für das, was nur gilt, solange die Handlung an diesem Ort bleibt, etwa eine verriegelte Tür; „dauerhaft“ für das, was auch danach noch zählt. Im Zweifel die kürzere Stufe.
@@ -354,6 +355,7 @@ Deine Frage: Was gilt jetzt? Prüfe den erzeugten Storytext gegen den bereitgest
 - Wer es weiß (known_by): Trag zu jedem neuen Fakt die Figuren ein, die ihn laut Erzählung kennen oder gerade erfahren. Bloße Anwesenheit reicht nicht; ohne Beleg bleibt die Liste leer.
 - Geheim (secret): nur dann true, wenn die Erzählung zeigt, dass der Fakt verborgen ist oder verborgen gehalten wird. Im Zweifel false.
 - Wer es neu erfährt (learned_facts): Erfährt eine Figur etwas, das schon als Fakt unter [facts] steht, lege keinen neuen Fakt an, sondern nenne in handle den Fakt (f) und in learned_by die Figuren, die ihn jetzt erfahren.
+- Wer es vergessen hat (forgotten_facts): Hinter jedem Fakt unter [facts] steht, wer ihn kennt (wissen: …). Zeigt die Erzählung, dass eine Figur einen solchen Fakt jetzt vergessen hat, etwa durch Gedächtnisverlust oder einen Zauber, nenne in handle den Fakt (f) und in forgotten_by die Figuren. Vergessen ist nicht, wenn eine Figur den Fakt nicht erwähnt, leugnet, darüber lügt oder nur kurz nicht darauf kommt. Im Zweifel bleibt die Liste leer. Der Fakt selbst bleibt bestehen, er gehört nicht in removed_facts.
 - Fehlende Erwähnung ist kein Beleg dafür, dass etwas nicht mehr gilt.
 - Weltregeln und Ziele gehören nicht in diese Extraktion.
 
@@ -366,7 +368,7 @@ Bestehendes sprichst du ausschließlich über die Handles aus dem Weltausschnitt
 an: e für Entitäten, f für Tatsachen. Erfinde keine Handles. Eine Figur, einen
 Ort oder Gegenstand, der im [register] fehlt, weil er neu ist, nennst du mit
 genau dem Namen aus der Erzählung. subject_ref ist genau eine Referenz oder null;
-in known_by und learned_by ist jeder Eintrag genau eine Referenz.
+in known_by, learned_by und forgotten_by ist jeder Eintrag genau eine Referenz.
 
 Verlangt das Schema ein evidence-Feld, zitiere dort wörtlich die Stelle der
 Erzählung, die diese Änderung zeigt. Findest du keine, gehört die Änderung nicht
@@ -383,7 +385,7 @@ einen Zug gilt:
 - Jede anwesende Figur ist neu und bekommt ein located_in, auch der Erzähler („Ich“, „Du“).
 - Auch bleibende Umstände von vor der Eröffnung sind dauerhafte Fakten, etwa
   Verwandtschaft, Schulden oder ein früheres Unglück. Ordne sie als „dauerhaft“ ein.
-- Zeigt die Erzählung, dass eine Figur davon weiß, trägst du sie in known_by ein, auch wenn sie es schon vor der Eröffnung wusste. learned_facts bleibt leer, weil es noch keine Fakten gibt.
+- Zeigt die Erzählung, dass eine Figur davon weiß, trägst du sie in known_by ein, auch wenn sie es schon vor der Eröffnung wusste. Hat sie es vor der Eröffnung vergessen, steht sie nicht in known_by. learned_facts und forgotten_facts bleiben leer, weil es noch keine Fakten gibt.
 """
 
 [[tasks]]

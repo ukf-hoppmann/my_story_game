@@ -191,7 +191,7 @@ def extraction_projection(excerpt: ExtractionExcerpt) -> TurnExtractionProjectio
         for handle, link in zip(link_handles, excerpt.links)
     )
     facts = tuple(
-        f"{handle} {fact_line(fact, labels)}"
+        f"{handle} {fact_line(fact, labels, _knowers(fact, excerpt.knowledge, labels))}"
         for handle, fact in zip(fact_handles, excerpt.facts)
     )
     sections = {

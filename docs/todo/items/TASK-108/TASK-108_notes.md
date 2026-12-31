@@ -2,17 +2,17 @@
 
 ## State
 
-- Goal/Status: Umgesetzt, der Prompt-Absatz steht in allen sechs Dateien und verlangt jetzt auch die Antwort auf Fragen. Kriterium 4 fehlt. In `main` (Backend 0.7.1). (2026-12-26)
-- Next step: Wirkung im zweiten Testspiel bewerten (`TASK-104`). (2026-12-26)
+- Goal/Status: Umgesetzt und in `main` (Backend 0.7.1). Im Testspiel mit Gemini wurden Handlungen und Fragen in 10 von 10 Zügen ausgeführt und beantwortet; ein Ortswechsel kam nicht vor. (2026-12-31)
+- Next step: Im nächsten Testspiel einen Ortswechsel spielen (`TASK-104`). (2026-12-31)
 - Open:
-  - Wirkung im Testspiel (Kriterium 4, 2026-12-25)
+  - Kriterium 4: Ankommen am genannten Ziel ist noch nicht geprüft (2026-12-31)
 - Decided:
   - Absatz ergänzt: Wer angesprochen wird, antwortet noch im selben Abschnitt (Owner, 2026-12-26)
   - Plan und Regeltext freigegeben, Umsetzung in dieser Session (Owner, 2026-12-25)
   - Task unter `STORY-024` anlegen und planen (Owner, 2026-12-25)
 - References: Spec TASK-108_spec.md; STORY-024, TASK-104 (Vorschlag V1), STORY-018
 
-State confirmed after entry 2026-12-26 — Absatz ergänzt (83667dbb4373)
+State confirmed after entry 2026-12-31 — Bewertung im Testspiel (693ab8a49712)
 
 ## 2026-12-25 — Anlage aus dem ersten Testspiel
 
@@ -110,3 +110,23 @@ Vorschlag für den Absatz, wortgleich in allen sechs Dateien (neu sind der zweit
 ### Open
 
 - Siehe Kopf.
+
+## 2026-12-31 — Bewertung im Testspiel
+
+### Discussed
+
+Grundlage: Export vom 2026-12-31, 10 Züge, Logmodus `debug`, alle Aufgaben mit `gemini-3.5-flash-lite`.
+
+- In allen 10 Zügen geschah, was der Spieler genannt hat, auch bei zwei Handlungen in einer Eingabe.
+- Alle Fragen (in 5 Zügen) wurden im selben Abschnitt in wörtlicher Rede beantwortet. Kein Abschnitt endete mit der Frage der Spielerfigur.
+- Nicht vorgekommen: ein genannter Weg oder ein Ziel an einem anderen Ort. Dieser Teil der Task ist nicht geprüft.
+
+Empfehlung: Kriterium 4 nach einem Spiel mit Ortswechsel als erfüllt ansehen.
+
+### Decided
+
+- Noch nichts.
+
+### Open
+
+- Ankommen am genannten Ziel.

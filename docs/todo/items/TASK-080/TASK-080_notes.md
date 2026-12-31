@@ -5,6 +5,7 @@
 - Goal/Status: Sammelbecken für Mängel am Story-Prompt; Kennzeichnung der Spielerfigur ist erledigt (`TASK-125`), der Rest offen. (2026-12-26)
 - Next step: Altersvorgabe als erstes Stück planen und dem Owner den Wortlaut vorlegen. (2026-12-26)
 - Open:
+  - Genannte Lösungen sollen auch wirken oder ihr Scheitern erklärt werden; Vorschlag im Eintrag „Lösungsweg in der Geschichte verschiebt sich“ (2026-12-31)
   - Ob „Dialoglastig“ mit dem neuen Text spürbar mehr Gespräch bringt; mit einem Modell nicht geprüft (2026-12-26)
   - Szenenbilder: Sperre vor dem Rendern und Altersprüfung am fertigen Bild, siehe Eintrag „Alterstest für Szenenbilder“ (2026-12-26)
   - Wortlaut der Altersvorgabe; Vorschlag vom 2026-12-24: keine Romantik oder Erotik mit Figuren unter 18 oder ohne geklärtes Alter (2026-12-26)
@@ -17,9 +18,9 @@
   - Die Altersvorgabe gehört zu diesem Task (Kriterium 4) und kommt zuerst (Owner, 2026-12-26)
   - `TASK-018` geht in Kriterium 3 auf (Owner, 2026-12-26)
   - Dieses Item sammelt weitere Auffälligkeiten am Story-Prompt (2026-12-18)
-- References: TASK-018, TASK-049, TASK-079; Code `application/generate_story.py`, `application/story_prompt_sections.py`, `application/select_always_included.py`, `application/apply_selection_budget.py`, `infrastructure/llm/openai_compatible/story_generation_wire.py`, `Backend/prompts/story.base/1.toml`, TASK-117, TASK-125
+- References: TASK-018, TASK-049, TASK-079; Code `application/generate_story.py`, `application/story_prompt_sections.py`, `application/select_always_included.py`, `application/apply_selection_budget.py`, `infrastructure/llm/openai_compatible/story_generation_wire.py`, `Backend/prompts/story.base/1.toml`, TASK-117, TASK-125, TASK-104
 
-State confirmed after entry 2026-12-26 — Alterstest für Szenenbilder (d7869498003c)
+State confirmed after entry 2026-12-31 — Lösungsweg in der Geschichte verschiebt sich (8823f97f5d04)
 
 
 ## 2026-12-18 — Analyse: Welches Wissen geht in den Story-Prompt
@@ -163,3 +164,22 @@ Ideen, was man tun kann (alle ungeprüft, nach Aufwand sortiert):
 ### Open
 
 - Ob Stufe 1 und 2 umgesetzt werden und ob Stufe 3 folgt.
+
+## 2026-12-31 — Lösungsweg in der Geschichte verschiebt sich
+
+### Discussed
+
+Grundlage: Export vom 2026-12-31, 10 Züge, Logmodus `debug`, alle Aufgaben mit `gemini-3.5-flash-lite`.
+
+- Der Bordcomputer nannte nacheinander drei verschiedene Bedingungen für dieselbe Reparatur (Zug 2, 4 und 8). Der Spieler erfüllte die zweite in Zug 6, danach wurde es schlechter statt besser, und eine neue kam dazu. Die Geschichte erklärte das nicht.
+- Ein Messwert aus der Eröffnung war einen Zug später ohne Anlass ein anderer.
+- Mögliche Ursache: Der Prompt sagt nirgends, dass eine genannte Lösung auch gelten muss. Nicht geprüft; es ist ein Spiel mit einem kleinen Modell.
+- Vorschlag: ein Satz im Story-Prompt. Was die Geschichte als Weg zur Lösung nennt, wirkt auch, wenn der Spieler es tut; wirkt es nicht, sagt die Erzählung, warum.
+
+### Decided
+
+- Noch nichts.
+
+### Open
+
+- Satz aufnehmen?

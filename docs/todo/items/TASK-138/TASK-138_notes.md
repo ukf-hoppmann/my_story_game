@@ -2,10 +2,11 @@
 
 ## State
 
-- Goal/Status: In progress; umgesetzt und in `main` (Backend 0.14.1), Kriterium 6 offen. (2026-12-30)
-- Next step: Owner macht mindestens drei Spielstarte mit dem echten Modell. (2026-12-30)
+- Goal/Status: In progress; umgesetzt und in `main` (Backend 0.14.1). Kriterium 6: einer von drei Spielstarten geprüft und in Ordnung (Gemini), einer mit Groq am Token-Limit gescheitert. (2026-12-31)
+- Next step: Owner macht mindestens zwei weitere Spielstarte, am besten mit mehreren Figuren. (2026-12-31)
 - Open:
-  - Kriterium 6: mindestens drei Spielstarte mit dem Extraktionsmodell des Owners, nicht geprüft. (2026-12-30)
+  - Kriterium 6: zwei weitere Spielstarte; dauerhafte Fakten aus der Eröffnung sind noch nicht belegt (2026-12-31)
+  - Bei Token-Limit die vom Anbieter genannte Wartezeit einhalten: eigene Aufgabe? (2026-12-31)
 - Decided:
   - Regeländerungen aus der Spec und Umsetzung freigegeben, in neuer Session mit Sonnet (Owner, 2026-12-30)
   - Der Start läuft wie ein Zug: erst Story, dann die geteilte Extraktion (Owner, 2026-12-30)
@@ -14,7 +15,7 @@
   - Merge nach `main` vor der Prüfung von Kriterium 6 (Owner, 2026-12-30)
 - References: Spec TASK-138_spec.md; TASK-139, TASK-049, TASK-055, TASK-096
 
-State confirmed after entry 2026-12-30 — Prüfung und Merge (fd6ab8124e1f)
+State confirmed after entry 2026-12-31 — Erster Spielstart mit echtem Modell (1e70281fd4dd)
 
 ## 2026-12-30 — Anlage und Planung
 
@@ -80,3 +81,27 @@ State confirmed after entry 2026-12-30 — Prüfung und Merge (fd6ab8124e1f)
 ### Open
 
 - Kriterium 6, nicht geprüft; besonders auf dauerhafte Fakten aus der Eröffnung achten.
+
+## 2026-12-31 — Erster Spielstart mit echtem Modell
+
+### Discussed
+
+Grundlage: Export vom 2026-12-31 mit den Logs von zwei Spielstarten.
+
+| Start | Ergebnis |
+|---|---|
+| Groq, `gpt-oss-120b` | gescheitert: Die Eröffnung kam, die Aufrufe für Beziehungen und Fakten lehnte Groq wegen des Limits von 8000 Token je Minute ab, der Vorschlag brach mit 502 ab |
+| Gemini, `gemini-3.5-flash-lite` | gelungen: Figur, Schauplatz und Aufenthalt stimmen, alle Gegenstände haben einen Platz, 1 Fakt |
+
+- Beim Gemini-Start scheiterte ein Aufruf mit 503, der zweite Versuch gelang.
+- Bei Groq folgte der zweite Versuch sofort, obwohl die Antwort eine Wartezeit von 1,5 und 6 Sekunden nannte. So konnte er nicht gelingen.
+- Der eine Fakt des Gemini-Starts gilt nur für die Szene. Dauerhafte Fakten aus einer Eröffnung sind damit noch nicht belegt; die Eröffnung gab auch kaum welche her.
+
+### Decided
+
+- Noch nichts.
+
+### Open
+
+- Kriterium 6: einer von drei Spielstarten geprüft.
+- Vor dem zweiten Versuch die genannte Wartezeit einhalten? Gilt für alle Aufrufe, wäre eine eigene Aufgabe.

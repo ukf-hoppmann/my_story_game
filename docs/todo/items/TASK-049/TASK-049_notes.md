@@ -2,10 +2,12 @@
 
 ## State
 
-- Goal/Status: Wissen und Sichtbarkeit im Backend befüllen; umgesetzt, geprüft und in `main` (Backend 0.14.2); wartet auf Bestätigung. (2026-12-30)
-- Next step: Owner probiert Spielstarte und Züge mit dem echten Modell und bestätigt die Task. (2026-12-30)
+- Goal/Status: Umgesetzt und in `main` (Backend 0.14.2), aber im Testspiel mit Gemini gingen 6 von 7 Wissenseinträgen der Züge verloren; Nacharbeit nötig. (2026-12-31)
+- Next step: Owner entscheidet über die Nacharbeit (Prompt schärfen, eindeutige Namen auflösen). (2026-12-31)
 - Open:
-  - Drei Spielstarte mit dem echten Modell aus `TASK-138` stehen noch aus (2026-12-30)
+  - Nacharbeit A und B, siehe letzter Eintrag; B ändert `llm-integration` §6 (2026-12-31)
+  - Geheime Fakten und Sichtbarkeit sind mit einem echten Modell noch nicht vorgekommen (2026-12-31)
+  - Von den drei Spielstarten aus `TASK-138` ist einer geprüft (2026-12-31)
 - Decided:
   - Merge nach `main` vor dem Test mit dem echten Modell (Owner, 2026-12-30)
   - Plan, sechs Regeltexte und neues Kriterium 2 freigegeben; Umsetzung in neuer Session mit Sonnet (Owner, 2026-12-30)
@@ -15,9 +17,9 @@
   - Das Vergessen (früher Kriterium 2) liegt allein in `TASK-096` (Owner, 2026-12-26)
   - Die Welt-Ansicht im Frontend wird trotzdem vollständig gebaut; Wissensteile zeigen bis dahin einen Leer-Hinweis. (2026-10-14)
   - Sichtbarkeit wird in der UI nur angezeigt, nicht gefiltert; ein Spieler-/Spielleitungsmodus ist eine spätere Entscheidung. (2026-10-14)
-- References: Spec TASK-049_spec.md; TASK-138, STORY-022, TASK-018, TASK-079, TASK-080, TASK-096
+- References: Spec TASK-049_spec.md; TASK-138, STORY-022, TASK-018, TASK-079, TASK-080, TASK-096, TASK-103, TASK-104
 
-State confirmed after entry 2026-12-30 — Prüfung und Merge (77f3afe06f5f)
+State confirmed after entry 2026-12-31 — Testspiel: Wissen geht meist verloren (3a0d2e8571f5)
 
 ## 2026-10-14 — Befund bei der Welt-Ansicht (Frontend)
 
@@ -161,3 +163,31 @@ State confirmed after entry 2026-12-30 — Prüfung und Merge (77f3afe06f5f)
 ### Open
 
 - Siehe Kopf.
+
+## 2026-12-31 — Testspiel: Wissen geht meist verloren
+
+### Discussed
+
+Grundlage: Export vom 2026-12-31, 10 Züge, Logmodus `debug`, alle Aufgaben mit `gemini-3.5-flash-lite`.
+
+- In den Zügen schlug das Modell 7 Wissenseinträge vor, 6 davon verwarf die Freigabe als unbekannten Verweis. Gespeichert wurden nur einer aus dem Spielstart und einer aus Zug 10.
+- Ursache: Das Modell nannte die Figur mit ihrem Namen statt mit dem Handle. Die Freigabe nimmt bei Vorhandenem nur Handles an; ein Name wird nur bei Einträgen aufgelöst, die im selben Vorschlag neu sind (`merge_extraction_parts.py`). Beim Spielstart ist alles neu, deshalb klappte es dort.
+- Der Prompt verlangt für Vorhandenes das Handle, sagt bei `known_by` aber nur „Trag die Figuren ein“.
+- Folge: Im Story-Prompt fehlt bei den meisten Fakten, dass die Spielerfigur sie kennt.
+- Geheime Fakten kamen nicht vor, alle Fakten sind öffentlich. Die Sichtbarkeit ist damit nicht geprüft.
+
+| Weg | Für | Gegen |
+|---|---|---|
+| A: Prompt: in `known_by`, `learned_by` und `forgotten_by` ausdrücklich das Handle aus dem Register verlangen | klein, keine Regeländerung | hängt weiter am Modell |
+| B: Namen auflösen, wenn genau ein vorhandener Eintrag so heißt | wirkt bei jedem Modell, wie heute schon bei neuen Einträgen | Änderung von `llm-integration` §6 |
+
+Empfehlung: A und B. Bei mehreren Treffern fällt der Eintrag wie heute weg.
+
+### Decided
+
+- Noch nichts. Status zurück auf „In progress“, weil mit dem echten Modell kaum Wissen ankommt.
+
+### Open
+
+- Weg A und B freigeben.
+- Ein Spiel mit einem Geheimnis.

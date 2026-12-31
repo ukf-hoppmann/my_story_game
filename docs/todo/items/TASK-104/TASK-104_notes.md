@@ -2,9 +2,11 @@
 
 ## State
 
-- Goal/Status: Erstes Testspiel (8 Züge) ausgewertet, daraus sind vier Tasks geworden (2026-12-25). Zweites Testspiel (11 Züge) liegt als Export vor; ausgewertet ist bisher nur die eine doppelte Figur, daraus ist `TASK-126` geworden. Drittes Testspiel (7 Züge) auf Gegenstände ausgewertet, daraus ist die Spec „Gegenstände mit festem Verbleib“ in `STORY-024` geworden. (2026-12-27)
-- Next step: Den Rest des zweiten Testspiels (11 Züge) auswerten. (2026-12-26)
+- Goal/Status: Vier Testspiele, davon drei ausgewertet; vom zweiten (11 Züge) fehlt der Rest. Das vierte (10 Züge, Gemini) blieb ohne Dubletten, hatte aber nur einen Ort und eine Figur. (2026-12-31)
+- Next step: Spiel mit mehreren Figuren und Ortswechseln spielen; den Rest des zweiten Testspiels (11 Züge) auswerten. (2026-12-31)
 - Open:
+  - Überholte dauerhafte Fakten bleiben stehen, 2 Fälle im vierten Testspiel: beobachten oder Prompt schärfen? (2026-12-31)
+  - R1 und Modellvergleich beim Spielstart: Mit Gemini entstand der Schauplatz richtig, ein Start; mit E4B seit den neuen Prompts nicht geprüft (2026-12-31)
   - Drittes Testspiel: falscher Schauplatzwechsel in Zug 5, kein dauerhafter Fakt zu Auftrag und Lohn, falsch entfernte `knows`-Beziehungen in Zug 2 (2026-12-27)
   - Befund aus dem zweiten Testspiel: Frage an eine Figur ohne Antwort im selben Abschnitt, siehe `TASK-108` (2026-12-26)
   - Im zweiten Testspiel ansehen: Handlung ausgeführt (`TASK-108`, Kriterium 4), neuer Schauplatz genannt und Figuren ohne Ortsangabe (`TASK-109`), Einordnung neuer Gegenstände (`TASK-110`), Griffe und Haltungen als anhaltend (`TASK-111`), Füllung des Steckbriefs (`TASK-106`), Geschlecht richtig gewählt und keine Stimmungen in den Charakterzügen (`TASK-125`), doppelte Einträge (`TASK-099`, `TASK-100`) (2026-12-26)
@@ -12,15 +14,14 @@
   - Im nächsten Spiel ansehen, ob bei getrennten Extraktions-Aufrufen Beziehungen oder Fakten wegfallen, weil sie eine gerade benannte Figur mit dem neuen Namen statt mit dem Handle ansprechen (`TASK-126`) (2026-12-26)
   - Charakterzüge: Trotz geschärftem Prompt wurde ein momentaner Ausdruck zum Charakterzug, bisher ein Fall. Weiter beobachten oder das Feld nur noch dem Nutzer überlassen (`TASK-125`)? (2026-12-26)
   - Die übrigen Punkte des zweiten Testspiels sind noch nicht ausgewertet (2026-12-26)
-  - Beim nächsten Spielstart ansehen, ob ein Schauplatz entsteht, ein Schiff ein Ort ist und jeder Gegenstand einen Besitzer oder Platz hat; das Ergebnis mit E4B entscheidet über R1 und den Modellvergleich; R2 ist durch `STORY-024` weitgehend erledigt (2026-12-27)
   - Kriterium 3: `TASK-100` hat sich bewährt, Empfehlung: bleibt; `TASK-097` war hier nicht nötig (2026-12-25)
 - Decided:
   - Prompts für Spielstart und Züge ändern: Schauplätze zuerst, Schiffe als Orte, wichtiges Eingebautes als Gegenstand (Owner, 2026-12-27)
   - Doppelte Figur: N1, N2 und N3 umsetzen (`TASK-126`), N4 nicht (Owner, 2026-12-26)
   - Für V1 bis V4 Tasks anlegen und planen (Owner, 2026-12-25)
-- References: STORY-024, TASK-105, TASK-106, TASK-098, TASK-099, TASK-100, TASK-101, TASK-102, TASK-095, TASK-055, TASK-083, TASK-108, TASK-109, TASK-110, TASK-111, TASK-125, TASK-126
+- References: STORY-024, TASK-105, TASK-106, TASK-098, TASK-099, TASK-100, TASK-101, TASK-102, TASK-095, TASK-055, TASK-083, TASK-108, TASK-109, TASK-110, TASK-111, TASK-125, TASK-126, TASK-049, TASK-134
 
-State confirmed after entry 2026-12-27 — Übernahme der Prompts in main (b9bda1d2f122)
+State confirmed after entry 2026-12-31 — Viertes Testspiel, erstes mit Gemini (56911ebfb156)
 
 ## 2026-12-25 — Auswertung des ersten Testspiels
 
@@ -216,3 +217,39 @@ Grundlage: Export vom 2026-12-27 mit Logs von drei Spielstarts, Gemma 4 E4B. Nur
 ### Open
 
 - R1 und M sind nicht entschieden, siehe Kopf.
+
+## 2026-12-31 — Viertes Testspiel, erstes mit Gemini
+
+### Discussed
+
+Grundlage: Export vom 2026-12-31, 10 Züge, Logmodus `debug`, alle Aufgaben mit `gemini-3.5-flash-lite`. Ob die Datenbank vorher leer war, zeigt der Export nicht. Modell und Hardware sind anders als in den früheren Spielen, die Zahlen sind deshalb nur grob vergleichbar.
+
+| Messgröße | 2026-12-24 | 2026-12-25 | Dieses Spiel |
+|---|---|---|---|
+| Doppelte Figuren und Orte | 3 Figuren | 0 | 0 |
+| Doppelte Gegenstände | 5 | 0, 1 Grenzfall | 0 |
+| Überschriebene Beschreibungen | nicht verglichen | 0 | 0 |
+| Falsche Umleitungen | nicht vorhanden | 0 von 6 | keine Umleitung vorgekommen |
+| Dauer je Zug, Median | 76 s | 65 s | 4,4 s (2,6 bis 11,3 s) |
+
+Zu den offenen Punkten:
+
+- Der Schauplatz entstand beim Start als Ort, alle Gegenstände haben einen Verbleib.
+- Kulisse und Lichtwirkung wurden beim Start richtig aussortiert.
+- Dauerhafte Fakten entstehen jetzt: 3 in 10 Zügen.
+- Nicht geprüft, weil es nicht vorkam: Ortswechsel, neue Figuren, Eigennamen, Charakterzüge, doppelte Einträge bei vielen Figuren. Das Spiel hatte einen Ort und eine Figur.
+
+Was nicht gut ist:
+
+- Zwei dauerhafte Fakten sind überholt und stehen weiter da. Einer nennt einen Weg zur Lösung, der in der Geschichte schon versucht wurde und nicht reichte. Einer nennt den alten Platz von Gegenständen, die die Figur inzwischen hat. Der Prompt der Extraktion verlangt, Hinfälliges zu entfernen; das Modell tat es nicht.
+- Zwei gleiche Gegenstände wurden ein Eintrag. Dass die Figur einen trägt und einen einsteckt, geht dadurch verloren.
+- Wissen der Figur ging meist verloren, siehe `TASK-049`.
+
+### Decided
+
+- Noch nichts.
+
+### Open
+
+- Ein Spiel mit mehreren Figuren und Ortswechseln fehlt weiter.
+- Überholte dauerhafte Fakten: beobachten oder den Prompt schärfen.

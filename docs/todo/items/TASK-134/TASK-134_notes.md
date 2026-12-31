@@ -2,14 +2,15 @@
 
 ## State
 
-- Goal/Status: Erstes Spiel mit Hauptquest (7 Züge) liegt als Export vor. Fund: Eine Quest, die mehrere kleine Aufträge verlangt, galt nach dem ersten angenommenen als erledigt. (2026-12-27)
-- Next step: Neues Spiel mit leerer Datenbank spielen und bewerten; `TASK-135` ist in `main` (Backend 0.12.0, Frontend 0.10.0). (2026-12-27)
-- Open: Nichts. (2026-12-27)
+- Goal/Status: Zwei Spiele mit Hauptquest ausgewertet. Im zweiten (10 Züge, Gemini) passte die Quest, endete aber zu früh: Beide Etappen wurden gezählt, ohne erreicht zu sein. Kriterium 1 ist damit nicht erfüllt. (2026-12-31)
+- Next step: Owner entscheidet über die Nacharbeit; danach ein neues Spiel. (2026-12-31)
+- Open:
+  - Gegen zu frühes Zählen: Weg A bis D, Empfehlung A und B, siehe letzter Eintrag (2026-12-31)
 - Decided:
   - Etappen mit Anzahl umsetzen, Aufgabe `TASK-135` (Owner, 2026-12-27)
-- References: STORY-026, STORY-026_spec.md; TASK-104 (Gegenstände aus demselben Spiel)
+- References: STORY-026, STORY-026_spec.md; TASK-104 (Gegenstände aus demselben Spiel), TASK-135
 
-State confirmed after entry 2026-12-27 — Etappen freigegeben (2438325b8537)
+State confirmed after entry 2026-12-31 — Zweites Testspiel: beide Etappen zu früh gezählt (771e0190d424)
 
 ## 2026-12-27 — Quest zu früh erledigt
 
@@ -80,3 +81,39 @@ Vorschlag zu C:
 ### Open
 
 - Siehe Kopf.
+
+## 2026-12-31 — Zweites Testspiel: beide Etappen zu früh gezählt
+
+### Discussed
+
+Grundlage: Export vom 2026-12-31, 10 Züge, Logmodus `debug`, alle Aufgaben mit `gemini-3.5-flash-lite`. Der Owner meldet, dass die Quest zu früh abgeschlossen wurde. Das stimmt.
+
+| Etappe | Gezählt in | Beleg des Modells sinngemäß | Urteil |
+|---|---|---|---|
+| Kühlung | Zug 3 | Temperatur bleibt auf dem jetzigen Stand | falsch: nicht heruntergekühlt, nur nicht weiter gestiegen |
+| Lebenserhaltung | Zug 10 | Messwert ist gefallen und hält sich | falsch: Die Ventile sind blockiert, nur eine Abdeckung ist offen |
+
+- Mit der zweiten Etappe waren alle voll, und das Spiel schloss die Quest nach Zug 10 ab. Das Zählen arbeitet richtig, falsch ist die Antwort des Modells. Die Freigabe prüft nur, ob ein Beleg da ist, nicht ob er zur Etappe passt.
+- Beide Belege stehen wörtlich in der Erzählung, und beide sagen „stabilisiert“. Vermutlich zieht das Wort an, weil die Beschreibung der Quest verlangt, dass alles wieder „stabil“ arbeitet. Der Prompt verlangt den Wortlaut der Etappe und im Zweifel eine leere Liste; daran hielt sich das Modell nicht.
+- In der Welt stand nach Zug 10 weiter der Fakt, dass die Lebenserhaltung ausgefallen ist. Die Prüfung bekommt die Welt nach `llm-integration` §6d nicht zu sehen.
+- In den übrigen 8 Zügen war die Prüfung richtig leer.
+- Die Quest passte zur Geschichte. Auch die danach vorgeschlagene passt; sie beschreibt im Kern den Rest der alten.
+
+Wege:
+
+| Weg | Für | Gegen |
+|---|---|---|
+| A: Prompt schärfen: Ein Wert, der sich nur hält, und eine Zwischenmeldung sind kein Abschluss | klein, keine Regeländerung | der heutige Prompt ist schon streng |
+| B: Das Modell nennt je Eintrag zuerst, was für die Etappe noch fehlt; gezählt wird nur, wenn nichts fehlt | das Modell muss den Widerspruch aussprechen, das Spiel kann danach entscheiden | Schema und Freigabe ändern sich, dazu ein Satz in `story-turn` Regel 4 |
+| C: Die Prüfung sieht auch die aktuellen Fakten | fängt Widersprüche zur Welt ab | Regeländerung in §6d; veraltete Fakten könnten richtige Abschlüsse verhindern |
+| D: anderes, größeres Modell nur für die Prüfung | kein Umbau am Prompt | sie nutzt fest das Extraktionsmodell; Wirkung nicht gemessen |
+
+Empfehlung: A und B zusammen. In beiden Fällen reichte die Erzählung des Zugs, um den Fehler zu sehen. C erst, wenn das nicht genügt.
+
+### Decided
+
+- Noch nichts.
+
+### Open
+
+- Weg wählen und eine Aufgabe unter `STORY-026` anlegen.

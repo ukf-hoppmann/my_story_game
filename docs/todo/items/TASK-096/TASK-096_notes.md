@@ -18,7 +18,7 @@
   - Das Vergessen liegt vollständig hier, `TASK-049` legt Wissen nur an (Owner, 2026-12-26)
 - References: Spec TASK-096_spec.md; TASK-142, TASK-049, TASK-080, STORY-022
 
-State confirmed after entry 2026-12-31 — Nacharbeit geprüft und gemergt (5c95378e09f7)
+State confirmed after entry 2026-12-31 — Testspiel: Aufräumen lief einmal (57d05e1def85)
 
 ## 2026-12-30 — Planung
 
@@ -168,6 +168,23 @@ State confirmed after entry 2026-12-31 — Nacharbeit geprüft und gemergt (5c95
 ### Decided
 
 - Nach `main` gemergt (Owner), Merge 0e76d53, Release Backend 0.15.4.
+
+### Open
+
+- Siehe Kopf.
+
+## 2026-12-31 — Testspiel: Aufräumen lief einmal
+
+### Discussed
+
+Grundlage: Export vom 2026-12-31, 10 Züge, Logmodus `debug`, alle Aufgaben mit `gemini-3.5-flash-lite`.
+
+- Der Aufruf lief einmal, in Zug 10, und kostete den Zug nichts. Vorgelegt wurden 3 Gegenstände und wegen der Schonfrist keine Fakten; das Modell nannte nichts. Das ist richtig, alle drei gehören zum Schauplatz.
+- Ob das Modell gut urteilt, zeigt das Spiel nicht, dafür war es zu kurz. Zwei überholte Fakten waren noch in der Schonfrist (`TASK-104`); ein längeres Spiel würde zeigen, ob sie dann gehen.
+
+### Decided
+
+- Noch nichts.
 
 ### Open
 

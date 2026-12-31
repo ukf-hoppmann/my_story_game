@@ -840,3 +840,24 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
     Repository.
     4. Die Schritte und die Grenzen des Tarifs stehen in den Techdocs.
   - Summary: Die Datenbank für online; das Anlegen bei Neon machst du selbst.
+
+- `NEW-render-backend` **Backend auf Render bereitstellen (Gratis-Tarif)**
+  - Type: Task.
+  - Parent: `STORY-028`.
+  - Required for parent: Yes.
+  - Status: Open.
+  - Created: 2026-12-31.
+  - Priority: Normal.
+  - Dependencies: `NEW-neon`, `NEW-auth0-profil`.
+  - Goal: Das Backend läuft bei Render im Gratis-Tarif mit der
+    Online-Datenbank und den Online-Einstellungen.
+  - Completion criteria: 1. Der Dienst wird aus `Backend/Dockerfile` gebaut
+    und `GET /health` antwortet.
+    2. Geheimnisse und Online-Konfiguration liegen nur bei Render; das Log
+    läuft im Modus `prod`.
+    3. Backend und Datenbank liegen in passenden Regionen.
+    4. Der Owner hat bewertet, ob die Aufweckzeit stört oder auf Starter
+    gewechselt wird.
+    5. Die Schritte stehen in den Techdocs.
+  - Summary: Das Backend geht zuerst kostenlos online; umsteigen kannst du
+    jederzeit.

@@ -3,17 +3,18 @@
 ## State
 
 - Goal/Status: Offen, Themen gesammelt, noch nichts entschieden. (2026-12-31)
-- Next step: Backend klären: Dienst und Tarif. (2026-12-31)
-- Open: Backend, Frontend und die weiteren Themen; Übernahme lokaler Daten; Einzelheiten zu Auth0. (2026-12-31)
+- Next step: Frontend klären: wo und wie. (2026-12-31)
+- Open: Frontend und die weiteren Themen; Übernahme lokaler Daten; Einzelheiten zu Auth0. (2026-12-31)
 - Decided:
   - Es wird eine Story (Owner, 2026-12-31)
   - Anmeldung online über Auth0 (Owner, 2026-12-31)
   - Datenbank online bei Neon im Gratis-Tarif (Owner, 2026-12-31)
+  - Backend bei Render, zuerst im Gratis-Tarif (Owner, 2026-12-31)
   - Für umzusetzende Schritte legt die KI passende Tasks an (Owner, 2026-12-31)
   - Nutzer sind zunächst der Owner und Eingeladene; Öffnen für mehr wird erst später geklärt (Owner, 2026-12-31)
 - References: Code Backend/Dockerfile, compose.yaml, Backend/configs, Backend/src/story_game/api/config.py; Doku docs/techdocs/operations.md
 
-State confirmed after entry 2026-12-31 — Datenbank (33a7d6465ca0)
+State confirmed after entry 2026-12-31 — Backend-Tarif (a04c55c8320a)
 
 ## 2026-12-31 — Themenplan
 
@@ -135,4 +136,18 @@ Zu Render (Dokumentation war nicht erreichbar, vor der Entscheidung prüfen):
 ### Open
 
 - Lokale Daten übernehmen oder leer starten (Empfehlung: leer).
+
+## 2026-12-31 — Backend-Tarif
+
+### Discussed
+
+- Gratis (512 MB, schläft nach 15 Minuten, etwa 1 Minute Aufwachen) gegenüber Starter (etwa 7 $ im Monat). Speicherbedarf des Backends nicht gemessen.
+
+### Decided
+
+- Erst gratis testen (Owner). Task `NEW-render-backend`.
+
+### Open
+
+- Modelle, Konfiguration und Ablauf der Bereitstellung.
 

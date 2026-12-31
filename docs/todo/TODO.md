@@ -858,7 +858,9 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
     3. Backend und Datenbank liegen in passenden Regionen.
     4. Der Owner hat bewertet, ob die Aufweckzeit stört oder auf Starter
     gewechselt wird.
-    5. Die Schritte stehen in den Techdocs.
+    5. Alle Modellaufgaben nutzen online Gemini; der API-Key liegt nur bei
+    Render.
+    6. Die Schritte stehen in den Techdocs.
   - Summary: Das Backend geht zuerst kostenlos online; umsteigen kannst du
     jederzeit.
 
@@ -870,7 +872,7 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
   - Created: 2026-12-31.
   - Priority: Normal.
   - Dependencies: `NEW-render-backend`.
-  - Goal: Das Spiel ist von Anfang an mit HTTPS unter `app.hopploh.de`
+  - Goal: Das Spiel ist von Anfang an mit HTTPS unter `story.hopploh.de`
     erreichbar, das Backend unter `api.hopploh.de`.
   - Completion criteria: 1. Für beide Adressen sind die DNS-Einträge
     gesetzt und die Zertifikate ausgestellt.

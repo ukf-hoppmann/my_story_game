@@ -3,14 +3,15 @@
 ## State
 
 - Goal/Status: Offen, Themen gesammelt, noch nichts entschieden. (2026-12-31)
-- Next step: Anmelde-Anbieter festlegen (Empfehlung: Auth0); danach Datenbank. (2026-12-31)
-- Open: Anmeldung (Keycloak behalten oder wechseln), Backend, Frontend, Datenbank und die weiteren Themen. (2026-12-31)
+- Next step: Datenbank klären: wo und wie. (2026-12-31)
+- Open: Datenbank, Backend, Frontend und die weiteren Themen; Einzelheiten zu Auth0. (2026-12-31)
 - Decided:
   - Es wird eine Story (Owner, 2026-12-31)
+  - Anmeldung online über Auth0 (Owner, 2026-12-31)
   - Nutzer sind zunächst der Owner und Eingeladene; Öffnen für mehr wird erst später geklärt (Owner, 2026-12-31)
 - References: Code Backend/Dockerfile, compose.yaml, Backend/configs, Backend/src/story_game/api/config.py; Doku docs/techdocs/operations.md
 
-State confirmed after entry 2026-12-31 — Nutzerkreis und Keycloak im Gratis-Tarif (82256aa5361f)
+State confirmed after entry 2026-12-31 — Anmeldung entschieden (e73b20e02b05)
 
 ## 2026-12-31 — Themenplan
 
@@ -87,4 +88,20 @@ Zu Render (Dokumentation war nicht erreichbar, vor der Entscheidung prüfen):
 ### Open
 
 - Anbieter: Auth0 ist im Gespräch, noch nicht bestätigt.
+
+## 2026-12-31 — Anmeldung entschieden
+
+### Discussed
+
+- Auth0 gegenüber bezahltem Keycloak.
+
+### Decided
+
+- Online meldet man sich über Auth0 an (Owner).
+
+### Open
+
+- Vor der Umsetzung prüfen: Rollen im ID-Token im Gratis-Tarif, Abmelde-Endpunkt, Benutzername.
+- Ob lokal Keycloak bleibt (Empfehlung: ja).
+- Eine eigene Task für das Auth0-Profil im Backend ist noch nicht angelegt.
 

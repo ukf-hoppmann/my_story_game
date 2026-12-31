@@ -6,6 +6,7 @@
 - Next step: Owner spielt und bewertet das Testspiel `TASK-134`. (2026-12-30)
 - Open: Nichts. (2026-12-27)
 - Decided:
+  - Etappentexte sind in der Oberfläche überall fest und werden ganz angezeigt; „Etappe ergänzen“ entfällt; ersetzt für die Texte „änderbar im Wizard und unter ‚Ziele‘“ aus `TASK-135` (Owner, 2026-12-30)
   - Nach dem Ende einer Hauptquest fragt das Spiel, eine neue startet der Spieler; ersetzt „die KI leitet automatisch die nächste ab“ (Owner, 2026-12-27)
   - Quests bekommen ein bis drei Etappen mit fester Anzahl; das Spiel zählt (Owner, 2026-12-27)
   - `TASK-130` bis `TASK-133` bestätigt (Owner, 2026-12-27)
@@ -29,7 +30,7 @@
   - Beim Spielstart entsteht nur die Hauptquest, sinnvoll abgeleitet (Owner, 2026-12-27)
 - References: Spec STORY-026_spec.md; TASK-130, TASK-131, TASK-132, TASK-133, TASK-134, TASK-135, TASK-136; TASK-127, STORY-024, TASK-049, TASK-080
 
-State confirmed after entry 2026-12-30 — `TASK-135` und `TASK-136` bestätigt (5b125783e291)
+State confirmed after entry 2026-12-30 — Etappentexte fest statt änderbar (5a6f738bc9bb)
 
 ## 2026-12-26 — Anlage
 
@@ -348,6 +349,23 @@ Backlog-Stand: Auf `main` heißt die Story `STORY-026`. `TODO.md` und `archive.m
 ### Decided
 
 - Beide abgeschlossen (Auftrag des Owners: prüfen und bei Abschluss bestätigen); Einzelheiten dort.
+
+### Open
+
+- Kriterium 6 der Story: Testspiel `TASK-134`.
+
+## 2026-12-30 — Etappentexte fest statt änderbar
+
+### Discussed
+
+- Wunsch des Owners: Etappentexte sollen nicht änderbar sein, und zu lange Texte sollen erkennbar und lesbar sein, etwa mit „…“ und Hovertext.
+- Abgewogen: „…“ mit Hovertext bleibt einzeilig, geht aber nicht auf Handy und Tablet und schlecht mit der Tastatur. Umbrechen braucht mehr Höhe, zeigt aber alles sofort. Empfohlen: umbrechen.
+- Folge: Eine neue Etappe bräuchte ein Textfeld, deshalb entfällt „Etappe ergänzen“. Eine unpassende Etappe lässt sich nur noch entfernen.
+
+### Decided
+
+- An allen drei Stellen (Wizard, „Neue Hauptquest starten“, „Etappen ändern“) fester, umbrechender Text; Anzahl und „Entfernen“ bleiben, ebenso Titel und Beschreibung als Felder (Owner). Ersetzt für die Texte die Entscheidung vom 2026-12-27 in `TASK-135`.
+- Nur die Oberfläche ist geändert; die Schnittstelle nimmt weiterhin geänderte und neue Etappen an.
 
 ### Open
 

@@ -1,13 +1,14 @@
 .stage-fields {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 16px;
+  container-type: inline-size;
 }
 
 .stage-row {
   display: flex;
   flex-wrap: wrap;
-  align-items: flex-end;
+  align-items: flex-start;
   gap: 8px 10px;
 }
 
@@ -23,13 +24,24 @@
   min-width: 0;
 }
 
-.stage-row label {
+.stage-label {
   font-size: 0.75rem;
+  line-height: 1.2;
   font-weight: 600;
   color: var(--text-muted);
 }
 
-.stage-row input,
+/* The whole text, on as many lines as it needs; the first one lines up with
+   the select next to it. */
+.stage-text p {
+  margin: 0;
+  padding: 8px 0;
+  color: var(--text);
+  font-size: 0.9rem;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
 .stage-row select {
   height: 38px;
   width: 100%;
@@ -42,7 +54,6 @@
   font-size: 0.9rem;
 }
 
-.stage-row input:focus-visible,
 .stage-row select:focus-visible {
   outline: 2px solid var(--gold);
   outline-offset: 1px;
@@ -52,6 +63,18 @@
   min-width: 72px;
 }
 
-.stage-add {
-  align-self: flex-start;
+/* Next to the select, below the height of its label. */
+.stage-remove {
+  margin-top: calc(0.75rem * 1.2 + 5px);
+}
+
+/* Too narrow for the button: it goes below the text (82px: select and gap). */
+@container (max-width: 420px) {
+  .stage-text {
+    flex-basis: calc(100% - 82px);
+  }
+
+  .stage-remove {
+    margin-top: 0;
+  }
 }

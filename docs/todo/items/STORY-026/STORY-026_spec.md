@@ -74,7 +74,8 @@ verworfene Wege stehen in den Notizen.
 
 - Von allein entsteht keine. Ist keine offen, startet der Spieler eine neue: Die
   KI schlägt sie aus Prämisse, Zusammenfassungen und letzten Zügen vor, Titel,
-  Beschreibung und Etappen sind änderbar, gespeichert wird erst beim Starten.
+  Beschreibung und die Anzahl je Etappe sind änderbar, Etappen lassen sich
+  entfernen, ihre Texte sind fest. Gespeichert wird erst beim Starten.
 - Das gilt nach jedem Ende, nach dem Aufgeben und für Spiele, die ohne Hauptquest
   laufen. Bis dahin geht das Spiel ohne Quest weiter.
 - Endet eine Quest in einem Zug, steht das unter dem Abschnitt, zusammen mit dem

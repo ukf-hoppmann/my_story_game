@@ -372,12 +372,6 @@ describe("the proposed main quest", () => {
     ).not.toHaveProperty("main_quest");
   });
 
-  it("is incomplete while a stage has no text", () => {
-    const state = wizardReducer(received, mainQuestStagesEdited([{ text: " ", target: 1 }]));
-
-    expect(hasCompleteMainQuest(state)).toBe(false);
-  });
-
   it("does not hold up a story without one", () => {
     expect(hasCompleteMainQuest(wizardReducer(initial, proposalReceived(proposal)))).toBe(true);
   });

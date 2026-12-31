@@ -7,9 +7,20 @@ from dataclasses import replace
 import pytest
 
 from story_game.application.diagnostics import DropCause
-from story_game.application.llm import CandidateRemoval
-from story_game.domain import ReactivateEntity, StorySequence, WorldState
+from story_game.application.llm import (
+    CandidateRemoval,
+    ObsoleteEntry,
+    ObsoleteReason,
+)
+from story_game.application.world_tidying.models import TidyProposal
+from story_game.domain import (
+    InactiveReason,
+    ReactivateEntity,
+    StorySequence,
+    WorldState,
+)
 from tests.application.whereabouts_world import (
+    CHEST,
     CUP,
     Run,
     located,
@@ -146,7 +157,9 @@ def test_without_the_rule_a_new_item_is_made() -> None:
     assert reactivated(run) == []
 
 
-def used_up_cup(*, scene: str) -> WorldState:
+def owned_cup(
+    *, scene: str, reason: InactiveReason | None = InactiveReason.TIDIED
+) -> WorldState:
     """Jorin, who is in the tavern, still has the cup on record; it counts no
     longer. The story is at ``scene``."""
     world = tavern()
@@ -154,7 +167,9 @@ def used_up_cup(*, scene: str) -> WorldState:
     return replace(
         world,
         entities=tuple(
-            replace(e, inactive_at=StorySequence(2)) if e.id == CUP else e
+            replace(e, inactive_at=StorySequence(2), inactive_reason=reason)
+            if e.id == CUP
+            else e
             for e in world.entities
         ),
         scene_location_ids=(places[scene],),
@@ -162,7 +177,7 @@ def used_up_cup(*, scene: str) -> WorldState:
 
 
 def test_it_comes_back_when_its_former_owner_is_in_the_scene() -> None:
-    run = back(world=used_up_cup(scene="Die Schenke"))
+    run = back(world=owned_cup(scene="Die Schenke"))
 
     assert run.dropped == BACK
     assert reactivated(run) == [CUP]
@@ -170,16 +185,74 @@ def test_it_comes_back_when_its_former_owner_is_in_the_scene() -> None:
 
 
 def test_it_stays_away_while_its_former_owner_is_elsewhere() -> None:
-    run = back(world=used_up_cup(scene="Die Gilde"))
+    run = back(world=owned_cup(scene="Die Gilde"))
 
     assert reactivated(run) == []
 
 
 def test_it_comes_back_when_the_former_owner_arrives_in_the_scene() -> None:
     run = back(
-        world=used_up_cup(scene="Die Gilde"),
+        world=owned_cup(scene="Die Gilde"),
         removed=("l1",),
         added=(located("e1", "e5"),),
     )
 
     assert reactivated(run) == [CUP]
+
+
+def gone_for(world: WorldState, reason: InactiveReason | None) -> WorldState:
+    return replace(
+        world,
+        entities=tuple(
+            replace(e, inactive_reason=reason) if e.id == CUP else e
+            for e in world.entities
+        ),
+    )
+
+
+@pytest.mark.parametrize(
+    "reason", [InactiveReason.LEFT, InactiveReason.TIDIED, None]
+)
+def test_what_was_not_used_up_comes_back_to_its_place(reason) -> None:
+    run = back(world=gone_for(left_cup(), reason))
+
+    assert reactivated(run) == [CUP]
+    assert run.after.entity(CUP).inactive_reason is None
+
+
+@pytest.mark.parametrize(
+    "world",
+    [
+        pytest.param(gone_for(left_cup(), InactiveReason.USED_UP), id="lying"),
+        pytest.param(
+            owned_cup(scene="Die Schenke", reason=InactiveReason.USED_UP), id="owned"
+        ),
+    ],
+)
+def test_what_was_used_up_never_comes_back(world) -> None:
+    run = back(world=world)
+
+    assert reactivated(run) == []
+    assert run.dropped == []
+
+
+@pytest.mark.parametrize("reason", [InactiveReason.LEFT, None])
+def test_only_what_was_tidied_comes_back_through_its_owner(reason) -> None:
+    run = back(world=owned_cup(scene="Die Schenke", reason=reason))
+
+    assert reactivated(run) == []
+
+
+def test_every_way_of_leaving_is_remembered() -> None:
+    used_up = Run(proposal(deactivated_entities=(CandidateRemoval("e6"),)))
+    left = Run(proposal(scene=("e5",)))
+    tidied = Run(
+        proposal(),
+        tidying=TidyProposal(
+            (ObsoleteEntry("i1", ObsoleteReason.DONE),), {"i1": CUP}
+        ),
+    )
+
+    assert used_up.after.entity(CUP).inactive_reason is InactiveReason.USED_UP
+    assert left.after.entity(CHEST).inactive_reason is InactiveReason.LEFT
+    assert tidied.after.entity(CUP).inactive_reason is InactiveReason.TIDIED

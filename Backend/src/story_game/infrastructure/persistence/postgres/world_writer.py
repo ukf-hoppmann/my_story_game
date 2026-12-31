@@ -34,12 +34,14 @@ class WorldSnapshotWriter:
                 INSERT INTO world_entities (
                     run_id, revision, position, entity_id, kind, label,
                     description, actor_role, conditions, aliases, inactive_at,
-                    profile, active_since
+                    profile, active_since,
+                    inactive_reason
                 ) VALUES (
                     %(run_id)s, %(revision)s, %(position)s, %(entity_id)s,
                     %(kind)s, %(label)s, %(description)s, %(actor_role)s,
                     %(conditions)s, %(aliases)s, %(inactive_at)s,
-                    %(profile)s, %(active_since)s
+                    %(profile)s, %(active_since)s,
+                    %(inactive_reason)s
                 )
                 """,
                 entity_values(run_id, revision.value, position, entity),

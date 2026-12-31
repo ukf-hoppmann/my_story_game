@@ -89,9 +89,9 @@ def test_migration_028_gives_every_goal_one_stage(
     old.mkdir()
     try:
         for path in Path(migrator.migration_directory).glob("*.sql"):
-            # 031 only adds what the store always writes.
+            # 031 and 032 only add what the store always writes.
             version = int(path.name.split("_", 1)[0])
-            if version < 28 or version == 31:
+            if version < 28 or version in (31, 32):
                 shutil.copy(path, old / path.name)
         PostgresSchemaMigrator(scoped, old).migrate()
         run_id = sid(f"legacy-{uuid4()}")

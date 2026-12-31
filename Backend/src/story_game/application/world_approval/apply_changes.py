@@ -50,6 +50,7 @@ from story_game.domain import (
     DomainError,
     EntityKind,
     EntityLink,
+    InactiveReason,
     InvariantCode,
     RelationKind,
     RemoveFact,
@@ -191,7 +192,8 @@ class ApplyChanges:
                 tuple(entry.location_id for entry in folded.scene),
             )
         ).data
-        return tuple(DeactivateEntity(item, request.sequence) for item in named)
+        return tuple(DeactivateEntity(item, request.sequence, InactiveReason.LEFT)
+            for item in named)
 
     def _place(
         self, request: ApplyChangesRequest, folded: _Folded

@@ -44,6 +44,7 @@ from story_game.domain import (
     EntityLink,
     Fact,
     FactLifetime,
+    InactiveReason,
     InvariantCode,
     ReactivateEntity,
     RemoveFact,
@@ -241,7 +242,9 @@ class BuildChanges:
                         code=InvariantCode.DEACTIVATE_NOT_ALLOWED,
                         subject_id=entity_id,
                     )
-                return DeactivateEntity(entity_id, proposal.sequence)
+                return DeactivateEntity(
+                    entity_id, proposal.sequence, InactiveReason.USED_UP
+                )
 
             built.item(
                 ("deactivated_entities", index), deactivate, item.evidence,

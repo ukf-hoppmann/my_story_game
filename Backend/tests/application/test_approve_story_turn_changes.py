@@ -52,6 +52,7 @@ from story_game.domain import (
     AddLink,
     CreateEntity,
     DeactivateEntity,
+    InactiveReason,
     DeactivateFact,
     EntityKind,
     Fact,
@@ -863,7 +864,7 @@ def test_a_consumed_item_is_deactivated_in_the_turn_that_consumed_it() -> None:
         )
     )
 
-    assert changes == (DeactivateEntity(w.SWORD, StorySequence(2)),)
+    assert changes == (DeactivateEntity(w.SWORD, StorySequence(2), InactiveReason.USED_UP),)
 
 
 def test_only_items_can_be_deactivated_by_a_turn() -> None:
@@ -880,7 +881,7 @@ def test_only_items_can_be_deactivated_by_a_turn() -> None:
     )
 
     assert isinstance(result, Success)
-    assert result.data.approved.changes == (DeactivateEntity(w.SWORD, StorySequence(2)),)
+    assert result.data.approved.changes == (DeactivateEntity(w.SWORD, StorySequence(2), InactiveReason.USED_UP),)
     dropped = {(e.area, e.index): e for e in _dropped(diagnostics)}
     assert dropped[("deactivated_entities", 0)].code is InvariantCode.DEACTIVATE_NOT_ALLOWED
 

@@ -95,9 +95,10 @@ addition to architecture.md and architecture/llm-integration.md. -->
      stays. On such a change every item without an owner whose place was in the
      scene before the turn and no longer is, is marked inactive by a fixed
      policy, with what only it contains. A later new item that carries the name
-     of an inactive item is not created when the place of that item or its owner
-     is in the scene before or after the turn: the inactive item becomes active
-     again.
+     of an inactive item is not created when the place of that item is in the
+     scene before or after the turn, or, for a tidied item, its owner is: the
+     inactive item becomes active again. An item the narration used up or
+     destroyed never comes back. Every inactive item stores why it left.
      This is reported like a redirect.
    - **Knowledge:** Who knows a fact is approved entry by entry after the other
      changes; an unusable entry is dropped and the fact stays. Knowledge of a

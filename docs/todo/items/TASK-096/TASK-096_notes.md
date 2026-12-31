@@ -2,13 +2,12 @@
 
 ## State
 
-- Goal/Status: Unwichtig Gewordenes regelmäßig aufräumen; umgesetzt; Nacharbeit: Verbrauchtes soll nicht zurückkommen. (2026-12-31)
-- Next step: Owner gibt den geänderten Regeltext frei, dann Umsetzung; Branch `claude/task-096-aufraeumen` ist nicht in `main`. (2026-12-31)
+- Goal/Status: Unwichtig Gewordenes regelmäßig aufräumen; umgesetzt und geprüft, samt Nacharbeit zu Verbrauchtem; wartet auf Bestätigung. (2026-12-31)
+- Next step: Prüfung in der Planungs-Session, dann Bestätigung durch den Owner; Branch `claude/task-096-aufraeumen` ist nicht in `main`. (2026-12-31)
 - Open:
   - Wie gut das echte Modell urteilt, zeigt erst ein längeres Spiel (2026-12-30)
-  - Freigabe des geänderten Satzes in `story-turn` Regel 4 („Scene“) (2026-12-31)
 - Decided:
-  - Verbrauchtes oder Zerstörtes bleibt weg (Owner, 2026-12-31)
+  - Verbrauchtes oder Zerstörtes bleibt weg; neuer Regeltext freigegeben (Owner, 2026-12-31)
   - Plan, neue Beschreibung und vier Regeltexte freigegeben; Umsetzung in neuer Session mit Sonnet (Owner, 2026-12-30)
   - Speichern, seit welchem Zug etwas dabei ist; Schonfrist statt „die neuesten 10 bleiben“ (Owner, 2026-12-30)
   - Gerade Benutztes darf durch die übrigen Regeln trotzdem weggehen, wie ein liegen gelassener Gegenstand (Owner, 2026-12-30)
@@ -18,7 +17,7 @@
   - Das Vergessen liegt vollständig hier, `TASK-049` legt Wissen nur an (Owner, 2026-12-26)
 - References: Spec TASK-096_spec.md; NEW-figur-vergisst, TASK-049, TASK-080, STORY-022
 
-State confirmed after entry 2026-12-31 — Verbrauchtes bleibt weg (04d0776ca015)
+State confirmed after entry 2026-12-31 — Verbrauchtes bleibt weg, umgesetzt (12995554361e)
 
 ## 2026-12-30 — Planung
 
@@ -123,6 +122,21 @@ State confirmed after entry 2026-12-31 — Verbrauchtes bleibt weg (04d0776ca015
 ### Decided
 
 - Verbrauchtes bleibt weg (Owner).
+
+### Open
+
+- Siehe Kopf.
+
+## 2026-12-31 — Verbrauchtes bleibt weg, umgesetzt
+
+### Discussed
+
+- Regeltext freigegeben und wortgetreu eingetragen; Grund in neuer Spalte `inactive_reason` (Migration 032).
+- Zwei ältere Tests erwarten beim Verbrauchen jetzt den Grund.
+
+### Decided
+
+- Neuer Regeltext freigegeben (Owner).
 
 ### Open
 

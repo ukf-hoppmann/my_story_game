@@ -75,7 +75,7 @@ CAUSE_HELP = {
     "duplicate": "Gleiches: diesen Fakt oder diese Beziehung gibt es schon; er wird nicht noch einmal gespeichert.",
     "superseded": "Überstimmt: ein Gegenstand hat nur einen Verbleib; ein anderer Besitzer oder Ort desselben Vorschlags geht vor.",
     "only_mentioned": "Nur erwähnt: der neue Gegenstand hat keinen Verbleib und kommt nur in wörtlicher Rede vor; er wird nicht angelegt.",
-    "returned": "Zurückgekehrt: ein gleichnamiger Gegenstand lag noch am Schauplatz oder gehörte jemandem dort; er wird wieder aktiv, Verweise zeigen auf ihn.",
+    "returned": "Zurückgekehrt: ein gleichnamiger Gegenstand lag noch am Schauplatz oder wurde aufgeräumt und gehörte jemandem dort; er wird wieder aktiv, Verweise zeigen auf ihn.",
     "over_limit": "Über der Obergrenze: je Durchgang verschwinden nur wenige Einträge; der Rest bleibt bis zum nächsten Mal.",
 }
 CAUSE_LABELS = {

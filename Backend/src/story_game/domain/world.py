@@ -19,6 +19,7 @@ from .value_objects import (
     EntityKind,
     GoalKind,
     GoalStatus,
+    InactiveReason,
     RelationKind,
     StableId,
     StorySequence,
@@ -109,6 +110,9 @@ class WorldEntity:
     active_since: StorySequence | None = None
     """Story sequence since which the entity is active (the opening is 1);
     ``None``: from before this was stored, so it counts as old."""
+    inactive_reason: InactiveReason | None = None
+    """Why it is inactive; ``None`` while active or when it left before this was
+    stored."""
 
     def __post_init__(self) -> None:
         object.__setattr__(self, "label", _require_text(self.label, "Die Bezeichnung"))
@@ -669,7 +673,12 @@ class WorldState:
     ) -> WorldState:
         return self._replace_fact(replace(self.fact(fact_id), visibility=visibility))
 
-    def deactivate_entity(self, entity_id: StableId, at: StorySequence) -> WorldState:
+    def deactivate_entity(
+        self,
+        entity_id: StableId,
+        at: StorySequence,
+        reason: InactiveReason | None = None,
+    ) -> WorldState:
         entity = self.entity(entity_id)
         if entity.inactive_at is not None:
             raise ValidationError(
@@ -683,7 +692,9 @@ class WorldState:
                 code=InvariantCode.SCENE_LOCATION_INACTIVE,
                 subject_id=entity_id,
             )
-        return self._replace_entity(replace(entity, inactive_at=at))
+        return self._replace_entity(
+            replace(entity, inactive_at=at, inactive_reason=reason)
+        )
 
     def reactivate_entity(
         self, entity_id: StableId, since: StorySequence | None = None
@@ -696,7 +707,9 @@ class WorldState:
                 subject_id=entity_id,
             )
         return self._replace_entity(
-            replace(entity, inactive_at=None, active_since=since)
+            replace(
+                entity, inactive_at=None, inactive_reason=None, active_since=since
+            )
         )
 
     def _replace_fact(self, fact: Fact) -> WorldState:
@@ -923,7 +936,9 @@ class WorldState:
         if isinstance(operation, ReactivateFact):
             return self.reactivate_fact(operation.fact_id, operation.active_since)
         if isinstance(operation, DeactivateEntity):
-            return self.deactivate_entity(operation.entity_id, operation.inactive_at)
+            return self.deactivate_entity(
+                operation.entity_id, operation.inactive_at, operation.reason
+            )
         if isinstance(operation, ReactivateEntity):
             return self.reactivate_entity(operation.entity_id, operation.active_since)
         if isinstance(operation, SetSceneLocations):

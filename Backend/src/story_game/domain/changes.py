@@ -6,7 +6,7 @@ from dataclasses import dataclass
 from typing import TypeAlias
 
 from .character_profile import CharacterProfile
-from .value_objects import StableId, StateRevision, StorySequence, Visibility
+from .value_objects import InactiveReason, StableId, StateRevision, StorySequence, Visibility
 from .world import EntityLink, Fact, Goal, KnowledgeEntry, WorldEntity
 
 
@@ -91,6 +91,7 @@ class DeactivateEntity:
 
     entity_id: StableId
     inactive_at: StorySequence
+    reason: InactiveReason | None = None
 
 
 @dataclass(frozen=True, slots=True)

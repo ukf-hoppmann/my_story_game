@@ -240,7 +240,10 @@ sind, Einträge aus älteren Spielen gelten als alt). Ein eigener Aufruf mit dem
 Modell der Extraktion (Aufgabe `world_tidy`, nie mit der Spielereingabe) nennt,
 was erledigt, überholt oder belanglos ist. Die Freigabe verwirft, was derselbe
 Zug benutzt, und entfernt höchstens 5 Fakten und 3 Gegenstände je Durchgang.
-Entferntes wird nur als nicht mehr aktiv markiert. Ein gescheiterter Aufruf
+Entferntes wird nur als nicht mehr aktiv markiert; bei Gegenständen wird der
+Grund gespeichert. Verbrauchtes oder Zerstörtes kommt nie zurück. Ein neuer
+gleichnamiger Gegenstand holt einen alten zurück, wenn dessen Ort am Schauplatz
+ist, einen aufgeräumten auch über seinen früheren Besitzer. Ein gescheiterter Aufruf
 kostet nie den Zug. Figuren, Orte, Beziehungen, Ziele und Weltregeln räumt
 niemand auf. Verbindlich: [`story-turn` Regel 4](../development/architecture/story-turn.md),
 [`llm-integration` §6e](../development/architecture/llm-integration.md), Details:

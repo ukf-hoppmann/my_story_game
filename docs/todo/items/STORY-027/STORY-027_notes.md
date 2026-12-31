@@ -1,4 +1,4 @@
-# NEW-quest-schwierigkeit — Quests schwieriger machen: Versuche können misslingen
+# STORY-027 — Quests schwieriger machen: Versuche können misslingen
 
 ## State
 

@@ -670,7 +670,8 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
     2. Die Funde stehen in den Notizen, nötige Nacharbeit ist vorgeschlagen.
   - Summary: Du spielst eine Geschichte mit Hauptquest und sagst, ob sie passt.
 
-- `NEW-quest-schwierigkeit` **Quests schwieriger machen: Versuche können misslingen**
+- `STORY-027` **Quests schwieriger machen: Versuche können misslingen**
+  - Uid: c5fb6a89-3902-4a02-8166-74b10d6b31d1.
   - Type: Story.
   - Parent: `EPIC-002`.
   - Required for parent: No.

@@ -3,16 +3,17 @@
 ## State
 
 - Goal/Status: Offen, Themen gesammelt, noch nichts entschieden. (2026-12-31)
-- Next step: Datenbank klären: wo und wie. (2026-12-31)
-- Open: Datenbank, Backend, Frontend und die weiteren Themen; Einzelheiten zu Auth0. (2026-12-31)
+- Next step: Backend klären: Dienst und Tarif. (2026-12-31)
+- Open: Backend, Frontend und die weiteren Themen; Übernahme lokaler Daten; Einzelheiten zu Auth0. (2026-12-31)
 - Decided:
   - Es wird eine Story (Owner, 2026-12-31)
   - Anmeldung online über Auth0 (Owner, 2026-12-31)
+  - Datenbank online bei Neon im Gratis-Tarif (Owner, 2026-12-31)
   - Für umzusetzende Schritte legt die KI passende Tasks an (Owner, 2026-12-31)
   - Nutzer sind zunächst der Owner und Eingeladene; Öffnen für mehr wird erst später geklärt (Owner, 2026-12-31)
 - References: Code Backend/Dockerfile, compose.yaml, Backend/configs, Backend/src/story_game/api/config.py; Doku docs/techdocs/operations.md
 
-State confirmed after entry 2026-12-31 — Tasks (137e9315ed94)
+State confirmed after entry 2026-12-31 — Datenbank (33a7d6465ca0)
 
 ## 2026-12-31 — Themenplan
 
@@ -119,4 +120,19 @@ Zu Render (Dokumentation war nicht erreichbar, vor der Entscheidung prüfen):
 ### Open
 
 - Weitere Tasks folgen mit den Entscheidungen.
+
+## 2026-12-31 — Datenbank
+
+### Discussed
+
+- Render Postgres gratis (läuft nach 30 Tagen ab), Render bezahlt, Neon gratis.
+- Neon gratis laut Neon-FAQ: 1 GB je Projekt, 100 CU-Stunden und 5 GB Übertragung im Monat, Rechenleistung ruht nach 5 Minuten; Aufwachen laut Drittquellen unter wenigen Sekunden.
+
+### Decided
+
+- Datenbank bei Neon (Owner). Task `NEW-neon`.
+
+### Open
+
+- Lokale Daten übernehmen oder leer starten (Empfehlung: leer).
 

@@ -822,3 +822,21 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
     4. Der Owner hat sich mit dem Backend über Auth0 angemeldet.
     5. Die Schritte stehen in den Techdocs, ohne Geheimnisse.
   - Summary: Die Einrichtung bei Auth0; die Klicks dort machst du selbst.
+
+- `NEW-neon` **Online-Datenbank bei Neon einrichten**
+  - Type: Task.
+  - Parent: `STORY-028`.
+  - Required for parent: Yes.
+  - Status: Open.
+  - Created: 2026-12-31.
+  - Priority: Normal.
+  - Dependencies: None.
+  - Goal: Die Online-Datenbank liegt bei Neon, in derselben Gegend wie das
+    Backend, und das Backend kann sie nutzen.
+  - Completion criteria: 1. Projekt und Datenbank sind bei Neon angelegt, mit
+    der Postgres-Version wie lokal (16) und einer Region passend zum Backend.
+    2. Das Backend läuft gegen diese Datenbank und wendet die Migrationen an.
+    3. Die Verbindungsadresse steht nur als Geheimnis beim Betrieb, nicht im
+    Repository.
+    4. Die Schritte und die Grenzen des Tarifs stehen in den Techdocs.
+  - Summary: Die Datenbank für online; das Anlegen bei Neon machst du selbst.

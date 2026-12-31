@@ -870,9 +870,9 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
   - Created: 2026-12-31.
   - Priority: Normal.
   - Dependencies: `NEW-render-backend`.
-  - Goal: Das Spiel ist von Anfang an unter einer eigenen Domain des Owners
-    mit HTTPS erreichbar.
-  - Completion criteria: 1. Domain und Adressen sind gewählt, die DNS-Einträge
+  - Goal: Das Spiel ist von Anfang an mit HTTPS unter `app.hopploh.de`
+    erreichbar, das Backend unter `api.hopploh.de`.
+  - Completion criteria: 1. Für beide Adressen sind die DNS-Einträge
     gesetzt und die Zertifikate ausgestellt.
     2. Die Adressen in den Einstellungen von Backend und Frontend und die
     Rückkehradressen in Auth0 passen dazu.
@@ -880,3 +880,19 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
     4. Die Schritte stehen in den Techdocs.
   - Summary: Eigene Adresse fürs Spiel; Kauf und DNS-Einträge machst du
     selbst.
+
+- `NEW-frontend-static` **Frontend als Render Static Site bereitstellen**
+  - Type: Task.
+  - Parent: `STORY-028`.
+  - Required for parent: Yes.
+  - Status: Open.
+  - Created: 2026-12-31.
+  - Priority: Normal.
+  - Dependencies: `NEW-render-backend`.
+  - Goal: Das Frontend ist als gebaute Static Site bei Render online und
+    spricht mit dem Backend unter `api.hopploh.de`.
+  - Completion criteria: 1. Die Static Site wird aus `Frontend-Web` gebaut,
+    mit `VITE_API_BASE_URL` auf das Backend.
+    2. Direkt aufgerufene Unterseiten laden.
+    3. Die Schritte stehen in den Techdocs.
+  - Summary: Die Oberfläche geht online.

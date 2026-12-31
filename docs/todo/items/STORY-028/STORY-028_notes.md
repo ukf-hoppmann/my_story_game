@@ -3,7 +3,7 @@
 ## State
 
 - Goal/Status: Offen, Themen gesammelt, noch nichts entschieden. (2026-12-31)
-- Next step: Domain und Aufbau der Adressen klären; Frontend als Static Site bestätigen. (2026-12-31)
+- Next step: Modelle für online klären: Anbieter. (2026-12-31)
 - Open: Frontend und die weiteren Themen; Übernahme lokaler Daten; Einzelheiten zu Auth0. (2026-12-31)
 - Decided:
   - Es wird eine Story (Owner, 2026-12-31)
@@ -11,11 +11,12 @@
   - Datenbank online bei Neon im Gratis-Tarif (Owner, 2026-12-31)
   - Backend bei Render, zuerst im Gratis-Tarif (Owner, 2026-12-31)
   - Eigene Domain von Anfang an (Owner, 2026-12-31)
+  - `app.hopploh.de` für das Frontend (Render Static Site), `api.hopploh.de` für das Backend (Owner, 2026-12-31)
   - Für umzusetzende Schritte legt die KI passende Tasks an (Owner, 2026-12-31)
   - Nutzer sind zunächst der Owner und Eingeladene; Öffnen für mehr wird erst später geklärt (Owner, 2026-12-31)
 - References: Code Backend/Dockerfile, compose.yaml, Backend/configs, Backend/src/story_game/api/config.py; Doku docs/techdocs/operations.md
 
-State confirmed after entry 2026-12-31 — Domain (81cb4bd23eb4)
+State confirmed after entry 2026-12-31 — Adressen (2fdbc955f6a1)
 
 ## 2026-12-31 — Themenplan
 
@@ -168,4 +169,18 @@ Zu Render (Dokumentation war nicht erreichbar, vor der Entscheidung prüfen):
 - Welche Domain.
 - Aufbau der Adressen (Empfehlung: `app.` und `api.`).
 - Frontend als Render Static Site (Empfehlung, noch nicht bestätigt).
+
+## 2026-12-31 — Adressen
+
+### Discussed
+
+- Domain des Owners: `hopploh.de`. Eingerichtet ist noch nichts.
+
+### Decided
+
+- `app.hopploh.de` (Frontend, Render Static Site) und `api.hopploh.de` (Backend), ohne Weiterleitung (Owner).
+
+### Open
+
+- Modelle, Konfiguration, Ablauf der Bereitstellung.
 

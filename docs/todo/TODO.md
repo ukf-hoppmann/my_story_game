@@ -893,3 +893,17 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
     6. Tests und Techdocs sind aktualisiert.
   - Summary: Du entscheidest in den Einstellungen, ob und wie Bilder
     entstehen; online startest du ohne.
+
+- `NEW-spiele-app` **App: das Spiel als App spielen**
+  - Type: Epic.
+  - Status: Open.
+  - Created: 2026-12-31.
+  - Priority: Normal.
+  - Dependencies: None.
+  - Goal: Man kann das Spiel über eine eigene App spielen.
+  - Completion criteria: 1. Die App lässt sich auf den Zielgeräten
+    installieren und starten.
+    2. In der App funktionieren Anmeldung, neues Spiel und ein Zug.
+    3. Bau und Verteilung der App sind in den Techdocs beschrieben.
+  - Summary: Das Spiel soll auch als App spielbar sein; welche Art App und
+    für welche Geräte, ist noch offen.

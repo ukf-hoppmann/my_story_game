@@ -150,6 +150,8 @@ class TurnChangeCandidate:
     """Where the narration looks after this turn, most relevant first."""
     knowledge: tuple[CandidateKnowledge, ...] = ()
     """Who knows or learns which fact, one figure and one fact per entry."""
+    forgotten_knowledge: tuple[CandidateKnowledge, ...] = ()
+    """Who the narration shows to have forgotten which fact."""
 
 
 @dataclass(frozen=True, slots=True)

@@ -2,12 +2,13 @@
 
 ## State
 
-- Goal/Status: Unwichtig Gewordenes regelmäßig aufräumen; umgesetzt und geprüft, wartet auf Bestätigung. (2026-12-30)
-- Next step: Prüfung in der Planungs-Session, dann Bestätigung durch den Owner; Branch `claude/task-096-aufraeumen` ist nicht in `main`. (2026-12-30)
+- Goal/Status: Unwichtig Gewordenes regelmäßig aufräumen; umgesetzt; Nacharbeit: Verbrauchtes soll nicht zurückkommen. (2026-12-31)
+- Next step: Owner gibt den geänderten Regeltext frei, dann Umsetzung; Branch `claude/task-096-aufraeumen` ist nicht in `main`. (2026-12-31)
 - Open:
   - Wie gut das echte Modell urteilt, zeigt erst ein längeres Spiel (2026-12-30)
-  - Ein verbrauchter Gegenstand mit Besitzer kann jetzt als „derselbe“ zurückkommen, wenn ein gleichnamiger auftaucht; Owner prüft, ob das so gewollt ist (2026-12-30)
+  - Freigabe des geänderten Satzes in `story-turn` Regel 4 („Scene“) (2026-12-31)
 - Decided:
+  - Verbrauchtes oder Zerstörtes bleibt weg (Owner, 2026-12-31)
   - Plan, neue Beschreibung und vier Regeltexte freigegeben; Umsetzung in neuer Session mit Sonnet (Owner, 2026-12-30)
   - Speichern, seit welchem Zug etwas dabei ist; Schonfrist statt „die neuesten 10 bleiben“ (Owner, 2026-12-30)
   - Gerade Benutztes darf durch die übrigen Regeln trotzdem weggehen, wie ein liegen gelassener Gegenstand (Owner, 2026-12-30)
@@ -17,7 +18,7 @@
   - Das Vergessen liegt vollständig hier, `TASK-049` legt Wissen nur an (Owner, 2026-12-26)
 - References: Spec TASK-096_spec.md; NEW-figur-vergisst, TASK-049, TASK-080, STORY-022
 
-State confirmed after entry 2026-12-30 — Umsetzung (57d9f5bcbefa)
+State confirmed after entry 2026-12-31 — Verbrauchtes bleibt weg (04d0776ca015)
 
 ## 2026-12-30 — Planung
 
@@ -105,6 +106,23 @@ State confirmed after entry 2026-12-30 — Umsetzung (57d9f5bcbefa)
   - Schutz „wird gerade benutzt“: es zählt auch ein Eintrag, den die Extraktion nur nennt, selbst wenn ihr Vorschlag verworfen wird.
 - Folge der freigegebenen Rückkehr-Regel: Auch ein verbrauchter Gegenstand, der noch seinem Besitzer zugeordnet ist, kommt zurück, wenn ein gleichnamiger auftaucht und der Besitzer in der Szene ist (zum Beispiel ein neuer „Trank“).
 - Zählung: Eröffnung und erster gespielter Zug tragen beide die Nummer 1 (wie schon beim Wissen).
+
+### Open
+
+- Siehe Kopf.
+
+## 2026-12-31 — Verbrauchtes bleibt weg
+
+### Discussed
+
+- Die Anwendung speichert heute nicht, warum ein Gegenstand nicht mehr aktiv ist (verbraucht, liegen gelassen, aufgeräumt).
+- Vorschlag: eine leere Spalte mit dem Grund. Über den Besitzer kommt nur Aufgeräumtes zurück, über den Ort alles außer Verbrauchtem. Einträge ohne Grund (laufende Spiele) verhalten sich wie vor diesem Task.
+- Verworfen: die Rückkehr über den Besitzer streichen (Aufgeräumtes käme dann ohne seine Geschichte neu); beim Verbrauchen den Besitz löschen (der Verlauf verliert, wem es gehörte).
+- Vorgeschlagener Regeltext statt des bisherigen Satzes: „A later new item that carries the name of an inactive item is not created when the place of that item is in the scene before or after the turn, or, for a tidied item, its owner is: the inactive item becomes active again. An item the narration used up or destroyed never comes back. Every inactive item stores why it left.“
+
+### Decided
+
+- Verbrauchtes bleibt weg (Owner).
 
 ### Open
 

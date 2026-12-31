@@ -462,7 +462,7 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
   - Type: Task.
   - Parent: `STORY-022`.
   - Required for parent: Yes.
-  - Status: Awaiting confirmation.
+  - Status: In progress.
   - Created: 2026-12-21.
   - Priority: Normal.
   - Dependencies: `TASK-049`.

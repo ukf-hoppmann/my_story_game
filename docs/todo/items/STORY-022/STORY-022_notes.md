@@ -2,8 +2,8 @@
 
 ## State
 
-- Goal/Status: `TASK-092` bis `TASK-095` abgeschlossen; offen sind `TASK-096` (erforderlich) und `TASK-103`. (2026-12-26)
-- Next step: `TASK-096` (Aufräumen) umsetzen, danach Wirkung in einem längeren Spiel ansehen. (2026-12-30)
+- Goal/Status: Alle erforderlichen Tasks sind umgesetzt; `TASK-096` wartet auf Bestätigung, `TASK-103` und `TASK-142` (nicht erforderlich) sind geplant. (2026-12-31)
+- Next step: Owner spielt ein längeres Testspiel; danach Kriterien der Story prüfen und über `TASK-103` und `TASK-142` entscheiden. (2026-12-31)
 - Open:
   - Ob später (d) alte Fakten verdichten ergänzt wird (2026-12-20)
 - Decided:
@@ -21,7 +21,7 @@
   - `TASK-103` gehört zu dieser Story; Beschreibung schützen und Prüfregeln liegen unter `STORY-024` (Owner, 2026-12-25)
 - References: TASK-083, STORY-024, TASK-079, TASK-049, TASK-018, TASK-080, TASK-090, TASK-025, TASK-028
 
-State confirmed after entry 2026-12-30 — Vergessen heißt Aufräumen (6e0e65a38c86)
+State confirmed after entry 2026-12-31 — Freiwillige Tasks geplant (a549bcad65ce)
 
 ## 2026-12-21 — Anlage und Übernahme aus TASK-079 und TASK-049
 
@@ -198,6 +198,16 @@ Vorgeschlagene Reihenfolge: zuerst Gegenstände (Fälle 1 und 2) und die Prompt-
 ### Decided
 
 - Das am 2026-12-21 zurückgestellte Ausmisten per Modellaufruf wird umgesetzt, als `TASK-096`; Kriterium 5 ist angepasst (Owner). Gründe in den Notizen von `TASK-096`.
+
+### Open
+
+- Siehe Kopf.
+
+## 2026-12-31 — Freiwillige Tasks geplant
+
+### Discussed
+
+- `TASK-142` ist baureif geplant. `TASK-103` hat einen Plan mit vorgeschalteter Messung, weil sein Nutzen offen ist. Gründe stehen in den Notizen der Tasks.
 
 ### Open
 

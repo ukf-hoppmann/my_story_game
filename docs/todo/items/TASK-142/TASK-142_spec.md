@@ -76,9 +76,18 @@ Composite: ApproveWorldChanges                 (unverändert, für Start und Zug
 |---|---|
 | `CandidateKnowledge`, Schema von `learned_facts` | auch für Vergessen |
 | `DeriveFactVisibility` | unverändert; zählt nur, wer den Fakt noch kennt |
-| `_fact_line` mit Wissenden | auch im Weltausschnitt der Extraktion |
+| `fact_line` und die Wissenden dazu | auch im Weltausschnitt der Extraktion |
 | `MergeExtractionParts`, `References`, `ReportChanges` | ein weiterer Bereich |
 | Speichern, API, Welt-Ansicht, Zurückspulen | unverändert, keine Migration |
+
+## Zusammenspiel mit dem Aufräumen (`TASK-096`)
+
+- Vergessen zählt nicht als Benutzen: Ein Fakt, den eine Figur gerade vergisst,
+  darf im selben Zug aufgeräumt werden. Ändert sich dabei seine Sichtbarkeit,
+  bleibt er bis zum nächsten Durchgang.
+- Vergessene stehen auch dort nicht mehr unter „wissen:“.
+- Wird ein Fakt aufgeräumt, verschwindet auch sein vergessenes Wissen aus der
+  Welt-Ansicht, wie jedes andere Wissen über ihn.
 
 ## Regeländerungen (brauchen die Freigabe des Owners)
 
@@ -97,6 +106,7 @@ Composite: ApproveWorldChanges                 (unverändert, für Start und Zug
   `active_knowledge`.
 - Freigabe: jede Zeile der Tabelle oben; unbekannte Figur oder Fakt.
 - Schema und Zusammenführen der Teile; Fakten-Teil fragt die neue Liste ab.
+- Aufräumen: vergessener Fakt, mit und ohne Wechsel der Sichtbarkeit.
 - Prompts: Vergessene fehlen in der Faktenzeile von Story und Extraktion.
 - Durchgehend mit PostgreSQL (`test_knowledge_walkthrough.py` erweitern):
   lernen, vergessen, neu laden, erneut lernen, zurückspulen.

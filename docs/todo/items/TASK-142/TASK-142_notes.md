@@ -2,15 +2,15 @@
 
 ## State
 
-- Goal/Status: Eine Figur vergisst einen Fakt, weil die Erzählung es zeigt (Zauber, Gedächtnisverlust); Spec steht, nicht begonnen. (2026-12-30)
-- Next step: Später mit dem Owner entscheiden, ob und wann; dann Spec am Code prüfen und freigeben lassen. (2026-12-30)
+- Goal/Status: Eine Figur vergisst einen Fakt, weil die Erzählung es zeigt; Plan am heutigen Code geprüft, wartet auf Freigabe. (2026-12-31)
+- Next step: Owner gibt Plan und zwei Regeltexte frei, danach Umsetzung. (2026-12-31)
 - Open:
-  - Freigabe von Plan und zwei Regeltexten (2026-12-30)
+  - Freigabe von Plan und zwei Regeltexten (2026-12-31)
 - Decided:
   - Eigener, späterer Task; `TASK-096` ist das Aufräumen (Owner, 2026-12-30)
 - References: Spec TASK-142_spec.md; TASK-096, TASK-049, STORY-022
 
-State confirmed after entry 2026-12-30 — Aus TASK-096 ausgegliedert (1c3487338447)
+State confirmed after entry 2026-12-31 — Plan nach TASK-096 geprüft (952c895a0800)
 
 ## 2026-12-30 — Aus TASK-096 ausgegliedert
 
@@ -21,6 +21,17 @@ State confirmed after entry 2026-12-30 — Aus TASK-096 ausgegliedert (1c3487338
 ### Decided
 
 - Als eigener Task behalten (Owner).
+
+### Open
+
+- Siehe Kopf.
+
+## 2026-12-31 — Plan nach TASK-096 geprüft
+
+### Discussed
+
+- Der Plan gilt weiter; `forgotten_at` setzt noch immer nichts. Ergänzt ist das Zusammenspiel mit dem Aufräumen.
+- Reihenfolge mit `TASK-103`: beide ändern dasselbe Antwortschema, also nacheinander. Empfehlung: dieser Task zuerst, weil `TASK-103` erst eine Messung braucht.
 
 ### Open
 

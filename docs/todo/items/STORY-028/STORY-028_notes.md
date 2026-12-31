@@ -112,7 +112,7 @@ Zu Render (Dokumentation war nicht erreichbar, vor der Entscheidung prüfen):
 
 - Vor der Umsetzung prüfen: Rollen im ID-Token im Gratis-Tarif, Abmelde-Endpunkt, Benutzername.
 - Ob lokal Keycloak bleibt (Empfehlung: ja).
-- Umsetzung in `NEW-auth0-profil` und `NEW-auth0-einrichten`.
+- Umsetzung in `TASK-143` und `TASK-144`.
 
 ## 2026-12-31 — Tasks
 
@@ -137,7 +137,7 @@ Zu Render (Dokumentation war nicht erreichbar, vor der Entscheidung prüfen):
 
 ### Decided
 
-- Datenbank bei Neon (Owner). Task `NEW-neon`.
+- Datenbank bei Neon (Owner). Task `TASK-145`.
 
 ### Open
 
@@ -151,7 +151,7 @@ Zu Render (Dokumentation war nicht erreichbar, vor der Entscheidung prüfen):
 
 ### Decided
 
-- Erst gratis testen (Owner). Task `NEW-render-backend`.
+- Erst gratis testen (Owner). Task `TASK-146`.
 
 ### Open
 
@@ -166,7 +166,7 @@ Zu Render (Dokumentation war nicht erreichbar, vor der Entscheidung prüfen):
 
 ### Decided
 
-- Gleich eigene Domain (Owner). Task `NEW-domain`.
+- Gleich eigene Domain (Owner). Task `TASK-147`.
 
 ### Open
 
@@ -212,7 +212,7 @@ Zu Render (Dokumentation war nicht erreichbar, vor der Entscheidung prüfen):
 
 ### Decided
 
-- Online zuerst ohne Bilder. Zum Deployen wird wählbar: ganz aus, Button, alle x Züge oder beides (Owner). Task `NEW-bilder-schalter`.
+- Online zuerst ohne Bilder. Zum Deployen wird wählbar: ganz aus, Button, alle x Züge oder beides (Owner). Task `TASK-149`.
 
 ### Open
 
@@ -240,7 +240,7 @@ Zu Render (Dokumentation war nicht erreichbar, vor der Entscheidung prüfen):
 
 ### Decided
 
-- Prompts, Modellwahl und ähnliche Einstellungen übernehmen, keine Spielstände (Owner). Task `NEW-daten-uebernehmen`.
+- Prompts, Modellwahl und ähnliche Einstellungen übernehmen, keine Spielstände (Owner). Task `TASK-150`.
 
 ### Open
 

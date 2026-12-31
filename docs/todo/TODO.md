@@ -787,7 +787,8 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
   - Summary: Das Spiel soll online laufen; zuerst wird geklärt, wo und wie
     jeder Teil betrieben wird.
 
-- `NEW-auth0-profil` **Anbieterprofil für Auth0 im Backend**
+- `TASK-143` **Anbieterprofil für Auth0 im Backend**
+  - Uid: 432968c2-70c4-4d03-b84f-a8cf625961ff.
   - Type: Task.
   - Parent: `STORY-028`.
   - Required for parent: Yes.
@@ -805,14 +806,15 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
     4. Die Einstellungen für Auth0 stehen in den Techdocs.
   - Summary: Damit du dich online über Auth0 anmelden kannst.
 
-- `NEW-auth0-einrichten` **Auth0 einrichten und Anmeldung prüfen**
+- `TASK-144` **Auth0 einrichten und Anmeldung prüfen**
+  - Uid: 7dd5257a-652d-4d0b-a4f9-d53807bb48fe.
   - Type: Task.
   - Parent: `STORY-028`.
   - Required for parent: Yes.
   - Status: Open.
   - Created: 2026-12-31.
   - Priority: Normal.
-  - Dependencies: `NEW-auth0-profil`.
+  - Dependencies: `TASK-143`.
   - Goal: In Auth0 sind Anwendung, Rolle und Nutzer so eingerichtet, dass sich nur
     der Owner und Eingeladene anmelden können.
   - Completion criteria: 1. Die Anwendung in Auth0 hat die Rückkehradressen für Anmelden und
@@ -823,7 +825,8 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
     5. Die Schritte stehen in den Techdocs, ohne Geheimnisse.
   - Summary: Die Einrichtung bei Auth0; die Klicks dort machst du selbst.
 
-- `NEW-neon` **Online-Datenbank bei Neon einrichten**
+- `TASK-145` **Online-Datenbank bei Neon einrichten**
+  - Uid: 37a296b6-eff8-4948-99ef-8f4af83da278.
   - Type: Task.
   - Parent: `STORY-028`.
   - Required for parent: Yes.
@@ -841,14 +844,15 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
     4. Die Schritte und die Grenzen des Tarifs stehen in den Techdocs.
   - Summary: Die Datenbank für online; das Anlegen bei Neon machst du selbst.
 
-- `NEW-render-backend` **Backend auf Render bereitstellen (Gratis-Tarif)**
+- `TASK-146` **Backend auf Render bereitstellen (Gratis-Tarif)**
+  - Uid: d4e81f54-35a3-47ed-983e-e06bb37c59b4.
   - Type: Task.
   - Parent: `STORY-028`.
   - Required for parent: Yes.
   - Status: Open.
   - Created: 2026-12-31.
   - Priority: Normal.
-  - Dependencies: `NEW-neon`, `NEW-auth0-profil`.
+  - Dependencies: `TASK-143`, `TASK-145`.
   - Goal: Das Backend läuft bei Render im Gratis-Tarif mit der
     Online-Datenbank und den Online-Einstellungen.
   - Completion criteria: 1. Der Dienst wird aus `Backend/Dockerfile` gebaut
@@ -865,14 +869,15 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
   - Summary: Das Backend geht zuerst kostenlos online; umsteigen kannst du
     jederzeit.
 
-- `NEW-domain` **Eigene Domain einrichten**
+- `TASK-147` **Eigene Domain einrichten**
+  - Uid: 048080b0-f81d-4e4b-a7cd-5afc97c4b15d.
   - Type: Task.
   - Parent: `STORY-028`.
   - Required for parent: Yes.
   - Status: Open.
   - Created: 2026-12-31.
   - Priority: Normal.
-  - Dependencies: `NEW-render-backend`.
+  - Dependencies: `TASK-146`.
   - Goal: Das Spiel ist von Anfang an mit HTTPS unter `story.hopploh.de`
     erreichbar, das Backend unter `api.hopploh.de`.
   - Completion criteria: 1. Für beide Adressen sind die DNS-Einträge
@@ -884,14 +889,15 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
   - Summary: Eigene Adresse fürs Spiel; Kauf und DNS-Einträge machst du
     selbst.
 
-- `NEW-frontend-static` **Frontend als Render Static Site bereitstellen**
+- `TASK-148` **Frontend als Render Static Site bereitstellen**
+  - Uid: a7b54479-8f5f-47a1-968a-ea2f861cf1eb.
   - Type: Task.
   - Parent: `STORY-028`.
   - Required for parent: Yes.
   - Status: Open.
   - Created: 2026-12-31.
   - Priority: Normal.
-  - Dependencies: `NEW-render-backend`.
+  - Dependencies: `TASK-146`.
   - Goal: Das Frontend ist als gebaute Static Site bei Render online und
     spricht mit dem Backend unter `api.hopploh.de`.
   - Completion criteria: 1. Die Static Site wird aus `Frontend-Web` gebaut,
@@ -901,7 +907,8 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
     4. Die Schritte stehen in den Techdocs.
   - Summary: Die Oberfläche geht online.
 
-- `NEW-bilder-schalter` **Szenenbilder wählen: aus, Button, alle x Züge oder beides**
+- `TASK-149` **Szenenbilder wählen: aus, Button, alle x Züge oder beides**
+  - Uid: 04458456-c2a2-4454-b891-e12869c5d9ba.
   - Type: Task.
   - Parent: `STORY-028`.
   - Required for parent: Yes.
@@ -924,14 +931,15 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
   - Summary: Du entscheidest in den Einstellungen, ob und wie Bilder
     entstehen; online startest du ohne.
 
-- `NEW-daten-uebernehmen` **Prompts und Einstellungen in die Online-Datenbank übernehmen**
+- `TASK-150` **Prompts und Einstellungen in die Online-Datenbank übernehmen**
+  - Uid: a9533767-ffb7-4af7-8f4e-1ae2d6dd3a0c.
   - Type: Task.
   - Parent: `STORY-028`.
   - Required for parent: Yes.
   - Status: Open.
   - Created: 2026-12-31.
   - Priority: Normal.
-  - Dependencies: `NEW-neon`, `NEW-render-backend`.
+  - Dependencies: `TASK-145`, `TASK-146`.
   - Goal: Die lokal gepflegten Prompts und Einstellungen stehen auch online,
     ohne Spielstände und Nutzerdaten.
   - Completion criteria: 1. Ein Befehl überträgt Prompts, aktiven

@@ -3,18 +3,19 @@
 ## State
 
 - Goal/Status: Offen, Themen gesammelt, noch nichts entschieden. (2026-12-31)
-- Next step: Frontend klären: wo und wie. (2026-12-31)
+- Next step: Domain und Aufbau der Adressen klären; Frontend als Static Site bestätigen. (2026-12-31)
 - Open: Frontend und die weiteren Themen; Übernahme lokaler Daten; Einzelheiten zu Auth0. (2026-12-31)
 - Decided:
   - Es wird eine Story (Owner, 2026-12-31)
   - Anmeldung online über Auth0 (Owner, 2026-12-31)
   - Datenbank online bei Neon im Gratis-Tarif (Owner, 2026-12-31)
   - Backend bei Render, zuerst im Gratis-Tarif (Owner, 2026-12-31)
+  - Eigene Domain von Anfang an (Owner, 2026-12-31)
   - Für umzusetzende Schritte legt die KI passende Tasks an (Owner, 2026-12-31)
   - Nutzer sind zunächst der Owner und Eingeladene; Öffnen für mehr wird erst später geklärt (Owner, 2026-12-31)
 - References: Code Backend/Dockerfile, compose.yaml, Backend/configs, Backend/src/story_game/api/config.py; Doku docs/techdocs/operations.md
 
-State confirmed after entry 2026-12-31 — Backend-Tarif (a04c55c8320a)
+State confirmed after entry 2026-12-31 — Domain (81cb4bd23eb4)
 
 ## 2026-12-31 — Themenplan
 
@@ -150,4 +151,21 @@ Zu Render (Dokumentation war nicht erreichbar, vor der Entscheidung prüfen):
 ### Open
 
 - Modelle, Konfiguration und Ablauf der Bereitstellung.
+
+## 2026-12-31 — Domain
+
+### Discussed
+
+- Start mit `onrender.com` und Weiterleitung gegenüber eigener Domain von Anfang an.
+- Mit eigener Domain: eine Adresse mit Weiterleitung oder `app.` und `api.` ohne Weiterleitung.
+
+### Decided
+
+- Gleich eigene Domain (Owner). Task `NEW-domain`.
+
+### Open
+
+- Welche Domain.
+- Aufbau der Adressen (Empfehlung: `app.` und `api.`).
+- Frontend als Render Static Site (Empfehlung, noch nicht bestätigt).
 

@@ -861,3 +861,22 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
     5. Die Schritte stehen in den Techdocs.
   - Summary: Das Backend geht zuerst kostenlos online; umsteigen kannst du
     jederzeit.
+
+- `NEW-domain` **Eigene Domain einrichten**
+  - Type: Task.
+  - Parent: `STORY-028`.
+  - Required for parent: Yes.
+  - Status: Open.
+  - Created: 2026-12-31.
+  - Priority: Normal.
+  - Dependencies: `NEW-render-backend`.
+  - Goal: Das Spiel ist von Anfang an unter einer eigenen Domain des Owners
+    mit HTTPS erreichbar.
+  - Completion criteria: 1. Domain und Adressen sind gewählt, die DNS-Einträge
+    gesetzt und die Zertifikate ausgestellt.
+    2. Die Adressen in den Einstellungen von Backend und Frontend und die
+    Rückkehradressen in Auth0 passen dazu.
+    3. Anmelden und Abmelden funktionieren unter der Domain.
+    4. Die Schritte stehen in den Techdocs.
+  - Summary: Eigene Adresse fürs Spiel; Kauf und DNS-Einträge machst du
+    selbst.

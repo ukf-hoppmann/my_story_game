@@ -2,15 +2,15 @@
 
 ## State
 
-- Goal/Status: Online-Konfiguration und Anleitung im Repository; Dienst bei Render noch nicht angelegt. (2026-12-31)
-- Next step: Owner legt den Web Service nach der Anleitung an. (2026-12-31)
-- Open: Erster Deploy, Regionen, Bewertung der Aufweckzeit, Wechsel auf prod. (2026-12-31)
+- Goal/Status: Dienst bei Render läuft, erster Deploy erfolgreich; /health noch nicht bestätigt. (2026-12-31)
+- Next step: /health prüfen, dann Frontend (TASK-148) und Domain (TASK-147). (2026-12-31)
+- Open: /health, Region, Auto-Deploy aus, Bewertung der Aufweckzeit, Wechsel auf prod. (2026-12-31)
 - Decided:
   - Log-Modus zunächst debug, später prod (Owner, 2026-12-31)
   - Konfiguration in configs/app.online.toml, LLM-Dateien als Secret Files (Owner, 2026-12-31)
 - References: Doku docs/techdocs/operations/render.md; Code Backend/configs/app.online.toml
 
-State confirmed after entry 2026-12-31 — Plan (8be625bbe03a)
+State confirmed after entry 2026-12-31 — Erster Deploy (6b784625c3d2)
 
 ## 2026-12-31 — Plan
 
@@ -26,3 +26,17 @@ State confirmed after entry 2026-12-31 — Plan (8be625bbe03a)
 ### Open
 
 - Erster Deploy.
+
+## 2026-12-31 — Erster Deploy
+
+### Discussed
+
+- Render meldet `Deploy succeeded | Live` für Stand 210f4a5, Dauer 52 s (Screenshot des Owners).
+
+### Decided
+
+- Nichts Neues.
+
+### Open
+
+- Antwort von `/health`.

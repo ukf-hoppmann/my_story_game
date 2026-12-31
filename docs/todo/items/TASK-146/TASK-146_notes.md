@@ -2,15 +2,15 @@
 
 ## State
 
-- Goal/Status: Backend läuft bei Render, /health antwortet. (2026-12-31)
-- Next step: Frontend (TASK-148) und Domain (TASK-147); danach Gemini in den Einstellungen wählen. (2026-12-31)
-- Open: Region, Auto-Deploy aus, Gemini-Wahl, Bewertung der Aufweckzeit, Wechsel auf prod. (2026-12-31)
+- Goal/Status: Backend läuft online, ein Spielzug mit Gemini klappt. (2026-12-31)
+- Next step: Aufweckzeit bewerten, Auto-Deploy prüfen. (2026-12-31)
+- Open: Auto-Deploy aus, Gemini für alle Aufgaben, Bewertung der Aufweckzeit, Wechsel auf prod. (2026-12-31)
 - Decided:
   - Log-Modus zunächst debug, später prod (Owner, 2026-12-31)
   - Konfiguration in configs/app.online.toml, LLM-Dateien als Secret Files (Owner, 2026-12-31)
 - References: Doku docs/techdocs/operations/render.md; Code Backend/configs/app.online.toml
 
-State confirmed after entry 2026-12-31 — Health (94df2c254839)
+State confirmed after entry 2026-12-31 — Erster Spielzug (8d967f19f6ee)
 
 ## 2026-12-31 — Plan
 
@@ -54,3 +54,17 @@ State confirmed after entry 2026-12-31 — Health (94df2c254839)
 ### Open
 
 - Frontend und Domain.
+
+## 2026-12-31 — Erster Spielzug
+
+### Discussed
+
+- Spielzug unter story.hopploh.de klappt (Angabe des Owners).
+
+### Decided
+
+- Nichts Neues.
+
+### Open
+
+- Auto-Deploy, Aufweckzeit, prod.

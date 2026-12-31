@@ -2,8 +2,8 @@
 
 ## State
 
-- Goal/Status: Unwichtig Gewordenes regelmäßig aufräumen; umgesetzt und in `main` (Backend 0.15.2); Nacharbeit zu Verbrauchtem umgesetzt und geprüft, noch nicht in `main`; wartet auf Bestätigung. (2026-12-31)
-- Next step: Owner entscheidet über den Merge der Nacharbeit, spielt dann ein längeres Spiel mit dem echten Modell und bestätigt die Task. (2026-12-31)
+- Goal/Status: Unwichtig Gewordenes regelmäßig aufräumen, Verbrauchtes bleibt weg; umgesetzt, geprüft und in `main` (Backend 0.15.4); wartet auf Bestätigung. (2026-12-31)
+- Next step: Owner spielt ein neues, längeres Spiel mit dem echten Modell, sieht den Verlauf der Welt-Ansicht an und bestätigt die Task. (2026-12-31)
 - Open:
   - Wie gut das echte Modell urteilt, zeigt erst ein längeres Spiel (2026-12-30)
 - Decided:
@@ -18,7 +18,7 @@
   - Das Vergessen liegt vollständig hier, `TASK-049` legt Wissen nur an (Owner, 2026-12-26)
 - References: Spec TASK-096_spec.md; TASK-142, TASK-049, TASK-080, STORY-022
 
-State confirmed after entry 2026-12-31 — Verbrauchtes bleibt weg, umgesetzt (5c46678d0765)
+State confirmed after entry 2026-12-31 — Nacharbeit geprüft und gemergt (5c95378e09f7)
 
 ## 2026-12-30 — Planung
 
@@ -159,3 +159,16 @@ State confirmed after entry 2026-12-31 — Verbrauchtes bleibt weg, umgesetzt (5
 
 - Siehe Kopf.
 
+## 2026-12-31 — Nacharbeit geprüft und gemergt
+
+### Discussed
+
+- Prüfung in der Planungs-Session, zusammengeführt mit dem neuesten `main`: Code, Regeltext und Tests passen, keine Befunde.
+
+### Decided
+
+- Nach `main` gemergt (Owner), Merge 0e76d53, Release Backend 0.15.4.
+
+### Open
+
+- Siehe Kopf.

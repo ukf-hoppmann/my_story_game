@@ -89,7 +89,7 @@ Composite: ApproveWorldChanges                 (unverändert, für Start und Zug
 - Wird ein Fakt aufgeräumt, verschwindet auch sein vergessenes Wissen aus der
   Welt-Ansicht, wie jedes andere Wissen über ihn.
 
-## Regeländerungen (brauchen die Freigabe des Owners)
+## Regeländerungen (vom Owner freigegeben am 2026-12-31)
 
 1. `llm-integration` §6, Punkt „Extraction MAY state for a fact …“, erster
    Satz: "Extraction MAY state for a fact which characters know, learn, or

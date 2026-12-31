@@ -898,3 +898,26 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
     2. Direkt aufgerufene Unterseiten laden.
     3. Die Schritte stehen in den Techdocs.
   - Summary: Die Oberfläche geht online.
+
+- `NEW-bilder-schalter` **Szenenbilder wählen: aus, Button, alle x Züge oder beides**
+  - Type: Task.
+  - Parent: `STORY-028`.
+  - Required for parent: Yes.
+  - Status: Open.
+  - Created: 2026-12-31.
+  - Priority: Normal.
+  - Dependencies: None.
+  - Goal: Der Admin stellt in den Einstellungen ein, wie Szenenbilder
+    entstehen: gar nicht, nur per Button, nur automatisch alle x Züge oder
+    beides. Online startet das Spiel ohne Bilder und ohne Button.
+  - Completion criteria: 1. In den Einstellungen sind die vier Zustände
+    wählbar; die Wahl wirkt ohne Neustart.
+    2. Der Button zum Erzeugen ist nur sichtbar, wenn er eingeschaltet ist,
+    und das Backend lehnt die Erzeugung per Button sonst ab.
+    3. Automatisch entsteht nur ein Bild, wenn die Automatik eingeschaltet
+    ist.
+    4. Bei „aus“ entsteht kein Bild; vorhandene Bilder bleiben sichtbar.
+    5. Eine bestehende Installation verhält sich nach dem Update wie vorher.
+    6. Tests und Techdocs sind aktualisiert.
+  - Summary: Du entscheidest in den Einstellungen, ob und wie Bilder
+    entstehen; online startest du ohne.

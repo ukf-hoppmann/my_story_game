@@ -3,8 +3,8 @@
 ## State
 
 - Goal/Status: Offen, Themen gesammelt, noch nichts entschieden. (2026-12-31)
-- Next step: Szenenbilder online klären: Modal nutzen oder zuerst abschalten. (2026-12-31)
-- Open: Frontend und die weiteren Themen; Übernahme lokaler Daten; Einzelheiten zu Auth0. (2026-12-31)
+- Next step: Geheimnisse, Konfiguration und Ablauf der Bereitstellung klären. (2026-12-31)
+- Open: Konfiguration, Ablauf, Zugang, Betrieb; Übernahme lokaler Daten; Einzelheiten zu Auth0. (2026-12-31)
 - Decided:
   - Es wird eine Story (Owner, 2026-12-31)
   - Anmeldung online über Auth0 (Owner, 2026-12-31)
@@ -13,11 +13,12 @@
   - Eigene Domain von Anfang an (Owner, 2026-12-31)
   - `story.hopploh.de` für das Frontend (Render Static Site), `api.hopploh.de` für das Backend (Owner, 2026-12-31)
   - Modelle online: Gemini (Owner, 2026-12-31)
+  - Online zuerst ohne Bilder und Button; Bilder werden in den Einstellungen wählbar (Owner, 2026-12-31)
   - Für umzusetzende Schritte legt die KI passende Tasks an (Owner, 2026-12-31)
   - Nutzer sind zunächst der Owner und Eingeladene; Öffnen für mehr wird erst später geklärt (Owner, 2026-12-31)
 - References: Code Backend/Dockerfile, compose.yaml, Backend/configs, Backend/src/story_game/api/config.py; Doku docs/techdocs/operations.md
 
-State confirmed after entry 2026-12-31 — Frontend-Adresse und Modelle (9d8097972e01)
+State confirmed after entry 2026-12-31 — Szenenbilder (571ae675a0a3)
 
 ## 2026-12-31 — Themenplan
 
@@ -200,4 +201,18 @@ Zu Render (Dokumentation war nicht erreichbar, vor der Entscheidung prüfen):
 ### Open
 
 - Szenenbilder, Konfiguration, Ablauf der Bereitstellung.
+
+## 2026-12-31 — Szenenbilder
+
+### Discussed
+
+- Heute: `scene_image.enabled` in `app.toml` schaltet alles ab (Neustart nötig, Button verschwindet); die Automatik alle x Züge ist in den Einstellungen wählbar; den Button allein kann man nicht abschalten.
+
+### Decided
+
+- Online zuerst ohne Bilder. Zum Deployen wird wählbar: ganz aus, Button, alle x Züge oder beides (Owner). Task `NEW-bilder-schalter`.
+
+### Open
+
+- Ob der Hauptschalter in `app.toml` daneben bleibt (Frage der Umsetzung).
 

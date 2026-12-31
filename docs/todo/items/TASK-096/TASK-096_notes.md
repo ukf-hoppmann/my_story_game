@@ -2,12 +2,12 @@
 
 ## State
 
-- Goal/Status: Unwichtig Gewordenes regelmäßig aufräumen; umgesetzt, geprüft und in `main` (Backend 0.15.2); wartet auf Bestätigung. (2026-12-30)
-- Next step: Owner spielt ein längeres Spiel mit dem echten Modell, sieht den Verlauf der Welt-Ansicht an und bestätigt die Task. (2026-12-30)
+- Goal/Status: Unwichtig Gewordenes regelmäßig aufräumen; umgesetzt und in `main` (Backend 0.15.2); Nacharbeit zu Verbrauchtem umgesetzt und geprüft, noch nicht in `main`; wartet auf Bestätigung. (2026-12-31)
+- Next step: Owner entscheidet über den Merge der Nacharbeit, spielt dann ein längeres Spiel mit dem echten Modell und bestätigt die Task. (2026-12-31)
 - Open:
   - Wie gut das echte Modell urteilt, zeigt erst ein längeres Spiel (2026-12-30)
-  - Ein verbrauchter Gegenstand mit Besitzer kann jetzt als „derselbe“ zurückkommen, wenn ein gleichnamiger auftaucht; Owner prüft, ob das so gewollt ist (2026-12-30)
 - Decided:
+  - Verbrauchtes oder Zerstörtes bleibt weg; neuer Regeltext freigegeben (Owner, 2026-12-31)
   - Merge nach `main` vor dem Test mit dem echten Modell (Owner, 2026-12-30)
   - Plan, neue Beschreibung und vier Regeltexte freigegeben; Umsetzung in neuer Session mit Sonnet (Owner, 2026-12-30)
   - Speichern, seit welchem Zug etwas dabei ist; Schonfrist statt „die neuesten 10 bleiben“ (Owner, 2026-12-30)
@@ -18,7 +18,7 @@
   - Das Vergessen liegt vollständig hier, `TASK-049` legt Wissen nur an (Owner, 2026-12-26)
 - References: Spec TASK-096_spec.md; TASK-142, TASK-049, TASK-080, STORY-022
 
-State confirmed after entry 2026-12-30 — Prüfung und Merge (c7115d100524)
+State confirmed after entry 2026-12-31 — Verbrauchtes bleibt weg, umgesetzt (5c46678d0765)
 
 ## 2026-12-30 — Planung
 
@@ -126,3 +126,36 @@ State confirmed after entry 2026-12-30 — Prüfung und Merge (c7115d100524)
 ### Open
 
 - Siehe Kopf.
+
+## 2026-12-31 — Verbrauchtes bleibt weg
+
+### Discussed
+
+- Die Anwendung speichert heute nicht, warum ein Gegenstand nicht mehr aktiv ist (verbraucht, liegen gelassen, aufgeräumt).
+- Vorschlag: eine leere Spalte mit dem Grund. Über den Besitzer kommt nur Aufgeräumtes zurück, über den Ort alles außer Verbrauchtem. Einträge ohne Grund (laufende Spiele) verhalten sich wie vor diesem Task.
+- Verworfen: die Rückkehr über den Besitzer streichen (Aufgeräumtes käme dann ohne seine Geschichte neu); beim Verbrauchen den Besitz löschen (der Verlauf verliert, wem es gehörte).
+- Vorgeschlagener Regeltext statt des bisherigen Satzes: „A later new item that carries the name of an inactive item is not created when the place of that item is in the scene before or after the turn, or, for a tidied item, its owner is: the inactive item becomes active again. An item the narration used up or destroyed never comes back. Every inactive item stores why it left.“
+
+### Decided
+
+- Verbrauchtes bleibt weg (Owner).
+
+### Open
+
+- Siehe Kopf.
+
+## 2026-12-31 — Verbrauchtes bleibt weg, umgesetzt
+
+### Discussed
+
+- Regeltext freigegeben und wortgetreu eingetragen; Grund in neuer Spalte `inactive_reason` (Migration 032).
+- Zwei ältere Tests erwarten beim Verbrauchen jetzt den Grund.
+
+### Decided
+
+- Neuer Regeltext freigegeben (Owner).
+
+### Open
+
+- Siehe Kopf.
+

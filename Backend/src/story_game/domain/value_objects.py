@@ -153,6 +153,17 @@ class GameRole(StrEnum):
     PLAYER = "player"
 
 
+class InactiveReason(StrEnum):
+    """Why an entity is no longer active."""
+
+    USED_UP = "used_up"
+    """The narration used it up or destroyed it; it never comes back."""
+    LEFT = "left"
+    """Left behind when the scene moved on."""
+    TIDIED = "tidied"
+    """No longer relevant."""
+
+
 class GoalKind(StrEnum):
     """Priority of an objective in the structured world state."""
 

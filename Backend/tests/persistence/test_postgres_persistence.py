@@ -47,6 +47,7 @@ from story_game.domain import (  # noqa: E402
     ApprovedChangeSet,
     EntityKind,
     Fact,
+    InactiveReason,
     FactLifetime,
     GameConfiguration,
     GameRole,
@@ -823,10 +824,17 @@ def test_active_since_roundtrips_and_old_rows_have_none(
     lamp = WorldEntity(
         sid("lamp"), EntityKind.ITEM, "Lampe", active_since=StorySequence(3)
     )
+    cup = WorldEntity(
+        sid("cup"),
+        EntityKind.ITEM,
+        "Becher",
+        inactive_at=StorySequence(4),
+        inactive_reason=InactiveReason.TIDIED,
+    )
     fact = Fact(sid("f-lamp"), "Die Lampe brennt.", active_since=StorySequence(2))
     world = replace(
         state.world,
-        entities=(*state.world.entities, lamp),
+        entities=(*state.world.entities, lamp, cup),
         facts=(*state.world.facts, fact),
     )
 

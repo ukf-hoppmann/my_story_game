@@ -16,6 +16,7 @@ from story_game.domain import (
     CharacterProfile,
     Condition,
     EntityKind,
+    InactiveReason,
     EntityLink,
     Fact,
     FactLifetime,
@@ -133,6 +134,9 @@ def entity_values(
         "inactive_at": _sequence_value(entity.inactive_at),
         "profile": jsonb(_profile_values(entity.profile)),
         "active_since": _sequence_value(entity.active_since),
+        "inactive_reason": (
+            None if entity.inactive_reason is None else entity.inactive_reason.value
+        ),
     }
 
 
@@ -165,6 +169,7 @@ def _profile_from_row(row: Mapping[str, Any]) -> CharacterProfile:
 
 def entity_from_row(row: Mapping[str, Any]) -> WorldEntity:
     actor_role = row.get("actor_role")
+    reason = row.get("inactive_reason")
     return WorldEntity(
         stable_id_from_row(row, "entity_id"),
         EntityKind(_text(row, "kind")),
@@ -185,6 +190,7 @@ def entity_from_row(row: Mapping[str, Any]) -> WorldEntity:
         _optional_sequence(row),
         _profile_from_row(row),
         _optional_sequence(row, "active_since"),
+        None if reason is None else InactiveReason(str(reason)),
     )
 
 

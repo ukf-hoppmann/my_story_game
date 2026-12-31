@@ -76,7 +76,10 @@ Antwortet mit einer Liste `obsolete[]` aus `handle` und `reason`:
 - Wissen über einen Fakt verschwindet mit ihm (`active_knowledge`).
 - Besitz und Ort eines Gegenstands verschwinden mit ihm (`active_links`).
 - Taucht ein entfernter Gegenstand wieder auf, wird der alte wieder aktiv, wenn
-  sein Ort oder neu sein Besitzer zur Szene gehört (`FindReturningItems`).
+  sein Ort zur Szene gehört, beim Aufgeräumten auch sein Besitzer
+  (`FindReturningItems`). Verbrauchtes oder Zerstörtes kommt nie zurück; dafür
+  wird der Grund gespeichert (`inactive_reason`, Freigabe des Owners am
+  2026-12-31).
 - Wird ein entfernter Fakt wieder wichtig, legt die Extraktion ihn neu an.
 
 ## Aufbau

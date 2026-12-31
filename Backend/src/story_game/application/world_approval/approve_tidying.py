@@ -33,6 +33,7 @@ from story_game.domain import (
     DeactivateEntity,
     DeactivateFact,
     GrantKnowledge,
+    InactiveReason,
     InvariantCode,
     ReactivateEntity,
     RemoveLink,
@@ -118,7 +119,10 @@ class ApproveTidying:
                 cause = DropCause.OVER_LIMIT
             else:
                 removed_items += 1
-                operations.append(DeactivateEntity(target, request.sequence))
+                operations.append(DeactivateEntity(
+                        target, request.sequence, InactiveReason.TIDIED
+                    )
+                )
             if target is not None:
                 seen.add(target)
             if cause is not None:

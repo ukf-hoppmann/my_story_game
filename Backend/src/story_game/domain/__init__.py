@@ -44,6 +44,7 @@ from .story import StoryInitialization, StorySummarySegment, StoryState, StoryTu
 from .value_objects import (
     ActorRole,
     EntityKind,
+    InactiveReason,
     GameRole,
     GameRunStatus,
     GoalKind,
@@ -91,6 +92,7 @@ __all__ = [
     "CreateEntity",
     "DomainError",
     "EntityKind",
+    "InactiveReason",
     "EntityLink",
     "Fact",
     "FactLifetime",

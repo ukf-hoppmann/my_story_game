@@ -16,7 +16,7 @@
   - Vergessen durch die Handlung wird ein eigener, späterer Task (Owner, 2026-12-30)
   - Gemeint ist: Fakten, Geheimnisse, Wissen und Gegenstände sollen wieder weggehen, damit sich nicht alles ansammelt (Owner, 2026-12-30)
   - Das Vergessen liegt vollständig hier, `TASK-049` legt Wissen nur an (Owner, 2026-12-26)
-- References: Spec TASK-096_spec.md; NEW-figur-vergisst, TASK-049, TASK-080, STORY-022
+- References: Spec TASK-096_spec.md; TASK-142, TASK-049, TASK-080, STORY-022
 
 State confirmed after entry 2026-12-30 — Prüfung und Merge (c7115d100524)
 

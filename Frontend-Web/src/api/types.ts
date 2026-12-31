@@ -626,6 +626,11 @@ export interface SaveModelSettingRequest {
 }
 
 /** Name one task, or send `{}` to reset every task. */
+export interface ApplyModelToAllTasksRequest {
+  provider_id: string;
+  model_id: string;
+}
+
 export interface ResetModelSettingsRequest {
   task?: AdminModelTask;
 }

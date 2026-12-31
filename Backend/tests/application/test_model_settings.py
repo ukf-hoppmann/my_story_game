@@ -14,6 +14,8 @@ from story_game.application.llm import (
     ModelSelection,
 )
 from story_game.application.model_settings import (
+    ApplyModelToAllTasks,
+    ApplyModelToAllTasksRequest,
     ListModelSettingHistory,
     ListModelSettingHistoryRequest,
     ListModelSettings,
@@ -65,6 +67,9 @@ class _Operations:
         )
         self.reset = ResetModelSettings(
             self.source, self.store, self.store, StableId.new, clock
+        )
+        self.apply_all = ApplyModelToAllTasks(
+            self.store, self.store, self.source, StableId.new, clock
         )
         self.resolver = ManagedGenerationConfigurationResolver(self.store, self.source)
 
@@ -367,4 +372,50 @@ def test_a_second_start_after_a_renewal_writes_nothing() -> None:
 
     assert isinstance(result, Success)
     assert result.data.seeded is False
+    assert ops.store.rows == rows_before
+
+
+def _shared_models() -> _Operations:
+    """Each provider offers the same model for every task, as in ``llm.toml``."""
+    ops = _Operations()
+    ops.source.candidate_list = tuple(
+        replace(c, model_id=f"{c.provider_id}-model") for c in ops.source.candidate_list
+    )
+    return ops
+
+
+def test_applying_one_model_to_all_tasks_keeps_each_tasks_options() -> None:
+    ops = _shared_models().seeded()
+    before = {task: ops.active(task).setting for task in GenerationTask}
+
+    result = ops.apply_all.apply(ApplyModelToAllTasksRequest("groq", "groq-model", EDITOR))
+
+    assert isinstance(result, Success)
+    assert len(result.data) == len(list(GenerationTask))
+    for task in GenerationTask:
+        active = ops.active(task)
+        assert active.source == ModelSettingSource.UI
+        assert active.created_by == EDITOR
+        assert active.setting.temperature == before[task].temperature
+        assert active.setting.max_output_tokens == before[task].max_output_tokens
+
+
+def test_applying_to_all_tasks_skips_tasks_that_already_use_the_model() -> None:
+    ops = _shared_models().seeded()
+    ops.edit(model_ref="model.story.groq")
+
+    result = ops.apply_all.apply(ApplyModelToAllTasksRequest("groq", "groq-model", EDITOR))
+
+    assert isinstance(result, Success)
+    assert STORY not in {v.setting.task for v in result.data}
+
+
+def test_applying_a_model_that_a_task_lacks_changes_nothing() -> None:
+    ops = _shared_models().seeded()
+    rows_before = list(ops.store.rows)
+
+    result = ops.apply_all.apply(ApplyModelToAllTasksRequest("lmstudio", "unknown", EDITOR))
+
+    assert isinstance(result, Failure)
+    assert result.error.kind == ModelSettingsErrorKind.INVALID_MODEL
     assert ops.store.rows == rows_before

@@ -245,4 +245,22 @@ describe("ModelSettings", () => {
       expect(within(items[1]).getByText("model.story.default (≤ 800)")).toBeInTheDocument();
     });
   });
+
+  it("applies one model to all tasks", async () => {
+    vi.spyOn(client, "listAdminModels").mockResolvedValue({
+      ...overview,
+      settings: [setting({ model_ref: "model.story.groq" }), overview.settings[1]],
+    });
+    const apply = vi.spyOn(client, "applyModelToAllTasks").mockResolvedValue({ versions: [] });
+    renderModels();
+    const choice = await screen.findByRole("combobox", { name: "Modell für alle Aufgaben" });
+    const button = screen.getByRole("button", { name: "Für alle übernehmen" });
+    expect(choice).toHaveDisplayValue("unterschiedlich");
+    expect(button).toBeDisabled();
+
+    await userEvent.selectOptions(choice, "lmstudio · qwen");
+    await userEvent.click(button);
+
+    expect(apply).toHaveBeenCalledWith({ provider_id: "lmstudio", model_id: "qwen" });
+  });
 });

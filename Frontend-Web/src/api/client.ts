@@ -4,6 +4,7 @@ import type {
   AdminModelSetting,
   AdminModelSettingList,
   AdminModelTask,
+  ApplyModelToAllTasksRequest,
   AdminPromptKind,
   AdminPromptList,
   AdminPromptVersion,
@@ -596,6 +597,16 @@ export async function saveModelSetting(
   payload: SaveModelSettingRequest,
 ): Promise<AdminModelSetting> {
   return request("/api/v1/admin/models", {
+    method: "PUT",
+    body: JSON.stringify(payload),
+  });
+}
+
+/** Admin only: makes one model the choice of every task. */
+export async function applyModelToAllTasks(
+  payload: ApplyModelToAllTasksRequest,
+): Promise<AdminModelSettingList> {
+  return request("/api/v1/admin/models/all", {
     method: "PUT",
     body: JSON.stringify(payload),
   });

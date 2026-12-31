@@ -104,6 +104,7 @@ from story_game.application.llm import (
 from story_game.application.diagnostics import DiagnosticsLog
 from story_game.application.diagnostics_reporting import ReportFrontendError
 from story_game.application.model_settings import (
+    ApplyModelToAllTasks,
     ListModelSettingHistory,
     ListModelSettings,
     ManagedGenerationConfigurationResolver,
@@ -650,6 +651,7 @@ def _compose_model_settings(
         history=ListModelSettingHistory(model_store),
         update=UpdateModelSetting(model_store, model_store, source, StableId.new, clock),
         reset=ResetModelSettings(source, model_store, model_store, StableId.new, clock),
+        apply_all=ApplyModelToAllTasks(model_store, model_store, source, StableId.new, clock),
     )
 
 

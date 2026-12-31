@@ -23,7 +23,6 @@
   }
 
   /* Grid items and fieldsets are otherwise at least as wide as their content. */
-  .settings-fields > *,
   fieldset.settings-field,
   .settings-confirm {
     min-width: 0;
@@ -146,6 +145,30 @@
   display: grid;
   grid-template-columns: 2fr 1fr 1fr;
   gap: 14px;
+}
+
+/* A long model name must not push the fields out of the card. */
+.settings-fields > *,
+.settings-fields input,
+.settings-fields select {
+  min-width: 0;
+}
+
+.settings-all-models {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 14px;
+  margin-bottom: 14px;
+}
+
+.settings-all-models .settings-field {
+  flex: 1 1 260px;
+  min-width: 0;
+}
+
+.settings-all-models .settings-error {
+  flex-basis: 100%;
 }
 
 .settings-field {

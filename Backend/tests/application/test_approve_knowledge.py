@@ -29,6 +29,7 @@ from story_game.domain import (
     ActorRole,
     EntityKind,
     Fact,
+    ForgetKnowledge,
     GrantKnowledge,
     InvariantCode,
     KnowledgeEntry,
@@ -74,14 +75,15 @@ def world() -> WorldState:
     )
 
 
-def approve(candidate, *, sequence: int | None = 3):
+def approve(candidate, *, sequence: int | None = 3, before: WorldState | None = None):
+    before = before or world()
     numbers = count(1)
     diagnostics = FakeDiagnosticsLog()
     approved = build_approve_world_changes(
         lambda: sid(f"id-{next(numbers)}"), diagnostics
     ).apply(
         ApproveWorldChangesRequest(
-            world=world(),
+            world=before,
             candidate=candidate,
             origin=ProposalOrigin.TURN,
             entity_handles=HANDLES,
@@ -89,7 +91,7 @@ def approve(candidate, *, sequence: int | None = 3):
             sequence=None if sequence is None else StorySequence(sequence),
         )
     ).data
-    result = world()
+    result = before
     for item in approved.operations:
         result = result.apply_operation(item.operation)
     return result, approved, diagnostics
@@ -318,4 +320,163 @@ def test_dropped_knowledge_is_counted_and_logged_without_model_text() -> None:
         e for e in diagnostics.recorded if isinstance(e, ProposalPartiallyApproved)
     ]
     assert (summary.approved, summary.dropped) == (0, 1)
+    assert "GeheimerName" not in repr(diagnostics.recorded)
+
+
+def forgets(*entries) -> TurnChangeCandidate:
+    return TurnChangeCandidate(
+        forgotten_knowledge=tuple(
+            CandidateKnowledge(knower, fact_handle=fact) for knower, fact in entries
+        )
+    )
+
+
+def entries(state: WorldState, fact_id) -> list[tuple[object, int, int | None]]:
+    return [
+        (
+            entry.actor_id,
+            entry.learned_at.value,
+            None if entry.forgotten_at is None else entry.forgotten_at.value,
+        )
+        for entry in state.knowledge
+        if entry.fact_id == fact_id
+    ]
+
+
+def test_forgetting_keeps_the_entry_marked_with_the_turn() -> None:
+    state, approved, diagnostics = approve(forgets(("e3", "f2")))
+
+    assert entries(state, SECRET_FACT) == [(LIO, 1, 3)]
+    assert state.fact(SECRET_FACT).visibility == Visibility.director_only()
+    kinds = [type(item.operation) for item in approved.operations]
+    assert kinds == [ForgetKnowledge, SetFactVisibility]
+    assert dropped(diagnostics) == []
+
+
+def test_forgetting_what_is_not_known_drops_that_proposal_only() -> None:
+    state, _, diagnostics = approve(
+        forgets(("e2", "f2"), ("e3", "f2"), ("e3", "f2"))
+    )
+
+    assert entries(state, SECRET_FACT) == [(LIO, 1, 3)]
+    assert dropped(diagnostics) == [
+        (
+            "forgotten_knowledge",
+            0,
+            DropCause.INVARIANT,
+            InvariantCode.KNOWLEDGE_NOT_KNOWN,
+        ),
+        (
+            "forgotten_knowledge",
+            2,
+            DropCause.INVARIANT,
+            InvariantCode.KNOWLEDGE_NOT_KNOWN,
+        ),
+    ]
+
+
+def test_forgetting_what_was_forgotten_before_is_dropped() -> None:
+    before, _, _ = approve(forgets(("e3", "f2")))
+
+    state, approved, diagnostics = approve(
+        forgets(("e3", "f2")), sequence=5, before=before
+    )
+
+    assert approved.operations == ()
+    assert entries(state, SECRET_FACT) == [(LIO, 1, 3)]
+    assert dropped(diagnostics)[0][3] == InvariantCode.KNOWLEDGE_NOT_KNOWN
+
+
+def test_learning_and_forgetting_the_same_fact_drops_both() -> None:
+    state, approved, diagnostics = approve(
+        TurnChangeCandidate(
+            knowledge=(
+                CandidateKnowledge("e3", fact_handle="f2"),
+                CandidateKnowledge("e2", fact_handle="f1"),
+                CandidateKnowledge("e1", fact_handle="f1"),
+            ),
+            forgotten_knowledge=(
+                CandidateKnowledge("e3", fact_handle="f2"),
+                CandidateKnowledge("e2", fact_handle="f1"),
+            ),
+        )
+    )
+
+    assert entries(state, SECRET_FACT) == [(LIO, 1, None)]
+    assert entries(state, OPEN_FACT) == [(MIRA, 3, None)]
+    assert dropped(diagnostics) == [
+        ("knowledge", 0, DropCause.CONFLICT, None),
+        ("knowledge", 1, DropCause.CONFLICT, None),
+        ("forgotten_knowledge", 0, DropCause.CONFLICT, None),
+        ("forgotten_knowledge", 1, DropCause.CONFLICT, None),
+    ]
+
+
+def test_learning_a_forgotten_fact_again_counts_from_the_new_turn() -> None:
+    before, _, _ = approve(forgets(("e3", "f2")))
+
+    state, _, diagnostics = approve(
+        TurnChangeCandidate(knowledge=(CandidateKnowledge("e3", fact_handle="f2"),)),
+        sequence=5,
+        before=before,
+    )
+
+    assert entries(state, SECRET_FACT) == [(LIO, 5, None)]
+    assert state.fact(SECRET_FACT).visibility == Visibility.actor_known(LIO)
+    assert dropped(diagnostics) == []
+
+
+def test_the_visibility_follows_those_who_still_know_a_secret() -> None:
+    before, _, _ = approve(
+        TurnChangeCandidate(
+            knowledge=(
+                CandidateKnowledge("e1", fact_handle="f2"),
+                CandidateKnowledge("e2", fact_handle="f2"),
+            )
+        )
+    )
+    assert before.fact(SECRET_FACT).visibility == Visibility.player_known()
+
+    state, _, _ = approve(forgets(("e1", "f2"), ("e3", "f2")), before=before)
+
+    assert state.fact(SECRET_FACT).visibility == Visibility.actor_known(JONAS)
+
+
+def test_a_public_fact_stays_public_when_forgotten_and_stays_in_the_world() -> None:
+    before, _, _ = approve(
+        TurnChangeCandidate(knowledge=(CandidateKnowledge("e2", fact_handle="f1"),))
+    )
+
+    state, approved, _ = approve(forgets(("e2", "f1")), before=before)
+
+    assert state.fact(OPEN_FACT).visibility == Visibility.public()
+    assert [type(item.operation) for item in approved.operations] == [ForgetKnowledge]
+
+
+def test_an_unknown_figure_or_fact_is_dropped_without_model_text() -> None:
+    _, approved, diagnostics = approve(
+        forgets(("GeheimerName", "f2"), ("e3", "f9"), ("e4", "f2"))
+    )
+
+    assert approved.operations == ()
+    assert dropped(diagnostics) == [
+        (
+            "forgotten_knowledge",
+            0,
+            DropCause.UNKNOWN_REFERENCE,
+            InvariantCode.ENTITY_UNKNOWN,
+        ),
+        (
+            "forgotten_knowledge",
+            1,
+            DropCause.UNKNOWN_REFERENCE,
+            InvariantCode.FACT_UNKNOWN,
+        ),
+        (
+            "forgotten_knowledge",
+            2,
+            DropCause.INVARIANT,
+            InvariantCode.KNOWLEDGE_NOT_KNOWN,
+        ),
+    ]
     assert "GeheimerName" not in repr(diagnostics.recorded)

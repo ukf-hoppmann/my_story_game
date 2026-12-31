@@ -74,6 +74,7 @@ Composition Root (api/app.py: create_app / lifespan)
             │       ├── Leaf: GroupChanges
             │       ├── Leaf: ApplyChanges
             │       ├── Composite Level 4: ApproveKnowledge
+            │       │   ├── Leaf: ResolveKnowledge
             │       │   └── Leaf: DeriveFactVisibility
             │       ├── Leaf: ApproveTidying            (only in a turn, with a proposal of TidyWorld)
             │       ├── Leaf: ApproveGoals              (only with a main-quest candidate)

@@ -43,6 +43,7 @@ class InvariantCode(StrEnum):
     KNOWLEDGE_UNKNOWN_FACT = "knowledge_unknown_fact"
     KNOWLEDGE_DUPLICATE = "knowledge_duplicate"
     KNOWLEDGE_TIME_ORDER = "knowledge_time_order"
+    KNOWLEDGE_NOT_KNOWN = "knowledge_not_known"
     GOAL_UNKNOWN_ENTITY = "goal_unknown_entity"
     GOAL_REFERENCE_DUPLICATE = "goal_reference_duplicate"
     GOAL_UNKNOWN = "goal_unknown"

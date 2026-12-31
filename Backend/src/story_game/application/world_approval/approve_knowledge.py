@@ -1,4 +1,5 @@
-"""Approve who knows which fact, and derive the visibility of secret ones.
+"""Approve who learns and who forgets which fact, and derive the visibility of
+secret ones.
 
 A step of the world-change approval after the other changes (``story-turn``
 rule 4, "Knowledge"). Nothing here writes state.
@@ -21,15 +22,16 @@ from story_game.application.world_approval.derive_fact_visibility import (
     DeriveFactVisibility,
     DeriveFactVisibilityRequest,
 )
-from story_game.application.world_approval.references import (
-    References,
-    UnknownReference,
-    UnusableReference,
-    resolve,
+from story_game.application.world_approval.references import References
+from story_game.application.world_approval.resolve_knowledge import (
+    ResolvedKnowledge,
+    ResolveKnowledge,
+    ResolveKnowledgeRequest,
 )
 from story_game.domain import (
     ActorRole,
     DomainError,
+    ForgetKnowledge,
     GrantKnowledge,
     InvariantCode,
     KnowledgeEntry,
@@ -67,96 +69,93 @@ class ApprovedKnowledge:
 
 
 class ApproveKnowledge:
-    """Grant what holds entry by entry, then set the visibility of secret facts.
+    """Grant and forget what holds entry by entry, then set the visibility of
+    the secret facts concerned.
 
-    A new fact is secret when the proposal says so; an existing one when it is
-    not public. A public fact stays public. The visibility of a secret fact is
-    derived again when someone learns it.
+    A figure that both learns and forgets a fact does neither. A new fact is
+    secret when the proposal says so; an existing one when it is not public. A
+    public fact stays public. The visibility of a secret fact is derived again
+    from those who still know it.
     """
 
-    def __init__(self, derive_visibility: DeriveFactVisibility) -> None:
+    def __init__(
+        self,
+        resolve_knowledge: ResolveKnowledge,
+        derive_visibility: DeriveFactVisibility,
+    ) -> None:
+        self._resolve_knowledge = resolve_knowledge
         self._derive_visibility = derive_visibility
 
     def apply(self, request: ApproveKnowledgeRequest) -> Success[ApprovedKnowledge]:
         world = request.world
-        learned_at = request.sequence or _OPENING
+        turn = request.sequence or _OPENING
         operations: list[ApprovedOperation] = []
         drops: dict[ItemKey, Drop] = {}
         evidence: dict[StableId, str | None] = {}
-        for index, item in enumerate(request.candidate.knowledge):
-            key = ("knowledge", index)
-            found = self._resolve(request, world, item)
-            if isinstance(found, Drop):
-                drops[key] = found
-                continue
-            actor_id, fact_id = found
-            if any(
-                entry.actor_id == actor_id and entry.fact_id == fact_id
-                for entry in world.knowledge
-            ):
-                drops[key] = Drop(DropCause.DUPLICATE)
-                continue
-            operation = GrantKnowledge(KnowledgeEntry(actor_id, fact_id, learned_at))
-            try:
-                world = world.apply_operation(operation)
-            except DomainError as error:
-                code = getattr(error, "code", InvariantCode.UNCLASSIFIED)
-                drops[key] = Drop(DropCause.INVARIANT, code, reason=str(error))
-                continue
-            quote = item.evidence or _quote_of_fact(request.candidate, item)
-            operations.append(ApprovedOperation(operation, quote))
-            evidence[fact_id] = quote
+        learned = self._resolved(request, request.candidate.knowledge)
+        forgotten = self._resolved(request, request.candidate.forgotten_knowledge)
+        conflicts = _pairs(learned) & _pairs(forgotten)
+        for area, entries in (
+            ("knowledge", learned),
+            ("forgotten_knowledge", forgotten),
+        ):
+            for index, (item, found) in enumerate(entries):
+                key = (area, index)
+                if isinstance(found, Drop):
+                    drops[key] = found
+                    continue
+                if found in conflicts:
+                    drops[key] = Drop(DropCause.CONFLICT)
+                    continue
+                operation: GrantKnowledge | ForgetKnowledge
+                if area == "forgotten_knowledge":
+                    operation = ForgetKnowledge(found.actor_id, found.fact_id, turn)
+                elif _knows(world, found):
+                    drops[key] = Drop(DropCause.DUPLICATE)
+                    continue
+                else:
+                    operation = GrantKnowledge(
+                        KnowledgeEntry(found.actor_id, found.fact_id, turn)
+                    )
+                try:
+                    world = world.apply_operation(operation)
+                except DomainError as error:
+                    code = getattr(error, "code", InvariantCode.UNCLASSIFIED)
+                    drops[key] = Drop(DropCause.INVARIANT, code, reason=str(error))
+                    continue
+                quote = item.evidence or _quote_of_fact(request.candidate, item)
+                operations.append(ApprovedOperation(operation, quote))
+                evidence[found.fact_id] = quote
         operations += self._visibilities(request, world, evidence)
         return Success(ApprovedKnowledge(tuple(operations), drops))
 
-    def _resolve(
+    def _resolved(
         self,
         request: ApproveKnowledgeRequest,
-        world: WorldState,
-        item: CandidateKnowledge,
-    ) -> tuple[StableId, StableId] | Drop:
-        """The actor and the fact of an entry, else why there is none."""
-        if item.added_fact is not None:
-            if item.added_fact >= len(request.candidate.added_facts):
-                return Drop(DropCause.UNKNOWN_REFERENCE, InvariantCode.FACT_UNKNOWN)
-            fact_id = request.facts.get(item.added_fact)
-            if fact_id is None:
-                return Drop(
-                    DropCause.DEPENDENCY,
-                    dependency=("added_facts", item.added_fact),
-                )
-        else:
-            assert item.fact_handle is not None
-            try:
-                fact_id = resolve(item.fact_handle, request.fact_handles)
-            except UnknownReference as error:
-                return Drop(
-                    DropCause.UNKNOWN_REFERENCE,
-                    InvariantCode.FACT_UNKNOWN,
-                    error.shape,
-                    reason=str(error),
-                )
-        try:
-            actor_id = request.references.entity(item.knower_ref)
-        except UnusableReference as error:
-            return Drop(DropCause.DEPENDENCY, dependency=error.entity)
-        except UnknownReference as error:
-            return Drop(
-                DropCause.UNKNOWN_REFERENCE,
-                InvariantCode.ENTITY_UNKNOWN,
-                error.shape,
-                reason=str(error),
+        items: tuple[CandidateKnowledge, ...],
+    ) -> list[tuple[CandidateKnowledge, ResolvedKnowledge | Drop]]:
+        return [
+            (
+                item,
+                self._resolve_knowledge.apply(
+                    ResolveKnowledgeRequest(
+                        item,
+                        request.candidate,
+                        request.references,
+                        request.fact_handles,
+                        request.facts,
+                        request.drops,
+                    )
+                ).data,
             )
-        new_entity = request.references.new_entities.get(actor_id)
-        if new_entity is not None and new_entity in request.drops:
-            return Drop(DropCause.DEPENDENCY, dependency=new_entity)
-        return actor_id, fact_id
+            for item in items
+        ]
 
     def _visibilities(
         self,
         request: ApproveKnowledgeRequest,
         world: WorldState,
-        learned: Mapping[StableId, str | None],
+        changed: Mapping[StableId, str | None],
     ) -> list[ApprovedOperation]:
         new_secrets = {
             request.facts[index]: item.evidence
@@ -173,7 +172,7 @@ class ApproveKnowledge:
         operations: list[ApprovedOperation] = []
         for fact in world.facts:
             secret = fact.id in new_secrets or (
-                fact.id in learned and fact.visibility != Visibility.public()
+                fact.id in changed and fact.visibility != Visibility.public()
             )
             if not secret:
                 continue
@@ -192,10 +191,25 @@ class ApproveKnowledge:
                 operations.append(
                     ApprovedOperation(
                         SetFactVisibility(fact.id, visibility),
-                        learned.get(fact.id) or new_secrets.get(fact.id),
+                        changed.get(fact.id) or new_secrets.get(fact.id),
                     )
                 )
         return operations
+
+
+def _pairs(
+    entries: list[tuple[CandidateKnowledge, ResolvedKnowledge | Drop]],
+) -> set[ResolvedKnowledge]:
+    return {found for _, found in entries if isinstance(found, ResolvedKnowledge)}
+
+
+def _knows(world: WorldState, found: ResolvedKnowledge) -> bool:
+    return any(
+        entry.actor_id == found.actor_id
+        and entry.fact_id == found.fact_id
+        and entry.forgotten_at is None
+        for entry in world.knowledge
+    )
 
 
 def _quote_of_fact(

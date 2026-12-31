@@ -394,3 +394,18 @@ def test_the_opening_takes_over_knowers_and_secrets_from_turn_one() -> None:
         (jonas.id, fact.id, 1)
     ]
     assert fact.visibility == Visibility.actor_known(jonas.id)
+
+
+def test_the_opening_takes_over_no_forgetting() -> None:
+    world, diagnostics = approve(
+        TurnChangeCandidate(
+            new_entities=(character("n1", "Jonas"),),
+            added_facts=(CandidateFact("Er ist der Erbe.", "n1", secret=True),),
+            knowledge=(CandidateKnowledge("n1", added_fact=0),),
+            forgotten_knowledge=(CandidateKnowledge("n1", added_fact=0),),
+        )
+    )
+
+    (entry,) = world.knowledge
+    assert entry.forgotten_at is None
+    assert dropped(diagnostics) == []

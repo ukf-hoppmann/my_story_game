@@ -173,8 +173,8 @@ contract remains binding together with this scope.
 - The Domain keeps allowing equally named entities, but the approval of a turn
   proposal MUST NOT create one: a new entity that names an existing one is
   redirected to it (scope `story-turn`, rule 4).
-- Extraction MAY state for a fact which characters know or learn it and whether
-  the narration keeps it secret. It MUST NOT choose a visibility; the
+- Extraction MAY state for a fact which characters know, learn, or forget it and
+  whether the narration keeps it secret. It MUST NOT choose a visibility; the
   Application derives the visibility from both and from the player roles.
 
 ## 6a. Initial WorldState extraction

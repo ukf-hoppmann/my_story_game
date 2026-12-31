@@ -221,3 +221,40 @@ def test_without_a_proposal_nothing_changes() -> None:
     result = Run(proposal(), world())
 
     assert gone(result) == set()
+
+
+def known_world(*more: KnowledgeEntry) -> WorldState:
+    base = world()
+    return replace(base, knowledge=(*base.knowledge, *more))
+
+
+def forgets(knower: str, fact_handle: str):
+    return proposal(
+        forgotten_knowledge=(CandidateKnowledge(knower, fact_handle=fact_handle),)
+    )
+
+
+def test_a_fact_that_is_just_forgotten_is_not_in_use() -> None:
+    base = known_world(KnowledgeEntry(HOST, DEBT, StorySequence(1)))
+
+    result = run("f1", base=base, turn=forgets("e2", "x1"))
+
+    assert gone(result) == {DEBT}
+    assert causes(result) == []
+
+
+def test_a_secret_whose_visibility_stays_leaves_when_forgotten() -> None:
+    base = known_world(KnowledgeEntry(JORIN, SECRET, StorySequence(2)))
+
+    result = run("f2", base=base, turn=forgets("e1", "x2"))
+
+    assert gone(result) == {SECRET}
+    assert causes(result) == []
+
+
+def test_a_secret_whose_visibility_changes_waits_for_the_next_pass() -> None:
+    result = run("f2", turn=forgets("e2", "x2"))
+
+    assert gone(result) == set()
+    assert causes(result) == [(0, DropCause.STILL_IN_USE)]
+    assert result.after.fact(SECRET).visibility == Visibility.director_only()

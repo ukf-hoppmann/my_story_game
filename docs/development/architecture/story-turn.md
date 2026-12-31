@@ -104,6 +104,11 @@ addition to architecture.md and architecture/llm-integration.md. -->
      new fact that equals an active one goes to that one. A character that
      already knows a fact keeps its entry. The visibility of a secret fact is
      derived without a model call from who knows it; a public fact stays public.
+     A character that forgets a fact keeps its entry, marked with the turn; from
+     then on the entry does not count as knowledge and is in no prompt input.
+     Learning the fact again makes the entry count from that turn. When one
+     proposal lets a character both learn and forget the same fact, both are
+     dropped.
    - **Tidying:** Facts and items the tidying call names as no longer relevant
      are marked inactive after the other changes. Every fact and entity stores
      since which turn it is active. Entries within a fixed grace period, scene

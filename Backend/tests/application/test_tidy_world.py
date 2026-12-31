@@ -186,3 +186,17 @@ def test_a_failed_call_is_logged_and_not_repeated() -> None:
         "world_tidy"
     ]
     assert [e.error_kind for e in diagnostics.recorded if isinstance(e, WorldTidyFailed)]
+
+
+def test_who_forgot_a_fact_is_not_named_as_knowing_it() -> None:
+    port = Port()
+    state = secret_world()
+    forgotten = KnowledgeEntry(
+        w.MAREN, sid("f-debt"), StorySequence(1), StorySequence(2)
+    )
+    state = replace(state, world=replace(state.world, knowledge=(forgotten,)))
+
+    apply(tidy(port), state)
+
+    (call,) = port.calls
+    assert call.request.facts[1] == "f2: Maren: Sie schuldet Geld."

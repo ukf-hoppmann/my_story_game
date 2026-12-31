@@ -327,6 +327,18 @@ def test_the_opening_adds_its_task_to_every_call(split: int) -> None:
         )
 
 
+@pytest.mark.parametrize(
+    "task_id", ["worldstate_extraction", "worldstate_extraction_facts"]
+)
+def test_the_prompts_that_ask_for_facts_ask_who_forgot_one(task_id: str) -> None:
+    text = " ".join(_package().task(task_id).text.split())
+
+    assert "forgotten_facts" in text and "forgotten_by" in text
+    assert "nicht erwähnt, leugnet, darüber lügt" in text
+    assert "Im Zweifel bleibt die Liste leer" in text
+    assert "(wissen: …)" in text
+
+
 def test_the_opening_prompt_says_what_differs_at_the_start() -> None:
     text = " ".join(_package().task("worldstate_extraction_opening").text.split())
 
@@ -334,6 +346,7 @@ def test_the_opening_prompt_says_what_differs_at_the_start() -> None:
     assert "Schauplatz" in text and "located_in" in text
     assert "„Ich“" in text and "„Du“" in text
     assert "von vor der Eröffnung" in text and "„dauerhaft“" in text
+    assert "learned_facts und forgotten_facts bleiben leer" in text
 
 
 def test_knowers_named_by_name_become_the_local_reference() -> None:
@@ -347,6 +360,7 @@ def test_knowers_named_by_name_become_the_local_reference() -> None:
                 CandidateKnowledge("e1", fact_handle="f1"),
                 CandidateKnowledge("n1", fact_handle="f1"),
             ),
+            forgotten_knowledge=(CandidateKnowledge("tessa", fact_handle="f1"),),
         ),
     )
 
@@ -354,4 +368,7 @@ def test_knowers_named_by_name_become_the_local_reference() -> None:
         ("n1", 0),
         ("e1", None),
         ("?n1", None),
+    ]
+    assert [(k.knower_ref, k.fact_handle) for k in merged.forgotten_knowledge] == [
+        ("n1", "f1")
     ]

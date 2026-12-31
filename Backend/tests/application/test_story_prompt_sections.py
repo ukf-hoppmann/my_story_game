@@ -21,7 +21,12 @@ from story_game.application.story_turn_context import (
     SelectStoryTurnContextRequest,
     build_story_turn_context_selection,
 )
-from story_game.domain import CharacterProfile, Gender
+from story_game.domain import (
+    CharacterProfile,
+    Gender,
+    KnowledgeEntry,
+    StorySequence,
+)
 from story_game.infrastructure.llm import FilePromptPackageCatalog
 from tests.application import turn_context_world as w
 
@@ -294,3 +299,36 @@ def test_the_fact_line_names_who_knows_it_and_there_is_no_knowledge_section() ->
     (line,) = [line for line in section(text, "facts") if statement in line]
     assert line.endswith(f"{statement} (wissen: {knower})")
     assert text.count("(wissen:") == 1
+
+
+def test_the_extraction_names_who_knows_a_fact_but_not_who_forgot_it() -> None:
+    world = w.world()
+    (entry,) = world.knowledge
+    world = replace(
+        world,
+        knowledge=(
+            entry,
+            KnowledgeEntry(w.MAREN, entry.fact_id, StorySequence(1), StorySequence(2)),
+            KnowledgeEntry(w.BRUDER, entry.fact_id, StorySequence(2)),
+        ),
+    )
+
+    text = extraction_projection(excerpt(world=world)).text
+
+    (line,) = [x for x in section(text, "facts") if "Geheimgang" in x]
+    assert line.endswith("Bertram kennt den Geheimgang. (wissen: Bertram, Jonas)")
+    assert text.count("(wissen:") == 1
+
+
+def test_a_knower_outside_the_register_is_not_named_by_its_id() -> None:
+    world = w.world()
+    (entry,) = world.knowledge
+    world = replace(
+        world,
+        knowledge=(entry, KnowledgeEntry(w.ALMA, entry.fact_id, StorySequence(2))),
+    )
+
+    selected = excerpt(world=world, max_detailed=3, max_register=3)
+
+    assert w.ALMA not in {item.id for item in selected.register}
+    assert str(w.ALMA) not in extraction_projection(selected).text

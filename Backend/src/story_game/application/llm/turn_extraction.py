@@ -58,7 +58,12 @@ PART_AREAS: dict[ExtractionPart, tuple[str, ...]] = {
         "scene",
     ),
     ExtractionPart.RELATIONS: ("added_links", "removed_links"),
-    ExtractionPart.FACTS: ("added_facts", "removed_facts", "knowledge"),
+    ExtractionPart.FACTS: (
+        "added_facts",
+        "removed_facts",
+        "knowledge",
+        "forgotten_knowledge",
+    ),
 }
 """The areas of ``TurnChangeCandidate`` each part owns."""
 
@@ -150,6 +155,8 @@ class TurnChangeCandidate:
     """Where the narration looks after this turn, most relevant first."""
     knowledge: tuple[CandidateKnowledge, ...] = ()
     """Who knows or learns which fact, one figure and one fact per entry."""
+    forgotten_knowledge: tuple[CandidateKnowledge, ...] = ()
+    """Who the narration shows to have forgotten which fact."""
 
 
 @dataclass(frozen=True, slots=True)

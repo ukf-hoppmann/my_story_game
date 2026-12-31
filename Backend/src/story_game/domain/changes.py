@@ -124,6 +124,15 @@ class GrantKnowledge:
 
 
 @dataclass(frozen=True, slots=True)
+class ForgetKnowledge:
+    """A figure no longer knows a fact; the fact and the entry stay."""
+
+    actor_id: StableId
+    fact_id: StableId
+    at: StorySequence
+
+
+@dataclass(frozen=True, slots=True)
 class AddGoal:
     goal: Goal
 
@@ -147,6 +156,7 @@ StateOperation: TypeAlias = (
     | ReactivateEntity
     | SetFactVisibility
     | GrantKnowledge
+    | ForgetKnowledge
     | AddGoal
     | UpdateGoal
     | SetSceneLocations

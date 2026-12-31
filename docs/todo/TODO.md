@@ -670,6 +670,34 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
     2. Die Funde stehen in den Notizen, nötige Nacharbeit ist vorgeschlagen.
   - Summary: Du spielst eine Geschichte mit Hauptquest und sagst, ob sie passt.
 
+- `NEW-quest-schwierigkeit` **Quests schwieriger machen: Versuche können misslingen**
+  - Type: Story.
+  - Parent: `EPIC-002`.
+  - Required for parent: No.
+  - Status: Open.
+  - Created: 2026-12-31.
+  - Priority: Normal.
+  - Dependencies: None.
+  - Goal: Quests sind nicht mehr so schnell erledigt. Ein Versuch, eine Quest
+    zu erfüllen, kann mit einer Wahrscheinlichkeit misslingen. Das Spiel
+    bestimmt den Ausgang und gibt der Erzählung dafür gezielt den passenden
+    Prompt-Baustein mit. Die vorhandenen Quest-Prompts machen die Erfüllung
+    insgesamt etwas schwieriger.
+  - Completion criteria: 1. Mit dem Owner ist entschieden, wofür gewürfelt
+    wird, woran das Spiel einen Versuch erkennt und wie hoch die
+    Wahrscheinlichkeit ist.
+    2. Den Ausgang bestimmt das Spiel, nicht das Modell; ein Test prüft es.
+    3. Für die mit dem Owner festgelegten Ausgänge gibt es je einen eigenen
+    Prompt-Baustein, der nur in der passenden Lage im Erzähl-Prompt steht.
+    4. Die vorhandenen Quest-Prompts sind auf Schwierigkeit überarbeitet.
+    5. Das Verhältnis zu `TASK-108` (die genannte Handlung geschieht) ist
+    geklärt, und die Prompts widersprechen sich nicht.
+    6. In einem Testspiel hat der Owner bewertet, ob Quests länger tragen,
+    ohne zu frustrieren.
+    7. Tests und Techdocs sind aktualisiert.
+  - Summary: Quests werden schwieriger: Ein Versuch kann schiefgehen, und die
+    Geschichte erzählt dann, was dazwischenkommt.
+
 - `STORY-020` **Extraktionsvarianten mit einem Vergleichs-Tool messen**
   - Uid: 6cb8cca1-c548-422d-a14a-13d2b98b6227.
   - Type: Story.

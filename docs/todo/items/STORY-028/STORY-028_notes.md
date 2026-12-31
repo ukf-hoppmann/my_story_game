@@ -11,7 +11,7 @@
   - Datenbank online bei Neon im Gratis-Tarif (Owner, 2026-12-31)
   - Backend bei Render, zuerst im Gratis-Tarif (Owner, 2026-12-31)
   - Eigene Domain von Anfang an (Owner, 2026-12-31)
-  - `story.hopploh.de` für das Frontend (Render Static Site), `api.hopploh.de` für das Backend (Owner, 2026-12-31)
+  - `<Frontend-Domain>` für das Frontend (Render Static Site), `<Backend-Domain>` für das Backend (Owner, 2026-12-31)
   - Modelle online: Gemini (Owner, 2026-12-31)
   - Online zuerst ohne Bilder und Button; Bilder werden in den Einstellungen wählbar (Owner, 2026-12-31)
   - Bereitstellung wird von Hand ausgelöst (Owner, 2026-12-31)
@@ -20,7 +20,7 @@
   - Nutzer sind zunächst der Owner und Eingeladene; Öffnen für mehr wird erst später geklärt (Owner, 2026-12-31)
 - References: Code Backend/Dockerfile, compose.yaml, Backend/configs, Backend/src/story_game/api/config.py; Doku docs/techdocs/operations.md
 
-State confirmed after entry 2026-12-31 — Lokale Daten (5046d1f5cacd)
+State confirmed after entry 2026-12-31 — Lokale Daten (773b60c4ea1c)
 
 ## 2026-12-31 — Themenplan
 
@@ -178,11 +178,11 @@ Zu Render (Dokumentation war nicht erreichbar, vor der Entscheidung prüfen):
 
 ### Discussed
 
-- Domain des Owners: `hopploh.de`. Eingerichtet ist noch nichts.
+- Domain des Owners: `<Domain>`. Eingerichtet ist noch nichts.
 
 ### Decided
 
-- `app.hopploh.de` (Frontend, Render Static Site) und `api.hopploh.de` (Backend), ohne Weiterleitung (Owner).
+- `<Frontend-Domain>` (Frontend, Render Static Site) und `<Backend-Domain>` (Backend), ohne Weiterleitung (Owner).
 
 ### Open
 
@@ -197,7 +197,7 @@ Zu Render (Dokumentation war nicht erreichbar, vor der Entscheidung prüfen):
 
 ### Decided
 
-- Frontend unter `story.hopploh.de` statt `app.hopploh.de` (Owner).
+- Frontend unter `<Frontend-Domain>` statt `<Frontend-Domain>` (Owner).
 - Online Gemini (Owner).
 
 ### Open

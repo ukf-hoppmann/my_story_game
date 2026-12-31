@@ -841,8 +841,8 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
   - Created: 2026-12-31.
   - Priority: Normal.
   - Dependencies: `TASK-146`.
-  - Goal: Das Spiel ist von Anfang an mit HTTPS unter `story.hopploh.de`
-    erreichbar, das Backend unter `api.hopploh.de`.
+  - Goal: Das Spiel ist von Anfang an mit HTTPS unter `<Frontend-Domain>`
+    erreichbar, das Backend unter `<Backend-Domain>`.
   - Completion criteria: 1. Für beide Adressen sind die DNS-Einträge
     gesetzt und die Zertifikate ausgestellt.
     2. Die Adressen in den Einstellungen von Backend und Frontend und die
@@ -862,7 +862,7 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
   - Priority: Normal.
   - Dependencies: `TASK-146`.
   - Goal: Das Frontend ist als gebaute Static Site bei Render online und
-    spricht mit dem Backend unter `api.hopploh.de`.
+    spricht mit dem Backend unter `<Backend-Domain>`.
   - Completion criteria: 1. Die Static Site wird aus `Frontend-Web` gebaut,
     mit `VITE_API_BASE_URL` auf das Backend.
     2. Direkt aufgerufene Unterseiten laden.

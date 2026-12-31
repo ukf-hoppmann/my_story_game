@@ -38,9 +38,9 @@ Beide liegen im Container unter `/etc/secrets/`; die Secrets werden neben
 | `STORY_GAME_AUTH_ISSUER` | `https://<Tenant-Domain>/` |
 | `STORY_GAME_AUTH_CLIENT_ID` | Client-ID aus Auth0 |
 | `STORY_GAME_AUTH_CLIENT_SECRET` | Client-Secret aus Auth0 |
-| `STORY_GAME_PUBLIC_URL` | `https://api.hopploh.de` |
-| `STORY_GAME_FRONTEND_URL` | `https://story.hopploh.de` |
-| `STORY_GAME_CORS_ALLOWED_ORIGINS` | `https://story.hopploh.de` |
+| `STORY_GAME_PUBLIC_URL` | `https://<Backend-Domain>` |
+| `STORY_GAME_FRONTEND_URL` | `https://<Frontend-Domain>` |
+| `STORY_GAME_CORS_ALLOWED_ORIGINS` | `https://<Frontend-Domain>` |
 
 ## Static Site (Frontend)
 
@@ -51,7 +51,7 @@ Beide liegen im Container unter `/etc/secrets/`; die Secrets werden neben
 | Build Command | `npm ci && npm run build` |
 | Publish Directory | `dist` |
 | Auto-Deploy | aus |
-| Umgebungsvariablen | `VITE_API_BASE_URL=https://api.hopploh.de`, `NODE_VERSION=24` |
+| Umgebungsvariablen | `VITE_API_BASE_URL=https://<Backend-Domain>`, `NODE_VERSION=24` |
 
 Unter *Redirects/Rewrites* eine Regel `/*` → `/index.html` mit *Rewrite*
 anlegen, damit direkt aufgerufene Unterseiten laden. Die Adresse des Backends
@@ -59,18 +59,20 @@ wird beim Bauen eingesetzt; nach einer Änderung neu bereitstellen.
 
 ## Eigene Domain
 
-`api.hopploh.de` beim Web Service und `story.hopploh.de` bei der Static Site
-unter *Settings → Custom Domains* eintragen. Das DNS von `hopploh.de` liegt bei
-**Cloudflare** (gekauft bei STRATO; DNS-Einträge dort wirken nicht).
+Die Domain des Backends beim Web Service und die des Frontends bei der Static
+Site unter *Settings → Custom Domains* eintragen. Beim Anbieter, der das DNS der
+Domain verwaltet (`dig +short NS <Domain>`), je einen Eintrag anlegen:
 
-| Typ | Name | Ziel | Proxy |
-|---|---|---|---|
-| CNAME | `api` | `my-story-game.onrender.com` | *DNS only* |
-| CNAME | `story` | `my-story-game-frontend.onrender.com` | *DNS only* |
+| Typ | Name | Ziel |
+|---|---|---|
+| CNAME | Subdomain des Backends | `<Backend-Dienst>.onrender.com` |
+| CNAME | Subdomain des Frontends | `<Static-Site>.onrender.com` |
 
-Ohne diese Einträge fängt der Eintrag `*.hopploh.de` die Namen ab. Prüfen lässt
-sich das mit `dig +short CNAME api.hopploh.de`. Meldet Render nach *Verified*
-zunächst *Certificate Error*, später erneut prüfen lassen.
+Proxy-Funktionen des DNS-Anbieters dafür ausschalten. Meldet Render nach
+*Verified* zunächst *Certificate Error*, später erneut prüfen lassen.
+
+Die konkreten Namen und Adressen einer Installation gehören nicht ins
+Repository.
 
 ## Online-Konfiguration
 

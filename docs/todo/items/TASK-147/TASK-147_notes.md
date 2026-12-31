@@ -2,25 +2,24 @@
 
 ## State
 
-- Goal/Status: Zertifikate ausgestellt, Anmeldung unter story.hopploh.de klappt. (2026-12-31)
-- Next step: Abmelden unter der Domain prüfen, dann Abschluss. (2026-12-31)
+- Goal/Status: Zertifikate ausgestellt, Anmeldung klappt. (2026-12-31)
+- Next step: Abmelden prüfen, dann Abschluss. (2026-12-31)
 - Open: Abmelden unter der Domain. (2026-12-31)
 - Decided:
-  - Domains story.hopploh.de und api.hopploh.de (Owner, 2026-12-31)
+  - Angaben zur echten Installation werden nicht im öffentlichen Repository geführt (Owner, 2026-12-31)
 - References: Doku docs/techdocs/operations/render.md; Story STORY-028
 
-State confirmed after entry 2026-12-31 — Online (57080d617975)
+State confirmed after entry 2026-12-31 — Umzug der Betriebsnotizen (fc7c40bec802)
 
-## 2026-12-31 — Online
+## 2026-12-31 — Umzug der Betriebsnotizen
 
 ### Discussed
 
-- DNS liegt bei Cloudflare; CNAME-Einträge dort auf DNS only, die Einträge bei STRATO wirken nicht.
-- Zertifikate ausgestellt (Angabe des Owners), App angemeldet sichtbar (Screenshot).
+- Die ausführlichen Notizen zur Installation liegen in einer privaten Ablage des Owners.
 
 ### Decided
 
-- Nichts Neues.
+- Hier nur der neutrale Stand (Owner).
 
 ### Open
 

@@ -13,8 +13,8 @@ können sich ändern.
 
    | Feld | Werte |
    |---|---|
-   | *Allowed Callback URLs* | `http://storygame.localhost/api/v1/auth/callback`, `https://api.hopploh.de/api/v1/auth/callback` |
-   | *Allowed Logout URLs* | `http://storygame.localhost/`, `https://story.hopploh.de/` |
+   | *Allowed Callback URLs* | `http://storygame.localhost/api/v1/auth/callback`, `https://<Backend-Domain>/api/v1/auth/callback` |
+   | *Allowed Logout URLs* | `http://storygame.localhost/`, `https://<Frontend-Domain>/` |
 
 3. **Nutzer und Rolle:** *User Management → Roles* die Rolle `admin` anlegen,
    unter *Users* die Nutzer anlegen und der Rolle zuweisen.

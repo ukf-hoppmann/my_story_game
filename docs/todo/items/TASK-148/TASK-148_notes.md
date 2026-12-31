@@ -2,25 +2,24 @@
 
 ## State
 
-- Goal/Status: Static Site läuft, Rewrite-Regel eingetragen. (2026-12-31)
+- Goal/Status: Static Site läuft. (2026-12-31)
 - Next step: Unterseite direkt aufrufen und Auto-Deploy prüfen. (2026-12-31)
 - Open: Direkter Aufruf einer Unterseite, Auto-Deploy aus. (2026-12-31)
 - Decided:
-  - Domains story.hopploh.de und api.hopploh.de (Owner, 2026-12-31)
+  - Angaben zur echten Installation werden nicht im öffentlichen Repository geführt (Owner, 2026-12-31)
 - References: Doku docs/techdocs/operations/render.md; Story STORY-028
 
-State confirmed after entry 2026-12-31 — Online (60f7185d03bf)
+State confirmed after entry 2026-12-31 — Umzug der Betriebsnotizen (c6122147bf98)
 
-## 2026-12-31 — Online
+## 2026-12-31 — Umzug der Betriebsnotizen
 
 ### Discussed
 
-- Static Site my_story_game-frontend angelegt, Regel /* → /index.html (Screenshot des Owners).
-- Warnung zur Chunk-Größe beim Build vorerst ignoriert (Vorschlag, Owner ohne Einwand).
+- Die ausführlichen Notizen zur Installation liegen in einer privaten Ablage des Owners.
 
 ### Decided
 
-- Nichts Neues.
+- Hier nur der neutrale Stand (Owner).
 
 ### Open
 

@@ -2,69 +2,25 @@
 
 ## State
 
-- Goal/Status: Backend läuft online, ein Spielzug mit Gemini klappt. (2026-12-31)
-- Next step: Aufweckzeit bewerten, Auto-Deploy prüfen. (2026-12-31)
-- Open: Auto-Deploy aus, Gemini für alle Aufgaben, Bewertung der Aufweckzeit, Wechsel auf prod. (2026-12-31)
+- Goal/Status: Backend läuft online, ein Spielzug klappt. (2026-12-31)
+- Next step: Auto-Deploy prüfen und Aufweckzeit bewerten. (2026-12-31)
+- Open: Auto-Deploy aus, Aufweckzeit, Wechsel auf prod. (2026-12-31)
 - Decided:
-  - Log-Modus zunächst debug, später prod (Owner, 2026-12-31)
-  - Konfiguration in configs/app.online.toml, LLM-Dateien als Secret Files (Owner, 2026-12-31)
-- References: Doku docs/techdocs/operations/render.md; Code Backend/configs/app.online.toml
+  - Angaben zur echten Installation werden nicht im öffentlichen Repository geführt (Owner, 2026-12-31)
+- References: Doku docs/techdocs/operations/render.md; Story STORY-028
 
-State confirmed after entry 2026-12-31 — Erster Spielzug (8d967f19f6ee)
+State confirmed after entry 2026-12-31 — Umzug der Betriebsnotizen (ba997d5dfe3d)
 
-## 2026-12-31 — Plan
-
-### Discussed
-
-- Eigene Online-Konfiguration ohne Geheimnisse gegenüber Secret File für `app.toml`; Secrets der Modelle neben `llm.toml`.
-- Die Angaben zu Secret Files und Port bei Render sind nicht gegen die Render-Doku geprüft.
-
-### Decided
-
-- Plan umsetzen, Log-Modus zunächst `debug` (Owner).
-
-### Open
-
-- Erster Deploy.
-
-## 2026-12-31 — Erster Deploy
+## 2026-12-31 — Umzug der Betriebsnotizen
 
 ### Discussed
 
-- Render meldet `Deploy succeeded | Live` für Stand 210f4a5, Dauer 52 s (Screenshot des Owners).
+- Die ausführlichen Notizen zur Installation liegen in einer privaten Ablage des Owners.
 
 ### Decided
 
-- Nichts Neues.
+- Hier nur der neutrale Stand (Owner).
 
 ### Open
 
-- Antwort von `/health`.
-
-## 2026-12-31 — Health
-
-### Discussed
-
-- Der Dienst heißt `my_story_game`; `https://my-story-game.onrender.com/health` klappt (Angabe des Owners).
-
-### Decided
-
-- Nichts Neues.
-
-### Open
-
-- Frontend und Domain.
-
-## 2026-12-31 — Erster Spielzug
-
-### Discussed
-
-- Spielzug unter story.hopploh.de klappt (Angabe des Owners).
-
-### Decided
-
-- Nichts Neues.
-
-### Open
-
-- Auto-Deploy, Aufweckzeit, prod.
+- Auto-Deploy aus, Aufweckzeit, Wechsel auf prod.

@@ -860,7 +860,8 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
     gewechselt wird.
     5. Alle Modellaufgaben nutzen online Gemini; der API-Key liegt nur bei
     Render.
-    6. Die Schritte stehen in den Techdocs.
+    6. Auto-Deploy ist aus; bereitgestellt wird von Hand.
+    7. Die Schritte stehen in den Techdocs.
   - Summary: Das Backend geht zuerst kostenlos online; umsteigen kannst du
     jederzeit.
 
@@ -896,7 +897,8 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
   - Completion criteria: 1. Die Static Site wird aus `Frontend-Web` gebaut,
     mit `VITE_API_BASE_URL` auf das Backend.
     2. Direkt aufgerufene Unterseiten laden.
-    3. Die Schritte stehen in den Techdocs.
+    3. Auto-Deploy ist aus; bereitgestellt wird von Hand.
+    4. Die Schritte stehen in den Techdocs.
   - Summary: Die Oberfläche geht online.
 
 - `NEW-bilder-schalter` **Szenenbilder wählen: aus, Button, alle x Züge oder beides**

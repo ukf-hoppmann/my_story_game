@@ -3,8 +3,8 @@
 ## State
 
 - Goal/Status: Offen, Themen gesammelt, noch nichts entschieden. (2026-12-31)
-- Next step: Geheimnisse, Konfiguration und Ablauf der Bereitstellung klären. (2026-12-31)
-- Open: Konfiguration, Ablauf, Zugang, Betrieb; Übernahme lokaler Daten; Einzelheiten zu Auth0. (2026-12-31)
+- Next step: Klären, ob online leer gestartet wird; danach Sicherung und Betrieb. (2026-12-31)
+- Open: Konfiguration, Zugang, Betrieb, Sicherung; Übernahme lokaler Daten; Einzelheiten zu Auth0. (2026-12-31)
 - Decided:
   - Es wird eine Story (Owner, 2026-12-31)
   - Anmeldung online über Auth0 (Owner, 2026-12-31)
@@ -14,11 +14,12 @@
   - `story.hopploh.de` für das Frontend (Render Static Site), `api.hopploh.de` für das Backend (Owner, 2026-12-31)
   - Modelle online: Gemini (Owner, 2026-12-31)
   - Online zuerst ohne Bilder und Button; Bilder werden in den Einstellungen wählbar (Owner, 2026-12-31)
+  - Bereitstellung wird von Hand ausgelöst (Owner, 2026-12-31)
   - Für umzusetzende Schritte legt die KI passende Tasks an (Owner, 2026-12-31)
   - Nutzer sind zunächst der Owner und Eingeladene; Öffnen für mehr wird erst später geklärt (Owner, 2026-12-31)
 - References: Code Backend/Dockerfile, compose.yaml, Backend/configs, Backend/src/story_game/api/config.py; Doku docs/techdocs/operations.md
 
-State confirmed after entry 2026-12-31 — Szenenbilder (571ae675a0a3)
+State confirmed after entry 2026-12-31 — Ablauf der Bereitstellung (0527d70989b2)
 
 ## 2026-12-31 — Themenplan
 
@@ -215,4 +216,18 @@ Zu Render (Dokumentation war nicht erreichbar, vor der Entscheidung prüfen):
 ### Open
 
 - Ob der Hauptschalter in `app.toml` daneben bleibt (Frage der Umsetzung).
+
+## 2026-12-31 — Ablauf der Bereitstellung
+
+### Discussed
+
+- Von Hand gegenüber automatisch bei jedem Stand auf `main`; dort landen auch Backlog-Änderungen, und jede Bereitstellung bricht laufende Züge ab.
+
+### Decided
+
+- Von Hand auslösen (Owner).
+
+### Open
+
+- Lokale Daten übernehmen oder leer starten.
 

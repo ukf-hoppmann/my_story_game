@@ -80,8 +80,9 @@ Die Rollen liest das Backend aus dem Claim `https://story-game/roles` des
 ID-Tokens (Liste von Texten; fehlt er oder ist er keine Liste, gibt es keine
 Rolle), den Benutzernamen aus `nickname`.
 
-Im Compose lassen sich diese fünf Werte von außen setzen (Shell oder `.env`);
-ohne Angabe gilt Keycloak. `STORY_GAME_AUTH_INTERNAL_URL` muss dabei
+Im Compose lassen sich diese fünf Werte von außen setzen (Shell; eine `.env`
+liest nur `docker compose` selbst, nicht `story-starter`, siehe
+[Auth0](operations/auth0.md#lokal-gegen-auth0-starten)); ohne Angabe gilt Keycloak. `STORY_GAME_AUTH_INTERNAL_URL` muss dabei
 ausdrücklich leer gesetzt werden (`STORY_GAME_AUTH_INTERNAL_URL=`), sonst
 bleibt die Adresse von Keycloak.
 

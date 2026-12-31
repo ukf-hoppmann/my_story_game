@@ -32,7 +32,8 @@ Das lokale Keycloak importiert beim ersten Start vier Nutzer:
 
 Mit zwei Browserfenstern (oder einem im Inkognito-Modus) lassen sich zwei
 Spieler parallel mit getrennten Spielständen ausprobieren. Mehr dazu unter
-[Keycloak](docs/techdocs/operations/keycloak.md).
+[Keycloak](docs/techdocs/operations/keycloak.md). Anmeldung über Auth0:
+[Auth0](docs/techdocs/operations/auth0.md).
 
 ## Voraussetzungen
 

@@ -38,6 +38,7 @@ Szenenbilder.
 | Lokale Daten zurücksetzen | `./story-starter clean` | [Story-Starter](operations/story-starter.md) |
 | Anmelden, Test-Logins, Rolle `admin` | Keycloak unter `http://auth.storygame.localhost/` | [Keycloak](operations/keycloak.md) |
 | Logs lesen, Profil `prod` oder `debug` | `Backend/logs/story-game.log`, `STORY_GAME_LOG_MODE` | [Logging](operations/logging.md) |
+| Anmeldung über Auth0 einrichten und lokal testen | `STORY_GAME_AUTH_*` | [Auth0](operations/auth0.md) |
 | Modellanbieter einrichten | `llm.toml`, `llm.secrets.toml`, Modellwahl in `/settings` | [LM Studio](operations/lmstudio.md), [Groq](operations/groq.md), [Gemini](operations/gemini.md) |
 | Szenenbilder ein- oder ausschalten | `[scene_image]` in `app.toml` | [Szenenbilder](operations/szenenbilder.md) |
 | Szenenbilder automatisch erzeugen lassen | Tab „Bilder“ in `/settings` (Rolle `admin`) | [Szenenbilder](operations/szenenbilder.md#automatische-szenenbilder) |

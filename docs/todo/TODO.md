@@ -749,3 +749,26 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
     Regel entschieden; die Entscheidung steht in den Notes.
   - Summary: V5 misst, ob englische Anweisungen die Extraktion verbessern;
     das Werkzeug ist gebaut, deine Messung steht aus.
+
+- `NEW-deployment` **Spiel online bereitstellen (Deployment)**
+  - Type: Story.
+  - Parent: None.
+  - Status: Open.
+  - Created: 2026-12-31.
+  - Priority: Normal.
+  - Dependencies: None.
+  - Goal: Das Spiel läuft außerhalb des eigenen Rechners und ist im Browser
+    erreichbar. Vorher ist mit dem Owner geklärt, wo und wie Backend,
+    Frontend, Datenbank und Anmeldung betrieben werden.
+  - Completion criteria: 1. Für Backend, Frontend, Datenbank und Anmeldung
+    steht je die Entscheidung in den Notes: wo, wie und mit welchen Kosten.
+    2. Die weiteren Themen aus den Notes (Modelle, Adressen, Geheimnisse,
+    Ablauf, Sicherung, Zugang) sind entschieden oder ausdrücklich
+    zurückgestellt.
+    3. Das Spiel ist online erreichbar; Anmeldung, neues Spiel und ein Zug
+    funktionieren dort.
+    4. Online gelten keine Entwicklungs-Secrets und Testnutzer, und das Log
+    läuft im Modus `prod`.
+    5. Der Weg zur Bereitstellung steht in den Techdocs.
+  - Summary: Das Spiel soll online laufen; zuerst wird geklärt, wo und wie
+    jeder Teil betrieben wird.

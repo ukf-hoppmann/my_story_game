@@ -3,13 +3,13 @@
 ## State
 
 - Goal/Status: Offen, Themen gesammelt, noch nichts entschieden. (2026-12-31)
-- Next step: Die Themen einzeln besprechen, zuerst die Anmeldung. (2026-12-31)
-- Open: Backend, Frontend, Datenbank, Anmeldung und die weiteren Themen. (2026-12-31)
+- Next step: Klären, wer online spielen darf; danach den Anmelde-Anbieter wählen. (2026-12-31)
+- Open: Anmeldung (Keycloak behalten oder wechseln), Backend, Frontend, Datenbank und die weiteren Themen. (2026-12-31)
 - Decided:
   - Es wird eine Story (Owner, 2026-12-31)
 - References: Code Backend/Dockerfile, compose.yaml, Backend/configs, Backend/src/story_game/api/config.py; Doku docs/techdocs/operations.md
 
-State confirmed after entry 2026-12-31 — Themenplan (719cb8811ac2)
+State confirmed after entry 2026-12-31 — Backend und Anmeldung (7127145b9c74)
 
 ## 2026-12-31 — Themenplan
 
@@ -53,3 +53,22 @@ Zu Render (Dokumentation war nicht erreichbar, vor der Entscheidung prüfen):
 ### Open
 
 - Alle Themen der Liste.
+
+## 2026-12-31 — Backend und Anmeldung
+
+### Discussed
+
+- Ob die Anmeldung vor dem Backend geklärt wird. Empfehlung: ja. Sie entscheidet über Umgebungsvariablen, einen möglichen zweiten Dienst mit Datenbank und die Kosten. Spiele hängen an Issuer und Subject: Ein späterer Wechsel trennt Nutzer von ihren Spielen.
+- Keycloak behalten (selbst betrieben oder gehostet): kein Code; selbst betrieben braucht es Dienst, Datenbank und Pflege.
+- Anderer OIDC-Anbieter: neues Profil in `infrastructure/auth/profiles.py`. Zu prüfen: RS256, Client-Secret im Token-Aufruf, Abmelde-Endpunkt mit `id_token_hint`, Rolle `admin` und Benutzername im ID-Token.
+- Backend-Punkte: Port, nur eine Instanz, Neustart bricht laufende Züge ab, flüchtiges Dateisystem, lange Anfragen, Health-Check `/health`, Region wie die Datenbank.
+
+### Decided
+
+- Noch nichts.
+
+### Open
+
+- Anmeldung vor dem Backend klären (Empfehlung: ja).
+- Wer darf online spielen: nur der Owner, Eingeladene oder offene Registrierung?
+

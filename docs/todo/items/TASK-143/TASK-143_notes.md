@@ -2,14 +2,15 @@
 
 ## State
 
-- Goal/Status: Plan vorgelegt, Freigabe offen; kein Code geändert. (2026-12-31)
-- Next step: Nach Freigabe umsetzen, Test zuerst. (2026-12-31)
-- Open: Freigabe des Plans, Name des Rollen-Claims. (2026-12-31)
+- Goal/Status: Plan freigegeben, Umsetzung in eigener Session; noch kein Code geändert. (2026-12-31)
+- Next step: Umsetzen, Test zuerst. (2026-12-31)
+- Open: Nichts. (2026-12-31)
 - Decided:
   - Anmeldung online über Auth0, siehe STORY-028 (Owner, 2026-12-31)
+  - Plan freigegeben, Rollen-Claim `https://story-game/roles`; Umsetzung in neuer Session (Owner, 2026-12-31)
 - References: Code Backend/src/story_game/infrastructure/auth/profiles.py, Backend/tests/infrastructure/auth/test_oidc_provider.py, compose.yaml
 
-State confirmed after entry 2026-12-31 — Entwurf (82283d8c992d)
+State confirmed after entry 2026-12-31 — Freigabe (bac36805149a)
 
 ## 2026-12-31 — Entwurf
 
@@ -27,3 +28,18 @@ State confirmed after entry 2026-12-31 — Entwurf (82283d8c992d)
 ### Open
 
 - Rollen-Claim `https://story-game/roles` (Vorschlag).
+
+## 2026-12-31 — Freigabe
+
+### Discussed
+
+- Plan in drei Abschnitten: Profil mit Tests, `compose.yaml` überschreibbar, Doku und Abschluss.
+
+### Decided
+
+- Umsetzen in einer neuen Session mit Sonnet (Owner).
+
+### Open
+
+- Keine.
+

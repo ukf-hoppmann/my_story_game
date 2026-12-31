@@ -11,6 +11,9 @@ from story_game.application.world_approval.approve_tidying import ApproveTidying
 from story_game.application.world_approval.approve_knowledge import (
     ApproveKnowledge,
 )
+from story_game.application.world_approval.resolve_knowledge import (
+    ResolveKnowledge,
+)
 from story_game.application.world_approval.derive_fact_visibility import (
     DeriveFactVisibility,
 )
@@ -128,7 +131,7 @@ def build_approve_world_changes(
             None if deactivations is None else KeepItemInUse(),
         ),
         ReportChanges(diagnostics, ReportCleanedItems(diagnostics)),
-        ApproveKnowledge(DeriveFactVisibility()),
+        ApproveKnowledge(ResolveKnowledge(), DeriveFactVisibility()),
         ApproveGoals(diagnostics),
         ApproveTidying(diagnostics),
     )

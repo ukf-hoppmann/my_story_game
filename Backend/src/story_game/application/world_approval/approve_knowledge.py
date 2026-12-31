@@ -21,11 +21,10 @@ from story_game.application.world_approval.derive_fact_visibility import (
     DeriveFactVisibility,
     DeriveFactVisibilityRequest,
 )
-from story_game.application.world_approval.references import (
-    References,
-    UnknownReference,
-    UnusableReference,
-    resolve,
+from story_game.application.world_approval.references import References
+from story_game.application.world_approval.resolve_knowledge import (
+    ResolveKnowledge,
+    ResolveKnowledgeRequest,
 )
 from story_game.domain import (
     ActorRole,
@@ -74,7 +73,12 @@ class ApproveKnowledge:
     derived again when someone learns it.
     """
 
-    def __init__(self, derive_visibility: DeriveFactVisibility) -> None:
+    def __init__(
+        self,
+        resolve_knowledge: ResolveKnowledge,
+        derive_visibility: DeriveFactVisibility,
+    ) -> None:
+        self._resolve_knowledge = resolve_knowledge
         self._derive_visibility = derive_visibility
 
     def apply(self, request: ApproveKnowledgeRequest) -> Success[ApprovedKnowledge]:
@@ -85,11 +89,20 @@ class ApproveKnowledge:
         evidence: dict[StableId, str | None] = {}
         for index, item in enumerate(request.candidate.knowledge):
             key = ("knowledge", index)
-            found = self._resolve(request, world, item)
+            found = self._resolve_knowledge.apply(
+                ResolveKnowledgeRequest(
+                    item,
+                    request.candidate,
+                    request.references,
+                    request.fact_handles,
+                    request.facts,
+                    request.drops,
+                )
+            ).data
             if isinstance(found, Drop):
                 drops[key] = found
                 continue
-            actor_id, fact_id = found
+            actor_id, fact_id = found.actor_id, found.fact_id
             if any(
                 entry.actor_id == actor_id and entry.fact_id == fact_id
                 for entry in world.knowledge
@@ -108,49 +121,6 @@ class ApproveKnowledge:
             evidence[fact_id] = quote
         operations += self._visibilities(request, world, evidence)
         return Success(ApprovedKnowledge(tuple(operations), drops))
-
-    def _resolve(
-        self,
-        request: ApproveKnowledgeRequest,
-        world: WorldState,
-        item: CandidateKnowledge,
-    ) -> tuple[StableId, StableId] | Drop:
-        """The actor and the fact of an entry, else why there is none."""
-        if item.added_fact is not None:
-            if item.added_fact >= len(request.candidate.added_facts):
-                return Drop(DropCause.UNKNOWN_REFERENCE, InvariantCode.FACT_UNKNOWN)
-            fact_id = request.facts.get(item.added_fact)
-            if fact_id is None:
-                return Drop(
-                    DropCause.DEPENDENCY,
-                    dependency=("added_facts", item.added_fact),
-                )
-        else:
-            assert item.fact_handle is not None
-            try:
-                fact_id = resolve(item.fact_handle, request.fact_handles)
-            except UnknownReference as error:
-                return Drop(
-                    DropCause.UNKNOWN_REFERENCE,
-                    InvariantCode.FACT_UNKNOWN,
-                    error.shape,
-                    reason=str(error),
-                )
-        try:
-            actor_id = request.references.entity(item.knower_ref)
-        except UnusableReference as error:
-            return Drop(DropCause.DEPENDENCY, dependency=error.entity)
-        except UnknownReference as error:
-            return Drop(
-                DropCause.UNKNOWN_REFERENCE,
-                InvariantCode.ENTITY_UNKNOWN,
-                error.shape,
-                reason=str(error),
-            )
-        new_entity = request.references.new_entities.get(actor_id)
-        if new_entity is not None and new_entity in request.drops:
-            return Drop(DropCause.DEPENDENCY, dependency=new_entity)
-        return actor_id, fact_id
 
     def _visibilities(
         self,

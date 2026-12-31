@@ -1,4 +1,4 @@
-# NEW-figur-vergisst — Figur vergisst Wissen durch die Handlung
+# TASK-142 — Figur vergisst Wissen durch die Handlung
 
 ## State
 
@@ -8,7 +8,7 @@
   - Freigabe von Plan und zwei Regeltexten (2026-12-30)
 - Decided:
   - Eigener, späterer Task; `TASK-096` ist das Aufräumen (Owner, 2026-12-30)
-- References: Spec NEW-figur-vergisst_spec.md; TASK-096, TASK-049, STORY-022
+- References: Spec TASK-142_spec.md; TASK-096, TASK-049, STORY-022
 
 State confirmed after entry 2026-12-30 — Aus TASK-096 ausgegliedert (1c3487338447)
 

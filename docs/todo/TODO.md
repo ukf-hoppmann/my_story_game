@@ -483,7 +483,8 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
   - Summary: Das Spiel räumt regelmäßig auf, damit sich nicht alles ansammelt:
     Was erledigt oder belanglos ist, geht nicht mehr an das Modell.
 
-- `NEW-figur-vergisst` **Figur vergisst Wissen durch die Handlung**
+- `TASK-142` **Figur vergisst Wissen durch die Handlung**
+  - Uid: a01f503c-b33e-4046-b535-28cb92ec0901.
   - Type: Task.
   - Parent: `STORY-022`.
   - Required for parent: No.

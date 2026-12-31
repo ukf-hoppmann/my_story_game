@@ -156,7 +156,7 @@ nach Wichtigkeit bleibt bei `TASK-080`.
 
 ## Nicht Teil dieses Tasks
 
-- Vergessen durch die Handlung (`NEW-figur-vergisst`).
+- Vergessen durch die Handlung (`TASK-142`).
 - `active_since` in API und Welt-Ansicht zeigen.
 - Von Hand entfernen oder zurückholen, eigene Einstellung für den Takt.
 - Alte Fakten verdichten.

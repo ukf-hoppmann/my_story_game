@@ -7,7 +7,7 @@
 - Open:
   - Ob später (d) alte Fakten verdichten ergänzt wird (2026-12-20)
 - Decided:
-  - `TASK-096` ist das regelmäßige Aufräumen per Modellaufruf; Vergessen durch die Handlung ist `NEW-figur-vergisst` (Owner, 2026-12-30)
+  - `TASK-096` ist das regelmäßige Aufräumen per Modellaufruf; Vergessen durch die Handlung ist `TASK-142` (Owner, 2026-12-30)
   - Das Vergessen liegt allein in `TASK-096`, nicht mehr in `TASK-049` (Owner, 2026-12-26)
   - `TASK-092` abgeschlossen (Owner, 2026-12-26)
   - Gegenstände: vorerst genügt die Besitzbeziehung; weitere Regeln können später kommen und dürfen nicht verbaut werden (Owner, 2026-12-20)

@@ -2,14 +2,14 @@
 
 ## State
 
-- Goal/Status: Projekt angelegt, Migrationen angewendet; offen ist der Lauf des Backends auf Render. (2026-12-31)
-- Next step: Erster Start auf Render (TASK-146). (2026-12-31)
-- Open: Backend gegen Neon auf Render, Postgres-Version. (2026-12-31)
+- Goal/Status: Backend läuft auf Render gegen Neon; Postgres-Version noch nicht bestätigt. (2026-12-31)
+- Next step: Postgres-Version bestätigen, dann Abschluss. (2026-12-31)
+- Open: Postgres-Version. (2026-12-31)
 - Decided:
   - Neon im Gratis-Tarif, Region Frankfurt (Owner, 2026-12-31)
 - References: Doku docs/techdocs/operations/neon.md; Story STORY-028
 
-State confirmed after entry 2026-12-31 — Probelauf (89836f08d995)
+State confirmed after entry 2026-12-31 — Lauf auf Render (5c47c0c496e9)
 
 ## 2026-12-31 — Projekt angelegt
 
@@ -39,3 +39,17 @@ State confirmed after entry 2026-12-31 — Probelauf (89836f08d995)
 ### Open
 
 - Lauf des Backends auf Render.
+
+## 2026-12-31 — Lauf auf Render
+
+### Discussed
+
+- Backend auf Render antwortet auf /health mit der Neon-Adresse als Datenbank.
+
+### Decided
+
+- Nichts Neues.
+
+### Open
+
+- Postgres-Version.

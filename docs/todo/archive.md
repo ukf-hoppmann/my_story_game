@@ -3959,3 +3959,25 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
   - Resolution: Vom Owner am 2026-12-30 als erledigt bestätigt; die Anmeldung läuft
     bei ihm in Firefox und DuckDuckGo. In `main` seit Backend 0.15.0 und Frontend
     0.12.0, gemeinsame Adresse seit Backend 0.15.1 und Frontend 0.12.2.
+
+- `TASK-143` **Anbieterprofil für Auth0 im Backend**
+  - Uid: 432968c2-70c4-4d03-b84f-a8cf625961ff.
+  - Type: Task.
+  - Parent: `STORY-028`.
+  - Required for parent: Yes.
+  - Status: Completed.
+  - Created: 2026-12-31.
+  - Priority: Normal.
+  - Dependencies: None.
+  - Goal: Das Backend meldet Nutzer wahlweise über Auth0 an; der Anbieter wird wie
+    bisher per Einstellung gewählt.
+  - Completion criteria: 1. Mit `STORY_GAME_AUTH_PROVIDER=auth0` funktionieren Anmelden und
+    Abmelden, und Tests prüfen das Profil.
+    2. Die Rolle `admin` und der Benutzername werden aus dem ID-Token
+    gelesen.
+    3. Die Anmeldung mit Keycloak funktioniert unverändert.
+    4. Die Einstellungen für Auth0 stehen in den Techdocs.
+  - Summary: Damit du dich online über Auth0 anmelden kannst.
+  - Resolution: Vom Owner am 2026-12-31 als erledigt bestätigt. Auf
+    claude/task-143-auth0, noch nicht in `main`; gegen das echte Auth0
+    ungeprüft (`TASK-144`).

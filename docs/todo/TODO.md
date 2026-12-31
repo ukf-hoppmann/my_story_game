@@ -787,25 +787,6 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
   - Summary: Das Spiel soll online laufen; zuerst wird geklärt, wo und wie
     jeder Teil betrieben wird.
 
-- `TASK-143` **Anbieterprofil für Auth0 im Backend**
-  - Uid: 432968c2-70c4-4d03-b84f-a8cf625961ff.
-  - Type: Task.
-  - Parent: `STORY-028`.
-  - Required for parent: Yes.
-  - Status: Awaiting confirmation.
-  - Created: 2026-12-31.
-  - Priority: Normal.
-  - Dependencies: None.
-  - Goal: Das Backend meldet Nutzer wahlweise über Auth0 an; der Anbieter wird wie
-    bisher per Einstellung gewählt.
-  - Completion criteria: 1. Mit `STORY_GAME_AUTH_PROVIDER=auth0` funktionieren Anmelden und
-    Abmelden, und Tests prüfen das Profil.
-    2. Die Rolle `admin` und der Benutzername werden aus dem ID-Token
-    gelesen.
-    3. Die Anmeldung mit Keycloak funktioniert unverändert.
-    4. Die Einstellungen für Auth0 stehen in den Techdocs.
-  - Summary: Damit du dich online über Auth0 anmelden kannst.
-
 - `TASK-144` **Auth0 einrichten und Anmeldung prüfen**
   - Uid: 7dd5257a-652d-4d0b-a4f9-d53807bb48fe.
   - Type: Task.

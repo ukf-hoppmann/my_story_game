@@ -1,4 +1,4 @@
-"""The shared OpenID Connect adapter, with Keycloak's profile and an invented one.
+"""The shared OpenID Connect adapter, with the profiles of Keycloak, Auth0 and an invented one.
 
 A locally generated key stands in for the provider's signing key and an httpx
 mock transport for its token endpoint, so no provider has to run.
@@ -25,6 +25,7 @@ from story_game.application.authentication import (
 )
 from story_game.application.run_initiator import RunInitiator
 from story_game.infrastructure.auth import (
+    AUTH0,
     KEYCLOAK,
     OidcClientSettings,
     OidcIdentityProvider,
@@ -33,6 +34,8 @@ from story_game.infrastructure.auth import (
 )
 
 ISSUER = "http://auth.test/realms/game"
+AUTH0_ISSUER = "https://tenant.auth0.test/"
+AUTH0_ROLES = "https://story-game/roles"
 _KEY = rsa.generate_private_key(public_exponent=65537, key_size=2048)
 _OTHER_KEY = rsa.generate_private_key(public_exponent=65537, key_size=2048)
 
@@ -163,6 +166,55 @@ def test_another_provider_needs_only_another_profile() -> None:
     )
 
 
+def _auth0(token: str) -> OidcIdentityProvider:
+    return _provider(token, AUTH0, _settings(AUTH0_ISSUER))
+
+
+def test_a_login_at_auth0_gives_identity_roles_and_name() -> None:
+    requests: list[httpx.Request] = []
+    token = _id_token(iss=AUTH0_ISSUER, nickname="lena", **{AUTH0_ROLES: ["admin"]})
+
+    def answer(request: httpx.Request) -> httpx.Response:
+        requests.append(request)
+        return httpx.Response(200, json={"id_token": token})
+
+    provider = _provider(answer, AUTH0, _settings(AUTH0_ISSUER))
+
+    assert provider.login_url(state="s", nonce="n", code_verifier="v").startswith(
+        "https://tenant.auth0.test/authorize?"
+    )
+    assert _redeem(provider) == VerifiedCaller(
+        RunInitiator(AUTH0_ISSUER, "user-1"), frozenset({"admin"}), "lena"
+    )
+    assert str(requests[0].url) == "https://tenant.auth0.test/oauth/token"
+    assert AUTH0.keys_path == "/.well-known/jwks.json"
+
+
+def test_the_logout_address_at_auth0() -> None:
+    url = _auth0("").logout_url("the-id-token")
+
+    assert url.startswith("https://tenant.auth0.test/oidc/logout?")
+    assert parse_qs(urlsplit(url).query) == {
+        "client_id": ["game"],
+        "id_token_hint": ["the-id-token"],
+        "post_logout_redirect_uri": ["http://game.test/"],
+    }
+
+
+@pytest.mark.parametrize("roles", [None, "admin", {"admin": True}, [1, None]])
+def test_a_missing_or_malformed_auth0_role_claim_yields_no_roles(roles: object) -> None:
+    token = _id_token(iss=AUTH0_ISSUER, **{AUTH0_ROLES: roles})
+
+    assert _redeem(_auth0(token)).roles == frozenset()
+
+
+@pytest.mark.parametrize("nickname", [None, 7, "  "])
+def test_a_missing_or_malformed_auth0_nickname_yields_none(nickname: object) -> None:
+    token = _id_token(iss=AUTH0_ISSUER, nickname=nickname)
+
+    assert _redeem(_auth0(token)).username is None
+
+
 def test_the_logout_address_names_the_login_and_the_way_back() -> None:
     url = _provider("").logout_url("the-id-token")
 
@@ -245,8 +297,9 @@ def test_missing_signing_keys_count_as_an_unreachable_provider() -> None:
 
 def test_the_profile_is_chosen_by_name_and_an_unknown_one_is_refused() -> None:
     assert provider_profile("keycloak") is KEYCLOAK
-    with pytest.raises(ValueError, match="'auth0'.*keycloak"):
-        provider_profile("auth0")
+    assert provider_profile("auth0") is AUTH0
+    with pytest.raises(ValueError, match="'fantasia'.*auth0, keycloak"):
+        provider_profile("fantasia")
 
 
 def test_the_secret_does_not_show_up_in_the_settings_text() -> None:

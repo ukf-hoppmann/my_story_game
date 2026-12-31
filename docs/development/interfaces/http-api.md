@@ -275,13 +275,13 @@ The backend signs the user in at the identity provider (OpenID Connect, authoriz
 - The session ends after `STORY_GAME_SESSION_IDLE_MINUTES` without use and at the latest after `STORY_GAME_SESSION_MAX_HOURS`. Roles are fixed at login: a role taken away works from the next login on.
 - Cookies are `HttpOnly`, `SameSite=Lax`, without `Domain`, and `Secure` when `STORY_GAME_PUBLIC_URL` is `https`. Page and API should share one address; two hosts work only if the browser counts them as one site, which WebKit may not do for `*.localhost`.
 
-`get_current_initiator` (`api/dependencies.py`) looks the session up and derives `RunInitiator(issuer, subject)`; `require_admin` additionally requires the role `admin`. What differs between providers (addresses, role and name claims) is an `OidcProviderProfile` in `infrastructure/auth/profiles.py`; the checks (RS256 signature, issuer, client, expiry, nonce, subject) are the same for all.
+`get_current_initiator` (`api/dependencies.py`) looks the session up and derives `RunInitiator(issuer, subject)`; `require_admin` additionally requires the role `admin`. What differs between providers (addresses, role and name claims) is an `OidcProviderProfile` in `infrastructure/auth/profiles.py`; the checks (RS256 signature, issuer, client, expiry, nonce, subject) are the same for all. `keycloak` reads roles from `realm_access.roles` and the name from `preferred_username`; `auth0` reads roles from `https://story-game/roles` and the name from `nickname`. Compose passes provider, issuer, internal URL, client id and secret through from the outside, with Keycloak as default.
 
 | Environment variable (`api/config.py`) | Default / meaning |
 |---|---|
-| `STORY_GAME_AUTH_PROVIDER` | `keycloak`; name of the provider profile, an unknown one stops the start |
-| `STORY_GAME_AUTH_ISSUER` | `http://localhost:8082/realms/story-game`; trusted issuer as the browser reaches it (Compose uses `http://auth.storygame.localhost/realms/story-game`) |
-| `STORY_GAME_AUTH_INTERNAL_URL` | optional; the issuer's address for calls of the backend (Compose sets the in-network Keycloak URL) |
+| `STORY_GAME_AUTH_PROVIDER` | `keycloak`; name of the provider profile (`keycloak` or `auth0`), an unknown one stops the start |
+| `STORY_GAME_AUTH_ISSUER` | `http://localhost:8082/realms/story-game`; trusted issuer as the browser reaches it (Compose uses `http://auth.storygame.localhost/realms/story-game`); it must equal the token's `iss`, so for Auth0 it must end with `/` |
+| `STORY_GAME_AUTH_INTERNAL_URL` | optional; the issuer's address for calls of the backend (Compose sets the in-network Keycloak URL; for Auth0 set it to empty) |
 | `STORY_GAME_AUTH_CLIENT_ID` | `story-game-backend` |
 | `STORY_GAME_AUTH_CLIENT_SECRET` | required |
 | `STORY_GAME_PUBLIC_URL` | `http://localhost:8000`; the backend's address in the browser |

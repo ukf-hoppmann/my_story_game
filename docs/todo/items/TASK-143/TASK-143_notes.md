@@ -2,15 +2,15 @@
 
 ## State
 
-- Goal/Status: Plan freigegeben, Umsetzung in eigener Session; noch kein Code geändert. (2026-12-31)
-- Next step: Umsetzen, Test zuerst. (2026-12-31)
-- Open: Nichts. (2026-12-31)
+- Goal/Status: Umgesetzt auf claude/task-143-auth0, wartet auf Bestätigung. (2026-12-31)
+- Next step: Owner bestätigt; Merge nach main erst auf Verlangen. (2026-12-31)
+- Open: Verhalten gegen das echte Auth0 ungeprüft, folgt in TASK-144. (2026-12-31)
 - Decided:
   - Anmeldung online über Auth0, siehe STORY-028 (Owner, 2026-12-31)
   - Plan freigegeben, Rollen-Claim `https://story-game/roles`; Umsetzung in neuer Session (Owner, 2026-12-31)
 - References: Code Backend/src/story_game/infrastructure/auth/profiles.py, Backend/tests/infrastructure/auth/test_oidc_provider.py, compose.yaml
 
-State confirmed after entry 2026-12-31 — Freigabe (bac36805149a)
+State confirmed after entry 2026-12-31 — Umsetzung (775fa494252d)
 
 ## 2026-12-31 — Entwurf
 
@@ -43,3 +43,18 @@ State confirmed after entry 2026-12-31 — Freigabe (bac36805149a)
 
 - Keine.
 
+## 2026-12-31 — Umsetzung
+
+### Discussed
+
+- Profil `auth0` mit Tests, Anmeldewerte in `compose.yaml` überschreibbar, Doku ergänzt.
+- Geprüft: alle Backend-Tests mit lokaler PostgreSQL (3667 bestanden, 10 Live-Tests für LM Studio übersprungen); aufgelöste Compose-Konfiguration ohne Angaben unverändert.
+- Nicht geprüft: Anmelden und Abmelden gegen das echte Auth0 (TASK-144).
+
+### Decided
+
+- Nichts Neues.
+
+### Open
+
+- Keine.

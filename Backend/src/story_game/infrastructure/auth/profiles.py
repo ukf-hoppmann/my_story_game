@@ -41,6 +41,22 @@ def _preferred_username(claims: Claims) -> str | None:
     return username.strip() or None if isinstance(username, str) else None
 
 
+_AUTH0_ROLES_CLAIM = "https://story-game/roles"
+
+
+def _auth0_roles(claims: Claims) -> frozenset[str]:
+    """An Action of the tenant puts the roles in this claim; anything else is no role."""
+    roles = claims.get(_AUTH0_ROLES_CLAIM)
+    if not isinstance(roles, list):
+        return frozenset()
+    return frozenset(role for role in roles if isinstance(role, str))
+
+
+def _nickname(claims: Claims) -> str | None:
+    username = claims.get("nickname")
+    return username.strip() or None if isinstance(username, str) else None
+
+
 KEYCLOAK = OidcProviderProfile(
     provider_id="keycloak",
     login_path="/protocol/openid-connect/auth",
@@ -51,7 +67,17 @@ KEYCLOAK = OidcProviderProfile(
     read_username=_preferred_username,
 )
 
-_PROFILES = {profile.provider_id: profile for profile in (KEYCLOAK,)}
+AUTH0 = OidcProviderProfile(
+    provider_id="auth0",
+    login_path="/authorize",
+    token_path="/oauth/token",
+    keys_path="/.well-known/jwks.json",
+    logout_path="/oidc/logout",
+    read_roles=_auth0_roles,
+    read_username=_nickname,
+)
+
+_PROFILES = {profile.provider_id: profile for profile in (KEYCLOAK, AUTH0)}
 
 
 def provider_profile(provider_id: str) -> OidcProviderProfile:
@@ -64,4 +90,4 @@ def provider_profile(provider_id: str) -> OidcProviderProfile:
         ) from None
 
 
-__all__ = ["KEYCLOAK", "Claims", "OidcProviderProfile", "provider_profile"]
+__all__ = ["AUTH0", "KEYCLOAK", "Claims", "OidcProviderProfile", "provider_profile"]

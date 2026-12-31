@@ -88,10 +88,13 @@ services:
       # a token's iss claim, and issuer must match that exactly. The backend's
       # own calls go directly to keycloak:8080 on the compose network. See
       # docs/techdocs/operations/keycloak.md for why these two are split.
-      STORY_GAME_AUTH_PROVIDER: "keycloak"
-      STORY_GAME_AUTH_ISSUER: "http://auth.storygame.localhost/realms/story-game"
-      STORY_GAME_AUTH_INTERNAL_URL: "http://keycloak:8080/realms/story-game"
-      STORY_GAME_AUTH_CLIENT_ID: "story-game-backend"
+      # The four values can be set from outside to log in at another provider
+      # (docs/techdocs/configuration.md). The internal URL can also be set to
+      # empty, hence "-" instead of ":-".
+      STORY_GAME_AUTH_PROVIDER: "${STORY_GAME_AUTH_PROVIDER:-keycloak}"
+      STORY_GAME_AUTH_ISSUER: "${STORY_GAME_AUTH_ISSUER:-http://auth.storygame.localhost/realms/story-game}"
+      STORY_GAME_AUTH_INTERNAL_URL: "${STORY_GAME_AUTH_INTERNAL_URL-http://keycloak:8080/realms/story-game}"
+      STORY_GAME_AUTH_CLIENT_ID: "${STORY_GAME_AUTH_CLIENT_ID:-story-game-backend}"
       # The default is the local development secret from story-game-realm.json.
       STORY_GAME_AUTH_CLIENT_SECRET: "${STORY_GAME_AUTH_CLIENT_SECRET:-story-game-backend-dev}"
       # The same address as the frontend (nginx forwards /api/): browsers on

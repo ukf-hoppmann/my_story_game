@@ -52,8 +52,8 @@ Gesetzt in `compose.yaml`; Standardwerte gelten ohne Docker.
 | `STORY_GAME_CONFIG_PATH` | Pfad | `configs/app.toml` | nein | Anwendungskonfiguration |
 | `STORY_GAME_LLM_CONFIG_PATH` | Pfad | `configs/llm.toml` | nein | LLM-Katalog |
 | `STORY_GAME_CORS_ALLOWED_ORIGINS` | Liste (Komma) | `http://localhost:5173` | nein | Erlaubte Browser-Origins (im Compose: `http://storygame.localhost`); schreibende Anfragen von anderen Adressen lehnt das Backend mit 403 ab |
-| `STORY_GAME_AUTH_PROVIDER` | Text | `keycloak` | nein | Anbieter der Anmeldung; ein unbekannter Name bricht den Start ab |
-| `STORY_GAME_AUTH_ISSUER` | URL | `http://localhost:8082/realms/story-game` | ja im Betrieb | Adresse des Anbieters im Browser; muss dem `iss` des ID-Tokens genau entsprechen. Spiele gehören zu dieser Adresse und dem Nutzer: Ein anderer Wert trennt alle von ihren Spielen |
+| `STORY_GAME_AUTH_PROVIDER` | Text | `keycloak` | nein | Anbieter der Anmeldung: `keycloak` oder `auth0`; ein unbekannter Name bricht den Start ab |
+| `STORY_GAME_AUTH_ISSUER` | URL | `http://localhost:8082/realms/story-game` | ja im Betrieb | Adresse des Anbieters im Browser; muss dem `iss` des ID-Tokens genau entsprechen (bei Auth0 mit `/` am Ende). Spiele gehören zu dieser Adresse und dem Nutzer: Ein anderer Wert trennt alle von ihren Spielen |
 | `STORY_GAME_AUTH_INTERNAL_URL` | URL | wie der Issuer | nein | Adresse für Aufrufe des Backends an den Anbieter, wenn sie sich von der im Browser unterscheidet (Docker) |
 | `STORY_GAME_AUTH_CLIENT_ID` | Text | `story-game-backend` | nein | Client beim Anbieter |
 | `STORY_GAME_AUTH_CLIENT_SECRET` | Text | keiner; im Compose das Secret der lokalen Realm-Datei | ja | Secret des Clients; ohne Wert startet das Backend nicht. Außerhalb der lokalen Entwicklung ein eigenes setzen |
@@ -65,6 +65,25 @@ Gesetzt in `compose.yaml`; Standardwerte gelten ohne Docker.
 | `STORY_GAME_LOG_LEVEL` | Text | Wert aus `app.toml` | nein | Überschreibt `[logging] level` (nur `prod`) |
 | `STORY_GAME_API_TITLE`, `STORY_GAME_API_VERSION` | Text | `Story Game API`, installierte Paketversion | nein | Titel und Version im OpenAPI-Schema und in `/health`; ohne Angabe die Version aus `Backend/pyproject.toml` zum Zeitpunkt der Installation |
 | `STORY_GAME_DEV_ISSUER`, `STORY_GAME_DEV_SUBJECT` | Text | `https://dev.story-game.local/realm`, `dev-user` | nein | Nur für Tests, die die Identität überschreiben |
+
+### Anmeldung über Auth0
+
+| Einstellung | Wert |
+|---|---|
+| `STORY_GAME_AUTH_PROVIDER` | `auth0` |
+| `STORY_GAME_AUTH_ISSUER` | `https://<Tenant-Domain>/`, **mit `/` am Ende**; ohne ihn lehnt das Backend jedes ID-Token ab |
+| `STORY_GAME_AUTH_INTERNAL_URL` | leer |
+| `STORY_GAME_AUTH_CLIENT_ID` | Client-ID der Anwendung in Auth0 |
+| `STORY_GAME_AUTH_CLIENT_SECRET` | Client-Secret der Anwendung in Auth0 |
+
+Die Rollen liest das Backend aus dem Claim `https://story-game/roles` des
+ID-Tokens (Liste von Texten; fehlt er oder ist er keine Liste, gibt es keine
+Rolle), den Benutzernamen aus `nickname`.
+
+Im Compose lassen sich diese fünf Werte von außen setzen (Shell oder `.env`);
+ohne Angabe gilt Keycloak. `STORY_GAME_AUTH_INTERNAL_URL` muss dabei
+ausdrücklich leer gesetzt werden (`STORY_GAME_AUTH_INTERNAL_URL=`), sonst
+bleibt die Adresse von Keycloak.
 
 Die früheren Variablen `STORY_GAME_KEYCLOAK_ISSUER`, `STORY_GAME_KEYCLOAK_AUDIENCE`
 und `STORY_GAME_KEYCLOAK_JWKS_URI` gibt es nicht mehr. Ist eine davon gesetzt,
@@ -226,6 +245,10 @@ Der Import läuft über `POST /api/v1/admin/image/catalog/import`; welches Model
 | `BACKEND_HOST_PORT` | Zahl | `8001` | nein | Host-Port des Backends |
 | `FRONTEND_HOST_PORT` | Zahl | `5173` | nein | Host-Port des Frontends (nur 127.0.0.1) |
 | `PROXY_HOST_PORT` | Zahl | `80` | nein | Host-Port des nginx-Proxys |
+| `STORY_GAME_AUTH_PROVIDER` | Text | `keycloak` | nein | Wird an das Backend weitergereicht |
+| `STORY_GAME_AUTH_ISSUER` | URL | `http://auth.storygame.localhost/realms/story-game` | nein | Wird an das Backend weitergereicht |
+| `STORY_GAME_AUTH_INTERNAL_URL` | URL | `http://keycloak:8080/realms/story-game` | nein | Wird an das Backend weitergereicht; auch leer setzbar |
+| `STORY_GAME_AUTH_CLIENT_ID` | Text | `story-game-backend` | nein | Wird an das Backend weitergereicht |
 | `STORY_GAME_AUTH_CLIENT_SECRET` | Text | Secret der lokalen Realm-Datei | nein | Wird an das Backend weitergereicht |
 | `POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_DB` | Text | `story_game`, `story_game_dev`, `story_game` | nein | Zugang zur lokalen Datenbank |
 | `FRONTEND_NODE_TAG` | Text | `24-alpine` | nein | Node-Image des Frontends |

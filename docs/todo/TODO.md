@@ -750,9 +750,21 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
   - Summary: V5 misst, ob englische Anweisungen die Extraktion verbessern;
     das Werkzeug ist gebaut, deine Messung steht aus.
 
+- `NEW-betrieb` **Deployment: das Spiel online betreiben**
+  - Type: Epic.
+  - Status: Open.
+  - Created: 2026-12-31.
+  - Priority: Normal.
+  - Dependencies: None.
+  - Goal: Das Spiel wird online bereitgestellt und dort betrieben.
+  - Completion criteria: 1. Das Spiel ist online erreichbar und spielbar.
+    2. Bereitstellung und Betrieb sind in den Techdocs beschrieben.
+  - Summary: Alles rund um das Online-Stellen und den Betrieb des Spiels.
+
 - `NEW-deployment` **Spiel online bereitstellen (Deployment)**
   - Type: Story.
-  - Parent: None.
+  - Parent: `NEW-betrieb`.
+  - Required for parent: Yes.
   - Status: Open.
   - Created: 2026-12-31.
   - Priority: Normal.

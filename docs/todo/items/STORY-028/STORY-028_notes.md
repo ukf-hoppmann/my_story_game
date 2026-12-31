@@ -2,9 +2,9 @@
 
 ## State
 
-- Goal/Status: Offen, Themen gesammelt, noch nichts entschieden. (2026-12-31)
-- Next step: Sicherung und Betrieb klären. (2026-12-31)
-- Open: Konfiguration, Zugang, Betrieb, Sicherung; Einzelheiten zu Auth0. (2026-12-31)
+- Goal/Status: Das Spiel ist online, ein Spielzug klappt; Restpunkte offen. (2026-12-31)
+- Next step: Restpunkte der Tasks 145 bis 148, dann Bilder-Einstellung (TASK-149). (2026-12-31)
+- Open: Sicherung und Betrieb, Logmodus prod, TASK-149. (2026-12-31)
 - Decided:
   - Es wird eine Story (Owner, 2026-12-31)
   - Anmeldung online über Auth0 (Owner, 2026-12-31)
@@ -15,12 +15,12 @@
   - Modelle online: Gemini (Owner, 2026-12-31)
   - Online zuerst ohne Bilder und Button; Bilder werden in den Einstellungen wählbar (Owner, 2026-12-31)
   - Bereitstellung wird von Hand ausgelöst (Owner, 2026-12-31)
-  - Lokale Prompts und Einstellungen werden übernommen, keine Spielstände (Owner, 2026-12-31)
+  - Keine Übernahme lokaler Daten: online gelten die Standard-Prompts (Owner, 2026-12-31)
   - Für umzusetzende Schritte legt die KI passende Tasks an (Owner, 2026-12-31)
   - Nutzer sind zunächst der Owner und Eingeladene; Öffnen für mehr wird erst später geklärt (Owner, 2026-12-31)
 - References: Code Backend/Dockerfile, compose.yaml, Backend/configs, Backend/src/story_game/api/config.py; Doku docs/techdocs/operations.md
 
-State confirmed after entry 2026-12-31 — Lokale Daten (773b60c4ea1c)
+State confirmed after entry 2026-12-31 — Keine Datenübernahme (518bb49b3ff7)
 
 ## 2026-12-31 — Themenplan
 
@@ -246,3 +246,16 @@ Zu Render (Dokumentation war nicht erreichbar, vor der Entscheidung prüfen):
 
 - Sicherung und Betrieb.
 
+## 2026-12-31 — Keine Datenübernahme
+
+### Discussed
+
+- TASK-150 behalten oder verwerfen. Die Standard-Prompts bringt das Backend selbst mit; Einstellungen und Bildkatalog sind in der Oberfläche setzbar.
+
+### Decided
+
+- TASK-150 verworfen, nicht mehr erforderlich für die Story (Owner).
+
+### Open
+
+- Sicherung und Betrieb.

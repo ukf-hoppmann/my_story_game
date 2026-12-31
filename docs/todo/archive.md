@@ -3999,3 +3999,28 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
     5. Die Schritte stehen in den Techdocs, ohne Geheimnisse.
   - Summary: Die Einrichtung bei Auth0; die Klicks dort machst du selbst.
   - Resolution: Vom Owner am 2026-12-31 als abgeschlossen bestätigt.
+
+- `TASK-150` **Prompts und Einstellungen in die Online-Datenbank übernehmen**
+  - Uid: a9533767-ffb7-4af7-8f4e-1ae2d6dd3a0c.
+  - Type: Task.
+  - Parent: `STORY-028`.
+  - Required for parent: No.
+  - Status: Rejected.
+  - Created: 2026-12-31.
+  - Priority: Normal.
+  - Dependencies: `TASK-145`, `TASK-146`.
+  - Goal: Die lokal gepflegten Prompts und Einstellungen stehen auch online,
+    ohne Spielstände und Nutzerdaten.
+  - Completion criteria: 1. Ein Befehl überträgt Prompts, aktiven
+    Prompt-Satz, Modellwahl, Spiel- und Bildeinstellungen und den
+    Bildkatalog in eine Zieldatenbank.
+    2. Spielstände, Eingaben, Bilder, Anmeldungen und Bildkonten werden nicht
+    übertragen; lokale Nutzerkennungen kommen nicht mit.
+    3. Wiederholtes Übertragen führt zu keinen doppelten Einträgen, und die
+    lokale Datenbank bleibt unverändert.
+    4. Tests und Techdocs sind aktualisiert.
+  - Summary: Online startest du mit deinen Prompts und Einstellungen, aber
+    ohne Spielstände.
+  - Resolution: Abgelehnt vom Projekt-Owner am 2026-12-31: online genügen die
+    Standard-Prompts, Einstellungen und Bildkatalog lassen sich in der
+    Oberfläche setzen.

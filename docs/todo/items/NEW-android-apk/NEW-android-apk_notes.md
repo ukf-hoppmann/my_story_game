@@ -3,7 +3,7 @@
 ## State
 
 - Goal/Status: Android-App mit eigener Oberfläche; Aufgaben, Specs und Plan stehen, Umsetzung läuft (2027-01-01).
-- Next step: Freigabe für `main`, Backend online stellen, Test-APK bauen, Prüfung am Gerät durch den Owner.
+- Next step: Backend online stellen (Owner, *Manual Deploy*), Test-APK bauen, Prüfung am Gerät durch den Owner.
 - Open:
   - Owner prüft Anmelden und Entsperren am Gerät, nach `NEW-app-fingerabdruck` (2027-01-01)
   - Oberfläche auf echtem Android noch nicht gesehen; im Emulator stürzt die WebView ab (2027-01-01)
@@ -25,7 +25,7 @@
   - `STORY-029` und `STORY-030` zurückgestellt (2027-01-01)
 - References: Spec NEW-android-apk_spec.md; apk/PLAN.md, `EPIC-006`
 
-State confirmed after entry 2027-01-01 — Fingerabdruck fertig, Halt für die Prüfung am Gerät (3493c11173c5)
+State confirmed after entry 2027-01-01 — Nach `main` zusammengeführt (0aa79f6ff7af)
 
 ## 2027-01-01 — Eigene Oberfläche und Anmeldung
 
@@ -204,3 +204,10 @@ State confirmed after entry 2027-01-01 — Fingerabdruck fertig, Halt für die P
   schließen und per Finger entsperren; Abfrage abbrechen und erneut fragen; mehr
   als 15 Minuten im Hintergrund; „Mit Passwort anmelden“; Gerätesperre entfernen
   und neu einrichten; abmelden.
+
+## 2027-01-01 — Nach `main` zusammengeführt
+
+### Decided
+
+- Der Owner hat den Stand bis `NEW-app-fingerabdruck` für `main` freigegeben;
+  Backend 0.16.0, APK 0.2.0, Frontend unverändert 0.12.5 (nur interner Umbau).

@@ -3,7 +3,7 @@
 Hier liegen zwei Apps mit derselben Kennung:
 
 - **Die App mit eigener Oberfläche** (Capacitor, `src/`, `android/`): im Aufbau,
-  bisher nur An- und Abmelden.
+  bisher nur Anmelden, Entsperren und Abmelden.
 - **Die bisherige Hülle** (`app/` und die Gradle-Dateien direkt in diesem
   Ordner): bleibt, bis die neue App sie ersetzt.
 
@@ -15,7 +15,9 @@ bringt `apk/node_modules` mit. Regeln:
 [Scope android-app](../docs/development/architecture/android-app.md).
 
 Voraussetzungen: Node.js 24, JDK 21, Android-SDK (`ANDROID_HOME` gesetzt) mit
-`platforms;android-37.0`. Läuft ab Android 8.
+`platforms;android-37.0`. Läuft ab Android 8. Ab Android 11 mit Gerätesperre
+verlangt die App beim Start und nach 15 Minuten im Hintergrund Fingerabdruck,
+Gesicht oder die Gerätesperre.
 
 Alle Befehle in `apk/`. Die Adresse des Backends steht nicht im Repository und
 wird beim Web-Build mitgegeben (`https`, ohne Schrägstrich am Ende); ohne sie

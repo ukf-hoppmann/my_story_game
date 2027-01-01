@@ -2,8 +2,10 @@
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { act } from "react";
+import { apiSlice } from "@web/api/apiSlice";
 import { App } from "../src/app/App";
 import { createApp } from "../src/app/createApp";
+import { LOCK_AFTER_MS } from "../src/app/sessionController";
 import { BACK, createDoubles } from "./doubles";
 
 type Answer = { status: number; body: unknown } | "no network";
@@ -41,8 +43,8 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-async function open(stored: string | null = null) {
-  const doubles = createDoubles({ stored });
+async function open(stored: string | null = null, protect = false) {
+  const doubles = createDoubles({ stored, protect });
   const app = createApp(doubles.dependencies);
   render(<App controller={app.controller} store={app.store} />);
   await act(() => app.controller.start());
@@ -150,4 +152,59 @@ test("a sleeping backend is announced, then reported as unreachable", async () =
   } finally {
     vi.useRealTimers();
   }
+});
+
+describe("the lock", () => {
+  const LONG = LOCK_AFTER_MS + 1;
+
+  async function locked() {
+    answer("/api/v1/session", session(true));
+    const opened = await open("t-1", true);
+    const content = await screen.findByText("Angemeldet als Alex");
+    opened.dependencies.vault.load.mockResolvedValue({ status: "cancelled" });
+    await act(async () => opened.away(LONG));
+    requests.length = 0;
+    return { ...opened, content };
+  }
+
+  test("covers the screens, which come back as they were", async () => {
+    const { content, dependencies } = await locked();
+
+    expect(screen.getByText("Willkommen zurück")).toBeInTheDocument();
+    expect(screen.getByText("Finger auf den Sensor legen")).toBeInTheDocument();
+    expect(content.closest("[inert]")).not.toBeNull();
+
+    dependencies.vault.load.mockResolvedValue({ status: "ready", token: "t-1" });
+    await userEvent.click(screen.getByRole("button", { name: "Mit Fingerabdruck entsperren" }));
+
+    expect(screen.queryByText("Willkommen zurück")).not.toBeInTheDocument();
+    // The same element: nothing was built anew.
+    expect(screen.getByText("Angemeldet als Alex")).toBe(content);
+    expect(content.closest("[inert]")).toBeNull();
+  });
+
+  test("sends nothing to the backend, and the session stays", async () => {
+    const { store, stored } = await locked();
+
+    await act(async () => void store.dispatch(apiSlice.endpoints.session.initiate(undefined, { forceRefetch: true })));
+
+    expect(requests).toEqual([]);
+    expect(stored()).toBe("t-1");
+    expect(screen.queryByText("Bitte melde dich neu an.")).not.toBeInTheDocument();
+  });
+
+  test("offers the password instead", async () => {
+    answer("/api/v1/auth/app/session", { status: 200, body: { session_token: "t-2" } });
+    const { dependencies, openUrl, stored } = await locked();
+
+    await userEvent.click(screen.getByRole("button", { name: "Mit Passwort anmelden" }));
+    expect(dependencies.loginWindow.open).toHaveBeenCalled();
+    await act(async () => openUrl(`${BACK}?code=c-2`));
+
+    expect(await screen.findByText("Angemeldet als Alex")).toBeInTheDocument();
+    expect(screen.queryByText("Willkommen zurück")).not.toBeInTheDocument();
+    expect(stored()).toBe("t-2");
+    expect(requests.find((request) => request.path === "/api/v1/auth/app/session")?.authorization).toBeUndefined();
+    expect(requests.find((request) => request.path === "/api/v1/session")?.authorization).toBe("Bearer t-2");
+  });
 });

@@ -1,0 +1,42 @@
+/* Over the hidden screens, not after them. */
+.screen.unlock {
+  position: fixed;
+  inset: 0;
+  overflow-y: auto;
+  background: var(--void);
+}
+
+.unlock .screen-content {
+  justify-content: flex-start;
+  padding-top: clamp(0px, 10vh, 96px);
+}
+
+.unlock-ask {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  padding: 16px 0;
+}
+
+.unlock-button {
+  width: 112px;
+  height: 112px;
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 2px solid var(--gold);
+  border-radius: 50%;
+  background: var(--surface);
+  color: var(--gold-bright);
+  cursor: pointer;
+}
+
+.unlock-button svg {
+  width: 60px;
+  height: 60px;
+}

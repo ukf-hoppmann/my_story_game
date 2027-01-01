@@ -6,7 +6,6 @@
 - Next step: App-Gerüst, danach Fingerabdruck und Prüfung am Gerät.
 - Open:
   - Owner prüft Anmelden und Entsperren am Gerät, nach `NEW-app-fingerabdruck` (2027-01-01)
-  - Architektur-Regel 10 um die Übergaben der App-Anmeldung ergänzen (2027-01-01)
 - Decided:
   - Nur Android, kein iPhone (2027-01-01)
   - Eigene Oberfläche in der APK, das Backend bleibt (2027-01-01)
@@ -24,7 +23,7 @@
   - `STORY-029` und `STORY-030` zurückgestellt (2027-01-01)
 - References: Spec NEW-android-apk_spec.md; apk/PLAN.md, `EPIC-006`
 
-State confirmed after entry 2027-01-01 — Anmeldung im Backend und gemeinsamer Code fertig (7536bfd31b36)
+State confirmed after entry 2027-01-01 — Regel 10 ergänzt (3e0649f7c56c)
 
 ## 2027-01-01 — Eigene Oberfläche und Anmeldung
 
@@ -158,3 +157,10 @@ State confirmed after entry 2027-01-01 — Anmeldung im Backend und gemeinsamer 
 ### Open
 
 - Ergänzung von Regel 10 (Owner).
+
+## 2027-01-01 — Regel 10 ergänzt
+
+### Decided
+
+- Architektur-Regel 10 nennt jetzt auch die Übergaben der App-Anmeldung als direkt
+  löschbar (Owner; offen vom 2027-01-01 erledigt).

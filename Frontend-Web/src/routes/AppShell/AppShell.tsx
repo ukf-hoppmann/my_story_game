@@ -3,7 +3,7 @@ import { useTranslation } from "react-i18next";
 import { useEndSessionMutation } from "../../api/apiSlice";
 import { leaveAfterLogout, login } from "../../api/auth";
 import { useLoginReturn } from "../../app/useLoginReturn";
-import { useSession } from "../../app/useSession";
+import { useSession } from "../../features/session/useSession";
 import { AppHeader } from "../../components/AppHeader/AppHeader";
 import { HeaderMenu } from "../../components/AppHeader/HeaderMenu";
 import { Button } from "../../components/Button/Button";

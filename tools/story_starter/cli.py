@@ -5,6 +5,7 @@ from __future__ import annotations
 import argparse
 from dataclasses import dataclass
 from datetime import datetime
+from getpass import getpass
 import os
 from pathlib import Path
 import shutil
@@ -12,6 +13,7 @@ import subprocess
 import sys
 from typing import Mapping, Sequence
 
+from .apk import BuildRequest, build_apk
 from .compose import (
     KNOWN_SERVICES,
     SERVICE_CHOICES,
@@ -48,6 +50,9 @@ class Arguments:
     open_browser: bool = True
     bench_args: tuple[str, ...] = ()
     nr: int | None = None
+    host: str | None = None
+    keystore: str | None = None
+    debug: bool = False
 
 
 def _service_argument(parser: argparse.ArgumentParser) -> None:
@@ -168,6 +173,20 @@ def build_parser() -> argparse.ArgumentParser:
     )
     content_log.set_defaults(command="content-log")
 
+    apk = subparsers.add_parser(
+        "apk",
+        help="Android-App (APK) auf diesem Rechner bauen (braucht JDK und Android-SDK, kein Docker).",
+    )
+    apk.add_argument("--host", metavar="DOMAIN", help="Domain des Frontends (sonst STORY_GAME_HOST).")
+    apk.add_argument(
+        "--keystore",
+        metavar="PATH",
+        help="Signaturschlüssel (sonst STORY_GAME_KEYSTORE); Passwort aus "
+        "STORY_GAME_KEYSTORE_PASSWORD oder verdeckte Abfrage.",
+    )
+    apk.add_argument("--debug", action="store_true", help="Testausgabe ohne Signaturschlüssel bauen.")
+    apk.set_defaults(command="apk")
+
     bench = subparsers.add_parser(
         "bench",
         add_help=False,
@@ -196,6 +215,9 @@ def _arguments(namespace: argparse.Namespace) -> Arguments:
         open_browser=getattr(namespace, "open_browser", True),
         bench_args=tuple(getattr(namespace, "bench_args", ())),
         nr=getattr(namespace, "nr", None),
+        host=getattr(namespace, "host", None),
+        keystore=getattr(namespace, "keystore", None),
+        debug=getattr(namespace, "debug", False),
     )
 
 
@@ -382,11 +404,30 @@ def _bench(arguments: Arguments) -> int:
     ).returncode
 
 
+def _apk(arguments: Arguments) -> int:
+    # Independent tool: it needs a JDK and the Android SDK, not Docker.
+    built = build_apk(
+        Path(__file__).resolve().parents[2],
+        BuildRequest(host=arguments.host, keystore=arguments.keystore, debug=arguments.debug),
+        env=os.environ,
+        home=Path.home(),
+        which=shutil.which,
+        ask_password=getpass if sys.stdin.isatty() else None,
+    )
+    print(f"APK: {built.path}")
+    print(f"Version: {built.version} (versionCode {built.version_code})")
+    if arguments.debug:
+        print("Testausgabe: mit Browserleiste und nicht als Update der signierten App installierbar.")
+    return 0
+
+
 def execute(arguments: Arguments) -> int:
     if arguments.command == "content-log":
         return _content_log(arguments)
     if arguments.command == "bench":
         return _bench(arguments)
+    if arguments.command == "apk":
+        return _apk(arguments)
     config = ComposeConfig.from_arguments(arguments.compose_file, arguments.env_file, arguments.project_name)
     if config.env_file:
         # Matches Docker Compose's own precedence for --env-file: an already

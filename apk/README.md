@@ -11,6 +11,11 @@ Schlüssel, Weitergabe, Installation und Prüfliste:
 
 ## Bauen
 
+Am einfachsten im Repository-Root mit
+[`./story-starter apk`](../docs/techdocs/operations/story-starter.md#android-app-bauen-apk);
+der Befehl prüft die Voraussetzungen und fragt das Passwort verdeckt ab. Die
+Gradle-Befehle darunter tun dasselbe von Hand.
+
 Voraussetzungen: JDK 17 oder neuer und das Android-SDK (`ANDROID_HOME` gesetzt)
 mit `platforms;android-36` und `build-tools;36.0.0`, z. B. über die
 [Command-line Tools](https://developer.android.com/studio#command-line-tools-only):
@@ -46,9 +51,16 @@ installieren lässt.
 
 ## Neue Ausgabe
 
-Vorher die Version erhöhen: `apkVersion` in `gradle.properties` und die Zeile
-`apk=` in `docs/VERSION`. Daraus entsteht der `versionCode`; Android
-installiert ein Update nur mit höherem Wert. Nötig ist eine neue Ausgabe nur,
+Android installiert ein Update nur mit höherem `versionCode`. Er wird nicht
+von Hand gepflegt, sondern aus der Version berechnet
+(`MAJOR × 10000 + MINOR × 100 + PATCH`; `MINOR` und `PATCH` höchstens 99).
+Vor dem Bau:
+
+1. `apkVersion` in `gradle.properties` erhöhen, z. B. von `0.1.0` auf `0.1.1`
+   (`versionCode` 100 → 101).
+2. Dieselbe Version in der Zeile `apk=` von `docs/VERSION` eintragen.
+3. Beide Dateien committen und bauen; der Befehl nennt Version und
+   `versionCode`. Nötig ist eine neue Ausgabe nur,
 wenn sich Name, Symbol, Adresse oder die Hülle selbst ändern. Alles andere
 kommt mit dem Deployment des Frontends.
 

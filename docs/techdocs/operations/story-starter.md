@@ -26,6 +26,7 @@ Der Aufruf ohne Subcommand bleibt aus Kompatibilitätsgründen ein Alias für
 ./story-starter export
 ./story-starter content-log
 ./story-starter bench list
+./story-starter apk
 ```
 
 `start` startet alle Services ohne Image-Neubau. `upgrade` legt zuerst den
@@ -167,6 +168,36 @@ Neben der Inhaltsdatei liest die Ansicht optional `story-game.log` und
 `story-game.debug.jsonl` (Status, Fehler, Hinweise je Versuch); `--log-file` und
 `--analysis-file` wählen andere Dateien. Fehlen sie, entfällt nur diese
 Information.
+
+## Android-App bauen (`apk`)
+
+`apk` baut die [Android-App](android-app.md) auf diesem Rechner über den
+Gradle-Wrapper in `apk/` und nennt am Ende Pfad und Version der Datei. Docker
+ist nicht nötig.
+
+```bash
+./story-starter apk --host <Frontend-Domain> --keystore ~/sicher/story-game.keystore
+./story-starter apk --host <Frontend-Domain> --debug
+```
+
+Voraussetzungen: ein JDK 17 oder neuer (`JAVA_HOME` oder `java` im Pfad) und
+das Android-SDK mit den Paketen `platforms;android-36` und
+`build-tools;36.0.0`. Das SDK wird über `ANDROID_HOME` oder
+`ANDROID_SDK_ROOT` gefunden, sonst dort, wo Android Studio es ablegt. Fehlt
+etwas, nennt der Befehl vor dem Bau, was zu tun ist; er installiert nichts.
+Beim ersten Bau lädt Gradle sich selbst und die Bibliotheken aus dem Internet.
+
+| Angabe | Option | Umgebungsvariable |
+|---|---|---|
+| Domain des Frontends, ohne `https://` | `--host` | `STORY_GAME_HOST` |
+| Signaturschlüssel | `--keystore` | `STORY_GAME_KEYSTORE` |
+| Passwort | keine | `STORY_GAME_KEYSTORE_PASSWORD`, sonst verdeckte Abfrage |
+| Alias, Standard `storygame` | keine | `STORY_GAME_KEY_ALIAS` |
+| Passwort des Schlüssels, Standard wie oben | keine | `STORY_GAME_KEY_PASSWORD` |
+
+`--debug` baut ohne Signaturschlüssel zum Ausprobieren. Diese Ausgabe zeigt
+eine Browserleiste und lässt sich nicht über die signierte App installieren.
+Für ein Update siehe [Neue Ausgabe](../../../apk/README.md#neue-ausgabe).
 
 ## Extraktions-Vergleichstool (`bench`)
 

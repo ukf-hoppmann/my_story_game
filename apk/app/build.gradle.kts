@@ -20,6 +20,7 @@ val keystorePath: String? = System.getenv("STORY_GAME_KEYSTORE")
 android {
     namespace = "io.github.ukf_hoppmann.storygame"
     compileSdk = 36
+    buildToolsVersion = "36.0.0"
 
     defaultConfig {
         // Fixed for good once the first APK is handed out; also in

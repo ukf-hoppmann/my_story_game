@@ -2,8 +2,17 @@
 
 Die App zeigt das Online-Spiel im Vollbild. Sie braucht Internet und einen
 passenden Browser (z. B. Chrome). Für das iPhone gibt es keine APK; dort wird
-die Web-App über Safari zum Home-Bildschirm hinzugefügt. Bauen:
-[apk/README.md](../../../apk/README.md).
+die Web-App über Safari zum Home-Bildschirm hinzugefügt.
+
+## Bauen
+
+```bash
+./story-starter apk --host <Frontend-Domain> --keystore <Pfad zum Schlüssel>
+```
+
+Voraussetzungen und Optionen:
+[Story-Starter](story-starter.md#android-app-bauen-apk). Bau von Hand und
+Version für ein Update: [apk/README.md](../../../apk/README.md).
 
 ## Was online sein muss
 

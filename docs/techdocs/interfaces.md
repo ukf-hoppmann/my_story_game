@@ -125,9 +125,9 @@ der [Android-App](operations/android-app.md).
 ## Story-Starter (CLI)
 
 - Zweck: lokalen Docker-Compose-Stack verwalten.
-- Aufruf / Endpunkt: `./story-starter <start|stop|down|upgrade|restart|status|logs|check|clean> [Service]`, `./story-starter export [--nr N]`
+- Aufruf / Endpunkt: `./story-starter <start|stop|down|upgrade|restart|status|logs|check|clean> [Service]`, `./story-starter export [--nr N]`, `./story-starter apk [--host DOMAIN] [--keystore PFAD] [--debug]`
 - Eingabe: optional ein Service (`backend`, `postgres`, `frontend`, `nginx`, `keycloak`).
-- Ausgabe: Statusmeldungen und Logs; `export` schreibt eine ZIP unter `Backend/logs/exports/`.
+- Ausgabe: Statusmeldungen und Logs; `export` schreibt eine ZIP unter `Backend/logs/exports/`; `apk` nennt Pfad und Version der gebauten APK.
 - Fehler: Exit-Code ungleich 0 bei fehlgeschlagenem Compose-Aufruf.
 - Details: [story-starter.md](operations/story-starter.md)
 

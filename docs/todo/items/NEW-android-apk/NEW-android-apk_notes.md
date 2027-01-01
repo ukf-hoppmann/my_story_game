@@ -3,7 +3,7 @@
 ## State
 
 - Goal/Status: Android-App mit eigener Oberfläche; Aufgaben, Specs und Plan stehen, Umsetzung läuft (2027-01-01).
-- Next step: Fingerabdruck, danach Prüfung am Gerät durch den Owner.
+- Next step: Freigabe für `main`, Backend online stellen, Test-APK bauen, Prüfung am Gerät durch den Owner.
 - Open:
   - Owner prüft Anmelden und Entsperren am Gerät, nach `NEW-app-fingerabdruck` (2027-01-01)
   - Oberfläche auf echtem Android noch nicht gesehen; im Emulator stürzt die WebView ab (2027-01-01)
@@ -25,7 +25,7 @@
   - `STORY-029` und `STORY-030` zurückgestellt (2027-01-01)
 - References: Spec NEW-android-apk_spec.md; apk/PLAN.md, `EPIC-006`
 
-State confirmed after entry 2027-01-01 — App-Gerüst fertig (184826a47348)
+State confirmed after entry 2027-01-01 — Fingerabdruck fertig, Halt für die Prüfung am Gerät (3493c11173c5)
 
 ## 2027-01-01 — Eigene Oberfläche und Anmeldung
 
@@ -183,3 +183,24 @@ State confirmed after entry 2027-01-01 — App-Gerüst fertig (184826a47348)
 - Prüfung auf einem echten Gerät nach `NEW-app-fingerabdruck` (Owner).
 - `react-router-dom` hat laut `npm audit` eine Lücke; App und Website nutzen
   dieselbe Version. Vorschlag: gemeinsam anheben.
+
+## 2027-01-01 — Fingerabdruck fertig, Halt für die Prüfung am Gerät
+
+### Discussed
+
+- Ergebnis gegen Spec geprüft und zusammengeführt. Wird später eine Gerätesperre
+  eingerichtet, wechselt der nächste Start den Schlüssel still; gefragt wird ab
+  dem Start danach.
+- Im Emulator (Android 14) liefen Schlüsselwechsel, Abfrage mit PIN und der
+  ungültige Schlüssel in einem temporären Test. Nicht geprüft: Fingerabdruck,
+  Oberfläche, Sprung aus dem Browserfenster.
+- Website nach dem Umzug nach `features/` im Browser durchgespielt, gegen das
+  Backend mit Test-Doubles für Modell und Anmeldung: Anmelden, neue Geschichte,
+  Züge, neu erzählen, Welt, Figur, Ziele, Einstellungen, Abmelden. Ohne Befund.
+
+### Open
+
+- Prüfliste für das Gerät: anmelden mit Passwortmanager und Rücksprung; App
+  schließen und per Finger entsperren; Abfrage abbrechen und erneut fragen; mehr
+  als 15 Minuten im Hintergrund; „Mit Passwort anmelden“; Gerätesperre entfernen
+  und neu einrichten; abmelden.

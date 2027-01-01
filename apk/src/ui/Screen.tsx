@@ -5,10 +5,10 @@ import "./Screen.css";
 
 /** A page with the app's sign and name in the middle and its actions at the
  *  bottom, clear of the system bars. */
-export function Screen({ children, actions }: { children?: ReactNode; actions?: ReactNode }) {
+export function Screen({ children, actions, className }: { children?: ReactNode; actions?: ReactNode; className?: string }) {
   const { t } = useTranslation();
   return (
-    <main className="screen">
+    <main className={className ? `screen ${className}` : "screen"}>
       <div className="screen-content">
         <span className="screen-sign">
           <BookIcon />

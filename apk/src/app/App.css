@@ -1,0 +1,8 @@
+.app-view {
+  height: 100%;
+}
+
+/* Keeps its layout and scroll position, unlike `display: none`. */
+.app-view[inert] {
+  visibility: hidden;
+}

@@ -304,3 +304,11 @@ def test_the_profile_is_chosen_by_name_and_an_unknown_one_is_refused() -> None:
 
 def test_the_secret_does_not_show_up_in_the_settings_text() -> None:
     assert "client-secret" not in repr(_settings())
+
+
+def test_the_provider_can_be_told_to_ask_for_the_credentials() -> None:
+    url = _provider("").login_url(
+        state="s", nonce="n", code_verifier="verifier", ask_credentials=True
+    )
+
+    assert parse_qs(urlsplit(url).query)["prompt"] == ["login"]

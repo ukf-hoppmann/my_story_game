@@ -1,7 +1,7 @@
 import { useEffect } from "react";
-import { useAppDispatch, useAppSelector } from "../../app/hooks";
 import type { PromptProfileCatalog } from "../../api/types";
-import { fieldChanged, type WizardTextField } from "../../features/wizard/wizardSlice";
+import { useWizardDispatch, useWizardSelector } from "./hooks";
+import { fieldChanged, type WizardTextField } from "./wizardSlice";
 
 /** Maps each prompt-profile catalog category to its wizard-state field.
  *  `CategoryField` only *displays* the catalog default until the user
@@ -28,8 +28,8 @@ const CATEGORY_FIELD_MAP: { categoryId: string; field: WizardTextField; optional
  *  data, not deriving a purely local default, so an effect (not "compute
  *  during render") is the right tool here. */
 export function useCatalogDefaults(catalog: PromptProfileCatalog | undefined) {
-  const dispatch = useAppDispatch();
-  const wizard = useAppSelector((state) => state.wizard);
+  const dispatch = useWizardDispatch();
+  const wizard = useWizardSelector((state) => state.wizard);
 
   useEffect(() => {
     if (!catalog) {

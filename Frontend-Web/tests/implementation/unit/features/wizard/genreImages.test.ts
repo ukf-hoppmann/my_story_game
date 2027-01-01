@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { getGenreImageUrl } from "../../../../../src/routes/Wizard/genreImages";
+import { getGenreImageUrl } from "../../../../../src/features/wizard/genreImages";
 
 describe("getGenreImageUrl", () => {
   it("resolves every catalog genre id to its preview image", () => {

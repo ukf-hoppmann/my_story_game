@@ -5,7 +5,7 @@ import { Provider } from "react-redux";
 import { describe, expect, it } from "vitest";
 import type { PromptProfileCatalog } from "../../../../../src/api/types";
 import wizardReducer, { fieldChanged, wizardReset } from "../../../../../src/features/wizard/wizardSlice";
-import { useCatalogDefaults } from "../../../../../src/routes/Wizard/useCatalogDefaults";
+import { useCatalogDefaults } from "../../../../../src/features/wizard/useCatalogDefaults";
 
 function catalog(genre: string): PromptProfileCatalog {
   return {

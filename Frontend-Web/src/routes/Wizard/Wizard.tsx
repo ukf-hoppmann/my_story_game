@@ -16,7 +16,7 @@ import { ErrorBanner } from "../../components/ErrorBanner/ErrorBanner";
 import { ImageSlot } from "../../components/ImageSlot/ImageSlot";
 import { Paragraphs } from "../../components/Paragraphs";
 import { ArrowRightIcon, ChevronDownIcon, CompassIcon, PlusIcon, TrashIcon } from "../../icons";
-import { getGenreImageUrl } from "./genreImages";
+import { getGenreImageUrl } from "../../features/wizard/genreImages";
 import {
   buildConfirmRequest,
   buildProposeRequest,
@@ -47,7 +47,7 @@ import { ProfileFields } from "../../components/CharacterProfile/ProfileFields";
 import { Disclosure } from "./Disclosure";
 import { ProposedCharacterTexts } from "./ProposedCharacterTexts";
 import { ProposedMainQuest } from "./ProposedMainQuest";
-import { useCatalogDefaults } from "./useCatalogDefaults";
+import { useCatalogDefaults } from "../../features/wizard/useCatalogDefaults";
 import "./Wizard.css";
 
 const PREMISE_MAX_LENGTH = 500;

@@ -1,6 +1,7 @@
 # Plan: Android-App mit eigener Oberfläche
 
-Stand: 2027-01-01. Entwurf, noch nicht freigegeben. Ersetzt nach Freigabe die
+Stand: 2027-01-01. Anmeldung entschieden, Oberfläche in Besprechung, Umsetzung
+noch nicht freigegeben. Ersetzt nach Freigabe die
 bisherige Hülle (Trusted Web Activity) in diesem Ordner.
 
 ## Ziel
@@ -23,12 +24,15 @@ Admin-Einstellungen gibt es in der App nicht.
 
 ## Anmeldung
 
+Entschieden (Owner): über das Backend, mit Rücksprung in die App. Bei Auth0
+ändert sich nichts, das Backend ist dort schon als Rücksprung eingetragen.
+
 Auth0, Benutzerkonten und die Sitzungen in der Datenbank bleiben. Neu ist nur,
 wie die App ihre Sitzung bekommt und mitschickt:
 
 | | Website | App |
 |---|---|---|
-| Anmeldeseite | im selben Browser | im Browser des Handys, von der App geöffnet |
+| Anmeldeseite | im selben Browser | in einem Browserfenster über der App (Custom Tab) |
 | Rückweg | Weiterleitung auf `<Frontend-Domain>` | Link, der die App öffnet, mit Einmal-Code |
 | Sitzung | Cookie (`SameSite=Lax`) | App tauscht den Code gegen die Sitzung und schickt sie als Kopfzeile `Authorization` |
 

@@ -905,5 +905,5 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
     installieren und starten.
     2. In der App funktionieren Anmeldung, neues Spiel und ein Zug.
     3. Bau und Verteilung der App sind in den Techdocs beschrieben.
-  - Summary: Das Spiel soll auch als App spielbar sein; welche Art App und
-    für welche Geräte, ist noch offen.
+  - Summary: Das Spiel wird eine installierbare Web-App, die Bekannte ohne
+    Store über einen Link bekommen.

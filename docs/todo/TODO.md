@@ -894,7 +894,8 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
   - Summary: Du entscheidest in den Einstellungen, ob und wie Bilder
     entstehen; online startest du ohne.
 
-- `NEW-spiele-app` **App: das Spiel als App spielen**
+- `EPIC-006` **App: das Spiel als App spielen**
+  - Uid: b5caa036-10c3-4fd6-9719-40961423092d.
   - Type: Epic.
   - Status: Open.
   - Created: 2026-12-31.
@@ -908,9 +909,10 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
   - Summary: Das Spiel wird eine installierbare Web-App, die Bekannte ohne
     Store über einen Link bekommen.
 
-- `NEW-app-installieren` **Web-App installieren und anmelden**
+- `STORY-029` **Web-App installieren und anmelden**
+  - Uid: 0f4b3c16-1c44-47ba-964f-ccd1662e8434.
   - Type: Story.
-  - Parent: `NEW-spiele-app`.
+  - Parent: `EPIC-006`.
   - Required for parent: Yes.
   - Status: Open.
   - Created: 2027-01-01.
@@ -928,9 +930,10 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
   - Summary: Das Spiel wird per Link auf dem Handy installierbar, mit
     funktionierender Anmeldung.
 
-- `NEW-app-handy-bedienung` **Spiel auf dem Handy gut bedienen**
+- `STORY-030` **Spiel auf dem Handy gut bedienen**
+  - Uid: 587dd9ca-a2a0-4717-84f7-26a641693506.
   - Type: Story.
-  - Parent: `NEW-spiele-app`.
+  - Parent: `EPIC-006`.
   - Required for parent: Yes.
   - Status: Open.
   - Created: 2027-01-01.

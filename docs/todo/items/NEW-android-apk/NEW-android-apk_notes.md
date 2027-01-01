@@ -3,9 +3,10 @@
 ## State
 
 - Goal/Status: Android-App mit eigener Oberfläche; Aufgaben, Specs und Plan stehen, Umsetzung läuft (2027-01-01).
-- Next step: Anmeldung im Backend und gemeinsamer Code, danach App-Gerüst.
+- Next step: App-Gerüst, danach Fingerabdruck und Prüfung am Gerät.
 - Open:
   - Owner prüft Anmelden und Entsperren am Gerät, nach `NEW-app-fingerabdruck` (2027-01-01)
+  - Architektur-Regel 10 um die Übergaben der App-Anmeldung ergänzen (2027-01-01)
 - Decided:
   - Nur Android, kein iPhone (2027-01-01)
   - Eigene Oberfläche in der APK, das Backend bleibt (2027-01-01)
@@ -23,7 +24,7 @@
   - `STORY-029` und `STORY-030` zurückgestellt (2027-01-01)
 - References: Spec NEW-android-apk_spec.md; apk/PLAN.md, `EPIC-006`
 
-State confirmed after entry 2027-01-01 — Freigabe, Aufgaben und Specs (b32b2b5d8afa)
+State confirmed after entry 2027-01-01 — Anmeldung im Backend und gemeinsamer Code fertig (7536bfd31b36)
 
 ## 2027-01-01 — Eigene Oberfläche und Anmeldung
 
@@ -142,3 +143,18 @@ State confirmed after entry 2027-01-01 — Freigabe, Aufgaben und Specs (b32b2b5
 ### Open
 
 - Prüfung am Gerät des Owners nach `NEW-app-fingerabdruck`.
+
+## 2027-01-01 — Anmeldung im Backend und gemeinsamer Code fertig
+
+### Discussed
+
+- Beide Ergebnisse gegen Spec und Kriterien geprüft und zusammengeführt.
+  Ungeprüft bleiben der echte Anbieter mit `prompt=login`, der Sprung aus dem
+  Browserfenster in die App und die Website im Browser.
+- Regel 10 der Architektur nennt als direkt löschbar nur Sitzungen und
+  Anmeldeversuche. Die neue Tabelle `login_handovers` gilt bis zur Entscheidung
+  als Teil des Anmeldeversuchs. Vorschlag: die Übergaben dort ausdrücklich nennen.
+
+### Open
+
+- Ergänzung von Regel 10 (Owner).

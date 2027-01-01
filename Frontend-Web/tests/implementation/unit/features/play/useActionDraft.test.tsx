@@ -1,6 +1,6 @@
 import { act, render, renderHook, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
-import { useActionDraft } from "../../../../../src/routes/Play/useActionDraft";
+import { useActionDraft } from "../../../../../src/features/play/useActionDraft";
 
 function start() {
   return renderHook(() => useActionDraft(null));

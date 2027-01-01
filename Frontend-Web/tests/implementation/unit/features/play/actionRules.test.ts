@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { allowedActions } from "../../../../../src/routes/Play/actionRules";
+import { allowedActions } from "../../../../../src/features/play/actionRules";
 
 const idle = { input: "", turnRunning: false, isReplaying: false, replayText: undefined };
 

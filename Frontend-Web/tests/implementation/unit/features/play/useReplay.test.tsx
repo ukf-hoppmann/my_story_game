@@ -6,7 +6,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { apiSlice } from "../../../../../src/api/apiSlice";
 import { ApiError } from "../../../../../src/api/client";
 import * as client from "../../../../../src/api/client";
-import { useReplay } from "../../../../../src/routes/Play/useReplay";
+import { useReplay } from "../../../../../src/features/play/useReplay";
 
 const calls = { refetch: vi.fn(), follow: vi.fn(), onStart: vi.fn(), onDone: vi.fn() };
 

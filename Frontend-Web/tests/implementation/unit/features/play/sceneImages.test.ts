@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { SceneImage } from "../../../../../src/api/types";
-import { isSceneImageDue, versionsForTurn, versionsInEffectAt } from "../../../../../src/routes/Play/sceneImages";
+import { isSceneImageDue, versionsForTurn, versionsInEffectAt } from "../../../../../src/features/play/sceneImages";
 
 function image(id: string, turn: number, status: SceneImage["status"] = "ready"): SceneImage {
   return {

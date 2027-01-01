@@ -1,5 +1,5 @@
 import type { StoryState, StoryTurn } from "../../api/types";
-import type { OpenPrompt } from "./PromptEntry";
+import type { OpenPrompt } from "./openPrompt";
 
 /** One narrated text inside a passage: the opening (`sequence` 0, no turn) or a turn. */
 export interface PassageSection {

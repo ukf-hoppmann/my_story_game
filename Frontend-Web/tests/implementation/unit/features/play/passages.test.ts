@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { StoryState, StoryTurn } from "../../../../../src/api/types";
-import { placeOpenPrompt, storyPassages } from "../../../../../src/routes/Play/passages";
+import { placeOpenPrompt, storyPassages } from "../../../../../src/features/play/passages";
 
 function turn(sequence: number, player_input: string | null): StoryTurn {
   return {

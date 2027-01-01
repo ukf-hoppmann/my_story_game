@@ -4,7 +4,7 @@ import { Button } from "../../components/Button/Button";
 import { Chip } from "../../components/Chip/Chip";
 import { ErrorBanner } from "../../components/ErrorBanner/ErrorBanner";
 import { ArrowRightIcon, ChevronDownIcon, ChevronsRightIcon } from "../../icons";
-import type { ReplayTarget } from "./useReplay";
+import type { ReplayTarget } from "../../features/play/useReplay";
 
 /** Recovery copy for the refusals of "Ab hier neu erzählen" (`ErrorBanner`'s `knownCodes`). */
 const REPLAY_ERROR_KEYS: Record<string, string> = {

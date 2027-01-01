@@ -1,6 +1,6 @@
 import { renderHook } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { useSceneImagePolling } from "../../../../../src/routes/Play/useSceneImagePolling";
+import { useSceneImagePolling } from "../../../../../src/features/play/useSceneImagePolling";
 
 describe("useSceneImagePolling", () => {
   beforeEach(() => {

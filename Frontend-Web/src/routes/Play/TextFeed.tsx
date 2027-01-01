@@ -1,8 +1,8 @@
 import type { ReactNode, Ref } from "react";
 import { useTranslation } from "react-i18next";
 import { PassageBody } from "./PassageBody";
-import type { Passage, PassageSection } from "./passages";
-import type { OpenPrompt } from "./PromptEntry";
+import type { Passage, PassageSection } from "../../features/play/passages";
+import type { OpenPrompt } from "../../features/play/openPrompt";
 
 /** The story as flowing text, one box per passage. */
 export function TextFeed({

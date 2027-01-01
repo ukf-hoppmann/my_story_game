@@ -7,7 +7,7 @@ import { apiSlice } from "../../../../../src/api/apiSlice";
 import { ApiError } from "../../../../../src/api/client";
 import * as client from "../../../../../src/api/client";
 import type { PlayerInput, PlayerInputSummary, StoryTurn } from "../../../../../src/api/types";
-import { useRunningTurn } from "../../../../../src/routes/Play/useRunningTurn";
+import { useRunningTurn } from "../../../../../src/features/play/useRunningTurn";
 
 const TIME = "2026-09-10T00:00:00Z";
 

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { IDENTITY_VIEW, MAX_SCALE, clampView, panBy, toggleZoomAt, zoomAt } from "../../../../../src/routes/Play/zoomPan";
+import { IDENTITY_VIEW, MAX_SCALE, clampView, panBy, toggleZoomAt, zoomAt } from "../../../../../src/features/play/zoomPan";
 
 const BOX = { width: 400, height: 300 };
 

@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { apiSlice, usePlayerInputQuery, useSubmitTurnMutation } from "../../api/apiSlice";
 import type { PlayerInputSummary, StoryTurn } from "../../api/types";
-import type { OpenPrompt } from "./PromptEntry";
+import type { OpenPrompt } from "./openPrompt";
 
 /** How often a running turn is asked for its status. */
 const TURN_POLL_INTERVAL_MS = 2000;

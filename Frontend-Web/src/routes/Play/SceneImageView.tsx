@@ -6,7 +6,7 @@ import { ErrorBanner } from "../../components/ErrorBanner/ErrorBanner";
 import { ImageSlot } from "../../components/ImageSlot/ImageSlot";
 import { TrashIcon } from "../../icons";
 import { SceneImageLightbox } from "./SceneImageLightbox";
-import { useImageObjectUrl } from "./useImageObjectUrl";
+import { useImageObjectUrl } from "../../features/play/useImageObjectUrl";
 import "./SceneArt.css";
 
 /** One turn's picture: the newest version first, with arrows to step through

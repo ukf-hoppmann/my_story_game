@@ -3,9 +3,11 @@
 ## State
 
 - Goal/Status: Android-App mit eigener Oberfläche; Aufgaben, Specs und Plan stehen, Umsetzung läuft (2027-01-01).
-- Next step: App-Gerüst, danach Fingerabdruck und Prüfung am Gerät.
+- Next step: Fingerabdruck, danach Prüfung am Gerät durch den Owner.
 - Open:
   - Owner prüft Anmelden und Entsperren am Gerät, nach `NEW-app-fingerabdruck` (2027-01-01)
+  - Oberfläche auf echtem Android noch nicht gesehen; im Emulator stürzt die WebView ab (2027-01-01)
+  - Lücke in react-router-dom laut npm audit, App und Website gemeinsam anheben (2027-01-01)
 - Decided:
   - Nur Android, kein iPhone (2027-01-01)
   - Eigene Oberfläche in der APK, das Backend bleibt (2027-01-01)
@@ -23,7 +25,7 @@
   - `STORY-029` und `STORY-030` zurückgestellt (2027-01-01)
 - References: Spec NEW-android-apk_spec.md; apk/PLAN.md, `EPIC-006`
 
-State confirmed after entry 2027-01-01 — Regel 10 ergänzt (3e0649f7c56c)
+State confirmed after entry 2027-01-01 — App-Gerüst fertig (184826a47348)
 
 ## 2027-01-01 — Eigene Oberfläche und Anmeldung
 
@@ -164,3 +166,20 @@ State confirmed after entry 2027-01-01 — Regel 10 ergänzt (3e0649f7c56c)
 
 - Architektur-Regel 10 nennt jetzt auch die Übergaben der App-Anmeldung als direkt
   löschbar (Owner; offen vom 2027-01-01 erledigt).
+
+## 2027-01-01 — App-Gerüst fertig
+
+### Discussed
+
+- Ergebnis gegen Spec und Kriterien geprüft und zusammengeführt. Der Ablauf der
+  Anmeldung ist nur mit Test-Doubles geprüft.
+- Im Emulator ohne Hardware-Beschleunigung stürzt die WebView ab, laut
+  Sitzung auch mit leerer Seite (Android 14 und 15). Installation, Speicher im
+  Keystore und Zuordnung der Rücksprung-Adresse liefen dort.
+- Capacitor 9 verlangt mindestens Android 8; die alte Hülle lief ab Android 7.
+
+### Open
+
+- Prüfung auf einem echten Gerät nach `NEW-app-fingerabdruck` (Owner).
+- `react-router-dom` hat laut `npm audit` eine Lücke; App und Website nutzen
+  dieselbe Version. Vorschlag: gemeinsam anheben.

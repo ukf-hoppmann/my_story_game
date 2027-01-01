@@ -907,3 +907,42 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
     3. Bau und Verteilung der App sind in den Techdocs beschrieben.
   - Summary: Das Spiel wird eine installierbare Web-App, die Bekannte ohne
     Store über einen Link bekommen.
+
+- `NEW-app-installieren` **Web-App installieren und anmelden**
+  - Type: Story.
+  - Parent: `NEW-spiele-app`.
+  - Required for parent: Yes.
+  - Status: Open.
+  - Created: 2027-01-01.
+  - Priority: Normal.
+  - Dependencies: None.
+  - Goal: Bekannte installieren das Spiel ohne Store über einen Link auf
+    iPhone oder Android und melden sich in der installierten App an.
+  - Completion criteria: 1. Auf iPhone und Android lässt sich das Spiel zum
+    Startbildschirm hinzufügen und startet mit eigenem Symbol und Namen in
+    einem eigenen Fenster ohne Browserleiste.
+    2. Anmelden und Abmelden funktionieren in der installierten App auf
+    beiden Systemen.
+    3. Eine kurze Anleitung zum Installieren für Bekannte liegt vor.
+    4. Die Techdocs beschreiben die Web-App und ihre Weitergabe.
+  - Summary: Das Spiel wird per Link auf dem Handy installierbar, mit
+    funktionierender Anmeldung.
+
+- `NEW-app-handy-bedienung` **Spiel auf dem Handy gut bedienen**
+  - Type: Story.
+  - Parent: `NEW-spiele-app`.
+  - Required for parent: Yes.
+  - Status: Open.
+  - Created: 2027-01-01.
+  - Priority: Normal.
+  - Dependencies: None.
+  - Goal: Spielansicht, neues Spiel und Bibliothek sind auf iPhone und
+    Android gut bedienbar. Die Admin-Einstellungen gehören nicht dazu.
+  - Completion criteria: 1. Spielansicht, neues Spiel und Bibliothek passen
+    auf einen Handybildschirm, ohne seitliches Schieben, und alle Funktionen
+    sind per Finger erreichbar.
+    2. Die Bildschirmtastatur verdeckt die Eingabe nicht.
+    3. Notch und untere Leiste verdecken nichts.
+    4. Der Owner hat es auf einem iPhone und einem Android-Gerät geprüft.
+  - Summary: Das Spielen soll sich auf dem Handy gut anfühlen; die
+    Admin-Einstellungen bleiben außen vor.

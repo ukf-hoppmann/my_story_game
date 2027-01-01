@@ -2,18 +2,18 @@
 
 ## State
 
-- Goal/Status: Das Spiel wird eine installierbare Web-App; Planung läuft (2027-01-01).
-- Next step: Schnitt in zwei Stories bestätigen und anlegen.
+- Goal/Status: Installierbare Web-App für iPhone und Android; zwei Stories angelegt (2027-01-01).
+- Next step: Stories planen; die Bedienung auf dem Handy kann sofort beginnen.
 - Open:
-  - Schnitt: Installieren und Anmelden / Bedienung auf dem Handy (2027-01-01)
-  - Welche Geräte die Bekannten nutzen (2027-01-01)
-  - Ob die Einstellungen (Admin) auf dem Handy bedienbar sein müssen (2027-01-01)
 - Decided:
   - Weitergabe an Bekannte ohne Store (2027-01-01)
   - Installierbare Web-App statt nativer App (2027-01-01)
-- References: `EPIC-005`
+  - Zielgeräte iPhone und Android (2027-01-01)
+  - Admin-Einstellungen müssen auf dem Handy nicht bedienbar sein (2027-01-01)
+  - Schnitt in Installieren/Anmelden und Bedienung auf dem Handy (2027-01-01)
+- References: `NEW-app-installieren`, `NEW-app-handy-bedienung`, `EPIC-005`
 
-State confirmed after entry 2027-01-01 — Web-App und Schnitt (9e550c0b8737)
+State confirmed after entry 2027-01-01 — Geräte, Admin-Einstellungen und Stories (2c697c777ea3)
 
 ## 2027-01-01 — Art und Weitergabe der App
 
@@ -59,3 +59,13 @@ State confirmed after entry 2027-01-01 — Web-App und Schnitt (9e550c0b8737)
 ### Open
 
 - Schnitt, Geräte der Bekannten, Einstellungen auf dem Handy.
+
+## 2027-01-01 — Geräte, Admin-Einstellungen und Stories
+
+### Decided
+
+- Zielgeräte: iPhone und Android (offen vom 2027-01-01 erledigt).
+- Keine Admin-Einstellungen auf dem Handy (offen vom 2027-01-01 erledigt).
+- Die zwei vorgeschlagenen Stories sind angelegt (Schnitt damit erledigt):
+  `NEW-app-installieren` und `NEW-app-handy-bedienung`. Das Prüfen der
+  installierten App braucht das Spiel online (`EPIC-005`).

@@ -9,3 +9,5 @@ Items:
 - my_story_game:TASK-030
 - my_story_game:TASK-047
 - my_story_game:NEW-spiele-app
+- my_story_game:NEW-app-installieren
+- my_story_game:NEW-app-handy-bedienung

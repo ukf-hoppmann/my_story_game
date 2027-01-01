@@ -77,6 +77,10 @@ sync = ["Backend/pyproject.toml"]
 paths = ["Frontend-Web"]
 sync = ["Frontend-Web/package.json", "Frontend-Web/package-lock.json"]
 
+[semver.components.apk]
+paths = ["apk"]
+sync = ["apk/gradle.properties"]
+
 # Cloud sessions (claude.ai/code) load the repository but not the plugin. With
 # export = true the project holds a copy of the plugin (skills, scripts, hooks)
 # that /claude-harness:init and /claude-harness:update create and keep current;

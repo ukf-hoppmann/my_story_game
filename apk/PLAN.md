@@ -74,7 +74,8 @@ selbst ändern.
 ### 3. Signatur und Nachweis der Zusammengehörigkeit
 
 - Ziel: Eine signierte APK läuft ohne Browserleiste.
-- Owner: erzeugt den Schlüssel mit `keytool` und sichert ihn an zwei Orten.
+- Die Session erzeugt den Schlüssel mit `keytool` außerhalb des Repositorys und
+  übergibt ihn samt Passwort als Datei; der Owner sichert ihn an zwei Orten.
   **Geht er verloren, sind keine Updates mehr möglich**; alle müssten die App
   deinstallieren und neu installieren.
 - Dateien: Signatur in `apk/app/build.gradle.kts` (Werte aus
@@ -84,15 +85,16 @@ selbst ändern.
   gleich. Dazu von Hand: `apksigner verify`, und die Datei ist online als JSON
   abrufbar, nicht als Startseite des Frontends.
 
-### 4. Bau über GitHub Actions
+### 4. Signierte APK bauen und übergeben
 
-- Ziel: Ein Klick erzeugt die signierte APK; niemand braucht Android Studio.
-- Datei: `.github/workflows/apk.yml`, nur von Hand startbar, auf `main`.
-  Schlüssel und Passwörter als Actions-Secrets, Domain als Actions-Variable.
-  Aktionen wie in `pruefung.yml` auf einen Commit festgelegt.
-- Ergebnis: APK als Artefakt des Laufs, mit Version im Dateinamen.
-  `versionCode` steigt bei jeder Ausgabe.
-- Prüfung: Der Lauf ist grün, die APK lässt sich über die vorige installieren.
+- Ziel: Der Owner bekommt die signierte APK als Datei. Gebaut wird im Container
+  der Session; die Werkzeuge kommen von `dl.google.com`.
+- Nichts wird hochgeladen: kein Store, kein GitHub-Release, kein
+  Actions-Artefakt. Das Repository ist öffentlich, deshalb kommen APK, Schlüssel,
+  Passwörter und die echte Domain nie hinein, auch nicht in Commit-Texte.
+- Dateiname mit Version; `versionCode` steigt bei jeder Ausgabe.
+- Prüfung: `apksigner verify` gelingt; der Bau ist in `apk/README.md` so
+  beschrieben, dass er sich wiederholen lässt.
 
 ### 5. Integration, Anleitung und Doku
 

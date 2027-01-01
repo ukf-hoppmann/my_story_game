@@ -1,6 +1,6 @@
 import { useEffect } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
-import { useSession } from "./useSession";
+import { useSession } from "../features/session/useSession";
 
 /** Set by the backend on the page it returns to after a successful login. */
 export const SIGNED_IN_MARK = "signed_in";

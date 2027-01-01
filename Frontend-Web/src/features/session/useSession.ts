@@ -1,4 +1,4 @@
-import { useSessionQuery } from "../api/apiSlice";
+import { useSessionQuery } from "../../api/apiSlice";
 
 export type Session =
   | { status: "checking" }

@@ -2,7 +2,7 @@ import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { useListRunsQuery } from "../../api/apiSlice";
 import type { GameRunStatus, RunSummary } from "../../api/types";
-import { useSession } from "../../app/useSession";
+import { useSession } from "../../features/session/useSession";
 import { ArrowRightIcon } from "../../icons";
 import { Button } from "../../components/Button/Button";
 import { ErrorBanner } from "../../components/ErrorBanner/ErrorBanner";

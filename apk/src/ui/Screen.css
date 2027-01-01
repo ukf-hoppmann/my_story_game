@@ -1,0 +1,60 @@
+.screen {
+  min-height: 100%;
+  display: flex;
+  flex-direction: column;
+  padding: calc(24px + env(safe-area-inset-top)) calc(24px + env(safe-area-inset-right))
+    calc(24px + env(safe-area-inset-bottom)) calc(24px + env(safe-area-inset-left));
+  text-align: center;
+  font-size: 1rem;
+  line-height: 1.5;
+}
+
+.screen-content {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  overflow-wrap: anywhere;
+}
+
+.screen-content p {
+  color: var(--text-muted);
+}
+
+.screen-content p[role="alert"] {
+  color: var(--text);
+}
+
+.screen-sign {
+  color: var(--gold);
+}
+
+.screen-sign svg {
+  width: 64px;
+  height: 64px;
+}
+
+.screen h1 {
+  margin: 0;
+  font: 600 1.875rem var(--font-display);
+}
+
+.screen-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: 100%;
+  max-width: 420px;
+  margin: 0 auto;
+}
+
+/* The shared button, sized for a finger. */
+.screen-actions .button {
+  justify-content: center;
+  min-height: 52px;
+  font-size: 1rem;
+  white-space: normal;
+  border-radius: 14px;
+}

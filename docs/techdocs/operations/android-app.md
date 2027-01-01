@@ -1,5 +1,8 @@
 # Android-App (APK)
 
+Diese Seite beschreibt die bisherige Hülle um die Website. Die App mit eigener
+Oberfläche ist im Aufbau; ihr Bau steht in [apk/README.md](../../../apk/README.md).
+
 Die App zeigt das Online-Spiel im Vollbild. Sie braucht Internet und einen
 passenden Browser (z. B. Chrome). Für das iPhone gibt es keine APK; dort wird
 die Web-App über Safari zum Home-Bildschirm hinzugefügt.

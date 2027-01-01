@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { login } from "../api/auth";
 import { SIGNED_IN_MARK } from "./useLoginReturn";
-import { useSession, type Session } from "./useSession";
+import { useSession, type Session } from "../features/session/useSession";
 
 /** "signed-out" means the session ended while the page was open. */
 export type LoginGate = Session | { status: "signed-out" };

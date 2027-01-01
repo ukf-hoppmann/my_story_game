@@ -269,9 +269,12 @@ Der Import läuft über `POST /api/v1/admin/image/catalog/import`; welches Model
 
 ## Android-App (Bau)
 
-Die Domain des Frontends (`-PstoryGameHost`) und der Signaturschlüssel
-(`STORY_GAME_KEYSTORE*`, `STORY_GAME_KEY_*`) werden nur beim Bauen gesetzt:
-[apk/README.md](../../apk/README.md).
+Alle Werte werden nur beim Bauen gesetzt ([apk/README.md](../../apk/README.md)):
+
+- `VITE_API_BASE_URL` (App mit eigener Oberfläche): Adresse des Backends,
+  `https` und ohne Schrägstrich am Ende; ohne sie bricht der Bau ab.
+- `-PstoryGameHost` (bisherige Hülle): Domain des Frontends.
+- `STORY_GAME_KEYSTORE*`, `STORY_GAME_KEY_*`: Signaturschlüssel, für beide.
 
 ## Keycloak
 

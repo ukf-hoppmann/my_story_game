@@ -122,3 +122,36 @@ jobs:
       - name: Tests
         if: ${{ !cancelled() }}
         run: npm test
+
+  app:
+    name: App
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: apk
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: apk/package-lock.json
+      # Ohne Frontend-Web/node_modules: die App bringt ihre Pakete selbst mit.
+      - name: Abhängigkeiten installieren
+        run: npm ci
+      - name: Typen
+        run: npm run typecheck
+      - name: Lint
+        if: ${{ !cancelled() }}
+        run: npm run lint
+      - name: Tests
+        if: ${{ !cancelled() }}
+        run: npm test
+      - name: Web-Build
+        if: ${{ !cancelled() }}
+        env:
+          VITE_API_BASE_URL: https://backend.example.com
+        run: npm run build

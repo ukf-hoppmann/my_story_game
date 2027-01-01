@@ -45,11 +45,18 @@ den Hash eines Geheimnisses mit und beim Tausch das Geheimnis selbst; ein
 abgefangener Link nützt damit niemandem. Die Sitzung liegt verschlüsselt auf
 dem Gerät. Der Weg über das Cookie bleibt für die Website unverändert.
 
+**Fingerabdruck:** Das Passwort gibt man nur einmal ein. Die App speichert es
+nicht, sondern die Sitzung, geschützt durch den Schlüsselspeicher des Geräts;
+Fingerabdruck oder Gerätesperre gibt sie frei. Dafür brauchen Sitzungen der App
+eine längere Frist als die der Website (heute 12 Stunden ohne Nutzung,
+höchstens 7 Tage). Vorschlag: 90 Tage ab der letzten Nutzung.
+
 ## Oberfläche
 
 - **Handy:** Leiste unten mit Geschichte, Welt, Ziele, Chronik, Einstellungen;
-  schlanker Kopf; Text über fast die ganze Breite; Eingabefeld immer
-  erreichbar, auch bei offener Tastatur.
+  schlanker Kopf; Verlauf mit Blasen wie in einem Messenger, Erzählung links,
+  eigene Handlungen rechts; Eingabefeld immer erreichbar, auch bei offener
+  Tastatur, und wächst bis sechs Zeilen mit.
 - **Tablet:** Leiste links; im Querformat stehen Geschichte und Welt oder Ziele
   nebeneinander.
 - Zurück-Taste, Notch, Schriftgröße und die Aufweckzeit des Backends („Server

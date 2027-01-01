@@ -2,12 +2,10 @@
 
 ## State
 
-- Goal/Status: Statt der Hülle eine App mit eigener Oberfläche für Handy und Tablet; Planung läuft (2027-01-01).
-- Next step: Übrige Ansichten bestätigen und Umsetzung freigeben lassen.
+- Goal/Status: Android-App mit eigener Oberfläche; Aufgaben, Specs und Plan stehen, Umsetzung läuft (2027-01-01).
+- Next step: Anmeldung im Backend und gemeinsamer Code, danach App-Gerüst.
 - Open:
-  - Ansichten für neues Spiel, Ziele, Chronik, Story-Einstellungen: Entwurf liegt vor (2027-01-01)
-  - Ziel und Kriterien der Story an die eigene Oberfläche anpassen (2027-01-01)
-  - `STORY-029` und `STORY-030` zurückstellen (2027-01-01)
+  - Owner prüft Anmelden und Entsperren am Gerät, nach `NEW-app-fingerabdruck` (2027-01-01)
 - Decided:
   - Nur Android, kein iPhone (2027-01-01)
   - Eigene Oberfläche in der APK, das Backend bleibt (2027-01-01)
@@ -19,9 +17,13 @@
   - Kein Bild-Knopf, wenn Szenenbilder aus sind, wie auf der Website (2027-01-01)
   - Anmeldung der App gilt 90 Tage ab der letzten Nutzung (2027-01-01)
   - Passwort nur im Passwortmanager des Handys, nicht in der App (2027-01-01)
-- References: apk/PLAN.md, `EPIC-006`
+  - Alle Ansichten wie im Entwurf `apk/design/` (2027-01-01)
+  - Zehn Aufgaben, jede in eigener Sitzung (2027-01-01)
+  - Sitzungen der App ohne Admin-Rechte (2027-01-01)
+  - `STORY-029` und `STORY-030` zurückgestellt (2027-01-01)
+- References: Spec NEW-android-apk_spec.md; apk/PLAN.md, `EPIC-006`
 
-State confirmed after entry 2027-01-01 — Anmeldung bestätigt, übrige Ansichten (1751fc621fae)
+State confirmed after entry 2027-01-01 — Freigabe, Aufgaben und Specs (b32b2b5d8afa)
 
 ## 2027-01-01 — Eigene Oberfläche und Anmeldung
 
@@ -109,3 +111,34 @@ State confirmed after entry 2027-01-01 — Anmeldung bestätigt, übrige Ansicht
 ### Open
 
 - Bestätigung der übrigen Ansichten und Freigabe der Umsetzung.
+
+## 2027-01-01 — Freigabe, Aufgaben und Specs
+
+### Discussed
+
+- Zuschnitt: Aus acht Abschnitten werden zehn Aufgaben, weil der Fingerabdruck
+  und die Seite „Welt“ je eine eigene Sitzung füllen.
+- Technische Festlegungen beim Schreiben der Specs, mit Grund:
+  - `prompt=login` bei Anmeldungen der App: Sonst meldet Auth0 nach dem Abmelden
+    still wieder an. Außerdem braucht Chrome meist eine Eingabe, bevor eine
+    Weiterleitung eine App öffnet.
+  - Sitzungen der App tragen keine Rollen: Rollen werden nur beim Anmelden
+    gelesen und wären sonst monatelang veraltet.
+  - Kein Höchstalter der App-Sitzung: „90 Tage ab der letzten Nutzung“. Folge:
+    Ein bei Auth0 gesperrtes Konto bleibt in der App angemeldet, bis die Sitzung
+    endet oder in der Datenbank gelöscht wird.
+  - Entsperren beim Start und nach 15 Minuten im Hintergrund.
+  - Geschützter Schlüssel ab Android 11 mit Gerätesperre, sonst verschlüsselt
+    ohne Abfrage.
+
+### Decided
+
+- Der Owner gibt Ansichten und Umsetzung frei; Umsetzung in neuen Sitzungen mit
+  Sonnet (offen vom 2027-01-01 erledigt: Ansichten, Ziel und Kriterien).
+- `STORY-029` und `STORY-030` sind zurückgestellt: nicht mehr Pflicht für das Epic,
+  Priorität „Prospective“ (offen vom 2027-01-01 erledigt).
+- Neuer Architektur-Scope `android-app`, zweiter Anmeldeweg im Backend.
+
+### Open
+
+- Prüfung am Gerät des Owners nach `NEW-app-fingerabdruck`.

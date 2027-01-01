@@ -2,19 +2,17 @@
 
 ## State
 
-- Goal/Status: Installierbare Web-App für iPhone und Android, dazu für Android eine APK (2027-01-01).
-- Next step: `NEW-android-apk` fertig bauen; Stories planen, die Bedienung auf dem Handy kann sofort beginnen.
+- Goal/Status: Eigene Android-App als APK; Web-App und iPhone ruhen (2027-01-01).
+- Next step: Aufgaben von `NEW-android-apk` umsetzen.
 - Open:
 - Decided:
   - Weitergabe an Bekannte ohne Store (2027-01-01)
-  - Installierbare Web-App statt nativer App (2027-01-01)
-  - Zusätzlich für Android eine APK als Hülle um die Web-App, optional (2027-01-01)
-  - Zielgeräte iPhone und Android (2027-01-01)
-  - Admin-Einstellungen müssen auf dem Handy nicht bedienbar sein (2027-01-01)
-  - Schnitt in Installieren/Anmelden und Bedienung auf dem Handy (2027-01-01)
-- References: `STORY-029`, `STORY-030`, `NEW-android-apk`, `EPIC-005`
+  - Nur Android, eigene Oberfläche in der APK statt Hülle um die Website (2027-01-01)
+  - Admin-Einstellungen gibt es in der App nicht (2027-01-01)
+  - `STORY-029` und `STORY-030` zurückgestellt (2027-01-01)
+- References: `NEW-android-apk`, `STORY-029`, `STORY-030`, `EPIC-005`
 
-State confirmed after entry 2027-01-01 — Zusätzliche Android-APK (64dded0572fe)
+State confirmed after entry 2027-01-01 — Eigene Android-App statt Hülle (7b1c35991b1d)
 
 ## 2027-01-01 — Art und Weitergabe der App
 
@@ -84,3 +82,12 @@ State confirmed after entry 2027-01-01 — Zusätzliche Android-APK (64dded0572f
   zusätzlich eine APK als TWA; auf dem iPhone bleibt es bei der Web-App
   (Owner).
 - Eigene Story `NEW-android-apk`, nicht Pflicht für das Epic.
+
+## 2027-01-01 — Eigene Android-App statt Hülle
+
+### Decided
+
+- Ersetzt „Installierbare Web-App“ und die APK als Hülle: Es gibt eine Android-App
+  mit eigener Oberfläche (Owner). Gründe und Einzelheiten: `NEW-android-apk`.
+- `NEW-android-apk` ist Pflicht für das Epic, `STORY-029` und `STORY-030` nicht mehr;
+  sie ruhen.

@@ -1,0 +1,17 @@
+# Catalog: Android app
+
+The reusable building blocks of the app in `apk/`. Screens show data of the website's `api` and `features` ([catalog-frontend.md](./catalog-frontend.md)); what is mandatory is in the scope [android-app](../architecture/android-app.md).
+
+| Building block | Purpose | Use when | Details |
+|---|---|---|---|
+| `createApp` (`apk/src/app/createApp.ts`) | Composition root: wires session controller, store and `configureApi` to a `Device` (vault, login window, app links, app state, clock). | the app starts, or a test runs it with doubles (`apk/tests/doubles.ts`). | [createApp.ts](../../../apk/src/app/createApp.ts) |
+| `createSessionController` / `SessionController` (`apk/src/app/sessionController.ts`) | Sign-in, sign-out, refused session, and the lock of a guarded session (at the start and after `LOCK_AFTER_MS` in the background). While `locked` the token is not in memory and `requestToken` throws, so no request leaves; a running request cannot remove the session. Signed-in screens stay mounted under the lock: `view()` is their key, new for another login. | code needs the session state. A screen MUST keep everything it shows inside the app's view: a portal to `document.body` would show through the lock. A query that failed while locked stays failed until it is asked again. | [sessionController.ts](../../../apk/src/app/sessionController.ts) |
+| `createAppStore` / `clearUserData` (`apk/src/app/store.ts`) | The app's Redux store (`api`, `wizard`); reports every 401; forgets what belongs to a user. | a slice is added. | [store.ts](../../../apk/src/app/store.ts) |
+| `useOnline` (`apk/src/app/useOnline.ts`) | Whether the device has a network at all. | a screen depends on the network. | [useOnline.ts](../../../apk/src/app/useOnline.ts) |
+| `useServerWait` / `waitingView` (`apk/src/app/useServerWait.ts`, `waiting.ts`) | Asks again while the backend does not answer and names what to show (`checking`, `starting`, `unreachable`, `offline`). | a screen waits for a first answer of the backend. | [useServerWait.ts](../../../apk/src/app/useServerWait.ts) |
+| `Screen` (`apk/src/ui/Screen.tsx`) | Page with the app's sign and name, content in the middle, actions at the bottom, clear of the system bars. | a screen without navigation (start, waiting, lock). | [Screen.tsx](../../../apk/src/ui/Screen.tsx) |
+| `FingerprintIcon` (`apk/src/ui/FingerprintIcon.tsx`) | The fingerprint sign. | something unlocks. | [FingerprintIcon.tsx](../../../apk/src/ui/FingerprintIcon.tsx) |
+| `sessionVault` / `SessionVault` (`apk/src/native/sessionVault.ts`) | Stores the session token with the Android Keystore; `needsUnlock` says whether `load` asks the user; `load` answers `ready`, `none`, `cancelled` or `unreadable`. The token has to fit RSA-OAEP: at most 190 bytes. | only through the session controller. | [sessionVault.ts](../../../apk/src/native/sessionVault.ts) |
+| `loginWindow` (`apk/src/native/loginWindow.ts`) | The browser window over the app. | a page of the provider opens. | [loginWindow.ts](../../../apk/src/native/loginWindow.ts) |
+| `appLinks` (`apk/src/native/appLinks.ts`) | Addresses of the app's scheme, at the start and while running. | something comes back into the app by address. | [appLinks.ts](../../../apk/src/native/appLinks.ts) |
+| `appState` (`apk/src/native/appState.ts`) | Whether the app is on screen. | something happens on leaving or coming back. | [appState.ts](../../../apk/src/native/appState.ts) |

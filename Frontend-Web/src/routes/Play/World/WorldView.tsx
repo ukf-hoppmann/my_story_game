@@ -7,7 +7,7 @@ import { EntityDetail } from "./EntityDetail";
 import { FactsTab } from "./FactsTab";
 import { KnowledgeMatrix } from "./KnowledgeMatrix";
 import { HistorySection } from "./WorldParts";
-import { activeFacts, entitiesOfTab, entityTraits, historyEntitiesOfTab, knowledgeTurnRange, tabOfEntity, type EntityTabId, type TraitPart } from "./worldModel";
+import { activeFacts, entitiesOfTab, entityTraits, historyEntitiesOfTab, knowledgeTurnRange, tabOfEntity, type EntityTabId, type TraitPart } from "../../../features/world/worldModel";
 import "./WorldView.css";
 
 type WorldTabId = EntityTabId | "facts" | "knowledge";

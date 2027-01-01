@@ -9,7 +9,7 @@ from datetime import datetime, timedelta
 from story_game.application.contracts import Failure, OperationResult, Success
 
 from .errors import AuthenticationError, AuthenticationErrorKind
-from .models import SessionLifetime, VerifiedCaller
+from .models import SessionKind, SessionLifetime, VerifiedCaller
 from .ports import AuthenticationStoreError, IdentityProvider, SessionStore
 from .session_key import session_key
 
@@ -20,6 +20,8 @@ USE_RECORDED_EVERY = timedelta(minutes=1)
 @dataclass(frozen=True, slots=True)
 class ResolveSessionRequest:
     session_id: str | None = field(repr=False)
+    kind: SessionKind = SessionKind.BROWSER
+    """How the id arrived; a session of the other kind does not count."""
 
 
 class ResolveSession:
@@ -39,12 +41,14 @@ class ResolveSession:
         now = self._now()
         try:
             session = self._sessions.load_session(key)
-            if session is None:
+            if session is None or session.kind is not request.kind:
                 return Failure(_not_signed_in())
-            if session.expires_at <= now or session.last_used_at + self._lifetime.idle <= now:
+            idle = self._lifetime.idle_for(session.kind)
+            too_old = session.expires_at is not None and session.expires_at <= now
+            if too_old or session.last_used_at + idle <= now:
                 self._sessions.remove_session(key)
                 return Failure(_not_signed_in())
-            if now - session.last_used_at >= min(USE_RECORDED_EVERY, self._lifetime.idle / 2):
+            if now - session.last_used_at >= min(USE_RECORDED_EVERY, idle / 2):
                 self._sessions.mark_session_used(key, now)
         except AuthenticationStoreError as error:
             return Failure(_store_unavailable(error))
@@ -54,6 +58,7 @@ class ResolveSession:
 @dataclass(frozen=True, slots=True)
 class EndSessionRequest:
     session_id: str | None = field(repr=False)
+    kind: SessionKind = SessionKind.BROWSER
 
 
 @dataclass(frozen=True, slots=True)
@@ -73,7 +78,13 @@ class EndSession:
         if not request.session_id:
             return Success(SessionEnded(None))
         try:
-            session = self._sessions.remove_session(session_key(request.session_id))
+            key = session_key(request.session_id)
+            session = self._sessions.load_session(key)
+            # The kind of a session never changes, so looking first is safe.
+            if session is not None and session.kind is request.kind:
+                session = self._sessions.remove_session(key)
+            else:
+                session = None
         except AuthenticationStoreError as error:
             return Failure(_store_unavailable(error))
         if session is None:

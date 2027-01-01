@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { VisibilityScope, WorldEntity, WorldState } from "../../../api/types";
 import { EntityLinkButton, HistorySection, KnowersList, SectionHeading, VisibilityPill } from "./WorldParts";
-import { activeFacts, historyFacts } from "./worldModel";
+import { activeFacts, historyFacts } from "../../../features/world/worldModel";
 
 type ScopeFilter = "all" | VisibilityScope;
 const SCOPE_FILTERS: ScopeFilter[] = ["all", "public", "player_known", "actor_known", "director_only"];

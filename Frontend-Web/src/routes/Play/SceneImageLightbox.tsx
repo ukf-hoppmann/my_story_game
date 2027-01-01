@@ -1,8 +1,8 @@
 import { useTranslation } from "react-i18next";
 import type { SceneImage } from "../../api/types";
 import { useLightboxKeys } from "./useLightboxKeys";
-import { useZoomPan } from "./useZoomPan";
-import { MAX_SCALE } from "./zoomPan";
+import { useZoomPan } from "../../features/play/useZoomPan";
+import { MAX_SCALE } from "../../features/play/zoomPan";
 import "./SceneImageLightbox.css";
 
 /** The scene picture at full size, with the generation details (prompts, model,

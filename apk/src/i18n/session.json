@@ -1,0 +1,13 @@
+{
+  "name": "Story Game",
+  "signedInAs": "Angemeldet als {{username}}",
+  "signedIn": "Du bist angemeldet.",
+  "signInAgain": "Bitte melde dich neu an.",
+  "signingOut": "Du wirst abgemeldet …",
+  "serverStarting": "Server startet …",
+  "offline": "Kein Netz. Prüfe deine Verbindung.",
+  "welcomeBack": "Willkommen zurück",
+  "unlock": "Mit Fingerabdruck entsperren",
+  "placeFinger": "Finger auf den Sensor legen",
+  "signInWithPassword": "Mit Passwort anmelden"
+}

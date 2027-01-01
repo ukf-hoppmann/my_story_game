@@ -60,8 +60,39 @@ import type {
   StartMainQuestRequest,
 } from "./types";
 
-export const API_BASE_URL: string =
+/** Where the backend is. `configureApi` may change it; read it where it is
+ *  used, never copy it into another constant. */
+export let API_BASE_URL: string =
   import.meta.env.VITE_API_BASE_URL ?? "http://localhost:8000";
+
+/** How the backend is reached and who the caller is. */
+export interface ApiConnection {
+  baseUrl: string;
+  /** The app's session; `null` = browser with a cookie. */
+  sessionToken: (() => string | null) | null;
+}
+
+let sessionToken: ApiConnection["sessionToken"] = null;
+
+/** Changes the named parts of the connection; without a call the browser's
+ *  cookie and the address of the build are used. */
+export function configureApi(connection: Partial<ApiConnection>): void {
+  if (connection.baseUrl !== undefined) {
+    API_BASE_URL = connection.baseUrl;
+  }
+  if (connection.sessionToken !== undefined) {
+    sessionToken = connection.sessionToken;
+  }
+}
+
+function authentication(): { credentials: RequestCredentials; headers: Record<string, string> } {
+  if (!sessionToken) {
+    // The backend is another origin; without this the session cookie stays out.
+    return { credentials: "include", headers: {} };
+  }
+  const token = sessionToken();
+  return { credentials: "omit", headers: token ? { Authorization: `Bearer ${token}` } : {} };
+}
 
 /** Typed failure carrying the backend's error envelope ({error, detail, ...}). */
 export class ApiError extends Error {
@@ -78,12 +109,13 @@ export class ApiError extends Error {
 }
 
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
+  const { credentials, headers } = authentication();
   const response = await fetch(`${API_BASE_URL}${path}`, {
     ...init,
-    // The backend is another origin; without this the session cookie stays out.
-    credentials: "include",
+    credentials,
     headers: {
       "Content-Type": "application/json",
+      ...headers,
       ...init?.headers,
     },
   });
@@ -112,6 +144,15 @@ export async function fetchSession(): Promise<SessionInfo> {
 /** Ends the session; answers with the page that also ends it at the provider. */
 export async function endSession(): Promise<{ logout_url: string }> {
   return request("/api/v1/auth/logout", { method: "POST" });
+}
+
+/** Exchanges the code of the app's login, with the secret it was started with,
+ *  for a session. */
+export async function redeemAppLogin(code: string, verifier: string): Promise<{ session_token: string }> {
+  return request("/api/v1/auth/app/session", {
+    method: "POST",
+    body: JSON.stringify({ code, verifier }),
+  });
 }
 
 export async function checkHealth(): Promise<{ status: string }> {
@@ -327,7 +368,7 @@ export async function archiveSceneImage(runId: string, imageId: string): Promise
 export async function fetchSceneImageBlob(runId: string, imageId: string): Promise<Blob> {
   const response = await fetch(
     `${API_BASE_URL}/api/v1/runs/${runId}/scene-images/${imageId}/content`,
-    { credentials: "include" },
+    authentication(),
   );
   if (!response.ok) {
     let body: ApiErrorBody;

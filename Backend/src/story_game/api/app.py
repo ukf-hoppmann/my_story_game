@@ -16,7 +16,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from story_game.api.access_log import hide_login_answer_in_access_log
 from story_game.api.background_turns import BackgroundTurnRunner
-from story_game.api.dependencies import ApiDependencies, TurnOperations
+from story_game.api.dependencies import APP_ORIGIN, ApiDependencies, TurnOperations
 from story_game.api.request_context import RequestContextMiddleware
 from story_game.api.routers.authentication import CALLBACK_PATH
 from story_game.application import (
@@ -32,6 +32,7 @@ from story_game.application.authentication import (
     AuthenticationOperations,
     CompleteLogin,
     EndSession,
+    RedeemLoginHandover,
     ResolveSession,
     SessionLifetime,
     StartLogin,
@@ -531,7 +532,9 @@ def create_app(
     )
     application.add_middleware(
         CORSMiddleware,
-        allow_origins=list(resolved_settings.cors_allowed_origins),
+        # The app's origin may read the API, but is not one of the website's:
+        # writing requests that rely on the cookie stay refused from there.
+        allow_origins=[*resolved_settings.cors_allowed_origins, APP_ORIGIN],
         allow_credentials=True,
         allow_methods=["*"],
         allow_headers=["*"],
@@ -573,6 +576,7 @@ def _compose_authentication(
     lifetime = SessionLifetime(
         idle=timedelta(minutes=settings.session_idle_minutes),
         maximum=timedelta(hours=settings.session_max_hours),
+        app_idle=timedelta(days=settings.app_session_idle_days),
     )
 
     def now() -> datetime:
@@ -584,7 +588,10 @@ def _compose_authentication(
     return AuthenticationOperations(
         start_login=StartLogin(provider, store, new_secret, now, diagnostics),
         complete_login=CompleteLogin(
-            provider, store, store, lifetime, new_secret, now, diagnostics
+            provider, store, store, store, lifetime, new_secret, now, diagnostics
+        ),
+        redeem_handover=RedeemLoginHandover(
+            store, store, lifetime, new_secret, now, diagnostics
         ),
         resolve_session=ResolveSession(store, lifetime, now),
         end_session=EndSession(provider, store),

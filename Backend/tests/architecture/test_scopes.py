@@ -14,7 +14,7 @@ PROJECT_ROOT = Path(__file__).parents[3]
 RULES_FILE = PROJECT_ROOT / "docs" / "development" / "architecture.md"
 SOURCE_ROOT = "Backend/src/story_game"
 # Where scope paths may point; not the whole frontend, which holds node_modules.
-SCOPED_FOLDERS = ("Backend", "Frontend-Web/src")
+SCOPED_FOLDERS = ("Backend", "Frontend-Web/src", "apk")
 
 sys.path.append(str(PROJECT_ROOT / ".claude-harness" / "runtime" / "scripts"))
 from architecture import match_path, parse_scopes  # noqa: E402
@@ -63,11 +63,11 @@ FILES_WITHOUT_SCOPE = (
 
 
 def _files(folder: str) -> list[PurePosixPath]:
-    """Files below a project folder, without interpreter caches."""
+    """Files below a project folder, without interpreter caches and installed packages."""
     return sorted(
         PurePosixPath(path.relative_to(PROJECT_ROOT).as_posix())
         for path in (PROJECT_ROOT / folder).rglob("*")
-        if path.is_file() and "__pycache__" not in path.parts
+        if path.is_file() and not {"__pycache__", "node_modules"} & set(path.parts)
     )
 
 

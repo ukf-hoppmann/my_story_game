@@ -2,7 +2,7 @@ import { render, screen } from "@testing-library/react";
 import { createRef } from "react";
 import { describe, expect, it, vi } from "vitest";
 import type { StoryState, StoryTurn } from "../../../../../src/api/types";
-import { storyPassages } from "../../../../../src/routes/Play/passages";
+import { storyPassages } from "../../../../../src/features/play/passages";
 import { TextFeed } from "../../../../../src/routes/Play/TextFeed";
 
 const turn = (sequence: number, input: string | null) =>

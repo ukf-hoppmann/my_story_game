@@ -89,7 +89,8 @@ sense.
   observable contract. New behavior and bug fixes remain subject to the
   project's test-first rule.
 - Backend tests live in `Backend/tests`, frontend tests in
-  `Frontend-Web/tests`, and tests of the tools in `tools/tests`.
+  `Frontend-Web/tests`, app tests in `apk/tests` (native ones in
+  `apk/android`), and tests of the tools in `tools/tests`.
 
 ## Scopes
 
@@ -106,6 +107,7 @@ file.
 | prompt-profile | `Backend/src/story_game/domain/configuration.py`, `Backend/src/story_game/application/game_state/prompt_profile_validation.py`, `Backend/src/story_game/application/prompt_management/**`, `Backend/src/story_game/application/llm/prompt_selection.py`, `Backend/src/story_game/infrastructure/llm/prompts.py`, `Backend/prompts/**` | The prompt profile of a game, its validation, and the prompt package it selects from |
 | utils | `Backend/src/story_game/utils/**` | Technical building blocks without game knowledge, usable by every layer (first: logging) |
 | frontend | `Frontend-Web/src/**` | The web frontend: import direction, components and hooks, server data, and visible text |
+| android-app | `apk/**` | The Android app: shared code from the web frontend, native access, and the stored session |
 
 A change that adds, moves, or renames a file under `Backend/src/story_game`
 MUST, in the same change, assign it to a scope in this table or list it as a
@@ -157,8 +159,9 @@ section makes its use discoverable from the binding architecture contract.
   data in this sense. Its "no longer active" is a state inside the
   `WorldState`, changed by approved `StateOperation`s (rule 5). There is no
   purge and there are no separate archive or restore `Leaf` types for it.
-- Login sessions and login attempts are not removable application data in this
-  sense. They are deleted directly on logout or expiry; there is no archive.
+- Login sessions, login attempts, and login handovers (the one-time codes of an
+  app login) are not removable application data in this sense. They are deleted
+  directly on use, logout, or expiry; there is no archive.
 
 ## 11. Utils (technical building blocks)
 

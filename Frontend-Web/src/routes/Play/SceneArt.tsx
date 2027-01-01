@@ -3,8 +3,8 @@ import { useCreateSceneImageMutation } from "../../api/apiSlice";
 import { ImagePlaceholderIcon } from "../../icons";
 import { ErrorBanner } from "../../components/ErrorBanner/ErrorBanner";
 import { SceneImageView } from "./SceneImageView";
-import { useSceneImagePolling } from "./useSceneImagePolling";
-import { useSceneImages, versionsInEffectAt } from "./sceneImages";
+import { useSceneImagePolling } from "../../features/play/useSceneImagePolling";
+import { useSceneImages, versionsInEffectAt } from "../../features/play/sceneImages";
 import "./SceneArt.css";
 
 /** The scene picture in the flowing-text view: the picture that is in effect

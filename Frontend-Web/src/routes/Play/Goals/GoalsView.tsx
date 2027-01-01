@@ -5,13 +5,13 @@ import { Button } from "../../../components/Button/Button";
 import { ErrorBanner } from "../../../components/ErrorBanner/ErrorBanner";
 import { GoalStatusPill } from "../../../components/GoalStatusPill/GoalStatusPill";
 import { showsCounting } from "../../../components/GoalStages/stages";
-import { openMainQuest } from "../World/worldModel";
+import { openMainQuest } from "../../../features/world/worldModel";
 import { NewMainQuest } from "../newQuest/NewMainQuest";
-import { startLock } from "../newQuest/questModel";
-import type { NewMainQuestState } from "../newQuest/useNewMainQuest";
-import { endedGoals, goalActions, goalPeriod, type GoalAction, type GoalSituation } from "./goalModel";
+import { startLock } from "../../../features/goals/questModel";
+import type { NewMainQuestState } from "../../../features/goals/useNewMainQuest";
+import { endedGoals, goalActions, goalPeriod, type GoalAction, type GoalSituation } from "../../../features/goals/goalModel";
 import { StageEditor } from "./StageEditor";
-import type { GoalActionsState, GoalFeedback } from "./useGoalActions";
+import type { GoalActionsState, GoalFeedback } from "../../../features/goals/useGoalActions";
 import "./GoalsView.css";
 
 const ACTION_LABEL_KEYS: Record<GoalAction, string> = {

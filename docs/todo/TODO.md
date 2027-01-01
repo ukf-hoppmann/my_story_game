@@ -908,11 +908,30 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
   - Summary: Das Spiel wird eine installierbare Web-App, die Bekannte ohne
     Store über einen Link bekommen.
 
+- `NEW-android-apk` **Android-App als APK**
+  - Type: Story.
+  - Parent: `NEW-spiele-app`.
+  - Required for parent: No.
+  - Status: In progress.
+  - Created: 2027-01-01.
+  - Priority: Normal.
+  - Dependencies: None.
+  - Goal: Bekannte installieren das Spiel auf Android als APK-Datei ohne
+    Store; die App zeigt das Online-Spiel im Vollbild.
+  - Completion criteria: 1. Eine signierte APK mit der echten Domain besteht
+    `apksigner verify` und ist dem Owner übergeben.
+    2. Auf echten Android-Geräten läuft sie ohne Browserleiste; Anmeldung,
+    neues Spiel, ein Zug und Abmelden funktionieren.
+    3. Bau, Schlüssel und Weitergabe sind samt Installationsanleitung
+    beschrieben.
+  - Summary: Für Android gibt es zusätzlich eine Datei zum direkten
+    Installieren.
+
 - `NEW-app-installieren` **Web-App installieren und anmelden**
   - Type: Story.
   - Parent: `NEW-spiele-app`.
   - Required for parent: Yes.
-  - Status: Open.
+  - Status: In progress.
   - Created: 2027-01-01.
   - Priority: Normal.
   - Dependencies: None.

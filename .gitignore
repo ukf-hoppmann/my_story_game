@@ -16,3 +16,12 @@ Backend/configs/scene_image.secrets.toml
 
 # Lokale Kataloge und Einstellungen mit echten Daten (nicht einchecken)
 *.local.toml
+
+# Android-App (apk/): Bauergebnisse, SDK-Pfad, Signaturschlüssel und APKs
+apk/**/build/
+apk/.gradle/
+apk/local.properties
+*.jks
+*.keystore
+*.p12
+*.apk

@@ -123,6 +123,8 @@ Commit. Die Prüfung meldet nur; sie sperrt weder Push noch Merge.
 - [Konfiguration](docs/techdocs/configuration.md)
 - [Betrieb](docs/techdocs/operations.md) mit den Anleitungen je Thema unter
   `docs/techdocs/operations/`
+- [Android-App](docs/techdocs/operations/android-app.md) (APK) und ihr
+  [Bau](apk/README.md)
 - Verbindliche Architekturregeln und Schnittstellenbeschreibungen für die KI:
   [docs/development/architecture.md](docs/development/architecture.md),
   [docs/development/interfaces.md](docs/development/interfaces.md)

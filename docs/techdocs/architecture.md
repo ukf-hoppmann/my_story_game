@@ -71,6 +71,7 @@ Domainmodell und Persistenz im Detail:
 | Utils | Technische Bausteine ohne Spielbezug, von jeder Schicht nutzbar; derzeit der Logging-Baukasten ([Logging](operations/logging.md)) | `Backend/src/story_game/utils` |
 | Prompts | Prompt-Paket `story.base`/`1` als TOML; Quelle für den ersten Import in die Datenbank | `Backend/prompts` (optionale Varianten: `story.base/sets/<label>.toml`; `story.base/backup/` wird nicht geladen) |
 | Web-Frontend | React, Redux Toolkit (RTK Query), react-router; Routen Landing, Bibliothek, Wizard, Play, Einstellungen | `Frontend-Web/src` |
+| Android-App | Hülle (Trusted Web Activity), die das Online-Frontend ohne Browserleiste öffnet; kein eigener Programmcode, importiert nichts aus Frontend oder Backend. Zusammengehörigkeit: `Frontend-Web/public/.well-known/assetlinks.json` ([Betrieb](operations/android-app.md)) | `apk` |
 | Keycloak | Anmeldung (OIDC) und Realm-Rolle `admin`; Realm-Import | `configs/keycloak` |
 | nginx | Lokaler Proxy: `storygame.localhost` (Frontend, unter `/api/` das Backend), `backend.storygame.localhost` (Backend direkt, z. B. Swagger), `auth.storygame.localhost` (Keycloak) | `configs/nginx` |
 | Story-Starter | CLI für den lokalen Compose-Stack | `story-starter`, `compose.yaml` |

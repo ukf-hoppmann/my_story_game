@@ -11,3 +11,4 @@ Items:
 - my_story_game:NEW-spiele-app
 - my_story_game:NEW-app-installieren
 - my_story_game:NEW-app-handy-bedienung
+- my_story_game:NEW-android-apk

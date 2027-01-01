@@ -1,0 +1,12 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "io.github.ukf_hoppmann.storygame",
+      "sha256_cert_fingerprints": [
+        "D9:A9:88:D3:E1:6B:E7:C3:5A:AC:35:1F:72:69:D0:B9:73:A2:CB:19:77:46:14:DA:6F:D8:5F:5A:E6:CA:8F:DB"
+      ]
+    }
+  }
+]

@@ -117,6 +117,11 @@ Benutzername, Geschichten, Neue Geschichte, für Admins Einstellungen, und
 Schriftgröße Klein, Normal, Groß oder Sehr groß. Sie gilt für die ganze
 Oberfläche und wird pro Browser gemerkt.
 
+Die Oberfläche lässt sich als Web-App auf dem Handy installieren
+(`manifest.webmanifest`, Symbole unter `icons/`, kein Service Worker, also
+kein Betrieb ohne Internet). `/.well-known/assetlinks.json` verbindet sie mit
+der [Android-App](operations/android-app.md).
+
 ## Story-Starter (CLI)
 
 - Zweck: lokalen Docker-Compose-Stack verwalten.

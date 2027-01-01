@@ -266,6 +266,12 @@ Der Import läuft über `POST /api/v1/admin/image/catalog/import`; welches Model
 |---|---|---|---|---|
 | `VITE_API_BASE_URL` | URL | `http://storygame.localhost` im Compose | ja im Betrieb | Basis-URL der API; am besten dieselbe Adresse wie das Frontend |
 
+## Android-App (Bau)
+
+Die Domain des Frontends (`-PstoryGameHost`) und der Signaturschlüssel
+(`STORY_GAME_KEYSTORE*`, `STORY_GAME_KEY_*`) werden nur beim Bauen gesetzt:
+[apk/README.md](../../apk/README.md).
+
 ## Keycloak
 
 Realm `story-game` mit Client `story-game-backend` und der Realm-Rolle

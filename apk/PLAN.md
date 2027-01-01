@@ -1,6 +1,6 @@
 # Plan: Android-App (APK) für Story Game
 
-Stand: 2027-01-01. Entwurf, noch nicht freigegeben; gebaut ist nichts.
+Stand: 2027-01-01. Vom Owner zur Umsetzung freigegeben; gebaut ist noch nichts.
 
 ## Ziel
 
@@ -124,7 +124,11 @@ je Abschnitt, Doku §5; nicht berührt: Persistenz, Fachlogik, API, Migration.
 - **Nutzen:** Auf Android lässt sich auch die Web-App ohne APK installieren.
   Die APK lohnt sich nur, wenn du eine Datei weitergeben willst.
 
-## Offene Entscheidungen
+## Entscheidungen
+
+Der Owner hat den Plan freigegeben, ohne einzelne Punkte zu ändern; es gelten
+die Vorschläge. Die App-Kennung lässt sich bis zur ersten Weitergabe noch
+ändern.
 
 1. **App-Kennung** (später nicht änderbar). Vorschlag:
    `io.github.ukf_hoppmann.storygame`; sie verrät die Domain nicht.

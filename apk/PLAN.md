@@ -49,7 +49,8 @@ dem Gerät. Der Weg über das Cookie bleibt für die Website unverändert.
 nicht, sondern die Sitzung, geschützt durch den Schlüsselspeicher des Geräts;
 Fingerabdruck oder Gerätesperre gibt sie frei. Dafür brauchen Sitzungen der App
 eine längere Frist als die der Website (heute 12 Stunden ohne Nutzung,
-höchstens 7 Tage). Vorschlag: 90 Tage ab der letzten Nutzung.
+höchstens 7 Tage). Entschieden: 90 Tage ab der letzten Nutzung. Name und
+Passwort füllt bei Bedarf der Passwortmanager des Handys aus.
 
 ## Oberfläche
 
@@ -59,6 +60,9 @@ höchstens 7 Tage). Vorschlag: 90 Tage ab der letzten Nutzung.
   Tastatur, und wächst bis sechs Zeilen mit.
 - **Tablet:** Leiste links; im Querformat stehen Geschichte und Welt oder Ziele
   nebeneinander.
+- **Szenenbilder:** Der Bild-Knopf unter einem Abschnitt erscheint nur, wenn das
+  Erzeugen eingeschaltet ist, wie auf der Website.
+- **Neues Spiel:** vier Schritte (Welt, Figur, Erzählstil, Vorschlag).
 - Zurück-Taste, Notch, Schriftgröße und die Aufweckzeit des Backends („Server
   startet …“) sind berücksichtigt.
 

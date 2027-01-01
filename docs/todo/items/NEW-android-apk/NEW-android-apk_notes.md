@@ -3,12 +3,9 @@
 ## State
 
 - Goal/Status: Statt der Hülle eine App mit eigener Oberfläche für Handy und Tablet; Planung läuft (2027-01-01).
-- Next step: Oberfläche besprechen, dann Umsetzung freigeben lassen.
+- Next step: Übrige Ansichten bestätigen und Umsetzung freigeben lassen.
 - Open:
-  - Passwort in der App speichern oder Passwortmanager des Handys, Vorschlag Passwortmanager (2027-01-01)
-  - Dauer der Anmeldung in der App, Vorschlag 90 Tage ab letzter Nutzung (2027-01-01)
-  - Szenenbild als Bildnachricht im Verlauf, Entwurf liegt vor (2027-01-01)
-  - Ansichten für neues Spiel, Ziele, Chronik, Stil (2027-01-01)
+  - Ansichten für neues Spiel, Ziele, Chronik, Story-Einstellungen: Entwurf liegt vor (2027-01-01)
   - Ziel und Kriterien der Story an die eigene Oberfläche anpassen (2027-01-01)
   - `STORY-029` und `STORY-030` zurückstellen (2027-01-01)
 - Decided:
@@ -20,9 +17,11 @@
   - Eingabefeld wächst mit dem Text bis zu einer Grenze (2027-01-01)
   - Anmeldung auf dem Gerät speichern und per Fingerabdruck entsperren (2027-01-01)
   - Kein Bild-Knopf, wenn Szenenbilder aus sind, wie auf der Website (2027-01-01)
+  - Anmeldung der App gilt 90 Tage ab der letzten Nutzung (2027-01-01)
+  - Passwort nur im Passwortmanager des Handys, nicht in der App (2027-01-01)
 - References: apk/PLAN.md, `EPIC-006`
 
-State confirmed after entry 2027-01-01 — Bild-Knopf und gespeicherte Zugangsdaten (22a02b52a408)
+State confirmed after entry 2027-01-01 — Anmeldung bestätigt, übrige Ansichten (1751fc621fae)
 
 ## 2027-01-01 — Eigene Oberfläche und Anmeldung
 
@@ -91,3 +90,22 @@ State confirmed after entry 2027-01-01 — Bild-Knopf und gespeicherte Zugangsda
 ### Open
 
 - Ob Passwortmanager und gespeicherte Sitzung so genügen.
+
+## 2027-01-01 — Anmeldung bestätigt, übrige Ansichten
+
+### Discussed
+
+- Neues Spiel in vier Schritten wie auf der Website. Auswahlen mit wenigen
+  Werten (Ton, Perspektive usw.) stehen als Zeile und öffnen eine Liste, statt
+  alle Werte als Knöpfe zu zeigen. Die Story-Einstellungen nutzen dieselben
+  Bausteine.
+- Ziele, Chronik und Story-Einstellungen haben den Inhalt der Website.
+
+### Decided
+
+- Anmeldung mit gespeicherter Sitzung, Fingerabdruck und Passwortmanager;
+  90 Tage ab der letzten Nutzung (offen vom 2027-01-01 erledigt) (Owner).
+
+### Open
+
+- Bestätigung der übrigen Ansichten und Freigabe der Umsetzung.

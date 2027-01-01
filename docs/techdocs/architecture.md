@@ -86,7 +86,16 @@ einem Anbieter besonders ist (Adressen, Rollen- und Namensfeld), steht in einem
 kleinen Profil in `infrastructure/auth`; ein weiterer Anbieter braucht nur ein
 weiteres Profil. Die Landing-Page ist ohne Anmeldung erreichbar; wer eine andere
 Seite ohne Sitzung öffnet, kommt direkt zur Anmeldung und danach auf diese Seite.
-Endet die Sitzung bei offener Seite, erscheint die Landing-Page. Ein Zug läuft in der Application als sichtbar
+Endet die Sitzung bei offener Seite, erscheint die Landing-Page.
+
+Für die Android-App mit eigener Oberfläche gibt es einen zweiten Weg durch
+dieselbe Anmeldung. Der Anbieter fragt dabei immer nach den Zugangsdaten. Das
+Backend führt danach mit einem Einmal-Code in die App zurück, den nur die App
+mit ihrem Geheimnis gegen eine Sitzung tauschen kann. Die App schickt deren
+Token als Kopfzeile statt eines Cookies. Diese Sitzung gilt 90 Tage ab der
+letzten Nutzung und hat keine Admin-Rechte.
+
+Ein Zug läuft in der Application als sichtbar
 zusammengesetzte Kette: Kontext auswählen → Erzählung erzeugen → Änderungen
 extrahieren → fachlich prüfen und freigeben → speichern. Bei eingeschalteten
 Quests läuft neben der Extraktion ein Aufruf zur Hauptquest (siehe unten). Ein fälliges

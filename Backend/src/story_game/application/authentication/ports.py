@@ -5,7 +5,7 @@ from __future__ import annotations
 from datetime import datetime
 from typing import Protocol
 
-from .models import LoginAttempt, LoginSession, ProvenLogin
+from .models import LoginAttempt, LoginHandover, LoginSession, ProvenLogin
 
 
 class LoginRejectedError(Exception):
@@ -17,12 +17,17 @@ class IdentityProviderUnavailableError(Exception):
 
 
 class AuthenticationStoreError(Exception):
-    """Login attempts or sessions cannot be read or written."""
+    """Login attempts, handovers or sessions cannot be read or written."""
 
 
 class IdentityProvider(Protocol):
-    def login_url(self, *, state: str, nonce: str, code_verifier: str) -> str:
-        """Where the browser signs in."""
+    def login_url(
+        self, *, state: str, nonce: str, code_verifier: str, ask_credentials: bool = False
+    ) -> str:
+        """Where the browser signs in.
+
+        With ``ask_credentials`` the provider asks for them even if it still has a session.
+        """
         ...
 
     def redeem(self, *, code: str, nonce: str, code_verifier: str) -> ProvenLogin:
@@ -57,7 +62,24 @@ class SessionStore(Protocol):
         """Delete the session and return it; ``None`` when there was none."""
         ...
 
-    def remove_expired_sessions(self, now: datetime, unused_since: datetime) -> None: ...
+    def remove_expired_sessions(
+        self, now: datetime, unused_since: datetime, app_unused_since: datetime | None = None
+    ) -> None:
+        """Delete sessions past their maximum age or unused since the limit of their kind.
+
+        Without ``app_unused_since`` no session of the app counts as unused.
+        """
+        ...
+
+
+class LoginHandoverStore(Protocol):
+    def add_handover(self, handover: LoginHandover) -> None: ...
+
+    def take_handover(self, code_key: str) -> LoginHandover | None:
+        """Return and delete the handover in one step, so its code works only once."""
+        ...
+
+    def remove_expired_handovers(self, now: datetime) -> None: ...
 
 
 __all__ = [
@@ -65,6 +87,7 @@ __all__ = [
     "IdentityProvider",
     "IdentityProviderUnavailableError",
     "LoginAttemptStore",
+    "LoginHandoverStore",
     "LoginRejectedError",
     "SessionStore",
 ]

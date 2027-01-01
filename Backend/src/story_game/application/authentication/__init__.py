@@ -5,7 +5,13 @@ answers look, is known to the infrastructure alone.
 """
 
 from .errors import AuthenticationError, AuthenticationErrorKind
+from .handover import (
+    AppSessionStarted,
+    RedeemLoginHandover,
+    RedeemLoginHandoverRequest,
+)
 from .login import (
+    AppLoginCompleted,
     CompleteLogin,
     CompleteLoginRequest,
     LoginCompleted,
@@ -13,13 +19,22 @@ from .login import (
     StartLogin,
     StartLoginRequest,
 )
-from .models import LoginAttempt, LoginSession, ProvenLogin, SessionLifetime, VerifiedCaller
+from .models import (
+    LoginAttempt,
+    LoginHandover,
+    LoginSession,
+    ProvenLogin,
+    SessionKind,
+    SessionLifetime,
+    VerifiedCaller,
+)
 from .operations import AuthenticationOperations
 from .ports import (
     AuthenticationStoreError,
     IdentityProvider,
     IdentityProviderUnavailableError,
     LoginAttemptStore,
+    LoginHandoverStore,
     LoginRejectedError,
     SessionStore,
 )
@@ -32,6 +47,8 @@ from .session import (
 )
 
 __all__ = [
+    "AppLoginCompleted",
+    "AppSessionStarted",
     "AuthenticationError",
     "AuthenticationErrorKind",
     "AuthenticationOperations",
@@ -45,13 +62,18 @@ __all__ = [
     "LoginAttempt",
     "LoginAttemptStore",
     "LoginCompleted",
+    "LoginHandover",
+    "LoginHandoverStore",
     "LoginRejectedError",
     "LoginSession",
     "LoginStarted",
     "ProvenLogin",
+    "RedeemLoginHandover",
+    "RedeemLoginHandoverRequest",
     "ResolveSession",
     "ResolveSessionRequest",
     "SessionEnded",
+    "SessionKind",
     "SessionLifetime",
     "SessionStore",
     "StartLogin",

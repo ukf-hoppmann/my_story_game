@@ -15,24 +15,28 @@ from story_game.application.diagnostics import (
 )
 
 from .errors import AuthenticationError, AuthenticationErrorKind
-from .models import LoginAttempt, LoginSession, SessionLifetime
+from .models import LoginAttempt, LoginHandover, LoginSession, ProvenLogin, SessionLifetime
 from .ports import (
     AuthenticationStoreError,
     IdentityProvider,
     IdentityProviderUnavailableError,
     LoginAttemptStore,
+    LoginHandoverStore,
     LoginRejectedError,
     SessionStore,
 )
 from .session_key import session_key
 
 ATTEMPT_LIFETIME = timedelta(minutes=10)
+HANDOVER_LIFETIME = timedelta(minutes=2)
 
 
 @dataclass(frozen=True, slots=True)
 class StartLoginRequest:
     return_to: str
     """Path in the frontend to show after the login."""
+    app_challenge: str | None = field(default=None, repr=False)
+    """Set when the app signs in: the hash of the secret only the app knows."""
 
 
 @dataclass(frozen=True, slots=True)
@@ -67,6 +71,7 @@ class StartLogin:
             code_verifier=self._new_secret(),
             return_to=_path_in_frontend(request.return_to),
             expires_at=now + ATTEMPT_LIFETIME,
+            app_challenge=request.app_challenge,
         )
         try:
             self._attempts.remove_expired_attempts(now)
@@ -74,7 +79,11 @@ class StartLogin:
         except AuthenticationStoreError as error:
             return Failure(_recorded(_store_unavailable(error), self._diagnostics))
         url = self._provider.login_url(
-            state=attempt.state, nonce=attempt.nonce, code_verifier=attempt.code_verifier
+            state=attempt.state,
+            nonce=attempt.nonce,
+            code_verifier=attempt.code_verifier,
+            # The app must not be signed in silently by a provider session of the browser.
+            ask_credentials=attempt.app_challenge is not None,
         )
         return Success(LoginStarted(url, attempt.state))
 
@@ -94,12 +103,20 @@ class LoginCompleted:
     return_to: str
 
 
+@dataclass(frozen=True, slots=True)
+class AppLoginCompleted:
+    """The app gets no session yet, only a code it can exchange once."""
+
+    code: str = field(repr=False)
+
+
 class CompleteLogin:
     def __init__(
         self,
         provider: IdentityProvider,
         attempts: LoginAttemptStore,
         sessions: SessionStore,
+        handovers: LoginHandoverStore,
         lifetime: SessionLifetime,
         new_secret: Callable[[], str],
         now: Callable[[], datetime],
@@ -109,13 +126,14 @@ class CompleteLogin:
         self._provider = provider
         self._attempts = attempts
         self._sessions = sessions
+        self._handovers = handovers
         self._lifetime = lifetime
         self._new_secret = new_secret
         self._now = now
 
     def apply(
         self, request: CompleteLoginRequest
-    ) -> OperationResult[LoginCompleted, AuthenticationError]:
+    ) -> OperationResult[LoginCompleted | AppLoginCompleted, AuthenticationError]:
         result = self._complete(request)
         if isinstance(result, Failure):
             _recorded(result.error, self._diagnostics)
@@ -123,7 +141,7 @@ class CompleteLogin:
 
     def _complete(
         self, request: CompleteLoginRequest
-    ) -> OperationResult[LoginCompleted, AuthenticationError]:
+    ) -> OperationResult[LoginCompleted | AppLoginCompleted, AuthenticationError]:
         if not request.state or not request.browser_state:
             return Failure(_rejected("Die Anmeldung wurde nicht in diesem Browser begonnen"))
         if not hmac.compare_digest(request.state.encode(), request.browser_state.encode()):
@@ -137,9 +155,11 @@ class CompleteLogin:
             login = self._provider.redeem(
                 code=request.code, nonce=attempt.nonce, code_verifier=attempt.code_verifier
             )
+            if attempt.app_challenge is not None:
+                return Success(self._hand_over(login, attempt.app_challenge))
             session_id = self._new_secret()
             now = self._now()
-            self._sessions.remove_expired_sessions(now, now - self._lifetime.idle)
+            remove_expired_sessions(self._sessions, self._lifetime, now)
             self._sessions.add_session(
                 LoginSession(session_key(session_id), login, now, now + self._lifetime.maximum)
             )
@@ -152,6 +172,29 @@ class CompleteLogin:
         except AuthenticationStoreError as error:
             return Failure(_store_unavailable(error))
         return Success(LoginCompleted(session_id, attempt.return_to))
+
+    def _hand_over(self, login: ProvenLogin, app_challenge: str) -> AppLoginCompleted:
+        code = self._new_secret()
+        now = self._now()
+        self._handovers.remove_expired_handovers(now)
+        self._handovers.add_handover(
+            LoginHandover(
+                session_key(code),
+                app_challenge,
+                login.caller.initiator,
+                login.caller.username,
+                login.logout_hint,
+                now + HANDOVER_LIFETIME,
+            )
+        )
+        return AppLoginCompleted(code)
+
+
+def remove_expired_sessions(
+    sessions: SessionStore, lifetime: SessionLifetime, now: datetime
+) -> None:
+    """Each kind of session has its own idle limit; used wherever a session is created."""
+    sessions.remove_expired_sessions(now, now - lifetime.idle, now - lifetime.app_idle)
 
 
 def _path_in_frontend(value: str) -> str:
@@ -180,6 +223,7 @@ def _store_unavailable(error: AuthenticationStoreError) -> AuthenticationError:
 
 
 __all__ = [
+    "AppLoginCompleted",
     "CompleteLogin",
     "CompleteLoginRequest",
     "LoginCompleted",

@@ -1,6 +1,45 @@
 # Android-App
 
-Die App ist eine „Trusted Web Activity“: Sie öffnet das Online-Frontend im
+Hier liegen zwei Apps mit derselben Kennung:
+
+- **Die App mit eigener Oberfläche** (Capacitor, `src/`, `android/`): im Aufbau,
+  bisher nur An- und Abmelden.
+- **Die bisherige Hülle** (`app/` und die Gradle-Dateien direkt in diesem
+  Ordner): bleibt, bis die neue App sie ersetzt.
+
+## App mit eigener Oberfläche
+
+Die Oberfläche steckt in der APK und spricht direkt mit dem Backend. Code der
+Website kommt über den Alias `@web/*` aus `Frontend-Web/src`; die Pakete dafür
+bringt `apk/node_modules` mit. Regeln:
+[Scope android-app](../docs/development/architecture/android-app.md).
+
+Voraussetzungen: Node.js 24, JDK 21, Android-SDK (`ANDROID_HOME` gesetzt) mit
+`platforms;android-37.0`. Läuft ab Android 8.
+
+Alle Befehle in `apk/`. Die Adresse des Backends steht nicht im Repository und
+wird beim Web-Build mitgegeben (`https`, ohne Schrägstrich am Ende); ohne sie
+bricht der Bau ab.
+
+```bash
+npm ci
+npm run typecheck && npm run lint && npm test
+VITE_API_BASE_URL=https://<Backend-Domain> npm run build
+npx cap sync android
+cd android
+./gradlew testDebugUnitTest assembleDebug
+```
+
+Die Debug-APK liegt in `android/app/build/outputs/apk/debug/`. Ihre Kennung
+endet auf `.debug`, sie lässt sich also neben der echten App installieren. Sind
+beide installiert, fragt Android nach der Anmeldung, welche sie öffnen soll.
+Eine signierte Ausgabe entsteht mit `./gradlew assembleRelease` und denselben
+`STORY_GAME_*`-Variablen wie bei der Hülle; die Version kommt aus
+`gradle.properties` (`apkVersion`).
+
+## Bisherige Hülle
+
+Die Hülle ist eine „Trusted Web Activity“: Sie öffnet das Online-Frontend im
 Browser des Handys, ohne Browserleiste. Sie hat keinen eigenen Programmcode
 (nur die `LauncherActivity` aus `androidbrowserhelper`), fordert keine
 Berechtigungen für Kamera, Standort oder Benachrichtigungen an und läuft ab
@@ -9,7 +48,7 @@ Android 7.
 Schlüssel, Weitergabe, Installation und Prüfliste:
 [docs/techdocs/operations/android-app.md](../docs/techdocs/operations/android-app.md).
 
-## Bauen
+### Bauen
 
 Am einfachsten im Repository-Root mit
 [`./story-starter apk`](../docs/techdocs/operations/story-starter.md#android-app-bauen-apk);
@@ -49,7 +88,7 @@ Der ausgegebene SHA-256-Fingerabdruck muss dem in
 `STORY_GAME_KEYSTORE` entsteht `…-release-unsigned.apk`, die sich nicht
 installieren lässt.
 
-## Neue Ausgabe
+### Neue Ausgabe
 
 Android installiert ein Update nur mit höherem `versionCode`. Er wird nicht
 von Hand gepflegt, sondern aus der Version berechnet

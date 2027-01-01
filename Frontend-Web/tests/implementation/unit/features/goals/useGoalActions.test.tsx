@@ -3,11 +3,11 @@ import { act, cleanup, renderHook } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { Provider } from "react-redux";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { apiSlice } from "../../../../../../src/api/apiSlice";
-import * as client from "../../../../../../src/api/client";
-import { ApiError } from "../../../../../../src/api/client";
-import type { GameState, Goal, GoalCheckResult } from "../../../../../../src/api/types";
-import { useGoalActions } from "../../../../../../src/routes/Play/Goals/useGoalActions";
+import { apiSlice } from "../../../../../src/api/apiSlice";
+import * as client from "../../../../../src/api/client";
+import { ApiError } from "../../../../../src/api/client";
+import type { GameState, Goal, GoalCheckResult } from "../../../../../src/api/types";
+import { useGoalActions } from "../../../../../src/features/goals/useGoalActions";
 
 const GOAL = { id: "g1", title: "Den Kurier finden" } as Goal;
 const state = (revision: number) => ({ revision }) as GameState;

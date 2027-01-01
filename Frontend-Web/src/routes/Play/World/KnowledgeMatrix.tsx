@@ -1,6 +1,6 @@
 import { useTranslation } from "react-i18next";
 import type { WorldState } from "../../../api/types";
-import { activeFacts, actorsWithKnowledge, knowledgeStatusAt } from "./worldModel";
+import { activeFacts, actorsWithKnowledge, knowledgeStatusAt } from "../../../features/world/worldModel";
 import { VisibilityPill } from "./WorldParts";
 
 /** Facts as rows, knowing actors as columns: who knows what since when. */

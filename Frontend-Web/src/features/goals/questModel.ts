@@ -1,6 +1,6 @@
 /** Rules of starting a new main quest without React; the backend checks again. */
-import type { Goal } from "../../../api/types";
-import { openMainQuest } from "../World/worldModel";
+import type { Goal } from "../../api/types";
+import { openMainQuest } from "../world/worldModel";
 
 /** The backend takes at most this many rejected titles. */
 const REJECTED_MAX = 10;

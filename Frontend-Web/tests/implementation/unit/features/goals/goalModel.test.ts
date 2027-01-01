@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import type { Goal } from "../../../../../../src/api/types";
-import { endedGoals, goalActions, goalPeriod } from "../../../../../../src/routes/Play/Goals/goalModel";
+import type { Goal } from "../../../../../src/api/types";
+import { endedGoals, goalActions, goalPeriod } from "../../../../../src/features/goals/goalModel";
 
 function goal(patch: Partial<Goal> = {}): Goal {
   return {

@@ -3,11 +3,11 @@ import { act, cleanup, renderHook } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { Provider } from "react-redux";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { apiSlice } from "../../../../../../src/api/apiSlice";
-import * as client from "../../../../../../src/api/client";
-import { ApiError } from "../../../../../../src/api/client";
-import type { GameState, MainQuest } from "../../../../../../src/api/types";
-import { useNewMainQuest } from "../../../../../../src/routes/Play/newQuest/useNewMainQuest";
+import { apiSlice } from "../../../../../src/api/apiSlice";
+import * as client from "../../../../../src/api/client";
+import { ApiError } from "../../../../../src/api/client";
+import type { GameState, MainQuest } from "../../../../../src/api/types";
+import { useNewMainQuest } from "../../../../../src/features/goals/useNewMainQuest";
 
 const quest = (title: string): MainQuest => ({ title, description: "D", stages: [{ text: "E", target: 1 }] });
 

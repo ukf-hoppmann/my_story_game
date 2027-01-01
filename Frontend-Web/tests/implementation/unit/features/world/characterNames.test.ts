@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { aliasLines, suggestedAliasText, withFormerName } from "../../../../../../src/routes/Play/World/characterNames";
+import { aliasLines, suggestedAliasText, withFormerName } from "../../../../../src/features/world/characterNames";
 
 describe("further names of a character", () => {
   it("suggests the former name first once the character is renamed", () => {

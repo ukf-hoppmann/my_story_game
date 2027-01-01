@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import type { Goal, GoalStatus } from "../../../../../../src/api/types";
-import { justEndedQuest, startLock, withTitle } from "../../../../../../src/routes/Play/newQuest/questModel";
+import type { Goal, GoalStatus } from "../../../../../src/api/types";
+import { justEndedQuest, startLock, withTitle } from "../../../../../src/features/goals/questModel";
 
 function goal(status: GoalStatus, ended_at: number | null, patch: Partial<Goal> = {}): Goal {
   return { id: `${status}-${ended_at}`, kind: "main", title: "Quest", status, ended_at, ...patch } as Goal;

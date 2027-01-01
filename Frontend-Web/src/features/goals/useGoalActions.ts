@@ -6,8 +6,8 @@ import {
   useRecheckMainQuestMutation,
   useRemoveGoalEntryMutation,
   useReopenGoalMutation,
-} from "../../../api/apiSlice";
-import type { Goal, GoalCheckResult, GoalStageEdit } from "../../../api/types";
+} from "../../api/apiSlice";
+import type { Goal, GoalCheckResult, GoalStageEdit } from "../../api/types";
 import type { GoalAction } from "./goalModel";
 
 /** What the last action left below its goal: what a check found, or a refusal. */

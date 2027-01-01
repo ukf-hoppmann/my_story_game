@@ -1,6 +1,6 @@
 import { useRef, useState } from "react";
-import { useProposeMainQuestMutation, useStartMainQuestMutation } from "../../../api/apiSlice";
-import type { MainQuest } from "../../../api/types";
+import { useProposeMainQuestMutation, useStartMainQuestMutation } from "../../api/apiSlice";
+import type { MainQuest } from "../../api/types";
 import { withTitle } from "./questModel";
 
 export interface NewMainQuestState {

@@ -1,4 +1,4 @@
-import type { EntityKind, EntityLink, Fact, Goal, KnowledgeEntry, WorldEntity, WorldState } from "../../../api/types";
+import type { EntityKind, EntityLink, Fact, Goal, KnowledgeEntry, WorldEntity, WorldState } from "../../api/types";
 
 /**
  * Read-only derivations for the Welt view. Everything here works on the

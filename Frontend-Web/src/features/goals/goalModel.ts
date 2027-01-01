@@ -1,4 +1,4 @@
-import type { Goal } from "../../../api/types";
+import type { Goal } from "../../api/types";
 
 /** The goals that are over, the one that ended last first. Within one turn the
  *  later begun comes first, then the later stored. */

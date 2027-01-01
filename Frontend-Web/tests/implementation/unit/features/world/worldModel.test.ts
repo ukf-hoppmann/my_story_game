@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { EntityLink, Fact, Goal, KnowledgeEntry, WorldEntity, WorldState } from "../../../../../../src/api/types";
+import type { EntityLink, Fact, Goal, KnowledgeEntry, WorldEntity, WorldState } from "../../../../../src/api/types";
 import {
   actorsWithKnowledge,
   entitiesOfTab,
@@ -14,7 +14,7 @@ import {
   knowledgeTurnRange,
   relationsOf,
   openMainQuest,
-} from "../../../../../../src/routes/Play/World/worldModel";
+} from "../../../../../src/features/world/worldModel";
 
 function entity(id: string, kind: WorldEntity["kind"], extra: Partial<WorldEntity> = {}): WorldEntity {
   return { id, kind, label: id, description: "", actor: null, conditions: [], aliases: [], ...extra };

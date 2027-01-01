@@ -12,7 +12,7 @@ import {
 } from "../../../components/CharacterProfile/characterProfile";
 import { ProfileFields } from "../../../components/CharacterProfile/ProfileFields";
 import { ErrorBanner } from "../../../components/ErrorBanner/ErrorBanner";
-import { aliasLines, suggestedAliasText, withFormerName } from "./characterNames";
+import { aliasLines, suggestedAliasText, withFormerName } from "../../../features/world/characterNames";
 import { SectionHeading } from "./WorldParts";
 
 /** What editing a character needs from the screen; without it the view is read-only. */

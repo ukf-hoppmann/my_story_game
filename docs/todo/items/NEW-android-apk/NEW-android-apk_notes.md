@@ -5,6 +5,7 @@
 - Goal/Status: Statt der Hülle eine App mit eigener Oberfläche für Handy und Tablet; Planung läuft (2027-01-01).
 - Next step: Oberfläche besprechen, dann Umsetzung freigeben lassen.
 - Open:
+  - Passwort in der App speichern oder Passwortmanager des Handys, Vorschlag Passwortmanager (2027-01-01)
   - Dauer der Anmeldung in der App, Vorschlag 90 Tage ab letzter Nutzung (2027-01-01)
   - Szenenbild als Bildnachricht im Verlauf, Entwurf liegt vor (2027-01-01)
   - Ansichten für neues Spiel, Ziele, Chronik, Stil (2027-01-01)
@@ -18,9 +19,10 @@
   - Verlauf mit Blasen wie in einem Messenger (2027-01-01)
   - Eingabefeld wächst mit dem Text bis zu einer Grenze (2027-01-01)
   - Anmeldung auf dem Gerät speichern und per Fingerabdruck entsperren (2027-01-01)
+  - Kein Bild-Knopf, wenn Szenenbilder aus sind, wie auf der Website (2027-01-01)
 - References: apk/PLAN.md, `EPIC-006`
 
-State confirmed after entry 2027-01-01 — Oberfläche und Fingerabdruck (c57dc7c6f7cb)
+State confirmed after entry 2027-01-01 — Bild-Knopf und gespeicherte Zugangsdaten (22a02b52a408)
 
 ## 2027-01-01 — Eigene Oberfläche und Anmeldung
 
@@ -70,3 +72,22 @@ State confirmed after entry 2027-01-01 — Oberfläche und Fingerabdruck (c57dc7
 ### Open
 
 - Dauer der Anmeldung, Szenenbild, übrige Ansichten.
+
+## 2027-01-01 — Bild-Knopf und gespeicherte Zugangsdaten
+
+### Discussed
+
+- Frage des Owners: Kann der Fingerabdruck Benutzername und Passwort einsetzen?
+  In der App selbst nicht empfohlen: Ein gestohlenes Passwort gilt überall, eine
+  Sitzung lässt sich beenden. Die App kann die Anmeldeseite von Auth0 außerdem
+  nicht ausfüllen, weil sie in einem Browserfenster läuft. Der Passwortmanager
+  des Handys kann genau das, ohne eigenen Code.
+
+### Decided
+
+- Der Bild-Knopf erscheint nur, wenn das Erzeugen eingeschaltet ist, als Symbol
+  unter dem Abschnitt wie auf der Website (Owner).
+
+### Open
+
+- Ob Passwortmanager und gespeicherte Sitzung so genügen.

@@ -1,4 +1,4 @@
-# NEW-spiele-app — App: das Spiel als App spielen
+# EPIC-006 — App: das Spiel als App spielen
 
 ## State
 
@@ -12,9 +12,9 @@
   - Zielgeräte iPhone und Android (2027-01-01)
   - Admin-Einstellungen müssen auf dem Handy nicht bedienbar sein (2027-01-01)
   - Schnitt in Installieren/Anmelden und Bedienung auf dem Handy (2027-01-01)
-- References: `NEW-app-installieren`, `NEW-app-handy-bedienung`, `NEW-android-apk`, `EPIC-005`
+- References: `STORY-029`, `STORY-030`, `NEW-android-apk`, `EPIC-005`
 
-State confirmed after entry 2027-01-01 — Zusätzliche Android-APK (c52170128266)
+State confirmed after entry 2027-01-01 — Zusätzliche Android-APK (64dded0572fe)
 
 ## 2027-01-01 — Art und Weitergabe der App
 
@@ -68,7 +68,7 @@ State confirmed after entry 2027-01-01 — Zusätzliche Android-APK (c5217012826
 - Zielgeräte: iPhone und Android (offen vom 2027-01-01 erledigt).
 - Keine Admin-Einstellungen auf dem Handy (offen vom 2027-01-01 erledigt).
 - Die zwei vorgeschlagenen Stories sind angelegt (Schnitt damit erledigt):
-  `NEW-app-installieren` und `NEW-app-handy-bedienung`. Das Prüfen der
+  `STORY-029` und `STORY-030`. Das Prüfen der
   installierten App braucht das Spiel online (`EPIC-005`).
 
 ## 2027-01-01 — Zusätzliche Android-APK

@@ -1,4 +1,4 @@
-# NEW-app-installieren — Web-App installieren und anmelden
+# STORY-029 — Web-App installieren und anmelden
 
 ## State
 
@@ -9,7 +9,7 @@
   - Anleitung für iPhone und Web-App (2027-01-01)
 - Decided:
   - Kein Service Worker (2027-01-01)
-- References: `NEW-android-apk`, `NEW-spiele-app`
+- References: `NEW-android-apk`, `EPIC-006`
 
 State confirmed after entry 2027-01-01 — Manifest und Symbole (fe06c7d177ac)
 

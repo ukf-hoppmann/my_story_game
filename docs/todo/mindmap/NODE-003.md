@@ -4,11 +4,11 @@ Title: Bedienung
 Mark:
 Deleted:
 Items:
+- my_story_game:EPIC-006
 - my_story_game:STORY-011
 - my_story_game:STORY-023
+- my_story_game:STORY-029
+- my_story_game:STORY-030
 - my_story_game:TASK-030
 - my_story_game:TASK-047
-- my_story_game:NEW-spiele-app
-- my_story_game:NEW-app-installieren
-- my_story_game:NEW-app-handy-bedienung
 - my_story_game:NEW-android-apk

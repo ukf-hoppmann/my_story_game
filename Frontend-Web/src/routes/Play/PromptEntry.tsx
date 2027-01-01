@@ -1,16 +1,8 @@
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
-import type { PlayerInputError, PlayerInputStatus } from "../../api/types";
+import type { PlayerInputError } from "../../api/types";
 import { Paragraphs } from "../../components/Paragraphs";
-
-/** An input of the player whose turn is not in the story yet: it is being
- *  narrated (`pending`) or it failed. */
-export interface OpenPrompt {
-  /** `null` when the story continues without an input: no player line then. */
-  text: string | null;
-  status: Extract<PlayerInputStatus, "pending" | "failed">;
-  error: PlayerInputError | null;
-}
+import type { OpenPrompt } from "../../features/play/openPrompt";
 
 export const MODEL_TIMEOUT_KIND = "model_timeout";
 

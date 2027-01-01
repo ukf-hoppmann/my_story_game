@@ -4,7 +4,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import type { Goal } from "../../../../../../src/api/types";
 import { NewMainQuest } from "../../../../../../src/routes/Play/newQuest/NewMainQuest";
 import { QuestEndCard } from "../../../../../../src/routes/Play/newQuest/QuestEndCard";
-import type { NewMainQuestState } from "../../../../../../src/routes/Play/newQuest/useNewMainQuest";
+import type { NewMainQuestState } from "../../../../../../src/features/goals/useNewMainQuest";
 
 const QUEST = { title: "Turm", description: "Nach oben.", stages: [{ text: "Oben stehen", target: 1 }] };
 

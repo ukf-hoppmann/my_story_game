@@ -5,7 +5,7 @@ import { GoalStatusPill } from "../../components/GoalStatusPill/GoalStatusPill";
 import { showsCounting } from "../../components/GoalStages/stages";
 import { BookIcon, PersonIcon, TargetIcon, UsersIcon } from "../../icons";
 import type { Fact, Goal, ActorRole, WorldEntity } from "../../api/types";
-import { openMainQuest } from "./World/worldModel";
+import { openMainQuest } from "../../features/world/worldModel";
 import "./SidebarPanels.css";
 
 const ROLE_LABEL_KEYS: Record<ActorRole, string> = {

@@ -35,8 +35,10 @@ nginx unter `storygame.localhost`.
 - `src/app/` — Redux-Store, typisierte Hooks, `RequireAuth`-Routen-Gate.
 - `src/components/` — geteilte UI-Bausteine (Button, Chip, Panel, ImageSlot,
   Paragraphs).
-- `src/features/wizard/` — Redux-Slice für den mehrstufigen
-  Story-Erstellungs-Assistenten.
+- `src/features/` — Abläufe ohne Anzeige, die sich auch die Android-App holt:
+  `play/` (Spielen), `goals/` (Ziele und neue Hauptquest), `world/` (Welt und
+  Figuren), `wizard/` (Redux-Slice und Ablauf des Assistenten) und
+  `storySettings/` (Einstellungen eines laufenden Spiels).
 - `src/routes/` — die Screens (Landing, Library, Wizard, Play) plus die
   Routentabelle.
 - `src/styles/tokens.css` — Design-Tokens (Bordeaux/Pergament-Theme).
@@ -84,7 +86,7 @@ Zuständen, Beziehungen (anklickbar), dem Wissen der Figur und den Fakten über
 den Eintrag. Angezeigt wird alles, auch vergessenes Wissen und jede
 Sichtbarkeit; gefiltert wird nicht. Ein Zug-Regler zeigt den Wissensstand zu
 einem früheren Zug und erscheint nur, wenn Wissenseinträge existieren. Die
-Ableitungen liegen testbar in `src/routes/Play/World/worldModel.ts`.
+Ableitungen liegen testbar in `src/features/world/worldModel.ts`.
 
 Im Wizard kann der Ton ausdrücklich leer bleiben (`Kein zusätzlicher Ton`). In
 diesem Fall wird keine zusätzliche Tonvorgabe an das Modell gesendet; die

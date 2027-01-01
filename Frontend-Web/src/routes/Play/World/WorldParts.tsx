@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import type { Fact, KnowledgeEntry, WorldEntity, WorldState } from "../../../api/types";
-import { knowersOf } from "./worldModel";
+import { knowersOf } from "../../../features/world/worldModel";
 
 /** The fact's audience as a pill. Display only — the view filters nothing
  *  by visibility: for now the owner sees everything. */

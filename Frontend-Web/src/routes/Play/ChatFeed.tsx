@@ -1,10 +1,10 @@
 import type { ReactNode } from "react";
 import { Paragraphs } from "../../components/Paragraphs";
 import { PassageBody } from "./PassageBody";
-import type { Passage, PassageSection } from "./passages";
-import type { OpenPrompt } from "./PromptEntry";
+import type { Passage, PassageSection } from "../../features/play/passages";
+import type { OpenPrompt } from "../../features/play/openPrompt";
 import { SceneImageView } from "./SceneImageView";
-import { useSceneImages, versionsForTurn } from "./sceneImages";
+import { useSceneImages, versionsForTurn } from "../../features/play/sceneImages";
 import "./ChatFeed.css";
 
 /** The story as a chat: the narrator's text as bubbles on the left, the

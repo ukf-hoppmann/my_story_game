@@ -4,7 +4,7 @@ import type { EntityKind, WorldEntity, WorldState } from "../../../api/types";
 import { ImageSlot } from "../../../components/ImageSlot/ImageSlot";
 import { BannerIcon, KeyIcon, MapPinIcon, PawIcon, PersonIcon } from "../../../icons";
 import { CharacterProfileSection, type CharacterEditing } from "./CharacterProfileSection";
-import { factsAbout, knowledgeOf, relationsOf, type KnowledgeStatus } from "./worldModel";
+import { factsAbout, knowledgeOf, relationsOf, type KnowledgeStatus } from "../../../features/world/worldModel";
 import { EntityLinkButton, KnowersList, LifeBar, SectionHeading, VisibilityPill } from "./WorldParts";
 
 const KIND_ICON: Record<EntityKind, typeof PersonIcon> = {

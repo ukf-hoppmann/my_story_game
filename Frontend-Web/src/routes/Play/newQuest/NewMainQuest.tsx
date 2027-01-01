@@ -4,7 +4,7 @@ import { Button } from "../../../components/Button/Button";
 import { ErrorBanner } from "../../../components/ErrorBanner/ErrorBanner";
 import { MainQuestFields } from "../../../components/MainQuestFields/MainQuestFields";
 import { hasQuestTexts } from "../../../components/MainQuestFields/questTexts";
-import type { NewMainQuestState } from "./useNewMainQuest";
+import type { NewMainQuestState } from "../../../features/goals/useNewMainQuest";
 import "./NewMainQuest.css";
 
 const ERROR_KEYS: Record<string, string> = {

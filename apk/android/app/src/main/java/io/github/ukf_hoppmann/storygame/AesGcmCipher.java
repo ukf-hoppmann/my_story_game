@@ -12,6 +12,8 @@ final class AesGcmCipher implements SessionCipher {
     /** Where the key comes from, asked for on every use. */
     interface Keys {
         SecretKey key() throws GeneralSecurityException;
+
+        default void delete() throws GeneralSecurityException {}
     }
 
     private static final String TRANSFORMATION = "AES/GCM/NoPadding";
@@ -21,6 +23,11 @@ final class AesGcmCipher implements SessionCipher {
 
     AesGcmCipher(Keys keys) {
         this.keys = keys;
+    }
+
+    @Override
+    public void deleteKey() throws GeneralSecurityException {
+        keys.delete();
     }
 
     @Override

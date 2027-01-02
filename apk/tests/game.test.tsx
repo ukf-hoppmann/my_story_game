@@ -211,7 +211,7 @@ test("what failed behind the lock is asked again after unlocking", async () => {
   const { away, dependencies } = await openApp(true);
   down = true;
   await userEvent.click(screen.getByRole("button", { name: /Sektor Vier G/ }));
-  expect(await screen.findByRole("status")).toBeInTheDocument();
+  await screen.findByRole("status");
   dependencies.vault.load.mockResolvedValue({ status: "cancelled" });
   await act(async () => away(LOCK_AFTER_MS + 1));
   down = false;

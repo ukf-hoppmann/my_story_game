@@ -1,8 +1,7 @@
 # Android-App
 
 Die App mit eigener Oberfläche (Capacitor, `src/`, `android/`). Sie ist im
-Aufbau: Anmelden, Entsperren, Bibliothek, neue Geschichte und Spielen gehen;
-Welt, Ziele, Chronik und Stil sind noch Platzhalter.
+Aufbau: Alles bis auf die Seite Welt (noch Platzhalter) geht.
 
 Die Oberfläche steckt in der APK und spricht direkt mit dem Backend. Code der
 Website kommt über den Alias `@web/*` aus `Frontend-Web/src`; die Pakete dafür

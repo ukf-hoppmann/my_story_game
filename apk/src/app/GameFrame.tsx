@@ -12,6 +12,7 @@ import { StorySettingsPage } from "../screens/StorySettings/StorySettingsPage";
 import { WorldPage } from "../screens/World/WorldPage";
 import { AccountMenuButton, TextSizeButton } from "../ui/account";
 import type { GamePageProps } from "../ui/gamePage";
+import { useLeave } from "../ui/leave";
 import { paths, type GamePage } from "../ui/paths";
 import { LoadState } from "../ui/states";
 import { TopBar } from "../ui/TopBar";
@@ -43,9 +44,12 @@ function Game({ runId, requested }: { runId: string; requested: string }) {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const keyboard = useKeyboardOpen();
+  const leave = useLeave();
   const session = usePlaySession({
     runId,
     onStarted: (startedId) => navigate(paths.game(startedId), { replace: true }),
+    // The page „Ziele“ asks with a sheet before it gives a quest up.
+    confirmAbandon: () => true,
   });
   useStoredDraft(runId, session);
   const readingPosition = useRef<number | null>(null);
@@ -98,7 +102,8 @@ function Game({ runId, requested }: { runId: string; requested: string }) {
               key={target}
               type="button"
               aria-current={target === page ? "page" : undefined}
-              onClick={() => navigate(paths.game(runId, target), { replace: true })}
+              // A page with unsaved changes asks first (ui/leave).
+              onClick={() => target !== page && leave(() => navigate(paths.game(runId, target), { replace: true }))}
             >
               <Icon aria-hidden="true" />
               <span>{t(label)}</span>

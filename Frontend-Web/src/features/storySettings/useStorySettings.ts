@@ -5,6 +5,11 @@ import { matchingPresetId, type StylePresetValues } from "../../components/Promp
 
 type Field = keyof EditablePromptProfile;
 
+/** Refusals of `apply` that have their own text. */
+export const SAVE_ERROR_KEYS: Record<string, string> = {
+  revision_conflict: "play.settings.errors.revisionConflict",
+};
+
 /** Everything the story settings change; applied and discarded together. */
 interface Draft {
   profile: EditablePromptProfile;

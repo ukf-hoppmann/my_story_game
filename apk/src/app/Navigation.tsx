@@ -1,10 +1,12 @@
 // The app's routes, and what the back button does when nothing is open.
 import { useContext, useEffect, useLayoutEffect, useRef } from "react";
 import { MemoryRouter, Route, Routes, useLocation, useNavigate } from "react-router-dom";
+import { StageTargetPicker } from "@web/components/GoalStages/targetPicker";
 import { Library } from "../screens/Library/Library";
 import { NewStory } from "../screens/NewStory/NewStory";
 import { BackContext } from "../ui/back";
 import { parentPath, paths } from "../ui/paths";
+import { SheetTargetPicker } from "../ui/SheetTargetPicker";
 import { GameFrame } from "./GameFrame";
 
 function BackToParent() {
@@ -48,12 +50,14 @@ export function Navigation() {
   return (
     <MemoryRouter>
       <BackToParent />
-      <Routes>
-        <Route path="/" element={<LibraryRoute />} />
-        {/* Deeper routes of a page are its own: `new/…`, `stories/:id/world/…`. */}
-        <Route path="/new/*" element={<NewStoryRoute />} />
-        <Route path="/stories/:runId/:page?/*" element={<GameFrame />} />
-      </Routes>
+      <StageTargetPicker.Provider value={SheetTargetPicker}>
+        <Routes>
+          <Route path="/" element={<LibraryRoute />} />
+          {/* Deeper routes of a page are its own: `new/…`, `stories/:id/world/…`. */}
+          <Route path="/new/*" element={<NewStoryRoute />} />
+          <Route path="/stories/:runId/:page?/*" element={<GameFrame />} />
+        </Routes>
+      </StageTargetPicker.Provider>
     </MemoryRouter>
   );
 }

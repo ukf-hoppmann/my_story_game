@@ -234,3 +234,77 @@
   text-align: center;
   overflow-wrap: anywhere;
 }
+
+.target-button {
+  min-width: 72px;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 0 12px;
+  border: 1px solid var(--surface-line);
+  border-radius: 10px;
+  background: var(--surface-raised);
+  color: var(--text);
+  font: 600 1rem var(--font-ui);
+}
+
+.target-button svg {
+  width: 14px;
+  height: 14px;
+  color: var(--text-muted);
+}
+
+/* The website's new main quest (`NewMainQuest`), sized for a finger. */
+.new-quest .button {
+  min-height: 48px;
+  justify-content: center;
+  border-radius: 12px;
+  font-size: 0.9375rem;
+  white-space: normal;
+}
+
+.new-quest .button--primary {
+  border-color: var(--gold);
+  background: var(--gold);
+  color: var(--ink);
+}
+
+.new-quest .button--ghost {
+  border-color: var(--text-faint);
+}
+
+.new-quest .new-quest-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.new-quest .new-quest-actions > :first-child {
+  flex-basis: 100%;
+}
+
+.new-quest .new-quest-actions > * {
+  flex: 1 1 40%;
+}
+
+.new-quest .quest-fields input,
+.new-quest .quest-fields textarea {
+  min-height: 48px;
+  font-size: 1rem;
+}
+
+.new-quest .stage-remove {
+  min-height: 44px;
+}
+
+.new-quest .new-quest-hint {
+  font: 400 0.875rem var(--font-ui);
+}
+
+/* The website's wine red is hard to read on the app's dark cards. */
+.new-quest .new-quest-error {
+  color: var(--text);
+  font-size: 0.875rem;
+}

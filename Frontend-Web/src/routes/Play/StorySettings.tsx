@@ -7,13 +7,9 @@ import { ErrorBanner } from "../../components/ErrorBanner/ErrorBanner";
 import { CategoryField } from "../../components/PromptProfile/CategoryField";
 import { PresetGrid } from "../../components/PromptProfile/PresetGrid";
 import { ToggleField } from "../../components/ToggleField/ToggleField";
-import { useStorySettings, type SettingsRow } from "../../features/storySettings/useStorySettings";
+import { SAVE_ERROR_KEYS, useStorySettings, type SettingsRow } from "../../features/storySettings/useStorySettings";
 import { ChevronDownIcon } from "../../icons";
 import "./StorySettings.css";
-
-const SAVE_ERROR_KEYS: Record<string, string> = {
-  revision_conflict: "play.settings.errors.revisionConflict",
-};
 
 /** Changes the story profile and the quests switch of one running game. Nothing is stored until
  *  "Übernehmen"; the next turn is narrated with the stored profile. */

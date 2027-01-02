@@ -28,8 +28,18 @@ export interface GoalActionsState {
 }
 
 /** Check, give up, reopen and change a goal of the run at `revision`. What the last
- *  action left goes once the game moves past the state it belongs to. */
-export function useGoalActions({ runId, revision }: { runId: string; revision: number }): GoalActionsState {
+ *  action left goes once the game moves past the state it belongs to.
+ *  `confirmAbandon` answers whether a goal may be given up; without it the
+ *  browser asks. */
+export function useGoalActions({
+  runId,
+  revision,
+  confirmAbandon,
+}: {
+  runId: string;
+  revision: number;
+  confirmAbandon?: (goal: Goal) => boolean;
+}): GoalActionsState {
   const { t } = useTranslation();
   const [abandon] = useAbandonGoalMutation();
   const [reopen] = useReopenGoalMutation();
@@ -46,8 +56,11 @@ export function useGoalActions({ runId, revision }: { runId: string; revision: n
     ...(error?.code !== "revision_conflict" && { revision }),
   });
 
+  const ask =
+    confirmAbandon ?? ((goal: Goal) => window.confirm(t("play.goals.confirmAbandon", { title: goal.title })));
+
   async function run(action: GoalAction, goal: Goal) {
-    if (action === "abandon" && !window.confirm(t("play.goals.confirmAbandon", { title: goal.title }))) {
+    if (action === "abandon" && !ask(goal)) {
       return;
     }
     const goalId = goal.id;

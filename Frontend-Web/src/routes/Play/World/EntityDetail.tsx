@@ -1,22 +1,11 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import type { EntityKind, WorldEntity, WorldState } from "../../../api/types";
+import type { WorldEntity, WorldState } from "../../../api/types";
 import { ImageSlot } from "../../../components/ImageSlot/ImageSlot";
-import { BannerIcon, KeyIcon, MapPinIcon, PawIcon, PersonIcon } from "../../../icons";
+import { ENTITY_KIND_ICON } from "../../../components/entityKindIcon";
 import { CharacterProfileSection, type CharacterEditing } from "./CharacterProfileSection";
-import { factsAbout, knowledgeOf, relationsOf, type KnowledgeStatus } from "../../../features/world/worldModel";
+import { factsAbout, holdsKnowledge, knowledgeOf, relationsOf, shownQuantity, KNOWLEDGE_FILTERS, type KnowledgeFilter } from "../../../features/world/worldModel";
 import { EntityLinkButton, KnowersList, LifeBar, SectionHeading, VisibilityPill } from "./WorldParts";
-
-const KIND_ICON: Record<EntityKind, typeof PersonIcon> = {
-  character: PersonIcon,
-  location: MapPinIcon,
-  item: KeyIcon,
-  creature: PawIcon,
-  faction: BannerIcon,
-};
-
-type KnowledgeFilter = "all" | Exclude<KnowledgeStatus, "future">;
-const FILTERS: KnowledgeFilter[] = ["all", "known", "forgotten"];
 
 export interface EntityDetailProps {
   world: WorldState;
@@ -31,15 +20,10 @@ export interface EntityDetailProps {
  *  relations, its own knowledge (actors only) and the facts about it. */
 export function EntityDetail({ world, entity, turn, turnRange, onOpen, editing }: EntityDetailProps) {
   const { t } = useTranslation();
-  const Icon = KIND_ICON[entity.kind];
+  const Icon = ENTITY_KIND_ICON[entity.kind];
   const relations = relationsOf(world, entity.id);
   const about = factsAbout(world, entity.id);
   const isScene = world.scene_location_ids.includes(entity.id);
-  // Characters always get the section, so an empty one says plainly that no
-  // knowledge is recorded for them.
-  const holdsKnowledge =
-    entity.kind === "character" || world.knowledge.some((entry) => entry.actor_id === entity.id);
-
   return (
     <article className="world-detail">
       <div className="world-detail-head">
@@ -92,8 +76,8 @@ export function EntityDetail({ world, entity, turn, turnRange, onOpen, editing }
                 <span className="world-relation-kind">{t(`play.world.relation.${link.kind}.${direction}`)}</span>
                 <span>
                   <EntityLinkButton entity={other} onOpen={onOpen} />
-                  {link.quantity !== null && link.quantity !== 1 && (
-                    <span className="world-quantity">{t("play.world.quantity", { count: link.quantity })}</span>
+                  {shownQuantity(link) !== null && (
+                    <span className="world-quantity">{t("play.world.quantity", { count: shownQuantity(link) ?? 0 })}</span>
                   )}
                 </span>
                 {link.description && <span className="world-relation-note">{link.description}</span>}
@@ -103,7 +87,7 @@ export function EntityDetail({ world, entity, turn, turnRange, onOpen, editing }
         )}
       </section>
 
-      {holdsKnowledge && <KnowledgeSection world={world} entity={entity} turn={turn} turnRange={turnRange} />}
+      {holdsKnowledge(world, entity) && <KnowledgeSection world={world} entity={entity} turn={turn} turnRange={turnRange} />}
 
       <section>
         <SectionHeading count={about.length}>{t("play.world.sections.factsAbout", { name: entity.label })}</SectionHeading>
@@ -145,7 +129,7 @@ function KnowledgeSection({ world, entity, turn, turnRange }: Omit<EntityDetailP
         </SectionHeading>
         {entries.length > 0 && (
           <div className="world-seg" role="group" aria-label={t("play.world.filterLabel")}>
-            {FILTERS.map((value) => (
+            {KNOWLEDGE_FILTERS.map((value) => (
               <button key={value} type="button" aria-pressed={filter === value} onClick={() => setFilter(value)}>
                 {t(`play.world.filter.${value}`)}
               </button>

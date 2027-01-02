@@ -11,15 +11,11 @@ import {
 } from "../../../components/CharacterProfile/characterProfile";
 import { ProfileFields } from "../../../components/CharacterProfile/ProfileFields";
 import { ErrorBanner } from "../../../components/ErrorBanner/ErrorBanner";
+import { CHARACTER_SAVE_ERROR_KEYS } from "../../../features/world/refusalKeys";
 import { useCharacterEditor, type CharacterEditing } from "../../../features/world/useCharacterEditor";
 import { SectionHeading } from "./WorldParts";
 
 export type { CharacterEditing };
-
-const SAVE_ERROR_KEYS: Record<string, string> = {
-  revision_conflict: "characterProfile.errors.revisionConflict",
-  turn_in_progress: "characterProfile.errors.turnInProgress",
-};
 
 /** Description and profile of one character. The user can change them, the
  *  name and the aliases at any time except while a turn is narrated. */
@@ -109,7 +105,7 @@ function CharacterEditor({
       <ProfileFields value={profile} onChange={setField} />
       {Boolean(saveError) && (
         <div role="alert">
-          <ErrorBanner error={saveError} knownCodes={SAVE_ERROR_KEYS} fallbackKey="characterProfile.errors.save" />
+          <ErrorBanner error={saveError} knownCodes={CHARACTER_SAVE_ERROR_KEYS} fallbackKey="characterProfile.errors.save" />
         </div>
       )}
       <div className="world-profile-actions">

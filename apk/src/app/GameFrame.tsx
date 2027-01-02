@@ -2,7 +2,7 @@
 // share, so that changing the page loses nothing.
 import { useEffect, useRef, type ComponentType } from "react";
 import { useTranslation } from "react-i18next";
-import { useNavigate, useParams } from "react-router-dom";
+import { useLocation, useNavigate, useParams } from "react-router-dom";
 import { usePlaySession } from "@web/features/play/usePlaySession";
 import { BookIcon, GlobeIcon, ScrollIcon, SlidersIcon, TargetIcon } from "@web/icons";
 import { ChroniclePage } from "../screens/Chronicle/ChroniclePage";
@@ -43,6 +43,7 @@ export function GameFrame() {
 function Game({ runId, requested }: { runId: string; requested: string }) {
   const { t } = useTranslation();
   const navigate = useNavigate();
+  const { pathname } = useLocation();
   const keyboard = useKeyboardOpen();
   const leave = useLeave();
   const session = usePlaySession({
@@ -102,8 +103,12 @@ function Game({ runId, requested }: { runId: string; requested: string }) {
               key={target}
               type="button"
               aria-current={target === page ? "page" : undefined}
-              // A page with unsaved changes asks first (ui/leave).
-              onClick={() => target !== page && leave(() => navigate(paths.game(runId, target), { replace: true }))}
+              // A page with unsaved changes asks first (ui/leave). The button of the
+              // open page leads back from its deeper pages.
+              onClick={() => {
+                const path = paths.game(runId, target);
+                if (path !== pathname) leave(() => navigate(path, { replace: true }));
+              }}
             >
               <Icon aria-hidden="true" />
               <span>{t(label)}</span>

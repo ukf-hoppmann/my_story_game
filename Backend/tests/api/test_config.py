@@ -47,3 +47,17 @@ def test_a_session_length_must_be_a_positive_number(
 
     with pytest.raises(RuntimeError, match="STORY_GAME_SESSION_MAX_HOURS"):
         ApiSettings.from_environment()
+
+
+def test_the_app_stays_signed_in_ninety_days_unless_set_otherwise(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.delenv("STORY_GAME_APP_SESSION_IDLE_DAYS", raising=False)
+    assert ApiSettings.from_environment().app_session_idle_days == 90
+
+    monkeypatch.setenv("STORY_GAME_APP_SESSION_IDLE_DAYS", "30")
+    assert ApiSettings.from_environment().app_session_idle_days == 30
+
+    monkeypatch.setenv("STORY_GAME_APP_SESSION_IDLE_DAYS", "0")
+    with pytest.raises(RuntimeError, match="STORY_GAME_APP_SESSION_IDLE_DAYS"):
+        ApiSettings.from_environment()

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
+from .handover import RedeemLoginHandover
 from .login import CompleteLogin, StartLogin
 from .session import EndSession, ResolveSession
 
@@ -12,6 +13,7 @@ from .session import EndSession, ResolveSession
 class AuthenticationOperations:
     start_login: StartLogin
     complete_login: CompleteLogin
+    redeem_handover: RedeemLoginHandover
     resolve_session: ResolveSession
     end_session: EndSession
 

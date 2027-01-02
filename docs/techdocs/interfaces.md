@@ -13,9 +13,11 @@ wiederverwendbaren Bausteine: [Index](../development/interfaces.md).
 - Aufruf / Endpunkt: Backend auf `http://storygame.localhost/api/v1` (ganzes
   Backend auf `http://backend.storygame.localhost/`, direkt
   `http://localhost:8001`); OpenAPI unter `/docs`.
-- Eingabe: JSON; alle IDs sind UUIDs. Authentifizierung per
-  Sitzungs-Cookie aus der Anmeldung, außer bei den öffentlichen Endpunkten.
-  Schreibende Anfragen brauchen zusätzlich einen erlaubten `Origin`.
+- Eingabe: JSON; alle IDs sind UUIDs. Außer bei den öffentlichen Endpunkten
+  braucht jede Anfrage eine Sitzung: die Website per Cookie aus der Anmeldung,
+  die Android-App per Kopfzeile `Authorization: Bearer <Sitzungs-Token>`. Steht
+  die Kopfzeile in der Anfrage, zählt nur sie. Schreibende Anfragen mit Cookie
+  brauchen zusätzlich einen erlaubten `Origin`.
 - Ausgabe: JSON; Spielzustand als `GameDocument` (`game_run`, `game_state`).
 - Fehler: 401 ohne gültige Sitzung, 403 ohne Mitgliedschaft im Lauf
   (`not_a_run_member`) bzw. ohne Rolle `admin` (`forbidden`), 404 bei
@@ -25,7 +27,7 @@ wiederverwendbaren Bausteine: [Index](../development/interfaces.md).
 | Bereich | Endpunkte | Zugriff |
 |---|---|---|
 | Erreichbarkeit und Backend-Version | `GET /health` (`status`, `version`) | öffentlich |
-| Anmeldung | `GET /api/v1/auth/login?return_to=/pfad` (Seite im Browser öffnen), `GET /api/v1/auth/callback`, `POST /api/v1/auth/logout` (`{"logout_url": Text}`), `GET /api/v1/session` (`authenticated`, `username`, `is_admin`) | öffentlich |
+| Anmeldung | `GET /api/v1/auth/login?return_to=/pfad` (Seite im Browser öffnen; die App stattdessen mit `?app_challenge=…`), `GET /api/v1/auth/callback`, `POST /api/v1/auth/app/session` (`{"code", "verifier"}` → `{"session_token"}`, nur für die App), `POST /api/v1/auth/logout` (`{"logout_url": Text}`), `GET /api/v1/session` (`authenticated`, `username`, `is_admin`) | öffentlich |
 | Promptprofil-Katalog | `GET /api/v1/prompt-profile` | öffentlich |
 | Spielläufe | `GET /api/v1/runs`, `GET /api/v1/runs/{run_id}`, `POST /api/v1/runs/proposals`, `POST /api/v1/runs`, `POST /api/v1/runs/{run_id}/playthroughs`, `PATCH /api/v1/runs/{run_id}/configuration`, `PATCH /api/v1/runs/{run_id}/characters/{entity_id}`, `POST /api/v1/runs/{run_id}/goals/{goal_id}/abandon`, `POST /api/v1/runs/{run_id}/goals/{goal_id}/reopen`, `POST /api/v1/runs/{run_id}/goals/{goal_id}/check`, `POST /api/v1/runs/{run_id}/goals/{goal_id}/stages`, `POST /api/v1/runs/{run_id}/goals/{goal_id}/stages/{stage}/entries/{entry}/remove`, `POST /api/v1/runs/{run_id}/turns`, `POST /api/v1/runs/{run_id}/inputs/{input_id}/replay`, `GET /api/v1/runs/{run_id}/inputs/{input_id}` | angemeldet, Mitglied des Laufs |
 | Szenenbilder | `GET /api/v1/scene-images/capabilities`, `POST` (optional `turn_sequence` für einen früheren Abschnitt) und `GET /api/v1/runs/{run_id}/scene-images`, `GET …/{image_id}`, `GET …/{image_id}/content`, `DELETE …/{image_id}` (in den Papierkorb legen) | angemeldet, Mitglied des Laufs; bei abgeschaltetem Feature 409 `scene_image_disabled`, beim Löschen eines noch laufenden Bildes 409 `scene_image_in_progress` |
@@ -119,15 +121,14 @@ Oberfläche und wird pro Browser gemerkt.
 
 Die Oberfläche lässt sich als Web-App auf dem Handy installieren
 (`manifest.webmanifest`, Symbole unter `icons/`, kein Service Worker, also
-kein Betrieb ohne Internet). `/.well-known/assetlinks.json` verbindet sie mit
-der [Android-App](operations/android-app.md).
+kein Betrieb ohne Internet).
 
 ## Story-Starter (CLI)
 
 - Zweck: lokalen Docker-Compose-Stack verwalten.
 - Aufruf / Endpunkt: `./story-starter <start|stop|down|upgrade|restart|status|logs|check|clean> [Service]`, `./story-starter export [--nr N]`, `./story-starter apk [--host DOMAIN] [--keystore PFAD] [--debug]`
 - Eingabe: optional ein Service (`backend`, `postgres`, `frontend`, `nginx`, `keycloak`).
-- Ausgabe: Statusmeldungen und Logs; `export` schreibt eine ZIP unter `Backend/logs/exports/`; `apk` nennt Pfad und Version der gebauten APK.
+- Ausgabe: Statusmeldungen und Logs; `export` schreibt eine ZIP unter `Backend/logs/exports/`; `apk` nennt Pfad, Version und `versionCode` der gebauten [Android-App](operations/android-app.md); `--host` ist die Domain des Backends.
 - Fehler: Exit-Code ungleich 0 bei fehlgeschlagenem Compose-Aufruf.
 - Details: [story-starter.md](operations/story-starter.md)
 

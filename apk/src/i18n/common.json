@@ -1,0 +1,12 @@
+{
+  "loading": "Wird geladen …",
+  "version": "Version {{app}}",
+  "versionWithBackend": "Version {{app}} · Server {{backend}}",
+  "nav": {
+    "game": "Spiel",
+    "style": "Stil"
+  },
+  "discardTitle": "Änderungen verwerfen?",
+  "keepEditing": "Weiter bearbeiten",
+  "customCombo": "Eigene Kombination"
+}

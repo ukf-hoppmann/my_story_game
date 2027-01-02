@@ -1,0 +1,66 @@
+apply plugin: 'com.android.application'
+
+// The version comes from ../gradle.properties, the key and its passwords from the environment.
+def apkVersion = providers.gradleProperty('apkVersion').get()
+def (major, minor, patch) = apkVersion.tokenize('.').collect { it.toInteger() }
+def keystorePath = System.getenv('STORY_GAME_KEYSTORE')
+
+android {
+    namespace = "io.github.ukf_hoppmann.storygame"
+    compileSdk = rootProject.ext.compileSdkVersion
+    defaultConfig {
+        // Never changes: Android only updates an installed app with the same id.
+        applicationId "io.github.ukf_hoppmann.storygame"
+        minSdkVersion rootProject.ext.minSdkVersion
+        targetSdkVersion rootProject.ext.targetSdkVersion
+        // Android only installs an update with a higher number.
+        versionCode major * 10000 + minor * 100 + patch
+        versionName apkVersion
+        aaptOptions {
+             // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.
+             // Default: https://android.googlesource.com/platform/frameworks/base/+/282e181b58cf72b6ca770dc7ca5f91f135444502/tools/aapt/AaptAssets.cpp#61
+            ignoreAssetsPattern = '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
+        }
+    }
+    signingConfigs {
+        if (keystorePath != null) {
+            release {
+                storeFile file(keystorePath)
+                storePassword System.getenv('STORY_GAME_KEYSTORE_PASSWORD')
+                keyAlias System.getenv('STORY_GAME_KEY_ALIAS')
+                keyPassword System.getenv('STORY_GAME_KEY_PASSWORD')
+            }
+        }
+    }
+    // Lint of this Android Gradle plugin crashes while writing its SARIF report.
+    lint {
+        sarifReport = false
+    }
+    buildTypes {
+        debug {
+            // Installable next to the real app.
+            applicationIdSuffix '.debug'
+        }
+        release {
+            // Without a keystore the result is "…-release-unsigned.apk".
+            signingConfig signingConfigs.findByName('release')
+            minifyEnabled true
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+        }
+    }
+}
+
+base {
+    archivesName = "story-game-$apkVersion"
+}
+
+dependencies {
+    implementation "androidx.appcompat:appcompat:$rootProject.ext.androidxAppCompatVersion"
+    implementation "androidx.biometric:biometric:$rootProject.ext.androidxBiometricVersion"
+    implementation "androidx.coordinatorlayout:coordinatorlayout:$rootProject.ext.androidxCoordinatorLayoutVersion"
+    implementation "androidx.core:core-splashscreen:$rootProject.ext.coreSplashScreenVersion"
+    implementation project(':capacitor-android')
+    testImplementation "junit:junit:$rootProject.ext.junitVersion"
+}
+
+apply from: 'capacitor.build.gradle'

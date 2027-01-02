@@ -2,13 +2,7 @@ import { Fragment, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { useAppDispatch, useAppSelector } from "../../app/hooks";
-import {
-  useConfirmRunMutation,
-  usePromptProfileCatalogQuery,
-  useProposeRunMutation,
-  useStartPlaythroughMutation,
-} from "../../api/apiSlice";
-import { toQueryError } from "../../api/queryError";
+import { usePromptProfileCatalogQuery } from "../../api/apiSlice";
 import type { PromptProfileCategory } from "../../api/types";
 import { Button } from "../../components/Button/Button";
 import { Chip } from "../../components/Chip/Chip";
@@ -16,10 +10,8 @@ import { ErrorBanner } from "../../components/ErrorBanner/ErrorBanner";
 import { ImageSlot } from "../../components/ImageSlot/ImageSlot";
 import { Paragraphs } from "../../components/Paragraphs";
 import { ArrowRightIcon, ChevronDownIcon, CompassIcon, PlusIcon, TrashIcon } from "../../icons";
-import { getGenreImageUrl } from "./genreImages";
+import { getGenreImageUrl } from "../../features/wizard/genreImages";
 import {
-  buildConfirmRequest,
-  buildProposeRequest,
   characterAdded,
   characterFieldChanged,
   characterProfileChanged,
@@ -28,16 +20,11 @@ import {
   characterRoleChanged,
   controlModeChanged,
   fieldChanged,
-  hasCompleteMainQuest,
-  hasPlayableCharacter,
-  isPlayerNameMissing,
   itemRemovalToggled,
   stepChanged,
-  proposalReceived,
   questsToggled,
   type WizardStep,
   type WizardTextField,
-  wizardReset,
 } from "../../features/wizard/wizardSlice";
 import { matchingPresetId, type StylePresetValues } from "../../components/PromptProfile/stylePresets";
 import { CategoryField } from "../../components/PromptProfile/CategoryField";
@@ -47,7 +34,8 @@ import { ProfileFields } from "../../components/CharacterProfile/ProfileFields";
 import { Disclosure } from "./Disclosure";
 import { ProposedCharacterTexts } from "./ProposedCharacterTexts";
 import { ProposedMainQuest } from "./ProposedMainQuest";
-import { useCatalogDefaults } from "./useCatalogDefaults";
+import { useWizardFlow } from "../../features/wizard/useWizardFlow";
+import { useCatalogDefaults } from "../../features/wizard/useCatalogDefaults";
 import "./Wizard.css";
 
 const PREMISE_MAX_LENGTH = 500;
@@ -89,52 +77,25 @@ export function Wizard() {
   const { data: catalog, isLoading: catalogLoading, error: catalogError } = usePromptProfileCatalogQuery();
   const [stilAdvancedOpen, setStilAdvancedOpen] = useState(false);
 
-  const [proposeRun, proposeState] = useProposeRunMutation();
-  const [confirmRun, confirmState] = useConfirmRunMutation();
-  const [startPlaythrough, startState] = useStartPlaythroughMutation();
+  const {
+    createProposal,
+    confirmAndStart,
+    isProposing,
+    isStarting,
+    proposeError,
+    startError,
+    hasPlayer,
+    questComplete,
+    playerNameMissing,
+    canProceedFromFigur,
+    canStart,
+  } = useWizardFlow({ onStarted: (runId) => navigate(`/stories/${runId}`) });
 
   const setField = (field: WizardTextField) => (value: string) => dispatch(fieldChanged({ field, value }));
 
   useCatalogDefaults(catalog);
 
-  async function handleCreateProposal() {
-    try {
-      const proposal = await proposeRun(buildProposeRequest(wizard)).unwrap();
-      dispatch(proposalReceived(proposal));
-    } catch (error) {
-      // A rejection from the mutation itself is already surfaced via
-      // proposeState.error below; this only still matters for a synchronous
-      // exception thrown before the request was dispatched (e.g. a bug in
-      // buildProposeRequest), which `unwrap()` never produces — without this,
-      // TASK-030's incident showed such a failure would vanish silently.
-      if (!(error instanceof Object && "status" in error)) {
-        toQueryError(error, "wizard.handleCreateProposal");
-      }
-    }
-  }
-
-  async function handleConfirmAndStart() {
-    try {
-      const draft = await confirmRun(buildConfirmRequest(wizard)).unwrap();
-      const active = await startPlaythrough(draft.game_run.id).unwrap();
-      // The draft has become a story; the next one starts empty. A failure
-      // above keeps it, so nothing has to be typed again.
-      dispatch(wizardReset());
-      navigate(`/stories/${active.game_run.id}`);
-    } catch (error) {
-      // Same reasoning as handleCreateProposal: confirmState.error/
-      // startState.error already cover the mutations' own rejections.
-      if (!(error instanceof Object && "status" in error)) {
-        toQueryError(error, "wizard.handleConfirmAndStart");
-      }
-    }
-  }
-
   const selectedPresetId = matchingPresetId(wizard);
-  const hasPlayer = hasPlayableCharacter(wizard);
-  const questComplete = hasCompleteMainQuest(wizard);
-  const playerNameMissing = isPlayerNameMissing(wizard);
-  const canProceedFromFigur = wizard.premise.trim().length > 0 && !playerNameMissing;
 
   return (
     <div className="wizard-page">
@@ -407,7 +368,7 @@ export function Wizard() {
                 />
               </div>
 
-              <ErrorBanner error={proposeState.error} fallbackKey="wizard.proposeError" className="wizard-error" />
+              <ErrorBanner error={proposeError} fallbackKey="wizard.proposeError" className="wizard-error" />
 
               <div className="wizard-form-foot">
                 <Button variant="ghost" onClick={() => dispatch(stepChanged("figur"))}>
@@ -415,10 +376,10 @@ export function Wizard() {
                 </Button>
                 <Button
                   icon={<ArrowRightIcon />}
-                  disabled={proposeState.isLoading}
-                  onClick={handleCreateProposal}
+                  disabled={isProposing}
+                  onClick={createProposal}
                 >
-                  {proposeState.isLoading ? t("wizard.creatingProposal") : t("wizard.createProposal")}
+                  {isProposing ? t("wizard.creatingProposal") : t("wizard.createProposal")}
                 </Button>
               </div>
             </>
@@ -516,39 +477,37 @@ export function Wizard() {
               {!hasPlayer && <p className="wizard-error">{t("wizard.noPlayerSelected")}</p>}
               {!questComplete && <p className="wizard-error">{t("wizard.mainQuest.textMissing")}</p>}
               <ErrorBanner
-                error={confirmState.error ?? startState.error}
+                error={startError}
                 fallbackKey="wizard.startError"
                 className="wizard-error"
               />
 
-              <ErrorBanner error={proposeState.error} fallbackKey="wizard.proposeError" className="wizard-error" />
+              <ErrorBanner error={proposeError} fallbackKey="wizard.proposeError" className="wizard-error" />
 
               <p className="wizard-hint wizard-hint--above-foot">{t("wizard.laterHint")}</p>
               <div className="wizard-form-foot">
                 <div className="wizard-form-foot-secondary">
                   <Button
                     variant="ghost"
-                    disabled={proposeState.isLoading}
+                    disabled={isProposing}
                     onClick={() => dispatch(stepChanged("stil"))}
                   >
                     {t("common.back")}
                   </Button>
                   <Button
                     variant="ghost"
-                    disabled={proposeState.isLoading || confirmState.isLoading || startState.isLoading}
-                    onClick={handleCreateProposal}
+                    disabled={isProposing || isStarting}
+                    onClick={createProposal}
                   >
-                    {proposeState.isLoading ? t("wizard.creatingProposal") : t("wizard.regenerate")}
+                    {isProposing ? t("wizard.creatingProposal") : t("wizard.regenerate")}
                   </Button>
                 </div>
                 <Button
                   icon={<ArrowRightIcon />}
-                  disabled={
-                    !hasPlayer || !questComplete || proposeState.isLoading || confirmState.isLoading || startState.isLoading
-                  }
-                  onClick={handleConfirmAndStart}
+                  disabled={!canStart}
+                  onClick={confirmAndStart}
                 >
-                  {confirmState.isLoading || startState.isLoading
+                  {isStarting
                     ? t("wizard.creatingStory")
                     : t("wizard.startStory")}
                 </Button>

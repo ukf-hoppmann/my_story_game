@@ -4,25 +4,8 @@ import { Button } from "../../components/Button/Button";
 import { Chip } from "../../components/Chip/Chip";
 import { ErrorBanner } from "../../components/ErrorBanner/ErrorBanner";
 import { ArrowRightIcon, ChevronDownIcon, ChevronsRightIcon } from "../../icons";
-import type { ReplayTarget } from "./useReplay";
-
-/** Recovery copy for the refusals of "Ab hier neu erzählen" (`ErrorBanner`'s `knownCodes`). */
-const REPLAY_ERROR_KEYS: Record<string, string> = {
-  not_a_run_member: "play.replay.errors.notAMember",
-  input_not_found: "play.replay.errors.inputNotFound",
-  run_not_active: "play.errors.runNotActive",
-  rewind_multiplayer: "play.replay.errors.multiplayer",
-  turn_in_progress: "play.errors.turnInProgress",
-  revision_conflict: "play.errors.revisionConflict",
-};
-
-/** Recovery copy for the refusals of a turn: a stale run or a concurrent-edit
- *  conflict both need a reload, not just "something went wrong". */
-const TURN_ERROR_KEYS: Record<string, string> = {
-  run_not_active: "play.errors.runNotActive",
-  turn_in_progress: "play.errors.turnInProgress",
-  revision_conflict: "play.errors.revisionConflict",
-};
+import { REPLAY_ERROR_KEYS, TURN_ERROR_KEYS } from "../../features/play/refusalKeys";
+import type { ReplayTarget } from "../../features/play/useReplay";
 
 /** Everything below the story that leads to the next turn: the suggestions,
  *  the note and refusals of a retelling, the prompt field and the one button

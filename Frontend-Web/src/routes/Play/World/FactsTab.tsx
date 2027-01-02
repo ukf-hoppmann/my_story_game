@@ -1,11 +1,8 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import type { VisibilityScope, WorldEntity, WorldState } from "../../../api/types";
+import type { WorldEntity, WorldState } from "../../../api/types";
 import { EntityLinkButton, HistorySection, KnowersList, SectionHeading, VisibilityPill } from "./WorldParts";
-import { activeFacts, historyFacts } from "./worldModel";
-
-type ScopeFilter = "all" | VisibilityScope;
-const SCOPE_FILTERS: ScopeFilter[] = ["all", "public", "player_known", "actor_known", "director_only"];
+import { activeFacts, factInactiveSince, historyFacts, SCOPE_FILTERS, type ScopeFilter } from "../../../features/world/worldModel";
 
 export interface FactsTabProps {
   world: WorldState;
@@ -66,7 +63,7 @@ export function FactsTab({ world, turn, onOpen }: FactsTabProps) {
         items={historyFacts(world).map((fact) => ({
           id: fact.id,
           text: fact.statement,
-          since: fact.inactive_at ?? world.entities.find((entity) => entity.id === fact.subject_id)?.inactive_at ?? 0,
+          since: factInactiveSince(world, fact),
         }))}
       />
 

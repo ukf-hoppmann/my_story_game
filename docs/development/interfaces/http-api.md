@@ -10,8 +10,9 @@ REST/JSON API of the backend (FastAPI, prefix `/api/v1`). It covers the full run
 
 - JSON in and out. All internal ids are UUIDs (`string`, `format: uuid`, canonical lower-case form). A path `run_id` that is not a UUID gives HTTP 422.
 - Request models reject unknown fields (`extra="forbid"`) and strip surrounding whitespace from strings.
-- Auth: the session cookie `story_game_session`, set by the login; browsers must send requests with `credentials: "include"`. Bearer tokens are not accepted. Public endpoints: `GET /health`, `GET /api/v1/prompt-profile`, `GET /api/v1/session` and `/api/v1/auth/**`. Everything else needs a valid session; `/api/v1/admin/**` additionally needs the role `admin`.
-- Every writing request that relies on the session, and `POST /api/v1/auth/logout`, needs an `Origin` header from `STORY_GAME_CORS_ALLOWED_ORIGINS`; otherwise 403 `forbidden`.
+- Auth: a session of the backend, from one of two places. The website uses the cookie `story_game_session` (`credentials: "include"`); the Android app sends `Authorization: Bearer <session_token>` ([App login](#app-login)). A request with an `Authorization` header is judged by that header alone, never by the cookie too; the header takes only sessions of the app, the cookie only those of a browser, everything else is 401. No provider token is ever accepted. Public endpoints: `GET /health`, `GET /api/v1/prompt-profile`, `GET /api/v1/session` and `/api/v1/auth/**`. Everything else needs a valid session; `/api/v1/admin/**` additionally needs the role `admin`.
+- Every writing request that relies on the session cookie, and `POST /api/v1/auth/logout` with it, needs an `Origin` header from `STORY_GAME_CORS_ALLOWED_ORIGINS`; otherwise 403 `forbidden`. A request with an `Authorization` header needs no `Origin`: a browser never adds that header on its own.
+- CORS allows `STORY_GAME_CORS_ALLOWED_ORIGINS` and, fixed, the app's origin `https://localhost`. The latter is not one of the former: writing requests with a cookie stay refused from there.
 - Interactive contract: `/docs` (Swagger UI), `/openapi.json`, `/redoc`.
 - Local addresses: backend `http://localhost:8001` (`BACKEND_HOST_PORT` in `configs/docker/docker.env`) and, through the Compose proxy, `http://storygame.localhost/api/` (used by the frontend: one address for page and API) and `http://backend.storygame.localhost` (the whole backend, e.g. Swagger UI).
 
@@ -22,8 +23,9 @@ REST/JSON API of the backend (FastAPI, prefix `/api/v1`). It covers the full run
 | GET | `/health` | none | 200 `{"status":"ok","version":"<x.y.z>"}` | Liveness and the version of the installed backend package (fixed at image build, not read at run time). |
 | GET | `/api/v1/prompt-profile` | none | 200 | Prompt catalog of the fixed package `story.base`/`1`; 500 if the package cannot be loaded. |
 | GET | `/api/v1/session` | none | 200 `{authenticated, username, is_admin}` | Who is signed in; also 200 without a session. |
-| GET | `/api/v1/auth/login?return_to=/path` | none | 302 | Page navigation: start a login at the identity provider. |
-| GET | `/api/v1/auth/callback` | none | 303 | The provider's way back: creates the session. |
+| GET | `/api/v1/auth/login?return_to=/path` or `?app_challenge=…` | none | 302 | Page navigation: start a login at the identity provider, for the website or the app. |
+| GET | `/api/v1/auth/callback` | none | 303 | The provider's way back: creates the session, or for the app a one-time code. |
+| POST | `/api/v1/auth/app/session` | none | 200 `{session_token}` | The app exchanges its one-time code for a session. |
 | POST | `/api/v1/auth/logout` | none | 200 `{logout_url}` | End the session; also succeeds without one. |
 | GET | `/api/v1/runs` | user | 200 `{runs: RunSummaryModel[]}` | Caller's `draft` templates and `active` playthroughs, ordered by `updated_at` descending. |
 | GET | `/api/v1/runs/{run_id}` | member | 200 `GameDocument` | Current state, or a historical one with `?revision=N` (N ≥ 1). |
@@ -196,7 +198,7 @@ A switchable feature (`[scene_image]` in `Backend/configs/app.toml`).
 
 ### Admin (role `admin`)
 
-The role comes from the session, which took it from the provider at login. 401 without a session, 403 `forbidden` without the role. `created_by` is the username, falling back to the subject.
+The role comes from the session, which took it from the provider at login; a session of the app has no roles. 401 without a session, 403 `forbidden` without the role. `created_by` is the username, falling back to the subject.
 
 #### Admin: prompts
 
@@ -270,10 +272,20 @@ Accounts come from `configs/scene_image.secrets.toml`, read per call, and from t
 The backend signs the user in at the identity provider (OpenID Connect, authorization code with PKCE) and keeps the session; the browser never sees a token.
 
 - `GET /api/v1/auth/login` stores a login attempt (10 minutes, usable once), sets the short-lived cookie `story_game_login` and redirects to the provider. `return_to` must be a path inside the frontend; anything else becomes `/`.
-- `GET /api/v1/auth/callback` accepts the answer only from the browser that started the login, exchanges the code, checks the ID token, sets `story_game_session` and redirects to `return_to` with `signed_in=1` added. If the frontend then finds no session, the browser withholds the cookie; it must not start another login. Every failure redirects to `/?login_error=1`; the reason is only in the log (`login_failed`).
+- `GET /api/v1/auth/callback` accepts the answer only from the browser that started the login, exchanges the code, checks the ID token, sets `story_game_session` and redirects to `return_to` with `signed_in=1` added. If the frontend then finds no session, the browser withholds the cookie; it must not start another login. Every failure redirects to `/?login_error=1` (a login of the app: `io.github.ukf-hoppmann.storygame://login?error=1`); the reason is only in the log (`login_failed`).
 - `POST /api/v1/auth/logout` deletes the session, which signs out every tab, and returns the page the browser must open next so that the provider ends its session too.
-- The session ends after `STORY_GAME_SESSION_IDLE_MINUTES` without use and at the latest after `STORY_GAME_SESSION_MAX_HOURS`. Roles are fixed at login: a role taken away works from the next login on.
+- A browser session ends after `STORY_GAME_SESSION_IDLE_MINUTES` without use and at the latest after `STORY_GAME_SESSION_MAX_HOURS`. Roles are fixed at login: a role taken away works from the next login on.
 - Cookies are `HttpOnly`, `SameSite=Lax`, without `Domain`, and `Secure` when `STORY_GAME_PUBLIC_URL` is `https`. Page and API should share one address; two hosts work only if the browser counts them as one site, which WebKit may not do for `*.localhost`.
+
+#### App login
+
+1. The app creates a secret `verifier` and opens `GET /api/v1/auth/login?app_challenge=<BASE64URL(SHA-256(verifier))>` in a browser window (no `=`, exactly 43 characters; anything else is 422).
+2. The backend signs in at the provider as for the website, but with `prompt=login`, so the credentials are always asked for. It also sets the cookie `story_game_login_app` (like `story_game_login`), so that a failure leads back into the app even without a valid attempt. A login without `app_challenge` removes it.
+3. The callback creates **no** session and no session cookie, only a handover, and answers 303 to `io.github.ukf-hoppmann.storygame://login?code=<one-time code>` (a hyphen instead of the app id's underscore, which a URL scheme does not allow).
+4. `POST /api/v1/auth/app/session` with `{code, verifier}` (each 1 to 200 characters) answers 200 `{session_token}` with `Cache-Control: no-store`. The code is valid for 2 minutes and once; an attempt with a wrong `verifier` uses it up too. Unknown, used, expired and wrong secret all give the same 401 `unauthorized`; the reason is only in the log (`login_failed`). An unreadable store is 503 `persistence_unavailable`.
+5. The app sends `Authorization: Bearer <session_token>`.
+
+A session of the app ends `STORY_GAME_APP_SESSION_IDLE_DAYS` after its last use and has no maximum age. It carries no roles: admin endpoints answer 403, `GET /api/v1/session` says `is_admin: false`. `POST /api/v1/auth/logout` with the header ends it and leaves any cookie alone; the app does not open the returned `logout_url`.
 
 `get_current_initiator` (`api/dependencies.py`) looks the session up and derives `RunInitiator(issuer, subject)`; `require_admin` additionally requires the role `admin`. What differs between providers (addresses, role and name claims) is an `OidcProviderProfile` in `infrastructure/auth/profiles.py`; the checks (RS256 signature, issuer, client, expiry, nonce, subject) are the same for all. `keycloak` reads roles from `realm_access.roles` and the name from `preferred_username`; `auth0` reads roles from `https://story-game/roles` and the name from `nickname`. Compose passes provider, issuer, internal URL, client id and secret through from the outside, with Keycloak as default.
 
@@ -287,6 +299,7 @@ The backend signs the user in at the identity provider (OpenID Connect, authoriz
 | `STORY_GAME_PUBLIC_URL` | `http://localhost:8000`; the backend's address in the browser |
 | `STORY_GAME_FRONTEND_URL` | `http://localhost:5173`; target after login and logout |
 | `STORY_GAME_SESSION_IDLE_MINUTES`, `STORY_GAME_SESSION_MAX_HOURS` | `720`, `168` |
+| `STORY_GAME_APP_SESSION_IDLE_DAYS` | `90` |
 | `STORY_GAME_POSTGRES_DSN` | `postgresql://story_game:story_game_dev@localhost:5433/story_game` |
 | `STORY_GAME_AUTO_MIGRATE` | default `true`; apply SQL migrations at startup |
 | `STORY_GAME_PROMPT_ROOT` | `prompts`; TOML prompt packages; at every start they fill in and renew never-edited prompts |

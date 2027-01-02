@@ -1,6 +1,6 @@
 import { Outlet } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { useSession } from "./useSession";
+import { useSession } from "../features/session/useSession";
 
 /**
  * Layout route for pages only the admin may see. Nest it inside

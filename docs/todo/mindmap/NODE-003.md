@@ -12,3 +12,13 @@ Items:
 - my_story_game:STORY-031
 - my_story_game:TASK-030
 - my_story_game:TASK-047
+- my_story_game:TASK-151
+- my_story_game:TASK-152
+- my_story_game:TASK-153
+- my_story_game:TASK-154
+- my_story_game:TASK-155
+- my_story_game:TASK-156
+- my_story_game:TASK-157
+- my_story_game:TASK-158
+- my_story_game:TASK-159
+- my_story_game:TASK-160

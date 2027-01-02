@@ -71,6 +71,8 @@ class ApiSettings:
     """Where the browser goes after login and logout."""
     session_idle_minutes: int = 12 * 60
     session_max_hours: int = 7 * 24
+    app_session_idle_days: int = 90
+    """A session of the app has no maximum age; it ends after this time without use."""
 
     @classmethod
     def from_environment(cls) -> ApiSettings:
@@ -109,6 +111,9 @@ class ApiSettings:
             ),
             session_max_hours=_positive_integer_environment(
                 "STORY_GAME_SESSION_MAX_HOURS", default=defaults.session_max_hours
+            ),
+            app_session_idle_days=_positive_integer_environment(
+                "STORY_GAME_APP_SESSION_IDLE_DAYS", default=defaults.app_session_idle_days
             ),
         )
 

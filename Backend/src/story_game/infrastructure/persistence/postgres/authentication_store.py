@@ -1,4 +1,4 @@
-"""PostgreSQL adapter for started logins and signed-in browsers."""
+"""PostgreSQL adapter for started logins, handovers to the app, and sessions."""
 
 from __future__ import annotations
 
@@ -13,8 +13,11 @@ from story_game.application.authentication import (
     AuthenticationStoreError,
     LoginAttempt,
     LoginAttemptStore,
+    LoginHandover,
+    LoginHandoverStore,
     LoginSession,
     ProvenLogin,
+    SessionKind,
     SessionStore,
     VerifiedCaller,
 )
@@ -23,7 +26,7 @@ from story_game.application.run_initiator import RunInitiator
 from .connection import PostgresConnectionFactory
 
 
-class PostgresAuthenticationStore(LoginAttemptStore, SessionStore):
+class PostgresAuthenticationStore(LoginAttemptStore, LoginHandoverStore, SessionStore):
     """Every method is one statement and therefore atomic on its own."""
 
     def __init__(self, connections: PostgresConnectionFactory) -> None:
@@ -33,8 +36,9 @@ class PostgresAuthenticationStore(LoginAttemptStore, SessionStore):
         with self._connection() as connection:
             connection.execute(
                 """
-                INSERT INTO login_attempts (state, nonce, code_verifier, return_to, expires_at)
-                VALUES (%s, %s, %s, %s, %s)
+                INSERT INTO login_attempts (
+                    state, nonce, code_verifier, return_to, expires_at, app_challenge
+                ) VALUES (%s, %s, %s, %s, %s, %s)
                 """,
                 (
                     attempt.state,
@@ -42,6 +46,7 @@ class PostgresAuthenticationStore(LoginAttemptStore, SessionStore):
                     attempt.code_verifier,
                     attempt.return_to,
                     attempt.expires_at,
+                    attempt.app_challenge,
                 ),
             )
 
@@ -50,7 +55,7 @@ class PostgresAuthenticationStore(LoginAttemptStore, SessionStore):
             row = connection.execute(
                 """
                 DELETE FROM login_attempts WHERE state = %s
-                RETURNING state, nonce, code_verifier, return_to, expires_at
+                RETURNING state, nonce, code_verifier, return_to, expires_at, app_challenge
                 """,
                 (state,),
             ).fetchone()
@@ -67,8 +72,8 @@ class PostgresAuthenticationStore(LoginAttemptStore, SessionStore):
                 """
                 INSERT INTO login_sessions (
                     session_key, issuer, subject, username, roles, logout_hint,
-                    last_used_at, expires_at
-                ) VALUES (%s, %s, %s, %s, %s, %s, %s, %s)
+                    last_used_at, expires_at, kind
+                ) VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s)
                 """,
                 (
                     session.key,
@@ -79,6 +84,7 @@ class PostgresAuthenticationStore(LoginAttemptStore, SessionStore):
                     session.login.logout_hint,
                     session.last_used_at,
                     session.expires_at,
+                    session.kind.value,
                 ),
             )
 
@@ -103,12 +109,59 @@ class PostgresAuthenticationStore(LoginAttemptStore, SessionStore):
             ).fetchone()
         return None if row is None else _session(row)
 
-    def remove_expired_sessions(self, now: datetime, unused_since: datetime) -> None:
+    def remove_expired_sessions(
+        self, now: datetime, unused_since: datetime, app_unused_since: datetime | None = None
+    ) -> None:
+        # A comparison with NULL is never true: app sessions then stay.
         with self._connection() as connection:
             connection.execute(
-                "DELETE FROM login_sessions WHERE expires_at <= %s OR last_used_at <= %s",
-                (now, unused_since),
+                """
+                DELETE FROM login_sessions
+                WHERE expires_at <= %s
+                    OR (kind = 'browser' AND last_used_at <= %s)
+                    OR (kind = 'app' AND last_used_at <= %s)
+                """,
+                (now, unused_since, app_unused_since),
             )
+
+    def add_handover(self, handover: LoginHandover) -> None:
+        with self._connection() as connection:
+            connection.execute(
+                """
+                INSERT INTO login_handovers (
+                    code_key, app_challenge, issuer, subject, username, logout_hint, expires_at
+                ) VALUES (%s, %s, %s, %s, %s, %s, %s)
+                """,
+                (
+                    handover.code_key,
+                    handover.app_challenge,
+                    handover.initiator.issuer,
+                    handover.initiator.subject,
+                    handover.username,
+                    handover.logout_hint,
+                    handover.expires_at,
+                ),
+            )
+
+    def take_handover(self, code_key: str) -> LoginHandover | None:
+        with self._connection() as connection:
+            row = connection.execute(
+                "DELETE FROM login_handovers WHERE code_key = %s RETURNING *", (code_key,)
+            ).fetchone()
+        if row is None:
+            return None
+        return LoginHandover(
+            row["code_key"],
+            row["app_challenge"],
+            RunInitiator(row["issuer"], row["subject"]),
+            row["username"],
+            row["logout_hint"],
+            row["expires_at"],
+        )
+
+    def remove_expired_handovers(self, now: datetime) -> None:
+        with self._connection() as connection:
+            connection.execute("DELETE FROM login_handovers WHERE expires_at <= %s", (now,))
 
     @contextmanager
     def _connection(self) -> Iterator[psycopg.Connection[Any]]:
@@ -130,6 +183,7 @@ def _session(row: dict[str, Any]) -> LoginSession:
         ProvenLogin(caller, row["logout_hint"]),
         row["last_used_at"],
         row["expires_at"],
+        SessionKind(row["kind"]),
     )
 
 

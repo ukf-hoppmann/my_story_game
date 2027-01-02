@@ -59,8 +59,9 @@ Gesetzt in `compose.yaml`; Standardwerte gelten ohne Docker.
 | `STORY_GAME_AUTH_CLIENT_SECRET` | Text | keiner; im Compose das Secret der lokalen Realm-Datei | ja | Secret des Clients; ohne Wert startet das Backend nicht. Außerhalb der lokalen Entwicklung ein eigenes setzen |
 | `STORY_GAME_PUBLIC_URL` | URL | `http://localhost:8000` | ja im Betrieb | Adresse des Backends im Browser, für die Rückkehr nach der Anmeldung; mit `https` sind die Cookies `Secure` |
 | `STORY_GAME_FRONTEND_URL` | URL | `http://localhost:5173` | ja im Betrieb | Ziel nach An- und Abmelden |
-| `STORY_GAME_SESSION_IDLE_MINUTES` | Zahl | `720` | nein | Eine Sitzung endet nach so vielen Minuten ohne Nutzung |
-| `STORY_GAME_SESSION_MAX_HOURS` | Zahl | `168` | nein | Eine Sitzung endet spätestens nach so vielen Stunden |
+| `STORY_GAME_SESSION_IDLE_MINUTES` | Zahl | `720` | nein | Eine Sitzung der Website endet nach so vielen Minuten ohne Nutzung |
+| `STORY_GAME_SESSION_MAX_HOURS` | Zahl | `168` | nein | Eine Sitzung der Website endet spätestens nach so vielen Stunden |
+| `STORY_GAME_APP_SESSION_IDLE_DAYS` | Zahl | `90` | nein | Eine Sitzung der Android-App endet so viele Tage nach der letzten Nutzung; ein Höchstalter hat sie nicht |
 | `STORY_GAME_LOG_MODE` | `prod` oder `debug` | Wert aus `app.toml` | nein | Überschreibt `[logging] mode` |
 | `STORY_GAME_LOG_LEVEL` | Text | Wert aus `app.toml` | nein | Überschreibt `[logging] level` (nur `prod`) |
 | `STORY_GAME_API_TITLE`, `STORY_GAME_API_VERSION` | Text | `Story Game API`, installierte Paketversion | nein | Titel und Version im OpenAPI-Schema und in `/health`; ohne Angabe die Version aus `Backend/pyproject.toml` zum Zeitpunkt der Installation |
@@ -268,9 +269,13 @@ Der Import läuft über `POST /api/v1/admin/image/catalog/import`; welches Model
 
 ## Android-App (Bau)
 
-Die Domain des Frontends (`-PstoryGameHost`) und der Signaturschlüssel
-(`STORY_GAME_KEYSTORE*`, `STORY_GAME_KEY_*`) werden nur beim Bauen gesetzt:
-[apk/README.md](../../apk/README.md).
+Alle Werte werden nur beim Bauen gesetzt ([apk/README.md](../../apk/README.md)):
+
+- `VITE_API_BASE_URL`: Adresse des Backends, `https` und ohne Schrägstrich am
+  Ende; ohne sie bricht der Bau ab.
+- `STORY_GAME_HOST` (nur `story-starter apk`, sonst `--host`): Domain des
+  Backends ohne `https://`; daraus wird `VITE_API_BASE_URL`.
+- `STORY_GAME_KEYSTORE*`, `STORY_GAME_KEY_*`: Signaturschlüssel.
 
 ## Keycloak
 

@@ -17,6 +17,7 @@ Search the catalogs before building something new.
 | [catalog-infrastructure.md](interfaces/catalog-infrastructure.md) | Catalog of the persistence, model, image, and configuration adapters and the composition root |
 | [catalog-api.md](interfaces/catalog-api.md) | Catalog of the HTTP routers, schemas, mappers, authentication, and error mapping |
 | [catalog-frontend.md](interfaces/catalog-frontend.md) | Catalog of the web frontend building blocks |
+| [catalog-app.md](interfaces/catalog-app.md) | Catalog of the building blocks of the Android app: session and lock, screens' shared parts, and device functions |
 | [http-api.md](interfaces/http-api.md) | Endpoints, request and response shapes, access rules, and error codes of the `/api/v1` HTTP API |
 | [domain-model.md](interfaces/domain-model.md) | The canonical game state, its invariants, the prompt profile, and the proposal and approval boundary |
 | [persistence.md](interfaces/persistence.md) | PostgreSQL tables, revision and append-only patterns, write boundaries, and the local database |

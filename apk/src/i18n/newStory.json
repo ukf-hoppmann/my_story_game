@@ -1,0 +1,20 @@
+{
+  "newStory": {
+    "stepOf": "{{step}} von 4",
+    "proposal": "Vorschlag",
+    "profile": "Steckbrief",
+    "optional": "Freiwillig",
+    "filled": "Ausgefüllt",
+    "done": "Fertig",
+    "premiseMissing": "Beschreibe zuerst deine Prämisse.",
+    "takesAWhile": "Das kann eine Weile dauern.",
+    "editQuest": "Hauptquest bearbeiten",
+    "keep": "Behalten",
+    "begin": "Beginnen",
+    "leaveTitle": "Neue Geschichte verlassen?",
+    "leaveKeep": "Entwurf behalten",
+    "leaveKeepHint": "Beim nächsten Mal geht es hier weiter.",
+    "leaveDiscard": "Entwurf verwerfen",
+    "leaveDiscardHint": "Deine Eingaben werden gelöscht."
+  }
+}

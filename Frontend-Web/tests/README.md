@@ -23,5 +23,4 @@ npm run lint                                                        # Lint
 Beide Ordner spiegeln `src`: Der Test zu `src/routes/Play/Play.tsx` liegt unter
 `integration/routes/Play/`, der zu `src/api/client.ts` unter `unit/api/`.
 
-Direkt unter `unit/` prüfen `webAppManifest.test.ts` und `assetlinks.test.ts`
-Dateien aus `public/`; der zweite liest dafür auch `../apk/app/build.gradle.kts`.
+Direkt unter `unit/` prüft `webAppManifest.test.ts` die Dateien aus `public/`.

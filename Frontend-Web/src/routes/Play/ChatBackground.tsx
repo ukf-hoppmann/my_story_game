@@ -1,7 +1,7 @@
 import { useTranslation } from "react-i18next";
 import { ImagePlaceholderIcon } from "../../icons";
-import { useSceneImages, versionsInEffectAt } from "./sceneImages";
-import { useImageObjectUrl } from "./useImageObjectUrl";
+import { useSceneImages, versionsInEffectAt } from "../../features/play/sceneImages";
+import { useImageObjectUrl } from "../../features/play/useImageObjectUrl";
 import "./ChatBackground.css";
 
 /** The slider value at which the boxes are solid; lower values fade them out. */

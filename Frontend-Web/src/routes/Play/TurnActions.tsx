@@ -1,7 +1,7 @@
 import { useTranslation } from "react-i18next";
 import type { StoryTurn } from "../../api/types";
 import { RewindIcon } from "../../icons";
-import { lastSection, type Passage, type PassageSection } from "./passages";
+import { lastSection, type Passage, type PassageSection } from "../../features/play/passages";
 import { TurnImageButton } from "./SceneArt";
 
 /** What retelling a turn does; `undefined` where it cannot be retold. */

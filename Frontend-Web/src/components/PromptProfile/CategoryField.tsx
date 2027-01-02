@@ -2,6 +2,7 @@ import { useTranslation } from "react-i18next";
 import type { PromptProfileCategory } from "../../api/types";
 import { formatOptionLabel } from "../../utils/formatOptionLabel";
 import { Chip } from "../Chip/Chip";
+import { selectedOption } from "./selectedOption";
 import "./PromptProfile.css";
 
 interface CategoryFieldProps {
@@ -24,7 +25,7 @@ export function CategoryField({ category, label, value, onSelect, allowUnset }: 
   if (!category) {
     return null;
   }
-  const effective = allowUnset ? value : value || category.default_option_id;
+  const effective = selectedOption(category, value, allowUnset);
 
   return (
     <div className="wizard-field">

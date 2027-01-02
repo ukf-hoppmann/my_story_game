@@ -71,7 +71,7 @@ Domainmodell und Persistenz im Detail:
 | Utils | Technische Bausteine ohne Spielbezug, von jeder Schicht nutzbar; derzeit der Logging-Baukasten ([Logging](operations/logging.md)) | `Backend/src/story_game/utils` |
 | Prompts | Prompt-Paket `story.base`/`1` als TOML; Quelle für den ersten Import in die Datenbank | `Backend/prompts` (optionale Varianten: `story.base/sets/<label>.toml`; `story.base/backup/` wird nicht geladen) |
 | Web-Frontend | React, Redux Toolkit (RTK Query), react-router; Routen Landing, Bibliothek, Wizard, Play, Einstellungen | `Frontend-Web/src` |
-| Android-App | Hülle (Trusted Web Activity), die das Online-Frontend ohne Browserleiste öffnet; kein eigener Programmcode, importiert nichts aus Frontend oder Backend. Zusammengehörigkeit: `Frontend-Web/public/.well-known/assetlinks.json` ([Betrieb](operations/android-app.md)) | `apk` |
+| Android-App | Capacitor-App mit React; zeigt eigene Ansichten und nutzt `api`, `features`, `components`, `icons`, `utils`, `i18n`, `styles` des Web-Frontends; Sitzung verschlüsselt mit dem Android Keystore, ab Android 11 mit Gerätesperre erst nach Fingerabdruck oder Sperre lesbar ([Bau](../../apk/README.md)) | `apk/src`, `apk/android` |
 | Keycloak | Anmeldung (OIDC) und Realm-Rolle `admin`; Realm-Import | `configs/keycloak` |
 | nginx | Lokaler Proxy: `storygame.localhost` (Frontend, unter `/api/` das Backend), `backend.storygame.localhost` (Backend direkt, z. B. Swagger), `auth.storygame.localhost` (Keycloak) | `configs/nginx` |
 | Story-Starter | CLI für den lokalen Compose-Stack | `story-starter`, `compose.yaml` |
@@ -86,7 +86,16 @@ einem Anbieter besonders ist (Adressen, Rollen- und Namensfeld), steht in einem
 kleinen Profil in `infrastructure/auth`; ein weiterer Anbieter braucht nur ein
 weiteres Profil. Die Landing-Page ist ohne Anmeldung erreichbar; wer eine andere
 Seite ohne Sitzung öffnet, kommt direkt zur Anmeldung und danach auf diese Seite.
-Endet die Sitzung bei offener Seite, erscheint die Landing-Page. Ein Zug läuft in der Application als sichtbar
+Endet die Sitzung bei offener Seite, erscheint die Landing-Page.
+
+Für die Android-App mit eigener Oberfläche gibt es einen zweiten Weg durch
+dieselbe Anmeldung. Der Anbieter fragt dabei immer nach den Zugangsdaten. Das
+Backend führt danach mit einem Einmal-Code in die App zurück, den nur die App
+mit ihrem Geheimnis gegen eine Sitzung tauschen kann. Die App schickt deren
+Token als Kopfzeile statt eines Cookies. Diese Sitzung gilt 90 Tage ab der
+letzten Nutzung und hat keine Admin-Rechte.
+
+Ein Zug läuft in der Application als sichtbar
 zusammengesetzte Kette: Kontext auswählen → Erzählung erzeugen → Änderungen
 extrahieren → fachlich prüfen und freigeben → speichern. Bei eingeschalteten
 Quests läuft neben der Extraktion ein Aufruf zur Hauptquest (siehe unten). Ein fälliges

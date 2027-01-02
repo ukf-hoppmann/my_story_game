@@ -7,9 +7,11 @@ import os
 from pathlib import Path
 import re
 import subprocess
-from typing import Callable, Mapping
+from typing import Callable, Mapping, TypeVar
 
 from .compose import ComposeError
+
+T = TypeVar("T")
 
 HOST_VARIABLE = "STORY_GAME_HOST"
 KEYSTORE_VARIABLE = "STORY_GAME_KEYSTORE"
@@ -17,9 +19,21 @@ STORE_PASSWORD_VARIABLE = "STORY_GAME_KEYSTORE_PASSWORD"
 KEY_ALIAS_VARIABLE = "STORY_GAME_KEY_ALIAS"
 KEY_PASSWORD_VARIABLE = "STORY_GAME_KEY_PASSWORD"
 DEFAULT_KEY_ALIAS = "storygame"
+SIGNING_VARIABLES = (
+    KEYSTORE_VARIABLE,
+    STORE_PASSWORD_VARIABLE,
+    KEY_ALIAS_VARIABLE,
+    KEY_PASSWORD_VARIABLE,
+)
+"""Only Gradle gets these; npm and everything it starts must not see the passwords."""
 
-MINIMUM_JAVA = 17
-SDK_PACKAGES = ("platforms;android-36", "build-tools;36.0.0")
+# What the app in apk/ needs; a test compares this with the files of the app.
+MINIMUM_NODE = 24  # Required by the Capacitor CLI (apk/package-lock.json).
+MINIMUM_JAVA = 21  # Source level of the app (apk/android/app/capacitor.build.gradle).
+SDK_PACKAGES = (
+    "platforms;android-37.0",  # compileSdkVersion in apk/android/variables.gradle
+    "build-tools;36.0.0",  # what the Android Gradle plugin 9.4 takes; check after an upgrade
+)
 STUDIO_SDK_FOLDERS = (
     Path("Library") / "Android" / "sdk",
     Path("Android") / "Sdk",
@@ -53,36 +67,67 @@ def build_apk(
     which: Callable[[str], str | None],
     ask_password: Callable[[str], str] | None,
     run: Callable[..., subprocess.CompletedProcess] = subprocess.run,
+    windows: bool = os.name == "nt",
 ) -> BuiltApk:
-    """Check every requirement, then build with the Gradle wrapper.
+    """Check every requirement, then build the web part and the APK.
 
     ``ask_password`` is ``None`` when nobody can be asked (no terminal). The
     passwords reach Gradle through the environment only.
     """
-    host = _host(request.host or env.get(HOST_VARIABLE))
-    _check_java(env, which, run)
-    sdk = _sdk(env, home)
-    build_env = {**env, "ANDROID_HOME": str(sdk)}
+    plain_env = {name: value for name, value in env.items() if name not in SIGNING_VARIABLES}
+    npm_name, npx_name = ("npm.cmd", "npx.cmd") if windows else ("npm", "npx")
+    problems: list[str] = []
+
+    def check(step: Callable[[], T]) -> T | None:
+        try:
+            return step()
+        except ComposeError as error:
+            problems.append(str(error))
+            return None
+
+    host = check(lambda: _host(request.host or env.get(HOST_VARIABLE)))
+    check(lambda: _check_node(plain_env, which, run))
+    npm = check(lambda: _tool(npm_name, "npm", which))
+    npx = check(lambda: _tool(npx_name, "npx", which))
+    check(lambda: _check_java(plain_env, which, run))
+    sdk = check(lambda: _sdk(env, home))
+    if problems:
+        raise ComposeError("\n".join(problems))
+
+    app = repository_root / "apk"
+    android = app / "android"
+    version = _version(android / "gradle.properties")
+    gradle_env = {**plain_env, "ANDROID_HOME": str(sdk)}
     if not request.debug:
-        build_env.update(_signing(request.keystore, env, ask_password))
+        gradle_env.update(_signing(request.keystore, env, ask_password))
 
-    project = repository_root / "apk"
-    version = _version(project / "gradle.properties")
+    def step(name: str, command: list[str], cwd: Path, step_env: Mapping[str, str]) -> None:
+        try:
+            exit_code = run(command, cwd=cwd, env=step_env).returncode
+        except OSError as error:
+            raise ComposeError(f"{name} lässt sich nicht starten: {error}") from error
+        if exit_code != 0:
+            raise ComposeError(f"{name} ist fehlgeschlagen (Exit-Code {exit_code}); die Ursache steht oben.")
+
+    # --include=dev: the build tools are needed even with NODE_ENV=production.
+    step("npm ci", [npm, "ci", "--include=dev"], app, plain_env)
+    step("Der Web-Build", [npm, "run", "build"], app, {**plain_env, "VITE_API_BASE_URL": f"https://{host}"})
+    step("cap sync", [npx, "--no-install", "cap", "sync", "android"], app, plain_env)
     kind = "debug" if request.debug else "release"
-    wrapper = project / ("gradlew.bat" if os.name == "nt" else "gradlew")
-    command = [
-        str(wrapper),
-        "--console=plain",
-        f"-PstoryGameHost={host}",
-        # A missing SDK package is reported, never installed on the side.
-        "-Pandroid.builder.sdkDownload=false",
-        f":app:assemble{kind.capitalize()}",
-    ]
-    exit_code = run(command, cwd=project, env=build_env).returncode
-    if exit_code != 0:
-        raise ComposeError(f"Der Bau ist fehlgeschlagen (Exit-Code {exit_code}); die Ursache steht oben.")
+    step(
+        "Der Gradle-Bau",
+        [
+            str(android / ("gradlew.bat" if windows else "gradlew")),
+            "--console=plain",
+            # A missing SDK package is reported, never installed on the side.
+            "-Pandroid.builder.sdkDownload=false",
+            f":app:assemble{kind.capitalize()}",
+        ],
+        android,
+        gradle_env,
+    )
 
-    apk = project / "app" / "build" / "outputs" / "apk" / kind / f"story-game-{version}-{kind}.apk"
+    apk = android / "app" / "build" / "outputs" / "apk" / kind / f"story-game-{version}-{kind}.apk"
     if not apk.is_file():
         raise ComposeError(f"Der Bau lief durch, aber {apk} fehlt.")
     major, minor, patch = (int(part) for part in version.split("."))
@@ -92,7 +137,7 @@ def build_apk(
 def _host(value: str | None) -> str:
     if not value:
         raise ComposeError(
-            f"Die Domain des Frontends fehlt. Mit --host <Domain> angeben oder {HOST_VARIABLE} setzen."
+            f"Die Domain des Backends fehlt. Mit --host <Domain> angeben oder {HOST_VARIABLE} setzen."
         )
     host = value.strip()
     if not re.fullmatch(r"[a-z0-9-]+(\.[a-z0-9-]+)+", host):
@@ -100,6 +145,33 @@ def _host(value: str | None) -> str:
             f"„{value}“ ist keine Domain. Nur den Namen angeben, ohne https:// und ohne Pfad."
         )
     return host
+
+
+def _tool(command: str, name: str, which: Callable[[str], str | None]) -> str:
+    path = which(command)
+    if not path:
+        raise ComposeError(f"{name} wurde nicht gefunden. Es kommt mit Node.js {MINIMUM_NODE}.")
+    return path
+
+
+def _check_node(
+    env: Mapping[str, str],
+    which: Callable[[str], str | None],
+    run: Callable[..., subprocess.CompletedProcess],
+) -> None:
+    advice = f"Bitte Node.js {MINIMUM_NODE} oder neuer installieren (https://nodejs.org)."
+    node = which("node")
+    if not node:
+        raise ComposeError(f"Node.js wurde nicht gefunden. {advice}")
+    try:
+        result = run([node, "--version"], capture_output=True, text=True, env=env)
+    except OSError as error:
+        raise ComposeError(f"Node.js lässt sich nicht starten ({node}). {advice}") from error
+    match = re.match(r"v(\d+)\.", result.stdout)
+    if result.returncode != 0 or not match:
+        raise ComposeError(f"Node.js lässt sich nicht starten ({node}). {advice}")
+    if int(match.group(1)) < MINIMUM_NODE:
+        raise ComposeError(f"Node.js {match.group(1)} ist zu alt. {advice}")
 
 
 def _check_java(
@@ -114,7 +186,7 @@ def _check_java(
     if not java:
         raise ComposeError(f"Java wurde nicht gefunden. {advice}")
     try:
-        result = run([java, "-version"], capture_output=True, text=True)
+        result = run([java, "-version"], capture_output=True, text=True, env=env)
     except OSError as error:
         raise ComposeError(f"Java lässt sich nicht starten ({java}). {advice}") from error
     match = re.search(r'version "(\d+)(?:\.(\d+))?', f"{result.stderr}{result.stdout}")
@@ -157,7 +229,7 @@ def _signing(
             f"Der Signaturschlüssel fehlt. Mit --keystore <Pfad> angeben oder {KEYSTORE_VARIABLE} "
             "setzen. Zum Ausprobieren ohne Schlüssel: --debug."
         )
-    # Gradle would read a relative path from apk/app, not from where the user stands.
+    # Gradle would read a relative path from apk/android/app, not from where the user stands.
     keystore = Path(value).expanduser().resolve()
     if not keystore.is_file():
         raise ComposeError(f"Den Signaturschlüssel gibt es nicht: {keystore}")

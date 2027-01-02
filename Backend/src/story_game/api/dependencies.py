@@ -10,6 +10,7 @@ from fastapi import Depends, HTTPException, Request, status
 from story_game.application.authentication import (
     AuthenticationOperations,
     ResolveSessionRequest,
+    SessionKind,
     VerifiedCaller,
 )
 from story_game.application import (
@@ -45,6 +46,9 @@ ADMIN_ROLE = "admin"
 """Role that unlocks the settings endpoints."""
 
 SESSION_COOKIE = "story_game_session"
+
+APP_ORIGIN = "https://localhost"
+"""Where the page of the Android app comes from."""
 
 _READING_METHODS = frozenset({"GET", "HEAD", "OPTIONS"})
 
@@ -114,13 +118,27 @@ def get_authentication(
     return dependencies.authentication
 
 
+def session_credential(request: Request) -> tuple[str | None, SessionKind]:
+    """The session id of the request and the only kind of session it may belong to.
+
+    With an ``Authorization`` header only that header counts, never the cookie.
+    """
+    authorization = request.headers.get("Authorization")
+    if authorization is None:
+        return request.cookies.get(SESSION_COOKIE), SessionKind.BROWSER
+    scheme, _, token = authorization.partition(" ")
+    return (token.strip() if scheme.lower() == "bearer" else None), SessionKind.APP
+
+
 def require_own_origin(request: Request) -> None:
     """Refuse a writing request that another site made the browser send.
 
     The session cookie is sent along by the browser itself, so its presence
-    alone does not show that our frontend wanted the request.
+    alone does not show that our frontend wanted the request. An ``Authorization``
+    header is never added by a browser on its own, and with it the cookie does not
+    count (``session_credential``), so such a request needs no ``Origin``.
     """
-    if request.method in _READING_METHODS:
+    if request.method in _READING_METHODS or "Authorization" in request.headers:
         return
     settings = request.app.state.api_settings
     if request.headers.get("Origin") not in settings.cors_allowed_origins:
@@ -134,11 +152,9 @@ def get_verified_caller(
     request: Request,
     authentication: Annotated[AuthenticationOperations, Depends(get_authentication)],
 ) -> VerifiedCaller:
-    """Resolve the caller's identity and roles from the session cookie; 401 without a session."""
+    """Resolve the caller's identity and roles from the session; 401 without one."""
     caller = unwrap(
-        authentication.resolve_session.apply(
-            ResolveSessionRequest(request.cookies.get(SESSION_COOKIE))
-        )
+        authentication.resolve_session.apply(ResolveSessionRequest(*session_credential(request)))
     )
     require_own_origin(request)
     return caller

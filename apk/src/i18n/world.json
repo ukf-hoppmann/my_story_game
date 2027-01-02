@@ -1,0 +1,11 @@
+{
+  "world": {
+    "areas": "Bereiche der Welt",
+    "items": "Dinge",
+    "here": "Hier",
+    "missing": "Diesen Eintrag gibt es nicht mehr.",
+    "inactive": "Nicht mehr aktiv seit Zug {{turn}}.",
+    "fact": "Fakt",
+    "discardHint": "Was du eingetragen hast, ist noch nicht gespeichert."
+  }
+}

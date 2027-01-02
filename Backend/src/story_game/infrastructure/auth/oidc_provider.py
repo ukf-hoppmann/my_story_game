@@ -60,9 +60,14 @@ class OidcIdentityProvider(IdentityProvider):
         self._internal_url = settings.internal_url or settings.issuer
         self._keys = signing_keys or PyJWKClient(self._internal(profile.keys_path))
 
-    def login_url(self, *, state: str, nonce: str, code_verifier: str) -> str:
+    def login_url(
+        self, *, state: str, nonce: str, code_verifier: str, ask_credentials: bool = False
+    ) -> str:
+        # ``prompt`` is standard OpenID Connect, so no provider profile is needed.
+        prompt = {"prompt": "login"} if ask_credentials else {}
         return self._for_browser(
             self._profile.login_path,
+            **prompt,
             response_type="code",
             client_id=self._settings.client_id,
             redirect_uri=self._settings.login_callback_url,

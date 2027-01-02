@@ -906,37 +906,218 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
     installieren und starten.
     2. In der App funktionieren Anmeldung, neues Spiel und ein Zug.
     3. Bau und Verteilung der App sind in den Techdocs beschrieben.
-  - Summary: Das Spiel wird eine installierbare Web-App, die Bekannte ohne
-    Store über einen Link bekommen.
+  - Summary: Für Android gibt es eine eigene App als Datei zum Installieren.
+    Web-App und iPhone ruhen vorerst.
 
 - `STORY-031` **Android-App als APK**
   - Uid: 3553327f-13fd-4336-86a9-5e378a1f79cc.
   - Type: Story.
   - Parent: `EPIC-006`.
-  - Required for parent: No.
+  - Required for parent: Yes.
   - Status: In progress.
   - Created: 2027-01-01.
-  - Priority: Normal.
+  - Priority: Important.
   - Dependencies: None.
-  - Goal: Bekannte installieren das Spiel auf Android als APK-Datei ohne
-    Store; die App zeigt das Online-Spiel im Vollbild.
-  - Completion criteria: 1. Eine signierte APK mit der echten Domain besteht
-    `apksigner verify` und ist dem Owner übergeben.
-    2. Auf echten Android-Geräten läuft sie ohne Browserleiste; Anmeldung,
-    neues Spiel, ein Zug und Abmelden funktionieren.
-    3. Bau, Schlüssel und Weitergabe sind samt Installationsanleitung
-    beschrieben.
-  - Summary: Für Android gibt es zusätzlich eine Datei zum direkten
-    Installieren.
+  - Goal: Bekannte installieren auf Android-Handy oder -Tablet eine APK ohne
+    Store und spielen darin mit einer eigenen, darauf zugeschnittenen
+    Oberfläche am vorhandenen Backend.
+  - Completion criteria: 1. Auf einem echten Handy und einem Tablet oder
+    Tablet-Emulator funktionieren Anmelden, neues Spiel, ein Zug und Abmelden.
+    2. Die Ansichten entsprechen dem bestätigten Entwurf in `apk/design/`.
+    3. Nach dem ersten Anmelden genügt der Fingerabdruck oder die
+    Gerätesperre; erst nach 90 Tagen ohne Nutzung ist eine neue Anmeldung
+    nötig.
+    4. Die Website verhält sich wie vorher.
+    5. Eine signierte APK besteht `apksigner verify`, ist als Update über eine
+    ältere Version installierbar und dem Owner übergeben.
+    6. Bau, Schlüssel, Weitergabe und Installation sind beschrieben.
+  - Summary: Eine richtige Android-App fürs Spiel, mit Blasen wie in einem
+    Messenger und Anmeldung per Fingerabdruck.
+- `TASK-151` **Anmeldung der App im Backend**
+  - Uid: 64a0e2f7-98e8-4090-930a-6c572b873ce7.
+  - Type: Task.
+  - Parent: `STORY-031`.
+  - Required for parent: Yes.
+  - Status: Awaiting confirmation.
+  - Created: 2027-01-01.
+  - Priority: Important.
+  - Dependencies: None.
+  - Goal: Das Backend meldet die App mit Rücksprung und Einmal-Code an und
+    gibt ihr eine Sitzung, die 90 Tage ab der letzten Nutzung gilt.
+  - Completion criteria: 1. Tests belegen Rücksprung in die App, Tausch des
+    Codes und Zugriff mit der Kopfzeile `Authorization`.
+    2. Ein Code gilt einmal, kurz und nur mit dem passenden Geheimnis.
+    3. Sitzungen der App enden nach 90 Tagen ohne Nutzung und haben keine
+    Admin-Rechte.
+    4. Alle bestehenden Tests zur Anmeldung der Website bleiben unverändert
+    grün.
+- `TASK-152` **Spielablauf der Website für die App nutzbar machen**
+  - Uid: 7ee04e8f-8f2c-403b-8285-bd7c7305a2ce.
+  - Type: Task.
+  - Parent: `STORY-031`.
+  - Required for parent: Yes.
+  - Status: Awaiting confirmation.
+  - Created: 2027-01-01.
+  - Priority: Important.
+  - Dependencies: None.
+  - Goal: Spielablauf und API-Zugriff liegen so, dass App und Website sie
+    gemeinsam nutzen können.
+  - Completion criteria: 1. Die in der Spec genannten Teile liegen in
+    `features/`, ohne Abhängigkeit von Bildschirmen oder dem Store der
+    Website.
+    2. Adresse und Sitzung des API-Zugriffs sind einstellbar.
+    3. Die Website verhält sich gleich; bestehende Tests sind nur an neue
+    Pfade angepasst.
+- `TASK-153` **App-Gerüst mit Anmeldung**
+  - Uid: 4ccc486f-8422-4b71-8153-2a5cdaccc39d.
+  - Type: Task.
+  - Parent: `STORY-031`.
+  - Required for parent: Yes.
+  - Status: Awaiting confirmation.
+  - Created: 2027-01-01.
+  - Priority: Important.
+  - Dependencies: `TASK-151`, `TASK-152`.
+  - Goal: Eine installierbare App mit eigener Oberfläche, in der man sich
+    an- und abmeldet.
+  - Completion criteria: 1. Eine Debug-APK lässt sich bauen und auf einem
+    Gerät oder Emulator starten.
+    2. Anmelden im Browserfenster über der App führt zurück in die App; nach
+    Neustart bleibt man angemeldet; Abmelden geht.
+    3. Typen, Lint und Tests der App laufen in der automatischen Prüfung.
+    4. Die bisherige Hülle lässt sich weiter bauen.
+- `TASK-154` **Entsperren per Fingerabdruck**
+  - Uid: 9455be6d-d26a-4f64-a01b-a72e91976de9.
+  - Type: Task.
+  - Parent: `STORY-031`.
+  - Required for parent: Yes.
+  - Status: In progress.
+  - Created: 2027-01-01.
+  - Priority: Important.
+  - Dependencies: `TASK-153`.
+  - Goal: Die gespeicherte Anmeldung wird per Fingerabdruck oder
+    Gerätesperre freigegeben.
+  - Completion criteria: 1. Nach einem Neustart und nach 15 Minuten im
+    Hintergrund verlangt die App Fingerabdruck oder Gerätesperre.
+    2. Ohne Freigabe lässt sich die Sitzung auf dem Gerät nicht
+    entschlüsseln (ab Android 11 mit Gerätesperre).
+    3. Abbruch, entfernte Gerätesperre und „Mit Passwort anmelden“ führen zu
+    einem nutzbaren Zustand.
+    4. Der Owner hat Anmelden und Entsperren mit einer Test-APK auf seinem
+    Gerät bestätigt.
+- `TASK-155` **Bibliothek und Spielen**
+  - Uid: e882a6cc-12ac-4469-be5b-d0cc9787cf97.
+  - Type: Task.
+  - Parent: `STORY-031`.
+  - Required for parent: Yes.
+  - Status: Awaiting confirmation.
+  - Created: 2027-01-01.
+  - Priority: Important.
+  - Dependencies: `TASK-154`.
+  - Summary: Liste der Geschichten und das eigentliche Spielen in der
+    Android-App.
+  - Goal: Man wählt in der App eine Geschichte und spielt sie im Verlauf mit
+    Blasen.
+  - Completion criteria: 1. Bibliothek und Verlauf entsprechen dem Entwurf.
+    2. Handlung absenden, „Weiter“, Vorschläge, „Ab hier neu erzählen“ und
+    Szenenbilder funktionieren wie auf der Website.
+    3. Das Eingabefeld wächst bis sechs Zeilen und bleibt bei offener
+    Tastatur sichtbar.
+    4. Ein laufender Zug und ein Fehler werden nach Wechsel der App richtig
+    angezeigt.
+- `TASK-156` **Neues Spiel in der App**
+  - Uid: 5ef3709c-e5d2-4470-af60-7f85865afe62.
+  - Type: Task.
+  - Parent: `STORY-031`.
+  - Required for parent: Yes.
+  - Status: Awaiting confirmation.
+  - Created: 2027-01-01.
+  - Priority: Important.
+  - Dependencies: `TASK-155`.
+  - Summary: In der Android-App eine neue Geschichte anlegen.
+  - Goal: Man legt in der App eine neue Geschichte in vier Schritten an.
+  - Completion criteria: 1. Die vier Schritte entsprechen dem Entwurf und
+    bieten alle Angaben der Website.
+    2. Ein Vorschlag lässt sich anpassen, neu erzeugen und als Geschichte
+    beginnen.
+    3. Die Zurück-Taste führt einen Schritt zurück, ohne Eingaben zu
+    verlieren.
+- `TASK-157` **Welt in der App**
+  - Uid: 585f9cee-c4d3-42d7-b96d-99982ca3fae9.
+  - Type: Task.
+  - Parent: `STORY-031`.
+  - Required for parent: Yes.
+  - Status: Awaiting confirmation.
+  - Created: 2027-01-01.
+  - Priority: Important.
+  - Dependencies: `TASK-155`.
+  - Summary: Figuren, Orte, Dinge und Fakten in der Android-App ansehen und Figuren bearbeiten.
+  - Goal: Man sieht und bearbeitet in der App, was das Spiel über die Welt
+    weiß.
+  - Completion criteria: 1. Figuren, Orte, Dinge und Fakten samt
+    Detailseiten zeigen dieselben Angaben wie die Website.
+    2. Figuren lassen sich bearbeiten wie auf der Website.
+- `TASK-158` **Ziele, Chronik und Story-Einstellungen in der App**
+  - Uid: 042f0290-078e-4f24-8ed8-e99eee374522.
+  - Type: Task.
+  - Parent: `STORY-031`.
+  - Required for parent: Yes.
+  - Status: Awaiting confirmation.
+  - Created: 2027-01-01.
+  - Priority: Important.
+  - Dependencies: `TASK-155`.
+  - Summary: Ziele, Chronik und Einstellungen der Geschichte in der Android-App.
+  - Goal: Man verfolgt in der App Ziele und Chronik und stellt die
+    Erzählweise ein.
+  - Completion criteria: 1. Die drei Seiten entsprechen dem Entwurf und
+    bieten alle Funktionen der Website, auch Etappen, „Zählt nicht“ und eine
+    neue Hauptquest.
+    2. Sind Quests aus, fehlt die Seite „Ziele“.
+- `TASK-159` **Ansicht für Tablets**
+  - Uid: a07a0e65-2879-424d-a3bc-20de3ec10bd8.
+  - Type: Task.
+  - Parent: `STORY-031`.
+  - Required for parent: Yes.
+  - Status: Awaiting confirmation.
+  - Created: 2027-01-01.
+  - Priority: Important.
+  - Dependencies: `TASK-156`, `TASK-157`, `TASK-158`.
+  - Summary: Auf dem Tablet stehen Geschichte und gewählte Seite der App
+    nebeneinander.
+  - Goal: Auf dem Tablet nutzt die App die Breite mit Leiste links und zwei
+    Spalten.
+  - Completion criteria: 1. Im Querformat stehen Geschichte und die gewählte
+    Seite nebeneinander, wie im Entwurf.
+    2. Alle Ansichten sind bei 600, 800 und 1280 Pixeln Breite ohne
+    seitliches Schieben bedienbar.
+    3. Drehen des Geräts verliert keine Eingabe.
+- `TASK-160` **App ausliefern und alte Hülle ablösen**
+  - Uid: 0d294b19-813b-47a9-8bb3-aa4cb67b276e.
+  - Type: Task.
+  - Parent: `STORY-031`.
+  - Required for parent: Yes.
+  - Status: In progress.
+  - Created: 2027-01-01.
+  - Priority: Important.
+  - Dependencies: `TASK-159`.
+  - Summary: Die neue App wird mit dem Starter gebaut, ist insgesamt geprüft
+    und dokumentiert; es fehlt der Test am Gerät.
+  - Goal: Die neue App ersetzt die Hülle im Bauablauf und ist für Bekannte
+    fertig.
+  - Completion criteria: 1. `./story-starter apk` baut die neue App,
+    signiert und als Update installierbar.
+    2. Die alte Hülle ist entfernt.
+    3. Techdocs, Installationsanleitung und Prüfliste beschreiben die neue
+    App.
+    4. Die Prüfliste ist auf einem echten Gerät durchlaufen.
 
 - `STORY-029` **Web-App installieren und anmelden**
   - Uid: 0f4b3c16-1c44-47ba-964f-ccd1662e8434.
   - Type: Story.
   - Parent: `EPIC-006`.
-  - Required for parent: Yes.
-  - Status: In progress.
+  - Required for parent: No.
+  - Status: Open.
   - Created: 2027-01-01.
-  - Priority: Normal.
+  - Priority: Prospective.
   - Dependencies: None.
   - Goal: Bekannte installieren das Spiel ohne Store über einen Link auf
     iPhone oder Android und melden sich in der installierten App an.
@@ -954,10 +1135,10 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
   - Uid: 587dd9ca-a2a0-4717-84f7-26a641693506.
   - Type: Story.
   - Parent: `EPIC-006`.
-  - Required for parent: Yes.
+  - Required for parent: No.
   - Status: Open.
   - Created: 2027-01-01.
-  - Priority: Normal.
+  - Priority: Prospective.
   - Dependencies: None.
   - Goal: Spielansicht, neues Spiel und Bibliothek sind auf iPhone und
     Android gut bedienbar. Die Admin-Einstellungen gehören nicht dazu.

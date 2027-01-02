@@ -1,13 +1,17 @@
 # Android-App (APK)
 
-Die App zeigt das Online-Spiel im Vollbild. Sie braucht Internet und einen
-passenden Browser (z. B. Chrome). Für das iPhone gibt es keine APK; dort wird
-die Web-App über Safari zum Home-Bildschirm hinzugefügt.
+Die App hat eine eigene, auf Handy und Tablet zugeschnittene Oberfläche: eine
+Geschichte anlegen und spielen, Szenenbilder, Welt, Ziele, Chronik und Stil. Die
+Admin-Einstellungen gibt es nur auf der Website. Die APK hat dieselbe Kennung
+wie die frühere Hülle um die Website und ersetzt sie beim Installieren.
+
+Sie braucht Internet und Android 8 oder neuer. Für das iPhone gibt es keine APK;
+dort wird die Web-App über Safari zum Home-Bildschirm hinzugefügt.
 
 ## Bauen
 
 ```bash
-./story-starter apk --host <Frontend-Domain> --keystore <Pfad zum Schlüssel>
+./story-starter apk --host <Backend-Domain> --keystore <Pfad zum Schlüssel>
 ```
 
 Voraussetzungen und Optionen:
@@ -16,23 +20,14 @@ Version für ein Update: [apk/README.md](../../../apk/README.md).
 
 ## Was online sein muss
 
-Ohne Browserleiste läuft die App erst, wenn das Frontend mit Manifest und
-`assetlinks.json` bereitgestellt ist ([Render](render.md)). Prüfen:
-
-```bash
-curl -i https://<Frontend-Domain>/.well-known/assetlinks.json
-```
-
-Die Antwort muss `200` mit dem JSON sein, nicht die Startseite des Frontends.
+Das Backend mit der Anmeldung für die App (ab Version 0.16.0,
+[Render](render.md)). Seine Domain wird fest in die APK eingebaut.
 
 ## Signaturschlüssel
 
 Der Owner verwahrt `story-game.keystore` und das Passwort an zwei getrennten
 Orten, außerhalb des Repositorys. **Ohne den Schlüssel sind keine Updates
-möglich:** Alle müssten die App deinstallieren und neu installieren. Wird ein
-neuer Schlüssel erzeugt, muss sein Fingerabdruck in
-`Frontend-Web/public/.well-known/assetlinks.json` stehen und das Frontend neu
-bereitgestellt werden.
+möglich:** Alle müssten die App deinstallieren und neu installieren.
 
 ## Weitergabe
 
@@ -54,25 +49,63 @@ Zahlungsprofil mit Name und Anschrift. Dort wird die App mit der Kennung
 
 ## Anleitung für Bekannte
 
-1. Die Datei `story-game-…-release.apk` auf das Android-Handy laden.
+1. Die Datei `story-game-…-release.apk` auf das Android-Handy oder -Tablet
+   laden.
 2. Die Datei antippen. Android fragt, ob die App, mit der du sie geöffnet hast
    (z. B. Dateien oder der Messenger), Apps installieren darf: erlauben.
 3. „Installieren“ antippen. Eine Warnung zu unbekannten Apps ist normal.
-4. „Story Game“ öffnen und anmelden. Beim Anmelden kann oben kurz eine
-   Adresszeile erscheinen.
-5. Updates: die neue Datei ebenso installieren; die alte App nicht löschen.
+4. „Story Game“ öffnen und „Anmelden“ antippen. Die Anmeldeseite erscheint in
+   einem Fenster über der App.
+5. „Neue Geschichte“ antippen oder eine aus der Liste öffnen.
+6. Beim nächsten Start: Finger auf den Sensor legen (ab Android 11 mit
+   Gerätesperre). „Mit Passwort anmelden“ geht immer.
+7. Updates: die neue Datei ebenso installieren; die alte App nicht löschen.
 
-Startet die App nicht richtig, Chrome installieren oder aktualisieren. Nach
-längerer Pause kann der erste Aufruf etwa eine Minute dauern.
+Nach längerer Pause des Servers kann der erste Aufruf etwa eine Minute dauern;
+die App zeigt dann „Server startet …“.
 
 ## Prüfliste auf echten Geräten
 
-1. Installieren und starten: eigenes Symbol, Name „Story Game“.
-2. Keine Browserleiste.
-3. Anmelden: Während der Anmeldung darf kurz eine Leiste erscheinen, danach
-   muss sie weg sein.
-4. Neues Spiel anlegen und einen Zug spielen.
-5. Abmelden.
-6. Zurück-Taste: geht zur vorherigen Seite, am Ende schließt die App.
-7. Update über die ältere Version: installiert ohne Löschen.
-8. Ohne Internet: verständliche Meldung, nach Rückkehr der Verbindung nutzbar.
+**Installieren und anmelden**
+
+1. Installieren über die vorhandene Version (auch über die frühere Hülle, mit
+   demselben Schlüssel signiert): ohne Löschen; eigenes Symbol, Name
+   „Story Game“, Genre-Bilder und Schriften sind da.
+2. Anmelden: Fenster über der App, der Passwortmanager füllt aus, danach die
+   Liste „Geschichten“.
+
+**Neue Geschichte**
+
+3. Alle vier Schritte mit Bildschirmtastatur; Genre-Karten wischen, Auswahlen
+   als Liste, „Beginnen“ öffnet das Spiel.
+4. Zurück-Geste mitten drin: ein Schritt zurück, beim ersten die Frage, ob der
+   Entwurf bleibt.
+
+**Spielen**
+
+5. Handlung senden, während des Erzählens die App wechseln und zurückkommen.
+6. Mit offener Tastatur wächst das Feld bis sechs Zeilen und bleibt sichtbar;
+   die untere Leiste blendet aus.
+7. Vorschläge, „Ab hier neu erzählen“, ungesendeten Text tippen, App beenden
+   und wieder öffnen: Der Text ist noch da.
+8. Szenenbild erzeugen (wenn eingeschaltet), groß ansehen, mit zwei Fingern
+   zoomen, wischen, entfernen.
+9. Welt: Einträge und Verweise antippen, eine Figur bearbeiten und speichern.
+10. Ziele: prüfen, Etappen ändern, aufgeben, neue Hauptquest starten.
+11. Chronik lesen; unter Stil etwas ändern, „Übernehmen“, und beim Verlassen
+    ohne Übernehmen die Rückfrage.
+
+**Sperre, Netz, Darstellung**
+
+12. App schließen und öffnen, und länger als 15 Minuten im Hintergrund: Sperre;
+    darunter ist nichts zu sehen, danach ist alles noch da. Abbrechen und
+    „Mit Passwort anmelden“ gehen.
+13. Zurück-Taste: schließt Listen und Bilder, führt zur Bibliothek, verlässt
+    dort die App.
+14. Ohne Internet: verständliche Meldung; nach Rückkehr der Verbindung nutzbar.
+15. Android-Schriftgröße auf 130 %: nichts ist abgeschnitten.
+16. Systemleisten und Aussparung verdecken nichts. Drehen und geteilter
+    Bildschirm (am Tablet zwei Spalten): Seite, Lesestelle und Eingaben
+    bleiben.
+17. Abmelden: Danach fragt die Anmeldung wieder nach dem Passwort, und vom
+    alten Konto ist nichts mehr da.

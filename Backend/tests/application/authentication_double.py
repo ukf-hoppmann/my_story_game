@@ -8,15 +8,19 @@ from datetime import UTC, datetime, timedelta
 from itertools import count
 
 from story_game.application import RunInitiator
+from story_game.application.diagnostics import DiagnosticsLog, NullDiagnosticsLog
 from story_game.application.authentication import (
     AuthenticationOperations,
     AuthenticationStoreError,
     CompleteLogin,
     EndSession,
     LoginAttempt,
+    LoginHandover,
     LoginSession,
     ProvenLogin,
+    RedeemLoginHandover,
     ResolveSession,
+    SessionKind,
     SessionLifetime,
     StartLogin,
     VerifiedCaller,
@@ -30,6 +34,7 @@ class InMemoryAuthenticationStore:
     def __init__(self) -> None:
         self.attempts: dict[str, LoginAttempt] = {}
         self.sessions: dict[str, LoginSession] = {}
+        self.handovers: dict[str, LoginHandover] = {}
         self.writes_of_use = 0
         self.broken = False
 
@@ -67,13 +72,29 @@ class InMemoryAuthenticationStore:
         self._check()
         return self.sessions.pop(key, None)
 
-    def remove_expired_sessions(self, now: datetime, unused_since: datetime) -> None:
+    def remove_expired_sessions(
+        self, now: datetime, unused_since: datetime, app_unused_since: datetime | None = None
+    ) -> None:
         self._check()
+        since = {SessionKind.BROWSER: unused_since, SessionKind.APP: app_unused_since}
         self.sessions = {
             k: v
             for k, v in self.sessions.items()
-            if v.expires_at > now and v.last_used_at > unused_since
+            if (v.expires_at is None or v.expires_at > now)
+            and ((limit := since[v.kind]) is None or v.last_used_at > limit)
         }
+
+    def add_handover(self, handover: LoginHandover) -> None:
+        self._check()
+        self.handovers[handover.code_key] = handover
+
+    def take_handover(self, code_key: str) -> LoginHandover | None:
+        self._check()
+        return self.handovers.pop(code_key, None)
+
+    def remove_expired_handovers(self, now: datetime) -> None:
+        self._check()
+        self.handovers = {k: v for k, v in self.handovers.items() if v.expires_at > now}
 
 
 class FakeIdentityProvider:
@@ -83,8 +104,12 @@ class FakeIdentityProvider:
         self.caller = caller or VerifiedCaller(RunInitiator(ISSUER, "user-1"), frozenset(), "lena")
         self.redeemed: list[tuple[str, str, str]] = []
         self.fail_with: Exception | None = None
+        self.asked_for_credentials: list[bool] = []
 
-    def login_url(self, *, state: str, nonce: str, code_verifier: str) -> str:
+    def login_url(
+        self, *, state: str, nonce: str, code_verifier: str, ask_credentials: bool = False
+    ) -> str:
+        self.asked_for_credentials.append(ask_credentials)
         return f"http://provider.test/login?state={state}"
 
     def redeem(self, *, code: str, nonce: str, code_verifier: str) -> ProvenLogin:
@@ -107,13 +132,19 @@ def build_authentication(
     provider: FakeIdentityProvider | None = None,
     now: Callable[[], datetime] = lambda: datetime.now(UTC),
     lifetime: SessionLifetime = LIFETIME,
+    diagnostics: DiagnosticsLog = NullDiagnosticsLog(),
 ) -> AuthenticationOperations:
     store = store or InMemoryAuthenticationStore()
     provider = provider or FakeIdentityProvider()
     new_secret = numbered_secrets()
     return AuthenticationOperations(
-        start_login=StartLogin(provider, store, new_secret, now),
-        complete_login=CompleteLogin(provider, store, store, lifetime, new_secret, now),
+        start_login=StartLogin(provider, store, new_secret, now, diagnostics),
+        complete_login=CompleteLogin(
+            provider, store, store, store, lifetime, new_secret, now, diagnostics
+        ),
+        redeem_handover=RedeemLoginHandover(
+            store, store, lifetime, new_secret, now, diagnostics
+        ),
         resolve_session=ResolveSession(store, lifetime, now),
         end_session=EndSession(provider, store),
     )

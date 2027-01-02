@@ -271,10 +271,11 @@ Der Import läuft über `POST /api/v1/admin/image/catalog/import`; welches Model
 
 Alle Werte werden nur beim Bauen gesetzt ([apk/README.md](../../apk/README.md)):
 
-- `VITE_API_BASE_URL` (App mit eigener Oberfläche): Adresse des Backends,
-  `https` und ohne Schrägstrich am Ende; ohne sie bricht der Bau ab.
-- `-PstoryGameHost` (bisherige Hülle): Domain des Frontends.
-- `STORY_GAME_KEYSTORE*`, `STORY_GAME_KEY_*`: Signaturschlüssel, für beide.
+- `VITE_API_BASE_URL`: Adresse des Backends, `https` und ohne Schrägstrich am
+  Ende; ohne sie bricht der Bau ab.
+- `STORY_GAME_HOST` (nur `story-starter apk`, sonst `--host`): Domain des
+  Backends ohne `https://`; daraus wird `VITE_API_BASE_URL`.
+- `STORY_GAME_KEYSTORE*`, `STORY_GAME_KEY_*`: Signaturschlüssel.
 
 ## Keycloak
 

@@ -1,16 +1,17 @@
 # Android-App (APK)
 
-Diese Seite beschreibt die bisherige Hülle um die Website. Die App mit eigener
-Oberfläche ist im Aufbau; ihr Bau steht in [apk/README.md](../../../apk/README.md).
+Die App mit eigener Oberfläche ist im Aufbau und kann bisher nur **anmelden,
+entsperren und abmelden**. Spielen geht damit noch nicht; dafür gibt es die
+Website. Die APK hat dieselbe Kennung wie die frühere Hülle um die Website und
+ersetzt sie beim Installieren.
 
-Die App zeigt das Online-Spiel im Vollbild. Sie braucht Internet und einen
-passenden Browser (z. B. Chrome). Für das iPhone gibt es keine APK; dort wird
-die Web-App über Safari zum Home-Bildschirm hinzugefügt.
+Sie braucht Internet und Android 8 oder neuer. Für das iPhone gibt es keine APK;
+dort wird die Web-App über Safari zum Home-Bildschirm hinzugefügt.
 
 ## Bauen
 
 ```bash
-./story-starter apk --host <Frontend-Domain> --keystore <Pfad zum Schlüssel>
+./story-starter apk --host <Backend-Domain> --keystore <Pfad zum Schlüssel>
 ```
 
 Voraussetzungen und Optionen:
@@ -19,23 +20,14 @@ Version für ein Update: [apk/README.md](../../../apk/README.md).
 
 ## Was online sein muss
 
-Ohne Browserleiste läuft die App erst, wenn das Frontend mit Manifest und
-`assetlinks.json` bereitgestellt ist ([Render](render.md)). Prüfen:
-
-```bash
-curl -i https://<Frontend-Domain>/.well-known/assetlinks.json
-```
-
-Die Antwort muss `200` mit dem JSON sein, nicht die Startseite des Frontends.
+Das Backend mit der Anmeldung für die App (ab Version 0.16.0,
+[Render](render.md)). Seine Domain wird fest in die APK eingebaut.
 
 ## Signaturschlüssel
 
 Der Owner verwahrt `story-game.keystore` und das Passwort an zwei getrennten
 Orten, außerhalb des Repositorys. **Ohne den Schlüssel sind keine Updates
-möglich:** Alle müssten die App deinstallieren und neu installieren. Wird ein
-neuer Schlüssel erzeugt, muss sein Fingerabdruck in
-`Frontend-Web/public/.well-known/assetlinks.json` stehen und das Frontend neu
-bereitgestellt werden.
+möglich:** Alle müssten die App deinstallieren und neu installieren.
 
 ## Weitergabe
 
@@ -57,25 +49,31 @@ Zahlungsprofil mit Name und Anschrift. Dort wird die App mit der Kennung
 
 ## Anleitung für Bekannte
 
+Mit dieser Ausgabe kann man sich nur an- und abmelden, noch nicht spielen.
+
 1. Die Datei `story-game-…-release.apk` auf das Android-Handy laden.
 2. Die Datei antippen. Android fragt, ob die App, mit der du sie geöffnet hast
    (z. B. Dateien oder der Messenger), Apps installieren darf: erlauben.
 3. „Installieren“ antippen. Eine Warnung zu unbekannten Apps ist normal.
-4. „Story Game“ öffnen und anmelden. Beim Anmelden kann oben kurz eine
-   Adresszeile erscheinen.
-5. Updates: die neue Datei ebenso installieren; die alte App nicht löschen.
+4. „Story Game“ öffnen und „Anmelden“ antippen. Die Anmeldeseite erscheint in
+   einem Fenster über der App.
+5. Beim nächsten Start: Finger auf den Sensor legen (ab Android 11 mit
+   Gerätesperre). „Mit Passwort anmelden“ geht immer.
+6. Updates: die neue Datei ebenso installieren; die alte App nicht löschen.
 
-Startet die App nicht richtig, Chrome installieren oder aktualisieren. Nach
-längerer Pause kann der erste Aufruf etwa eine Minute dauern.
+Nach längerer Pause des Servers kann der erste Aufruf etwa eine Minute dauern;
+die App zeigt dann „Server startet …“.
 
 ## Prüfliste auf echten Geräten
 
 1. Installieren und starten: eigenes Symbol, Name „Story Game“.
-2. Keine Browserleiste.
-3. Anmelden: Während der Anmeldung darf kurz eine Leiste erscheinen, danach
-   muss sie weg sein.
-4. Neues Spiel anlegen und einen Zug spielen.
-5. Abmelden.
-6. Zurück-Taste: geht zur vorherigen Seite, am Ende schließt die App.
-7. Update über die ältere Version: installiert ohne Löschen.
+2. Anmelden: Fenster über der App, danach „Angemeldet als …“.
+3. App schließen und neu öffnen: ab Android 11 mit Gerätesperre wird
+   entsperrt, sonst ist man direkt angemeldet.
+4. Entsperren abbrechen: Die App bleibt gesperrt; „Mit Passwort anmelden“
+   führt zur Anmeldeseite.
+5. Länger als 15 Minuten im Hintergrund: Die App ist wieder gesperrt.
+6. Abmelden: Danach fragt die Anmeldung wieder nach dem Passwort.
+7. Update über die ältere Version (auch über die frühere Hülle, mit demselben
+   Schlüssel signiert): installiert ohne Löschen.
 8. Ohne Internet: verständliche Meldung, nach Rückkehr der Verbindung nutzbar.

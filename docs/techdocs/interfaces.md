@@ -121,15 +121,14 @@ Oberfläche und wird pro Browser gemerkt.
 
 Die Oberfläche lässt sich als Web-App auf dem Handy installieren
 (`manifest.webmanifest`, Symbole unter `icons/`, kein Service Worker, also
-kein Betrieb ohne Internet). `/.well-known/assetlinks.json` verbindet sie mit
-der [Android-App](operations/android-app.md).
+kein Betrieb ohne Internet).
 
 ## Story-Starter (CLI)
 
 - Zweck: lokalen Docker-Compose-Stack verwalten.
 - Aufruf / Endpunkt: `./story-starter <start|stop|down|upgrade|restart|status|logs|check|clean> [Service]`, `./story-starter export [--nr N]`, `./story-starter apk [--host DOMAIN] [--keystore PFAD] [--debug]`
 - Eingabe: optional ein Service (`backend`, `postgres`, `frontend`, `nginx`, `keycloak`).
-- Ausgabe: Statusmeldungen und Logs; `export` schreibt eine ZIP unter `Backend/logs/exports/`; `apk` nennt Pfad und Version der gebauten APK.
+- Ausgabe: Statusmeldungen und Logs; `export` schreibt eine ZIP unter `Backend/logs/exports/`; `apk` nennt Pfad, Version und `versionCode` der gebauten [Android-App](operations/android-app.md); `--host` ist die Domain des Backends.
 - Fehler: Exit-Code ungleich 0 bei fehlgeschlagenem Compose-Aufruf.
 - Details: [story-starter.md](operations/story-starter.md)
 

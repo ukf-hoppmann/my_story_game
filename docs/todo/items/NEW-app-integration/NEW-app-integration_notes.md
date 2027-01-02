@@ -8,6 +8,8 @@
 - Decided: 2027-01-02: `apk/PLAN.md` und `apk/design/` bleiben bis zur Abnahme (planende Sitzung).
 - References: `NEW-app-integration_spec.md`.
 
+State confirmed after entry 2027-01-02 — Gesamtprüfung (4244962a8d49)
+
 ## 2027-01-02 — Gesamtprüfung
 
 Geprüft gegen den Code und die laufende App im Browser (360 × 640, 390 × 844,

@@ -3,7 +3,7 @@
 ## State
 
 - Goal/Status: Android-App mit eigener Oberfläche; Aufgaben, Specs und Plan stehen, Umsetzung läuft (2027-01-01).
-- Next step: Backend online stellen (Owner, *Manual Deploy*), Test-APK bauen, Prüfung am Gerät durch den Owner.
+- Next step: Starter auf die neue App umstellen; Backend online stellen (Owner, *Manual Deploy*), Test-APK bauen, Prüfung am Gerät durch den Owner.
 - Open:
   - Owner prüft Anmelden und Entsperren am Gerät, nach `NEW-app-fingerabdruck` (2027-01-01)
   - Oberfläche auf echtem Android noch nicht gesehen; im Emulator stürzt die WebView ab (2027-01-01)
@@ -25,7 +25,7 @@
   - `STORY-029` und `STORY-030` zurückgestellt (2027-01-01)
 - References: Spec NEW-android-apk_spec.md; apk/PLAN.md, `EPIC-006`
 
-State confirmed after entry 2027-01-01 — Nach `main` zusammengeführt (0aa79f6ff7af)
+State confirmed after entry 2027-01-02 — Alte Hülle sofort ablösen (6ff030c483ee)
 
 ## 2027-01-01 — Eigene Oberfläche und Anmeldung
 
@@ -211,3 +211,12 @@ State confirmed after entry 2027-01-01 — Nach `main` zusammengeführt (0aa79f6
 
 - Der Owner hat den Stand bis `NEW-app-fingerabdruck` für `main` freigegeben;
   Backend 0.16.0, APK 0.2.0, Frontend unverändert 0.12.5 (nur interner Umbau).
+
+## 2027-01-02 — Alte Hülle sofort ablösen
+
+### Decided
+
+- Der Owner will die alte Hülle jetzt entfernen und die neue App über
+  `./story-starter apk` bauen, statt erst am Ende. Die Hülle wurde nie endgültig
+  ausgegeben, es verliert also niemand eine App. Umsetzung als vorgezogener Teil
+  von `NEW-app-integration`.

@@ -328,25 +328,6 @@
   font-size: 0.875rem;
 }
 
-.new-opening {
-  align-self: flex-start;
-  max-width: 88%;
-  display: flex;
-  flex-direction: column;
-  gap: 9px;
-  padding: 11px 14px 8px;
-  border-radius: 18px 18px 18px 4px;
-  background: var(--parchment);
-  color: var(--ink);
-  font: 400 1.125rem/1.42 var(--font-body);
-}
-
-.new-opening span {
-  align-self: flex-end;
-  font: 500 0.75rem var(--font-ui);
-  color: #6b5636;
-}
-
 /* The website's preset cards as one column. */
 .new-story .wizard-preset-grid {
   display: flex;
@@ -527,4 +508,40 @@
 
 .new-busy {
   color: var(--gold-bright);
+}
+
+/* Wide windows: one narrow column in the middle, cards side by side in it. */
+@media (min-width: 600px) {
+  .new-progress,
+  .new-body,
+  .new-actions {
+    padding-inline: max(calc(16px + env(safe-area-inset-left)), (100% - 640px) / 2)
+      max(calc(16px + env(safe-area-inset-right)), (100% - 640px) / 2);
+  }
+
+  .new-story .wizard-preset-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr));
+  }
+
+  .genre-cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(6.5rem, 1fr));
+    margin: 0;
+    padding: 0;
+  }
+
+  .genre-card {
+    width: auto;
+  }
+
+  .new-body section.new-group {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(19rem, 1fr));
+    align-items: start;
+  }
+
+  .new-body section.new-group > .new-heading {
+    grid-column: 1 / -1;
+  }
 }

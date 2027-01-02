@@ -3,7 +3,7 @@
   min-height: 0;
   overflow-y: auto;
   overscroll-behavior: contain;
-  padding: 0 calc(12px + env(safe-area-inset-right)) 0 calc(12px + env(safe-area-inset-left));
+  padding: 0 calc(12px + var(--safe-right)) 0 calc(12px + var(--safe-left));
 }
 
 /* A short story sits at the bottom, where the next words appear. */
@@ -25,18 +25,6 @@
 .bubble {
   max-width: 88%;
   overflow-wrap: anywhere;
-}
-
-.bubble--narrator {
-  align-self: flex-start;
-  display: flex;
-  flex-direction: column;
-  gap: 9px;
-  padding: 11px 14px 8px;
-  border-radius: 18px 18px 18px 4px;
-  background: var(--parchment);
-  color: var(--ink);
-  font: 400 1.125rem/1.42 var(--font-body);
 }
 
 .bubble--player {
@@ -63,12 +51,6 @@
 .bubble .play-turn-failure {
   color: var(--wine);
   font-weight: 500;
-}
-
-.bubble-turn {
-  align-self: flex-end;
-  font: 500 0.75rem var(--font-ui);
-  color: #6b5636;
 }
 
 .bubble-line {
@@ -178,18 +160,13 @@
   display: flex;
   flex-direction: column;
   gap: 8px;
-  padding: 10px calc(12px + env(safe-area-inset-right)) 10px calc(12px + env(safe-area-inset-left));
+  padding: 10px calc(12px + var(--safe-right)) calc(10px + var(--safe-bottom)) calc(12px + var(--safe-left));
   background: var(--surface);
   border-top: 1px solid var(--surface-line);
 }
 
 .composer > * {
   flex: none;
-}
-
-/* Without the bar below it, the composer keeps the system's edge clear. */
-.composer:last-child {
-  padding-bottom: calc(10px + env(safe-area-inset-bottom));
 }
 
 .composer-replay {
@@ -303,7 +280,7 @@
 .lightbox {
   position: fixed;
   inset: 0;
-  z-index: 10;
+  z-index: 15;
   display: flex;
   flex-direction: column;
   background: #000;
@@ -373,6 +350,14 @@
 .lightbox footer svg {
   width: 24px;
   height: 24px;
+}
+
+@media (min-width: 600px) {
+  .lightbox footer {
+    align-self: center;
+    width: 100%;
+    max-width: 560px;
+  }
 }
 
 .only-read {

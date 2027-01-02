@@ -73,7 +73,7 @@ export const Exchange = memo(function Exchange({
           <Paragraphs text={passage.input} />
         </div>
       )}
-      <div className="bubble bubble--narrator">
+      <div className="bubble bubble--narrator narrator-box">
         {passage.sections.map((section, index) => {
           const above = passage.sections[index - 1]?.turn;
           return (
@@ -101,7 +101,7 @@ export const Exchange = memo(function Exchange({
             <PromptStatus prompt={continuation} />
           </>
         )}
-        <span className="bubble-turn">
+        <span className="narrator-turn">
           {sequence === 0 ? t("app.play.opening") : t("play.turnBadge", { turn: sequence })}
         </span>
       </div>
@@ -116,7 +116,7 @@ export const Exchange = memo(function Exchange({
             <Fragment key={section.sequence}>
               {newest && <SceneImageMessage runId={runId} image={newest} onOpen={onOpenImage} />}
               {pending && (
-                <p className="bubble bubble--narrator bubble--note" role="status">
+                <p className="bubble bubble--narrator narrator-box bubble--note" role="status">
                   {t("play.sceneImage.generating")}
                 </p>
               )}
@@ -170,7 +170,7 @@ export function OpenTurn({
           <Paragraphs text={text} />
         </div>
       )}
-      <div className="bubble bubble--narrator bubble--note">
+      <div className="bubble bubble--narrator narrator-box bubble--note">
         <PromptStatus prompt={{ status, error }} />
       </div>
       {onRetry && (

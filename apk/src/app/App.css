@@ -43,3 +43,162 @@
   width: 22px;
   height: 22px;
 }
+
+/* A game. Its parts stand in the same order at every width; only the grid
+   places them anew (app/GameFrame). */
+.page-shell.game {
+  display: grid;
+  grid-template: "head" auto "body" minmax(0, 1fr) "nav" auto / minmax(0, 1fr);
+}
+
+.game[data-bottom-bar] {
+  --safe-bottom: 0px;
+}
+
+.game-head {
+  grid-area: head;
+  min-width: 0;
+}
+
+.game-story,
+.game-side {
+  grid-area: body;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.game > .game-nav {
+  grid-area: nav;
+}
+
+/* In one column story and page lie on each other. Unseen, the story keeps its
+   layout and scroll position, unlike with `display: none`. */
+.game:not([data-layout="split"]):not([data-page="story"]) .game-story {
+  visibility: hidden;
+}
+
+/* What it opened as a list or picture stays in sight, but not behind the lock. */
+.app-view:not([inert]) .game-story :is(.sheet-backdrop, .lightbox) {
+  visibility: visible;
+}
+
+/* The bar at the left. */
+.game:is([data-layout="rail"], [data-layout="split"]) {
+  grid-template: "nav head" auto "nav body" minmax(0, 1fr) / auto minmax(0, 1fr);
+}
+
+.game:is([data-layout="rail"], [data-layout="split"]) :is(.game-head, .game-story, .game-side) {
+  --safe-left: 0px;
+}
+
+.game:is([data-layout="rail"], [data-layout="split"]) > .game-nav {
+  width: calc(104px + env(safe-area-inset-left, 0px));
+  min-height: 0;
+  overflow-y: auto;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: calc(14px + env(safe-area-inset-top)) 0 calc(14px + env(safe-area-inset-bottom)) env(safe-area-inset-left);
+  border-top: 0;
+  border-right: 1px solid var(--surface-line);
+}
+
+.game:is([data-layout="rail"], [data-layout="split"]) > .game-nav button {
+  flex: 0 1 68px;
+  width: 84px;
+  min-height: 44px;
+  border-radius: 12px;
+  font-size: 0.75rem;
+}
+
+.game > .game-nav .game-nav-back:is(button) {
+  flex: none;
+  width: 48px;
+  height: 48px;
+  color: var(--text);
+}
+
+.game-nav-back svg {
+  width: 22px;
+  height: 22px;
+}
+
+.game:is([data-layout="rail"], [data-layout="split"]) .top-bar {
+  padding-left: 20px;
+}
+
+/* Text and fields at most 700 wide; a page's background reaches the edges. */
+.game:is([data-layout="rail"], [data-layout="split"]) .feed-content {
+  width: 100%;
+  max-width: 700px;
+  margin: 0 auto;
+}
+
+.game:is([data-layout="rail"], [data-layout="split"]) .feed {
+  padding-inline: 24px calc(24px + var(--safe-right));
+}
+
+.game:is([data-layout="rail"], [data-layout="split"]) :is(.composer, .page, .world-areas, .style-bar, .world-editor footer) {
+  padding-inline: max(16px, (100% - 700px) / 2) max(calc(16px + var(--safe-right)), (100% - 700px) / 2);
+}
+
+.game:is([data-layout="rail"], [data-layout="split"]) .composer {
+  padding-inline: max(24px, (100% - 700px) / 2) max(calc(24px + var(--safe-right)), (100% - 700px) / 2);
+}
+
+.game:is([data-layout="rail"], [data-layout="split"]) .game-side {
+  padding-bottom: var(--safe-bottom);
+}
+
+/* Two columns: the story, and the chosen page beside it. */
+.game[data-side] {
+  grid-template:
+    "nav head side" auto
+    "nav body side" minmax(0, 1fr)
+    / auto minmax(0, 1fr) clamp(340px, 36vw, 400px);
+}
+
+.game[data-side] :is(.game-head, .game-story) {
+  --safe-right: 0px;
+}
+
+.game[data-side] .game-side {
+  grid-area: side;
+  /* „Figur bearbeiten“ covers this column only. */
+  position: relative;
+  border-left: 1px solid var(--surface-line);
+}
+
+.game-side-head {
+  flex: none;
+  box-sizing: border-box;
+  min-height: calc(60px + env(safe-area-inset-top));
+  display: flex;
+  align-items: center;
+  padding: env(safe-area-inset-top) calc(18px + var(--safe-right)) 0 18px;
+  border-bottom: 1px solid var(--surface-line);
+  background: var(--surface);
+}
+
+.game-side-head h2 {
+  font: 600 1.125rem var(--font-display);
+}
+
+.game[data-side] .world-editor {
+  position: absolute;
+  --safe-left: 0px;
+}
+
+.game[data-layout="split"] .feed-content {
+  padding-block: 20px;
+}
+
+.game[data-layout="split"] .composer {
+  padding-block: 12px calc(20px + var(--safe-bottom));
+}
+
+.game[data-layout="split"] .narrator-box {
+  font-size: 1.25rem;
+}

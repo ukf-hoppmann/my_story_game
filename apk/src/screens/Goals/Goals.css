@@ -45,6 +45,7 @@ li.goal-card {
 
 .goal-card h3 {
   margin-bottom: 6px;
+  hyphens: auto;
   font: 600 1.25rem/1.25 var(--font-display);
 }
 
@@ -108,6 +109,7 @@ li.goal-card {
 }
 
 .goal-summary-title {
+  hyphens: auto;
   color: var(--text);
   font: 600 1.0625rem var(--font-display);
 }

@@ -94,9 +94,10 @@ export function CharacterEditor({
       </footer>
       {asking && (
         <ConfirmSheet
-          title={t("app.world.discardTitle")}
+          title={t("app.discardTitle")}
           message={t("app.world.discardHint")}
           confirmLabel={t("play.settings.discard")}
+          cancelLabel={t("app.keepEditing")}
           onConfirm={() => {
             onClose();
             asking.proceed?.();

@@ -82,12 +82,15 @@ export function ConfirmSheet({
   title,
   message,
   confirmLabel,
+  cancelLabel,
   onConfirm,
   onClose,
 }: {
   title: string;
   message?: string;
   confirmLabel: string;
+  /** Says what staying means where "Abbrechen" would not. */
+  cancelLabel?: string;
   onConfirm: () => void;
   onClose: () => void;
 }) {
@@ -107,7 +110,7 @@ export function ConfirmSheet({
           {confirmLabel}
         </button>
         <button type="button" className="app-button" onClick={onClose}>
-          {t("common.cancel")}
+          {cancelLabel ?? t("common.cancel")}
         </button>
       </div>
     </Sheet>

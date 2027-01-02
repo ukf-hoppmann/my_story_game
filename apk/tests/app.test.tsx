@@ -1,5 +1,5 @@
 // The app's screens and flow, with test doubles for the plugins and the backend.
-import { render, screen } from "@testing-library/react";
+import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { act } from "react";
 import { apiSlice } from "@web/api/apiSlice";
@@ -51,10 +51,18 @@ async function open(stored: string | null = null, protect = false) {
   return { ...doubles, ...app };
 }
 
+/** Taps a button that starts a login. The window opens only after the
+ *  challenge is computed, which the browser does outside of the test's turn. */
+async function startLogin(button: string, { loginWindow }: ReturnType<typeof createDoubles>["dependencies"]) {
+  const before = loginWindow.open.mock.calls.length;
+  await userEvent.click(screen.getByRole("button", { name: button }));
+  await waitFor(() => expect(loginWindow.open).toHaveBeenCalledTimes(before + 1));
+}
+
 test("signed out, the start page offers to sign in", async () => {
   const { dependencies } = await open();
 
-  await userEvent.click(screen.getByRole("button", { name: "Anmelden" }));
+  await startLogin("Anmelden", dependencies);
 
   expect(dependencies.loginWindow.open).toHaveBeenCalledWith(
     expect.stringMatching(/\/api\/v1\/auth\/login\?app_challenge=[A-Za-z0-9_-]{43}$/),
@@ -64,8 +72,8 @@ test("signed out, the start page offers to sign in", async () => {
 test("coming back from the login shows the library and stores the session", async () => {
   answer("/api/v1/auth/app/session", { status: 200, body: { session_token: "t-1" } });
   answer("/api/v1/session", session(true));
-  const { openUrl, stored } = await open();
-  await userEvent.click(screen.getByRole("button", { name: "Anmelden" }));
+  const { openUrl, stored, dependencies } = await open();
+  await startLogin("Anmelden", dependencies);
 
   await act(async () => openUrl(`${BACK}?code=c-1`));
 
@@ -79,13 +87,12 @@ test("coming back from the login shows the library and stores the session", asyn
 
 test("a failed login says so and offers another try", async () => {
   const { openUrl, dependencies } = await open();
-  await userEvent.click(screen.getByRole("button", { name: "Anmelden" }));
+  await startLogin("Anmelden", dependencies);
 
   await act(async () => openUrl(`${BACK}?error=1`));
 
   expect(screen.getByRole("alert")).toHaveTextContent("Die Anmeldung hat nicht geklappt.");
-  await userEvent.click(screen.getByRole("button", { name: "Erneut versuchen" }));
-  expect(dependencies.loginWindow.open).toHaveBeenCalledTimes(2);
+  await startLogin("Erneut versuchen", dependencies);
 });
 
 test("signing out returns to the start page", async () => {
@@ -198,12 +205,12 @@ describe("the lock", () => {
     answer("/api/v1/auth/app/session", { status: 200, body: { session_token: "t-2" } });
     const { dependencies, openUrl, stored } = await locked();
 
-    await userEvent.click(screen.getByRole("button", { name: "Mit Passwort anmelden" }));
-    expect(dependencies.loginWindow.open).toHaveBeenCalled();
+    await startLogin("Mit Passwort anmelden", dependencies);
     await act(async () => openUrl(`${BACK}?code=c-2`));
 
+    // The old screens stay behind the lock: wait for it to go first.
+    await waitFor(() => expect(screen.queryByText("Willkommen zurück")).not.toBeInTheDocument());
     expect(await screen.findByRole("heading", { name: "Geschichten" })).toBeInTheDocument();
-    expect(screen.queryByText("Willkommen zurück")).not.toBeInTheDocument();
     expect(stored()).toBe("t-2");
     expect(requests.find((request) => request.path === "/api/v1/auth/app/session")?.authorization).toBeUndefined();
     expect(requests.find((request) => request.path === "/api/v1/session")?.authorization).toBe("Bearer t-2");

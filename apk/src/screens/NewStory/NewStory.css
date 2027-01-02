@@ -1,0 +1,521 @@
+/* The steps to a new story. Sizes of text are in rem (see ui.css). */
+.new-story {
+  position: relative;
+}
+
+.new-step,
+.new-detail {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  background: var(--void);
+}
+
+.new-step {
+  flex: 1;
+}
+
+.new-detail {
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+}
+
+.new-position {
+  flex: none;
+  padding-right: 10px;
+  font-size: 0.8125rem;
+  color: var(--text-muted);
+}
+
+.new-progress {
+  flex: none;
+  display: flex;
+  gap: 6px;
+  padding: 10px calc(16px + env(safe-area-inset-right)) 4px calc(16px + env(safe-area-inset-left));
+}
+
+.new-progress span {
+  flex: 1;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--surface-line);
+}
+
+.new-progress .done {
+  background: var(--gold);
+}
+
+.new-body {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  font-size: 0.9375rem;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.new-body > * {
+  flex: none;
+}
+
+.new-group {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.page .new-heading {
+  margin-bottom: 8px;
+  font: 600 0.9375rem var(--font-ui);
+}
+
+.page .new-group > .new-heading {
+  margin-bottom: -6px;
+}
+
+.new-hint,
+.new-known {
+  color: var(--text-muted);
+  font-size: 0.875rem;
+}
+
+.new-modes + .new-hint {
+  margin-top: 8px;
+}
+
+.new-field {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.new-field label {
+  font-weight: 600;
+}
+
+.new-field input,
+.new-field textarea {
+  width: 100%;
+  min-height: 50px;
+  padding: 13px 14px;
+  border: 1px solid var(--text-faint);
+  border-radius: 12px;
+  background: var(--surface);
+  color: var(--text);
+  font: 400 1rem/1.45 var(--font-ui);
+  resize: none;
+}
+
+.new-field textarea {
+  field-sizing: content;
+  max-height: 40vh;
+}
+
+.new-field textarea[rows="4"] {
+  min-height: calc(5.8em + 28px);
+}
+
+.new-field textarea[rows="2"] {
+  min-height: calc(2.9em + 28px);
+}
+
+.new-count {
+  align-self: flex-end;
+  font-size: 0.75rem;
+  color: var(--text-muted);
+}
+
+.new-rows {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--surface-line);
+  border-radius: 14px;
+  background: var(--surface);
+}
+
+.new-rows:empty {
+  display: none;
+}
+
+.new-row {
+  width: 100%;
+  min-height: 56px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 14px;
+  border: 0;
+  background: transparent;
+  color: var(--text);
+  font: 500 0.9375rem/1.4 var(--font-ui);
+  text-align: left;
+}
+
+.new-row + .new-row {
+  border-top: 1px solid var(--surface-line);
+}
+
+.new-row-label {
+  flex: 1;
+  min-width: 0;
+}
+
+.new-row-value {
+  max-width: 55%;
+  color: var(--gold-bright);
+  text-align: right;
+}
+
+.new-row svg {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  color: var(--text-muted);
+}
+
+.genre-cards {
+  position: relative;
+  display: flex;
+  gap: 10px;
+  margin: 0 -16px;
+  padding: 0 16px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.genre-card {
+  flex: none;
+  width: 138px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 0 0 10px;
+  overflow: hidden;
+  border: 2px solid var(--surface-line);
+  border-radius: 14px;
+  background: var(--surface);
+  color: var(--text);
+  font: 600 0.875rem/1.35 var(--font-ui);
+}
+
+.genre-card[aria-pressed="true"] {
+  border-color: var(--gold);
+  color: var(--gold-bright);
+}
+
+.genre-card img,
+.genre-card-blank {
+  width: 100%;
+  height: 150px;
+}
+
+.genre-card img {
+  object-fit: cover;
+  object-position: 50% 20%;
+}
+
+.genre-card-blank {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--surface-raised);
+  color: var(--text-faint);
+}
+
+.genre-card-blank svg {
+  width: 44px;
+  height: 44px;
+}
+
+.new-modes {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.new-modes button,
+.new-chips button {
+  min-height: 48px;
+  border: 1px solid var(--surface-line);
+  background: var(--surface);
+  color: var(--text);
+  font: 600 0.9375rem var(--font-ui);
+}
+
+.new-modes button {
+  border-width: 2px;
+  border-radius: 12px;
+}
+
+.new-modes button[aria-pressed="true"],
+.new-chips button[aria-pressed="true"] {
+  border-color: var(--gold);
+  background: var(--surface-raised);
+  color: var(--gold-bright);
+}
+
+.new-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px 14px;
+  border: 1px solid var(--surface-line);
+  border-radius: 14px;
+  background: var(--surface);
+}
+
+.new-card .new-field input,
+.new-card .new-field textarea {
+  background: var(--void);
+}
+
+.new-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.page .new-card-head .new-heading {
+  margin: 0;
+}
+
+.new-link {
+  align-self: flex-start;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--gold-bright);
+  font: 600 0.875rem var(--font-ui);
+  text-align: left;
+}
+
+.new-add {
+  min-height: 48px;
+}
+
+.new-name,
+.new-quest-title {
+  font: 700 0.9375rem var(--font-ui);
+}
+
+.new-quest-title {
+  font: 600 1.0625rem var(--font-display);
+}
+
+.new-name--removed {
+  color: var(--text-muted);
+  text-decoration: line-through;
+}
+
+.new-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.new-chips button {
+  min-height: 44px;
+  padding: 0 14px;
+  border-radius: 22px;
+  font-size: 0.875rem;
+}
+
+.new-opening {
+  align-self: flex-start;
+  max-width: 88%;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  padding: 11px 14px 8px;
+  border-radius: 18px 18px 18px 4px;
+  background: var(--parchment);
+  color: var(--ink);
+  font: 400 1.125rem/1.42 var(--font-body);
+}
+
+.new-opening span {
+  align-self: flex-end;
+  font: 500 0.75rem var(--font-ui);
+  color: #6b5636;
+}
+
+/* The website's preset cards as one column. */
+.new-story .wizard-preset-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+}
+
+.new-story .wizard-preset-card {
+  min-height: 64px;
+  padding: 10px 14px;
+  border: 1px solid var(--surface-line);
+  border-radius: 14px;
+  background: var(--surface);
+  color: var(--text);
+  font: 400 0.875rem/1.4 var(--font-ui);
+  text-align: left;
+}
+
+.new-story .wizard-preset-card--selected {
+  border: 2px solid var(--gold);
+  background: var(--surface-raised);
+}
+
+.new-story .wizard-preset-card-title {
+  margin: 0;
+  font: 700 0.9375rem var(--font-ui);
+}
+
+.new-story .wizard-preset-card--selected .wizard-preset-card-title {
+  color: var(--gold-bright);
+}
+
+.new-story .wizard-preset-card-desc {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: inherit;
+}
+
+.new-pill {
+  align-self: flex-start;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 14px;
+  border: 1px solid var(--surface-line);
+  border-radius: 22px;
+  background: var(--surface-raised);
+  color: var(--gold-bright);
+  font: 600 0.875rem var(--font-ui);
+}
+
+.new-pill svg {
+  width: 18px;
+  height: 18px;
+}
+
+/* The website's checkbox as a card with a switch. */
+.new-quests {
+  position: relative;
+  padding: 14px 78px 14px 14px;
+  border: 1px solid var(--surface-line);
+  border-radius: 14px;
+  background: var(--surface);
+}
+
+.new-story .new-quests .toggle-field {
+  display: block;
+  margin: 0;
+  font: 600 0.9375rem var(--font-ui);
+}
+
+/* The whole card takes the tap. */
+.new-story .new-quests .toggle-field::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+
+.new-story .new-quests input {
+  appearance: none;
+  position: absolute;
+  top: 50%;
+  right: 14px;
+  width: 50px;
+  height: 30px;
+  margin: -15px 0 0;
+  border-radius: 15px;
+  background: var(--surface-line);
+}
+
+.new-story .new-quests input::before {
+  content: "";
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 24px;
+  height: 24px;
+  border-radius: 12px;
+  background: var(--text-muted);
+}
+
+.new-story .new-quests input:checked {
+  background: var(--gold);
+}
+
+.new-story .new-quests input:checked::before {
+  left: 23px;
+  background: var(--void);
+}
+
+.new-story .new-quests .settings-muted {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 0.875rem;
+}
+
+/* The website's fields of a profile and a quest, sized for a finger. */
+.new-story .profile-field input,
+.new-story .profile-field select,
+.new-story .quest-fields > div > input,
+.new-story .quest-fields > div > textarea,
+.new-story .stage-row select {
+  min-height: 46px;
+  font-size: 1rem;
+}
+
+.new-story .profile-field textarea {
+  font-size: 1rem;
+}
+
+.new-story .stage-remove {
+  min-height: 44px;
+}
+
+.new-actions {
+  flex: none;
+  max-height: 45%;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px calc(16px + env(safe-area-inset-right)) calc(12px + env(safe-area-inset-bottom))
+    calc(16px + env(safe-area-inset-left));
+  border-top: 1px solid var(--surface-line);
+  background: var(--surface);
+}
+
+.new-actions-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.new-actions-row .app-button {
+  flex: 1 1 auto;
+}
+
+.new-actions-row .new-again {
+  flex: 0 1 auto;
+  padding: 8px 14px;
+  font-size: 0.875rem;
+}
+
+.new-reason,
+.new-busy {
+  color: var(--text-muted);
+  font-size: 0.875rem;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.new-busy {
+  color: var(--gold-bright);
+}

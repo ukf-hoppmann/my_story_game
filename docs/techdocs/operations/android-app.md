@@ -14,6 +14,8 @@ dort wird die Web-App über Safari zum Home-Bildschirm hinzugefügt.
 ./story-starter apk --host <Backend-Domain> --keystore <Pfad zum Schlüssel>
 ```
 
+Die fertige APK liegt danach in `apk/releases/`.
+
 Voraussetzungen und Optionen:
 [Story-Starter](story-starter.md#android-app-bauen-apk). Bau von Hand und
 Version für ein Update: [apk/README.md](../../../apk/README.md).

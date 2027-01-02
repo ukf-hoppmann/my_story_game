@@ -37,8 +37,8 @@ und nach 15 Minuten im Hintergrund Fingerabdruck, Gesicht oder die Gerätesperre
 
 Am einfachsten im Repository-Root mit
 [`./story-starter apk`](../docs/techdocs/operations/story-starter.md#android-app-bauen-apk);
-der Befehl prüft die Voraussetzungen, baut alles und fragt das Passwort des
-Signaturschlüssels verdeckt ab.
+der Befehl prüft die Voraussetzungen, baut alles, fragt das Passwort des
+Signaturschlüssels verdeckt ab und legt die fertige APK in `releases/`.
 
 Von Hand, alle Befehle in `apk/`. Die Adresse des Backends steht nicht im
 Repository und wird beim Web-Build mitgegeben (`https`, ohne Schrägstrich am
@@ -53,7 +53,7 @@ cd android
 ./gradlew testDebugUnitTest assembleDebug
 ```
 
-Die Debug-APK liegt in `android/app/build/outputs/apk/debug/`. Ihre Kennung
+Die Debug-APK liegt dann in `android/app/build/outputs/apk/debug/`. Ihre Kennung
 endet auf `.debug`, sie lässt sich also neben der echten App installieren. Sind
 beide installiert, fragt Android nach der Anmeldung, welche sie öffnen soll.
 

@@ -6,6 +6,7 @@ from dataclasses import dataclass
 import os
 from pathlib import Path
 import re
+import shutil
 import subprocess
 from typing import Callable, Mapping, TypeVar
 
@@ -40,6 +41,9 @@ STUDIO_SDK_FOLDERS = (
     Path("AppData") / "Local" / "Android" / "Sdk",
 )
 """Where Android Studio puts the SDK (macOS, Linux, Windows), below the home folder."""
+
+RELEASE_FOLDER = "releases"
+"""Below ``apk/`` and ignored by Git: an APK holds the domain of the backend."""
 
 
 @dataclass(frozen=True)
@@ -127,9 +131,15 @@ def build_apk(
         gradle_env,
     )
 
-    apk = android / "app" / "build" / "outputs" / "apk" / kind / f"story-game-{version}-{kind}.apk"
-    if not apk.is_file():
-        raise ComposeError(f"Der Bau lief durch, aber {apk} fehlt.")
+    built = android / "app" / "build" / "outputs" / "apk" / kind / f"story-game-{version}-{kind}.apk"
+    if not built.is_file():
+        raise ComposeError(f"Der Bau lief durch, aber {built} fehlt.")
+    apk = app / RELEASE_FOLDER / built.name
+    try:
+        apk.parent.mkdir(exist_ok=True)
+        shutil.copyfile(built, apk)
+    except OSError as error:
+        raise ComposeError(f"Die APK ließ sich nicht nach {apk} kopieren: {error}. Sie liegt in {built}.") from error
     major, minor, patch = (int(part) for part in version.split("."))
     return BuiltApk(apk, version, major * 10000 + minor * 100 + patch)
 

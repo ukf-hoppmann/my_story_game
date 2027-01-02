@@ -19,6 +19,7 @@ Backend/configs/scene_image.secrets.toml
 
 # Android-App (apk/): Bauergebnisse, SDK-Pfad, Signaturschlüssel und APKs
 apk/**/build/
+apk/releases/
 apk/.gradle/
 apk/local.properties
 *.jks

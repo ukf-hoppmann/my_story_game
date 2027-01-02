@@ -120,7 +120,8 @@ def test_release_build_runs_the_steps_in_order_and_names_file_and_version(root, 
     assert [cwd for _, cwd, _ in machine.steps] == [app, app, app, android]
     assert machine.steps[3][0][0] == str(android / "gradlew")
     assert machine.steps[1][2]["VITE_API_BASE_URL"] == "https://game.example.com"
-    assert result.path == android / "app/build/outputs/apk/release/story-game-1.2.3-release.apk"
+    assert result.path == app / "releases" / "story-game-1.2.3-release.apk"
+    assert result.path.read_bytes() == b"apk"
     assert (result.version, result.version_code) == ("1.2.3", 10203)
 
 
@@ -187,7 +188,19 @@ def test_debug_build_needs_no_keystore_and_gets_no_password(root, sdk) -> None:
 
     assert machine.steps[-1][0][-1] == ":app:assembleDebug"
     assert PASSWORD not in machine.steps[-1][2].values()
-    assert result.path.name == "story-game-1.2.3-debug.apk"
+    assert result.path == root / "apk" / "releases" / "story-game-1.2.3-debug.apk"
+
+
+def test_a_new_build_replaces_its_own_version_and_keeps_others(root, sdk) -> None:
+    releases = root / "apk" / "releases"
+    releases.mkdir()
+    (releases / "story-game-1.2.2-debug.apk").write_bytes(b"before")
+    (releases / "story-game-1.2.3-debug.apk").write_bytes(b"old")
+
+    _build(root, {"ANDROID_HOME": str(sdk)}, _Machine(root), debug=True)
+
+    assert (releases / "story-game-1.2.3-debug.apk").read_bytes() == b"apk"
+    assert (releases / "story-game-1.2.2-debug.apk").read_bytes() == b"before"
 
 
 def test_windows_uses_the_command_files_and_the_batch_wrapper(root, sdk) -> None:

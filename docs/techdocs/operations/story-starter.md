@@ -173,8 +173,10 @@ Information.
 
 `apk` baut die [Android-App](android-app.md) auf diesem Rechner: Er holt die
 Pakete (`npm ci`), baut den Web-Teil, übernimmt ihn in das Android-Projekt
-(`cap sync`) und baut mit dem Gradle-Wrapper in `apk/android/`. Am Ende nennt er
-Pfad, Version und `versionCode` der Datei. Docker ist nicht nötig.
+(`cap sync`) und baut mit dem Gradle-Wrapper in `apk/android/`. Die fertige Datei
+liegt in `apk/releases/`, z. B. `story-game-0.3.0-release.apk`; am Ende nennt er
+Pfad, Version und `versionCode`. Frühere Versionen bleiben dort liegen, dieselbe
+Version wird ersetzt. Git übergeht den Ordner. Docker ist nicht nötig.
 
 ```bash
 ./story-starter apk --host <Backend-Domain> --keystore ~/sicher/story-game.keystore

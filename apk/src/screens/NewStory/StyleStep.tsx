@@ -5,7 +5,7 @@ import { matchingPresetId, type StylePresetValues } from "@web/components/Prompt
 import { ToggleField } from "@web/components/ToggleField/ToggleField";
 import { useWizardDispatch, useWizardSelector } from "@web/features/wizard/hooks";
 import { fieldChanged, questsToggled, type WizardTextField } from "@web/features/wizard/wizardSlice";
-import { ChevronDownIcon } from "@web/icons";
+import { DisclosurePill } from "../../ui/DisclosurePill";
 import { CategoryRow } from "./parts";
 
 const CUSTOM: { id: string; field: WizardTextField & keyof StylePresetValues; label: string }[] = [
@@ -40,10 +40,7 @@ export function StyleStep({
           )
         }
       />
-      <button type="button" className="new-pill" aria-expanded={customOpen} onClick={onToggleCustom}>
-        {t("app.newStory.customCombo")}
-        <ChevronDownIcon className={customOpen ? undefined : "icon-right"} aria-hidden="true" />
-      </button>
+      <DisclosurePill label={t("app.customCombo")} open={customOpen} onToggle={onToggleCustom} />
       {customOpen && (
         <div className="new-rows">
           {CUSTOM.map(({ id, field, label }) => (

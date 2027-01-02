@@ -6,7 +6,7 @@ import { usePromptProfileCatalogQuery } from "@web/api/apiSlice";
 import { ErrorBanner } from "@web/components/ErrorBanner/ErrorBanner";
 import { PresetGrid } from "@web/components/PromptProfile/PresetGrid";
 import { SAVE_ERROR_KEYS, useStorySettings } from "@web/features/storySettings/useStorySettings";
-import { ChevronDownIcon } from "@web/icons";
+import { DisclosurePill } from "../../ui/DisclosurePill";
 import type { GamePageProps } from "../../ui/gamePage";
 import { useLeaveGuard } from "../../ui/leave";
 import { ConfirmSheet } from "../../ui/Sheet";
@@ -44,15 +44,11 @@ export function StorySettingsPage({ runId, doc, session }: GamePageProps) {
 
         <h2>{t("play.settings.narration")}</h2>
         <PresetGrid catalog={catalog} selectedId={settings.selectedPresetId} onSelect={settings.applyPreset} />
-        <button
-          type="button"
-          className="style-combination"
-          aria-expanded={combinationOpen}
-          onClick={() => setCombinationOpen(!combinationOpen)}
-        >
-          {combinationOpen ? t("wizard.hideCustomCombo") : t("wizard.showCustomCombo")}
-          <ChevronDownIcon className={combinationOpen ? "icon-up" : "icon-right"} aria-hidden="true" />
-        </button>
+        <DisclosurePill
+          label={t("app.customCombo")}
+          open={combinationOpen}
+          onToggle={() => setCombinationOpen(!combinationOpen)}
+        />
         {combinationOpen && (
           <OptionRows rows={settings.combinationRows} catalog={catalog} profile={profile} onSelect={select} />
         )}

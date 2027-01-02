@@ -367,25 +367,6 @@
   font-size: inherit;
 }
 
-.new-pill {
-  align-self: flex-start;
-  min-height: 44px;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 0 14px;
-  border: 1px solid var(--surface-line);
-  border-radius: 22px;
-  background: var(--surface-raised);
-  color: var(--gold-bright);
-  font: 600 0.875rem var(--font-ui);
-}
-
-.new-pill svg {
-  width: 18px;
-  height: 18px;
-}
-
 /* The website's checkbox as a card with a switch. */
 .new-quests {
   position: relative;

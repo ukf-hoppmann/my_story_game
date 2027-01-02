@@ -1,0 +1,282 @@
+.goals-page {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding-top: 18px;
+  padding-bottom: 18px;
+  overflow-wrap: anywhere;
+}
+
+.goals-page > * {
+  flex: none;
+}
+
+.goals-page .goal-heading {
+  font: 600 0.9375rem var(--font-ui);
+}
+
+.goal-note {
+  color: var(--text-muted);
+  font-size: 0.875rem;
+}
+
+.goal-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 0;
+  list-style: none;
+}
+
+.goal-card {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 18px 16px;
+  border: 1px solid var(--surface-line);
+  border-radius: 16px;
+  background: var(--surface);
+}
+
+li.goal-card {
+  gap: 12px;
+  padding: 14px 16px;
+}
+
+.goal-card h3 {
+  margin-bottom: 6px;
+  font: 600 1.25rem/1.25 var(--font-display);
+}
+
+.goal-description {
+  color: var(--text-muted);
+  white-space: pre-line;
+}
+
+.goal-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  color: var(--text-muted);
+  font-size: 0.875rem;
+}
+
+.goal-card .status-pill {
+  flex: none;
+  border: 0;
+  padding: 4px 10px;
+  border-radius: 12px;
+  background: var(--surface-line);
+  color: #fff7ea;
+  font-size: 0.8125rem;
+  text-transform: none;
+  letter-spacing: 0;
+}
+
+.goal-card .status-pill::before {
+  display: none;
+}
+
+.goal-card .status-pill--open,
+.goal-card .status-pill--failed {
+  background: var(--wine);
+}
+
+.goal-card .status-pill--completed {
+  background: #4d5f2c;
+}
+
+.goal-summary {
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--text-muted);
+  font: 400 0.875rem var(--font-ui);
+  text-align: left;
+}
+
+.goal-summary-text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.goal-summary-title {
+  color: var(--text);
+  font: 600 1.0625rem var(--font-display);
+}
+
+.goal-details {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.goal-chevron {
+  width: 16px;
+  height: 16px;
+  flex: none;
+  color: var(--text-muted);
+}
+
+.goal-chevron--open {
+  transform: rotate(180deg);
+}
+
+.goal-stages,
+.goal-entries {
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+  list-style: none;
+}
+
+.goal-stages {
+  gap: 8px;
+}
+
+.goal-stage {
+  width: 100%;
+  min-height: 44px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 8px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--text);
+  font: 400 0.9375rem var(--font-ui);
+  text-align: left;
+}
+
+.goal-stage-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+
+.goal-stage-head > :first-child {
+  flex: 1;
+  min-width: 0;
+}
+
+.goal-stage-count {
+  flex: none;
+  color: var(--gold-bright);
+  font-weight: 600;
+}
+
+.goal-bar {
+  height: 6px;
+  border-radius: 3px;
+  background: var(--surface-line);
+  overflow: hidden;
+}
+
+.goal-bar span {
+  display: block;
+  height: 100%;
+  background: var(--gold);
+}
+
+.goal-entries {
+  gap: 6px;
+  padding-top: 8px;
+}
+
+.goal-entries li {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  color: var(--text-muted);
+  font-size: 0.875rem;
+}
+
+.goal-entries li > span {
+  min-width: 0;
+}
+
+.goal-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.goal-actions > * {
+  flex: 1 1 8rem;
+}
+
+.goal-button {
+  min-height: 48px;
+  padding: 8px 10px;
+  border: 1px solid var(--text-faint);
+  border-radius: 12px;
+  background: transparent;
+  color: var(--text);
+  font: 600 0.875rem var(--font-ui);
+}
+
+.goal-button--gold {
+  border-color: var(--gold);
+  background: var(--gold);
+  color: var(--ink);
+  font-weight: 700;
+  font-size: 0.9375rem;
+}
+
+.goal-button--small {
+  flex: none;
+  min-height: 44px;
+  border-color: var(--surface-line);
+}
+
+.goal-button:disabled {
+  opacity: 0.5;
+}
+
+.goal-editor {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding-top: 14px;
+  border-top: 1px solid var(--surface-line);
+}
+
+.goal-editor .stage-remove {
+  min-height: 44px;
+}
+
+.goal-result {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px 14px;
+  border: 1px solid var(--gold);
+  border-radius: 12px;
+  background: var(--surface-raised);
+  font-size: 0.9375rem;
+}
+
+.goal-result ul {
+  padding-left: 18px;
+}
+
+.goal-result blockquote {
+  margin: 4px 0 0;
+  color: var(--text-muted);
+  font: italic 400 1.0625rem/1.4 var(--font-body);
+}
+
+.goal-refusal {
+  color: var(--text);
+  font-size: 0.875rem;
+}

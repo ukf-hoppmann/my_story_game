@@ -3,6 +3,7 @@
 import { useEffect, useRef, type ComponentType } from "react";
 import { useTranslation } from "react-i18next";
 import { useNavigate, useParams } from "react-router-dom";
+import { StageTargetPicker } from "@web/components/GoalStages/targetPicker";
 import { usePlaySession } from "@web/features/play/usePlaySession";
 import { BookIcon, GlobeIcon, ScrollIcon, SlidersIcon, TargetIcon } from "@web/icons";
 import { ChroniclePage } from "../screens/Chronicle/ChroniclePage";
@@ -12,7 +13,9 @@ import { StorySettingsPage } from "../screens/StorySettings/StorySettingsPage";
 import { WorldPage } from "../screens/World/WorldPage";
 import { AccountMenuButton, TextSizeButton } from "../ui/account";
 import type { GamePageProps } from "../ui/gamePage";
+import { useLeave } from "../ui/leave";
 import { paths, type GamePage } from "../ui/paths";
+import { SheetTargetPicker } from "../ui/SheetTargetPicker";
 import { LoadState } from "../ui/states";
 import { TopBar } from "../ui/TopBar";
 import { useKeyboardOpen } from "../ui/useKeyboardOpen";
@@ -43,9 +46,12 @@ function Game({ runId, requested }: { runId: string; requested: string }) {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const keyboard = useKeyboardOpen();
+  const leave = useLeave();
   const session = usePlaySession({
     runId,
     onStarted: (startedId) => navigate(paths.game(startedId), { replace: true }),
+    // The page „Ziele“ asks with a sheet before it gives a quest up.
+    confirmAbandon: () => true,
   });
   useStoredDraft(runId, session);
   const readingPosition = useRef<number | null>(null);
@@ -86,11 +92,13 @@ function Game({ runId, requested }: { runId: string; requested: string }) {
         <AccountMenuButton />
       </TopBar>
       {Boolean(session.error) && <LoadState error={session.error} onRetry={refetch} fallbackKey="play.loadError" />}
-      {Page ? (
-        <Page runId={runId} doc={doc} session={session} />
-      ) : (
-        <Story runId={runId} doc={doc} session={session} positionRef={readingPosition} />
-      )}
+      <StageTargetPicker.Provider value={SheetTargetPicker}>
+        {Page ? (
+          <Page runId={runId} doc={doc} session={session} />
+        ) : (
+          <Story runId={runId} doc={doc} session={session} positionRef={readingPosition} />
+        )}
+      </StageTargetPicker.Provider>
       {!keyboard && (
         <nav className="game-nav" aria-label={t("app.nav.game")}>
           {tabs.map(({ page: target, label, Icon }) => (
@@ -98,7 +106,8 @@ function Game({ runId, requested }: { runId: string; requested: string }) {
               key={target}
               type="button"
               aria-current={target === page ? "page" : undefined}
-              onClick={() => navigate(paths.game(runId, target), { replace: true })}
+              // A page with unsaved changes asks first (ui/leave).
+              onClick={() => target !== page && leave(() => navigate(paths.game(runId, target), { replace: true }))}
             >
               <Icon aria-hidden="true" />
               <span>{t(label)}</span>

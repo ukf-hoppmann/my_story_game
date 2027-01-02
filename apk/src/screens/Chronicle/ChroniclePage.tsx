@@ -1,15 +1,31 @@
-// Placeholder. The frame of a game shows the head and the bar around it; this
-// folder and an own file in i18n/ are all the page needs.
+// The page „Chronik“: every summary of the story on a light page to read, the
+// newest in view.
+import { useLayoutEffect, useRef } from "react";
 import { useTranslation } from "react-i18next";
+import { Paragraphs } from "@web/components/Paragraphs";
 import type { GamePageProps } from "../../ui/gamePage";
-import { EmptyState } from "../../ui/states";
+import "./Chronicle.css";
 
-export function ChroniclePage(_props: GamePageProps) {
+export function ChroniclePage({ doc }: GamePageProps) {
   const { t } = useTranslation();
+  const page = useRef<HTMLDivElement>(null);
+  const { summaries } = doc.game_state.story;
+
+  useLayoutEffect(() => {
+    if (page.current) page.current.scrollTop = page.current.scrollHeight;
+  }, [summaries.length]);
+
   return (
-    <div className="page">
-      <h2>{t("play.nav.chronicle")}</h2>
-      <EmptyState>{t("app.comingSoon")}</EmptyState>
+    <div className="page chronicle-page" ref={page}>
+      {summaries.length === 0 ? (
+        <p className="chronicle-empty">{t("play.chronicle.empty")}</p>
+      ) : (
+        summaries.map((segment) => (
+          <section className="chronicle-part" key={segment.through_sequence}>
+            <Paragraphs text={segment.text} />
+          </section>
+        ))
+      )}
     </div>
   );
 }

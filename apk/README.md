@@ -1,7 +1,9 @@
 # Android-App
 
-Die App mit eigener Oberfläche (Capacitor, `src/`, `android/`). Sie ist im
-Aufbau: Alle Seiten sind da.
+Die App mit eigener Oberfläche (Capacitor, `src/`, `android/`): anmelden und
+entsperren, Bibliothek, neues Spiel in vier Schritten, Spielen mit
+Szenenbildern, Welt, Ziele, Chronik und Stil. Die Admin-Einstellungen gibt es
+nur auf der Website.
 
 Maßgeblich ist die Fensterbreite: unter 600 wie auf dem Handy, ab 600 steht die
 Leiste eines Spiels links, ab 840 (bei mindestens 480 Höhe) stehen Geschichte

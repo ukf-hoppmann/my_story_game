@@ -1022,10 +1022,11 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
   - Type: Task.
   - Parent: `NEW-android-apk`.
   - Required for parent: Yes.
-  - Status: In progress.
+  - Status: Awaiting confirmation.
   - Created: 2027-01-01.
   - Priority: Important.
   - Dependencies: `NEW-app-spielen`.
+  - Summary: In der Android-App eine neue Geschichte anlegen.
   - Goal: Man legt in der App eine neue Geschichte in vier Schritten an.
   - Completion criteria: 1. Die vier Schritte entsprechen dem Entwurf und
     bieten alle Angaben der Website.

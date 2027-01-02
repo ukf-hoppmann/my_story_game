@@ -24,6 +24,9 @@ Jede Aufgabe ist eine eigene Sitzung mit eigenem Branch.
 Vorgezogen aus 10 (Wunsch des Owners, 2027-01-02): Starter auf die neue App umstellen und
 die alte Hülle entfernen, Branch `claude/app-starter`, direkt nach 4.
 
+Kein Halt nach 4 (Owner, 2027-01-02): 5 bis 10 werden ohne Unterbrechung gebaut, der Owner
+prüft am Ende alles auf einmal am Gerät. Ursprünglich galt:
+
 Der Halt nach 4 braucht das neue Backend online, also vorher einen Merge nach
 `main` mit Freigabe des Owners.
 

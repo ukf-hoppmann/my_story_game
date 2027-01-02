@@ -3,7 +3,7 @@
 ## State
 
 - Goal/Status: Android-App mit eigener Oberfläche; Aufgaben, Specs und Plan stehen, Umsetzung läuft (2027-01-01).
-- Next step: Backend online stellen (Owner, *Manual Deploy*), Test-APK bauen, Prüfung am Gerät durch den Owner.
+- Next step: Spielen, dann neues Spiel, Welt, Ziele/Chronik/Stil, Tablet und Abschluss; danach Prüfung am Gerät durch den Owner.
 - Open:
   - Owner prüft Anmelden und Entsperren am Gerät, nach `NEW-app-fingerabdruck` (2027-01-01)
   - Oberfläche auf echtem Android noch nicht gesehen; im Emulator stürzt die WebView ab (2027-01-01)
@@ -25,7 +25,7 @@
   - `STORY-029` und `STORY-030` zurückgestellt (2027-01-01)
 - References: Spec NEW-android-apk_spec.md; apk/PLAN.md, `EPIC-006`
 
-State confirmed after entry 2027-01-02 — Starter baut die neue App (d861b8c03775)
+State confirmed after entry 2027-01-02 — Rest der App ohne Halt bauen (e09bd4d4d8ac)
 
 ## 2027-01-01 — Eigene Oberfläche und Anmeldung
 
@@ -229,3 +229,21 @@ State confirmed after entry 2027-01-02 — Starter baut die neue App (d861b8c037
   `--host` ist die Domain des Backends, die Hülle samt `assetlinks.json` ist
   entfernt. Signierter Lauf mit einem Wegwerf-Schlüssel unter Linux gelungen;
   macOS, Windows und der echte Schlüssel sind ungeprüft.
+
+## 2027-01-02 — Rest der App ohne Halt bauen
+
+### Decided
+
+- Der Owner will die restliche App sofort gebaut haben und prüft am Ende alles
+  auf einmal. Der Halt nach dem Fingerabdruck entfällt. Risiko: Zeigt das Gerät
+  ein Problem mit Anmeldung oder Rücksprung, wird es erst dann behoben; die
+  Spielansichten hängen davon nicht ab.
+
+### Discussed
+
+- Backend 0.16.0 ist online. Gegen das echte Backend geprüft: Start der Anmeldung
+  führt mit `prompt=login` zu Auth0, falscher Code und falsches Token ergeben
+  401, die App-Herkunft ist erlaubt, ein Fehler springt mit `error=1` in die App.
+  Ungeprüft: eine echte Anmeldung mit Konto.
+- Der Bau der neuen App gelingt auch mit Java 27 (Linux). Die alte Hülle scheiterte
+  beim Owner daran.

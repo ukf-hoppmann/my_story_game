@@ -1089,6 +1089,8 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
   - Created: 2027-01-01.
   - Priority: Important.
   - Dependencies: `NEW-app-tablet`.
+  - Summary: Die neue App wird mit dem Starter gebaut, ist insgesamt geprüft
+    und dokumentiert; es fehlt der Test am Gerät.
   - Goal: Die neue App ersetzt die Hülle im Bauablauf und ist für Bekannte
     fertig.
   - Completion criteria: 1. `./story-starter apk` baut die neue App,

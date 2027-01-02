@@ -1,8 +1,8 @@
 # Android-App (APK)
 
-Die App mit eigener Oberfläche ist im Aufbau und kann bisher nur **anmelden,
-entsperren und abmelden**. Spielen geht damit noch nicht; dafür gibt es die
-Website. Die APK hat dieselbe Kennung wie die frühere Hülle um die Website und
+Die App mit eigener Oberfläche ist im Aufbau: Man kann **anmelden, entsperren,
+eine Geschichte wählen und spielen**. Neue Geschichten anlegen sowie Welt,
+Ziele, Chronik und Stil gibt es noch nur auf der Website. Die APK hat dieselbe Kennung wie die frühere Hülle um die Website und
 ersetzt sie beim Installieren.
 
 Sie braucht Internet und Android 8 oder neuer. Für das iPhone gibt es keine APK;
@@ -49,7 +49,7 @@ Zahlungsprofil mit Name und Anschrift. Dort wird die App mit der Kennung
 
 ## Anleitung für Bekannte
 
-Mit dieser Ausgabe kann man sich nur an- und abmelden, noch nicht spielen.
+Neue Geschichten legt man mit dieser Ausgabe noch auf der Website an.
 
 1. Die Datei `story-game-…-release.apk` auf das Android-Handy laden.
 2. Die Datei antippen. Android fragt, ob die App, mit der du sie geöffnet hast
@@ -67,7 +67,7 @@ die App zeigt dann „Server startet …“.
 ## Prüfliste auf echten Geräten
 
 1. Installieren und starten: eigenes Symbol, Name „Story Game“.
-2. Anmelden: Fenster über der App, danach „Angemeldet als …“.
+2. Anmelden: Fenster über der App, danach die Liste „Geschichten“.
 3. App schließen und neu öffnen: ab Android 11 mit Gerätesperre wird
    entsperrt, sonst ist man direkt angemeldet.
 4. Entsperren abbrechen: Die App bleibt gesperrt; „Mit Passwort anmelden“
@@ -77,3 +77,8 @@ die App zeigt dann „Server startet …“.
 7. Update über die ältere Version (auch über die frühere Hülle, mit demselben
    Schlüssel signiert): installiert ohne Löschen.
 8. Ohne Internet: verständliche Meldung, nach Rückkehr der Verbindung nutzbar.
+9. Eine Geschichte öffnen und eine Handlung senden; während erzählt wird, die
+   App wechseln und zurückkommen.
+10. Mit offener Tastatur wächst das Feld bis sechs Zeilen und bleibt sichtbar.
+11. Zurück-Taste: schließt Listen, führt zur Bibliothek, verlässt die App.
+12. Szenenbild erzeugen, groß ansehen, zoomen, wischen, entfernen.

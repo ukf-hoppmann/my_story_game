@@ -6,41 +6,14 @@ import { ErrorBanner } from "../../../components/ErrorBanner/ErrorBanner";
 import { GoalStatusPill } from "../../../components/GoalStatusPill/GoalStatusPill";
 import { showsCounting } from "../../../components/GoalStages/stages";
 import { openMainQuest } from "../../../features/world/worldModel";
-import { NewMainQuest } from "../newQuest/NewMainQuest";
+import { NewMainQuest } from "../../../components/NewMainQuest/NewMainQuest";
 import { startLock } from "../../../features/goals/questModel";
 import type { NewMainQuestState } from "../../../features/goals/useNewMainQuest";
-import { endedGoals, goalActions, goalPeriod, type GoalAction, type GoalSituation } from "../../../features/goals/goalModel";
+import { endedGoals, goalActions, goalPeriod, type GoalSituation } from "../../../features/goals/goalModel";
 import { StageEditor } from "./StageEditor";
+import { ACTION_LABEL_KEYS, checkSentence, GOAL_ERROR_KEYS } from "../../../features/goals/goalTexts";
 import type { GoalActionsState, GoalFeedback } from "../../../features/goals/useGoalActions";
 import "./GoalsView.css";
-
-const ACTION_LABEL_KEYS: Record<GoalAction, string> = {
-  check: "play.goals.actions.check",
-  abandon: "play.goals.actions.abandon",
-  reopen: "play.goals.actions.reopen",
-};
-
-const RESULT_KEYS = {
-  open: "play.goals.result.open",
-  completed: "play.goals.result.completed",
-  failed: "play.goals.result.failed",
-};
-
-const ERROR_KEYS: Record<string, string> = {
-  goal_not_found: "play.goals.errors.notFound",
-  turn_in_progress: "play.goals.errors.turnInProgress",
-  revision_conflict: "play.goals.errors.revisionConflict",
-  quests_disabled: "play.goals.errors.questsDisabled",
-  goal_not_open: "play.goals.errors.notOpen",
-  goal_not_ended: "play.goals.errors.notEnded",
-  main_quest_already_open: "play.goals.errors.mainQuestOpen",
-  world_tracking_disabled: "play.goals.errors.trackingOff",
-  goal_nothing_to_check: "play.goals.errors.nothingToCheck",
-  goal_stages_invalid: "play.goals.errors.stagesInvalid",
-  goal_stages_complete: "play.goals.errors.stagesComplete",
-  goal_entry_not_found: "play.goals.errors.entryNotFound",
-  story_model_unavailable: "play.goals.errors.modelUnavailable",
-};
 
 export interface GoalsViewProps {
   goals: Goal[];
@@ -252,8 +225,7 @@ function StageList({
 function CheckResult({ result }: { result: NonNullable<GoalFeedback["result"]> }) {
   const { t } = useTranslation();
   const { outcome, quote, counted } = result;
-  const sentence =
-    outcome === "open" && counted.length === 0 ? "play.goals.result.nothingNew" : RESULT_KEYS[outcome];
+  const sentence = checkSentence(outcome, counted.length);
   return (
     <div className="goals-result" role="status">
       {counted.length > 0 && (
@@ -280,7 +252,7 @@ function CheckResult({ result }: { result: NonNullable<GoalFeedback["result"]> }
 function Refusal({ error }: { error: unknown }) {
   return (
     <div className="goals-error" role="alert">
-      <ErrorBanner error={error} knownCodes={ERROR_KEYS} fallbackKey="play.goals.errors.generic" />
+      <ErrorBanner error={error} knownCodes={GOAL_ERROR_KEYS} fallbackKey="play.goals.errors.generic" />
     </div>
   );
 }

@@ -1,5 +1,5 @@
 // The app's screens and flow, with test doubles for the plugins and the backend.
-import { render, screen } from "@testing-library/react";
+import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { act } from "react";
 import { apiSlice } from "@web/api/apiSlice";
@@ -46,30 +46,38 @@ afterEach(() => {
 async function open(stored: string | null = null, protect = false) {
   const doubles = createDoubles({ stored, protect });
   const app = createApp(doubles.dependencies);
-  render(<App controller={app.controller} store={app.store} />);
+  render(<App {...app} />);
   await act(() => app.controller.start());
   return { ...doubles, ...app };
+}
+
+/** Taps a button that starts a login. The window opens only after the
+ *  challenge is computed, which the browser does outside of the test's turn. */
+async function startLogin(button: string, { loginWindow }: ReturnType<typeof createDoubles>["dependencies"]) {
+  const before = loginWindow.open.mock.calls.length;
+  await userEvent.click(screen.getByRole("button", { name: button }));
+  await waitFor(() => expect(loginWindow.open).toHaveBeenCalledTimes(before + 1));
 }
 
 test("signed out, the start page offers to sign in", async () => {
   const { dependencies } = await open();
 
-  await userEvent.click(screen.getByRole("button", { name: "Anmelden" }));
+  await startLogin("Anmelden", dependencies);
 
   expect(dependencies.loginWindow.open).toHaveBeenCalledWith(
     expect.stringMatching(/\/api\/v1\/auth\/login\?app_challenge=[A-Za-z0-9_-]{43}$/),
   );
 });
 
-test("coming back from the login shows the name and stores the session", async () => {
+test("coming back from the login shows the library and stores the session", async () => {
   answer("/api/v1/auth/app/session", { status: 200, body: { session_token: "t-1" } });
   answer("/api/v1/session", session(true));
-  const { openUrl, stored } = await open();
-  await userEvent.click(screen.getByRole("button", { name: "Anmelden" }));
+  const { openUrl, stored, dependencies } = await open();
+  await startLogin("Anmelden", dependencies);
 
   await act(async () => openUrl(`${BACK}?code=c-1`));
 
-  expect(await screen.findByText("Angemeldet als Alex")).toBeInTheDocument();
+  expect(await screen.findByRole("heading", { name: "Geschichten" })).toBeInTheDocument();
   expect(stored()).toBe("t-1");
   expect(requests.find((request) => request.path === "/api/v1/session")).toMatchObject({
     authorization: "Bearer t-1",
@@ -79,13 +87,12 @@ test("coming back from the login shows the name and stores the session", async (
 
 test("a failed login says so and offers another try", async () => {
   const { openUrl, dependencies } = await open();
-  await userEvent.click(screen.getByRole("button", { name: "Anmelden" }));
+  await startLogin("Anmelden", dependencies);
 
   await act(async () => openUrl(`${BACK}?error=1`));
 
   expect(screen.getByRole("alert")).toHaveTextContent("Die Anmeldung hat nicht geklappt.");
-  await userEvent.click(screen.getByRole("button", { name: "Erneut versuchen" }));
-  expect(dependencies.loginWindow.open).toHaveBeenCalledTimes(2);
+  await startLogin("Erneut versuchen", dependencies);
 });
 
 test("signing out returns to the start page", async () => {
@@ -93,7 +100,8 @@ test("signing out returns to the start page", async () => {
   answer("/api/v1/auth/logout", { status: 200, body: { logout_url: "https://provider.example.com" } });
   const { stored } = await open("t-1");
 
-  await userEvent.click(await screen.findByRole("button", { name: "Abmelden" }));
+  await userEvent.click(await screen.findByRole("button", { name: "Menü" }));
+  await userEvent.click(screen.getByRole("button", { name: "Abmelden" }));
 
   expect(await screen.findByRole("button", { name: "Anmelden" })).toBeInTheDocument();
   expect(stored()).toBeNull();
@@ -148,7 +156,7 @@ test("a sleeping backend is announced, then reported as unreachable", async () =
     answer("/api/v1/session", session(true));
     await act(async () => screen.getByRole("button", { name: "Erneut versuchen" }).click());
     await act(() => vi.advanceTimersByTimeAsync(1_000));
-    expect(screen.getByText("Angemeldet als Alex")).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Geschichten" })).toBeInTheDocument();
   } finally {
     vi.useRealTimers();
   }
@@ -160,7 +168,7 @@ describe("the lock", () => {
   async function locked() {
     answer("/api/v1/session", session(true));
     const opened = await open("t-1", true);
-    const content = await screen.findByText("Angemeldet als Alex");
+    const content = await screen.findByRole("heading", { name: "Geschichten" });
     opened.dependencies.vault.load.mockResolvedValue({ status: "cancelled" });
     await act(async () => opened.away(LONG));
     requests.length = 0;
@@ -179,7 +187,7 @@ describe("the lock", () => {
 
     expect(screen.queryByText("Willkommen zurück")).not.toBeInTheDocument();
     // The same element: nothing was built anew.
-    expect(screen.getByText("Angemeldet als Alex")).toBe(content);
+    expect(screen.getByRole("heading", { name: "Geschichten" })).toBe(content);
     expect(content.closest("[inert]")).toBeNull();
   });
 
@@ -197,12 +205,12 @@ describe("the lock", () => {
     answer("/api/v1/auth/app/session", { status: 200, body: { session_token: "t-2" } });
     const { dependencies, openUrl, stored } = await locked();
 
-    await userEvent.click(screen.getByRole("button", { name: "Mit Passwort anmelden" }));
-    expect(dependencies.loginWindow.open).toHaveBeenCalled();
+    await startLogin("Mit Passwort anmelden", dependencies);
     await act(async () => openUrl(`${BACK}?code=c-2`));
 
-    expect(await screen.findByText("Angemeldet als Alex")).toBeInTheDocument();
-    expect(screen.queryByText("Willkommen zurück")).not.toBeInTheDocument();
+    // The old screens stay behind the lock: wait for it to go first.
+    await waitFor(() => expect(screen.queryByText("Willkommen zurück")).not.toBeInTheDocument());
+    expect(await screen.findByRole("heading", { name: "Geschichten" })).toBeInTheDocument();
     expect(stored()).toBe("t-2");
     expect(requests.find((request) => request.path === "/api/v1/auth/app/session")?.authorization).toBeUndefined();
     expect(requests.find((request) => request.path === "/api/v1/session")?.authorization).toBe("Bearer t-2");

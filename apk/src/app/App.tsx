@@ -1,13 +1,15 @@
-import { useSyncExternalStore } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import { Provider } from "react-redux";
 import { useTranslation } from "react-i18next";
+import type { BackButton } from "../native/backButton";
 import { Start } from "../screens/Start/Start";
 import { Unlock } from "../screens/Unlock/Unlock";
 import { Waiting } from "../screens/Waiting/Waiting";
 import type { SessionController } from "./sessionController";
 import { SignedIn } from "./SignedIn";
 import type { AppStore } from "./store";
-import { useOnline } from "./useOnline";
+import { BackContext, createBackStack, type BackStack } from "../ui/back";
+import { useOnline } from "../ui/useOnline";
 import "./App.css";
 
 function Screens({ controller }: { controller: SessionController }) {
@@ -48,10 +50,27 @@ function Screens({ controller }: { controller: SessionController }) {
   );
 }
 
-export function App({ controller, store }: { controller: SessionController; store: AppStore }) {
+/** Android's back button: closes or goes back while signed in, and otherwise
+ *  leaves the app; what lies behind the lock stays as it is. */
+function useBackButton(controller: SessionController, backButton: BackButton): BackStack {
+  const [stack] = useState(createBackStack);
+  useEffect(
+    () =>
+      backButton.onPress(() => {
+        if (controller.state().status !== "signedIn" || !stack.press()) backButton.leave();
+      }),
+    [controller, backButton, stack],
+  );
+  return stack;
+}
+
+export function App({ controller, store, backButton }: { controller: SessionController; store: AppStore; backButton: BackButton }) {
+  const stack = useBackButton(controller, backButton);
   return (
     <Provider store={store}>
-      <Screens controller={controller} />
+      <BackContext.Provider value={stack}>
+        <Screens controller={controller} />
+      </BackContext.Provider>
     </Provider>
   );
 }

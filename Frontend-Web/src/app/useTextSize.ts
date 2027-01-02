@@ -2,7 +2,7 @@ import { useEffect } from "react";
 import { writeStored } from "../utils/storedText";
 import { textSizeChosen } from "./appSlice";
 import { useAppDispatch, useAppSelector } from "./hooks";
-import { TEXT_SIZE_KEY, TEXT_SIZE_PERCENT, type TextSize } from "./textSize";
+import { TEXT_SIZE_KEY, TEXT_SIZE_PERCENT, type TextSize } from "../utils/textSize";
 
 /** The chosen text size: puts it on the page's root, so every `rem` follows, and
  *  remembers a new choice. Use it once, in the part that is on every page. */

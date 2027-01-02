@@ -1,7 +1,8 @@
-import { useId } from "react";
+import { useContext, useId } from "react";
 import { useTranslation } from "react-i18next";
 import { Button } from "../Button/Button";
 import { MAX_TARGET } from "./stages";
+import { StageTargetPicker } from "./targetPicker";
 import "./StageFields.css";
 
 export interface StageFieldsProps<T extends { text: string; target: number }> {
@@ -17,6 +18,8 @@ export function StageFields<T extends { text: string; target: number }>({
 }: StageFieldsProps<T>) {
   const { t } = useTranslation();
   const id = useId();
+  const Picker = useContext(StageTargetPicker);
+  const targets = Array.from({ length: MAX_TARGET }, (_, option) => option + 1);
   const changeTarget = (index: number, target: number) =>
     onChange(stages.map((stage, position) => (position === index ? { ...stage, target } : stage)));
 
@@ -32,18 +35,28 @@ export function StageFields<T extends { text: string; target: number }>({
             <label className="stage-label" htmlFor={`${id}-target-${index}`} aria-hidden="true">
               {t("goalStages.target")}
             </label>
-            <select
-              id={`${id}-target-${index}`}
-              aria-label={t("goalStages.targetLabel", { number: index + 1 })}
-              value={stage.target}
-              onChange={(event) => changeTarget(index, Number(event.target.value))}
-            >
-              {Array.from({ length: MAX_TARGET }, (_, option) => option + 1).map((option) => (
-                <option key={option} value={option}>
-                  {option}
-                </option>
-              ))}
-            </select>
+            {Picker ? (
+              <Picker
+                id={`${id}-target-${index}`}
+                label={t("goalStages.targetLabel", { number: index + 1 })}
+                value={stage.target}
+                options={targets}
+                onSelect={(target) => changeTarget(index, target)}
+              />
+            ) : (
+              <select
+                id={`${id}-target-${index}`}
+                aria-label={t("goalStages.targetLabel", { number: index + 1 })}
+                value={stage.target}
+                onChange={(event) => changeTarget(index, Number(event.target.value))}
+              >
+                {targets.map((option) => (
+                  <option key={option} value={option}>
+                    {option}
+                  </option>
+                ))}
+              </select>
+            )}
           </div>
           {stages.length > 1 && (
             <Button

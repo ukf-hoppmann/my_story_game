@@ -1,11 +1,23 @@
 import { useId } from "react";
 import { useTranslation } from "react-i18next";
-import { Button } from "../../../components/Button/Button";
-import { ErrorBanner } from "../../../components/ErrorBanner/ErrorBanner";
-import { MainQuestFields } from "../../../components/MainQuestFields/MainQuestFields";
-import { hasQuestTexts } from "../../../components/MainQuestFields/questTexts";
-import type { NewMainQuestState } from "../../../features/goals/useNewMainQuest";
+import { Button } from "../Button/Button";
+import { ErrorBanner } from "../ErrorBanner/ErrorBanner";
+import { MainQuestFields } from "../MainQuestFields/MainQuestFields";
+import { hasQuestTexts } from "../MainQuestFields/questTexts";
+import type { MainQuest } from "../../api/types";
 import "./NewMainQuest.css";
+
+/** What the component needs of `useNewMainQuest` (features/goals), which
+ *  components may not import. */
+export interface NewMainQuestController {
+  quest: MainQuest | null;
+  pending: "propose" | "start" | null;
+  error: unknown;
+  propose: () => void;
+  change: (patch: Partial<MainQuest>) => void;
+  cancel: () => void;
+  start: () => void;
+}
 
 const ERROR_KEYS: Record<string, string> = {
   turn_in_progress: "play.goals.errors.turnInProgress",
@@ -25,7 +37,7 @@ export function NewMainQuest({
   lock,
   lockedBy,
 }: {
-  controller: NewMainQuestState;
+  controller: NewMainQuestController;
   lock?: string;
   lockedBy?: string;
 }) {

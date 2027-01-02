@@ -1,6 +1,6 @@
 import { createSlice, type PayloadAction } from "@reduxjs/toolkit";
 import { readStored } from "../utils/storedText";
-import { TEXT_SIZE_KEY, readTextSize, type TextSize } from "./textSize";
+import { TEXT_SIZE_KEY, readTextSize, type TextSize } from "../utils/textSize";
 
 /** State of the whole app that belongs to no feature. */
 interface AppState {

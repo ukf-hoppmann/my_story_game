@@ -14,6 +14,11 @@ import {
   knowledgeTurnRange,
   relationsOf,
   openMainQuest,
+  factInactiveSince,
+  holdsKnowledge,
+  shownQuantity,
+  visibilityActor,
+  turnShown,
 } from "../../../../../src/features/world/worldModel";
 
 function entity(id: string, kind: WorldEntity["kind"], extra: Partial<WorldEntity> = {}): WorldEntity {
@@ -262,5 +267,49 @@ describe("openMainQuest", () => {
 
   it("is missing when every main quest has ended", () => {
     expect(openMainQuest([goal("gone", "main", "abandoned")])).toBeUndefined();
+  });
+});
+
+describe("what a detail shows", () => {
+  it("dates a fact in history by itself, else by its subject", () => {
+    const state = world({ entities: [entity("a", "item", { inactive_at: 7 })] });
+
+    expect(factInactiveSince(state, { ...fact("f", "a"), inactive_at: 3 })).toBe(3);
+    expect(factInactiveSince(state, fact("f", "a"))).toBe(7);
+    expect(factInactiveSince(state, fact("f"))).toBe(0);
+  });
+
+  it("gives every character a knowledge section, others only with knowledge", () => {
+    const state = world({ knowledge: [know("crow", "f", 1)] });
+
+    expect(holdsKnowledge(state, entity("a", "character"))).toBe(true);
+    expect(holdsKnowledge(state, entity("crow", "creature"))).toBe(true);
+    expect(holdsKnowledge(state, entity("dog", "creature"))).toBe(false);
+  });
+
+  it("names a quantity only when there is more or less than one", () => {
+    expect(shownQuantity(link("a", "b", "possesses"))).toBeNull();
+    expect(shownQuantity({ ...link("a", "b", "possesses"), quantity: 1 })).toBeNull();
+    expect(shownQuantity({ ...link("a", "b", "possesses"), quantity: 3 })).toBe(3);
+    expect(shownQuantity({ ...link("a", "b", "possesses"), quantity: 0 })).toBe(0);
+  });
+
+  it("finds the actor a visibility names", () => {
+    const state = world({ entities: [entity("a", "character")] });
+
+    expect(visibilityActor(state, { scope: "actor_known", actor_id: "a" })?.id).toBe("a");
+    expect(visibilityActor(state, { scope: "actor_known", actor_id: "gone" })).toBeUndefined();
+    expect(visibilityActor(state, { scope: "public", actor_id: null })).toBeUndefined();
+  });
+});
+
+describe("the turn the knowledge is shown at", () => {
+  it("follows the newest turn unless one is chosen, and stays in range", () => {
+    const range = { min: 1, max: 8 };
+
+    expect(turnShown(range, null)).toBe(8);
+    expect(turnShown(range, 3)).toBe(3);
+    expect(turnShown(range, 12)).toBe(8);
+    expect(turnShown(range, 0)).toBe(1);
   });
 });

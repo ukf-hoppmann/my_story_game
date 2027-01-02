@@ -4,7 +4,7 @@ import userEvent from "@testing-library/user-event";
 import { Provider } from "react-redux";
 import { afterEach, describe, expect, it } from "vitest";
 import appReducer from "../../../../../src/app/appSlice";
-import { TEXT_SIZE_KEY } from "../../../../../src/app/textSize";
+import { TEXT_SIZE_KEY } from "../../../../../src/utils/textSize";
 import { TextSizeMenu } from "../../../../../src/routes/AppShell/TextSizeMenu";
 
 function renderMenu() {

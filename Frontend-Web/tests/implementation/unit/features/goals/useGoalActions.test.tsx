@@ -12,12 +12,12 @@ import { useGoalActions } from "../../../../../src/features/goals/useGoalActions
 const GOAL = { id: "g1", title: "Den Kurier finden" } as Goal;
 const state = (revision: number) => ({ revision }) as GameState;
 
-function render(revision = 3) {
+function render(revision = 3, options: { confirmAbandon?: (goal: Goal) => boolean } = {}) {
   const store = configureStore({
     reducer: { [apiSlice.reducerPath]: apiSlice.reducer },
     middleware: (getDefaultMiddleware) => getDefaultMiddleware().concat(apiSlice.middleware),
   });
-  return renderHook((props: { revision: number }) => useGoalActions({ runId: "run-1", ...props }), {
+  return renderHook((props: { revision: number }) => useGoalActions({ runId: "run-1", ...options, ...props }), {
     initialProps: { revision },
     wrapper: ({ children }: { children: ReactNode }) => <Provider store={store}>{children}</Provider>,
   });
@@ -69,6 +69,21 @@ describe("useGoalActions", () => {
     await act(() => result.current.run("abandon", GOAL));
     expect(abandon).toHaveBeenCalledWith("run-1", "g1", { base_revision: 3 });
     expect(result.current.feedback).toBeNull();
+  });
+
+  it("takes the question before giving up from outside when given", async () => {
+    const browser = vi.spyOn(window, "confirm");
+    const confirmAbandon = vi.fn().mockReturnValueOnce(false).mockReturnValueOnce(true);
+    const abandon = vi.spyOn(client, "abandonGoal").mockResolvedValue(state(4));
+    const { result } = render(3, { confirmAbandon });
+
+    await act(() => result.current.run("abandon", GOAL));
+    expect(abandon).not.toHaveBeenCalled();
+    await act(() => result.current.run("abandon", GOAL));
+
+    expect(confirmAbandon).toHaveBeenCalledWith(GOAL);
+    expect(browser).not.toHaveBeenCalled();
+    expect(abandon).toHaveBeenCalledTimes(1);
   });
 
   it("reopens without asking and keeps a refusal", async () => {

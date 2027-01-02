@@ -74,6 +74,8 @@ export function useCharacterEditor({
     aliases,
     description,
     profile,
+    /** Something was typed that is not stored yet. */
+    changed,
     canSave: changed && Boolean(name.trim()) && !editing.turnRunning && !editState.isLoading,
     saveError: editState.error,
     setName,

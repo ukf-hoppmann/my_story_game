@@ -1,4 +1,5 @@
 // Test doubles for the device functions and the backend calls of the session.
+import type { Device } from "../src/app/createApp";
 import { createSessionController, type SessionDependencies } from "../src/app/sessionController";
 import { createPendingLogin } from "../src/app/pendingLogin";
 import type { StoredSession } from "../src/native/sessionVault";
@@ -9,7 +10,8 @@ export const BACK = "io.github.ukf-hoppmann.storygame://login";
 export function createDoubles(options: { stored?: string | null; protect?: boolean; launchUrl?: string } = {}) {
   let stored = options.stored ?? null;
   let time = 0;
-  let activeListener: (active: boolean) => void = () => {};
+  const activeListeners: ((active: boolean) => void)[] = [];
+  let backListener: () => void = () => {};
   let urlListener: (url: string) => void = () => {};
   let closedListener: () => void = () => {};
   const dependencies = {
@@ -38,8 +40,15 @@ export function createDoubles(options: { stored?: string | null; protect?: boole
     },
     appState: {
       onChange: (listener: (active: boolean) => void) => {
-        activeListener = listener;
+        activeListeners.push(listener);
       },
+    },
+    backButton: {
+      onPress: (listener: () => void) => {
+        backListener = listener;
+        return () => {};
+      },
+      leave: vi.fn(),
     },
     now: () => time,
     pending: createPendingLogin(() => Date.now()),
@@ -49,19 +58,20 @@ export function createDoubles(options: { stored?: string | null; protect?: boole
     redeem: vi.fn(async (_code: string, _verifier: string) => ({ session_token: "new-token" })),
     endSession: vi.fn(async () => ({ logout_url: "https://provider.example.com/logout" })),
     clearData: vi.fn(),
-  } satisfies SessionDependencies;
+  } satisfies SessionDependencies & Device;
 
   return {
     dependencies,
     controller: createSessionController(dependencies),
     stored: () => stored,
+    pressBack: () => backListener(),
     openUrl: (url: string) => urlListener(url),
     closeWindow: () => closedListener(),
     /** The app goes to the background for that long and comes back. */
     away: (ms: number) => {
-      activeListener(false);
+      activeListeners.forEach((listener) => listener(false));
       time += ms;
-      activeListener(true);
+      activeListeners.forEach((listener) => listener(true));
     },
   };
 }

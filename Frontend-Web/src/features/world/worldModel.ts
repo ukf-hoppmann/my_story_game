@@ -1,4 +1,4 @@
-import type { EntityKind, EntityLink, Fact, Goal, KnowledgeEntry, WorldEntity, WorldState } from "../../api/types";
+import type { EntityKind, EntityLink, Fact, Goal, KnowledgeEntry, Visibility, WorldEntity, WorldState } from "../../api/types";
 
 /**
  * Read-only derivations for the Welt view. Everything here works on the
@@ -213,3 +213,36 @@ export function entityTraits(world: WorldState, entity: WorldEntity): TraitPart[
   }
   return parts;
 }
+
+/** The turn a fact in history left the active world, itself or with its subject. */
+export function factInactiveSince(world: WorldState, fact: Fact): number {
+  return fact.inactive_at ?? world.entities.find((entity) => entity.id === fact.subject_id)?.inactive_at ?? 0;
+}
+
+/** Characters always have a knowledge section, so an empty one says plainly
+ *  that nothing is recorded; other entries only when they know something. */
+export function holdsKnowledge(world: WorldState, entity: WorldEntity): boolean {
+  return entity.kind === "character" || world.knowledge.some((entry) => entry.actor_id === entity.id);
+}
+
+/** The quantity of a relation, if it is worth naming. */
+export function shownQuantity(link: EntityLink): number | null {
+  return link.quantity === 1 ? null : link.quantity;
+}
+
+/** The figure a visibility is about, if it names one that exists. */
+export function visibilityActor(world: WorldState, visibility: Visibility): WorldEntity | undefined {
+  return visibility.actor_id ? world.entities.find((entity) => entity.id === visibility.actor_id) : undefined;
+}
+
+/** The turn the knowledge is shown at: `null` follows the newest one, so a new
+ *  turn moves it along. */
+export function turnShown(range: { min: number; max: number }, pinned: number | null): number {
+  return pinned === null ? range.max : Math.min(Math.max(pinned, range.min), range.max);
+}
+
+export type KnowledgeFilter = "all" | Exclude<KnowledgeStatus, "future">;
+export const KNOWLEDGE_FILTERS: KnowledgeFilter[] = ["all", "known", "forgotten"];
+
+export type ScopeFilter = "all" | Visibility["scope"];
+export const SCOPE_FILTERS: ScopeFilter[] = ["all", "public", "player_known", "actor_known", "director_only"];

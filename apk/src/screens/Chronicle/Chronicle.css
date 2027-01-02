@@ -1,0 +1,29 @@
+.chronicle-page {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+  padding-top: 24px;
+  padding-bottom: 24px;
+  background: var(--parchment);
+  color: var(--ink);
+  font: 400 1.1875rem/1.5 var(--font-body);
+  overflow-wrap: anywhere;
+}
+
+.chronicle-part {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.chronicle-part + .chronicle-part {
+  border-top: 1px solid var(--parchment-edge);
+  padding-top: 22px;
+}
+
+.chronicle-empty {
+  margin: auto;
+  color: #6b5636;
+  text-align: center;
+}

@@ -1,6 +1,6 @@
 import { useCallback, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { TEXT_SIZES } from "../../app/textSize";
+import { TEXT_SIZES } from "../../utils/textSize";
 import { useTextSize } from "../../app/useTextSize";
 import { useDismiss } from "../../components/AppHeader/useDismiss";
 import { Chip } from "../../components/Chip/Chip";

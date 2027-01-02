@@ -71,7 +71,7 @@ Domainmodell und Persistenz im Detail:
 | Utils | Technische Bausteine ohne Spielbezug, von jeder Schicht nutzbar; derzeit der Logging-Baukasten ([Logging](operations/logging.md)) | `Backend/src/story_game/utils` |
 | Prompts | Prompt-Paket `story.base`/`1` als TOML; Quelle für den ersten Import in die Datenbank | `Backend/prompts` (optionale Varianten: `story.base/sets/<label>.toml`; `story.base/backup/` wird nicht geladen) |
 | Web-Frontend | React, Redux Toolkit (RTK Query), react-router; Routen Landing, Bibliothek, Wizard, Play, Einstellungen | `Frontend-Web/src` |
-| Android-App (im Aufbau) | Capacitor-App mit React; zeigt eigene Ansichten und nutzt `api`, `features`, `components`, `icons`, `utils`, `i18n`, `styles` des Web-Frontends; Sitzung verschlüsselt mit dem Android Keystore, ab Android 11 mit Gerätesperre erst nach Fingerabdruck oder Sperre lesbar ([Bau](../../apk/README.md)) | `apk/src`, `apk/android` |
+| Android-App | Capacitor-App mit React; zeigt eigene Ansichten und nutzt `api`, `features`, `components`, `icons`, `utils`, `i18n`, `styles` des Web-Frontends; Sitzung verschlüsselt mit dem Android Keystore, ab Android 11 mit Gerätesperre erst nach Fingerabdruck oder Sperre lesbar ([Bau](../../apk/README.md)) | `apk/src`, `apk/android` |
 | Keycloak | Anmeldung (OIDC) und Realm-Rolle `admin`; Realm-Import | `configs/keycloak` |
 | nginx | Lokaler Proxy: `storygame.localhost` (Frontend, unter `/api/` das Backend), `backend.storygame.localhost` (Backend direkt, z. B. Swagger), `auth.storygame.localhost` (Keycloak) | `configs/nginx` |
 | Story-Starter | CLI für den lokalen Compose-Stack | `story-starter`, `compose.yaml` |

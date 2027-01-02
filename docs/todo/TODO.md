@@ -1003,10 +1003,12 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
   - Type: Task.
   - Parent: `NEW-android-apk`.
   - Required for parent: Yes.
-  - Status: Open.
+  - Status: Awaiting confirmation.
   - Created: 2027-01-01.
   - Priority: Important.
   - Dependencies: `NEW-app-fingerabdruck`.
+  - Summary: Liste der Geschichten und das eigentliche Spielen in der
+    Android-App.
   - Goal: Man wählt in der App eine Geschichte und spielt sie im Verlauf mit
     Blasen.
   - Completion criteria: 1. Bibliothek und Verlauf entsprechen dem Entwurf.
@@ -1020,10 +1022,11 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
   - Type: Task.
   - Parent: `NEW-android-apk`.
   - Required for parent: Yes.
-  - Status: Open.
+  - Status: Awaiting confirmation.
   - Created: 2027-01-01.
   - Priority: Important.
   - Dependencies: `NEW-app-spielen`.
+  - Summary: In der Android-App eine neue Geschichte anlegen.
   - Goal: Man legt in der App eine neue Geschichte in vier Schritten an.
   - Completion criteria: 1. Die vier Schritte entsprechen dem Entwurf und
     bieten alle Angaben der Website.
@@ -1035,10 +1038,11 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
   - Type: Task.
   - Parent: `NEW-android-apk`.
   - Required for parent: Yes.
-  - Status: Open.
+  - Status: Awaiting confirmation.
   - Created: 2027-01-01.
   - Priority: Important.
   - Dependencies: `NEW-app-spielen`.
+  - Summary: Figuren, Orte, Dinge und Fakten in der Android-App ansehen und Figuren bearbeiten.
   - Goal: Man sieht und bearbeitet in der App, was das Spiel über die Welt
     weiß.
   - Completion criteria: 1. Figuren, Orte, Dinge und Fakten samt
@@ -1048,10 +1052,11 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
   - Type: Task.
   - Parent: `NEW-android-apk`.
   - Required for parent: Yes.
-  - Status: Open.
+  - Status: Awaiting confirmation.
   - Created: 2027-01-01.
   - Priority: Important.
   - Dependencies: `NEW-app-spielen`.
+  - Summary: Ziele, Chronik und Einstellungen der Geschichte in der Android-App.
   - Goal: Man verfolgt in der App Ziele und Chronik und stellt die
     Erzählweise ein.
   - Completion criteria: 1. Die drei Seiten entsprechen dem Entwurf und
@@ -1062,11 +1067,13 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
   - Type: Task.
   - Parent: `NEW-android-apk`.
   - Required for parent: Yes.
-  - Status: Open.
+  - Status: Awaiting confirmation.
   - Created: 2027-01-01.
   - Priority: Important.
   - Dependencies: `NEW-app-neues-spiel`, `NEW-app-welt`,
     `NEW-app-ziele-chronik-stil`.
+  - Summary: Auf dem Tablet stehen Geschichte und gewählte Seite der App
+    nebeneinander.
   - Goal: Auf dem Tablet nutzt die App die Breite mit Leiste links und zwei
     Spalten.
   - Completion criteria: 1. Im Querformat stehen Geschichte und die gewählte
@@ -1082,6 +1089,8 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
   - Created: 2027-01-01.
   - Priority: Important.
   - Dependencies: `NEW-app-tablet`.
+  - Summary: Die neue App wird mit dem Starter gebaut, ist insgesamt geprüft
+    und dokumentiert; es fehlt der Test am Gerät.
   - Goal: Die neue App ersetzt die Hülle im Bauablauf und ist für Bekannte
     fertig.
   - Completion criteria: 1. `./story-starter apk` baut die neue App,

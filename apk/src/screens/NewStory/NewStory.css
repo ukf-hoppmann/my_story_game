@@ -156,13 +156,17 @@
   border-top: 1px solid var(--surface-line);
 }
 
+/* A long name wraps between words only; the value gives way first. */
 .new-row-label {
-  flex: 1;
-  min-width: 0;
+  flex: 1 0 auto;
+  max-width: 65%;
+  overflow-wrap: break-word;
 }
 
 .new-row-value {
-  max-width: 55%;
+  flex: 0 1 auto;
+  min-width: 0;
+  margin-left: auto;
   color: var(--gold-bright);
   text-align: right;
 }
@@ -458,10 +462,14 @@
 .new-story .new-quests .settings-muted {
   margin: 0;
   color: var(--text-muted);
-  font-size: 0.875rem;
+  font: 400 0.875rem/1.4 var(--font-ui);
 }
 
 /* The website's fields of a profile and a quest, sized for a finger. */
+.new-story .profile-fields {
+  grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr));
+}
+
 .new-story .profile-field input,
 .new-story .profile-field select,
 .new-story .quest-fields > div > input,
@@ -504,6 +512,7 @@
 
 .new-actions-row .new-again {
   flex: 0 1 auto;
+  border-color: var(--text-faint);
   padding: 8px 14px;
   font-size: 0.875rem;
 }

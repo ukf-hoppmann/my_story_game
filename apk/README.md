@@ -1,7 +1,7 @@
 # Android-App
 
 Die App mit eigener Oberfläche (Capacitor, `src/`, `android/`). Sie ist im
-Aufbau: Anmelden, Entsperren, Bibliothek und Spielen gehen; neue Geschichte,
+Aufbau: Anmelden, Entsperren, Bibliothek, neue Geschichte und Spielen gehen;
 Welt, Ziele, Chronik und Stil sind noch Platzhalter.
 
 Die Oberfläche steckt in der APK und spricht direkt mit dem Backend. Code der

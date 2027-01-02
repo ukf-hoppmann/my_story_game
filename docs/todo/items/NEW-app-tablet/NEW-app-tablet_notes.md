@@ -3,16 +3,14 @@
 ## State
 
 - Goal/Status: 2027-01-02: umgesetzt und im Browser geprüft; wartet auf die Prüfung am Gerät.
-- Next step: Planende Sitzung prüft und führt den Branch zusammen; der Owner prüft am Gerät.
+- Next step: Owner prüft am Tablet; danach bestätigen.
 - Open: 2027-01-02: Drehen, geteilter Bildschirm, Tastatur und Aussparungen sind nur am Gerät prüfbar.
 - Decided: 2027-01-02: Aufteilung und Verhalten siehe Eintrag „Umsetzung".
 - References: `NEW-app-tablet_spec.md`, `apk/design/Tablet.html`.
 
-State confirmed after entry 2027-01-02 — Umsetzung (abc34255ef6a)
+State confirmed after entry 2027-01-02 — Umsetzung (81980abad7ea)
 
 ## 2027-01-02 — Umsetzung
-
-Branch `claude/app-tablet`.
 
 ### Aufbau
 

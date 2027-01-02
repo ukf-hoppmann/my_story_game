@@ -1067,11 +1067,13 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
   - Type: Task.
   - Parent: `NEW-android-apk`.
   - Required for parent: Yes.
-  - Status: In progress.
+  - Status: Awaiting confirmation.
   - Created: 2027-01-01.
   - Priority: Important.
   - Dependencies: `NEW-app-neues-spiel`, `NEW-app-welt`,
     `NEW-app-ziele-chronik-stil`.
+  - Summary: Auf dem Tablet stehen Geschichte und gewählte Seite der App
+    nebeneinander.
   - Goal: Auf dem Tablet nutzt die App die Breite mit Leiste links und zwei
     Spalten.
   - Completion criteria: 1. Im Querformat stehen Geschichte und die gewählte

@@ -5,7 +5,8 @@
 Auf Wunsch des Owners (2027-01-02) vorgezogen, vor `NEW-app-spielen`: der Starter
 baut die neue App, die alte Hülle samt `assetlinks.json` ist entfernt, die Doku dazu
 stimmt. Am Ende bleiben: Anleitung für Bekannte und Prüfliste für die ganze App,
-Gesamtprüfung, `apk/PLAN.md` und `apk/design/` entfernen.
+Gesamtprüfung, und nach der Abnahme durch den Owner `apk/PLAN.md` und `apk/design/`
+entfernen.
 
 ## Umfang
 

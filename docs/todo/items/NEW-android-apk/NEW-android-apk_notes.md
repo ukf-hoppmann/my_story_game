@@ -3,7 +3,7 @@
 ## State
 
 - Goal/Status: Android-App mit eigener Oberfläche; Aufgaben, Specs und Plan stehen, Umsetzung läuft (2027-01-01).
-- Next step: Owner prüft die Test-APK mit der Prüfliste (`docs/techdocs/operations/android-app.md`); danach Fehler beheben, nach `main` und signierte Ausgabe.
+- Next step: Owner geht die Prüfliste am Gerät durch (Anmeldung, Fingerabdruck, Spielen, Update mit dem echten Schlüssel); danach Aufgaben bestätigen, `apk/PLAN.md` und `apk/design/` entfernen.
 - Open:
   - Owner prüft Anmelden und Entsperren am Gerät, nach `NEW-app-fingerabdruck` (2027-01-01)
   - Oberfläche auf echtem Android noch nicht gesehen; im Emulator stürzt die WebView ab (2027-01-01)
@@ -25,7 +25,7 @@
   - `STORY-029` und `STORY-030` zurückgestellt (2027-01-01)
 - References: Spec NEW-android-apk_spec.md; apk/PLAN.md, `EPIC-006`
 
-State confirmed after entry 2027-01-02 — Alle Teile gebaut (e93bfcc4a34d)
+State confirmed after entry 2027-01-02 — Erster Gerätetest und `main` (e1f56b74ff02)
 
 ## 2027-01-01 — Eigene Oberfläche und Anmeldung
 
@@ -257,3 +257,10 @@ State confirmed after entry 2027-01-02 — Alle Teile gebaut (e93bfcc4a34d)
   Ergebnis je Spec: Notizen von `NEW-app-integration`.
 - Ein am selben Tag gefundener Wettlauf ist behoben: Eine beim Entsperren noch
   offene Anfrage wird nach ihrem Fehlschlag neu gestellt.
+
+## 2027-01-02 — Erster Gerätetest und `main`
+
+### Decided
+
+- Owner: Die App lässt sich starten und sieht gut aus; sie soll nach `main`.
+  Ausgabe 0.3.0 (5fcd096). Einzelne Punkte der Prüfliste sind noch nicht gemeldet.

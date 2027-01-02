@@ -57,9 +57,9 @@ Unter *Redirects/Rewrites* eine Regel `/*` → `/index.html` mit *Rewrite*
 anlegen, damit direkt aufgerufene Unterseiten laden. Die Adresse des Backends
 wird beim Bauen eingesetzt; nach einer Änderung neu bereitstellen.
 
-Vorhandene Dateien haben Vorrang vor der Rewrite-Regel. Das Manifest und
-`/.well-known/assetlinks.json` für die [Android-App](android-app.md) nach dem
-Bereitstellen einmal aufrufen: Es muss JSON kommen, nicht die Startseite.
+Vorhandene Dateien haben Vorrang vor der Rewrite-Regel. Das Manifest der
+Web-App (`/manifest.webmanifest`) nach dem Bereitstellen einmal aufrufen: Es
+muss JSON kommen, nicht die Startseite.
 
 ## Eigene Domain
 

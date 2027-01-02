@@ -171,33 +171,44 @@ Information.
 
 ## Android-App bauen (`apk`)
 
-`apk` baut die [Android-App](android-app.md) auf diesem Rechner über den
-Gradle-Wrapper in `apk/` und nennt am Ende Pfad und Version der Datei. Docker
-ist nicht nötig.
+`apk` baut die [Android-App](android-app.md) auf diesem Rechner: Er holt die
+Pakete (`npm ci`), baut den Web-Teil, übernimmt ihn in das Android-Projekt
+(`cap sync`) und baut mit dem Gradle-Wrapper in `apk/android/`. Am Ende nennt er
+Pfad, Version und `versionCode` der Datei. Docker ist nicht nötig.
 
 ```bash
-./story-starter apk --host <Frontend-Domain> --keystore ~/sicher/story-game.keystore
-./story-starter apk --host <Frontend-Domain> --debug
+./story-starter apk --host <Backend-Domain> --keystore ~/sicher/story-game.keystore
+./story-starter apk --host <Backend-Domain> --debug
 ```
 
-Voraussetzungen: ein JDK 17 oder neuer (`JAVA_HOME` oder `java` im Pfad) und
-das Android-SDK mit den Paketen `platforms;android-36` und
-`build-tools;36.0.0`. Das SDK wird über `ANDROID_HOME` oder
-`ANDROID_SDK_ROOT` gefunden, sonst dort, wo Android Studio es ablegt. Fehlt
-etwas, nennt der Befehl vor dem Bau, was zu tun ist; er installiert nichts.
-Beim ersten Bau lädt Gradle sich selbst und die Bibliotheken aus dem Internet.
+Unter Windows: `python story-starter apk …`.
+
+Voraussetzungen:
+
+- Node.js 24 oder neuer mit `npm` und `npx`,
+- ein JDK 21 oder neuer (`JAVA_HOME` oder `java` im Pfad),
+- das Android-SDK mit den Paketen `platforms;android-37.0` und
+  `build-tools;36.0.0`. Es wird über `ANDROID_HOME` oder `ANDROID_SDK_ROOT`
+  gefunden, sonst dort, wo Android Studio es ablegt.
+
+Fehlt etwas, nennt der Befehl vor dem Bau alles, was zu tun ist; SDK-Pakete
+installiert er nicht. `npm ci` und Gradle laden beim Bauen Bibliotheken aus dem
+Internet.
 
 | Angabe | Option | Umgebungsvariable |
 |---|---|---|
-| Domain des Frontends, ohne `https://` | `--host` | `STORY_GAME_HOST` |
+| Domain des Backends, ohne `https://` | `--host` | `STORY_GAME_HOST` |
 | Signaturschlüssel | `--keystore` | `STORY_GAME_KEYSTORE` |
 | Passwort | keine | `STORY_GAME_KEYSTORE_PASSWORD`, sonst verdeckte Abfrage |
 | Alias, Standard `storygame` | keine | `STORY_GAME_KEY_ALIAS` |
 | Passwort des Schlüssels, Standard wie oben | keine | `STORY_GAME_KEY_PASSWORD` |
 
-`--debug` baut ohne Signaturschlüssel zum Ausprobieren. Diese Ausgabe zeigt
-eine Browserleiste und lässt sich nicht über die signierte App installieren.
-Für ein Update siehe [Neue Ausgabe](../../../apk/README.md#neue-ausgabe).
+Die Signatur-Angaben erhält nur Gradle, nicht `npm`.
+
+`--debug` baut ohne Signaturschlüssel zum Ausprobieren. Diese Ausgabe hat eine
+eigene Kennung (endet auf `.debug`) und lässt sich neben der echten App
+installieren. Für ein Update siehe
+[Neue Ausgabe](../../../apk/README.md#neue-ausgabe).
 
 ## Extraktions-Vergleichstool (`bench`)
 

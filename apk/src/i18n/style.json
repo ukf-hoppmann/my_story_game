@@ -1,9 +1,6 @@
 {
   "style": {
     "world": "Welt und Figur",
-    "leaveTitle": "Änderungen verwerfen?",
-    "leaveMessage": "Deine Änderungen an der Erzählweise sind noch nicht übernommen.",
-    "leaveConfirm": "Verwerfen",
-    "stay": "Weiter bearbeiten"
+    "leaveMessage": "Deine Änderungen an der Erzählweise sind noch nicht übernommen."
   }
 }

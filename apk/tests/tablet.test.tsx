@@ -152,7 +152,7 @@ test("the bar asks before it drops an unsaved character", async () => {
 
   await press("Ziele");
   expect(screen.getByRole("dialog", { name: /verwerfen/i })).toBeInTheDocument();
-  await userEvent.click(within(screen.getByRole("dialog", { name: /verwerfen/i })).getByRole("button", { name: "Abbrechen" }));
+  await userEvent.click(within(screen.getByRole("dialog", { name: /verwerfen/i })).getByRole("button", { name: "Weiter bearbeiten" }));
   expect(screen.getByRole("textbox", { name: "Name" })).toHaveValue("Panjo II");
 
   await press("Geschichte");

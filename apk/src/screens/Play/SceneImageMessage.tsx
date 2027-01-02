@@ -1,6 +1,8 @@
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { SceneImage } from "@web/api/types";
 import { useImageObjectUrl } from "@web/features/play/useImageObjectUrl";
+import { useOnline } from "../../ui/useOnline";
 import { useSeen } from "./useSeen";
 
 /** A turn's picture as a message of the narrator; loaded once it comes into
@@ -16,7 +18,12 @@ export function SceneImageMessage({
 }) {
   const { t } = useTranslation();
   const { ref, seen } = useSeen<HTMLButtonElement>();
-  const url = useImageObjectUrl(runId, seen ? image.image_id : undefined);
+  const online = useOnline();
+  // Without a network nothing is asked for, so a picture that is still missing
+  // is asked for again once it is back; one that is there stays.
+  const [loaded, setLoaded] = useState(false);
+  const url = useImageObjectUrl(runId, seen && (online || loaded) ? image.image_id : undefined);
+  if (url && !loaded) setLoaded(true);
   return (
     <button
       ref={ref}

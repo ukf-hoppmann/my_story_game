@@ -9,7 +9,7 @@ import { SAVE_ERROR_KEYS, useStorySettings } from "@web/features/storySettings/u
 import { ChevronDownIcon } from "@web/icons";
 import type { GamePageProps } from "../../ui/gamePage";
 import { useLeaveGuard } from "../../ui/leave";
-import { Sheet } from "../../ui/Sheet";
+import { ConfirmSheet } from "../../ui/Sheet";
 import { LoadState } from "../../ui/states";
 import { OptionRows } from "./OptionRows";
 import "./StorySettings.css";
@@ -108,17 +108,14 @@ export function StorySettingsPage({ runId, doc, session }: GamePageProps) {
       )}
 
       {leaving.asking && (
-        <Sheet title={t("app.style.leaveTitle")} onClose={leaving.stay}>
-          <p className="sheet-message">{t("app.style.leaveMessage")}</p>
-          <div className="sheet-actions">
-            <button type="button" className="app-button app-button--wine" onClick={leaving.leave}>
-              {t("app.style.leaveConfirm")}
-            </button>
-            <button type="button" className="app-button" onClick={leaving.stay}>
-              {t("app.style.stay")}
-            </button>
-          </div>
-        </Sheet>
+        <ConfirmSheet
+          title={t("app.discardTitle")}
+          message={t("app.style.leaveMessage")}
+          confirmLabel={t("play.settings.discard")}
+          cancelLabel={t("app.keepEditing")}
+          onConfirm={leaving.leave}
+          onClose={leaving.stay}
+        />
       )}
     </>
   );

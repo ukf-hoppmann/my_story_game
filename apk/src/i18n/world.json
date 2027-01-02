@@ -6,7 +6,6 @@
     "missing": "Diesen Eintrag gibt es nicht mehr.",
     "inactive": "Nicht mehr aktiv seit Zug {{turn}}.",
     "fact": "Fakt",
-    "discardTitle": "Änderungen verwerfen?",
     "discardHint": "Was du eingetragen hast, ist noch nicht gespeichert."
   }
 }

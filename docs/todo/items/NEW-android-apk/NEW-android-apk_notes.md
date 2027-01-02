@@ -25,7 +25,7 @@
   - `STORY-029` und `STORY-030` zurückgestellt (2027-01-01)
 - References: Spec NEW-android-apk_spec.md; apk/PLAN.md, `EPIC-006`
 
-State confirmed after entry 2027-01-01 — Nach `main` zusammengeführt (0aa79f6ff7af)
+State confirmed after entry 2027-01-02 — Starter baut die neue App (d861b8c03775)
 
 ## 2027-01-01 — Eigene Oberfläche und Anmeldung
 
@@ -211,3 +211,21 @@ State confirmed after entry 2027-01-01 — Nach `main` zusammengeführt (0aa79f6
 
 - Der Owner hat den Stand bis `NEW-app-fingerabdruck` für `main` freigegeben;
   Backend 0.16.0, APK 0.2.0, Frontend unverändert 0.12.5 (nur interner Umbau).
+
+## 2027-01-02 — Alte Hülle sofort ablösen
+
+### Decided
+
+- Der Owner will die alte Hülle jetzt entfernen und die neue App über
+  `./story-starter apk` bauen, statt erst am Ende. Die Hülle wurde nie endgültig
+  ausgegeben, es verliert also niemand eine App. Umsetzung als vorgezogener Teil
+  von `NEW-app-integration`.
+
+## 2027-01-02 — Starter baut die neue App
+
+### Discussed
+
+- Ergebnis geprüft und zusammengeführt: `./story-starter apk` baut die neue App,
+  `--host` ist die Domain des Backends, die Hülle samt `assetlinks.json` ist
+  entfernt. Signierter Lauf mit einem Wegwerf-Schlüssel unter Linux gelungen;
+  macOS, Windows und der echte Schlüssel sind ungeprüft.

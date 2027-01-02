@@ -175,9 +175,9 @@ def build_parser() -> argparse.ArgumentParser:
 
     apk = subparsers.add_parser(
         "apk",
-        help="Android-App (APK) auf diesem Rechner bauen (braucht JDK und Android-SDK, kein Docker).",
+        help="Android-App (APK) auf diesem Rechner bauen (braucht Node.js, JDK und Android-SDK, kein Docker).",
     )
-    apk.add_argument("--host", metavar="DOMAIN", help="Domain des Frontends (sonst STORY_GAME_HOST).")
+    apk.add_argument("--host", metavar="DOMAIN", help="Domain des Backends ohne https:// (sonst STORY_GAME_HOST).")
     apk.add_argument(
         "--keystore",
         metavar="PATH",
@@ -417,7 +417,7 @@ def _apk(arguments: Arguments) -> int:
     print(f"APK: {built.path}")
     print(f"Version: {built.version} (versionCode {built.version_code})")
     if arguments.debug:
-        print("Testausgabe: mit Browserleiste und nicht als Update der signierten App installierbar.")
+        print("Testausgabe: eigene Kennung (endet auf .debug), lässt sich neben der echten App installieren.")
     return 0
 
 

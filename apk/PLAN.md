@@ -21,6 +21,9 @@ Jede Aufgabe ist eine eigene Sitzung mit eigenem Branch.
 | 9 | `NEW-app-tablet` | `claude/app-tablet` | 6, 7, 8 | `apk/` | Bilder in sechs Breiten |
 | 10 | `NEW-app-integration` | `claude/app-integration` | 9 | `apk/`, `tools/`, Doku | ganzer Ablauf, signierte APK, Prüfliste |
 
+Vorgezogen aus 10 (Wunsch des Owners, 2027-01-02): Starter auf die neue App umstellen und
+die alte Hülle entfernen, Branch `claude/app-starter`, direkt nach 4.
+
 Der Halt nach 4 braucht das neue Backend online, also vorher einen Merge nach
 `main` mit Freigabe des Owners.
 

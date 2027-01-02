@@ -1,5 +1,12 @@
 # NEW-app-integration — App ausliefern und alte Hülle ablösen (Spec)
 
+## Reihenfolge
+
+Auf Wunsch des Owners (2027-01-02) vorgezogen, vor `NEW-app-spielen`: der Starter
+baut die neue App, die alte Hülle samt `assetlinks.json` ist entfernt, die Doku dazu
+stimmt. Am Ende bleiben: Anleitung für Bekannte und Prüfliste für die ganze App,
+Gesamtprüfung, `apk/PLAN.md` und `apk/design/` entfernen.
+
 ## Umfang
 
 - `./story-starter apk`: baut die neue App (Node prüfen, `npm ci`, Web-Build,

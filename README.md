@@ -77,7 +77,7 @@ Weitere Befehle:
 | `./story-starter check` | Compose-Datei und Backend-Health prüfen |
 | `./story-starter bench list\|run\|report\|compare` | Extraktions-Vergleichstool (nutzt `.venv`) |
 | `./story-starter export` | Eine Story mit Historie und Logs als ZIP exportieren |
-| `./story-starter apk` | Android-App bauen (JDK und Android-SDK, kein Docker) |
+| `./story-starter apk` | Android-App bauen (Node.js, JDK und Android-SDK, kein Docker) |
 | `./story-starter clean` | Story-Datenbank zurücksetzen |
 | `./story-starter reset-auth` | Keycloak zurücksetzen und den Realm neu importieren (Nutzer, Rollen) |
 

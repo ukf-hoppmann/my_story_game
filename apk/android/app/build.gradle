@@ -1,10 +1,7 @@
 apply plugin: 'com.android.application'
 
-// Version and signature are the same as the old shell in apk/: the version comes
-// from apk/gradle.properties, the key and its passwords from the environment.
-def shared = new Properties()
-file("$rootDir/../gradle.properties").withInputStream { shared.load(it) }
-def apkVersion = shared.getProperty('apkVersion')
+// The version comes from ../gradle.properties, the key and its passwords from the environment.
+def apkVersion = providers.gradleProperty('apkVersion').get()
 def (major, minor, patch) = apkVersion.tokenize('.').collect { it.toInteger() }
 def keystorePath = System.getenv('STORY_GAME_KEYSTORE')
 
@@ -12,7 +9,7 @@ android {
     namespace = "io.github.ukf_hoppmann.storygame"
     compileSdk = rootProject.ext.compileSdkVersion
     defaultConfig {
-        // The same as the shell's, so that the app can replace it.
+        // Never changes: Android only updates an installed app with the same id.
         applicationId "io.github.ukf_hoppmann.storygame"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion

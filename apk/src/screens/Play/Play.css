@@ -163,7 +163,7 @@
 
 .quest-card h2 {
   margin-bottom: 6px;
-  font: 600 1.125rem var(--font-body);
+  font: 500 1.25rem/1.3 var(--font-body);
 }
 
 .quest-card .button,

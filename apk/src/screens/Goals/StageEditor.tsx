@@ -1,5 +1,5 @@
 // „Etappen ändern“: an unsaved draft until it is saved. The back button closes it.
-import { useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { useTranslation } from "react-i18next";
 import type { Goal, GoalStageEdit } from "@web/api/types";
 import { StageFields } from "@web/components/GoalStages/StageFields";
@@ -21,6 +21,11 @@ export function StageEditor({
     goal.stages.map(({ text, target }, position) => ({ text, target, keeps: position })),
   );
   useBackHandler(onClose);
+  // It opens below the buttons, which may be at the edge of the screen.
+  const form = useRef<HTMLFormElement>(null);
+  useEffect(() => {
+    form.current?.scrollIntoView?.({ block: "nearest" });
+  }, []);
 
   async function submit(event: FormEvent) {
     event.preventDefault();
@@ -28,7 +33,7 @@ export function StageEditor({
   }
 
   return (
-    <form className="goal-editor" onSubmit={(event) => void submit(event)}>
+    <form ref={form} className="goal-editor" onSubmit={(event) => void submit(event)}>
       <StageFields stages={draft} onChange={setDraft} />
       <div className="goal-actions">
         <button type="submit" className="goal-button goal-button--gold" disabled={disabled}>

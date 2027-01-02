@@ -298,3 +298,13 @@
 .new-quest .stage-remove {
   min-height: 44px;
 }
+
+.new-quest .new-quest-hint {
+  font: 400 0.875rem var(--font-ui);
+}
+
+/* The website's wine red is hard to read on the app's dark cards. */
+.new-quest .new-quest-error {
+  color: var(--text);
+  font-size: 0.875rem;
+}

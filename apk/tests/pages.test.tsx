@@ -52,6 +52,7 @@ const profile = {
 
 let goals: unknown[];
 let requests: { method: string; path: string; body: unknown }[];
+let summaries: boolean;
 
 const game = () => ({
   schema_version: 1,
@@ -71,10 +72,12 @@ const game = () => ({
     story: {
       initialization: { prompt: "p", narration: "Das Schiff trieb.", completed_at: "2027-01-01T10:00:00Z" },
       turns: [],
-      summaries: [
-        { through_sequence: 1, text: "Der Antrieb fällt aus." },
-        { through_sequence: 2, text: "Das Signal kommt näher." },
-      ],
+      summaries: summaries
+        ? [
+            { through_sequence: 1, text: "Der Antrieb fällt aus." },
+            { through_sequence: 2, text: "Das Signal kommt näher." },
+          ]
+        : [],
       current_turn_sequence: 2,
     },
   },
@@ -85,6 +88,7 @@ beforeEach(() => {
   localStorage.clear();
   goals = [quest, ended];
   requests = [];
+  summaries = true;
   vi.stubGlobal("fetch", async (url: string, init: RequestInit = {}) => {
     const path = new URL(url).pathname.replace("/api/v1", "");
     requests.push({ method: init.method ?? "GET", path, body: init.body && JSON.parse(init.body as string) });
@@ -97,6 +101,8 @@ beforeEach(() => {
       "/prompt-profile": catalog,
       "/settings/world-tracking": { enabled: true },
       "/runs/r1/goals/g1/abandon": game().game_state,
+      "/runs/r1/goals/g1/stages": game().game_state,
+      "/runs/r1/main-quest/proposals": { title: "Die Glocke", description: "Berge sie.", stages: [{ text: "Tauchen", target: 1 }] },
       "/runs/r1/goals/g1/check": { outcome: "open", counted: [], quote: null, game_state: game().game_state },
     };
     const found = body[path];
@@ -203,10 +209,52 @@ test("the buttons of „Stil“ appear with a change; leaving then asks first", 
 
 test("discarding through the bar goes to the chosen page", async () => {
   await openPage("Stil");
-  await click(/Schnell/);
+  await userEvent.click(await screen.findByRole("button", { name: /Schnell/ }));
 
   await userEvent.click(tab("Chronik"));
   await userEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Verwerfen" }));
 
   expect(screen.getByText("Der Antrieb fällt aus.")).toBeInTheDocument();
+});
+
+test("stages are changed with a list from the bottom instead of a selection", async () => {
+  await openPage("Ziele");
+  await click("Etappen ändern");
+  expect(screen.queryByRole("combobox")).toBeNull();
+
+  await click("Anzahl für Etappe 2: 2");
+  await userEvent.click(within(screen.getByRole("dialog", { name: "Anzahl für Etappe 2" })).getByRole("button", { name: "4" }));
+  await click("Speichern");
+
+  await waitFor(() => expect(posted("/stages")).toHaveLength(1));
+  expect(posted("/stages")[0].body).toMatchObject({ base_revision: 3, stages: [{ target: 3 }, { target: 4, keeps: 1 }] });
+});
+
+test("the back button closes the editor of the stages first", async () => {
+  const { pressBack } = await openPage("Ziele");
+  await click("Etappen ändern");
+
+  act(pressBack);
+
+  expect(screen.queryByRole("button", { name: "Speichern" })).toBeNull();
+  expect(screen.getByRole("button", { name: "Etappen ändern" })).toBeInTheDocument();
+});
+
+test("a proposed main quest is still there after changing the page", async () => {
+  goals = [ended];
+  await openPage("Ziele");
+  await click("Neue Hauptquest starten");
+  await screen.findByDisplayValue("Die Glocke");
+
+  await userEvent.click(tab("Chronik"));
+  await userEvent.click(tab("Ziele"));
+
+  expect(screen.getByDisplayValue("Die Glocke")).toBeInTheDocument();
+});
+
+test("a story without summaries has an empty chronicle", async () => {
+  summaries = false;
+  await openPage("Chronik");
+
+  expect(screen.getByText("Noch keine Zusammenfassung verfügbar.")).toBeInTheDocument();
 });

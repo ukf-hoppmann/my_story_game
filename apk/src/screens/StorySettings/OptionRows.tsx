@@ -27,11 +27,8 @@ export function OptionRows({
     if (!category) return [];
     const unsettable = field === "tone";
     const value = selectedOption(category, profile[field] ?? "", unsettable);
-    const options = category.options.map((option) => ({
-      value: option.id,
-      label: formatOptionLabel(option.id),
-      hint: option.description,
-    }));
+    // Without the catalog's descriptions: they are instructions for the model, pages long.
+    const options = category.options.map((option) => ({ value: option.id, label: formatOptionLabel(option.id) }));
     const choices = unsettable ? [{ value: "", label: t("wizard.labels.toneUnset") }, ...options] : options;
     return [{ field, label: t(`wizard.labels.${label}`), value, choices }];
   });
@@ -41,9 +38,11 @@ export function OptionRows({
     <div className="style-rows">
       {shown.map((row) => (
         <button key={row.field} type="button" className="style-row" onClick={() => setOpenField(row.field)}>
-          <span>{row.label}</span>
-          <span className="style-row-value">
-            {row.choices.find((choice) => choice.value === row.value)?.label ?? formatOptionLabel(row.value)}
+          <span className="style-row-text">
+            <span>{row.label}</span>
+            <span className="style-row-value">
+              {row.choices.find((choice) => choice.value === row.value)?.label ?? formatOptionLabel(row.value)}
+            </span>
           </span>
           <ChevronDownIcon className="icon-right" aria-hidden="true" />
         </button>

@@ -7,7 +7,7 @@ import { EntityDetail } from "./EntityDetail";
 import { FactsTab } from "./FactsTab";
 import { KnowledgeMatrix } from "./KnowledgeMatrix";
 import { HistorySection } from "./WorldParts";
-import { activeFacts, entitiesOfTab, entityTraits, historyEntitiesOfTab, knowledgeTurnRange, tabOfEntity, type EntityTabId, type TraitPart } from "../../../features/world/worldModel";
+import { activeFacts, entitiesOfTab, entityTraits, historyEntitiesOfTab, knowledgeTurnRange, tabOfEntity, turnShown, type EntityTabId, type TraitPart } from "../../../features/world/worldModel";
 import "./WorldView.css";
 
 type WorldTabId = EntityTabId | "facts" | "knowledge";
@@ -42,7 +42,7 @@ export function WorldView({ world, currentTurn, trackingOff = false, editing }: 
   const [pinnedTurn, setPinnedTurn] = useState<number | null>(null);
 
   const range = knowledgeTurnRange(world, currentTurn);
-  const turn = pinnedTurn === null ? range.max : Math.min(Math.max(pinnedTurn, range.min), range.max);
+  const turn = turnShown(range, pinnedTurn);
   const hasKnowledge = world.knowledge.length > 0;
 
   const entityTab = (id: EntityTabId): WorldTabDef => ({

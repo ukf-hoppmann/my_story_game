@@ -1,14 +1,14 @@
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import type { Fact, KnowledgeEntry, WorldEntity, WorldState } from "../../../api/types";
-import { knowersOf } from "../../../features/world/worldModel";
+import { knowersOf, visibilityActor } from "../../../features/world/worldModel";
 
 /** The fact's audience as a pill. Display only — the view filters nothing
  *  by visibility: for now the owner sees everything. */
 export function VisibilityPill({ fact, world }: { fact: Pick<Fact, "visibility">; world: WorldState }) {
   const { t } = useTranslation();
-  const { scope, actor_id } = fact.visibility;
-  const actor = actor_id ? world.entities.find((entity) => entity.id === actor_id) : undefined;
+  const { scope } = fact.visibility;
+  const actor = visibilityActor(world, fact.visibility);
   const label = actor
     ? t("play.world.visibility.actor_knownNamed", { name: actor.label })
     : t(`play.world.visibility.${scope}`);

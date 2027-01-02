@@ -8,6 +8,7 @@ import { BookIcon, ChevronDownIcon, GlobeIcon, ScrollIcon, SlidersIcon, TargetIc
 import { ChroniclePage } from "../screens/Chronicle/ChroniclePage";
 import { GoalsPage } from "../screens/Goals/GoalsPage";
 import { Story } from "../screens/Play/Story";
+import type { ReadingPosition } from "../screens/Play/useStickToEnd";
 import { StorySettingsPage } from "../screens/StorySettings/StorySettingsPage";
 import { WorldPage } from "../screens/World/WorldPage";
 import { AccountMenuButton, TextSizeButton } from "../ui/account";
@@ -59,7 +60,7 @@ function Game({ runId, requested }: { runId: string; requested: string }) {
     confirmAbandon: () => true,
   });
   useStoredDraft(runId, session);
-  const readingPosition = useRef<number | null>(null);
+  const readingPosition: ReadingPosition = useRef(null);
 
   // A game still in the cache may be old: ask on every visit.
   const cached = useRef(session.doc !== undefined);

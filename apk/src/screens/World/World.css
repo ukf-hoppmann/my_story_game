@@ -1,0 +1,436 @@
+/* The page „Welt", after apk/design/Welt.html. Sizes of text are in rem, so the
+   chosen text size reaches all of them. */
+.world-areas {
+  flex: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 14px calc(12px + env(safe-area-inset-right)) 14px calc(12px + env(safe-area-inset-left));
+  border-bottom: 1px solid var(--surface-line);
+}
+
+.world-areas button,
+.world-segments button {
+  min-height: 44px;
+  min-width: 44px;
+  padding: 0 14px;
+  border: 1px solid var(--surface-line);
+  border-radius: 22px;
+  background: transparent;
+  color: var(--text);
+  font: 600 0.875rem var(--font-ui);
+}
+
+.world-areas button[aria-pressed="true"],
+.world-segments button[aria-pressed="true"] {
+  border-color: var(--gold);
+  background: var(--surface-raised);
+  color: var(--gold-bright);
+}
+
+.world-segments {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.page.world-page {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding-top: 0;
+  overflow-wrap: anywhere;
+  font-size: 0.9375rem;
+  line-height: 1.5;
+}
+
+.world-page > * {
+  flex: none;
+}
+
+.world-page > :first-child:not(.world-rows) {
+  margin-top: 14px;
+}
+
+.world-back {
+  align-self: flex-start;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 4px 0 -10px -8px;
+  padding: 0 8px;
+  border: 0;
+  background: transparent;
+  color: var(--text-muted);
+  font: 600 0.875rem var(--font-ui);
+}
+
+.world-back svg {
+  width: 18px;
+  height: 18px;
+}
+
+/* Rows reach from edge to edge, with a line below each. */
+.world-rows {
+  display: flex;
+  flex-direction: column;
+  margin: 0 -16px;
+}
+
+.world-row {
+  width: 100%;
+  min-height: 68px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 14px;
+  border: 0;
+  border-bottom: 1px solid var(--surface-line);
+  background: transparent;
+  color: var(--text);
+  font: 400 0.875rem/1.4 var(--font-ui);
+  text-align: left;
+}
+
+.world-row-icon {
+  width: 40px;
+  height: 40px;
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 20px;
+  background: var(--surface-raised);
+  color: var(--gold-bright);
+}
+
+.world-row-icon svg {
+  width: 20px;
+  height: 20px;
+}
+
+.world-row-text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+}
+
+.world-row-text strong {
+  font-size: 0.9375rem;
+}
+
+.world-row-text small {
+  max-width: 100%;
+  color: var(--text-muted);
+  font-size: 0.875rem;
+}
+
+.world-one-line {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.world-row-aside {
+  flex: none;
+  color: var(--gold-bright);
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.world-row-chevron {
+  width: 18px;
+  height: 18px;
+  flex: none;
+  color: var(--text-muted);
+}
+
+.world-statement {
+  font: 400 1.0625rem/1.4 var(--font-body);
+}
+
+.world-entry-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 6px;
+}
+
+.world-entry-head h2 {
+  min-width: 0;
+}
+
+.world-pills {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  color: var(--text-muted);
+  font-size: 0.875rem;
+}
+
+.world-pill {
+  display: inline-block;
+  padding: 1px 9px;
+  border: 1px solid var(--surface-line);
+  border-radius: 11px;
+  color: var(--text-muted);
+  font: 600 0.75rem/1.6 var(--font-ui);
+}
+
+.world-row-text strong .world-pill,
+.world-quantity {
+  margin-left: 8px;
+}
+
+.world-pill--player,
+.world-pill--scene {
+  border-color: var(--gold);
+  color: var(--gold-bright);
+}
+
+.world-quantity {
+  color: var(--gold-bright);
+}
+
+.world-description {
+  font: 400 1.125rem/1.45 var(--font-body);
+  white-space: pre-line;
+}
+
+.world-section {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.world-section h3 {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px 12px;
+  padding-bottom: 4px;
+  border-bottom: 1px solid var(--surface-line);
+  font: 700 0.75rem var(--font-ui);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.world-section h3 span {
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.world-section .world-rows .world-row {
+  min-height: 52px;
+}
+
+.world-section > .world-rows {
+  margin-top: -10px;
+}
+
+.world-empty {
+  color: var(--text-muted);
+}
+
+.world-cards {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 0;
+  list-style: none;
+}
+
+.world-cards li {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  padding: 10px 12px;
+  border: 1px solid var(--surface-line);
+  border-radius: 12px;
+  background: var(--surface);
+}
+
+.world-fact {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  padding-bottom: 8px;
+}
+
+.world-fact > .world-rows,
+.world-fact > .world-empty {
+  align-self: stretch;
+}
+
+.world-fact h4 {
+  margin: 4px 0 -4px;
+  font: 600 0.75rem var(--font-ui);
+  color: var(--text-muted);
+}
+
+.world-forgotten {
+  color: var(--wine-bright);
+  filter: brightness(1.5);
+}
+
+.world-profile {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+}
+
+.world-profile dt {
+  color: var(--text-muted);
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.world-profile dd {
+  margin: 0;
+  white-space: pre-line;
+}
+
+.world-note {
+  padding: 10px 12px;
+  border: 1px solid var(--gold);
+  border-radius: 12px;
+  color: var(--gold-bright);
+  font-size: 0.875rem;
+}
+
+.world-turn {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0 12px;
+  color: var(--text-muted);
+  font-size: 0.875rem;
+}
+
+.world-turn input {
+  width: 100%;
+  height: 44px;
+  margin: 0;
+  accent-color: var(--gold);
+}
+
+.world-filter {
+  align-self: flex-start;
+  min-height: 44px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  padding: 0 14px;
+  border: 1px solid var(--surface-line);
+  border-radius: 22px;
+  background: var(--surface-raised);
+  color: var(--text-muted);
+  font: 500 0.875rem var(--font-ui);
+}
+
+.world-filter strong {
+  color: var(--gold-bright);
+}
+
+.world-history summary {
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--text-muted);
+  font-weight: 600;
+}
+
+.world-history summary::after {
+  content: "▾";
+}
+
+.world-history[open] summary::after {
+  content: "▴";
+}
+
+.world-history ul {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 0;
+  list-style: none;
+  color: var(--text-muted);
+}
+
+.world-history li {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.world-history small {
+  flex: none;
+  font-size: 0.75rem;
+}
+
+.world-editor {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  background: var(--void);
+}
+
+.world-editor-fields {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.world-editor-fields > * {
+  flex: none;
+}
+
+.world-editor .profile-field label {
+  font-size: 0.875rem;
+}
+
+.world-editor .profile-field input,
+.world-editor .profile-field select,
+.world-editor .profile-field textarea {
+  min-height: 48px;
+  height: auto;
+  font-size: 1rem;
+}
+
+.world-editor footer {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px calc(16px + env(safe-area-inset-right)) calc(10px + env(safe-area-inset-bottom))
+    calc(16px + env(safe-area-inset-left));
+  border-top: 1px solid var(--surface-line);
+  background: var(--surface);
+}
+
+.world-editor footer p {
+  color: var(--text-muted);
+  font-size: 0.8125rem;
+}
+
+.world-editor footer div {
+  display: flex;
+  gap: 10px;
+}
+
+.world-editor footer button {
+  flex: 1;
+}

@@ -34,7 +34,7 @@ const document_ = (status: "active" | "draft" = "active", quests = true) => ({
   game_state: {
     revision: 3,
     configuration: { quests_enabled: quests },
-    world: { facts: [], entities: [], goals: [], relations: [], actor_knowledge: [] },
+    world: { entities: [], links: [], facts: [], knowledge: [], rules: [], goals: [], scene_location_ids: [] },
     story: {
       initialization: { prompt: "p", narration: "Das Schiff trieb.", completed_at: "2027-01-01T10:00:00Z" },
       turns: [turn(1, "Ich sehe nach.", "Panjo nickte."), turn(2, null, "Er schwieg.")],
@@ -111,7 +111,7 @@ test("changing the page keeps the typed text", async () => {
   await userEvent.type(field(), "Ich gehe.");
 
   await userEvent.click(tab("Welt"));
-  expect(screen.getByText("Diese Seite kommt bald.")).toBeInTheDocument();
+  expect(screen.getByRole("button", { name: "Figuren" })).toBeInTheDocument();
   expect(tab("Welt")).toHaveAttribute("aria-current", "page");
   await userEvent.click(tab("Geschichte"));
 

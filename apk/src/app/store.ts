@@ -3,6 +3,7 @@ import { setupListeners } from "@reduxjs/toolkit/query";
 import { apiSlice } from "@web/api/apiSlice";
 import { SESSION_EXPIRED_CODE } from "@web/api/queryError";
 import wizardReducer, { wizardReset } from "@web/features/wizard/wizardSlice";
+import { clearDrafts } from "../ui/drafts";
 
 /** The app's Redux store; `onSessionRefused` hears of every 401. */
 export function createAppStore(onSessionRefused: () => void) {
@@ -28,4 +29,5 @@ export type AppStore = ReturnType<typeof createAppStore>;
 export function clearUserData(store: AppStore): void {
   store.dispatch(apiSlice.util.resetApiState());
   store.dispatch(wizardReset());
+  clearDrafts();
 }

@@ -1,9 +1,10 @@
 import { useId } from "react";
 import { useTranslation } from "react-i18next";
 import type { Goal } from "../../../api/types";
-import { NewMainQuest } from "./NewMainQuest";
+import { NewMainQuest } from "../../../components/NewMainQuest/NewMainQuest";
 import { startLock } from "../../../features/goals/questModel";
 import type { NewMainQuestState } from "../../../features/goals/useNewMainQuest";
+import "./QuestEndCard.css";
 
 /** Below the latest passage: the main quest that just ended, and the next one. */
 export function QuestEndCard({

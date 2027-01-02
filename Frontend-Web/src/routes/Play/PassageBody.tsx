@@ -2,7 +2,7 @@ import { Fragment, type ReactNode } from "react";
 import { Paragraphs } from "../../components/Paragraphs";
 import { lastSection, type Passage, type PassageSection } from "../../features/play/passages";
 import type { OpenPrompt } from "../../features/play/openPrompt";
-import { PromptStatus } from "./PromptEntry";
+import { PromptStatus } from "../../components/PromptStatus/PromptStatus";
 import "./PassageBody.css";
 
 /** The texts of one box: a thin line marks where the story was continued. The

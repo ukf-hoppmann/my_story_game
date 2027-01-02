@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import appReducer, { textSizeChosen } from "../../../../src/app/appSlice";
-import { TEXT_SIZE_KEY, TEXT_SIZE_PERCENT, readTextSize } from "../../../../src/app/textSize";
+import { TEXT_SIZE_KEY, TEXT_SIZE_PERCENT, readTextSize } from "../../../../src/utils/textSize";
 
 describe("text size", () => {
   afterEach(() => {

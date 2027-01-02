@@ -1,0 +1,136 @@
+.library-head {
+  flex: none;
+  min-height: 4rem;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: env(safe-area-inset-top) calc(6px + env(safe-area-inset-right)) 0 calc(18px + env(safe-area-inset-left));
+}
+
+.library-head h1 {
+  flex: 1;
+  min-width: 0;
+  font: 600 1.5rem var(--font-display);
+  overflow-wrap: anywhere;
+}
+
+.library-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 8px calc(16px + env(safe-area-inset-right)) 8px calc(16px + env(safe-area-inset-left));
+}
+
+.library-scroll > * {
+  flex: none;
+}
+
+.library section {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.library h2 {
+  margin-top: 8px;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.library-last,
+.library-run {
+  text-align: left;
+  font-family: var(--font-ui);
+  overflow-wrap: anywhere;
+}
+
+.library-last {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 20px;
+  border: 0;
+  border-radius: 16px;
+  background: var(--parchment);
+  color: var(--ink);
+  font-size: 0.9375rem;
+}
+
+.library-last-label {
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.library-last-name {
+  font: 600 1.625rem/1.2 var(--font-display);
+}
+
+.library-last-action {
+  align-self: flex-start;
+  min-height: 44px;
+  margin-top: 6px;
+  padding: 0 18px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border-radius: 12px;
+  background: var(--wine);
+  color: #fff7ea;
+  font-weight: 700;
+}
+
+.library-last-action svg {
+  width: 18px;
+  height: 18px;
+}
+
+.library-run {
+  width: 100%;
+  min-height: 76px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 16px;
+  border: 1px solid var(--surface-line);
+  border-radius: 12px;
+  background: var(--surface);
+  color: var(--text);
+  font-size: 0.875rem;
+}
+
+.library-run > span {
+  flex: 1;
+  min-width: 0;
+}
+
+.library-run-name {
+  display: block;
+  font: 600 1.0625rem var(--font-display);
+}
+
+.library-run-meta {
+  display: block;
+  color: var(--text-muted);
+}
+
+.library-run svg {
+  width: 20px;
+  height: 20px;
+  flex: none;
+}
+
+.library-foot {
+  flex: none;
+  padding: 12px calc(16px + env(safe-area-inset-right)) calc(16px + env(safe-area-inset-bottom))
+    calc(16px + env(safe-area-inset-left));
+}
+
+.library-foot .app-button {
+  width: 100%;
+  justify-content: center;
+  text-align: center;
+}

@@ -6,7 +6,7 @@ import { ErrorBanner } from "../../../components/ErrorBanner/ErrorBanner";
 import { GoalStatusPill } from "../../../components/GoalStatusPill/GoalStatusPill";
 import { showsCounting } from "../../../components/GoalStages/stages";
 import { openMainQuest } from "../../../features/world/worldModel";
-import { NewMainQuest } from "../newQuest/NewMainQuest";
+import { NewMainQuest } from "../../../components/NewMainQuest/NewMainQuest";
 import { startLock } from "../../../features/goals/questModel";
 import type { NewMainQuestState } from "../../../features/goals/useNewMainQuest";
 import { endedGoals, goalActions, goalPeriod, type GoalAction, type GoalSituation } from "../../../features/goals/goalModel";

@@ -5,14 +5,27 @@ import { useGoBack } from "./back";
 import "./ui.css";
 
 /** The head of a page below the library: back, title, and buttons. */
-export function TopBar({ title, subtitle, children }: { title: string; subtitle?: string; children?: ReactNode }) {
+export function TopBar({
+  title,
+  subtitle,
+  back = true,
+  children,
+}: {
+  title: string;
+  subtitle?: string;
+  /** Not where the bar at the side holds the way back. */
+  back?: boolean;
+  children?: ReactNode;
+}) {
   const { t } = useTranslation();
   const goBack = useGoBack();
   return (
     <header className="top-bar">
-      <button type="button" className="icon-button" aria-label={t("common.back")} onClick={goBack}>
-        <ChevronDownIcon className="icon-left" aria-hidden="true" />
-      </button>
+      {back && (
+        <button type="button" className="icon-button" aria-label={t("common.back")} onClick={goBack}>
+          <ChevronDownIcon className="icon-left" aria-hidden="true" />
+        </button>
+      )}
       <div className="top-bar-title">
         <h1>{title}</h1>
         {subtitle && <div>{subtitle}</div>}

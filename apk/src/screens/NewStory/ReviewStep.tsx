@@ -112,9 +112,9 @@ export function ReviewStep({
 
   return (
     <>
-      <div className="new-opening">
+      <div className="narrator-box new-opening">
         <Paragraphs text={proposal.openingNarration} />
-        <span>{t("app.play.opening")}</span>
+        <span className="narrator-turn">{t("app.play.opening")}</span>
       </div>
       <div className="new-field">
         <label htmlFor="new-run-name">{t("wizard.labels.runName")}</label>

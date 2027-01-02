@@ -1,6 +1,6 @@
-// Changing one figure, over the whole screen: only this page's own ways lead
-// out, so nothing typed is lost without asking.
-import { useEffect, useId, useRef, useState } from "react";
+// Changing one figure, over the whole screen, or over the second column beside
+// the story. Nothing typed is lost without asking, also by the bar at the side.
+import { useContext, useEffect, useId, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { WorldEntity } from "@web/api/types";
 import {
@@ -12,6 +12,7 @@ import { ErrorBanner } from "@web/components/ErrorBanner/ErrorBanner";
 import { CHARACTER_SAVE_ERROR_KEYS } from "@web/features/world/refusalKeys";
 import { useCharacterEditor, type CharacterEditing } from "@web/features/world/useCharacterEditor";
 import { useBackHandler } from "../../ui/back";
+import { LeaveContext } from "../../ui/leave";
 import { ConfirmSheet } from "../../ui/Sheet";
 import { TopBar } from "../../ui/TopBar";
 
@@ -26,14 +27,19 @@ export function CharacterEditor({
 }) {
   const { t } = useTranslation();
   const id = useId();
-  const [asking, setAsking] = useState(false);
+  // Set while „verwerfen?“ is asked: what the bar wanted to do meanwhile.
+  const [asking, setAsking] = useState<{ proceed?: () => void } | null>(null);
   const { name, aliases, description, profile, changed, canSave, saveError, setName, setField, save } = useCharacterEditor({
     entity,
     editing,
     onSaved: onClose,
   });
-  const leave = () => (changed ? setAsking(true) : onClose());
+  const leave = () => (changed ? setAsking({}) : onClose());
   useBackHandler(leave);
+  const leaveStack = useContext(LeaveContext);
+  useEffect(() => {
+    if (changed) return leaveStack.register((proceed) => setAsking({ proceed }));
+  }, [leaveStack, changed]);
 
   // The refusal stands below the fields, maybe out of sight.
   const refusal = useRef<HTMLDivElement>(null);
@@ -91,8 +97,11 @@ export function CharacterEditor({
           title={t("app.world.discardTitle")}
           message={t("app.world.discardHint")}
           confirmLabel={t("play.settings.discard")}
-          onConfirm={onClose}
-          onClose={() => setAsking(false)}
+          onConfirm={() => {
+            onClose();
+            asking.proceed?.();
+          }}
+          onClose={() => setAsking(null)}
         />
       )}
     </div>

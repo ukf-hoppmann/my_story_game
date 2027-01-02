@@ -1038,10 +1038,11 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
   - Type: Task.
   - Parent: `NEW-android-apk`.
   - Required for parent: Yes.
-  - Status: In progress.
+  - Status: Awaiting confirmation.
   - Created: 2027-01-01.
   - Priority: Important.
   - Dependencies: `NEW-app-spielen`.
+  - Summary: Figuren, Orte, Dinge und Fakten in der Android-App ansehen und Figuren bearbeiten.
   - Goal: Man sieht und bearbeitet in der App, was das Spiel über die Welt
     weiß.
   - Completion criteria: 1. Figuren, Orte, Dinge und Fakten samt
@@ -1051,10 +1052,11 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
   - Type: Task.
   - Parent: `NEW-android-apk`.
   - Required for parent: Yes.
-  - Status: In progress.
+  - Status: Awaiting confirmation.
   - Created: 2027-01-01.
   - Priority: Important.
   - Dependencies: `NEW-app-spielen`.
+  - Summary: Ziele, Chronik und Einstellungen der Geschichte in der Android-App.
   - Goal: Man verfolgt in der App Ziele und Chronik und stellt die
     Erzählweise ein.
   - Completion criteria: 1. Die drei Seiten entsprechen dem Entwurf und
@@ -1065,7 +1067,7 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
   - Type: Task.
   - Parent: `NEW-android-apk`.
   - Required for parent: Yes.
-  - Status: Open.
+  - Status: In progress.
   - Created: 2027-01-01.
   - Priority: Important.
   - Dependencies: `NEW-app-neues-spiel`, `NEW-app-welt`,

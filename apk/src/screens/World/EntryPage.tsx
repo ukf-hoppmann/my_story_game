@@ -100,6 +100,8 @@ export function EntryPage({ pages, entity, editing }: { pages: WorldPages; entit
       {holdsKnowledge(world, entity) && <Knowledge pages={pages} actorId={entity.id} />}
 
       <Section title={t("play.world.sections.factsAbout", { name: entity.label })} count={about.length}>
+        {/* Once per page: the knowledge section above has it already. */}
+        {about.length > 0 && !holdsKnowledge(world, entity) && pages.turnControl}
         {about.length === 0 ? (
           <p className="world-empty">{t("play.world.noFactsAbout")}</p>
         ) : (
@@ -158,6 +160,7 @@ function Knowledge({ pages, actorId }: { pages: WorldPages; actorId: string }) {
       title={t("play.world.sections.knowledge")}
       count={t("play.world.knowledgeCounts", { known, forgotten: entries.length - known })}
     >
+      {pages.turnControl}
       {entries.length > 0 && (
         <div className="world-segments" role="group" aria-label={t("play.world.filterLabel")}>
           {KNOWLEDGE_FILTERS.map((value) => (

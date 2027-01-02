@@ -30,6 +30,7 @@ export function FactPage({ pages, fact }: { pages: WorldPages; fact: Fact }) {
         )}
       </Section>
       <Section title={t("play.world.knowers")}>
+        {pages.turnControl}
         <Knowers pages={pages} factId={fact.id} />
       </Section>
     </>

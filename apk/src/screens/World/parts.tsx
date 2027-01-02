@@ -10,6 +10,8 @@ import { visibilityText } from "./visibilityText";
 export interface WorldPages {
   world: WorldState;
   turn: number;
+  /** Chooses that turn; nothing in a world without knowledge. */
+  turnControl: ReactNode;
   openEntry: (entity: WorldEntity) => void;
   openFact: (factId: string) => void;
 }

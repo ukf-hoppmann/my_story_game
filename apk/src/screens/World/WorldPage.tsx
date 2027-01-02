@@ -1,6 +1,6 @@
 // The page „Welt": a list per area, and a page per entry and per fact. „Back"
 // leads to the former page, at last to the list where it was left.
-import { useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Navigate, Route, Routes, useLocation, useNavigate, useParams } from "react-router-dom";
 import type { CharacterEditing } from "@web/features/world/useCharacterEditor";
@@ -69,12 +69,6 @@ export function WorldPage({ runId, doc, session }: GamePageProps) {
   const { world, story } = doc.game_state;
   const range = knowledgeTurnRange(world, story.current_turn_sequence);
   const turn = turnShown(range, pinnedTurn);
-  const pages: WorldPages = {
-    world,
-    turn,
-    openEntry: (entity) => open(`${base}/entry/${encodeURIComponent(entity.id)}`),
-    openFact: (factId) => open(`${base}/fact/${encodeURIComponent(factId)}`),
-  };
   const editing = { runId, revision: doc.game_state.revision, turnRunning: session.turnRunning, onConflict: session.refetch };
 
   const turnControl = world.knowledge.length > 0 && (
@@ -97,6 +91,14 @@ export function WorldPage({ runId, doc, session }: GamePageProps) {
       />
     </label>
   );
+
+  const pages: WorldPages = {
+    world,
+    turn,
+    turnControl,
+    openEntry: (entity) => open(`${base}/entry/${encodeURIComponent(entity.id)}`),
+    openFact: (factId) => open(`${base}/fact/${encodeURIComponent(factId)}`),
+  };
 
   return (
     <>
@@ -128,8 +130,8 @@ export function WorldPage({ runId, doc, session }: GamePageProps) {
               )
             }
           />
-          <Route path="entry/:id" element={<EntryRoute pages={pages} editing={editing} turnControl={turnControl} />} />
-          <Route path="fact/:id" element={<FactRoute pages={pages} turnControl={turnControl} />} />
+          <Route path="entry/:id" element={<EntryRoute pages={pages} editing={editing} />} />
+          <Route path="fact/:id" element={<FactRoute pages={pages} />} />
           <Route path="*" element={<Navigate to={base} replace />} />
         </Routes>
       </div>
@@ -153,34 +155,14 @@ function Missing() {
   return <EmptyState>{t("app.world.missing")}</EmptyState>;
 }
 
-function EntryRoute({
-  pages,
-  editing,
-  turnControl,
-}: {
-  pages: WorldPages;
-  editing: CharacterEditing;
-  turnControl: ReactNode;
-}) {
+function EntryRoute({ pages, editing }: { pages: WorldPages; editing: CharacterEditing }) {
   const { id } = useParams();
   const entity = pages.world.entities.find((item) => item.id === id);
-  if (!entity) return <Missing />;
-  return (
-    <>
-      {turnControl}
-      <EntryPage key={entity.id} pages={pages} entity={entity} editing={editing} />
-    </>
-  );
+  return entity ? <EntryPage key={entity.id} pages={pages} entity={entity} editing={editing} /> : <Missing />;
 }
 
-function FactRoute({ pages, turnControl }: { pages: WorldPages; turnControl: ReactNode }) {
+function FactRoute({ pages }: { pages: WorldPages }) {
   const { id } = useParams();
   const fact = pages.world.facts.find((item) => item.id === id);
-  if (!fact) return <Missing />;
-  return (
-    <>
-      {turnControl}
-      <FactPage pages={pages} fact={fact} />
-    </>
-  );
+  return fact ? <FactPage pages={pages} fact={fact} /> : <Missing />;
 }

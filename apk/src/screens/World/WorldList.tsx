@@ -128,11 +128,12 @@ export function FactList({ pages, scope, onScope }: { pages: WorldPages; scope: 
             return (
               <Row key={fact.id} onClick={() => pages.openFact(fact.id)}>
                 <span className="world-statement">{fact.statement}</span>
-                <small>
-                  {[subject?.label, visibilityText(t, world, fact), knowers.map((knower) => knower.actor.label).join(", ")]
-                    .filter(Boolean)
-                    .join(" · ")}
-                </small>
+                <small>{[subject?.label, visibilityText(t, world, fact)].filter(Boolean).join(" · ")}</small>
+                {knowers.length > 0 && (
+                  <small>
+                    {t("play.world.knowers")}: {knowers.map((knower) => knower.actor.label).join(", ")}
+                  </small>
+                )}
               </Row>
             );
           })}

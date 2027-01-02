@@ -3,6 +3,7 @@
 import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { act } from "react";
+import { apiSlice } from "@web/api/apiSlice";
 import { App } from "../src/app/App";
 import { createApp } from "../src/app/createApp";
 import { LOCK_AFTER_MS } from "../src/app/sessionController";
@@ -48,16 +49,23 @@ const document_ = (status: "active" | "draft" = "active", quests = true) => ({
 let game: ReturnType<typeof document_>;
 let requests: { method: string; path: string; body: unknown }[];
 let down: boolean;
+/** While set, a request for the game stays open until it resolves, and then fails. */
+let held: Promise<void> | null;
 
 beforeEach(() => {
   localStorage.clear();
   game = document_();
   requests = [];
   down = false;
+  held = null;
   vi.stubGlobal("fetch", async (url: string, init: RequestInit = {}) => {
     const path = new URL(url).pathname.replace("/api/v1", "");
     requests.push({ method: init.method ?? "GET", path, body: init.body && JSON.parse(init.body as string) });
     if (down) throw new TypeError("Failed to fetch");
+    if (held && path === "/runs/r1") {
+      await held;
+      throw new TypeError("Failed to fetch");
+    }
     const body: Record<string, unknown> = {
       "/session": { authenticated: true, username: "Alex", is_admin: false },
       "/runs": {
@@ -208,10 +216,11 @@ test("coming back to the front asks the backend again", async () => {
 });
 
 test("what failed behind the lock is asked again after unlocking", async () => {
-  const { away, dependencies } = await openApp(true);
+  const { away, dependencies, store } = await openApp(true);
   down = true;
   await userEvent.click(screen.getByRole("button", { name: /Sektor Vier G/ }));
-  await screen.findByRole("status");
+  // Loading and failed look alike here: wait for the failure itself.
+  await waitFor(() => expect(apiSlice.endpoints.loadRun.select("r1")(store.getState()).isError).toBe(true));
   dependencies.vault.load.mockResolvedValue({ status: "cancelled" });
   await act(async () => away(LOCK_AFTER_MS + 1));
   down = false;
@@ -220,4 +229,23 @@ test("what failed behind the lock is asked again after unlocking", async () => {
   await userEvent.click(screen.getByRole("button", { name: "Mit Fingerabdruck entsperren" }));
 
   expect(await screen.findByText("Das Schiff trieb.")).toBeInTheDocument();
+});
+
+test("a request still open at unlocking is asked again once it fails", async () => {
+  const { away, dependencies } = await openApp(true);
+  let fail = () => {};
+  held = new Promise((resolve) => (fail = resolve));
+  await userEvent.click(screen.getByRole("button", { name: /Sektor Vier G/ }));
+  await waitFor(() => expect(asked("/runs/r1")).toBe(1));
+  dependencies.vault.load.mockResolvedValue({ status: "cancelled" });
+  await act(async () => away(LOCK_AFTER_MS + 1));
+  dependencies.vault.load.mockResolvedValue({ status: "ready", token: "token-1" });
+  await userEvent.click(screen.getByRole("button", { name: "Mit Fingerabdruck entsperren" }));
+
+  // Only now does the old request fail; the backend answers the next one.
+  held = null;
+  await act(async () => fail());
+
+  expect(await screen.findByText("Das Schiff trieb.")).toBeInTheDocument();
+  expect(asked("/runs/r1")).toBe(2);
 });

@@ -1003,10 +1003,12 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
   - Type: Task.
   - Parent: `NEW-android-apk`.
   - Required for parent: Yes.
-  - Status: In progress.
+  - Status: Awaiting confirmation.
   - Created: 2027-01-01.
   - Priority: Important.
   - Dependencies: `NEW-app-fingerabdruck`.
+  - Summary: Liste der Geschichten und das eigentliche Spielen in der
+    Android-App.
   - Goal: Man wählt in der App eine Geschichte und spielt sie im Verlauf mit
     Blasen.
   - Completion criteria: 1. Bibliothek und Verlauf entsprechen dem Entwurf.
@@ -1020,7 +1022,7 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
   - Type: Task.
   - Parent: `NEW-android-apk`.
   - Required for parent: Yes.
-  - Status: Open.
+  - Status: In progress.
   - Created: 2027-01-01.
   - Priority: Important.
   - Dependencies: `NEW-app-spielen`.
@@ -1035,7 +1037,7 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
   - Type: Task.
   - Parent: `NEW-android-apk`.
   - Required for parent: Yes.
-  - Status: Open.
+  - Status: In progress.
   - Created: 2027-01-01.
   - Priority: Important.
   - Dependencies: `NEW-app-spielen`.
@@ -1048,7 +1050,7 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
   - Type: Task.
   - Parent: `NEW-android-apk`.
   - Required for parent: Yes.
-  - Status: Open.
+  - Status: In progress.
   - Created: 2027-01-01.
   - Priority: Important.
   - Dependencies: `NEW-app-spielen`.

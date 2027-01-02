@@ -3,7 +3,7 @@
 ## State
 
 - Goal/Status: Installierbare Web-App für iPhone und Android, dazu für Android eine APK (2027-01-01).
-- Next step: `NEW-android-apk` fertig bauen; Stories planen, die Bedienung auf dem Handy kann sofort beginnen.
+- Next step: `STORY-031` fertig bauen; Stories planen, die Bedienung auf dem Handy kann sofort beginnen.
 - Open:
 - Decided:
   - Weitergabe an Bekannte ohne Store (2027-01-01)
@@ -12,7 +12,7 @@
   - Zielgeräte iPhone und Android (2027-01-01)
   - Admin-Einstellungen müssen auf dem Handy nicht bedienbar sein (2027-01-01)
   - Schnitt in Installieren/Anmelden und Bedienung auf dem Handy (2027-01-01)
-- References: `STORY-029`, `STORY-030`, `NEW-android-apk`, `EPIC-005`
+- References: `STORY-029`, `STORY-030`, `STORY-031`, `EPIC-005`
 
 State confirmed after entry 2027-01-01 — Zusätzliche Android-APK (64dded0572fe)
 
@@ -83,4 +83,4 @@ State confirmed after entry 2027-01-01 — Zusätzliche Android-APK (64dded0572f
 - Ergänzung zur Entscheidung „Web-App statt nativer App“: Für Android gibt es
   zusätzlich eine APK als TWA; auf dem iPhone bleibt es bei der Web-App
   (Owner).
-- Eigene Story `NEW-android-apk`, nicht Pflicht für das Epic.
+- Eigene Story `STORY-031`, nicht Pflicht für das Epic.

@@ -909,7 +909,8 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
   - Summary: Das Spiel wird eine installierbare Web-App, die Bekannte ohne
     Store über einen Link bekommen.
 
-- `NEW-android-apk` **Android-App als APK**
+- `STORY-031` **Android-App als APK**
+  - Uid: 3553327f-13fd-4336-86a9-5e378a1f79cc.
   - Type: Story.
   - Parent: `EPIC-006`.
   - Required for parent: No.

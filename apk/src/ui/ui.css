@@ -1,0 +1,236 @@
+/* The app's own building blocks, sized for a finger. Sizes of text are in rem,
+   so the chosen text size reaches all of them. */
+.page-shell {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  background: var(--void);
+}
+
+.page {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 16px calc(16px + env(safe-area-inset-right)) 16px calc(16px + env(safe-area-inset-left));
+}
+
+.page h2 {
+  font: 600 1.25rem var(--font-display);
+}
+
+.icon-button {
+  flex: none;
+  min-width: 44px;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--text);
+  cursor: pointer;
+}
+
+.icon-button svg {
+  width: 22px;
+  height: 22px;
+}
+
+.icon-left {
+  transform: rotate(90deg);
+}
+
+.icon-right {
+  transform: rotate(-90deg);
+}
+
+.text-size-button {
+  font: 600 1rem var(--font-ui);
+}
+
+.app-button {
+  min-height: 52px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 8px 18px;
+  border: 1px solid var(--surface-line);
+  border-radius: 14px;
+  background: transparent;
+  color: var(--text);
+  font: 700 1rem var(--font-ui);
+  cursor: pointer;
+}
+
+.app-button svg {
+  width: 20px;
+  height: 20px;
+  flex: none;
+}
+
+.app-button--gold {
+  border-color: var(--gold);
+  background: var(--gold);
+  color: var(--ink);
+}
+
+.app-button--wine {
+  border-color: var(--wine);
+  background: var(--wine);
+  color: #fff7ea;
+}
+
+.app-button:disabled {
+  opacity: 0.5;
+}
+
+.top-bar {
+  flex: none;
+  min-height: 60px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: env(safe-area-inset-top) calc(6px + env(safe-area-inset-right)) 0 calc(6px + env(safe-area-inset-left));
+  background: var(--surface);
+  border-bottom: 1px solid var(--surface-line);
+}
+
+.top-bar-title {
+  flex: 1;
+  min-width: 0;
+}
+
+.top-bar h1 {
+  overflow: hidden;
+  font: 600 1.125rem/1.2 var(--font-display);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.top-bar-title div {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+}
+
+.sheet-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding-top: calc(32px + env(safe-area-inset-top));
+  background: rgb(0 0 0 / 0.6);
+}
+
+.sheet {
+  min-height: 0;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 18px calc(16px + env(safe-area-inset-right)) calc(20px + env(safe-area-inset-bottom))
+    calc(16px + env(safe-area-inset-left));
+  border-top: 1px solid var(--surface-line);
+  border-radius: 18px 18px 0 0;
+  background: var(--surface);
+  overflow-wrap: anywhere;
+}
+
+.sheet:focus {
+  outline: none;
+}
+
+.sheet > * {
+  flex: none;
+}
+
+.sheet h2 {
+  font: 600 1.125rem var(--font-display);
+}
+
+.sheet-label,
+.sheet-message,
+.sheet-version {
+  color: var(--text-muted);
+  font-size: 0.875rem;
+}
+
+.sheet-version {
+  text-align: center;
+}
+
+.sheet-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.sheet-choices {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 0;
+  list-style: none;
+}
+
+.sheet-choices button {
+  width: 100%;
+  min-height: 52px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 2px;
+  padding: 10px 14px;
+  border: 1px solid var(--surface-line);
+  border-radius: 12px;
+  background: var(--surface-raised);
+  color: var(--text);
+  font: 500 1rem/1.4 var(--font-ui);
+  text-align: left;
+}
+
+.sheet-choices button[aria-pressed="true"],
+.text-sizes button[aria-pressed="true"] {
+  border-color: var(--gold);
+  color: var(--gold-bright);
+}
+
+.sheet-choices small {
+  color: var(--text-muted);
+  font-size: 0.8125rem;
+}
+
+.text-sizes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.text-sizes button {
+  flex: 1 1 40%;
+  min-height: 44px;
+  padding: 0 8px;
+  border: 1px solid var(--surface-line);
+  border-radius: 12px;
+  background: var(--surface-raised);
+  color: var(--text);
+  font: 600 0.875rem var(--font-ui);
+}
+
+.state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding: 16px;
+}
+
+.state-text {
+  padding: 8px 16px;
+  color: var(--text-muted);
+  text-align: center;
+  overflow-wrap: anywhere;
+}

@@ -1,6 +1,5 @@
 {
   "name": "Story Game",
-  "signedInAs": "Angemeldet als {{username}}",
   "signedIn": "Du bist angemeldet.",
   "signInAgain": "Bitte melde dich neu an.",
   "signingOut": "Du wirst abgemeldet …",

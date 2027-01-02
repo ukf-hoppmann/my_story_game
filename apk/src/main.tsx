@@ -11,18 +11,22 @@ import "@fontsource/manrope/latin-600.css";
 import "@fontsource/manrope/latin-700.css";
 import "@web/styles/tokens.css";
 import "./i18n";
+import "./ui/ui.css";
+import { applyTextSize } from "./ui/textSize";
 import { App } from "./app/App";
 import { createApp } from "./app/createApp";
 import { appLinks } from "./native/appLinks";
 import { appState } from "./native/appState";
+import { backButton } from "./native/backButton";
 import { loginWindow } from "./native/loginWindow";
 import { sessionVault } from "./native/sessionVault";
 
-const { controller, store } = createApp({ vault: sessionVault, loginWindow, appLinks, appState, now: () => Date.now() });
-void controller.start();
+const app = createApp({ vault: sessionVault, loginWindow, appLinks, appState, backButton, now: () => Date.now() });
+applyTextSize();
+void app.controller.start();
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
-    <App controller={controller} store={store} />
+    <App {...app} />
   </StrictMode>,
 );

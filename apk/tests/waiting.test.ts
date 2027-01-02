@@ -1,4 +1,4 @@
-import { waitingView } from "../src/app/waiting";
+import { waitingView } from "../src/ui/waiting";
 
 test.each([
   [false, 0, "offline"],

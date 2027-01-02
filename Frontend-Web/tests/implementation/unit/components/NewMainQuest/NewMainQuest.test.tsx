@@ -1,10 +1,10 @@
 import { cleanup, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import type { Goal } from "../../../../../../src/api/types";
-import { NewMainQuest } from "../../../../../../src/routes/Play/newQuest/NewMainQuest";
-import { QuestEndCard } from "../../../../../../src/routes/Play/newQuest/QuestEndCard";
-import type { NewMainQuestState } from "../../../../../../src/features/goals/useNewMainQuest";
+import type { Goal } from "../../../../../src/api/types";
+import { NewMainQuest } from "../../../../../src/components/NewMainQuest/NewMainQuest";
+import { QuestEndCard } from "../../../../../src/routes/Play/newQuest/QuestEndCard";
+import type { NewMainQuestState } from "../../../../../src/features/goals/useNewMainQuest";
 
 const QUEST = { title: "Turm", description: "Nach oben.", stages: [{ text: "Oben stehen", target: 1 }] };
 

@@ -1,11 +1,13 @@
-import { useCallback, useEffect, useRef } from "react";
+import { useCallback, useEffect, useMemo, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { useSession, type Session } from "@web/features/session/useSession";
-import { Home } from "../screens/Home/Home";
 import { Waiting } from "../screens/Waiting/Waiting";
+import { AccountContext } from "../ui/accountContext";
+import { APK_VERSION } from "./appVersion";
+import { Navigation } from "./Navigation";
 import type { SessionController } from "./sessionController";
-import { useOnline } from "./useOnline";
-import { useServerWait } from "./useServerWait";
+import { useOnline } from "../ui/useOnline";
+import { useServerWait } from "../ui/useServerWait";
 
 function ServerWait({ session, onSignOut }: { session: Session; onSignOut: () => void }) {
   const { t } = useTranslation();
@@ -35,13 +37,21 @@ function ServerWait({ session, onSignOut }: { session: Session; onSignOut: () =>
 
 export function SignedIn({ controller }: { controller: SessionController }) {
   const session = useSession();
-  const signOut = () => void controller.signOut();
+  const signOut = useCallback(() => void controller.signOut(), [controller]);
+  const username = session.status === "authenticated" ? session.username : undefined;
+  const account = useMemo(() => ({ username, appVersion: APK_VERSION, signOut }), [username, signOut]);
 
   // The backend answered: this token belongs to nobody any more.
   useEffect(() => {
     if (session.status === "anonymous") void controller.expire();
   }, [session.status, controller]);
 
-  if (session.status === "authenticated") return <Home username={session.username} onSignOut={signOut} />;
+  if (session.status === "authenticated") {
+    return (
+      <AccountContext.Provider value={account}>
+        <Navigation />
+      </AccountContext.Provider>
+    );
+  }
   return <ServerWait session={session} onSignOut={signOut} />;
 }

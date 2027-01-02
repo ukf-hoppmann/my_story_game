@@ -1,0 +1,15 @@
+{
+  "play": {
+    "action": "Deine Handlung",
+    "opening": "Eröffnung",
+    "suggestions_one": "{{count}} Vorschlag",
+    "suggestions_other": "{{count}} Vorschläge",
+    "suggestionsTitle": "Vorschläge",
+    "sceneImage": "Szenenbild",
+    "openImage": "Szenenbild zu Zug {{turn}} groß ansehen",
+    "imageTitle": "Szenenbild, Zug {{turn}}",
+    "imageCount": "Bild {{current}} von {{total}} · wischen zum Wechseln",
+    "removeImage": "Bild entfernen?",
+    "removeImageHint": "Das Bild verschwindet aus der Geschichte."
+  }
+}
